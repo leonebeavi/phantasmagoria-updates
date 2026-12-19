@@ -1,0 +1,169 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.8",
+  "to": "1.7.9",
+  "files": [
+    {
+      "key": "core",
+      "before": "c6b3a2e560f8035e3007381f23808a927d461dc6a3f47970ed612732b3dd4a6e",
+      "after": "44c807566be99891c2eecba8a912dcd7aba329f3748ae400f607d5f9dd449b62",
+      "edits": [
+        [
+          "function brMatch(title,term){",
+          "function credit179(title,author,query,terms){\n if(!author||!query)return 0\n const tokens=v=>folded(v).replace(/\\bvol(?:ume)?\\.?\\s*(?=\\d)/g,' ').replace(/\\b0+(?=\\d)/g,'').match(/[\\p{L}\\p{N}]+/gu)||[]\n terms=terms||tokens(query)\n const by=new Set(tokens(author))\n if(!terms.some(w=>by.has(w)&&!/^(a|o|da|de|do|dos|das|e|por|the|of|and)$/.test(w)))return 0\n const book=new Set(tokens(title))\n return terms.every(w=>by.has(w)||book.has(w)||/^(a|o|as|os|da|de|do|dos|das|e|por)$/.test(w))?4:0\n}\nfunction brMatch(title,term){"
+        ],
+        [
+          "verifiedMatch||brMatch(title,term)",
+          "verifiedMatch||brMatch(title,term)||credit179(title,author,term)"
+        ],
+        [
+          "if(!code&&book&&!item.br&&!brMatch(m.title,term))",
+          "if(!code&&book&&!item.br&&!brMatch(m.title,term)&&!credit179(m.title,m.author,term))"
+        ],
+        [
+          "item.name,title131(term,info)))continue",
+          "item.name,title131(term,info))&&!credit179(item.meta?.title,item.meta?.author,term))continue"
+        ],
+        [
+          ":'intitle:'+term),true)",
+          ":term),true)"
+        ],
+        [
+          ":'intitle:'+q),true)",
+          ":q.replace(/\\s*\\+\\s*/g,' ')),true)"
+        ],
+        [
+          "if(!query)return []\n const pub=",
+          "if(!query&&!/\\p{L}/u.test(term))return []\n const pub="
+        ],
+        [
+          "if(norm!==query&&!norm.includes(words.find(w=>w!=='the')||query))continue",
+          "const credit=credit179(meta.title,meta.author,term)\n if(!credit&&norm!==query&&!norm.includes(words.find(w=>w!=='the')||query))continue"
+        ],
+        [
+          "const matches=[]\n for(const row of local132)",
+          "const matches=[]\n const terms=folded(term).replace(/\\bvol(?:ume)?\\.?\\s*(?=\\d)/g,' ').replace(/\\b0+(?=\\d)/g,'').match(/[\\p{L}\\p{N}]+/gu)||[]\n for(const row of local132)"
+        ],
+        [
+          "const credit=credit179(meta.title,meta.author,term)",
+          "const credit=credit179(meta.title,meta.author,term,terms)"
+        ],
+        [
+          "const id=isbnBR(seed.isbn),q=id||seed.title",
+          "const id=isbnBR(seed.isbn),q=id||seed.title?.replace(/\\s+\\+\\s+/g,' ')"
+        ],
+        [
+          "let score=brMatch(norm,query)||",
+          "let score=credit||brMatch(norm,query)||"
+        ],
+        [
+          "if(!m.title||id&&isbnBR(m.isbn)!==id||!id&&!brMatch(m.title,q))return",
+          "const credit=!id&&credit179(m.title,m.author,q)\n if(!m.title||id&&isbnBR(m.isbn)!==id||!id&&!credit&&!brMatch(m.title,q))return\n const requested=q.match(/(?:\\bvol(?:ume)?\\.?|#)\\s*0*(\\d+)\\b/i)?.[1]\n if(!id&&requested&&requested!==(volume150(m.title).volume||m.title.match(/(?:\\bvol(?:ume)?\\.?|#)\\s*0*(\\d+)\\b/i)?.[1]))return"
+        ],
+        [
+          "score:(exact?100:0)+(author?20:0)",
+          "score:(exact?100:credit?45:0)+(author?20:0)"
+        ],
+        [
+          "Busque uma edição ou fotografe o código de barras.",
+          "Busque por título, autor ou ISBN."
+        ],
+        [
+          "Título — Autor':'Título ou ISBN'",
+          "Título — Autor':'Título, autor ou ambos · ISBN'"
+        ],
+        [
+          "Nenhuma edição confirmada. Confira o título ou preencha os dados.",
+          "Nenhuma edição encontrada. Tente outro título, autor ou ISBN."
+        ],
+        [
+          "if(smart){const bottom=h.createDiv({cls:'ph-foot'});",
+          "if(smart){out.style.cssText='max-height:48vh;overflow:auto';h.createEl('style',{text:'.meta121>div:nth-child(3) button.pd-control{width:100%!important;height:auto!important;display:grid!important;text-align:left;justify-content:start;white-space:normal;padding:9px!important;margin-bottom:6px}'});const bottom=h.createEl('footer',{cls:'ph-foot foot121'});bottom.style.cssText='justify-content:flex-end;margin-top:10px';"
+        ],
+        [
+          "()=>assist(app,info,item,blob,(f,raw)=>",
+          "()=>crop(app,blob,info,(f,raw)=>"
+        ],
+        [
+          "if(portrait)coverTool(act,'Google Imagens'",
+          "coverTool(act,'Google Imagens'"
+        ],
+        [
+          "return new Notice('Digite o nome do autor.')\n window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(name)",
+          "return new Notice(portrait?'Digite o nome do autor.':'Digite o título ou ISBN.')\n window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(portrait?name:name+' capa')"
+        ],
+        [
+          "const visible177=new WeakMap()",
+          "const writing179=new Map()\nfunction auto179(core,f,q,r){\n const key=previewKey178(f,q)\n if(writing179.has(key))return writing179.get(key)\n const task=(async()=>{\n const disk=splitDoc(await core.app.vault.read(f)).m\n if(String(disk.summary??'').trim())return\n await saveSummary177(core,f,q,r)\n })().finally(()=>writing179.delete(key))\n writing179.set(key,task)\n return task\n}"
+        ],
+        [
+          " if(!r||!area.isConnected)return\n remember178(core,f,q,r)\n area.hidden=false\n paint627(area,r)\n if(!core||!f||q.demo)return\n visible177.set(f,{key:JSON.stringify(q),result:r,area})\n const save=button(area,'Salvar Sinopse',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{await saveSummary177(core,f,q,r);save.remove();core.refresh();new Notice('Sinopse salva.')}\n catch(e){save.disabled=false;new Notice(e.message)}\n })\n save.style.cssText='font-size:12px;margin-top:8px;color:var(--text-accent)'",
+          " if(!r?.text?.trim())return\n if(area.isConnected){area.hidden=false;paint627(area,r)}\n if(!core||!f||q.demo)return\n remember178(core,f,q,r)\n auto179(core,f,q,r).catch(e=>{if(area.isConnected)area.createEl('small',{text:'Sinopse não salva. '+e.message})})"
+        ],
+        [
+          ",shown=visible177.get(f)",
+          ""
+        ],
+        [
+          "||(shown?.key===queryKey&&shown.result)",
+          ""
+        ],
+        [
+          "const save=button(actions,'Salvar Sinopse',async()=>{",
+          "const save=button(actions,'Tentar novamente',async()=>{"
+        ],
+        [
+          "await saveSummary177(core,f,q,r)\n available177",
+          "await auto179(core,f,q,r)\n available177"
+        ],
+        [
+          "save.disabled=false}\n },true)\n }\n let busy=false,stopped",
+          "save.disabled=false;save.hidden=false}\n },true)\n save.hidden=true;save.onclick()\n }\n let busy=false,stopped"
+        ],
+        [
+          " if(!row.isConnected||(bulk?stopped:!await ask(core.app,'Salvar resumo · '+q.title+'?',result.text+(result.source?'\\n\\nFonte · '+result.source:''))))return\n await core.app.fileManager.processFrontMatter(f,data=>{\n if((data.type==='obra'?'work':data.type)!==type||data.phExample161||String(data.summary??'').trim()||JSON.stringify(query625(kind,{...data,language:kind==='work'?work666(data,rows):data.language,title:data.title||f.basename},volumes))!==JSON.stringify(q))throw Error('A ficha mudou. Reverifique o diagnóstico.')\n data.summary=result.text\n })",
+          " if(!row.isConnected||bulk&&stopped)return\n await auto179(core,f,q,result)"
+        ],
+        [
+          "Documentação · v1.7.8",
+          "Documentação · v1.7.9"
+        ],
+        [
+          "Diagnóstico · 1.7.8",
+          "Diagnóstico · 1.7.9"
+        ],
+        [
+          "VERSION140='1.7.8",
+          "VERSION140='1.7.9"
+        ],
+        [
+          "## 1.7.8",
+          "## 1.7.9\\n\\n- Busca por autor e título combinados, sinopses automáticas, Google Imagens em capas e ajuste no cadastro manual.\\n\\n## 1.7.8"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"7ec800733f43f234d21c41701b91fd001cbd33fa7a7f62c3b7f2025ac299b92c\","
+        ],
+        [
+          "**Salvar Sinopse** grava a prévia exibida na ficha. O Diagnóstico separa prévias disponíveis de sinopses ausentes.",
+          "As fichas e o Diagnóstico salvam automaticamente as sinopses encontradas em obras e coleções sem resumo. Busque edições por título, autor, ambos ou ISBN. Buscar Capa altera só a imagem. Use Completar para revisar os outros dados."
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"640002e62e7c2de8b1de59b97599b486642d51c308d7512e121c75b63d900a86\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "750aaea1f608c5ce961c999e8b52ffb3ae9c54eb990d156fb5a63612d1437798",
+      "after": "57436b3bf94482c54fefc4af5e5332311136dd2df95f352e8578803e0835dd8c",
+      "edits": [
+        [
+          "1.7.8",
+          "1.7.9"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.0",
+  "to": "1.5.1",
+  "files": [
+    {
+      "key": "core",
+      "before": "7df7080727e0e90be7772727b8fd7c9c1b5c313045c8bc30541e148403179ac6",
+      "after": "7ef621dc611c25c1ca13b9b24f0bbc458b92499e9186e41d0a15d827405c1b45",
+      "edits": [
+        [
+          "Documentação · v1.5.0",
+          "Documentação · v1.5.1"
+        ],
+        [
+          "Diagnóstico · 1.5.0",
+          "Diagnóstico · 1.5.1"
+        ],
+        [
+          "const VERSION140='1.5.0'",
+          "const VERSION140='1.5.1'"
+        ],
+        [
+          "const picker=()=>{const m=new Modal(this.app);m.titleEl.setText('Novo Registro')",
+          "const picker=()=>{const m=new Modal(this.app);m.titleEl.setText('Outros Registros')"
+        ],
+        [
+          "['obra','Obra','Registrar ou Planejar','book-open',P],",
+          ""
+        ],
+        [
+          "create(k)});host.lastElementChild.style.gridColumn='1/-1';m.open()",
+          "create(k)});m.open()"
+        ],
+        [
+          "reset(batch?'Importar em Lote':'Nova Obra')",
+          "reset(batch?'Importar em Lote':'Nova Obra')\n if(batch){\n const note=small(area,'Títulos fora do catálogo serão buscados online. Revise antes de salvar.')\n note.style.cssText+=';font-size:11.5px;line-height:1.3;margin-bottom:-5px'\n }else{\n const tip=d.titleEl.createEl('span',{text:'Busque uma edição ou fotografe o código de barras.'})\n tip.style.cssText='font-size:12px;line-height:1.3;font-weight:400;color:var(--text-muted);letter-spacing:normal;white-space:normal'\n d.titleEl.style.cssText='display:flex;align-items:baseline;flex-wrap:wrap;white-space:normal;padding-right:34px;text-align:left;row-gap:3px'\n d.titleEl.style.columnGap='12px'\n }"
+        ],
+        [
+          "const msg=small(area,batch?'Os títulos ausentes no catálogo serão pesquisados online. Revise antes de salvar.':'Busque uma edição ou fotografe o código de barras.')\n const out=area.createDiv()",
+          "const msg=small(area,''),out=area.createDiv()\n msg.setAttribute('role','status')\n msg.addClass('ph-hint151');out.addClass('ph-results151')"
+        ],
+        [
+          "d.modalEl.addClass('ph-form-modal');c.addClass('ph-form')\n const area=c.createDiv({cls:'ph-fields'})",
+          "d.modalEl.addClass('ph-form-modal');c.addClass('ph-form')\n c.createEl('style',{text:'.ph-form .ph-hint151:empty,.ph-form .ph-results151:empty{display:none!important}'})\n const area=c.createDiv({cls:'ph-fields'})"
+        ],
+        [
+          "area.scrollTop=0;d.titleEl.setText(title)",
+          "area.scrollTop=0;d.titleEl.style.cssText='';d.titleEl.setText(title)"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "d691f707cbcc1ec74b03867619f7d7ec18689978b73d3b82602a161b8db67a3e",
+      "after": "41d3ebd767749e9269c7647d888728f0b491cccd5b8ed48a7e4b3d8fe6f5ffa5",
+      "edits": [
+        [
+          "\"version\": \"1.5.0\"",
+          "\"version\": \"1.5.1\""
+        ]
+      ]
+    }
+  ]
+}

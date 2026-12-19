@@ -1,0 +1,101 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.1",
+  "to": "1.6.2",
+  "files": [
+    {
+      "key": "core",
+      "before": "aee568ba302c21290178e36aca96d66b617f5e7e4931449f20ada0e5f261a448",
+      "after": "589a04ae9f7d3655844b35e3e97d41742ee00e7077c12bfcc02d83b6b7434a55",
+      "edits": [
+        [
+          "Documentação · v1.6.1",
+          "Documentação · v1.6.2"
+        ],
+        [
+          "Diagnóstico · 1.6.1",
+          "Diagnóstico · 1.6.2"
+        ],
+        [
+          "const VERSION140='1.6.1'",
+          "const VERSION140='1.6.2'"
+        ],
+        [
+          "color:#e1ca89!important;filter:drop-shadow",
+          "color:#87878b!important;filter:drop-shadow"
+        ],
+        [
+          "stroke:currentColor!important;fill:#191612!important",
+          "stroke:currentColor!important;fill:#161616!important"
+        ],
+        [
+          ".ph-home .corner161>button.echo-star:is(:hover,:focus-visible){transform:scale(1.18)}",
+          ".ph-home.ph-home .corner161>button.echo-star[aria-pressed=false]:not(:hover,:focus-visible){opacity:.68!important}\n.ph-home.ph-home .corner161>button.echo-star[aria-pressed=true]{color:#ffd251!important}\n.ph-home .corner161>button.echo-star:is(:hover,:focus-visible){transform:scale(1.18)}\n.ph-home .ph-grid button.poster158 .lift1512.stack162{isolation:isolate;aspect-ratio:2/3}\n.ph-home .ph-grid button.poster158 .lift1512.stack162>.ph-art{position:absolute;inset:6% 7% auto;width:86%!important;transform-origin:50% 54%;box-shadow:0 2px 5px #0009,0 5px 10px #0006}\n.ph-home .ph-grid button.poster158 .stack162>.ph-art:first-child{z-index:4}\n.ph-home .ph-grid button.poster158 .stack162>.ph-art:nth-child(2){z-index:3;transform:translate(-4%,1%) rotate(-7deg)}\n.ph-home .ph-grid button.poster158 .stack162>.ph-art:nth-child(3){z-index:2;transform:translate(5%,-1%) rotate(8deg)}\n.ph-home .ph-grid button.poster158 .stack162>.ph-art:nth-child(4){z-index:1;transform:translate(-1%,-3%) rotate(-11deg)}"
+        ],
+        [
+          "art.style.setProperty('box-shadow','3px -3px 0 #49414e, 6px -6px 0 #26222c, 0 7px 12px #0009','important')",
+          "if(vs.length>1){\n const pile=art.parentElement\n pile.classList.add('stack162')\n const back=vs.slice(1).sort((a,b)=>Number(!!b.m.cover)-Number(!!a.m.cover))\n for(const volume of back.slice(0,3)){\n const layer=pile.createDiv({cls:'ph-art'})\n layer.setAttribute('aria-hidden','true')\n cover(layer,volume)\n }\n }"
+        ],
+        [
+          "const star=(host,x,r)=>{",
+          "const first162='Favoritos Primeiro'\n const favOrder162=(a,b)=>Number(!!favorite(b))-Number(!!favorite(a))\n const star=(host,x,r)=>{"
+        ],
+        [
+          " if(t==='Estante'&&!path)Object.assign(p,{author126:'',shelf:'Todas',status:ongoing?states[0]:'',category:'Tudo',collection:'Todos',query9:'',finished:'',sort8:'recent',format8:'',platform15:''})",
+          " if(t==='Estante'&&!path)Object.assign(p,{author126:'',shelf:'Todas',status:ongoing?states[0]:'',category:'Tudo',collection:'Todos',query9:'',finished:'',sort8:'fav',format8:'',platform15:''})"
+        ],
+        [
+          " const change=name=>{Object.assign(p,{author126:'',query9:'',shelf:name,platform15:'',sort8:'recent',format8:'',category:'Tudo',collection:'Todos',status:'',finished:'',limit:this.size});redraw()};",
+          " const change=name=>{Object.assign(p,{author126:'',query9:'',shelf:name,platform15:'',sort8:'fav',format8:'',category:'Tudo',collection:'Todos',status:'',finished:'',limit:this.size});redraw()};"
+        ],
+        [
+          "dropdown('Ordem',[['recent','Recentes'],['old','Antigos'],['az','A – Z'],['score','Nota'],['high','Maior Progresso'],['low','Menor Progresso']],p.sort8||'recent',v=>{p.sort8=v;redraw()});",
+          "dropdown('Ordem',[['fav',first162],['recent','Recentes'],['old','Antigos'],['az','A – Z'],['score','Nota'],['high','Maior Progresso'],['low','Menor Progresso']],p.sort8||'fav',v=>{p.sort8=v;redraw()});"
+        ],
+        [
+          "const reset=action(filters,'rotate-ccw','Limpar Filtros',()=>{p.favShelf160=false;change(chosen)});reset.disabled=!(p.favShelf160||p.query9||p.status||p.finished||p.platform15||p.format8||p.author126||p.sort8&&p.sort8!=='recent'||p.category&&p.category!=='Tudo'||p.collection&&p.collection!=='Todos');",
+          "const reset=action(filters,'rotate-ccw','Limpar Filtros',()=>{p.favShelf160=false;change(chosen)});reset.disabled=!(p.favShelf160||p.query9||p.status||p.finished||p.platform15||p.format8||p.author126||p.sort8&&p.sort8!=='fav'||p.category&&p.category!=='Tudo'||p.collection&&p.collection!=='Todos');"
+        ],
+        [
+          " if(p.sort8==='old')show.sort((a,b)=>String(a.m.date||'9999').localeCompare(String(b.m.date||'9999')))",
+          " if(!p.sort8||p.sort8==='fav')show.sort(favOrder162)\n if(p.sort8==='old')show.sort((a,b)=>String(a.m.date||'9999').localeCompare(String(b.m.date||'9999')))"
+        ],
+        [
+          " const sort=choose9(tools,'Ordenar Autores',['A – Z','Mais Obras','Melhor Avaliação'],p.order160||'A – Z',v=>{p.order160=v;paint()})",
+          " const sort=choose9(tools,'Ordenar Autores',[first162,'A – Z','Mais Obras','Melhor Avaliação'],p.order160||first162,v=>{p.order160=v;paint()})"
+        ],
+        [
+          " found.sort((a,b)=>(sort.value==='Mais Obras'?b.books.length-a.books.length:sort.value==='Melhor Avaliação'?(b.m?.hearts||0)-(a.m?.hearts||0):0)||a.name.localeCompare(b.name,'pt-BR'))",
+          " found.sort((a,b)=>(sort.value===first162&&favOrder162(authorFile(a),authorFile(b)))||(sort.value==='Mais Obras'?b.books.length-a.books.length:sort.value==='Melhor Avaliação'?(b.m?.hearts||0)-(a.m?.hearts||0):0)||a.name.localeCompare(b.name,'pt-BR'))"
+        ],
+        [
+          " const sort=choose9(tools,'Ordenar Coleções',['A – Z','Recentes','Antigos','Por Tipo','Mais Completas','Menos Completas','Maior Progresso','Menor Progresso'],p.co9||'A – Z',v=>{p.co9=v;paint()});",
+          " const sort=choose9(tools,'Ordenar Coleções',[first162,'A – Z','Recentes','Antigos','Por Tipo','Mais Completas','Menos Completas','Maior Progresso','Menor Progresso'],p.co9||first162,v=>{p.co9=v;paint()});"
+        ],
+        [
+          " }).filter(({x,vs})=>(kind.value==='Todos os Tipos'||vs.some(w=>w.m.format===kind.value))&&(fits(x,q.value)||vs.some(w=>fits(w,q.value)))).sort((a,b)=>(sort.value.endsWith('Completas')&&ratioOrder126(a.owned,b.owned,sort.value.startsWith('Menos')))||",
+          " }).filter(({x,vs})=>(kind.value==='Todos os Tipos'||vs.some(w=>w.m.format===kind.value))&&(fits(x,q.value)||vs.some(w=>fits(w,q.value)))).sort((a,b)=>(sort.value===first162&&favOrder162(a.x,b.x))||(sort.value.endsWith('Completas')&&ratioOrder126(a.owned,b.owned,sort.value.startsWith('Menos')))||"
+        ],
+        [
+          "filter160{grid-template-columns:minmax(0,1.28fr)",
+          "filter160{grid-template-columns:minmax(138px,1.52fr)"
+        ],
+        [
+          "for(const book of a.books){\n const group=lookup(book.m.collection)",
+          "const target162=w=>{const g=lookup(w.m.collection);return g?.m.type==='collection'?g:w}\n for(const book of [...a.books].sort((a,b)=>favOrder162(target162(a),target162(b)))){\n const group=lookup(book.m.collection)"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "4629ac6a0da4fb373d3c58699bbd4951df83256c5ca689b4f21d4585ee080a13",
+      "after": "60e3f68526e1be52b110604e1d4765cfbc760807e6faed9e2b324d15e69f67da",
+      "edits": [
+        [
+          "\"version\": \"1.6.1\"",
+          "\"version\": \"1.6.2\""
+        ]
+      ]
+    }
+  ]
+}

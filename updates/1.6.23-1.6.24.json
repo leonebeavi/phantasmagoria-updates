@@ -1,0 +1,77 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.23",
+  "to": "1.6.24",
+  "files": [
+    {
+      "key": "core",
+      "before": "47922fa09ce4cb4394945be92f68ec0ba4a94ce66087fbc893e8ecd0962077d8",
+      "after": "0277d7e75ba22e0392023019451feaecaa4ac0eea1085e5b9c21f64eee001b82",
+      "edits": [
+        [
+          "function stars(host,initial,edit=false){",
+          "function average624(volumes){\n const values=volumes.map(v=>v.m.rating).filter(x=>typeof x==='number'||typeof x==='string').map(x=>Number(String(x).replace(',','.'))).filter(x=>x>0&&x<=5)\n if(!values.length)return null\n const value=values.reduce((a,b)=>a+b,0)/values.length\n const score=(Math.round((value+Number.EPSILON)*10)/10).toFixed(1).replace('.',',')\n return {score,label:'Média de '+score+' de 5 · '+values.length+(values.length===1?' volume avaliado':' volumes avaliados')}\n}\nfunction averageView624(host,volumes){\n const avg=average624(volumes)\n if(!avg)return\n const tag=host.createEl('span',{text:'★ '+avg.score,cls:'avg624'})\n tag.style.cssText='color:#e1b767;font-size:12px;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums'\n tag.title=avg.label;tag.setAttribute('aria-label',avg.label)\n return tag\n}\nfunction stars(host,initial,edit=false){"
+        ],
+        [
+          ".ph-home .bio160{display:grid;grid-template-columns:28% minmax(0,1fr);gap:18px;align-items:center;margin:20px 0;text-align:center}",
+          ".ph-home .bio160{display:grid;grid-template-columns:28% minmax(0,1fr);gap:18px;align-items:center;margin:9px 0 20px;text-align:center}"
+        ],
+        [
+          ".ph-home .bio160 .ph-stars{justify-content:center;margin:9px 0}\n.ph-home .bio160 button.rate618{--ph-ink:#ff565f;color:#ff747c!important;background:transparent!important;border-color:transparent!important;margin:5px auto 9px!important}\n.ph-home .bio160 .stats160{border-block:1px solid var(--background-modifier-border);padding:9px 0;font-size:12px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px clamp(10px,3vw,22px);font-variant-numeric:tabular-nums}\n.ph-home .bio160 .stats160>div{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}\n.ph-home .bio160 .stats160 .ph-icon svg{width:14px;height:14px;stroke-width:1.7}\n",
+          ".ph-home .ph-hero .p7-caption+.p134-authors{margin-block-start:-5px!important}\n.ph-home .ph-hero .p134-authors button.p134-name{margin-block:0!important}\n.ph-home .p7-fields.metrics624{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch;gap:2px;padding-block:5px;border-block:1px solid var(--background-modifier-border);container-type:inline-size}\n.ph-home .p7-fields.metrics624>.p7-field{display:grid!important;align-content:start;justify-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:15px auto;gap:3px;min-width:0;width:100%!important;height:auto!important;max-height:none!important;padding:3px 1px!important;margin:0!important;font-size:12px;line-height:15px;box-sizing:border-box}\n.ph-home .metrics624 .p7-field small{font-size:11px;color:var(--text-muted);font-weight:400}\n.ph-home .metrics624 .p7-value{display:flex;align-items:center;justify-content:center;gap:4px;min-height:17px;line-height:17px;font-size:12px;font-variant-numeric:tabular-nums}\n.ph-home .metrics624 .ph-stars{margin:0!important;justify-content:center;flex-wrap:nowrap;gap:1px!important;font-size:12px}\n.ph-home .metrics624 .ph-stars span{font-size:12px!important}\n.ph-home .metrics624 .ph-icon svg,.ph-home .metrics624 .p7-arc{width:13px;height:13px}\n@container(max-width:280px){.ph-home .metrics624 .ph-stars span{font-size:10px!important}.ph-home .metrics624 .ph-icon,.ph-home .metrics624 .p7-arc{display:none!important}}\n"
+        ],
+        [
+          " const field=(host,key,text,color,fn,ic)=>{\n const zone=host.createEl(fn?'button':'div',{cls:'p7-field'});\n if(fn)zone.onclick=fn;\n zone.createEl('small',{text:key});\n const val=zone.createEl('span',{cls:'p7-value'});val.style.color=color;zone.style.setProperty('--ph-ink',color);\n if(ic)icon(val,ic,color);if(text)val.createEl('span',{text});return val\n };\n",
+          ""
+        ],
+        [
+          "const authorView160=(a,native)=>{",
+          " const field=(host,key,text,color,fn,ic)=>{\n const zone=host.createEl(fn?'button':'div',{cls:'p7-field'});\n if(fn)zone.onclick=fn;\n zone.createEl('small',{text:key});\n const val=zone.createEl('span',{cls:'p7-value'});val.style.color=color;zone.style.setProperty('--ph-ink',color);\n if(ic)icon(val,ic,color);if(text)val.createEl('span',{text});return val\n };\nconst authorView160=(a,native)=>{"
+        ],
+        [
+          " if(m.hearts)hearts160(side,m.hearts)\n else button(side,'Avaliar',edit).addClass('rate618')\n if(m.summary)side.createEl('p',{text:m.summary})\n const stats=side.createDiv({cls:'stats160'})\n for(const [label,key,color,count] of [\n ['Acervo','bookmark',P,a.books.filter(x=>x.m.owned).length],\n ['Concluídas','check-circle',G,a.books.filter(x=>x.m.status===states[1]).length]\n ]){\n const item=stats.createDiv()\n icon(item,key,color)\n item.lastElementChild.setAttribute('aria-hidden','true')\n item.createEl('span',{text:label+' · '+count})\n }\n",
+          " const stats=side.createDiv({cls:'p7-fields metrics624'})\n field(stats,'Acervo',String(a.books.filter(x=>x.m.owned).length),P,null,'bookmark')\n field(stats,'Concluídas',String(a.books.filter(x=>x.m.status===states[1]).length),G,null,'check-circle')\n const hearts=field(stats,'Avaliação',m.hearts?'':'Avaliar',m.hearts?'#ff747c':Y,edit)\n if(m.hearts)hearts160(hearts,m.hearts)\n if(m.summary)side.createEl('p',{text:m.summary})\n"
+        ],
+        [
+          " const details=banner.createDiv({cls:'p7-fields'});",
+          " const details=banner.createDiv({cls:'p7-fields metrics624'});"
+        ],
+        [
+          " banner.addClass(\"collection123\");smart(root,x,volumes);prose(x);list('Volumes',volumes,null,p.limit,posters1517(root,true));return",
+          " const avgHost=field(details,'Avaliação','',Y)\n if(!averageView624(avgHost,volumes)){avgHost.setText('—');avgHost.style.color='var(--text-muted)';avgHost.setAttribute('aria-label','Sem avaliações')}\n banner.addClass(\"collection123\");smart(root,x,volumes);prose(x);list('Volumes',volumes,null,p.limit,posters1517(root,true));return"
+        ],
+        [
+          " foot.createDiv({cls:'line158',text:'Acervo · '+owned+' / '+total})",
+          " const count624=foot.createDiv({cls:'line158'})\n count624.createEl('span',{text:'Acervo · '+owned+' / '+total})\n if(averageView624(count624,vs))count624.style.cssText='display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 5px'"
+        ],
+        [
+          " head.createEl('small',{text:(vs.length===1?'1 volume':vs.length+' volumes')+(x.m.total?'':vs.length===1?' cadastrado':' cadastrados')});",
+          " const count624=head.createEl('small',{text:(vs.length===1?'1 volume':vs.length+' volumes')+(x.m.total?'':vs.length===1?' cadastrado':' cadastrados')})\n if(averageView624(count624,vs))count624.lastElementChild.style.marginInlineStart='8px'"
+        ],
+        [
+          "Documentação · v1.6.23",
+          "Documentação · v1.6.24"
+        ],
+        [
+          "Diagnóstico · 1.6.23",
+          "Diagnóstico · 1.6.24"
+        ],
+        [
+          "VERSION140='1.6.23",
+          "VERSION140='1.6.24"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "1a98c53284e9c4a5f3546bf0bd05777c35eb6f4f6c766a0c396e5a1c66149873",
+      "after": "33ebf53062376573a2700f70426ee206c9326962261b6ed90510957c347ed3f2",
+      "edits": [
+        [
+          "1.6.23",
+          "1.6.24"
+        ]
+      ]
+    }
+  ]
+}

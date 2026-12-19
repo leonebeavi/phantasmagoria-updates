@@ -1,0 +1,65 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.40",
+  "to": "1.6.41",
+  "files": [
+    {
+      "key": "core",
+      "before": "f312b7382185f680f7d33e6202633b1bcf94eaef10d7d2d3768d2bac56c28a92",
+      "after": "a8c29cd4b594d08d7a3603e6c485fc458e0123d73541e8d248371e657733ed5b",
+      "edits": [
+        [
+          ".ph-home.ph-home .corner161>button.shop634{position:absolute;left:-7px;bottom:-10px;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:30px!important;height:30px!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s,opacity .18s,filter .18s}",
+          ".ph-home.ph-home .corner161>button.shop634{position:absolute;left:auto!important;right:21px!important;bottom:-10px;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:26px!important;min-width:0!important;height:30px!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s,opacity .18s,filter .18s}\n.ph-home.ph-home .corner161:has(>button.shop634)>button.echo-star{width:26px!important;min-width:0!important;right:-5px!important}\n.ph-home .corner161:has(>button.shop634) .poster158 .foot158{padding-bottom:8px}\n"
+        ],
+        [
+          ".ph-home .corner161:has(>button.shop634) .poster158 .foot158{padding-bottom:8px}",
+          ".ph-home.ph-home .corner161:has(>button.shop634) .poster158 .foot158{padding-bottom:8px}\n.ph-home.ph-home .corner161:has(>button.shop634)>button:is(.shop634,.echo-star){transform:none!important}\n.ph-home .corner161:has(>button.shop634)>button:is(.shop634,.echo-star) svg{transition:transform .18s}\n.ph-home .corner161:has(>button.shop634)>button:is(.shop634,.echo-star):is(:hover,:focus-visible,:active) svg{transform:scale(1.18)}"
+        ],
+        [
+          "()=>inspectVault(this)",
+          "()=>inspectVault(this,pickFocus)"
+        ],
+        [
+          "async function inspectVault(core){",
+          "async function inspectVault(core,pickFocus){"
+        ],
+        [
+          " const warn=(f,text)=>{\n errors++\n const row=f?button(alerts,'',()=>{box.close();core.openNative(f)}):alerts.createDiv()\n row.addClass('diag-alert')\n row.createEl('strong',{text:f?f.basename+' ↗':'Alerta'})\n row.createEl('small',{text})\n }\n",
+          " const recount=()=>info.setText(rows.length+(rows.length===1?' ficha':' fichas')+' · '+errors+(errors===1?' alerta':' alertas'))\n const refresh=()=>{box.close();inspectVault(core,pickFocus)}\n button(head,'Reverificar',refresh)\n const resolveCover=(m,f)=>m.cover&&core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\\[\\[|\\]\\]$/g,'').split('|')[0],f.path)\n const linked=img=>Object.values(core.app.metadataCache.resolvedLinks||{}).some(refs=>refs[img.path])||v.getMarkdownFiles().some(f=>resolveCover(core.meta(f),f)?.path===img.path)\n function warn(f,text,img){\n errors++\n const row=alerts.createDiv({cls:'diag-alert'})\n const actions=row.createDiv()\n actions.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px'\n const title=actions.createEl('strong',{text:img?'Capa sem vínculo':f?f.basename:'Foco ausente'})\n title.style.cssText='margin-right:auto;font-size:13px'\n const detail=row.createEl('small',{text})\n const done=message=>{row.remove();errors--;recount();stamp.setText(message);core.refresh()}\n if(img){\n button(actions,'Ver capa',()=>{\n const viewer=new Modal(core.app)\n viewer.titleEl.setText(img.basename)\n const photo=viewer.contentEl.createEl('img')\n photo.alt=img.basename;photo.src=v.getResourcePath(img)\n photo.style.cssText='display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto'\n viewer.open()\n })\n const path=img.path,mtime=img.stat?.mtime\n const validate=()=>{\n if(v.getAbstractFileByPath(path)!==img||img.stat?.mtime!==mtime||linked(img))throw Error('A capa mudou ou já está vinculada. Reverifique o diagnóstico.')\n }\n button(actions,'Vincular',()=>{\n const dlg=new Modal(core.app),host=dlg.contentEl\n utility618(dlg);dlg.titleEl.setText('Vincular capa')\n const group=host.createDiv()\n group.style.cssText='display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center'\n const thumb=group.createEl('img');thumb.src=v.getResourcePath(img);thumb.alt=img.basename\n thumb.style.cssText='width:76px;max-height:120px;object-fit:contain;border-radius:4px'\n const fields=group.createDiv()\n const name=w=>w.m.title||w.f.basename\n const available=rows.filter(w=>w.m.type==='work'&&!imageFile(resolveCover(w.m,w.f))).sort((a,b)=>name(a).localeCompare(name(b),'pt-BR',{numeric:true}))\n const matches=available.filter(w=>[name(w),w.f.basename].some(n=>brWords(n)===brWords(img.basename)))\n const choose=formField(fields,'Obra',matches.length===1?matches[0].f.path:'',[['','Selecione a obra'],...available.map(w=>[w.f.path,w.f.basename])])\n choose.style.cssText='display:block;width:100%;margin:6px 0'\n fields.createEl('small',{text:available.length?'Apenas obras sem capa válida.':'Nenhuma obra sem capa. Cadastre a obra antes de vincular.'})\n const foot=host.createDiv({cls:'ph-foot'})\n button(foot,'Cancelar',()=>dlg.close())\n const save=button(foot,'Vincular capa',async()=>{\n const w=available.find(x=>x.f.path===choose.value)\n if(!w||save.disabled)return\n save.disabled=true\n try{\n validate()\n await core.app.fileManager.processFrontMatter(w.f,data=>{\n if(!['obra','work'].includes(data.type)||imageFile(resolveCover(data,w.f))||v.getAbstractFileByPath(path)!==img)throw Error('A ficha ou a capa mudou. Reverifique o diagnóstico.')\n data.cover='[['+path+']]'\n })\n dlg.close();done('Capa vinculada · '+name(w))\n }catch(e){save.disabled=false;new Notice(e.message)}\n },true)\n choose.onchange=()=>save.disabled=!choose.value;choose.onchange();dlg.open()\n },true)\n const trash=button(actions,'Lixeira',async()=>{\n if(!await ask(core.app,'Mover capa para a lixeira?',path+'\\nConfira se a imagem está em uso em algum rascunho.'))return\n try{validate();await core.app.fileManager.trashFile(img);done('Capa movida para a lixeira.')}catch(e){new Notice(e.message)}\n })\n trash.style.setProperty('--tone618','#ea8985')\n return\n }\n if(!f){\n button(actions,'Escolher obra',()=>{box.close();pickFocus()},true)\n return\n }\n const type=by.get(f.path)?.m.type\n button(actions,'Abrir ficha',()=>{box.close();core.openNative(f)})\n if(text.startsWith('Identificador repetido')||!labelType[type]){\n button(actions,'Abrir Markdown',()=>{box.close();core.openResource(f,{mode:'source'})})\n }else{\n const label=text==='Capa ausente'?'Corrigir capa':text==='Volumes acima do total'?'Ajustar total':text.startsWith('Conferir vínculo')?'Editar vínculo':text.startsWith('Conferir data')?'Revisar progresso':'Editar ficha'\n button(actions,label,()=>new Entry(core,type,f).open(),true)\n }\n }\n"
+        ],
+        [
+          "const used=new Set(all.map(x=>String(x.m.cover||'').replace(/^!?\\[\\[|\\]\\]$/g,'')))\nfor(const img of v.getFiles())if(img.path.startsWith('Anexos/Capas/')&&!used.has(img.path)&&!Object.values(core.app.metadataCache.resolvedLinks||{}).some(refs=>refs[img.path]))warn(null,'Capa sem vínculo aparente · '+img.path)\n stamp.setText(new Date().toLocaleString('pt-BR')+' · Nenhuma alteração.')\n info.setText(rows.length+(rows.length===1?' ficha':' fichas')+' · '+errors+(errors===1?' alerta':' alertas'))\n",
+          "const used=new Set(documents.map(({m,f})=>resolveCover(m,f)?.path).filter(Boolean))\n for(const refs of Object.values(core.app.metadataCache.resolvedLinks||{}))for(const path of Object.keys(refs))used.add(path)\n for(const img of v.getFiles())if(img.path.startsWith('Anexos/Capas/')&&imageFile(img)&&!used.has(img.path))warn(null,img.path,img)\n stamp.setText(new Date().toLocaleString('pt-BR'))\n recount()\n"
+        ],
+        [
+          " bar.prepend(install)",
+          " bar.prepend(install)\n bar.style.setProperty('direction','ltr','important')\n install.style.setProperty('grid-column','1','important')\n install.style.setProperty('grid-row','1','important')\n install.style.setProperty('order','-1','important')"
+        ],
+        [
+          "Documentação · v1.6.40",
+          "Documentação · v1.6.41"
+        ],
+        [
+          "Diagnóstico · 1.6.40",
+          "Diagnóstico · 1.6.41"
+        ],
+        [
+          "VERSION140='1.6.40",
+          "VERSION140='1.6.41"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "5dae61b7c47e39c5833e186dd6ef68e8b46db3670a433496dc866cad503ea404",
+      "after": "cdc2ddcf1860730ba72ae642f11b9ede3736c884d3b934231a2daf51e5231a44",
+      "edits": [
+        [
+          "1.6.40",
+          "1.6.41"
+        ]
+      ]
+    }
+  ]
+}

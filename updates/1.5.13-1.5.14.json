@@ -1,0 +1,53 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.13",
+  "to": "1.5.14",
+  "files": [
+    {
+      "key": "core",
+      "before": "f15a1704d1aee5f1599611aad65b3fa6ab30701473cb61fa9ba6b9c903434dd4",
+      "after": "a73ae7d98b6e02c5e980d3a05f48994d9e31d308aa214a69145b67327ed01526",
+      "edits": [
+        [
+          "Documentação · v1.5.13",
+          "Documentação · v1.5.14"
+        ],
+        [
+          "Diagnóstico · 1.5.13",
+          "Diagnóstico · 1.5.14"
+        ],
+        [
+          "const VERSION140='1.5.13'",
+          "const VERSION140='1.5.14'"
+        ],
+        [
+          "sway1512 800ms ease-in-out -400ms",
+          "sway1512 680ms ease-in-out -340ms"
+        ],
+        [
+          "card.style.setProperty('--wash158',color+'0c')",
+          "card.style.setProperty('--hue',(mediaIcons[m.category]||mediaIcons[categoryOf(m.format)]||kinds.work)[1])"
+        ],
+        [
+          "background:linear-gradient(132deg,#eee6ff12,transparent 46%,#ddd2ff06 70%,transparent 85%),linear-gradient(180deg,transparent 55%,var(--wash158)),#18171bb8;\n border-color:#d9cdf425;box-shadow:inset 0 1px 0 #fff1,inset 1px 0 0 #ffffff07,0 4px 12px -4px #0007;\n -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);",
+          "background:linear-gradient(38deg,color-mix(in srgb,var(--hue) 13%,transparent),transparent 54%),#121112;\n border-color:color-mix(in srgb,var(--hue) 18%,#191819);box-shadow:0 4px 12px -5px #0008;\n "
+        ],
+        [
+          ".ph-home .ph-grid button.poster158:is(:hover,:focus-visible){z-index:2}",
+          ".ph-home .ph-grid button.ph-card.poster158:is(:hover,:focus-visible){z-index:2;background-color:#161516!important;border-color:color-mix(in srgb,var(--hue) 60%,#191819)!important;box-shadow:0 4px 15px -5px color-mix(in srgb,var(--hue) 27%,transparent)}"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "9a5309ce73248282eaff80467f29a0c93b750971e55e48a1ec56a0d1486883ba",
+      "after": "f9f0fb0e4d415e40df9f405672370938e31849ef0c8e7bf074b2b9569b64b1af",
+      "edits": [
+        [
+          "\"version\": \"1.5.13\"",
+          "\"version\": \"1.5.14\""
+        ]
+      ]
+    }
+  ]
+}

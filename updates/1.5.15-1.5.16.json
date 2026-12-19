@@ -1,0 +1,137 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.15",
+  "to": "1.5.16",
+  "files": [
+    {
+      "key": "core",
+      "before": "4f6cb2d48c565e5641b2ff4288f799b0867090fab439dd51873b23e44f7d0fae",
+      "after": "dee88d42cb4fcf2b92342a1a9f52f9d4bf829f4927e3840df948996eba77a641",
+      "edits": [
+        [
+          "Documentação · v1.5.15",
+          "Documentação · v1.5.16"
+        ],
+        [
+          "Diagnóstico · 1.5.15",
+          "Diagnóstico · 1.5.16"
+        ],
+        [
+          "const VERSION140='1.5.15'",
+          "const VERSION140='1.5.16'"
+        ],
+        [
+          " if(chosen==='Todas'&&!p.query9&&!p.author126&&!p.status&&!p.finished&&!p.format8&&(!p.category||p.category==='Tudo')&&(!p.collection||p.collection==='Todos')){\n const demo=results.createEl('details',{cls:'preview158'})\n const key='ph-preview158-'+(this.app.vault.getName?.()||'')\n demo.createEl('summary',{text:'Exemplos da Estante'})\n try{demo.open=localStorage.getItem(key)!=='hidden'}catch{demo.open=true}\n demo.ontoggle=()=>{try{localStorage.setItem(key,demo.open?'show':'hidden')}catch{}}\n const grid=demo.createDiv({cls:'ph-grid'})\n const samples=[\n ['Arquivo da Maré','Lia Fontes; Rui Mar','Mangá',0,48,128,4.5,'#10333b','#94e1c5'],\n ['O Jardim de Vidro','Cora Nunes','Livro',2,0,320,null,'#361636','#ffab96'],\n ['Véspera','Estúdio Alga','Filme',1,0,0,5,'#211723','#eb5440'],\n ['As Casas que Dormem sob o Sal','Eva Luz','Livro',3,209,280,3.5,'#231c48','#c0abff']]\n samples.forEach(([name,creator,format,state,position,total,rating,bg,ink],i)=>{\n const lines=Array.from({length:27},(_,k)=>'<ellipse rx=\"'+(28+k*3)+'\" ry=\"'+(105-k*2)+'\" transform=\"rotate('+(i*23+k*(i+1)*2)+')\"/>').join('')\n const svg='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"450\"><rect width=\"300\" height=\"450\" fill=\"'+bg+'\"/><g fill=\"'+ink+'\" text-anchor=\"middle\" font-family=\"serif\"><text x=\"150\" y=\"64\" font-size=\"21\" letter-spacing=\"2\">'+name.split(' ').slice(0,i===1?2:3).join(' ').toUpperCase()+'</text><text x=\"150\" y=\"91\" font-size=\"21\">'+name.split(' ').slice(i===1?2:3).join(' ').toUpperCase()+'</text><g transform=\"translate(150 235)\" fill=\"none\" stroke=\"'+ink+'\" stroke-width=\"1.2\">'+lines+'</g><circle cx=\"150\" cy=\"235\" r=\"19\"/><text x=\"150\" y=\"403\" font-size=\"14\" letter-spacing=\"3\">'+format.toUpperCase()+'</text></g></svg>'\n poster158(grid,{m:{title:name,creator,format,status:states[state],position,total,rating}},'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))\n })\n }\n",
+          ""
+        ],
+        [
+          " .ph-home .preview158{margin:20px 0 0;border-top:1px solid var(--background-modifier-border)}\n .ph-home .preview158 summary{cursor:pointer;color:var(--text-muted);font-size:12px;padding:10px 0}\n .ph-home .preview158 .poster158:disabled{opacity:1!important;cursor:default;filter:none!important}\n",
+          ""
+        ],
+        [
+          "const poster158=(host,x,demo)=>",
+          "const poster158=(host,x)=>"
+        ],
+        [
+          " if(demo)card.disabled=true\n else card.onclick=()=>open(x)",
+          " card.onclick=()=>open(x)"
+        ],
+        [
+          " if(demo){const img=art.createEl('img');img.src=demo;img.alt=title(x)}\n else cover(art,x)",
+          " cover(art,x)"
+        ],
+        [
+          "create=(k,parent)=>k==='obra'&&!parent?",
+          "create=(k,parent)=>k==='collection'&&!parent?intake150(this,true,null,null,'',false,true):k==='obra'&&!parent?"
+        ],
+        [
+          "query155='',rapid=false){",
+          "query155='',rapid=false,seriesMode=false){\n let groupName='',groupSize=''"
+        ],
+        [
+          "reset(batch?'Importar em Lote':pick155?",
+          "reset(seriesMode?'Nova Coleção':batch?'Importar em Lote':pick155?"
+        ],
+        [
+          "const note=small(area,'Títulos fora",
+          "if(seriesMode){\n const top=row(area,'minmax(0,2fr) minmax(90px,1fr)')\n const name=formField(top,'Nome da Coleção',groupName),size=formField(top,'Total de Volumes',groupSize)\n size.inputMode='numeric';size.placeholder='Opcional'\n name.oninput=()=>groupName=name.value.trim()\n size.oninput=()=>groupSize=size.value.trim()\n }\n const note=small(area,seriesMode?'Digite os volumes que você tem (1–3, 5), liste ISBNs ou cole o JSON da coleção.':'Títulos fora"
+        ],
+        [
+          "input.placeholder=batch?",
+          "input.placeholder=seriesMode?'1-3, 5 ou um ISBN por linha':batch?"
+        ],
+        [
+          "button(foot,'Voltar',()=>{d.close();intake150(core,false,other)})",
+          "if(seriesMode)button(foot,'Cadastro Manual',()=>{d.close();new Entry(core,'collection').open()})\n else button(foot,'Voltar',()=>{d.close();intake150(core,false,other)})"
+        ],
+        [
+          "button(foot,'Revisar Lote',()=>{try{run(table150(input.value))}",
+          "button(foot,seriesMode?'Revisar Coleção':'Revisar Lote',()=>{try{\n const nums=input.value.trim().replace(/[–—]/g,'-')\n if(seriesMode&&/^\\d{1,5}(?:\\s*[-,]\\s*\\d{1,5})*$/.test(nums)&&!isbnShape130(nums)){\n if(!groupName)throw Error('Informe o nome da coleção.')\n run(parseVolumes(nums).map(n=>({titulo:groupName+' Vol. '+n,volume:n})))\n }else run(table150(input.value))\n }"
+        ],
+        [
+          "const collection=get('colecao','serie','series','collection')",
+          "const collection=get('colecao','serie','series','collection'),groupTotal=get('volumes','total de volumes','collectiontotal')"
+        ],
+        [
+          "return {title,isbn,author,format,collection,volume:get",
+          "return {title,isbn,author,format,collection,groupTotal,volume:get"
+        ],
+        [
+          "collection:take('collection'),suggest:",
+          "collection:take('collection'),groupTotal:seed.groupTotal||'',suggest:"
+        ],
+        [
+          "if(all.every(x=>!x.title&&!x.isbn))",
+          "if(seriesMode){\n const name=groupName||all.find(x=>x.collection)?.collection\n if(!name||!clean(name))throw Error('Informe o nome da coleção.')\n for(const x of all){\n if(x.collection&&brWords(x.collection)!==brWords(name))throw Error('Use uma coleção por vez.')\n x.collection=name;x.groupTotal=groupSize||x.groupTotal\n }\n }\n if(all.every(x=>!x.title&&!x.isbn))"
+        ],
+        [
+          "if(m.collection&&!clean(m.collection))",
+          "if(m.collection&&m.groupTotal&&(!/^[1-9]\\d{0,4}$/.test(m.groupTotal)||+m.groupTotal>10000||+m.volume>+m.groupTotal))return 'Confira o total de volumes'\n if(m.collection&&!clean(m.collection))"
+        ],
+        [
+          "const meta={title:m.collection,type:'collection',date:date()}",
+          "const meta={title:m.collection,type:'collection',date:date()};if(m.groupTotal)meta.total=+m.groupTotal"
+        ],
+        [
+          "reset('Revisar Lote')",
+          "reset(seriesMode?'Revisar Coleção':'Revisar Lote')"
+        ],
+        [
+          "small(detail,[m.format,m.publisher,m.acervo]",
+          "if(m.collection)small(detail,[m.collection,m.volume?'Vol. '+m.volume:'',m.groupTotal?'de '+m.groupTotal:''].filter(Boolean).join(' · '),'var(--mint)')\n small(detail,[m.format,m.publisher,m.acervo]"
+        ],
+        [
+          "const datalist=area.createEl('datalist');datalist.id='ph-series-",
+          "if(seriesMode||m.groupTotal)field(row(area,'1fr'),'groupTotal','Total de Volumes').inputMode='numeric'\n const datalist=area.createEl('datalist');datalist.id='ph-series-"
+        ],
+        [
+          "const reason=check150(x.m)||(seen.some(b=>duplicate150(b,x.m))?",
+          "const reason=check150(x.m)||(seriesMode&&(!x.m.collection||!x.m.volume)?'Informe a coleção e o volume':'')||(seen.some(b=>duplicate150(b,x.m))?"
+        ],
+        [
+          "const stem=[m.title,m.volume].filter(Boolean).join(' - ')",
+          "const stem=volume150(m.title).volume===String(m.volume)?m.title:[m.title,m.volume].filter(Boolean).join(' - ')"
+        ],
+        [
+          "new Entry(core,'collection').open()",
+          "const entry=new Entry(core,'collection');entry.seed1516={title:groupName,total:groupSize};entry.open()"
+        ],
+        [
+          "m=doc?.m||{};this.original=src;this.base=signature(src);",
+          "m=doc?.m||this.seed1516||{};this.original=src;this.base=signature(src);"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "934494a471b718ca78ece9441e1fc15b695e95f69dfb5fd1faef50a5284c9e89",
+      "after": "0883a32690e156f59abb723d2200ac15554f1c7390f9b412e5b5786f0966c9ea",
+      "edits": [
+        [
+          "\"version\": \"1.5.15\"",
+          "\"version\": \"1.5.16\""
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.10",
+  "to": "1.6.11",
+  "files": [
+    {
+      "key": "core",
+      "before": "b9befa52e1392aa376ebb1ebd4a7a440919e3dc12018bce8a6a90fd9dedd7c50",
+      "after": "2a8ebe3a0b4337904284f0a9c9b570dc03b67b987b46a136c05dfc6420e1b97f",
+      "edits": [
+        [
+          "Documentação · v1.6.10",
+          "Documentação · v1.6.11"
+        ],
+        [
+          "Diagnóstico · 1.6.10",
+          "Diagnóstico · 1.6.11"
+        ],
+        [
+          "const VERSION140='1.6.10'",
+          "const VERSION140='1.6.11'"
+        ],
+        [
+          " if(key==='portraits'){",
+          " if(['olPeople','jikanPeople','tvPeople'].includes(key)){\n const norm=s=>folded(s).replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().split(' ').sort().join(' ')\n const same=s=>!!norm(value)&&norm(s)===norm(value)\n if(key==='olPeople'){\n const data=await api('https://openlibrary.org/search/authors.json?q='+q+'&limit=10')\n return (data.docs||[]).filter(a=>/^OL\\d+A$/.test(a.key)&&[a.name,...(a.alternate_names||[])].some(same)).slice(0,3).map(a=>({url:'https://covers.openlibrary.org/a/olid/'+a.key+'-L.jpg?default=false',name:a.name,source:'Open Library',credit:'https://openlibrary.org/authors/'+a.key,rank:75}))\n }\n if(key==='tvPeople'){\n const data=await api('https://api.tvmaze.com/search/people?q='+q)\n return data.map(r=>r.person).filter(a=>same(a.name)&&a.image?.original?.startsWith('https://static.tvmaze.com/')).slice(0,3).map(a=>({url:a.image.original,name:a.name,source:'TVmaze',credit:a.url,rank:65}))\n }\n const people=await api('https://api.jikan.moe/v4/people?q='+q+'&limit=10')\n const a=people.data?.find(a=>[a.name,...(a.alternative_names||[]),(a.family_name||'')+(a.given_name||'')].some(same))\n if(!a)return []\n const pics=[a.images]\n if(Number.isInteger(a.mal_id))try{pics.push(...(await api('https://api.jikan.moe/v4/people/'+a.mal_id+'/pictures')).data)}catch{}\n return pics.map(i=>i?.jpg?.image_url).filter(u=>u?.startsWith('https://cdn.myanimelist.net/')&&!u.includes('questionmark')).slice(0,15).map(url=>({url,name:a.name,source:'MyAnimeList · Jikan',credit:a.url,rank:80}))\n }\n if(key==='portraits'){"
+        ],
+        [
+          "['portraits','wikipt','wikien','preset']",
+          "['preset','portraits','wikipt','wikien','olPeople','jikanPeople','tvPeople']"
+        ],
+        [
+          "const known=key==='preset'&&info.preset(term)",
+          "const maruo=key==='preset'&&['suehiro maruo','maruo suehiro','丸尾末広','丸尾末廣'].includes(folded(term).replace(/[,、]/g,'').replace(/ +/g,' '))\n const known=key==='preset'&&info.preset(maruo?'Suehiro Maruo':term)"
+        ],
+        [
+          "answered++\n if(n!==serial)return",
+          "answered++\n if(maruo&&known){\n for(const file of ['_C0A1319_re0627_B.jpg','_C0A1646_re0627.jpg'])items.push({...items[0],url:'https://wpb.shueisha.co.jp/news/entertainment/2023/images/'+file,rank:95})\n items.push({name:term,url:'https://phantasmic.com/cdn/shop/collections/marup_2000x.jpg?v=1665004766',source:'Phantasmic',credit:'https://phantasmic.com/collections/suehiro-maruo-1/illustration',rank:90})\n }\n if(n!==serial)return"
+        ],
+        [
+          " const pending=[]\n for(const row of notes)",
+          " const dayAgo=n=>{const t=new Date(date()+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10)}\n const linked=notes.find(r=>r.m.title==='Arquivo da Maré Vol. 2').path\n const book=add('Obras',{type:'work',title:'O Farol de Dentro',creator:'Eva Luz',format:'Livro',category:categoryOf('Livro'),date:dayAgo(3),owned:true,status:states[1],total:144,position:144,rating:4.5,reviewDay:dayAgo(1),reviewClock:'21:30',review:'O faroleiro passa o livro inteiro contando os barcos que voltam. Só na última página percebi que ele nunca contou os que saíram. Voltei ao primeiro capítulo com um arrepio.'},'## Histórico\\n\\n'+block(dayAgo(3),states[0],'O desenho da costa muda a cada capítulo. Quero comparar os mapas quando terminar.',{heading:'A ilha está encolhendo',time:'19:10',n:62,total:144,u:unit('Livro')})+'\\n'+block(dayAgo(1),states[1],'',{time:'21:10',n:144,total:144,u:unit('Livro')}))\n for(const [type,title,days,noteTime,work,body] of [\n ['thought','Depois da chuva',0,'00:12','','Terminei de ler com a janela aberta. Por alguns minutos, o barulho dos pneus na rua parecia o mar do livro.'],\n ['quote','A luz da escada',1,'20:45',book,'“Deixei a luz acesa para que a casa soubesse voltar.”'],\n ['idea','Um mapa feito de sons',2,'18:35','','Desenhar o bairro de olhos fechados. Começar pelo portão do vizinho, depois o sino da padaria e a árvore cheia de maritacas.'],\n ['note','O relógio da estação',2,'16:22',linked,'Na página 38, os ponteiros estão na mesma posição da capa do primeiro volume. Conferir se a maré também é a mesma.']\n ])add('Diário/_Annotations',{type,title,date:dayAgo(days),noteTime,work},body)\n const pending=[]\n for(const row of notes)"
+        ],
+        [
+          "['Autores','Coleções','Obras'])if(!await v.adapter",
+          "['Autores','Coleções','Obras','Diário','Diário/_Annotations'])if(!await v.adapter"
+        ],
+        [
+          "text:kind+' · '+stamp(n.m.date)",
+          "text:diary?[kind,n.m.noteTime].filter(Boolean).join(' · '):kind+' · '+stamp(n.m.date)"
+        ],
+        [
+          "(rec?.data.heading?'Comentário · ':'')+stamp(d)+(time?' · '+time:'')",
+          "[rec?.data.heading?'Comentário':'',time].filter(Boolean).join(' · ')"
+        ],
+        [
+          "for(const e of rows.slice(0,p.limit))if(e.rec||e.review)comment(e);else noteCard(out,e.x,lookup(e.x.m.work)?.f,true);",
+          "out.addClass('journal611')\n let lastDay=null\n for(const e of rows.slice(0,p.limit)){\n const day=String(e.d||'')\n if(day!==lastDay){\n const t=new Date(day+'T12:00:00')\n const label=day===date()?'Hoje':isNaN(t)?'':t.toLocaleDateString('pt-BR',{weekday:'long'})\n const head=out.createDiv({cls:'day611'})\n head.createEl('strong',{text:label})\n head.createEl('span',{text:isNaN(t)?stamp(day)||'Sem data':t.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})})\n lastDay=day\n }\n const work=e.rec||e.review?e.x:lookup(e.x.m.work)\n if(e.rec||e.review)comment(e);else noteCard(out,e.x,work?.f,true)\n const card=out.lastElementChild\n card.dataset.kind=e.review?'review':e.rec?'comment':e.x.m.type\n if(work?.m.type==='work'){\n const art=card.createDiv({cls:'art611'})\n cover(art,work);art.onclick=()=>open(work);art.title=title(work)\n gray160(art,work)\n }\n }\n"
+        ],
+        [
+          ".ph-home.ph-journal .ph-prose{--ph-ink:var(--note-color)}",
+          ".ph-home.ph-journal .ph-prose{--ph-ink:var(--note-color)}\n.ph-home .day611{display:flex;align-items:center;gap:9px;color:var(--text-muted);font-size:11px;margin:23px 0 10px}\n.ph-home .day611 strong{font-size:12px;letter-spacing:.05em;color:#86cbb8;text-transform:capitalize}\n.ph-home .day611:after{content:\"\";flex:1;height:1px;background:linear-gradient(90deg,#80c4b94a,transparent)}\n.ph-home .journal611 .ph-note-card{--wash:color-mix(in srgb,var(--ph-ink) 9%,transparent);background:linear-gradient(115deg,var(--wash),transparent 80%);border:1px solid color-mix(in srgb,var(--ph-ink) 24%,transparent);border-radius:9px;padding:12px 40px 13px 15px;margin:10px 0;transition:border-color .2s}\n.ph-home .journal611 .ph-note-card:hover{border-color:color-mix(in srgb,var(--ph-ink) 65%,transparent)}\n.ph-home .journal611 .ph-note-card:has(.art611){padding-left:79px;min-height:101px}\n.ph-home .journal611 .art611{position:absolute;top:13px;left:13px;width:50px;cursor:pointer;transition:transform .2s}\n.ph-home .journal611 .art611:hover{transform:rotate(-2deg) scale(1.07);filter:none!important}\n.ph-home .journal611 .art611 img{display:block;width:50px;height:75px;object-fit:cover;border-radius:4px;box-shadow:0 4px 10px #0006;margin:0}\n.ph-home .journal611 .ph-eventhead :is(.ph-note-link,strong){font-size:14px!important;font-weight:600;color:var(--ph-ink)!important;white-space:normal}\n.ph-home .journal611 .ph-comment{margin-top:5px;line-height:1.6;font-size:14px}\n.ph-home .journal611 [data-kind=quote] .ph-comment :is(div,p),.ph-home .journal611 [data-kind=thought] .ph-comment :is(div,p){font:16px/1.55 Georgia,serif}\n.ph-home .journal611 [data-kind=quote] .ph-comment{border-left:2px solid var(--ph-ink);padding-left:10px}\n"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "fe2c84672f6b3f49b867a055557df95c1ebf48ebe9ae2428e2c4342358709ab1",
+      "after": "96463e481ef94ca7d9c58ed6bfcbcd600f66454dd501bdad08c9896af7d7b756",
+      "edits": [
+        [
+          "\"version\": \"1.6.10\"",
+          "\"version\": \"1.6.11\""
+        ]
+      ]
+    }
+  ]
+}

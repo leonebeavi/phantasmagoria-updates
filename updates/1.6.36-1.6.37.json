@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.36",
+  "to": "1.6.37",
+  "files": [
+    {
+      "key": "core",
+      "before": "9ffe5b265e6b9a2ceb65d992f9f6a616565ae738591b999ef14bb342e3a3ef74",
+      "after": "0a34b1c6bfd4181a9bfc0292b0f66b6ce88c6c6561f3c5f7b367e38f8be7b440",
+      "edits": [
+        [
+          ".ph-home.ph-home .corner161>a.shop634{position:absolute;left:-7px;bottom:-10px;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:30px!important;height:30px!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s}",
+          ".ph-home.ph-home .corner161>a.shop634{position:absolute;left:-7px;bottom:-10px;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:30px!important;height:30px!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s,opacity .18s,filter .18s}"
+        ],
+        [
+          ".ph-home.ph-home .corner161>a.shop634:is(:hover,:focus-visible){transform:scale(1.18)}",
+          ".ph-home.ph-home .corner161>a.shop634:is(:hover,:focus-visible,:active){transform:scale(1.18);opacity:1!important;filter:saturate(1.45) brightness(1.09) drop-shadow(0 1px 2px #000)!important}\n.ph-home.ph-home .corner161>a.shop634:is(:hover,:focus-visible,:active) svg{opacity:1!important;stroke:var(--ph-ink)!important;stroke-width:2.1}"
+        ],
+        [
+          ".ph-home.ph-home .corner161>a.shop634:not(:hover,:focus-visible){opacity:.8!important}",
+          ".ph-home.ph-home .corner161>a.shop634:not(:hover,:focus-visible,:active){opacity:.8!important}"
+        ],
+        [
+          "Documentação · v1.6.36",
+          "Documentação · v1.6.37"
+        ],
+        [
+          "Diagnóstico · 1.6.36",
+          "Diagnóstico · 1.6.37"
+        ],
+        [
+          "VERSION140='1.6.36",
+          "VERSION140='1.6.37"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "b863c8f51b04e115af6f1884cdbb95ef1c6d5868d8ee9566ece377f34abc22b5",
+      "after": "bb27ce249544c0c810849ca9a1243f6ebb27b22593b800cf8369f13f914d4757",
+      "edits": [
+        [
+          "1.6.36",
+          "1.6.37"
+        ]
+      ]
+    }
+  ]
+}

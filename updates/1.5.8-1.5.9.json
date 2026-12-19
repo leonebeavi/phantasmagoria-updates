@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.8",
+  "to": "1.5.9",
+  "files": [
+    {
+      "key": "core",
+      "before": "ba34cd004141f51da37bf7edf3637cb22a7babe862b0331fddc39f2e7c93c687",
+      "after": "e0f65cb21a4ce4ebadca6f6cd1fc784f164aaf667d5e5ca143885432e46d79b1",
+      "edits": [
+        [
+          "Documentação · v1.5.8",
+          "Documentação · v1.5.9"
+        ],
+        [
+          "Diagnóstico · 1.5.8",
+          "Diagnóstico · 1.5.9"
+        ],
+        [
+          "const VERSION140='1.5.8'",
+          "const VERSION140='1.5.9'"
+        ],
+        [
+          " .ph-home .poster158 .copy158 strong,.ph-home .poster158 .copy158 .by158{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;font-size:12.5px;line-height:16px;text-wrap:pretty}",
+          " .ph-home .poster158 .copy158 strong,.ph-home .poster158 .copy158 .by158{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;font-size:12.5px;line-height:16px;text-align:center;text-wrap:balance}"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "6e9f4a5a83fe2fda1a5f9331afccedb91501fb475d947b33af42b05789597bd9",
+      "after": "c184c66dc53f7a6bdba19382a74ad695db3880772c68f19b6d7c8efe5b2ce05b",
+      "edits": [
+        [
+          "\"version\": \"1.5.8\"",
+          "\"version\": \"1.5.9\""
+        ]
+      ]
+    }
+  ]
+}

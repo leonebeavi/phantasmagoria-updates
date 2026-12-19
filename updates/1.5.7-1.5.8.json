@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.7",
+  "to": "1.5.8",
+  "files": [
+    {
+      "key": "core",
+      "before": "fee0add8f9e9a1284475e1b95e91ff3abe127469e2fd4823040aa31872a22b14",
+      "after": "ba34cd004141f51da37bf7edf3637cb22a7babe862b0331fddc39f2e7c93c687",
+      "edits": [
+        [
+          "Documentação · v1.5.7",
+          "Documentação · v1.5.8"
+        ],
+        [
+          "Diagnóstico · 1.5.7",
+          "Diagnóstico · 1.5.8"
+        ],
+        [
+          "const VERSION140='1.5.7'",
+          "const VERSION140='1.5.8'"
+        ],
+        [
+          " const host=results.createDiv({cls:'ph-grid'});\n\n for(const x of show.slice(0,p.limit)){\n const card=host.createEl('button',{cls:'ph-card'});card.onclick=()=>open(x);\n const art=card.createDiv({cls:'ph-art'});cover(art,x);\n if(x.m.rating)stars(card,x.m.rating);\n card.createEl('strong',{text:title(x)});\n const bottom=card.createDiv({cls:'p7-bottom'}),pr=progress(x.m);flag(bottom,x.m);\n if(pr&&pr.t)arc(bottom,pr.n,pr.t,tone(x.m.status));\n card.title=title(x)+(pr?' · '+mark(pr.n,pr.t,pr.u,pr.season):'')\n }\n\n if(!show.length)results.createEl('p',{text:'Nenhuma obra com estes filtros.'});\n if(show.length>p.limit)button(results.createDiv({cls:'ph-bar'}),'Ver Mais',()=>{p.limit+=60;redraw()});};paint();\n",
+          " results.createEl('style',{text:`\n .ph-home .ph-grid button.ph-card.poster158{padding:6px 6px 9px;gap:0;background:linear-gradient(180deg,transparent 58%,var(--wash158));border-radius:7px;align-items:stretch;text-align:left}\n .ph-home .poster158 .ph-art{width:100%;flex:none;margin:0;box-shadow:0 3px 8px #0003}\n .ph-home .poster158 .copy158{padding:8px 3px 10px;display:grid;gap:3px}\n .ph-home .poster158 .copy158 strong,.ph-home .poster158 .copy158 .by158{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;font-size:12.5px;line-height:16px;text-wrap:pretty}\n .ph-home .poster158 .copy158 .by158{color:#83bbae;font-size:11px;line-height:14px;font-weight:400}\n .ph-home .poster158 .foot158{margin:auto 3px 0;padding-bottom:6px;font-size:11px;line-height:15px}\n .ph-home .poster158 .line158{display:flex;justify-content:space-between;align-items:center;gap:2px 4px;flex-wrap:wrap}\n .ph-home .poster158 .pct158{color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:10.5px}\n .ph-home .poster158 .track158{height:3px;border-radius:3px;background:var(--background-modifier-border);position:absolute;bottom:7px;left:9px;right:9px}\n .ph-home .poster158 .track158 div{height:100%;border-radius:inherit}\n .ph-home .preview158{margin:20px 0 0;border-top:1px solid var(--background-modifier-border)}\n .ph-home .preview158 summary{cursor:pointer;color:var(--text-muted);font-size:12px;padding:10px 0}\n .ph-home .preview158 .poster158:disabled{opacity:1!important;cursor:default;filter:none!important}\n `})\n const poster158=(host,x,demo)=>{\n const m=x.m,card=host.createEl('button',{cls:'ph-card poster158'})\n if(demo)card.disabled=true\n else card.onclick=()=>open(x)\n const art=card.createDiv({cls:'ph-art'})\n if(demo){const img=art.createEl('img');img.src=demo;img.alt=title(x)}\n else cover(art,x)\n if(m.rating)stars(card,m.rating)\n const names=authorsOf(m.creator).join(' · '),copy=card.createDiv({cls:'copy158'})\n copy.createEl('strong',{text:title(x)})\n if(names)copy.createDiv({cls:'by158',text:names})\n const foot=card.createDiv({cls:'foot158'}),line=foot.createDiv({cls:'line158'})\n flag(line,m)\n const pr=progress(m),active=[states[0],states[3]].includes(normalize(m.status))&&pr?.n>0\n const color=tone(m.status)\n card.style.setProperty('--wash158',color+'0c')\n if(active&&pr.t>0){\n const pct=Math.min(100,Math.round(100*pr.n/pr.t))\n line.createEl('span',{cls:'pct158',text:pct+'%'})\n const fill=foot.createDiv({cls:'track158'}).createDiv()\n fill.style.backgroundColor=color\n fill.style.width=Math.min(100,100*pr.n/pr.t)+'%'\n }else if(active)line.createEl('span',{cls:'pct158',text:mark(pr.n,null,pr.u,pr.season)})\n card.title=[title(x),names,statusText(m),active?mark(pr.n,pr.t,pr.u,pr.season):''].filter(Boolean).join(' · ')\n }\n const host=results.createDiv({cls:'ph-grid'})\n for(const x of show.slice(0,p.limit))poster158(host,x)\n if(!show.length)results.createEl('p',{text:'Nenhuma obra com estes filtros.'})\n if(show.length>p.limit)button(results.createDiv({cls:'ph-bar'}),'Ver Mais',()=>{p.limit+=60;redraw()})\n if(chosen==='Todas'&&!p.query9&&!p.author126&&!p.status&&!p.finished&&!p.format8&&(!p.category||p.category==='Tudo')&&(!p.collection||p.collection==='Todos')){\n const demo=results.createEl('details',{cls:'preview158'})\n const key='ph-preview158-'+(this.app.vault.getName?.()||'')\n demo.createEl('summary',{text:'Exemplos da Estante'})\n try{demo.open=localStorage.getItem(key)!=='hidden'}catch{demo.open=true}\n demo.ontoggle=()=>{try{localStorage.setItem(key,demo.open?'show':'hidden')}catch{}}\n const grid=demo.createDiv({cls:'ph-grid'})\n const samples=[\n ['Arquivo da Maré','Lia Fontes; Rui Mar','Mangá',0,48,128,4.5,'#10333b','#94e1c5'],\n ['O Jardim de Vidro','Cora Nunes','Livro',2,0,320,null,'#361636','#ffab96'],\n ['Véspera','Estúdio Alga','Filme',1,0,0,5,'#211723','#eb5440'],\n ['As Casas que Dormem sob o Sal','Eva Luz','Livro',3,209,280,3.5,'#231c48','#c0abff']]\n samples.forEach(([name,creator,format,state,position,total,rating,bg,ink],i)=>{\n const lines=Array.from({length:27},(_,k)=>'<ellipse rx=\"'+(28+k*3)+'\" ry=\"'+(105-k*2)+'\" transform=\"rotate('+(i*23+k*(i+1)*2)+')\"/>').join('')\n const svg='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"450\"><rect width=\"300\" height=\"450\" fill=\"'+bg+'\"/><g fill=\"'+ink+'\" text-anchor=\"middle\" font-family=\"serif\"><text x=\"150\" y=\"64\" font-size=\"21\" letter-spacing=\"2\">'+name.split(' ').slice(0,i===1?2:3).join(' ').toUpperCase()+'</text><text x=\"150\" y=\"91\" font-size=\"21\">'+name.split(' ').slice(i===1?2:3).join(' ').toUpperCase()+'</text><g transform=\"translate(150 235)\" fill=\"none\" stroke=\"'+ink+'\" stroke-width=\"1.2\">'+lines+'</g><circle cx=\"150\" cy=\"235\" r=\"19\"/><text x=\"150\" y=\"403\" font-size=\"14\" letter-spacing=\"3\">'+format.toUpperCase()+'</text></g></svg>'\n poster158(grid,{m:{title:name,creator,format,status:states[state],position,total,rating}},'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))\n })\n }\n };paint();\n"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "fc01fd74c0ef2c11ab2e9535170a2d0178fd256038203936dae7b6f59e0895a2",
+      "after": "6e9f4a5a83fe2fda1a5f9331afccedb91501fb475d947b33af42b05789597bd9",
+      "edits": [
+        [
+          "\"version\": \"1.5.7\"",
+          "\"version\": \"1.5.8\""
+        ]
+      ]
+    }
+  ]
+}

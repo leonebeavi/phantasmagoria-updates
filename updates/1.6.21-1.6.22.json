@@ -1,0 +1,53 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.21",
+  "to": "1.6.22",
+  "files": [
+    {
+      "key": "core",
+      "before": "4cbea6ebbddc4733fa5bef4c55d3c77378ff519441c3090759d0b5f36c6ba251",
+      "after": "7f1a1f53951025c60d6d363882284d9a090d8ea34fe82c77dab3fc2ae1fe1aa3",
+      "edits": [
+        [
+          "credits.createEl('span',{text:[m.format,m.platform,m.volume?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})",
+          "credits.createEl('span',{text:[m.format,m.platform,!parent&&m.volume?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})"
+        ],
+        [
+          " .ph-home .ph-hero .p7-by button.ph-group157{color:var(--group157)!important;background:none!important;border:none!important;box-shadow:none!important;height:auto!important;min-height:0!important;padding:0 3px!important;font-size:12px;white-space:normal}",
+          " .ph-home .ph-hero .series622{display:flex;justify-content:center;align-items:center;margin:5px 0 0;min-width:0}\n .ph-home .ph-hero .series622 button.pd-control{\n display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-width:0!important;width:auto!important;max-width:100%;height:auto!important;min-height:30px!important;max-height:none!important;\n padding:4px 6px!important;border:0!important;box-shadow:none!important;background:transparent!important;\n color:var(--text-muted)!important;font-size:12px!important;font-weight:400!important;line-height:1.4!important;white-space:normal!important;text-align:center}\n .ph-home .ph-hero .series622 button.pd-control:is(:hover,:focus-visible,:active){color:var(--mint,#71bba8)!important}\n .ph-home .ph-hero .series622 .ph-icon,.ph-home .ph-hero .series622 svg{width:15px!important;height:15px!important;flex:none;display:flex;align-items:center}\n .ph-home .ph-hero .series622 .seriesName622{font-weight:500;overflow-wrap:anywhere}\n .ph-home .ph-hero .series622 .seriesPosition622{display:inline-block;font-variant-numeric:tabular-nums;color:var(--text-muted);white-space:nowrap}\n .ph-home .ph-hero .series622 .seriesPosition622::before{content:'·';padding-inline:6px}"
+        ],
+        [
+          " if(parent){\n const link=button(credits,title(parent),()=>open(parent))\n link.addClass('ph-group157');link.style.setProperty('--group157',L);link.title='Abrir Coleção'\n }",
+          " if(parent)collectionLink622(info,m,title(x),parent,title(parent),open,icon)"
+        ],
+        [
+          "function volume150(title){",
+          "function collectionLink622(info,m,workTitle,parent,name,open,icon){\n const volume=String(m.volume??'').trim(),total=Number(parent.m.total)\n const parsed=volume150(workTitle)\n const same=folded(workTitle)===folded(name)||(volume&&Number(parsed.volume)===Number(volume)&&folded(parsed.collection)===folded(name))\n const position=volume?'Volume '+volume+(Number.isInteger(total)&&total>0&&Number(volume)>0&&Number(volume)<=total?' de '+total:''):''\n const row=info.createDiv({cls:'series622'})\n const link=button(row,'',()=>open(parent))\n link.title='Abrir coleção · '+name\n link.setAttribute('aria-label',link.title+(position?' · '+position:''))\n icon(link,'library','currentColor')\n const text=link.createEl('span')\n text.createEl('span',{cls:'seriesName622',text:same?'Coleção':name})\n if(position)text.createEl('span',{cls:'seriesPosition622',text:position})\n}\nfunction volume150(title){"
+        ],
+        [
+          "Documentação · v1.6.21",
+          "Documentação · v1.6.22"
+        ],
+        [
+          "Diagnóstico · 1.6.21",
+          "Diagnóstico · 1.6.22"
+        ],
+        [
+          "VERSION140='1.6.21",
+          "VERSION140='1.6.22"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "c3dd721754d0b0d066bbd5ac3c39858337999466d96db7910ccf317c901df000",
+      "after": "5b15d3c589319d034619c221b2cdebaf86553f7a622c76473f29c15308ea5d5d",
+      "edits": [
+        [
+          "1.6.21",
+          "1.6.22"
+        ]
+      ]
+    }
+  ]
+}

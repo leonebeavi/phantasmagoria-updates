@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.35",
+  "to": "1.6.36",
+  "files": [
+    {
+      "key": "core",
+      "before": "607afa5305e91340c4e869005195b7391246acd0bb482f444878d9b57dfd67ad",
+      "after": "9ffe5b265e6b9a2ceb65d992f9f6a616565ae738591b999ef14bb342e3a3ef74",
+      "edits": [
+        [
+          " setIcon(a,'shopping-bag')",
+          " const tone=media620[m.category]||media620[categoryOf(m.format)]\n a.style.setProperty('--ph-ink',tone?.[1]||'#b58af9')\n const make=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag)\n const bag=make('svg'),body=make('path'),handle=make('path')\n bag.setAttribute('viewBox','0 0 24 24');bag.setAttribute('aria-hidden','true')\n body.setAttribute('d','M4.5 8H19.5L21 19.5Q21.2 22 18.6 22H5.4Q2.8 22 3 19.5Z')\n handle.setAttribute('d','M8 11V6a4 4 0 0 1 8 0v5')\n bag.appendChild(body);bag.appendChild(handle);a.appendChild(bag)"
+        ],
+        [
+          ".poster158,.p7-heat,.corner161>.echo-star,",
+          ".poster158,.p7-heat,.shop634,.corner161>.echo-star,"
+        ],
+        [
+          ".ph-home a.shop634{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#dfba77!important;font-size:12px;text-decoration:none!important;background:transparent!important;padding:4px 7px;min-height:26px;border-radius:6px}\n.ph-home a.shop634 svg{width:15px;height:15px;stroke-width:1.7}\n.ph-home .corner161>a.shop634{position:absolute;left:-7px;bottom:-10px;z-index:5;width:32px;height:32px;padding:0;filter:drop-shadow(0 1px 2px #000)}\n.ph-home .corner161>a.shop634 svg{fill:#161616}\n.ph-home a.shop634:is(:hover,:focus-visible){color:#ffdb91!important;transform:scale(1.06)}\n",
+          ".ph-home.ph-home a.shop634{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--ph-ink)!important;font-size:12px;text-decoration:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 7px;min-height:26px;cursor:pointer;-webkit-tap-highlight-color:transparent}\n.ph-home.ph-home a.shop634 svg{width:16px!important;height:16px!important;stroke:currentColor!important;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}\n.ph-home a.shop634 svg path:first-child{fill:#161616!important}\n.ph-home a.shop634 svg path:last-child{fill:none!important}\n.ph-home.ph-home .corner161>a.shop634{position:absolute;left:-7px;bottom:-10px;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:30px!important;height:30px!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s}\n.ph-home.ph-home .corner161>a.shop634:not(:hover,:focus-visible){opacity:.8!important}\n.ph-home.ph-home .corner161>a.shop634:is(:hover,:focus-visible){transform:scale(1.18)}\n.ph-home.ph-home a.shop634:is(:hover,:focus-visible,:active){background:none!important;box-shadow:none!important;border:none!important}\n"
+        ],
+        [
+          "Documentação · v1.6.35",
+          "Documentação · v1.6.36"
+        ],
+        [
+          "Diagnóstico · 1.6.35",
+          "Diagnóstico · 1.6.36"
+        ],
+        [
+          "VERSION140='1.6.35",
+          "VERSION140='1.6.36"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "4caee47520537ba69626b41ccb2b873c12e98d5fc281326fb58cec7c9e12580a",
+      "after": "b863c8f51b04e115af6f1884cdbb95ef1c6d5868d8ee9566ece377f34abc22b5",
+      "edits": [
+        [
+          "1.6.35",
+          "1.6.36"
+        ]
+      ]
+    }
+  ]
+}

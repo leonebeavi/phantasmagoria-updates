@@ -1,0 +1,109 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.16",
+  "to": "1.5.17",
+  "files": [
+    {
+      "key": "core",
+      "before": "dee88d42cb4fcf2b92342a1a9f52f9d4bf829f4927e3840df948996eba77a641",
+      "after": "d80fc2cf325adb75a6699355960e5e1d6119c7d9ccd13fc6df62226d402b9127",
+      "edits": [
+        [
+          "Documentação · v1.5.16",
+          "Documentação · v1.5.17"
+        ],
+        [
+          "Diagnóstico · 1.5.16",
+          "Diagnóstico · 1.5.17"
+        ],
+        [
+          "const VERSION140='1.5.16'",
+          "const VERSION140='1.5.17'"
+        ],
+        [
+          " results.createEl('style',{text:`\n .ph-home .ph-grid button.ph-card.poster158{padding:6px 6px 9px;gap:0;background:linear-gradient(to top,color-mix(in srgb,var(--hue) 13%,transparent),transparent 34%),#121112;\n border-color:color-mix(in srgb,var(--hue) 18%,#191819);box-shadow:0 4px 12px -5px #0008;\n border-radius:7px;align-items:stretch;text-align:left}\n .ph-home .poster158 .ph-art{width:100%;flex:none;margin:0;box-shadow:0 3px 8px #0003}\n .ph-home .poster158 .copy158{padding:8px 3px 10px;display:grid;gap:3px}\n .ph-home .poster158 .copy158 strong,.ph-home .poster158 .copy158 .by158{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;font-size:12.5px;line-height:16px;text-align:center;text-wrap:balance}\n .ph-home .poster158 .copy158 .by158{color:#83bbae;font-size:11px;line-height:14px;font-weight:400}\n .ph-home .poster158 .foot158{margin:auto 3px 0;padding:0;font-size:11px;line-height:15px}\n .ph-home .poster158 .line158{display:flex;justify-content:space-between;align-items:center;gap:2px 4px;flex-wrap:wrap}\n .ph-home .poster158 .pct158{color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:10.5px}\n .ph-home .poster158 .track158{height:3px;border-radius:3px;background:#ffffff31;margin:0 0 6px}\n .ph-home .poster158 .track158 div{height:100%;border-radius:inherit}\n .ph-home .poster158 .track158:empty{height:1px;margin:1px 0 7px;background:#ffffff32}\n .ph-home .poster158 .line158 .p7-state:only-child{margin-inline:auto}\n .ph-home .ph-grid button.ph-card.poster158{overflow:visible;isolation:isolate}\n .ph-home .ph-grid button.poster158 .copy158{position:relative}\n .ph-home .ph-grid button.poster158 .ph-art{position:relative;box-shadow:0 2px 3px #0008,0 6px 9px -3px #000c,0 1px 0 #ffffff38}\n .ph-home .ph-grid button.poster158 .ph-art::after{content:\"\";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff38,inset 1px 0 0 #ffffff24,inset -1px -1px 0 #0003}\n .ph-home .ph-grid button.ph-card.poster158:is(:hover,:focus-visible){z-index:2;background-color:#161516!important;border-color:color-mix(in srgb,var(--hue) 60%,#191819)!important;box-shadow:0 4px 15px -5px color-mix(in srgb,var(--hue) 27%,transparent)}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .ph-art{box-shadow:0 3px 5px #0009,0 12px 15px -5px #000d,0 1px 0 #ffffff45}\n .ph-home .ph-grid:has(.poster158){row-gap:24px}\n .ph-home .ph-grid .poster158 .lift1512{position:relative;width:100%;flex:none;overflow:visible}\n .ph-home .poster158 .lift1512>.ph-stars{position:absolute;top:-6px;left:50%;transform:translate(-50%,-50%);z-index:1;flex-wrap:nowrap;width:max-content;pointer-events:none;background:none;border:none;padding:0;filter:drop-shadow(0 1px 1px #0008)}\n .ph-home .poster158 .lift1512>.ph-stars span{font-size:13px}\n @keyframes sway1512{from{rotate:1.35deg}to{rotate:-1.35deg}}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .ph-grid button.poster158 .ph-art{transition:box-shadow 300ms ease!important}\n .ph-home .ph-grid button.poster158 .lift1512{transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease!important;transform-origin:center;rotate:0deg}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .lift1512{transform:translateY(-3%) scale(1.075)}\n .ph-home .ph-grid button.poster158:hover .lift1512{animation:sway1512 680ms ease-in-out -340ms infinite alternate}\n }\n `})\n const poster158=(host,x)=>{\n const m=x.m,card=host.createEl('button',{cls:'ph-card poster158'})\n card.onclick=()=>open(x)\n const lift=card.createDiv({cls:'lift1512'}),art=lift.createDiv({cls:'ph-art'})\n cover(art,x)\n if(m.rating)stars(lift,m.rating)\n const names=authorsOf(m.creator).join(' · '),copy=card.createDiv({cls:'copy158'})\n copy.createEl('strong',{text:title(x)})\n if(names)copy.createDiv({cls:'by158',text:names})\n const foot=card.createDiv({cls:'foot158'}),track=foot.createDiv({cls:'track158'}),line=foot.createDiv({cls:'line158'})\n flag(line,m)\n const pr=progress(m),active=[states[0],states[3]].includes(normalize(m.status))&&pr?.n>0\n const done=normalize(m.status)===states[1],color=tone(normalize(m.status))\n card.style.setProperty('--hue',(mediaIcons[m.category]||mediaIcons[categoryOf(m.format)]||kinds.work)[1])\n if(done||active&&pr.t>0){\n const pct=done?100:Math.min(100,Math.round(100*pr.n/pr.t))\n line.createEl('span',{cls:'pct158',text:pct+'%'})\n const fill=track.createDiv()\n fill.style.backgroundColor=color\n fill.style.width=done?'100%':Math.min(100,100*pr.n/pr.t)+'%'\n }else if(active)line.createEl('span',{cls:'pct158',text:mark(pr.n,null,pr.u,pr.season)})\n card.title=[title(x),names,statusText(m),active?mark(pr.n,pr.t,pr.u,pr.season):''].filter(Boolean).join(' · ')\n }\n",
+          " const poster158=posters1517(results)\n"
+        ],
+        [
+          "const diaryText15=",
+          "const posters1517=(results,inCollection=false)=>{\n results.createEl('style',{text:`\n .ph-home .ph-grid button.ph-card.poster158{padding:6px 6px 9px;gap:0;background:linear-gradient(to top,color-mix(in srgb,var(--hue) 13%,transparent),transparent 34%),#121112;\n border-color:color-mix(in srgb,var(--hue) 18%,#191819);box-shadow:0 4px 12px -5px #0008;\n border-radius:7px;align-items:stretch;text-align:left}\n .ph-home .poster158 .ph-art{width:100%;flex:none;margin:0;box-shadow:0 3px 8px #0003}\n .ph-home .poster158 .copy158{padding:8px 3px 10px;display:grid;gap:3px}\n .ph-home .poster158 .copy158 strong,.ph-home .poster158 .copy158 .by158{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;font-size:12.5px;line-height:16px;text-align:center;text-wrap:balance}\n .ph-home .poster158 .copy158 .by158{color:#83bbae;font-size:11px;line-height:14px;font-weight:400}\n .ph-home .poster158 .foot158{margin:auto 3px 0;padding:0;font-size:11px;line-height:15px}\n .ph-home .poster158 .line158{display:flex;justify-content:space-between;align-items:center;gap:2px 4px;flex-wrap:wrap}\n .ph-home .poster158 .pct158{color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:10.5px}\n .ph-home .poster158 .track158{height:3px;border-radius:3px;background:#ffffff31;margin:0 0 6px}\n .ph-home .poster158 .track158 div{height:100%;border-radius:inherit}\n .ph-home .poster158 .track158:empty{height:1px;margin:1px 0 7px;background:#ffffff32}\n .ph-home .poster158 .line158 .p7-state:only-child{margin-inline:auto}\n .ph-home .ph-grid button.ph-card.poster158{overflow:visible;isolation:isolate}\n .ph-home .ph-grid button.poster158 .copy158{position:relative}\n .ph-home .ph-grid button.poster158 .ph-art{position:relative;box-shadow:0 2px 3px #0008,0 6px 9px -3px #000c,0 1px 0 #ffffff38}\n .ph-home .ph-grid button.poster158 .ph-art::after{content:\"\";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff38,inset 1px 0 0 #ffffff24,inset -1px -1px 0 #0003}\n .ph-home .ph-grid button.ph-card.poster158:is(:hover,:focus-visible){z-index:2;background-color:#161516!important;border-color:color-mix(in srgb,var(--hue) 60%,#191819)!important;box-shadow:0 4px 15px -5px color-mix(in srgb,var(--hue) 27%,transparent)}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .ph-art{box-shadow:0 3px 5px #0009,0 12px 15px -5px #000d,0 1px 0 #ffffff45}\n .ph-home .ph-grid:has(.poster158){row-gap:24px}\n .ph-home .ph-grid .poster158 .lift1512{position:relative;width:100%;flex:none;overflow:visible}\n .ph-home .poster158 .lift1512>.ph-stars{position:absolute;top:-6px;left:50%;transform:translate(-50%,-50%);z-index:1;flex-wrap:nowrap;width:max-content;pointer-events:none;background:none;border:none;padding:0;filter:drop-shadow(0 1px 1px #0008)}\n .ph-home .poster158 .lift1512>.ph-stars span{font-size:13px}\n @keyframes sway1512{from{rotate:1.35deg}to{rotate:-1.35deg}}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .ph-grid button.poster158 .ph-art{transition:box-shadow 300ms ease!important}\n .ph-home .ph-grid button.poster158 .lift1512{transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease!important;transform-origin:center;rotate:0deg}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .lift1512{transform:translateY(-3%) scale(1.075)}\n .ph-home .ph-grid button.poster158:hover .lift1512{animation:sway1512 680ms ease-in-out -340ms infinite alternate}\n }\n `})\n const poster158=(host,x)=>{\n const m=x.m,card=host.createEl('button',{cls:'ph-card poster158'})\n card.onclick=()=>open(x)\n const lift=card.createDiv({cls:'lift1512'}),art=lift.createDiv({cls:'ph-art'})\n cover(art,x)\n if(m.rating)stars(lift,m.rating)\n const names=authorsOf(m.creator).join(' · '),copy=card.createDiv({cls:'copy158'})\n const label=title(x)\n copy.createEl('strong',{text:inCollection&&m.volume&&!volume150(label).volume?label+' · Vol. '+m.volume:label})\n if(names)copy.createDiv({cls:'by158',text:names})\n const foot=card.createDiv({cls:'foot158'}),track=foot.createDiv({cls:'track158'}),line=foot.createDiv({cls:'line158'})\n flag(line,m)\n const pr=progress(m),active=[states[0],states[3]].includes(normalize(m.status))&&pr?.n>0\n const done=normalize(m.status)===states[1],color=tone(normalize(m.status))\n card.style.setProperty('--hue',(mediaIcons[m.category]||mediaIcons[categoryOf(m.format)]||kinds.work)[1])\n if(done||active&&pr.t>0){\n const pct=done?100:Math.min(100,Math.round(100*pr.n/pr.t))\n line.createEl('span',{cls:'pct158',text:pct+'%'})\n const fill=track.createDiv()\n fill.style.backgroundColor=color\n fill.style.width=done?'100%':Math.min(100,100*pr.n/pr.t)+'%'\n }else if(active)line.createEl('span',{cls:'pct158',text:mark(pr.n,null,pr.u,pr.season)})\n card.title=[title(x),names,statusText(m),active?mark(pr.n,pr.t,pr.u,pr.season):''].filter(Boolean).join(' · ')\n }\n return poster158\n }\nconst diaryText15="
+        ],
+        [
+          "const list=(name,rows,plus,cap=p.limit)=>",
+          "const list=(name,rows,plus,cap=p.limit,poster=null)=>"
+        ],
+        [
+          "const host=grid();for(const x of rows.slice(0,p.expanded===name?rows.length:cap))item(host,x);",
+          "const host=poster?root.createDiv({cls:'ph-grid'}):grid();for(const x of rows.slice(0,p.expanded===name?rows.length:cap))(poster||item)(host,x);"
+        ],
+        [
+          "list('Volumes',volumes)",
+          "list('Volumes',volumes,null,p.limit,posters1517(root,true))"
+        ],
+        [
+          "k==='obra'?intake150(this):new Entry(this,k).open()",
+          "new Entry(this,k).open()"
+        ],
+        [
+          "k==='collection'&&!parent?intake150(this,true,null,null,'',false,true):k==='obra'&&!parent?intake150(this):new Entry(this,k,null,parent).open()",
+          "manual1517(this,k,parent,k==='obra'&&!parent?picker:null)"
+        ],
+        [
+          "()=>intake150(this,false,picker)",
+          "()=>create('obra')"
+        ],
+        [
+          "class Entry extends Modal{",
+          "function manual1517(core,k,parent,other){\n const entry=new Entry(core,k,null,parent)\n entry.other1517=other\n entry.open()\n}\nclass Entry extends Modal{"
+        ],
+        [
+          " if(log&&!body.heading12.value)",
+          " if(!edit&&!parent&&(k==='obra'||k==='collection')){\n const series=k==='collection'\n const nav=fn=>()=>{this.close();fn()}\n if(this.other1517)button(foot,'Outros Registros',nav(this.other1517))\n const smart=button(foot,'Importação Inteligente',nav(()=>intake150(core,series,this.other1517,null,title.value.trim(),false,series,total?.value)))\n smart.style.color='#b89adf'\n }\n if(log&&!body.heading12.value)"
+        ],
+        [
+          "rapid=false,seriesMode=false){\n let groupName='',groupSize=''",
+          "rapid=false,seriesMode=false,size1517=''){\n let groupName=seriesMode?query155:'',groupSize=seriesMode?size1517:''\n if(seriesMode)query155=''"
+        ],
+        [
+          "reset(seriesMode?'Nova Coleção':batch?'Importar em Lote':pick155?'Buscar Edição':'Nova Obra')",
+          "reset(seriesMode?'Importação Inteligente · Coleção':batch?'Importar em Lote':pick155?'Buscar Edição':rapid?'Registro Rápido':'Importação Inteligente')"
+        ],
+        [
+          "d.close();new Entry(core,'obra').open()",
+          "d.close();manual1517(core,'obra',null,other)"
+        ],
+        [
+          " button(foot,'Desfazer Importação',()=>undo150(core))\n",
+          ""
+        ],
+        [
+          "O novo lote substituirá o histórico de desfazer do lote anterior.",
+          "Confira a seleção antes de salvar as fichas no vault."
+        ],
+        [
+          "if(edit&&(log||['thought','idea','note','quote'].includes(k)))",
+          "if(edit&&(log||work||k==='collection'||['thought','idea','note','quote'].includes(k)))"
+        ],
+        [
+          "'” para a lixeira?'});",
+          "'” para a lixeira?'+(k==='collection'?' Os volumes serão desvinculados e continuarão na Estante.':work?' O histórico e a resenha vão com a ficha. Anotações, citações e capas serão mantidas.':'')});"
+        ],
+        [
+          "else{if(await v.read(f)!==src)throw Error('A nota mudou. Reabra o editor.');await v.trash(f,false)}",
+          "else{\n const path=f.path\n const check=async()=>{if(v.getAbstractFileByPath(path)!==f||await v.read(f)!==src)throw Error('A ficha mudou. Reabra o editor.')}\n await check()\n const key=work?'work':k==='collection'?'collection':null,undo=[]\n try{\n if(key)for(const row of core.rows().filter(r=>r.m[key]===path&&r.f!==f)){\n const child=row.f\n await this.app.fileManager.processFrontMatter(child,a=>{\n if(a[key]!==path)throw Error('Vínculo alterado. Reabra o editor.')\n const id=key==='work'?a.eventId:undefined\n delete a[key]\n if(key==='work')delete a.eventId\n undo.push(()=>this.app.fileManager.processFrontMatter(child,b=>{\n if(b[key]!=null||key==='work'&&b.eventId!=null)throw Error('Vínculo alterado.')\n b[key]=path\n if(id!==undefined)b.eventId=id\n }))\n })\n }\n await check()\n await v.trash(f,false)\n }catch(e){\n if(v.getAbstractFileByPath(path)===f){\n let failed=false\n for(const revert of undo.reverse())try{await revert()}catch{failed=true}\n if(failed)throw Error('Exclusão interrompida. Confira os vínculos das fichas.')\n }\n throw e\n }\n }"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "0883a32690e156f59abb723d2200ac15554f1c7390f9b412e5b5786f0966c9ea",
+      "after": "b698e323621510589110b9ae13f08d5b97e53c6941313a6a587c2fcf5301455c",
+      "edits": [
+        [
+          "\"version\": \"1.5.16\"",
+          "\"version\": \"1.5.17\""
+        ]
+      ]
+    }
+  ]
+}

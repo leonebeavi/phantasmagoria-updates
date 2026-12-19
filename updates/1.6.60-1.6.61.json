@@ -1,0 +1,69 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.60",
+  "to": "1.6.61",
+  "files": [
+    {
+      "key": "core",
+      "before": "7db6f00d3eb03355e6cf0778fb370877a1cb4388e1810362b87c47cc020d011e",
+      "after": "37ceb23e7db4afe3d3052b08bb1b31a346cd1d358ad6ee296d9e8957267377f0",
+      "edits": [
+        [
+          "this.settings.focus9=map(this.settings.focus9);",
+          "this.settings.focus9=map(this.settings.focus9);for(const item of this.settings.snoozed661||[])item.path=map(item.path);"
+        ],
+        [
+          " const solve=button(batch,'Resolver tudo',resolveBatch,true)",
+          " const group661=batch.createDiv({cls:'diag-tools'})\n const defer=button(group661,'',()=>chooseDelay(selected().map(j=>j.issue)))\n setIcon(defer,'clock');defer.createEl('span',{text:'Adiar'})\n const solve=button(group661,'Resolver tudo',resolveBatch,true)\n const later=root.createEl('details',{cls:'later661'})\n const caption=later.createEl('summary')\n const pending=()=> (core.settings.snoozed661||[]).filter(i=>i.until>Date.now())\n const same=(a,b)=>a.path===b.path&&a.reason===b.reason\n let hidden=0\n root.createEl('style',{text:`\n .ph-util618 .later661{border-top:1px solid var(--background-modifier-border);margin-top:12px;padding-top:8px}\n .ph-util618 .later661 summary{color:var(--text-muted);cursor:pointer;font-size:12px}\n .ph-util618 .later661 summary:hover{color:var(--text-accent)}\n .ph-util618 .later661>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0}\n .ph-util618 .later661 small{display:block;font-size:11px}\n `})\n later.hidden=true\n function updateDelay(items,until){\n if(busy||!ready||!root.isConnected||!items.length)return\n const list=pending().filter(i=>!items.some(item=>same(i,item)))\n if(until)for(const item of items)list.push({...item,until})\n core.settings.snoozed661=list\n core.save()\n return refresh()\n }\n function chooseDelay(items){\n if(!items.length||busy||!ready)return\n const dlg=new Modal(core.app),c=dlg.contentEl\n utility618(dlg)\n dlg.titleEl.setText(items.length===1?'Adiar aviso':'Adiar '+items.length+' avisos')\n const apply=until=>{\n if(!(until>Date.now()))return new Notice('Escolha uma data futura.')\n dlg.close();return updateDelay(items,until)\n }\n const presets=c.createDiv({cls:'diag-head'})\n for(const n of [1,7,15,30]){\n const b=button(presets,n===1?'1 dia':n+' dias',()=>{const d=new Date();d.setDate(d.getDate()+n);return apply(+d)})\n b.style.flex='1 0 auto'\n }\n const custom=c.createDiv({cls:'diag-head'})\n const field=custom.createEl('label',{text:'Até '})\n const input=field.createEl('input')\n input.type='date'\n const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1)\n input.min=[tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,'0'),String(tomorrow.getDate()).padStart(2,'0')].join('-')\n input.value=input.min\n button(custom,'Adiar',()=>apply(+new Date(input.value+'T00:00:00')),true)\n dlg.open()\n }"
+        ],
+        [
+          " const n=selected().length\n batch.style",
+          " const n=selected().length\n defer.style.setProperty('display',n&&!busy?'inline-flex':'none','important')\n batch.style"
+        ],
+        [
+          " function warn(f,text,img){\n errors++",
+          " function warn(f,text,img){\n const issue={path:img?.path||f?.path||core.settings.focus9,reason:img?'Capa sem vínculo':text}\n const paused=pending().find(i=>same(i,issue))\n const name=img?.basename||f?.basename||'Foco ausente'\n if(paused){\n later.hidden=false\n caption.setText('Avisos adiados · '+(++hidden))\n const line=later.createDiv(),copy=line.createDiv({text:name})\n copy.createEl('small',{text:issue.reason+' · até '+new Date(paused.until).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})})\n const back=button(line,'Reativar',()=>updateDelay([issue]))\n back.style.flex='none'\n return\n }\n errors++"
+        ],
+        [
+          " const detail=row.createEl('small',{text})\n const done=",
+          " const detail=row.createEl('small',{text})\n if(text!=='Sem sinopse'&&text!=='Sem biografia'){\n const pause=button(actions,'',()=>chooseDelay([issue]))\n pause.addClass('jump654');setIcon(pause,'clock');quiet657(pause,'Adiar aviso · '+name)\n }\n const done="
+        ],
+        [
+          "const job={check,run,resolve,name:f.basename}",
+          "const job={check,run,resolve,name:f.basename,issue}"
+        ],
+        [
+          "busy=on;alerts.inert=on;recheck.disabled=on",
+          "busy=on;alerts.inert=on;later.inert=on;recheck.disabled=on"
+        ],
+        [
+          "const refresh=()=>{box.close();inspectVault(core,pickFocus)}",
+          "const refresh=()=>{box.close();return inspectVault(core,pickFocus)}"
+        ],
+        [
+          "Documentação · v1.6.60",
+          "Documentação · v1.6.61"
+        ],
+        [
+          "Diagnóstico · 1.6.60",
+          "Diagnóstico · 1.6.61"
+        ],
+        [
+          "VERSION140='1.6.60",
+          "VERSION140='1.6.61"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "85e1a268b50aa976f8ccf6ae17010da1660233c1cf5396764f2cc8422c09fceb",
+      "after": "0ff2962fee997853b36e5324953d6e3584184d8ddaac38162f77bb75bbb75ede",
+      "edits": [
+        [
+          "1.6.60",
+          "1.6.61"
+        ]
+      ]
+    }
+  ]
+}

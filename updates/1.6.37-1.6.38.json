@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.37",
+  "to": "1.6.38",
+  "files": [
+    {
+      "key": "core",
+      "before": "0a34b1c6bfd4181a9bfc0292b0f66b6ce88c6c6561f3c5f7b367e38f8be7b440",
+      "after": "49a09e148e09b1401bc7ff4e8fd54edfb5c5db8af521f38ddc28d46ae4b65de9",
+      "edits": [
+        [
+          " const bar=controls(),out=line('')\n const check=()=>run(async()=>{\n out.empty();set('Versão '+VERSION140+' · Consultando GitHub…')\n try{\n const release=await release153()\n if(release?.id!=='phantasmagoria-core'||!version140(release.version))throw Error('Manifesto de versão inválido.')\n if(compare140(release.version,VERSION140)<=0){set('Versão '+VERSION140+' · '+(release.version===VERSION140?'Você está na versão mais recente.':'Versão local mais recente que a publicada.'));return}\n set('Versão '+release.version+' disponível. Conferindo pacote…')\n const plan=await prepare141(d,release)\n if(closed)return\n set('Versão '+VERSION140+' → '+plan.to+' · Pacote conferido.\\n'+DEFAULT140)\n button(out,'Instalar Atualização',()=>confirm('Instalar '+plan.to+'?', 'Fonte · '+DEFAULT140+'\\nO sistema salvará um backup antes de atualizar. Mantenha o Obsidian aberto até concluir.\\n'+plan.changes.map(x=>x.path).join('\\n'),async()=>{\n out.empty();set('Salvando backup e instalando…')\n try{await apply141(d,plan)}catch(e){if(closed)new Notice(e.message,10000);throw e}\n const message='Versão '+plan.to+' instalada. Feche o Obsidian por completo e reabra.'\n set(message);new Notice(message,9000)\n }),true)\n }catch(e){set('Atualização indisponível · '+e.message)}\n })\n button(bar,'Verificar Novamente',check);check()\n",
+          " const bar=controls()\n bar.style.cssText='display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;gap:6px!important;align-items:stretch!important'\n let install\n const clearInstall=()=>{install?.remove();install=null}\n const updateButton=(text,fn,accent=false)=>{\n const el=button(bar,text,fn,accent)\n el.style.cssText='width:100%!important;min-width:0!important;max-width:none!important;min-height:28px!important;height:auto!important;max-height:none!important;white-space:normal!important;line-height:1.25!important;padding:5px 6px!important;margin:0!important;grid-column:auto!important'\n return el\n }\n const check=()=>run(async()=>{\n clearInstall();set('Versão '+VERSION140+' · Consultando GitHub…')\n try{\n const release=await release153()\n if(release?.id!=='phantasmagoria-core'||!version140(release.version))throw Error('Manifesto de versão inválido.')\n if(compare140(release.version,VERSION140)<=0){set('Versão '+VERSION140+' · '+(release.version===VERSION140?'Você está na versão mais recente.':'Versão local mais recente que a publicada.'));return}\n set('Versão '+release.version+' disponível. Conferindo pacote…')\n const plan=await prepare141(d,release)\n if(closed)return\n set('Versão '+VERSION140+' → '+plan.to+' · Pacote conferido.\\n'+DEFAULT140)\n install=updateButton('Instalar Atualização',()=>confirm('Instalar '+plan.to+'?', 'Fonte · '+DEFAULT140+'\\nO sistema salvará um backup antes de atualizar. Mantenha o Obsidian aberto até concluir.\\n'+plan.changes.map(x=>x.path).join('\\n'),async()=>{\n clearInstall();set('Salvando backup e instalando…')\n try{await apply141(d,plan)}catch(e){if(closed)new Notice(e.message,10000);throw e}\n const message='Versão '+plan.to+' instalada. Feche o Obsidian por completo e reabra.'\n set(message);new Notice(message,9000)\n }),true)\n }catch(e){set('Atualização indisponível · '+e.message)}\n })\n updateButton('Verificar Novamente',check);check()\n"
+        ],
+        [
+          "Documentação · v1.6.37",
+          "Documentação · v1.6.38"
+        ],
+        [
+          "Diagnóstico · 1.6.37",
+          "Diagnóstico · 1.6.38"
+        ],
+        [
+          "VERSION140='1.6.37",
+          "VERSION140='1.6.38"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "bb27ce249544c0c810849ca9a1243f6ebb27b22593b800cf8369f13f914d4757",
+      "after": "f6aa6dbbe788f0c333e29785b983e0724779d4ae03308a56bba6289c75562247",
+      "edits": [
+        [
+          "1.6.37",
+          "1.6.38"
+        ]
+      ]
+    }
+  ]
+}

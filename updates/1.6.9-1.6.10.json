@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.9",
+  "to": "1.6.10",
+  "files": [
+    {
+      "key": "core",
+      "before": "46eccbf22e57781ac26029603a1cc0f1518a29a4bce18e369e2df1e155888ea2",
+      "after": "b9befa52e1392aa376ebb1ebd4a7a440919e3dc12018bce8a6a90fd9dedd7c50",
+      "edits": [
+        [
+          "Documentação · v1.6.9",
+          "Documentação · v1.6.10"
+        ],
+        [
+          "Diagnóstico · 1.6.9",
+          "Diagnóstico · 1.6.10"
+        ],
+        [
+          "const VERSION140='1.6.9'",
+          "const VERSION140='1.6.10'"
+        ],
+        [
+          ".ph-home .p9-groups button.p9-group .pile164>.ph-art:first-child{box-shadow:0 3px 6px #0008,0 10px 13px -4px #000c;transition:box-shadow .25s,outline-color .25s}",
+          ".ph-home .p9-groups button.p9-group .pile164>.ph-art:first-child{box-shadow:0 3px 6px #0008,0 10px 13px -4px #000c}"
+        ],
+        [
+          ".ph-home .p9-groups button.p9-group:is(:hover,:focus-visible) .pile164>.ph-art:first-child{outline-color:var(--accent12);box-shadow:0 8px 14px #0009,0 0 12px color-mix(in srgb,var(--accent12) 25%,transparent)}\n",
+          "\n"
+        ],
+        [
+          ".ph-home .p9-groups .pile164>.ph-art{width:86%;margin:0 auto;border-radius:3px;box-shadow:0 3px 6px #0009;outline:1px solid #ffffff24}",
+          ".ph-home .p9-groups .pile164>.ph-art{width:86%;margin:0 auto;border-radius:3px;box-shadow:0 3px 6px #0009;outline:none}"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "a14e44b8a4bab3721ac530434912a2f4b833b09ddb07f867e441b0b2f64ed534",
+      "after": "fe2c84672f6b3f49b867a055557df95c1ebf48ebe9ae2428e2c4342358709ab1",
+      "edits": [
+        [
+          "\"version\": \"1.6.9\"",
+          "\"version\": \"1.6.10\""
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.4",
+  "to": "1.6.5",
+  "files": [
+    {
+      "key": "core",
+      "before": "6e8c56d51497c62d2c096c59e821bb34c332f05ee7ea9c5b40d8d1354b8df7f7",
+      "after": "ef1ef0137289b8eff24aca0a4dcd4486a9fa7c96d86c22b0217a6a4f48d87ad9",
+      "edits": [
+        [
+          "Documentação · v1.6.4",
+          "Documentação · v1.6.5"
+        ],
+        [
+          "Diagnóstico · 1.6.4",
+          "Diagnóstico · 1.6.5"
+        ],
+        [
+          "const VERSION140='1.6.4'",
+          "const VERSION140='1.6.5'"
+        ],
+        [
+          "const first162='Favoritos'",
+          "const first162='Favoritos Primeiro'"
+        ],
+        [
+          ".ph-home .ph-bar.v-filters.filter160{grid-template-columns:minmax(0,1.28fr)",
+          ".ph-home.ph-home .ph-bar>select[aria-label=\"Ordenar Autores\"]{flex:0 0 136px!important;max-width:136px!important}\n.ph-home .ph-bar.v-filters.filter160{grid-template-columns:minmax(138px,1.52fr)"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "5b069ff3e6d0011ef20edd969a1bde17a50e17302d551f769884987f6ad41287",
+      "after": "7c6e4263d6f642696b33684ba74c927b8c18ed32835b23f4d0aa26cc17c088ed",
+      "edits": [
+        [
+          "\"version\": \"1.6.4\"",
+          "\"version\": \"1.6.5\""
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.59",
+  "to": "1.6.60",
+  "files": [
+    {
+      "key": "core",
+      "before": "a559da22b6d8cfd617e7a36216278428f9e09f99a2bdea541dc0058c677e69bd",
+      "after": "7db6f00d3eb03355e6cf0778fb370877a1cb4388e1810362b87c47cc020d011e",
+      "edits": [
+        [
+          "const next=active.slice(),dest=root.createDiv({cls:'resume650'})",
+          "const next=active.filter(w=>w.f.path!==focus?.f.path),dest=root.createDiv({cls:'resume650'})"
+        ],
+        [
+          " action(r,'list-plus','Registrar Progresso · '+title(x),()=>log9(x))",
+          " action(r,'target','Colocar em foco · '+title(x),()=>{\n p.focus=this.settings.focus9=x.f.path\n this.save()\n redraw()\n }).addClass('focus660')\n action(r,'list-plus','Registrar Progresso · '+title(x),()=>log9(x))"
+        ],
+        [
+          " .ph-home .resume650 .ph-action svg{width:16px;height:16px}",
+          " .ph-home .resume650 .ph-action svg{width:16px;height:16px}\n .ph-home.ph-home .resume650>div>button.ph-action.focus660{color:var(--ink650)!important}\n @container(max-width:350px){\n .ph-home .resume650>div{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:0 6px}\n .ph-home .resume650 .open650{grid-row:1/3}\n }"
+        ],
+        [
+          "Documentação · v1.6.59",
+          "Documentação · v1.6.60"
+        ],
+        [
+          "Diagnóstico · 1.6.59",
+          "Diagnóstico · 1.6.60"
+        ],
+        [
+          "VERSION140='1.6.59",
+          "VERSION140='1.6.60"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "6430c4a38e8a7d36465ec6b5aa65204c5551bf455a56137722df11033dd5ef19",
+      "after": "85e1a268b50aa976f8ccf6ae17010da1660233c1cf5396764f2cc8422c09fceb",
+      "edits": [
+        [
+          "1.6.59",
+          "1.6.60"
+        ]
+      ]
+    }
+  ]
+}

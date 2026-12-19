@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.14",
+  "to": "1.6.15",
+  "files": [
+    {
+      "key": "core",
+      "before": "241e715191d9543362ec43a46aebb911fb9c917c3aeec69213f52082cc506a38",
+      "after": "cf74d3dce3ef6308a20719d9dd83020fb3739a2851660ceca035dcfb4b33f099",
+      "edits": [
+        [
+          "Documentação · v1.6.14",
+          "Documentação · v1.6.15"
+        ],
+        [
+          "Diagnóstico · 1.6.14",
+          "Diagnóstico · 1.6.15"
+        ],
+        [
+          "const VERSION140='1.6.14'",
+          "const VERSION140='1.6.15'"
+        ],
+        [
+          ".ph-home .journal611 [data-kind=quote] .ph-comment :is(div,p),",
+          ""
+        ],
+        [
+          ".ph-home .journal611 [data-kind=quote] .ph-comment{border-left:2px solid var(--ph-ink);padding-left:10px}",
+          ".ph-home .journal611 [data-kind=quote] .ph-comment{--quote-tone:color-mix(in srgb,var(--ph-ink) 40%,var(--text-normal));margin-top:8px}\n.ph-home .journal611 [data-kind=quote] .ph-comment :is(div,p,blockquote){font:italic 16px/1.65 Georgia,serif;color:var(--quote-tone);text-wrap:pretty}\n.ph-home .journal611 [data-kind=quote] .ph-comment blockquote{border:0;padding:0;margin:0;background:none}"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "839a80feaa680e18317db0b5a9fd6ec8235a2ff81270c94084b9ae4b21755ff6",
+      "after": "16a96337c849dcd7de60fa625a6396619eff39e27450720e3aa0aebf902415b0",
+      "edits": [
+        [
+          "\"version\": \"1.6.14\"",
+          "\"version\": \"1.6.15\""
+        ]
+      ]
+    }
+  ]
+}

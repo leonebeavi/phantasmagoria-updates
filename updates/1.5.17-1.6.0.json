@@ -1,0 +1,261 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.17",
+  "to": "1.6.0",
+  "files": [
+    {
+      "key": "core",
+      "before": "d80fc2cf325adb75a6699355960e5e1d6119c7d9ccd13fc6df62226d402b9127",
+      "after": "241f12cbd68c3d0769c8cf2e4d6814824d9f612d226bae74c9f0ce31b3a19c09",
+      "edits": [
+        [
+          "Documentação · v1.5.17",
+          "Documentação · v1.6.0"
+        ],
+        [
+          "Diagnóstico · 1.5.17",
+          "Diagnóstico · 1.6.0"
+        ],
+        [
+          "const VERSION140='1.5.17'",
+          "const VERSION140='1.6.0'"
+        ],
+        [
+          "['Início','Estante','Coleções','Diário'",
+          "['Início','Estante','Autores','Coleções','Diário'"
+        ],
+        [
+          "const go=(t,path,ongoing=false)=>{",
+          "const go=(t,path,ongoing=false)=>{delete p.person160;"
+        ],
+        [
+          "!['work','note','quote','thought','idea','collection'].includes(this.meta(f).type)",
+          "!['work','note','quote','thought','idea','collection'].includes(this.meta(f).type)&&!(f.path.startsWith('Autores/')&&this.meta(f).type==='ph-author')"
+        ],
+        [
+          "}else if(!current){root.createEl('p',{text:'Ficha indisponível.",
+          "}else if(!current&&!records160.some(a=>a.f.path===p.path)){root.createEl('p',{text:'Ficha indisponível."
+        ],
+        [
+          "const profile=name=>{\n const a=people.get(folded(name));if(!a)return\n const d=dialog(a.name),h=d.contentEl,books=a.books\n const rated=books.map(x=>+x.m.rating).filter(Boolean)\n d.titleEl.addClass('author121');d.titleEl.createEl('span',{text:[books.length+' no catálogo',books.filter(x=>x.m.status===states[1]).length+' concluídas',rated.length?'★ '+(rated.reduce((n,v)=>n+v,0)/rated.length).toFixed(1).replace('.',','):''].filter(Boolean).join(' · ')})\n const counts=new Map()\n for(const n of notes){const w=lookup(n.m.work);if(w)counts.set(w,(counts.get(w)||0)+1)}\n const tiles=h.createDiv({cls:'ph-tiles authorWorks122'})\n for(const x of books){\n const card=tile(tiles,title(x),[x.m.format,x.m.release,statusText(x.m)].filter(Boolean).join(' · '),...(mediaIcons[x.m.category]||kinds.work).slice(0,2),()=>{d.close();open(x)})\n const n=counts.get(x)||0,tag=card.createEl('span',{cls:'noteCount122'})\n icon(tag,'sticky-note','currentColor');tag.createEl('span',{text:String(n)})\n tag.title=n+(n===1?' anotação':' anotações');tag.setAttribute('aria-label',tag.title)\n }\n}\n",
+          "const vault160=this.app.vault\nconst records160=vault160.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>({f,m:this.meta(f)})).filter(x=>x.m.type==='ph-author'&&x.m.title)\nfor(const {f,m} of records160){\n const k=folded(m.creatorKey||m.title)\n const a=people.get(k)||{name:m.title,books:[]}\n Object.assign(a,{name:m.title,m,f});people.set(k,a)\n}\nconst authorId=a=>folded(a.m?.creatorKey||a.name)\nconst authorFile=a=>({f:{path:'@autor/'+authorId(a)},m:{type:'ph-author'}})\nconst profile=name=>{p.person160=folded(name);redraw();root.scrollIntoView?.({block:'start'})}\nconst gray160=(card,x)=>{\n if(x?.m.type==='work'&&!x.m.owned){\n card.classList.add('wish160')\n card.style.removeProperty('filter')\n }\n return card\n}\nconst toggle160=(host,key)=>{\n const b=action(host,'star','Favoritos',()=>{p[key]=!p[key];p.limit=this.size;redraw()})\n b.setAttribute('aria-pressed',String(!!p[key]))\n if(p[key])b.addClass('ph-selected')\n}\nroot.createEl('style',{text:`\n.ph-home.ph-home .wish160:is(:hover,:focus-visible,:active){filter:none!important}\n.ph-home.ph-home .wish160{transition:filter .22s ease}\n.ph-home.ph-home .wish160:not(:hover):not(:focus-visible):not(:active){filter:grayscale(1)!important}\n.ph-home .ph-nav button.pd-control:not([aria-label]){font-size:clamp(10px,1.78cqi,12px)!important}\n.ph-home .bio160{display:grid;grid-template-columns:28% minmax(0,1fr);gap:18px;align-items:center;margin:20px 0;text-align:center}\n.ph-home .bio160 .ph-art,.ph-home .face160{aspect-ratio:2/3;width:100%;border-radius:5px;box-shadow:0 5px 12px #0007;overflow:hidden}\n.ph-home .face160{display:grid;place-items:center;background:radial-gradient(ellipse at center,#23443e,#102323 70%);color:#96d6bd;font:26px Georgia;outline:1px solid #95caba55;outline-offset:-7px}\n.ph-home .bio160 .ph-stars{justify-content:center;margin:9px 0}\n.ph-home .bio160 .name160{font-weight:600;font-size:21px;color:#83cdb8;overflow-wrap:anywhere}\n.ph-home .bio160 .stats160{border-block:1px solid var(--background-modifier-border);padding:9px 0;font-size:12px;color:#bda1ea}\n.ph-home .bio160 p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}\n.ph-home .ph-bar.v-filters.filter160{grid-template-columns:minmax(0,1.28fr) repeat(4,minmax(0,1fr)) 24px 24px!important}\n.ph-home .ph-bar.v-filters.filter160>button{grid-column:auto!important}\n@container(max-width:553px){.ph-home .ph-bar.v-filters.filter160{grid-template-columns:repeat(3,minmax(0,1fr)) 24px!important}.ph-home .ph-bar.v-filters.filter160>select:nth-child(5){grid-column:span 2}}\n.ph-home .ph-bar .echo-star[aria-pressed=true]{color:#efc24b!important}\n.ph-home .ph-grid .poster158 .foot158 small{font-size:11px}\n`})\nconst hearts160=(host,rating,edit=false)=>{\n const score=stars(host,rating,edit),row=host.lastElementChild\n for(const [i,e] of Array.from(row.children).slice(0,5).entries()){\n e.textContent='♥'\n if(edit)e.setAttribute('aria-label','Avaliar com '+(i+1)+' de 5. Metade esquerda para meio coração.')\n e.style.setProperty('background','linear-gradient(90deg,#ef84a9 var(--fill),#524751 var(--fill))','important')\n e.style.setProperty('-webkit-background-clip','text','important')\n e.style.setProperty('background-clip','text','important')\n e.style.setProperty('-webkit-text-fill-color','transparent','important')\n }\n return score\n}\nfunction face160(host,a){\n const file=a.m?.portrait&&vault160.getAbstractFileByPath(a.m.portrait)\n const fallback=()=>{host.empty();host.createDiv({cls:'face160',text:a.name.split(/\\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase()})}\n if(!file)return fallback()\n const img=host.createEl('img');img.loading='lazy';img.alt=a.name;img.onerror=fallback;img.src=vault160.getResourcePath(file);img.style.objectFit='cover';vivid155(img)\n}\nconst editAuthor160=async a=>{\n const m=a?.m||{},f=a?.f,v=vault160,d=new Modal(this.app),c=d.contentEl\n const original=f?await v.read(f):''\n d.modalEl.addClass('ph-form-modal');c.addClass('ph-form');d.titleEl.setText(a?'Editar Autor':'Novo Autor')\n const form=c.createDiv({cls:'ph-fields'}),pair=()=>form.createDiv({cls:'ph-line ph-pair'})\n const top=pair(),name=formField(top,'Nome',a?.name),country=formField(top,'Nacionalidade',m.country)\n const dates=pair(),born=formField(dates,'Nascimento',stamp(m.born)),died=formField(dates,'Falecimento',stamp(m.died))\n born.placeholder=died.placeholder='Ano ou DD/MM/AAAA'\n const extra=form.createDiv({cls:'ph-line ph-wide'}),field=formField(extra,'Resumo',m.summary,null,'textarea')\n field.placeholder='Opcional'\n const rating=hearts160(form,m.hearts,true)\n const photo=pair(),path=formField(photo,'Retrato',m.portrait),pick=photo.createEl('input')\n path.placeholder='Caminho no Vault';pick.type='file';pick.accept='image/jpeg,image/png,image/webp';pick.setAttribute('aria-label','Escolher Retrato');pick.style.maxWidth='100%'\n const preview=form.createEl('img');preview.style.cssText='width:72px;height:100px;object-fit:cover;border-radius:5px';preview.hidden=true\n let blob=null,url='',revision=0,source=m.source||'',credit=m.credit||''\n function render(file){\n if(url)URL.revokeObjectURL(url)\n url=blob?URL.createObjectURL(blob):''\n preview.hidden=!file&&!url\n if(!preview.hidden)preview.src=url||v.getResourcePath(file)\n }\n render(path.value&&v.getAbstractFileByPath(path.value))\n const clearPhoto=()=>{revision++;blob=null;credit='';pick.value='';render(v.getAbstractFileByPath(path.value))}\n path.oninput=clearPhoto\n pick.onchange=()=>{const file=pick.files[0];if(file){clearPhoto();path.value='';blob=file;render()}}\n const result=form.createDiv({cls:'ph-bar'}),foot=c.createDiv({cls:'ph-foot'})\n const api=args=>fetchCoverURL('https://www.wikidata.org/w/api.php?format=json&origin=*&'+args,true)\n const facts=async id=>(await api('action=wbgetentities&props=claims&ids='+id)).entities[id].claims\n const val=(obj,key)=>obj?.[key]?.[0]?.mainsnak?.datavalue?.value\n const when=t=>t?.time?.startsWith('+')&&t.precision>=9?stamp(t.time.slice(1,t.precision>=11?11:t.precision===10?8:5)):''\n const lookup=button(d.titleEl,'Completar',async()=>{\n const q=name.value.trim();if(!q)return new Notice('Informe o nome.')\n const rev=++revision;result.setText('Buscando no Wikidata…')\n try{\n let found=(await api('action=wbsearchentities&language=pt&limit=6&search='+encodeURIComponent(q))).search\n if(!found.length)found=(await api('action=wbsearchentities&language=en&limit=6&search='+encodeURIComponent(q))).search\n if(rev!==revision)return\n result.setText(found.length?'Selecione a pessoa para preencher a ficha.':'Nenhum resultado.')\n for(const hit of found)button(result,[hit.label,hit.description||hit.id].join(' · '),async()=>{\n const r=++revision;result.setText('Consultando dados…')\n try{\n const data=await facts(hit.id)\n const nation=val(data,'P27')?.id\n let label=''\n if(nation){const names=(await api('action=wbgetentities&props=labels&languages=pt%7Cen&ids='+nation)).entities[nation].labels;label=names.pt?.value||names.en?.value}\n if(r!==revision)return\n country.value=label||country.value;born.value=when(val(data,'P569'))||born.value;died.value=when(val(data,'P570'))||died.value\n source='https://www.wikidata.org/wiki/'+hit.id\n const pic=val(data,'P18')\n result.setText('Confira os dados antes de salvar.')\n if(pic&&!path.value&&!blob){\n const file='File:'+pic\n const info=await fetchCoverURL('https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=600&titles='+encodeURIComponent(file),true)\n const link=Object.values(info.query.pages)[0].imageinfo[0].thumburl\n if(new URL(link).hostname!=='upload.wikimedia.org')throw Error()\n const photo=await fetchCoverURL(link)\n if(r!==revision)return\n blob=photo;credit='https://commons.wikimedia.org/wiki/'+encodeURIComponent(file);render()\n button(result,'Remover Retrato',()=>{clearPhoto();result.empty()})\n }\n }catch{if(r===revision)result.setText('Consulta incompleta. Confira os campos e o retrato.')}\n })\n }catch{if(rev===revision)result.setText('Wikidata indisponível. Preencha manualmente.')}\n })\n lookup.addClass('complete121')\n d.onClose=()=>{revision++;if(url)URL.revokeObjectURL(url)}\n if(f)action(foot,'trash-2','Excluir',async()=>{\n if(!await ask(this.app,'Excluir Autor?','Remover os dados da ficha? As obras mantêm a autoria e o nome continuará na lista enquanto houver obras vinculadas.'))return\n if(await v.read(f)!==original)return new Notice('Reabra a ficha alterada.')\n await v.trash(f,false);d.close();this.refresh()\n }).addClass('p9-trash')\n button(foot,'Cancelar',()=>d.close())\n const save=button(foot,'Salvar',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{\n const title=name.value.trim(),b=launch(born.value),e=launch(died.value)\n if(!clean(title)||!validLaunch(b)||!validLaunch(e)||b&&e&&b.slice(0,Math.min(b.length,e.length))>e.slice(0,Math.min(b.length,e.length)))throw Error('Confira o nome e as datas.')\n const key=a?authorId(a):folded(title)\n if([...people.values()].some(o=>o!==a&&(authorId(o)===folded(title)||folded(o.name)===folded(title))))throw Error('Este nome já aparece em Autores.')\n let portrait=path.value.trim()\n if(portrait&&!imageFile(v.getAbstractFileByPath(portrait)))throw Error('Confira o caminho do retrato.')\n if(blob){\n const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[blob.type]\n if(!ext||blob.size>20971520)throw Error('Use JPG, PNG ou WebP de até 20 MB.')\n if(!await v.adapter.exists('Anexos'))await v.createFolder('Anexos')\n if(!await v.adapter.exists('Anexos/Retratos'))await v.createFolder('Anexos/Retratos')\n portrait='Anexos/Retratos/'+clean(title)+'-'+Date.now()+'.'+ext\n await v.createBinary(portrait,await blob.arrayBuffer())\n }\n const data={type:'ph-author',title,creatorKey:key,country:country.value.trim(),born:b,died:e,summary:field.value.trim(),hearts:rating(),portrait,source,credit}\n if(f)await v.process(f,s=>{if(s!==original)throw Error('A ficha mudou. Reabra o editor.');const doc=splitDoc(s);return writeDoc({...doc.m,...data},doc.body)})\n else{\n if(!await v.adapter.exists('Autores'))await v.createFolder('Autores')\n await v.create('Autores/'+clean(title)+'.md',writeDoc(data,''))\n }\n d.close();this.refresh();new Notice('Autor salvo.')\n }catch(err){new Notice(err.message);save.disabled=false}\n },true)\n d.open()\n}\n\n\n"
+        ],
+        [
+          " if(current){\n\n const x=current",
+          "const avatar160=(grid,a,fn)=>{\n const card=grid.createEl('button',{cls:'ph-card poster158'})\n card.onclick=fn;card.style.setProperty('--hue',G)\n const lift=card.createDiv({cls:'lift1512'});face160(lift.createDiv({cls:'ph-art'}),a)\n if(a.m?.hearts)hearts160(lift,a.m.hearts)\n const copy=card.createDiv({cls:'copy158'})\n copy.createEl('strong',{text:a.name})\n const m=a.m||{},dates=[m.born,m.died].filter(Boolean).map(x=>String(x).slice(0,4)).join(' – ')\n copy.createDiv({cls:'by158',text:[m.country,dates].filter(Boolean).join(' · ')})\n const foot=card.createDiv({cls:'foot158'}),n=a.books.length,done=a.books.filter(x=>x.m.status===states[1]).length\n const track=foot.createDiv({cls:'track158'})\n if(done)track.createDiv().style.cssText='background:#71bba8;width:'+done/n*100+'%'\n foot.createDiv({cls:'line158',text:n+(n===1?' obra':' obras')+' · '+done+' concluída'+(done===1?'':'s')})\n}\nconst authorView160=(a,native)=>{\n const tools=bar()\n action(tools,'arrow-left','Voltar',()=>{if(native)this.openNative(vault160.getAbstractFileByPath('Phantasmagoria.md'));else{delete p.person160;redraw()}})\n tools.createDiv({text:'Autor'}).style.flex='1'\n star(tools,authorFile(a),false)\n action(tools,'pencil','Editar Autor',()=>editAuthor160(a))\n const hero=root.createDiv({cls:'bio160'}),info=hero.createDiv(),m=a.m||{}\n face160(info.createDiv({cls:'ph-art'}),a)\n const side=hero.createDiv()\n side.createDiv({cls:'name160',text:a.name})\n const detail=[m.country,stamp(m.born),stamp(m.died)].filter(Boolean).join(' · ')\n if(detail)side.createEl('small',{text:detail})\n if(m.hearts)hearts160(side,m.hearts)\n else button(side,'Avaliar',()=>editAuthor160(a))\n if(m.summary)side.createEl('p',{text:m.summary})\n side.createDiv({cls:'stats160',text:'Acervo · '+a.books.filter(x=>x.m.owned).length+'     /     Concluídas · '+a.books.filter(x=>x.m.status===states[1]).length})\n for(const [link,label] of [[m.source,'Wikidata'],[m.credit,'Créditos do Retrato']])if(/^https:\\/\\/(www.wikidata.org|commons.wikimedia.org)\\/wiki\\//.test(link)){\n const l=side.createEl('a',{text:label});l.href=link;l.style.cssText='font-size:11px;margin:0 5px';l.target='_blank';l.rel='noopener'\n }\n section3(root,'Obras')\n const poster=posters1517(root),grid=root.createDiv({cls:'ph-grid'}),seen=new Set()\n for(const book of a.books){\n const group=lookup(book.m.collection)\n if(group?.m.type!=='collection'){poster(grid,book);continue}\n if(seen.has(group))continue\n seen.add(group)\n const vs=works.filter(x=>x.m.collection===group.f.path).sort((x,y)=>(+x.m.volume||Infinity)-(+y.m.volume||Infinity))\n const first=vs[0],owned=vs.filter(x=>x.m.owned).length\n poster(grid,first)\n const card=grid.lastElementChild\n card.onclick=()=>open(group);card.title=title(group)\n const art=card.querySelector('.ph-art')\n card.querySelector('.ph-stars')?.remove()\n art.style.setProperty('box-shadow','3px -3px 0 #49414e, 6px -6px 0 #26222c, 0 7px 12px #0009','important')\n card.querySelector('strong').setText(title(group))\n const copy=card.querySelector('.copy158')\n ;(copy.querySelector('.by158')||copy.createDiv({cls:'by158'})).setText('Coleção · '+vs.length+(vs.length===1?' volume':' volumes'))\n const foot=card.querySelector('.foot158'),total=+group.m.total||vs.length\n foot.empty()\n const track=foot.createDiv({cls:'track158'})\n if(owned)track.createDiv().style.cssText='background:#b294ed;width:'+Math.min(100,100*owned/total)+'%'\n foot.createDiv({cls:'line158',text:'Acervo · '+owned+' / '+total})\n }\n if(!a.books.length)root.createEl('p',{text:'Use o nome do autor no campo Autoria de uma obra.'})\n}\nconst nativeAuthor=records160.find(r=>r.f.path===p.path)\nconst selected=nativeAuthor?people.get(folded(nativeAuthor.m.creatorKey||nativeAuthor.m.title)):people.get(p.person160)\nif(selected){authorView160(selected,!!nativeAuthor);return}\nif(!current&&tab==='Autores'){\n const tools=bar(),q=search9(tools,'Buscar Autor ou Obra',p.authorQ160||'')\n const sort=choose9(tools,'Ordenar Autores',['A – Z','Mais Obras','Melhor Avaliação'],p.order160||'A – Z',v=>{p.order160=v;paint()})\n toggle160(tools,'favAuthors160')\n action(tools,'plus','Novo Autor',()=>editAuthor160())\n const out=root.createDiv()\n posters1517(root)\n const paint=()=>{\n out.empty()\n const found=[...people.values()].filter(a=>(!p.favAuthors160||favorite(authorFile(a)))&&matchesText(q.value,a.name,a.m?.country,...a.books.map(title)))\n found.sort((a,b)=>(sort.value==='Mais Obras'?b.books.length-a.books.length:sort.value==='Melhor Avaliação'?(b.m?.hearts||0)-(a.m?.hearts||0):0)||a.name.localeCompare(b.name,'pt-BR'))\n const grid=out.createDiv({cls:'ph-grid'})\n for(const a of found.slice(0,p.limit))avatar160(grid,a,()=>profile(authorId(a)))\n if(!found.length)out.createEl('p',{text:'Nenhum autor encontrado.'})\n if(found.length>p.limit)button(out,'Ver Mais',()=>{p.limit+=60;paint()})\n }\n q.oninput=()=>{p.authorQ160=q.value;p.limit=this.size;paint()};paint()\n if(this.settings.examples160){\n section3(root,'Exemplos de Autores')\n const grid=root.createDiv({cls:'ph-grid'})\n for(const a of samples160)avatar160(grid,a,()=>new Notice('Exemplo de autor'))\n }\n return\n}\n\n\n if(current){\n\n const x=current"
+        ],
+        [
+          "for(const x of works)for(const name of authorsOf(x.m.creator)){",
+          "for(const x of works)for(const name of authorsOf(x.m.creator).slice(0,1)){"
+        ],
+        [
+          "const names134=authorsOf(m.creator)",
+          "const names134=authorsOf(m.creator).slice(0,1)"
+        ],
+        [
+          "const names=authorsOf(m.creator).join(' · ')",
+          "const names=authorsOf(m.creator).slice(0,1).join(' · ')"
+        ],
+        [
+          "author.placeholder='Separe nomes com ponto e vírgula'",
+          "author.placeholder='Autor principal primeiro'"
+        ],
+        [
+          "const favKey=(x,review)=>[x.f.path,review?'review':'note']",
+          "const favKey=(x,review)=>[x.f.path,review?'review':['work','collection','ph-author'].includes(x.m.type)?x.m.type:'note']"
+        ],
+        [
+          "action(tools,'home','Início',()=>this.openNative(this.app.vault.getAbstractFileByPath('Phantasmagoria.md')));",
+          "action(tools,'home','Início',()=>this.openNative(this.app.vault.getAbstractFileByPath('Phantasmagoria.md')));\n if(['work','collection'].includes(m.type))star(tools,x,false)"
+        ],
+        [
+          "filters.addClass('v-filters');",
+          "filters.addClass('v-filters');filters.addClass('filter160');toggle160(filters,'favShelf160')"
+        ],
+        [
+          "()=>change(chosen));reset.disabled=!(",
+          "()=>{p.favShelf160=false;change(chosen)});reset.disabled=!(p.favShelf160||"
+        ],
+        [
+          "const show=works.filter(x=>(!p.author126",
+          "const show=works.filter(x=>(!p.favShelf160||favorite(x))&&(!p.author126"
+        ],
+        [
+          "sort.addClass('collectionSort126');",
+          "sort.addClass('collectionSort126');toggle160(tools,'favGroups160');"
+        ],
+        [
+          "const cards=groups.map(x=>",
+          "const cards=groups.filter(x=>!p.favGroups160||favorite(x)).map(x=>"
+        ],
+        [
+          "const byFormat=media123(tools,'timeline',()=>paint())",
+          "const byFormat=media123(tools,'timeline',()=>paint());toggle160(tools,'favTimeline160')"
+        ],
+        [
+          "{timelineFormat:'',timelineOrder:false",
+          "{favTimeline160:false,timelineFormat:'',timelineOrder:false"
+        ],
+        [
+          "const matches=byFormat(events).filter(e=>{",
+          "const matches=byFormat(events).filter(e=>{\n if(p.favTimeline160&&!favorite(e.x,e.review)&&!favorite(e.x))return false"
+        ],
+        [
+          " }else if(tab==='Recentes')list('Últimas Fichas Abertas',[...new Set([...(this.app.plugins?.plugins?.['phantasmagoria-navigation']?.recent?.()||[]).map(r=>r.path),...this.recent])].map(lookup).filter(Boolean).slice(0,80));",
+          " }else if(tab==='Recentes'){toggle160(bar(),'favRecent160');list('Últimas Fichas Abertas',[...new Set([...(this.app.plugins?.plugins?.['phantasmagoria-navigation']?.recent?.()||[]).map(r=>r.path),...this.recent])].map(lookup).filter(x=>x&&(!p.favRecent160||favorite(x))).slice(0,80));}"
+        ],
+        [
+          "if(tab==='Início'){",
+          "if(tab==='Início'){\n if(p.favHome160||all.some(x=>favorite(x))){const h=bar();toggle160(h,'favHome160');if(p.favHome160){list('Favoritos',all.filter(x=>favorite(x)));return}}"
+        ],
+        [
+          "cover(art,x)\n if(m.rating)stars(lift,m.rating)",
+          "cover(art,x)\n if(m.rating)stars(lift,m.rating)\n gray160(card,x)"
+        ],
+        [
+          "cover(book,focus);",
+          "cover(book,focus);gray160(book,focus);"
+        ],
+        [
+          "cover(jacket.createDiv({cls:'ph-art'}),x);",
+          "cover(gray160(jacket.createDiv({cls:'ph-art'}),x),x);"
+        ],
+        [
+          "const r=dest.createDiv({cls:'p9-resume'});",
+          "const r=gray160(dest.createDiv({cls:'p9-resume'}),x);"
+        ],
+        [
+          " const item=(host,x)=>{const m=x.m,[key,color]=m.type===\"collection\"?emblem10(x):mediaIcons[m.category]||kinds[m.type];tile(host,title(x),m.type==='work'?[present(m.format),progress(m)?mark(progress(m).n,m.total,unit(m.format),m.season):statusText(m)].join(' · '):m.type==='collection'?works.filter(w=>w.m.collection===x.f.path).length+' Volumes':kinds[m.type][2]+' · '+stamp(m.date),key,color,()=>open(x))};",
+          " const item=(host,x)=>{const m=x.m,[key,color]=m.type===\"collection\"?emblem10(x):mediaIcons[m.category]||kinds[m.type];gray160(tile(host,title(x),m.type==='work'?[present(m.format),progress(m)?mark(progress(m).n,m.total,unit(m.format),m.season):statusText(m)].join(' · '):m.type==='collection'?works.filter(w=>w.m.collection===x.f.path).length+' Volumes':kinds[m.type][2]+' · '+stamp(m.date),key,color,()=>open(x)),x)};"
+        ],
+        [
+          " const row=out.createEl('button',{cls:'p9-event'});row.onclick=()=>locate(x,rec,review);",
+          " const row=out.createEl('button',{cls:'p9-event'});row.onclick=()=>locate(x,rec,review);;gray160(row,x)"
+        ],
+        [
+          " const row=lane.createEl('button',{cls:'p9-event'});row.onclick=()=>locate(x,rec,review);",
+          " const row=lane.createEl('button',{cls:'p9-event'});row.onclick=()=>locate(x,rec,review);;gray160(row,x)"
+        ],
+        [
+          " const card=out.createDiv({cls:'ph-event ph-note-card p14-comment'}),top=card.createDiv({cls:'ph-eventhead'});",
+          " const card=out.createDiv({cls:'ph-event ph-note-card p14-comment'}),top=card.createDiv({cls:'ph-eventhead'});;gray160(card,x)"
+        ],
+        [
+          "const card=out.createEl('button',{cls:'p9-group'});card.onclick=()=>open(x);",
+          "const card=out.createEl('button',{cls:'p9-group'});card.onclick=()=>open(x);if(vs.length&&!vs.some(w=>w.m.owned))card.classList.add('wish160')"
+        ],
+        [
+          "button(opts,'Diagnóstico',()=>inspectVault(this));",
+          "button(opts,'Diagnóstico',()=>inspectVault(this));button(opts,this.settings.examples160?'Ocultar Exemplos':'Mostrar Exemplos',()=>{this.settings.examples160=!this.settings.examples160;this.save();redraw()});"
+        ],
+        [
+          "const avatar160=(grid,a,fn)=>",
+          "const samples160=this.settings.examples160?['Lia Fontes','Eva Luz'].map((name,i)=>({name,m:{country:i?'Portugal':'Brasil',born:i?'1972':'1985',hearts:i?4.5:3},books:[0,1].map(j=>({f:{path:'@demo/'+i+j},m:{type:'work',format:'Livro',category:'Literatura',title:(i?'As Casas de Sal':'Arquivo da Maré')+' Vol. '+(j+1),creator:name,owned:!j,rating:j?null:4.5,total:100,position:j?0:38,status:states[j?2:0]}}))})): []\n const avatar160=(grid,a,fn)=>"
+        ],
+        [
+          "for(const x of show.slice(0,p.limit))poster158(host,x)",
+          "for(const x of show.slice(0,p.limit))poster158(host,x) \n if(samples160.length&&!p.favShelf160&&!p.query9&&chosen==='Todas'&&reset.disabled){\n section3(results,'Exemplos da Estante')\n const demo=results.createDiv({cls:'ph-grid'})\n for(const a of samples160)for(const w of a.books){poster158(demo,w);demo.lastElementChild.onclick=()=>new Notice('Exemplo sem ficha no vault.')}\n }"
+        ],
+        [
+          "q.oninput=()=>{p.cg9=q.value;paint()};paint()",
+          "q.oninput=()=>{p.cg9=q.value;paint()};paint()\n if(samples160.length&&!p.favGroups160){\n section3(root,'Exemplos de Coleções')\n const demo=grid(true)\n for(const a of samples160)tile(demo,volume150(a.books[0].m.title).collection,'1 / 2 · Tenho','library',L,()=>{const d=dialog(a.name),poster=posters1517(d.contentEl),g=d.contentEl.createDiv({cls:'ph-grid'});for(const w of a.books){poster(g,w);g.lastElementChild.onclick=()=>d.close()}})\n }"
+        ],
+        [
+          "batchButton.createEl('span',{text:'Adicionar em Lote'})",
+          "batchButton.createEl('span',{text:'Adicionar em Lote'})\n if(plan.blank.length&&x.m.total&&!plan.conflict&&vs.length){\n const mari=['o intimo de mari','inside mari'].includes(brWords(title(x)))\n const fill=button(h,'Completar Wishlist',async()=>{\n if(fill.disabled)return\n fill.disabled=true\n try{\n const missing=plan.blank.slice(0,50)\n if(!await ask(this.app,'Completar Wishlist?','Adicionar os volumes '+ranges(missing)+' de '+title(x)+' à Wishlist? As fichas existentes serão mantidas.'))return\n if(groups.filter(g=>brWords(title(g))===brWords(title(x))).length!==1||!vault160.getAbstractFileByPath(x.f.path))throw Error('Confira o nome da coleção.')\n const items=missing.map(n=>{\n const seed=vs[0].m,isbn=mari?({2:'9788583626220',3:'9788583626237',4:'9788583626176',5:'9788583626183'})[n]:''\n const url=isbn?'https://www.newpop.com.br/wp-content/uploads/'+(n<4?'2024/04':n===4?'2026/06':'2026/09')+'/NewPOP_Intimo_Mari_0'+n+'.jpg':''\n return {title:title(x)+' Vol. '+n,volume:String(n),collection:title(x),format:mari?'Mangá':seed.format,author:mari?'Shuzo Oshimi':seed.creator||'',publisher:mari?'NewPOP':seed.publisher||'',isbn:isbn||'',url,total:isbn?'192':'',acervo:'Wishlist',status:states[2]}\n })\n new Notice(await commit150(this,items,true,t=>fill.setText(t)))\n }catch(e){new Notice(e.message)}finally{fill.disabled=false;fill.setText('Completar Wishlist')}\n })\n }\n\n"
+        ],
+        [
+          "const authorId=a=>",
+          "const presets160=new Map([\n ['agustina bazterrica',{born:'1974',country:'Argentina',source:'https://www.wikidata.org/wiki/Q93736537',credit:'https://commons.wikimedia.org/wiki/File:Agustina_Bazterrica_1110937.jpg',photo:'https://upload.wikimedia.org/wikipedia/commons/9/92/Agustina_Bazterrica_1110937.jpg',photoLabel:'Sizzlipedia · CC BY-SA 4.0',summary:'Escritora argentina de Buenos Aires. Em Saboroso Cadáver e nos contos de Dezenove Garras e um Pássaro Preto, explora a violência que se torna cotidiana.'}],\n ['suehiro maruo',{born:'1956-01-28',country:'Japão',source:'https://www.wikidata.org/wiki/Q1388268',credit:'https://wpb.shueisha.co.jp/news/entertainment/20230630-119885/',photo:'https://wpb.shueisha.co.jp/news/entertainment/2023/images/_C0A1076_re0627.jpg',photoLabel:'グレート・ザ・歌舞伎町 · Shueisha',summary:'Mangaká e ilustrador japonês nascido em Nagasaki. Seu traço detalhado aproxima o belo e o grotesco em obras como A Lagarta e O Vampiro que Ri.'}]\n])\nfor(const [key,a] of people){\n const data=presets160.get(key)\n if(data&&!a.f)a.m={...data}\n if(a.m?.presetPhoto&&data&&!a.m.portrait)Object.assign(a.m,{photo:data.photo,photoLabel:data.photoLabel})\n}\nconst photo160=async url=>{\n const cache=this.photos160??=new Map()\n if(!cache.has(url))cache.set(url,fetchCoverURL(url).catch(e=>{cache.delete(url);throw e}))\n return cache.get(url)\n}\n\n\nconst authorId=a=>"
+        ],
+        [
+          " if(!file)return fallback()\n const img=host.createEl('img');img.loading='lazy';img.alt=a.name;img.onerror=fallback;img.src=vault160.getResourcePath(file);",
+          " if(!file&&!a.m?.photo)return fallback()\n const img=host.createEl('img');img.loading='lazy';img.alt=a.name;img.onerror=fallback\n if(file)img.src=vault160.getResourcePath(file)\n else photo160(a.m.photo).then(blob=>{\n if(!img.isConnected)return\n const local=URL.createObjectURL(blob)\n img.onload=()=>URL.revokeObjectURL(local)\n img.onerror=()=>{URL.revokeObjectURL(local);fallback()}\n img.src=local\n }).catch(fallback)\n "
+        ],
+        [
+          "let blob=null,url='',revision=0,source=m.source||'',credit=m.credit||''",
+          "let blob=null,url='',revision=0,source=m.source||'',credit=m.credit||'',presetPhoto=!!m.photo"
+        ],
+        [
+          "render(path.value&&v.getAbstractFileByPath(path.value))",
+          "render(path.value&&v.getAbstractFileByPath(path.value))\n if(m.photo){\n const seq=revision\n photo160(m.photo).then(b=>{if(revision===seq&&presetPhoto){blob=b;render()}}).catch(()=>{})\n button(form,'Remover Retrato',()=>{path.value='';clearPhoto()})\n }"
+        ],
+        [
+          "revision++;blob=null;credit='';pick.value=''",
+          "revision++;blob=null;presetPhoto=false;credit='';pick.value=''"
+        ],
+        [
+          "hearts:rating(),portrait,source,credit}",
+          "hearts:rating(),portrait,source,credit,presetPhoto,photoLabel:presetPhoto?m.photoLabel:''}"
+        ],
+        [
+          "[m.credit,'Créditos do Retrato']",
+          "[m.credit,m.photoLabel||'Créditos do Retrato']"
+        ],
+        [
+          "www.wikidata.org|commons.wikimedia.org",
+          "www\\.wikidata\\.org|commons\\.wikimedia\\.org"
+        ],
+        [
+          "if(/^https:\\/\\/(www\\.wikidata\\.org|commons\\.wikimedia\\.org)\\/wiki\\//.test(link))",
+          "if(/^https:\\/\\/(www\\.wikidata\\.org|commons\\.wikimedia\\.org)\\/wiki\\//.test(link)||link==='https://wpb.shueisha.co.jp/news/entertainment/20230630-119885/')"
+        ],
+        [
+          "if(!file&&!a.m?.photo)",
+          "if(!file&&(!a.m?.photo||presets160.get(authorId(a))?.photo!==a.m.photo))"
+        ],
+        [
+          "if(m.photo){\n const seq=revision",
+          "if(m.photo&&presets160.get(authorId(a))?.photo===m.photo){\n const seq=revision"
+        ],
+        [
+          "gray160(book,focus);",
+          "gray160(row,focus);"
+        ],
+        [
+          "if(!current&&tab==='Autores'){",
+          "if(!current&&tab==='Autores'){\n const authorSamples=!p.favAuthors160&&!p.authorQ160"
+        ],
+        [
+          "if(this.settings.examples160){\n section3(root,'Exemplos de Autores')",
+          "if(this.settings.examples160&&authorSamples){\n section3(root,'Exemplos de Autores')"
+        ],
+        [
+          "text:[m.creator,present(m.format)",
+          "text:[authorsOf(m.creator)[0],present(m.format)"
+        ],
+        [
+          " for(const x of releases)tile(out,title(x),x.m.release===date()?'Hoje':stamp(x.m.release),'calendar-days',Y,()=>open(x))",
+          " for(const x of releases)gray160(tile(out,title(x),x.m.release===date()?'Hoje':stamp(x.m.release),'calendar-days',Y,()=>open(x)),x);"
+        ],
+        [
+          " for(const x of matches.slice(0,limit))tile(out,title(x),[x.m.creator,x.m.format,x.m.volume?'Vol. '+x.m.volume:''].filter(Boolean).join(' · '),...(mediaIcons[x.m.category]||kinds.work).slice(0,2),()=>{p.focus=this.settings.focus9=x.f.path;this.save();dlg.close();redraw()});",
+          " for(const x of matches.slice(0,limit))gray160(tile(out,title(x),[authorsOf(x.m.creator)[0],x.m.format,x.m.volume?'Vol. '+x.m.volume:''].filter(Boolean).join(' · '),...(mediaIcons[x.m.category]||kinds.work).slice(0,2),()=>{p.focus=this.settings.focus9=x.f.path;this.save();dlg.close();redraw()}),x);"
+        ],
+        [
+          "const card=grid.createEl('button',{cls:'ph-card poster158'})\n card.onclick=fn",
+          "const card=grid.createEl('button',{cls:'ph-card poster158'})\n card.title=a.name;card.onclick=fn"
+        ],
+        [
+          "e.textContent='♥'",
+          "e.textContent='♥'\n if(edit){\n const click=e.onclick,keydown=e.onkeydown\n const min=()=>{if(score()===0.5)score.set(1)}\n e.onclick=event=>{click(event);min()}\n e.onkeydown=event=>{keydown(event);min()}\n }"
+        ],
+        [
+          "const authorSamples=!p.favAuthors160&&!p.authorQ160",
+          "const authorSamples=!p.favAuthors160"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "b698e323621510589110b9ae13f08d5b97e53c6941313a6a587c2fcf5301455c",
+      "after": "099d4f0820c3034b03809906042d78c635c4c04329a820c2f02de46a34ca2ff7",
+      "edits": [
+        [
+          "\"version\": \"1.5.17\"",
+          "\"version\": \"1.6.0\""
+        ]
+      ]
+    }
+  ]
+}

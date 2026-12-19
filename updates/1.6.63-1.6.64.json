@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.63",
+  "to": "1.6.64",
+  "files": [
+    {
+      "key": "core",
+      "before": "beb67b8628bfc9d5757cfcfcf5aee7308c7ec76df2ba58e2af0ef44465eae7b4",
+      "after": "afde31fe9dd129331bd036cdaf3590a71001b18e5129b2436d28ff285036378b",
+      "edits": [
+        [
+          "show.sort((a,b)=>ratioOrder126(ratio126(a.m)",
+          "show.sort((a,b)=>(p.sort8==='high'&&Number(a.m.status===states[1])-Number(b.m.status===states[1]))||ratioOrder126(ratio126(a.m)"
+        ],
+        [
+          "(sort.value.endsWith('Progresso')&&ratioOrder126(a.done",
+          "(sort.value==='Maior Progresso'&&Number(a.done===1)-Number(b.done===1))||\n (sort.value.endsWith('Progresso')&&ratioOrder126(a.done"
+        ],
+        [
+          "Documentação · v1.6.63",
+          "Documentação · v1.6.64"
+        ],
+        [
+          "Diagnóstico · 1.6.63",
+          "Diagnóstico · 1.6.64"
+        ],
+        [
+          "VERSION140='1.6.63",
+          "VERSION140='1.6.64"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "e79836b90ae426b8d33a9c338cb5038e39c129cf49f8321de79ff85721eae121",
+      "after": "0011a55ebbe1de9f9b28545f956813d814eaee7250ca5a89bedc015b887ed065",
+      "edits": [
+        [
+          "1.6.63",
+          "1.6.64"
+        ]
+      ]
+    }
+  ]
+}

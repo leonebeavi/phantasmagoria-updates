@@ -1,0 +1,73 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.7",
+  "to": "1.6.8",
+  "files": [
+    {
+      "key": "core",
+      "before": "3a325b24c9d555589bb6bb773faf44cda5ef89b22f6f53340d7b95454750c892",
+      "after": "e5ee3064781cfa4e44502c7d8732b3866a6ae717a365dce6a7bafe7a4cfb414b",
+      "edits": [
+        [
+          "Documentação · v1.6.7",
+          "Documentação · v1.6.8"
+        ],
+        [
+          "Diagnóstico · 1.6.7",
+          "Diagnóstico · 1.6.8"
+        ],
+        [
+          "const VERSION140='1.6.7'",
+          "const VERSION140='1.6.8'"
+        ],
+        [
+          "i.style.color=color;setIcon(i,key)",
+          "i.style.color=color;setIcon(i,key);\n if(color&&color!=='currentColor'&&key!=='arrow-up-right')e.style.setProperty('--ph-ink',color)"
+        ],
+        [
+          "val.style.color=color;",
+          "val.style.color=color;zone.style.setProperty('--ph-ink',color);"
+        ],
+        [
+          "icon(top,ico,tint);",
+          "card.style.setProperty('--ph-ink',tint);icon(top,ico,tint);"
+        ],
+        [
+          "icon(top,review?'feather':'message-square',color);",
+          "card.style.setProperty('--ph-ink',color);icon(top,review?'feather':'message-square',color);"
+        ],
+        [
+          "tile(r,title(x),[present",
+          "r.style.setProperty('--ph-ink',col);tile(r,title(x),[present"
+        ],
+        [
+          "const score=stars(host,rating,edit),row=host.lastElementChild",
+          "const score=stars(host,rating,edit),row=host.lastElementChild;row.style.setProperty('--ph-ink','#ff565f')"
+        ],
+        [
+          "works.filter(w=>w.m.collection===x.f.path).length+' Volumes'",
+          "((n)=>n+(n===1?' volume':' volumes'))(works.filter(w=>w.m.collection===x.f.path).length)"
+        ],
+        [
+          "for(const x of rows.slice(0,p.expanded===name?",
+          "if(name==='Últimas Fichas Abertas')host.addClass('recent168');for(const x of rows.slice(0,p.expanded===name?"
+        ],
+        [
+          ".ph-home.ph-home .wish160:is(:hover,:focus-visible,:active)",
+          "\n.ph-home .recent168 button.ph-tile strong{color:var(--text-normal)!important;-webkit-text-fill-color:currentColor!important;font-weight:600!important}\n.ph-home .recent168 button.ph-tile small{color:var(--text-muted,#999)!important;-webkit-text-fill-color:currentColor!important;font-size:11.5px!important;font-weight:400!important}\n.ph-home .p11-feature{--ph-ink:var(--hue)}\n.ph-home .p11-feature:hover:before{border-color:color-mix(in srgb,var(--hue) 65%,transparent)}\n.ph-home .bio160 button{--ph-ink:#ff565f}\n.ph-home.ph-journal .ph-prose{--ph-ink:var(--note-color)}\n.ph-home .p9-group{--ph-ink:var(--accent12)}\n.ph-home .echo-orb{--ph-ink:var(--glow)}\n.ph-home .ph-group157{--ph-ink:var(--group157)}\n.ph-home .ph-nav,.ph-home .p134-name,.ph-home .p11-actions button:first-child, :is(.ph-home,.ph-form,.ph-bar,.ph-form-modal) .ph-selected.pd-control,.ph-home [aria-label=\"Editar Autor\"]{--ph-ink:#71bba8}\n.ph-home :is(.echo-star,[aria-label=\"Favoritos\"],.oracle121,.p11-sky),.ph-form .ph-stars{--ph-ink:#e1b767}\n:is(.ph-form-modal,.ph-form,.ph-home,.ph-bar) .p9-trash{--ph-ink:#ea8985}\n:is(.ph-home,.ph-form,.ph-tiles,.ph-bar,.ph-form-modal) :is(button,a,summary,[role=button],input,textarea,select):not(:disabled,.poster158,.p7-heat,.corner161>.echo-star,.p11-actions button,.oracle121,.rotate121,.ph-stars button):is(:hover,:focus-visible,:active){\n --ph-hover:var(--ph-ink,var(--note-tone,var(--tone,#b58af9)));\n border-color:color-mix(in srgb,var(--ph-hover) 84%,transparent)!important;\n background-color:color-mix(in srgb,var(--ph-hover) 10%,transparent)!important\n}\n.ph-home.ph-home :is(.ph-action,.p11-name,.p7-title,.ph-note-link,.p134-name,.p11-meta button,.ph-group157,.p9-link):not(.oracle121,.rotate121,.p11-actions button,.corner161>.echo-star):is(:hover,:focus-visible){\n color:color-mix(in srgb,var(--ph-hover,#b58af9) 75%,white)!important\n}\n.ph-home .p9-event:is(:hover,:focus-visible)>.ph-icon:last-child{color:var(--ph-ink)!important}\n.ph-home.ph-home .wish160:is(:hover,:focus-visible,:active)"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "e47925e7782c89a9e81cc506d1f953ff96c7dd9e5a498ec8fd2ed56b7697e56b",
+      "after": "210cee7599936b7d190db37a3e5337f018103eaaeaa7c8c90dba60608094e0cc",
+      "edits": [
+        [
+          "\"version\": \"1.6.7\"",
+          "\"version\": \"1.6.8\""
+        ]
+      ]
+    }
+  ]
+}

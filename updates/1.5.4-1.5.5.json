@@ -1,0 +1,117 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.4",
+  "to": "1.5.5",
+  "files": [
+    {
+      "key": "core",
+      "before": "5d1ee820b5ecd5c1b9c1c608166768c98b786b2aa1fc0971201a141b5b138122",
+      "after": "24c715055e95fbeb915b1a36ead3d91121e2e6fd25f63fccf650e8568042a926",
+      "edits": [
+        [
+          "Documentação · v1.5.4",
+          "Documentação · v1.5.5"
+        ],
+        [
+          "Diagnóstico · 1.5.4",
+          "Diagnóstico · 1.5.5"
+        ],
+        [
+          "const VERSION140='1.5.4'",
+          "const VERSION140='1.5.5'"
+        ],
+        [
+          "const touchFont=n=>",
+          "function vivid155(img){\n const button=img.closest?.('button,[role=\"button\"]')\n for(const node of [img,button]){\n  if(!node?.style)continue\n  node.style.setProperty('opacity','1','important')\n  node.style.setProperty('filter','none','important')\n  node.style.setProperty('mix-blend-mode','normal','important')\n }\n}\nconst touchFont=n=>"
+        ],
+        [
+          "const e=host.createEl('img');e.alt=title(x);e.loading='lazy';",
+          "const e=host.createEl('img');e.alt=title(x);e.loading='lazy';vivid155(e)"
+        ],
+        [
+          "q.placeholder='Buscar Imagem no Vault…';q.autocomplete='off'",
+          "q.placeholder='Buscar Imagem no Vault…';q.autocomplete='off';vivid155(thumb)"
+        ],
+        [
+          "const img=b.createEl('img');img.loading='lazy';img.src=v.getResourcePath(f)",
+          "const img=b.createEl('img');img.loading='lazy';img.src=v.getResourcePath(f);vivid155(img)"
+        ],
+        [
+          "img.alt='';b.append(img)",
+          "img.alt='';b.append(img);vivid155(img)"
+        ],
+        [
+          "img.src=url;img.alt='Prévia da Capa';img.style.cssText='display:block;max-height:120px;max-width:100%;margin:8px auto'",
+          "img.src=url;img.alt='Prévia da Capa';img.style.cssText='display:block;max-height:120px;max-width:100%;margin:8px auto';vivid155(img)"
+        ],
+        [
+          "if(m.art){const u=URL.createObjectURL(m.art);urls.push(u);img.src=u}",
+          "vivid155(img);if(m.art){const u=URL.createObjectURL(m.art);urls.push(u);img.src=u}"
+        ],
+        [
+          "  }else if(quick){\n const r=row('twoone');title=formField(r,'Título');format=formField(r,'Formato','Filme',media);addPlatform();\n const a=row('pair');day=dayField(a);score=stars(a.createDiv(),null,true);\n body=formField(row('wide'),'Comentário','',null,'textarea');body.rows=3;\n",
+          ""
+        ],
+        [
+          "m.format||'Livro',media);",
+          "m.format||(quick?'Filme':'Livro'),media);"
+        ],
+        [
+          "state=formField(q,'Situação',states[2],stateOrder125)",
+          "state=formField(q,'Situação',quick?states[1]:states[2],stateOrder125)"
+        ],
+        [
+          " main154.append(controls,summary.parentElement.parentElement)",
+          " main154.append(controls,summary.parentElement.parentElement)\n if(quick){\n  body=formField(row('wide'),'Comentário','',null,'textarea');body.rows=3\n  body.placeholder='Opcional · Histórico da Obra'\n  main154.append(body.parentElement.parentElement)\n }"
+        ],
+        [
+          "if(work&&!quick&&group.value)",
+          "if(quick&&isbnBR(isbn.value)&&core.rows().some(x=>x.m.type===\"work\"&&isbnBR(x.m.isbn)===isbnBR(isbn.value)))throw Error(\"Este ISBN já está na Estante.\")\n if(work&&group.value)"
+        ],
+        [
+          " if(quick){Object.assign(m,{type:'work',format:format.value,category:categoryOf(format.value),status:states[1],rating:score(),volume:'',collection:''});next='## Histórico\\n\\n'+block(d,m.status,b)}\n else if(work){\n",
+          " if(work){\n"
+        ],
+        [
+          "block(d,m.status,'',{time:clock(),initial:true",
+          "block(d,m.status,b,{time:clock(),initial:!quick"
+        ],
+        [
+          "function intake150(core,batch=false,other){",
+          "function intake150(core,batch=false,other,pick155=null,query155=''){"
+        ],
+        [
+          "urls=[],text='',filter='',list=[]",
+          "urls=[],text=query155,filter='',list=[]"
+        ],
+        [
+          "reset(batch?'Importar em Lote':'Nova Obra')",
+          "reset(batch?'Importar em Lote':pick155?'Buscar Edição':'Nova Obra')"
+        ],
+        [
+          " button(foot,'Cadastro Manual',()=>{d.close();new Entry(core,'obra').open()})\n button(foot,'Importar em Lote',()=>{d.close();intake150(core,true,other)},true)",
+          " if(pick155)button(foot,'Voltar',()=>d.close())\n else{\n button(foot,'Cadastro Manual',()=>{d.close();new Entry(core,'obra').open()})\n button(foot,'Importar em Lote',()=>{d.close();intake150(core,true,other)},true)\n }"
+        ],
+        [
+          " function edit(m,x){\n reset('Revisar Obra')",
+          " function edit(m,x){\n if(pick155){d.close();Promise.resolve(pick155(m)).catch(e=>new Notice(e.message));return}\n reset('Revisar Obra')"
+        ],
+        [
+          " this.modalEl.addClass('ph-work154')",
+          " if(quick){\n  const lookup=button(this.titleEl,'',()=>intake150(core,false,null,async item=>{\n   if([author,publisher,isbn,release,volume,total,group].some(e=>e?.value)||cover.value||title.value.trim()&&title.value.trim()!==item.title){\n    if(!await ask(this.app,'Usar Esta Edição?','Substituir os dados da edição e desvincular a capa anterior? A data, a situação, o acervo, a nota, o resumo e o comentário serão mantidos.'))return\n   }\n   if(!c.isConnected)return\n   title.value=item.title||''\n   if(media.includes(item.format)){format.value=item.format;format.onchange()}\n   author.value=item.author||'';publisher.value=item.publisher||''\n   isbn.value=item.isbn||'';release.value=String(item.release||'').split('-').reverse().join('/')\n   volume.value=item.volume||''\n   group.value=groups.find(([,name])=>item.collection&&brWords(name)===brWords(item.collection))?.[0]||''\n   if(total)total.value=item.total||''\n   cover.set('');this.persist?.()\n   if(item.url||item.alt){\n    try{\n     const image=await image150(item)\n     if(c.isConnected&&!cover.value&&title.value===item.title&&isbn.value===String(item.isbn||''))await crop(this.app,image,details121(),file=>details121().setCover(file))\n    }catch{if(c.isConnected)new Notice('Dados preenchidos. A capa não está disponível.')}\n   }\n  },isbn.value.trim()||title.value.trim()))\n  lookup.addClass('complete121');lookup.title='Buscar Edição';lookup.setAttribute('aria-label',lookup.title);setIcon(lookup,'search');lookup.createEl('span',{text:lookup.title})\n }\n this.modalEl.addClass('ph-work154')"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "cb0e6ca2d47b1c1d5003bf97fa9fc1338c48cb74931e07370511d342789d891d",
+      "after": "5c80e68a89c5c914fdaffb0a8154f94d5e7fc3b7fdd1a6db486b139840adf9d9",
+      "edits": [
+        [
+          "\"version\": \"1.5.4\"",
+          "\"version\": \"1.5.5\""
+        ]
+      ]
+    }
+  ]
+}

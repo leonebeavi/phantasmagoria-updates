@@ -1,0 +1,157 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.0",
+  "to": "1.6.1",
+  "files": [
+    {
+      "key": "core",
+      "before": "241f12cbd68c3d0769c8cf2e4d6814824d9f612d226bae74c9f0ce31b3a19c09",
+      "after": "aee568ba302c21290178e36aca96d66b617f5e7e4931449f20ada0e5f261a448",
+      "edits": [
+        [
+          "Documentação · v1.6.0",
+          "Documentação · v1.6.1"
+        ],
+        [
+          "Diagnóstico · 1.6.0",
+          "Diagnóstico · 1.6.1"
+        ],
+        [
+          "const VERSION140='1.6.0'",
+          "const VERSION140='1.6.1'"
+        ],
+        [
+          "const profile=name=>{p.person160=folded(name);redraw();root.scrollIntoView?.({block:'start'})}\n",
+          "const profile=async name=>{\n const key=folded(name),a=people.get(key)\n if(!a)return\n if(a.f)return this.openNative(a.f)\n const busy=this.opening161??=new Set()\n if(busy.has(key))return\n busy.add(key)\n try{\n const v=vault160,path='Autores/'+clean(a.name)+'.md'\n if(!clean(a.name))throw Error('Confira o nome da autoria.')\n if(!await v.adapter.exists('Autores'))await v.createFolder('Autores')\n let f=v.getAbstractFileByPath(path)\n if(f){\n const m=splitDoc(await v.read(f)).m\n if(m.type!=='ph-author'||folded(m.creatorKey||m.title)!==key)throw Error('Já existe outra ficha com esse nome.')\n }else{\n const {photo,...data}=a.m||{}\n await v.create(path,writeDoc({...data,type:'ph-author',title:a.name,creatorKey:key,presetPhoto:!!photo},''))\n f=v.getAbstractFileByPath(path)\n }\n if(!f)throw Error('Aguarde a sincronização da ficha.')\n a.f=f\n await this.openNative(f)\n }catch(e){new Notice(e.message)}finally{busy.delete(key)}\n}\n"
+        ],
+        [
+          " for(const [link,label] of [[m.source,'Wikidata'],[m.credit,m.photoLabel||'Créditos do Retrato']])if(/^https:\\/\\/(www\\.wikidata\\.org|commons\\.wikimedia\\.org)\\/wiki\\//.test(link)||link==='https://wpb.shueisha.co.jp/news/entertainment/20230630-119885/'){\n const l=side.createEl('a',{text:label});l.href=link;l.style.cssText='font-size:11px;margin:0 5px';l.target='_blank';l.rel='noopener'\n }\n",
+          ""
+        ],
+        [
+          "tools.createDiv({text:'Autor'}).style.flex='1'",
+          "tools.createDiv({text:'Autor'}).style.cssText='flex:1;text-align:center;color:var(--text-muted)'"
+        ],
+        [
+          "if(detail)side.createEl('small',{text:detail})",
+          "if(detail)side.createDiv({text:detail}).style.cssText='margin:5px 0 9px;color:var(--text-muted);font-size:12px'"
+        ],
+        [
+          "e.textContent='♥'",
+          "e.textContent=''\n const shape='url(\"data:image/svg+xml,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M12 22C10 21 1 15 1 8.5C1 2 8 0 12 5C16 0 23 2 23 8.5C23 15 14 21 12 22Z\"/></svg>')+'\") center / 92% auto no-repeat'\n e.style.setProperty('display','inline-block','important')\n if(!edit)e.style.cssText+=';width:1.08em!important;height:1.08em!important'\n e.style.setProperty('-webkit-mask',shape,'important')\n e.style.setProperty('mask',shape,'important')"
+        ],
+        [
+          "#ef84a9 var(--fill),#524751",
+          "#ff535f var(--fill),#59383e"
+        ],
+        [
+          " e.style.setProperty('-webkit-background-clip','text','important')\n",
+          ""
+        ],
+        [
+          " e.style.setProperty('background-clip','text','important')\n",
+          ""
+        ],
+        [
+          "const smart=(host,x,vs)=>",
+          "const corner161=(host,x)=>{\n const wrap=host.createDiv({cls:'corner161'})\n star(wrap,x,false)\n const b=wrap.lastElementChild\n b.setAttribute('aria-label',b.title+' · '+(x.m.title||x.f.path))\n return wrap\n}\nconst smart=(host,x,vs)=>"
+        ],
+        [
+          ".ph-home .bio160{display:grid;",
+          ".ph-home .corner161{position:relative;display:flex;min-width:0;isolation:isolate}\n.ph-home .corner161:hover,.ph-home .corner161:focus-within{z-index:3}\n.ph-home .corner161>button:is(.poster158,.p9-group){width:100%!important;flex:1 1 auto;min-width:0}\n.ph-home.ph-home .corner161>button.echo-star{position:absolute!important;right:-7px!important;bottom:-10px!important;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:30px!important;height:30px!important;min-height:0!important;background:transparent!important;color:#e1ca89!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s}\n.ph-home.ph-home .corner161>button.echo-star svg{width:16px!important;height:16px!important;stroke:currentColor!important;fill:#191612!important}\n.ph-home.ph-home .corner161>button.echo-star[aria-pressed=true] svg{fill:#ffd251!important;stroke:#ffd251!important}\n.ph-home .corner161>button.echo-star:is(:hover,:focus-visible){transform:scale(1.18)}\n.ph-home .corner161 .foot158 .line158{padding-right:6px}\n.ph-home .bio160{display:grid;"
+        ],
+        [
+          "const poster158=(host,x)=>{\n const m=x.m,card=host.createEl",
+          "const poster158=(host,x,target=x)=>{\n const m=x.m,card=corner161(host,target).createEl"
+        ],
+        [
+          "const card=grid.createEl('button',{cls:'ph-card poster158'})",
+          "const card=corner161(grid,authorFile(a)).createEl('button',{cls:'ph-card poster158'})"
+        ],
+        [
+          "const card=out.createEl('button',{cls:'p9-group'})",
+          "const card=corner161(out,x).createEl('button',{cls:'p9-group'})"
+        ],
+        [
+          "poster(grid,first)\n const card=grid.lastElementChild",
+          "poster(grid,first,group)\n const card=grid.lastElementChild.lastElementChild\n card.classList.toggle('wish160',!owned)"
+        ],
+        [
+          "const samples160=this.settings.examples160?['Lia Fontes','Eva Luz'].map((name,i)=>({name,m:{country:i?'Portugal':'Brasil',born:i?'1972':'1985',hearts:i?4.5:3},books:[0,1].map(j=>({f:{path:'@demo/'+i+j},m:{type:'work',format:'Livro',category:'Literatura',title:(i?'As Casas de Sal':'Arquivo da Maré')+' Vol. '+(j+1),creator:name,owned:!j,rating:j?null:4.5,total:100,position:j?0:38,status:states[j?2:0]}}))})): []\n",
+          ""
+        ],
+        [
+          " const authorSamples=!p.favAuthors160\n",
+          ""
+        ],
+        [
+          " if(this.settings.examples160&&authorSamples){\n section3(root,'Exemplos de Autores')\n const grid=root.createDiv({cls:'ph-grid'})\n for(const a of samples160)avatar160(grid,a,()=>new Notice('Exemplo de autor'))\n }\n",
+          ""
+        ],
+        [
+          " if(samples160.length&&!p.favShelf160&&!p.query9&&chosen==='Todas'&&reset.disabled){\n section3(results,'Exemplos da Estante')\n const demo=results.createDiv({cls:'ph-grid'})\n for(const a of samples160)for(const w of a.books){poster158(demo,w);demo.lastElementChild.onclick=()=>new Notice('Exemplo sem ficha no vault.')}\n }\n",
+          ""
+        ],
+        [
+          " if(samples160.length&&!p.favGroups160){\n section3(root,'Exemplos de Coleções')\n const demo=grid(true)\n for(const a of samples160)tile(demo,volume150(a.books[0].m.title).collection,'1 / 2 · Tenho','library',L,()=>{const d=dialog(a.name),poster=posters1517(d.contentEl),g=d.contentEl.createDiv({cls:'ph-grid'});for(const w of a.books){poster(g,w);g.lastElementChild.onclick=()=>d.close()}})\n }\n",
+          ""
+        ],
+        [
+          ".filter(x=>['work','thought','idea','collection','note','quote'].includes(x.m.type))",
+          ".filter(x=>(!x.m.phExample161||this.settings.examples161)&&['work','thought','idea','collection','note','quote'].includes(x.m.type))"
+        ],
+        [
+          "x.m.type==='ph-author'&&x.m.title",
+          "x.m.type==='ph-author'&&x.m.title&&(!x.m.phExample161||this.settings.examples161)"
+        ],
+        [
+          "button(opts,this.settings.examples160?'Ocultar Exemplos':'Mostrar Exemplos',()=>{this.settings.examples160=!this.settings.examples160;this.save();redraw()});",
+          "const demo=button(opts,this.settings.examples161?'Ocultar Exemplos':'Mostrar Exemplos',async()=>{\n if(this.demoBusy161)return\n this.demoBusy161=true\n try{\n const v=this.app.vault\n if(!this.settings.examples161){\n const notes=[]\n const add=(folder,m,body='')=>{\n const path=folder+'/Exemplo · '+clean(m.title)+'.md'\n notes.push({path,m:{...m,phExample161:true},body})\n return path\n }\n for(const [title,country,born,hearts,summary] of [['Lia Fontes','Brasil','1985',4.5,'Duas séries e um romance avulso sobre cidades à beira do mar.'],['Eva Luz','Portugal','1972',5,'']]){\n add('Autores',{type:'ph-author',title,country,born,hearts,summary,creatorKey:folded(title)})\n }\n for(const [title,creator,format,total,list] of [\n ['Arquivo da Maré','Lia Fontes','Mangá',4,[100,38,-1,-1]],\n ['Atlas de Vidro','Lia Fontes','Quadrinho',2,[100,100]],\n ['Véspera','Lia Fontes','Livro',0,[75]],\n ['As Casas de Sal','Eva Luz','Livro',4,[-1,-1,-1]],\n ['O Jardim de Inverno','Eva Luz','Livro',0,[0]]]){\n const collection=total?add('Coleções',{type:'collection',title,total,date:date()}):''\n list.forEach((n,i)=>{\n const status=states[n===100?1:n===75?3:n>0?0:2],position=Math.max(n,0)\n add('Obras',{type:'work',title:title+(total?' Vol. '+(i+1):''),creator,format,category:categoryOf(format),collection,volume:total?String(i+1):'',date:date(),total:100,position,status,owned:n>=0,wishlist:n<0,rating:n===100?5:n>0?3.5:null},'## Histórico\\n\\n'+block(date(),status,'',{initial:true,time:clock(),n:position,total:100,u:unit(format)}))\n })\n }\n const pending=[]\n for(const row of notes){\n const f=v.getAbstractFileByPath(row.path)\n if(!f)pending.push(row)\n else if(!splitDoc(await v.read(f)).m.phExample161)throw Error('Nome em uso · '+row.path)\n }\n if(pending.length){\n if(!await ask(this.app,'Mostrar Exemplos?', 'Criar '+pending.length+' fichas de demonstração no vault? Elas entram nas listas e estatísticas enquanto visíveis. Ocultar preserva as fichas e suas edições.'))return\n for(const folder of ['Autores','Coleções','Obras'])if(!await v.adapter.exists(folder))await v.createFolder(folder)\n for(const r of pending)await v.create(r.path,writeDoc(r.m,r.body))\n }\n }\n this.settings.examples161=!this.settings.examples161\n this.save();this.refresh();redraw()\n }catch(e){new Notice(e.message)}finally{this.demoBusy161=false}\n});"
+        ],
+        [
+          "const mari=['o intimo de mari','inside mari'].includes(brWords(title(x)))",
+          "const seed=vs.find(w=>w.m.owned)?.m||vs[0].m\n const mari=['o intimo de mari','inside mari'].includes(brWords(title(x)))&&(!seed.publisher||brWords(seed.publisher).replaceAll(' ','').includes('newpop'))&&seed.format==='Mangá'"
+        ],
+        [
+          "const seed=vs[0].m,isbn=mari?",
+          "const isbn=mari?"
+        ],
+        [
+          "à Wishlist? As fichas existentes serão mantidas.",
+          "à Wishlist? Vou buscar ISBNs e capas no catálogo e online. Sem edição segura, criarei uma ficha básica. As fichas existentes serão mantidas."
+        ],
+        [
+          " new Notice(await commit150(this,items,true,t=>fill.setText(t)))",
+          " const alive=()=>!!vault160.getAbstractFileByPath(x.f.path)&&this.settings.examples161===demoState\n const demoState=this.settings.examples161\n const queue=items.filter(m=>!m.isbn&&['Livro','Quadrinho','Mangá','Webtoon','Poesia','Conto'].includes(m.format))\n\n const norm=s=>brWords(s||'').replace(/\\b(editora|books)\\b/g,'').replaceAll(' ','')\n async function resolve(){\n while(queue.length&&alive()){\n const m=queue.shift()\n fill.setText('Buscando Vol. '+m.volume)\n try{\n const hits=await search150(m,false,alive)\n const valid=hits.filter(b=>{\n const vol=volume150(b.title)\n return vol.volume===m.volume&&brWords(vol.collection)===brWords(m.collection)&&isbnBR(b.isbn)&&\n (!m.publisher||norm(m.publisher)===norm(b.publisher))&&\n (!m.author||!b.author||norm(authorsOf(m.author)[0])===norm(authorsOf(b.author)[0]))&&\n (m.publisher||m.author&&b.author||/^978(85|65)/.test(isbnBR(b.isbn)))\n })\n if(valid.length!==1)continue\n const hit=valid[0],d=draft150(m,hit)\n if(!d.url){\n const byId=await search150({isbn:d.isbn,format:m.format},true,alive)\n d.url=byId.find(b=>isbnBR(b.isbn)===isbnBR(d.isbn)&&b.url)?.url||''\n }\n if(check150(d))Object.assign(d,{release:'',total:''})\n if(check150(d))d.url=''\n if(!check150(d))Object.assign(m,{author:d.author,publisher:d.publisher,isbn:isbnBR(d.isbn),url:d.url,total:d.total,release:d.release})\n }catch{}\n }\n }\n await Promise.all([resolve(),resolve()])\n if(!alive()||this.rows().filter(g=>g.m.type==='collection'&&brWords(title(g))===brWords(title(x))).some(g=>g.f.path!==x.f.path)||brWords(this.meta(x.f).title)!==brWords(title(x)))throw Error('A coleção mudou. Reabra a ficha.')\n const result=await commit150(this,items,true,t=>fill.setText(t))\n new Notice(result+' · '+items.filter(m=>m.isbn).length+' com ISBN localizado · '+items.filter(m=>!m.url).length+' sem link de capa.',8000)"
+        ],
+        [
+          "const x={type:'work',title:m.title,creator:m.author,publisher:m.publisher",
+          "const x={...(group?.m.phExample161?{phExample161:true}:{}),type:'work',title:m.title,creator:m.author,publisher:m.publisher"
+        ],
+        [
+          "const m={type:'work',title:name,collection:x.f.path",
+          "const m={...(x.m.phExample161?{phExample161:true}:{}),type:'work',title:name,collection:x.f.path"
+        ],
+        [
+          "if(!f){m.status=wish&&state.value",
+          "if(!f){if(m.collection&&core.rows().some(r=>r.f.path===m.collection&&r.m.phExample161))m.phExample161=true;m.status=wish&&state.value"
+        ],
+        [
+          "if(!this.settings.examples161){\n const notes=[]",
+          "if(!this.settings.examples161){\n const notes=[]\n const taken=new Set(['Lia Fontes','Eva Luz','Arquivo da Maré','Atlas de Vidro','As Casas de Sal'].map(folded))\n if([...people.values()].some(a=>taken.has(folded(a.name)))||groups.some(g=>taken.has(folded(title(g)))))throw Error('Um dos nomes de demonstração já está em uso no acervo.')"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "099d4f0820c3034b03809906042d78c635c4c04329a820c2f02de46a34ca2ff7",
+      "after": "4629ac6a0da4fb373d3c58699bbd4951df83256c5ca689b4f21d4585ee080a13",
+      "edits": [
+        [
+          "\"version\": \"1.6.0\"",
+          "\"version\": \"1.6.1\""
+        ]
+      ]
+    }
+  ]
+}

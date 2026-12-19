@@ -1,0 +1,125 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.24",
+  "to": "1.6.25",
+  "files": [
+    {
+      "key": "core",
+      "before": "0277d7e75ba22e0392023019451feaecaa4ac0eea1085e5b9c21f64eee001b82",
+      "after": "93a50aece062574097b3d2dbe003078262c724763fee9cfac91c7bc05d101461",
+      "edits": [
+        [
+          ".ph-action,.p11-name,.p7-title,.ph-note-link",
+          ".ph-action,.p11-name,button.p7-title,.ph-note-link"
+        ],
+        [
+          "function average624(volumes){",
+          "function focus625(vs){\n const recent=(list,when)=>list.slice().sort((a,b)=>when(b)-when(a))[0]\n const changed=x=>Number(x.f.stat?.mtime)||0\n return recent(vs.filter(x=>x.m.status===states[0]&&!x.m.wishlist),changed)||\n recent(vs.filter(x=>+x.m.rating>0),x=>Number(x.m.ratedAt625)||changed(x))||\n vs.find(x=>x.m.cover&&!String(x.m.cover).includes('Sistema/Capas/'))||vs[0]\n}\nconst summaries625=new Map()\nfunction query625(kind,m,vs=[]){\n const first=vs.find(v=>Number(v.m.volume)===1)?.m||vs[0]?.m||{}\n const data=kind==='collection'?first:m\n return {kind,title:String(m.title||'').trim(),author:authorsOf(data.creator)[0]||'',format:data.format||'',isbn:kind==='work'?isbnBR(m.isbn):'',volume:kind==='work'?String(m.volume||volume150(m.title).volume||''):'',demo:!!m.phExample161}\n}\nfunction clean625(raw){\n let text=brText(String(raw||'').slice(0,12000).replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,' ').replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g,'$1'))\n .replace(/[<>\\[\\]`*_#|]/g,' ').replace(/https?:\\/\\/\\S+/ig,'').replace(/\\s+/g,' ').trim()\n if(text.length<55||/pode referir-se|desambigua[cç][aã]o|may refer to/i.test(text))return ''\n if(text.length>650){const s=text.slice(0,648),end=Math.max(s.lastIndexOf('. '),s.lastIndexOf('! '),s.lastIndexOf('? '));text=end>240?s.slice(0,end+1):s.slice(0,s.lastIndexOf(' '))+'…'}\n return text\n}\nasync function sources625(q){\n const enc=encodeURIComponent,read=async url=>{\n if(coverPause.get(new URL(url).hostname)>Date.now())return null\n try{return await fetchCoverURL(url,true)}catch{return null}\n }\n const author=q.kind==='author',series=q.kind==='collection',name=q.title\n const key=t=>brWords(t).replace(/\\b0+(?=\\d)/g,'').replace(/\\s+/g,' ')\n const same=t=>key(t)===key(name)\n const hit=(raw,source,rank=1)=>{const text=clean625(raw);return text?{text,source,rank}:null}\n const book=!author&&(!q.format||['Livro','Mangá','Quadrinho','Poesia','Conto','Audiolivro','Webtoon'].includes(q.format))\n const oshimi=t=>['shuzo oshimi','shuuzou oshimi','shuzou oshimi','oshimi shuzo'].includes(folded(t))\n if(author&&oshimi(name))return hit('Shuzo Oshimi é um mangaká japonês que explora a adolescência e a intimidade pelo terror psicológico. Em As Flores do Mal, o medo da exposição toma conta da vida de um estudante. Em Happiness, uma história de vampiros dá forma à experiência de se sentir estranho no próprio corpo.','Kodansha · https://archive.kodansha.us/2020/02/25/shuzo_oshimi_sale/index.html',0)\n if(!author&&(!q.author||oshimi(q.author))&&['o intimo de mari','inside mari'].includes(key(volume150(name).collection||name))&&(series||Number(q.volume)===1))return hit(series?'Komori acorda no corpo de Mari, a garota que costumava seguir. Ao tentar descobrir o que aconteceu com ela, ele se depara com um mistério que põe em dúvida o que sabe sobre Mari e sobre si mesmo.':'Toda noite, Komori espera ver Mari na loja de conveniência e a segue até sua casa. Uma manhã, ele desperta em um quarto desconhecido. Quando se olha no espelho, é o rosto de Mari que vê.','Biblioteca Brasileira de Mangás · https://blogbbm.com/2023/01/26/novo-titulo-pela-newpop-inside-mari/',0)\n const jobs=[]\n if(book&&q.isbn)jobs.push((async()=>{\n const b=await read('https://brasilapi.com.br/api/isbn/v1/'+q.isbn)\n if(b&&isbnBR(b.isbn)===q.isbn)return hit(b.synopsis,'BrasilAPI · ISBN',0)\n })())\n if(book&&q.isbn)jobs.push((async()=>{\n const list=await read('https://www.livrariascuritiba.com.br/api/catalog_system/pub/products/search?fq=alternateIds_Ean:'+q.isbn)\n if(!Array.isArray(list))return\n const exact=list.find(x=>x.items?.some(i=>isbnBR(i.ean)===q.isbn))\n if(exact&&/^978(85|65)/.test(q.isbn))return hit(exact.description,'Livrarias Curitiba · ISBN',2)\n })())\n if(book&&!series)jobs.push((async()=>{\n const term=q.isbn?'isbn:'+q.isbn:'intitle:'+name+(q.author?' inauthor:'+q.author:'')\n const data=await read('https://www.googleapis.com/books/v1/volumes?maxResults=10&q='+enc(term))\n for(const row of data?.items||[]){\n const b=row.volumeInfo\n if(!b||!/^pt(-br)?$/i.test(b.language))continue\n if(q.isbn){if(!b.industryIdentifiers?.some(id=>isbnBR(id.identifier)===q.isbn))continue}\n else if(!same(b.title)||q.volume&&Number(volume150(b.title).volume)!==Number(q.volume)||q.author&&!b.authors?.some(a=>key(a)===key(q.author)))continue\n const result=hit(b.description,'Google Books · PT',q.isbn?1:3)\n if(result)return result\n }\n })())\n if(!author&&(series||!q.volume)&&['Mangá','Webtoon','Quadrinho'].includes(q.format))jobs.push((async()=>{\n const data=await read('https://api.mangadex.org/manga?includes[]=author&limit=8&title='+enc(name))\n for(const b of data?.data||[]){\n const a=b.attributes\n if(!a||![a.title,...a.altTitles||[]].some(t=>Object.values(t||{}).some(same)))continue\n const authors=b.relationships?.filter(r=>r.type==='author').map(r=>r.attributes?.name).filter(Boolean)||[]\n const norm=t=>key(t).replace(/ou/g,'o').split(' ').sort().join(' ')\n if(q.author&&authors.length&&!authors.some(n=>norm(n)===norm(q.author)))continue\n const result=hit(a.description?.['pt-br']||a.description?.pt,'MangaDex · PT',1)\n if(result)return result\n }\n })())\n if(author||series||!q.volume)jobs.push((async()=>{\n const hint=author?'':q.format\n const data=await read('https://pt.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrlimit=5&gsrsearch='+enc(name+' '+hint)+'&prop=extracts%7Cpageprops&exintro=1&explaintext=1&exlimit=5&redirects=1')\n const candidates=[]\n for(const page of data?.query?.pages||[]){\n if(!same(page.title.replace(/\\s*\\([^)]*\\)$/,''))||page.pageprops?.disambiguation!=null)continue\n const text=folded(page.extract).slice(0,650)\n if(author){if(!/escritor|autor|romancista|mangaka|quadrinista|artista|ilustrador|diretor|cineasta|poeta|roteirista|musico|cantor|compositor|jornalista|dramaturg|desenhista|produtor/.test(text))continue}\n else {\n const pattern=({Filme:/filme/,Livro:/livro|romance|literar|conto|novela|poesia/,Mangá:/manga/,Quadrinho:/quadrinh|banda desenhada|manga/,Jogo:/jogo/,Série:/serie|televisao/,Anime:/anime/})[q.format]\n if(pattern&&!pattern.test(text))continue\n const surname=key(q.author).split(' ').pop()\n if(surname?.length>2&&!key(text).includes(surname)&&book)continue\n if(series&&!/serie|colecao|trilogia|saga|franquia|manga|volumes/.test(text))continue\n }\n const result=hit(page.extract,'Wikipédia · '+page.title,2)\n if(result)candidates.push(result)\n }\n return candidates.length===1?candidates[0]:null\n })())\n const hits=(await Promise.allSettled(jobs)).map(r=>r.value).filter(Boolean).sort((a,b)=>a.rank-b.rank)\n return hits[0]||null\n}\nfunction find625(q,retry=false){\n if(q.demo||!q.title||q.title.length>200||!brWords(q.title))return Promise.resolve(null)\n const key=JSON.stringify(q),prior=summaries625.get(key)\n if(prior&&prior.until>Date.now()&&(!retry||prior.pending))return prior.job\n const record={until:Date.now()+300000,pending:true}\n record.job=sources625(q).catch(()=>null).then(r=>{record.pending=false;record.until=Date.now()+(r?3600000:90000);return r})\n summaries625.set(key,record)\n if(summaries625.size>120)summaries625.delete(summaries625.keys().next().value)\n return record.job\n}\nfunction show625(host,text){\n const area=host.createDiv({cls:'synopsis625'})\n area.createDiv({text})\n return area\n}\nfunction preview625(host,q){\n const area=host.createDiv({cls:'synopsis625'})\n area.hidden=true\n find625(q).then(r=>{\n if(!r||!area.isConnected)return\n area.hidden=false\n const text=area.createDiv({text:r.text})\n text.title=r.source\n if(r.text.length>220){\n const cut=r.text.slice(0,220).replace(/\\s+\\S*$/,'')+'…'\n text.setText(cut)\n const more=button(area,'Ler mais',()=>{const folded=text.textContent===cut;text.setText(folded?r.text:cut);more.setText(folded?'Recolher':'Ler mais')})\n more.style.cssText='font-size:12px;color:var(--text-accent);padding:2px 6px;height:24px;margin-top:4px'\n }\n })\n}\nfunction editor625(input,main,get,extra=[]){\n const header=input.parentElement.children[0]\n header.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap'\n const run=button(header,'Buscar',e=>{e.preventDefault();e.stopPropagation();search(true)})\n run.style.cssText='font-size:11px!important;line-height:16px;height:22px!important;min-height:22px!important;width:auto!important;padding:1px 7px!important;color:var(--text-accent)!important;border:1px solid #b58af970!important;background:#b58af912!important;border-radius:5px!important'\n run.title='Buscar resumo em português'\n let serial=0,inserted='',origin=''\n const idle=()=>{run.disabled=false;run.setText('Buscar')}\n const reset=()=>{serial++;idle();if(inserted&&input.value===inserted&&origin!==JSON.stringify(get())){input.value='';inserted='';input.dispatchEvent(new Event('input',{bubbles:true}))}}\n async function search(retry=false){\n const q=get(),key=JSON.stringify(q)\n if(input.value.trim()&&(!inserted||input.value!==inserted)){if(retry)new Notice('O resumo preenchido foi preservado. Limpe o campo para buscar outro.');return}\n if(!q.title){if(retry)new Notice('Informe o título ou nome primeiro.');return}\n if(!retry&&inserted&&origin===key)return\n const id=++serial,prior=input.value\n run.disabled=true;run.setText('Buscando…')\n const r=await find625(q,retry)\n if(serial!==id||!input.isConnected)return\n idle()\n if(key!==JSON.stringify(get())||input.value!==prior)return\n if(!r){if(retry)new Notice('Nenhum resumo em português com correspondência segura.');return}\n inserted=input.value=r.text;origin=key;run.title=r.source;input.title=r.source\n input.dispatchEvent(new Event('input',{bubbles:true}))\n }\n input.addEventListener('input',()=>{if(input.value!==inserted){inserted='';serial++;idle()}})\n for(const el of [main,...extra].filter(Boolean)){el.addEventListener('input',reset);el.addEventListener('change',()=>{reset();search()})}\n main.addEventListener('blur',()=>search())\n if(!input.value.trim()&&main.value.trim())queueMicrotask(()=>{if(input.isConnected)search()})\n}\nfunction rate625(core,file,m,author,hearts,name){\n const d=new Modal(core.app),box=d.contentEl,key=author?'hearts':'rating',v=core.app.vault\n utility618(d);box.addClass('ph-form')\n d.titleEl.setText(author?'Avaliar Autor':'Avaliar Obra')\n const area=box.createDiv()\n area.style.cssText='display:flex;justify-content:center;padding:12px 0 18px'\n const value=(author?hearts:stars)(area,m[key],true)\n const foot=box.createDiv({cls:'ph-foot'})\n button(foot,'Cancelar',()=>d.close())\n const save=button(foot,'Salvar',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{\n const n=value()\n if(n!==(Number(m[key])||null)){\n if(file)await core.app.fileManager.processFrontMatter(file,data=>{\n if((Number(data[key])||null)!==(Number(m[key])||null))throw Error('A avaliação mudou. Reabra a ficha.')\n data[key]=n\n if(!author)data.ratedAt625=n?Date.now():null\n })\n else if(author&&n&&clean(name)){\n const path='Autores/'+clean(name)+'.md'\n if(await v.adapter.exists(path))throw Error('Reabra a ficha do autor.')\n if(!await v.adapter.exists('Autores'))await v.createFolder('Autores')\n await v.create(path,writeDoc({title:name,type:'ph-author',creatorKey:folded(name),hearts:n},''))\n }\n }\n d.close();core.refresh()\n }catch(e){save.disabled=false;new Notice(e.message)}\n },true)\n d.open()\n}\n\nfunction average624(volumes){"
+        ],
+        [
+          " const name=caption.createEl('button',{cls:'p7-title',text:a.name});name.onclick=edit;name.title='Editar Autor'",
+          " caption.createEl('span',{cls:'p7-title',text:a.name})"
+        ],
+        [
+          " const h=row.createEl('button',{text:title(x),cls:'p7-title'});h.onclick=edit;h.title='Editar Ficha';",
+          " row.createEl('span',{text:title(x),cls:'p7-title'})"
+        ],
+        [
+          " h.title='Editar Coleção'\n",
+          ""
+        ],
+        [
+          " const banner=root.createDiv({cls:'p7-banner'});caption(banner);",
+          " const banner=root.createDiv({cls:'p7-banner'})\n if(m.type!=='collection')caption(banner)"
+        ],
+        [
+          " const details=banner.createDiv({cls:'p7-fields metrics624'});",
+          " const chosen=focus625(volumes),hero=banner.createDiv({cls:'shelf625'})\n if(chosen){\n hero.addClass('has625')\n const art=hero.createDiv({cls:'ph-art'})\n cover(art,chosen)\n art.title=title(chosen)\n }\n const panel=hero.createDiv({cls:'panel625'})\n caption(panel)\n const creators=[...new Set(volumes.flatMap(v=>authorsOf(v.m.creator)))]\n if(creators.length===1){\n const by=panel.createDiv({cls:'p134-authors'})\n button(by,creators[0],()=>profile(creators[0])).addClass('p134-name')\n }\n const detail=[chosen?.m.format,chosen?.m.publisher,m.total?m.total+(+m.total===1?' volume':' volumes'):''].filter(Boolean)\n if(detail.length)panel.createDiv({cls:'p7-by',text:detail.join(' · ')})\n const details=panel.createDiv({cls:'p7-fields metrics624'})"
+        ],
+        [
+          ",c,edit);arc(val,n,m.total,c)",
+          ",c);arc(val,n,m.total,c)"
+        ],
+        [
+          "banner.addClass(\"collection123\");smart(root,x,volumes);prose(x);",
+          "if(m.summary)show625(panel,m.summary)\n else preview625(panel,query625('collection',m,volumes))\n smart(root,x,volumes);prose(x);"
+        ],
+        [
+          ".ph-home .bio160{display:grid;grid-template-columns:28% minmax(0,1fr);gap:18px;align-items:center;margin:9px 0 20px;text-align:center}",
+          " .ph-home .p7-caption span.p7-title{color:var(--tone);font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.04em;cursor:default;min-width:0;overflow-wrap:anywhere;text-align:center}\n .ph-home .p7-fields .p7-field:not(button){cursor:default}\n .ph-home .p7-banner:has(.shelf625){container-type:inline-size;display:block;width:100%;padding:0;border:0}\n .ph-home .shelf625{margin:6px 0 14px;text-align:center}\n .ph-home .shelf625.has625{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center;gap:18px}\n .ph-home .shelf625>.ph-art{aspect-ratio:2/3;width:100%;border-radius:5px;box-shadow:0 5px 12px #0007;overflow:hidden}\n .ph-home .shelf625>.ph-art img{width:100%;height:100%;display:block;object-fit:cover}\n .ph-home .shelf625 .p7-by{font-size:12px;color:var(--text-muted);margin:3px 0 9px}\n .ph-home .synopsis625:not([hidden]){margin:10px 0 0;font-size:13px;color:var(--text-normal);line-height:1.5;text-align:left;overflow-wrap:anywhere;white-space:pre-line}\n .ph-home .p7-summary:empty{display:none}\n @container(max-width:420px){.ph-home .shelf625.has625{grid-template-columns:1fr;gap:10px}.ph-home .shelf625>.ph-art{width:100px;justify-self:center}}\n.ph-home .bio160{display:grid;grid-template-columns:28% minmax(0,1fr);gap:18px;align-items:center;margin:9px 0 20px;text-align:center}"
+        ],
+        [
+          "tone(m.status),log);",
+          "tone(m.status));"
+        ],
+        [
+          "value,G,log)",
+          "value,G)"
+        ],
+        [
+          ",log=()=>new Entry(this,'log',f).open(),pr=progress(m);",
+          ",pr=progress(m);"
+        ],
+        [
+          "m.wishlist?R:B,edit,m.owned?",
+          "m.wishlist?R:B,null,m.owned?"
+        ],
+        [
+          "m.rating?'':'Avaliar',Y,edit);",
+          "m.rating?'':'Avaliar',Y,()=>rate625(this,f,m,false,null,title(x)));"
+        ],
+        [
+          "m.hearts?'#ff747c':Y,edit)",
+          "m.hearts?'#ff747c':Y,()=>rate625(this,a.f,m,true,hearts160,a.name))"
+        ],
+        [
+          " if(m.summary)side.createEl('p',{text:m.summary})",
+          " if(m.summary)side.createEl('p',{text:m.summary})\n else preview625(side,query625('author',{...m,title:a.name}))"
+        ],
+        [
+          "if(m.summary){const desc=info.createDiv({cls:'p7-summary'});MarkdownRenderer.render(this.app,m.summary,desc,f.path,p.md).catch(()=>desc.setText(m.summary))}",
+          "if(m.summary){const desc=info.createDiv({cls:'p7-summary'});MarkdownRenderer.render(this.app,m.summary,desc,f.path,p.md).catch(()=>desc.setText(m.summary))}\nelse preview625(info,query625('work',m))"
+        ],
+        [
+          " field.placeholder='Opcional'",
+          " field.placeholder='Opcional'\n editor625(field,name,()=>query625('author',{...m,title:name.value}))"
+        ],
+        [
+          " body=formField(row('wide'),k==='quote'?'Trecho':k==='collection'?'Notas':'Texto',doc?.body?.trimEnd()||'',null,'textarea');body.rows=6;",
+          " if(k==='collection'){\n summary=formField(row('wide'),'Resumo',m.summary,null,'textarea')\n summary.rows=3;summary.style.setProperty('height','90px','important')\n }\n body=formField(row('wide'),k==='quote'?'Trecho':k==='collection'?'Notas':'Texto',doc?.body?.trimEnd()||'',null,'textarea');body.rows=6;"
+        ],
+        [
+          "if(k==='collection')m.total=tally;",
+          "if(k==='collection'){m.total=tally;m.summary=summary.value.trim()}\n if(work&&score()!==(Number(m.rating)||null))m.ratedAt625=score()?Date.now():null"
+        ],
+        [
+          " const draft=log?draft10(this,['log',f.path,record?.data.id??(record?record.date+'-'+record.index:'new')],[body.heading12,body],foot):draft10(this,[({pensamento:'thought',ideia:'idea',obra:'work'})[k]||k,f?'edit':'new',f?.path||parent?.path||'',record?.data?.id??record?.index??null],[title,day,body].filter(Boolean),foot,linkField,linked);",
+          " const draft=log?draft10(this,['log',f.path,record?.data.id??(record?record.date+'-'+record.index:'new')],[body.heading12,body],foot):draft10(this,[({pensamento:'thought',ideia:'idea',obra:'work'})[k]||k,f?'edit':'new',f?.path||parent?.path||'',record?.data?.id??record?.index??null],[title,day,body].filter(Boolean),foot,linkField,linked);\n if(summary&&title)editor625(summary,title,()=>k==='collection'?query625('collection',{...m,title:title.value},f?core.rows().filter(w=>w.m.type==='work'&&w.m.collection===f.path):[]):query625('work',{...m,title:title.value,format:format.value,creator:author?.value,isbn:isbn?.value,volume:volume?.value}),[author,format,isbn,volume])"
+        ],
+        [
+          "Documentação · v1.6.24",
+          "Documentação · v1.6.25"
+        ],
+        [
+          "Diagnóstico · 1.6.24",
+          "Diagnóstico · 1.6.25"
+        ],
+        [
+          "VERSION140='1.6.24",
+          "VERSION140='1.6.25"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "33ebf53062376573a2700f70426ee206c9326962261b6ed90510957c347ed3f2",
+      "after": "77ef5db918c0f25f4460c158c22685a855210eae69a5660ddf3c84187e68c0e5",
+      "edits": [
+        [
+          "1.6.24",
+          "1.6.25"
+        ]
+      ]
+    }
+  ]
+}

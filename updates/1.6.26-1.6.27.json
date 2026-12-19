@@ -1,0 +1,73 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.26",
+  "to": "1.6.27",
+  "files": [
+    {
+      "key": "core",
+      "before": "cbf0f188be121c992dbe67aadd7b48233f09eaa21ec387c0073650e6ddb3f4b1",
+      "after": "bef5ff26b9e305961b15c83eda98438b15bf239b4cb7f774984d32353b8e10ca",
+      "edits": [
+        [
+          " .ph-home .p7-caption span.p7-title{color:var(--tone);font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.04em;cursor:default;min-width:0;overflow-wrap:anywhere;text-align:center}",
+          " .ph-home .p7-caption:has(>span.p7-title){display:flex!important;align-items:center;justify-content:center;gap:8px;min-width:0}\n .ph-home .p7-caption:has(>span.p7-title)::before,.ph-home .p7-caption:has(>span.p7-title)::after{content:none!important}\n .ph-home .p7-caption>span.p7-title{display:flex!important;align-items:center;justify-content:center;flex:1 1 0!important;gap:9px;color:var(--tone);font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.04em;cursor:default;min-width:0;overflow-wrap:anywhere;text-align:center;white-space:normal}\n .ph-home .p7-caption>span.p7-title::before,.ph-home .p7-caption>span.p7-title::after{content:\"\"!important;display:block!important;position:static!important;flex:1 0 10px;height:1px!important;min-width:10px;background:var(--tone)!important;opacity:.52;pointer-events:none}\n .ph-home .p7-caption>span.p7-title>span{min-width:0;overflow-wrap:anywhere}\n .ph-home .panel625{min-width:0;text-align:center}\n .ph-home .panel625 .echo-plan{display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 12px!important;border-top:0!important;border-bottom:1px solid var(--background-modifier-border);margin:0!important;padding:4px 0!important;min-height:0!important;width:100%;box-sizing:border-box}\n .ph-home .panel625 .echo-plan>*{max-width:100%;min-width:0;font-size:12px!important;padding:2px!important;box-sizing:border-box}\n .ph-home .panel625 .echo-plan>*>span:not(.ph-icon){white-space:normal;overflow-wrap:anywhere}\n .ph-home .ph-hero .p7-summary,.ph-home .ph-hero .p7-summary p,.ph-home .bio160>div>p,.ph-home .synopsis625>div{text-align:center!important}\n"
+        ],
+        [
+          "caption.createEl('span',{cls:'p7-title',text:a.name})",
+          "caption.createEl('span',{cls:'p7-title'}).createEl('span',{text:a.name})"
+        ],
+        [
+          "row.createEl('span',{text:title(x),cls:'p7-title'})",
+          "row.createEl('span',{cls:'p7-title'}).createEl('span',{text:title(x)})"
+        ],
+        [
+          " .ph-home .synopsis625:not([hidden]){margin:10px 0 0;font-size:13px;color:var(--text-normal);line-height:1.5;text-align:left;overflow-wrap:anywhere;white-space:pre-line}",
+          " .ph-home .synopsis625:not([hidden]){margin:8px 0 0;font-size:13px;color:var(--text-normal);line-height:1.5;text-align:center;overflow-wrap:anywhere;white-space:pre-line}"
+        ],
+        [
+          " if(m.summary)show625(panel,m.summary)",
+          " smart(panel,x,volumes)\n if(m.summary)show625(panel,m.summary)"
+        ],
+        [
+          " smart(root,x,volumes);prose(x);",
+          " prose(x);"
+        ],
+        [
+          " area.createDiv({text})\n return area",
+          " paint627(area,{text:String(text)})\n return area"
+        ],
+        [
+          " area.hidden=false\n const text=area.createDiv({text:r.text})\n text.title=r.source",
+          " area.hidden=false\n paint627(area,r)\n })\n}\nfunction paint627(area,r){\n const text=area.createDiv({text:r.text})\n if(r.source)text.title=r.source"
+        ],
+        [
+          " }\n })\n}\nfunction editor625",
+          " }\n}\nfunction editor625"
+        ],
+        [
+          "Documentação · v1.6.26",
+          "Documentação · v1.6.27"
+        ],
+        [
+          "Diagnóstico · 1.6.26",
+          "Diagnóstico · 1.6.27"
+        ],
+        [
+          "VERSION140='1.6.26",
+          "VERSION140='1.6.27"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "b4f2b52f56b15bcc331a33eaacc064b9202443fe9e786d0d3e1c91ec2eb5e537",
+      "after": "4a486a0f1ba73044a379d13aff9abf678fe80e13aafc6f5a541cdcd0ab9e983a",
+      "edits": [
+        [
+          "1.6.26",
+          "1.6.27"
+        ]
+      ]
+    }
+  ]
+}

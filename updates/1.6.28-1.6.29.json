@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.28",
+  "to": "1.6.29",
+  "files": [
+    {
+      "key": "core",
+      "before": "41215c051765a7c76845c8387dd885640f4e84bc47a40df2ca862490fc062efd",
+      "after": "4ef0f4e1ebb8b464d3a9684cbb9a080e51a6fb55350cbe235097ffbf7b90bf2a",
+      "edits": [
+        [
+          " .ph-home .shelf625>.ph-art img{width:100%;height:100%;display:block;object-fit:cover}",
+          " .ph-home .shelf625>.ph-art img{width:100%;height:100%;display:block;object-fit:cover}\n @keyframes sway629{from{rotate:1.35deg}to{rotate:-1.35deg}}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home :is(.ph-hero>.p11-jacket,.bio160>div:first-child,.shelf625)>.ph-art{\n position:relative;transform-origin:50% 54%;rotate:0deg;transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease!important}\n .ph-home :is(.ph-hero>.p11-jacket,.bio160>div:first-child,.shelf625)>.ph-art:hover{\n z-index:2;transform:translateY(-3%) scale(1.075);animation:sway629 680ms ease-in-out -340ms infinite alternate}\n }"
+        ],
+        [
+          "Documentação · v1.6.28",
+          "Documentação · v1.6.29"
+        ],
+        [
+          "Diagnóstico · 1.6.28",
+          "Diagnóstico · 1.6.29"
+        ],
+        [
+          "VERSION140='1.6.28",
+          "VERSION140='1.6.29"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "3ee69da4462700d4a55cad9c34b2c91f6fa5fb4fa6645f6a1c20ac2106bb903b",
+      "after": "53d471cb361448d21f415f29031160e7b6d8834683d31194a835ad976e74c4e3",
+      "edits": [
+        [
+          "1.6.28",
+          "1.6.29"
+        ]
+      ]
+    }
+  ]
+}

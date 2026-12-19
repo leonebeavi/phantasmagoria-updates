@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.16",
+  "to": "1.6.17",
+  "files": [
+    {
+      "key": "core",
+      "before": "b703d1446ab2df2cb47844641e0c930fcb46fd39a5423beadaaa8dd93e19bc6c",
+      "after": "79569ce43610ab5349b5428a3ed49cccc434136a5d782ab7e9bfd80e67675b24",
+      "edits": [
+        [
+          "Documentação · v1.6.16",
+          "Documentação · v1.6.17"
+        ],
+        [
+          "Diagnóstico · 1.6.16",
+          "Diagnóstico · 1.6.17"
+        ],
+        [
+          "const VERSION140='1.6.16'",
+          "const VERSION140='1.6.17'"
+        ],
+        [
+          " const tools=root.createDiv()\n root.insertBefore(tools,msg)\n tools.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'\n button(tools,'Google Imagens ↗',()=>{",
+          " act.addClass('portrait-query')\n root.createEl('style',{text:`\n .v-online .v-query.portrait-query button.pd-control{\n --tone:#85c7b5;display:inline-flex!important;align-items:center;justify-content:center;\n flex:0 0 34px!important;width:34px!important;min-width:34px!important;min-height:34px!important;\n margin:0!important;padding:0!important;border:0!important;border-radius:6px!important;box-shadow:none!important;\n color:var(--tone)!important;background:color-mix(in srgb,var(--tone) 9%,transparent)!important\n }\n .v-online .portrait-query button.pd-control+button.pd-control{--tone:#bb9de9}\n .v-online .v-query.portrait-query button.pd-control:is(:hover,:active,:focus-visible){\n background:color-mix(in srgb,var(--tone) 19%,transparent)!important\n }`})\n coverTool(act,'Google Imagens','external-link',()=>{"
+        ],
+        [
+          " pastePhoto(tools,query,use,pasteURL)",
+          " pastePhoto(act,query,use,pasteURL)"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "cdc0e25bf25f455739e1766b9bbf6aeed4f9bfb9a99895e63ae9f744a0c79a4f",
+      "after": "c5d0708c7ee28257cd22b72f18b85841af4f8ba7ac37e13903e21681a0bc1938",
+      "edits": [
+        [
+          "\"version\": \"1.6.16\"",
+          "\"version\": \"1.6.17\""
+        ]
+      ]
+    }
+  ]
+}

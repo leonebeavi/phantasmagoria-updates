@@ -1,0 +1,53 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.11",
+  "to": "1.5.12",
+  "files": [
+    {
+      "key": "core",
+      "before": "61c41f477387faf31218b72ea9ab4fd082390618937450fe2e6d935533c6953c",
+      "after": "f584e554f6c266e57aecb4fec2db21d9cfc79da1d05b5c94fc476443503f4d7c",
+      "edits": [
+        [
+          "Documentação · v1.5.11",
+          "Documentação · v1.5.12"
+        ],
+        [
+          "Diagnóstico · 1.5.11",
+          "Diagnóstico · 1.5.12"
+        ],
+        [
+          "const VERSION140='1.5.11'",
+          "const VERSION140='1.5.12'"
+        ],
+        [
+          "height:2px;margin:0 0 7px;background:#ffffff42",
+          "height:1px;margin:1px 0 7px;background:#ffffff32"
+        ],
+        [
+          " @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .ph-grid button.poster158 .ph-art{transition:transform 300ms cubic-bezier(.22,.68,.26,1),box-shadow 300ms ease!important;transform-origin:center}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .ph-art{transform:translateY(-3%) scale(1.075) rotate(-1.35deg)}\n }\n",
+          " .ph-home .ph-grid:has(.poster158){row-gap:24px}\n .ph-home .ph-grid .poster158 .lift1512{position:relative;width:100%;flex:none;overflow:visible}\n .ph-home .poster158 .lift1512>.ph-stars{position:absolute;top:-6px;left:50%;transform:translate(-50%,-50%);z-index:1;flex-wrap:nowrap;width:max-content;pointer-events:none;background:none;border:none;padding:0;filter:drop-shadow(0 1px 1px #0008)}\n .ph-home .poster158 .lift1512>.ph-stars span{font-size:13px}\n @keyframes sway1512{0%,100%{rotate:0deg}25%{rotate:-1.35deg}75%{rotate:1.35deg}}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .ph-grid button.poster158 .ph-art{transition:box-shadow 300ms ease!important}\n .ph-home .ph-grid button.poster158 .lift1512{transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease!important;transform-origin:center;rotate:0deg}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .lift1512{transform:translateY(-3%) scale(1.075)}\n .ph-home .ph-grid button.poster158:hover .lift1512{animation:sway1512 4s ease-in-out infinite}\n }\n"
+        ],
+        [
+          " const art=card.createDiv({cls:'ph-art'})\n if(demo)",
+          " const lift=card.createDiv({cls:'lift1512'}),art=lift.createDiv({cls:'ph-art'})\n if(demo)"
+        ],
+        [
+          " if(m.rating)stars(card,m.rating)\n const names=authorsOf",
+          " if(m.rating)stars(lift,m.rating)\n const names=authorsOf"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "bc0f4aaf1b1c7e408f24080feca07cbbb64000f8a539dd71ba70ba52f25c4435",
+      "after": "f01cff497cf8f09d1d7f945c2f7d73e4f66a908425b6b17134178e1823f656a5",
+      "edits": [
+        [
+          "\"version\": \"1.5.11\"",
+          "\"version\": \"1.5.12\""
+        ]
+      ]
+    }
+  ]
+}

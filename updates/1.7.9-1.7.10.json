@@ -1,0 +1,129 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.9",
+  "to": "1.7.10",
+  "files": [
+    {
+      "key": "core",
+      "before": "44c807566be99891c2eecba8a912dcd7aba329f3748ae400f607d5f9dd449b62",
+      "after": "dc4ead9175fa5bd0f17b5ad5a1baf1e9306073a045e53a0d63152916ea1eae43",
+      "edits": [
+        [
+          "const sources150=",
+          "const mediaSources1710={film:'Filme',movie:'Filme',wdFilm:'Filme',tv:'Série',shows:'Série',tvSeason:'Série',wdSeries:'Série',game:'Jogo',wdGame:'Jogo',album:'Álbum',dzalbum:'Álbum',song:'Música',dzsong:'Música',podcast:'Podcast',dzpod:'Podcast',musicVideo:'Vídeo'}\nconst words1710=t=>folded(t||'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim()\nasync function wd1710(key,value,api){\n const call=args=>api('https://www.wikidata.org/w/api.php?format=json&origin=*&'+args)\n const entities=async(ids,props)=>ids.length?Object.values((await call('action=wbgetentities&languages=pt-br%7Cpt%7Cen&props='+encodeURIComponent(props)+'&ids='+encodeURIComponent(ids.join('|')))).entities||{}):[]\n const labels=e=>['pt-br','pt','en'].map(k=>e.labels?.[k]?.value).filter(Boolean)\n const vals=(e,p)=>(e.claims?.[p]||[]).filter(c=>c.rank!=='deprecated').map(c=>c.mainsnak?.datavalue?.value).filter(Boolean)\n const ids=(e,p)=>vals(e,p).map(x=>x.id).filter(x=>/^Q\\d+$/.test(x))\n const rows=[]\n for(const lang of ['pt','en']){\n const data=await call('action=wbsearchentities&type=item&limit=12&language='+lang+'&search='+encodeURIComponent(value))\n const matches=(data.search||[]).map(x=>x.id).filter(x=>/^Q\\d+$/.test(x))\n for(const e of await entities(matches,'labels|aliases|claims')){\n const kinds=ids(e,'P31'),imdb=vals(e,'P345').find(x=>/^tt\\d+$/.test(x))\n const tv=kinds.some(x=>['Q5398426','Q1259759','Q581714','Q63952888'].includes(x))\n const videogame=kinds.includes('Q7889')\n const film=!tv&&!videogame&&(kinds.some(x=>['Q11424','Q24869','Q93204','Q202866','Q29168811'].includes(x))||imdb&&ids(e,'P57').length)\n if(!(key==='wdSeries'?tv:key==='wdGame'?videogame:film))continue\n const names=[...new Set([...labels(e),...vals(e,'P1476').map(v=>v.text),...Object.values(e.aliases||{}).flat().map(a=>a.value)].filter(Boolean))]\n if(!names.length)continue\n const creators=videogame?ids(e,'P178'):tv&&ids(e,'P170').length?ids(e,'P170'):ids(e,'P57')\n const year=vals(e,'P577').map(x=>x.time?.match(/^\\+(\\d{4})-/)?.[1]).filter(Boolean).sort()[0]\n rows.push({names,creators,meta:{title:names[0],release:year},url:imdb&&!videogame?'https://images.metahub.space/poster/medium/'+imdb+'/img':undefined})\n }\n if(rows.length)break\n }\n const credits=new Map()\n try{for(const e of await entities([...new Set(rows.flatMap(x=>x.creators))].slice(0,50),'labels'))credits.set(e.id,labels(e)[0])}catch{}\n for(const r of rows)r.meta.author=r.creators.map(id=>credits.get(id)).filter(Boolean).join('; ')\n return rows\n}\n\nconst sources150="
+        ],
+        [
+          "const sources150={game:'Jogo',film:'Filme',tv:'Série',album:'Álbum',podcast:'Podcast',song:'Música',",
+          "const sources150={...mediaSources1710,"
+        ],
+        [
+          "if(key==='url')return [{name:'Imagem',url:value}]",
+          "if(key.startsWith('wd'))return wd1710(key,value,api)\n if(key==='url')return [{name:'Imagem',url:value}]"
+        ],
+        [
+          "const coverNames={game:",
+          "const coverNames={wdFilm:'Wikidata',wdSeries:'Wikidata',wdGame:'Wikidata',musicVideo:'Apple Music',game:"
+        ],
+        [
+          "title:b.name,release:String(b.released||b.releaseInfo",
+          "title:b.name,author:[b.director].flat().filter(Boolean).join(\"; \"),release:String(b.released||b.releaseInfo"
+        ],
+        [
+          "+'&limit=8')\n return res.results.filter(b=>b.artworkUrl100)",
+          "+'&limit=20')\n return res.results.filter(b=>b.artworkUrl100||mediaSources1710[key])"
+        ],
+        [
+          "url:b.artworkUrl100.replace('100x100','600x600'),alt:b.artworkUrl600",
+          "url:b.artworkUrl100?.replace('100x100','600x600'),alt:b.artworkUrl600"
+        ],
+        [
+          "async function search150(seed,more,alive,cross=false){",
+          "async function search150(seed,more,alive,cross=false,interactive=false){"
+        ],
+        [
+          " const hits=await search150(seed,more,alive)\n if(!alive())return\n msg.setText(hits.length?",
+          " const hits=await search150(seed,more,alive,false,true)\n if(!alive())return\n msg.setText(hits.length?"
+        ],
+        [
+          " const credit=!id&&credit179(m.title,m.author,q)",
+          " if(!id&&mediaSources1710[key]){\n if(!m.title)return\n const names=x.names||[m.title],year=String(m.release||'').slice(0,4)\n const matches=t=>names.some(n=>words1710(n)===words1710(t))\n const literal=matches(q),term=!literal&&dated?dated[1]:q\n if(!literal&&dated&&dated[2]!==year)return\n const credit=names.some(n=>credit179(n,m.author,term))\n const exact=matches(term)\n if(!credit&&!exact&&!names.some(n=>brMatch(n,term)))return\n const by=!seed.author||!!credit179('',m.author,seed.author)\n const format=fmt||mediaSources1710[key]\n const score=(exact?100:credit?65:10)+(by?20:0)+(x.br?5:0)+(m.author?3:0)+(x.url?2:0)\n const hit={...m,format,url:x.url,alt:x.alt,source:coverNames[key],score,exact:literal&&by}\n const same=hits.find(h=>h.format===format&&year&&String(h.release).slice(0,4)===year&&names.some(n=>aliases.get(h)?.has(words1710(n)))&&(!m.author||!h.author||words1710(m.author)===words1710(h.author)))\n aliases.set(same||hit,new Set([...(aliases.get(same)||[]),...names.map(words1710)]))\n if(!same)hits.push(hit)\n else{\n const [best,extra]=score>same.score?[hit,{...same}]:[same,hit]\n Object.assign(same,best,{author:best.author||extra.author,url:best.url||extra.url,alt:best.alt||extra.alt||extra.url})\n }\n return\n }\n const credit=!id&&credit179(m.title,m.author,q)"
+        ],
+        [
+          " const fmt=type150(seed),hits=[],seen=new Set()",
+          " const fmt=type150(seed),hits=[],seen=new Set(),aliases=new Map()\n const dated=q.match(/^(.+?)\\s+\\(?((?:18|19|20)\\d{2})\\)?$/)\n const plain=dated?dated[1]:q"
+        ],
+        [
+          "if(cross||more||!hits.some(x=>x.exact))",
+          "if(cross||more||interactive&&!fmt&&!id||!hits.some(x=>x.exact))"
+        ],
+        [
+          " const keys=id?['isbnBrasil','google','mart']:fmt&&!books?Object.keys(sources150).filter(k=>sources150[k]===fmt):['google','mart','pn','dark','books','ebook','manga',...(!fmt?['film','tv','game','album','podcast']:[])]",
+          " const family=series(fmt)?'Série':categoryOf(fmt)==='Cinema'?'Filme':fmt\n const keys=id?['isbnBrasil','google','mart']:fmt&&!books?Object.keys(sources150).filter(k=>sources150[k]===family):[...(!fmt?['movie','wdFilm']:[]),'google','mart','pn','dark','books','ebook','manga',...(!fmt?['film','tv','game','album','podcast','song','shows']:[])]"
+        ],
+        [
+          " }else a=await (brHosts[key]?brazil130(key,q):catalog(key,q))",
+          " }else if(mediaSources1710[key]){\n const direct=plain.replace(/\\s+(?:do|da|de|por)\\s+[\\p{L}.-]+(?:\\s+[\\p{L}.-]+)?$/iu,'')\n const short=direct!==plain?direct:plain.replace(/\\s+\\S+$/,'')\n const shorter=short.replace(/\\s+\\S+$/,'')\n const terms=[...new Set([plain,...(dated?[q]:[]),...(key.startsWith('wd')?[short,shorter].filter(v=>v.length>=3):[])])]\n for(const t of terms){\n if(!open||!alive())return\n const before=hits.length\n for(const x of await catalog(key,t))if(open&&alive())add(x,key)\n if(hits.length>before&&!dated)break\n }\n continue\n }else a=await (brHosts[key]?brazil130(key,q):catalog(key,q))"
+        ],
+        [
+          " const title=hit.title||seed.title||'',volume=volume150(title)",
+          " const title=hit.title||seed.title||'',volume=Object.values(mediaSources1710).includes(hit.format)||series(hit.format)||categoryOf(hit.format)==='Cinema'?{}:volume150(title)"
+        ],
+        [
+          "Busque por título, autor ou ISBN.",
+          "Busque por título, autor, diretor, artista ou ISBN."
+        ],
+        [
+          "Título, autor ou ambos · ISBN",
+          "Título, criador ou ISBN"
+        ],
+        [
+          "msg.setText('Buscando edições…')\n const hits",
+          "msg.setText('Buscando obras…')\n const hits"
+        ],
+        [
+          "Selecione a edição para revisar os dados.':'Nenhuma edição encontrada. Tente outro título, autor ou ISBN.",
+          "Selecione a obra para revisar os dados.':'Nenhuma obra encontrada. Tente outro título, criador ou ISBN."
+        ],
+        [
+          "Documentação · v1.7.9",
+          "Documentação · v1.7.10"
+        ],
+        [
+          "Diagnóstico · 1.7.9",
+          "Diagnóstico · 1.7.10"
+        ],
+        [
+          "VERSION140='1.7.9",
+          "VERSION140='1.7.10"
+        ],
+        [
+          "## 1.7.9",
+          "## 1.7.10\\n\\n- Importação com mais catálogos de filmes, séries, jogos e áudio, títulos alternativos e busca por criador e ano.\\n\\n## 1.7.9"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"d555eec938b2790f7e327f929507a608870f5f1f394e10fc817e4c1f782ab9ec\","
+        ],
+        [
+          "Busque edições por título, autor, ambos ou ISBN.",
+          "Busque edições por título, autor, ambos ou ISBN. Para filmes, séries e jogos, experimente também o título original, o nome do criador junto ao título ou o ano entre parênteses. A disponibilidade varia por catálogo."
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"3f518dbe65299043778bc547ed55120b681e6ce0118aece7cd9b8da7932bcd71\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "57436b3bf94482c54fefc4af5e5332311136dd2df95f352e8578803e0835dd8c",
+      "after": "e7eb591094f20e1bc14de0f722bfd846be58125781ead47968bf165ba50763d6",
+      "edits": [
+        [
+          "1.7.9",
+          "1.7.10"
+        ]
+      ]
+    }
+  ]
+}

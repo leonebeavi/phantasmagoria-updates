@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.79",
+  "to": "1.6.80",
+  "files": [
+    {
+      "key": "core",
+      "before": "1f18f2c1ef49db3f9a100c2d7190d5d6992a0e2bea5b1b97ee6f9a12c02a2543",
+      "after": "d4d931684b41d61db82c9725c2a593c441fae20fa6b8d1eea6739d5800a31f4d",
+      "edits": [
+        [
+          " const m=a.m||{},dates=[m.born,m.died].filter(Boolean).map(x=>String(x).slice(0,4)).join(' – ')\n copy.createDiv({cls:'by158',text:[m.country,dates].filter(Boolean).join(' · ')})",
+          " copy.createDiv({cls:'by158',text:a.m?.country||''})"
+        ],
+        [
+          "Documentação · v1.6.79",
+          "Documentação · v1.6.80"
+        ],
+        [
+          "Diagnóstico · 1.6.79",
+          "Diagnóstico · 1.6.80"
+        ],
+        [
+          "VERSION140='1.6.79",
+          "VERSION140='1.6.80"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "ebef456e43722956d3839417c60c64229e9f9298cd7466c926c7e4759a3a7976",
+      "after": "499dc0deb23ba53645a1c3276eee3d0d5201e89b620a5c3d924e0b302422a069",
+      "edits": [
+        [
+          "1.6.79",
+          "1.6.80"
+        ]
+      ]
+    }
+  ]
+}

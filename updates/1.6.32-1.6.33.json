@@ -1,0 +1,133 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.32",
+  "to": "1.6.33",
+  "files": [
+    {
+      "key": "core",
+      "before": "cc8b5c0bfb05845f595c1114c41236bebdcfec80e1c1cb014ccc590637a977f2",
+      "after": "44035fc0f00c1b7b153837579226f6477b3aeaea0cdd4c76f609155fed19fd23",
+      "edits": [
+        [
+          "intake150(core,series,this.other1517",
+          "intake150(core,false,this.other1517"
+        ],
+        [
+          " if(seriesMode)query155=''",
+          " if(seriesMode&&batch)query155=''"
+        ],
+        [
+          "if(seriesMode)button(foot,'Cadastro Manual',()=>{d.close();const entry=new Entry(core,'collection');entry.seed1516={title:groupName,total:groupSize};entry.open()})",
+          "if(seriesMode)button(foot,'Voltar',()=>{d.close();intake150(core,false,other,null,groupName,false,true,groupSize)})"
+        ],
+        [
+          "text:'Busque uma edição ou fotografe o código de barras.'",
+          "text:seriesMode?'Busque pelo título da coleção ou pelo ISBN de um volume.':'Busque uma edição ou fotografe o código de barras.'"
+        ],
+        [
+          " if(pick155)button(foot,'Voltar',()=>d.close())",
+          " if(seriesMode){\n const current=()=>isbnShape130(text.trim())?'':volume150(text.trim()).collection||text.trim()\n button(foot,'Cadastro Manual',()=>manualSeries(current(),groupSize))\n button(foot,'Importar em Lote',()=>{d.close();intake150(core,true,other,null,current(),false,true,groupSize)})\n }else if(pick155)button(foot,'Voltar',()=>d.close())"
+        ],
+        [
+          "hits.length?'Selecione a edição para revisar os dados.'",
+          "hits.length?(seriesMode?'Escolha um volume como referência para a coleção.':'Selecione a edição para revisar os dados.')"
+        ],
+        [
+          " card.onclick=()=>edit(m);card.onkeydown",
+          " card.onclick=()=>seriesMode?seriesChoice(m,run):edit(m);card.onkeydown"
+        ],
+        [
+          " if(!hits.length)button(out,'Preencher Dados',()=>edit(draft150(seed)))",
+          " if(!hits.length&&!seriesMode)button(out,'Preencher Dados',()=>edit(draft150(seed)))"
+        ],
+        [
+          " function run(data){\n if(!data.length||data.length>100)",
+          " function run(data,reference,status){\n if(!data.length||data.length>100)"
+        ],
+        [
+          " let i=0,done=0\n out.empty();button(out,'Parar Pesquisa'",
+          " let i=0,done=0\n const progress=status||msg,controls=status?foot:out\n if(status){area.inert=true;foot.empty()}\n controls.empty();button(controls,'Parar Pesquisa'"
+        ],
+        [
+          "()=>{seq++;out.empty();msg.setText('Pesquisa interrompida. Nenhuma obra salva.')}",
+          "()=>{seq++;if(status){area.inert=false;start();return}out.empty();msg.setText('Pesquisa interrompida. Nenhuma obra salva.')}"
+        ],
+        [
+          " msg.setText('Pesquisando · '+done+' de '+all.length)",
+          " progress.setText('Pesquisando · '+done+' de '+all.length)\n if(reference&&+seed.volume===+reference.volume){\n const m={...reference,collection:groupName,volume:seed.volume,groupTotal:groupSize,acervo:seed.acervo}\n items[n]={m,seed,hits:[],selected:true,reason:''};done++;continue\n }"
+        ],
+        [
+          " const sure=hits.filter(x=>x.exact),chosen=sure[0]||{},m=resolveGroup(draft150(seed,chosen))",
+          " const sure=hits.filter(x=>x.exact&&(!reference||(!reference.publisher||!x.publisher||brWords(reference.publisher)===brWords(x.publisher))&&(!x.format||x.format===reference.format))),chosen=sure[0]||{},m=resolveGroup(draft150(seed,chosen))"
+        ],
+        [
+          " Promise.all([worker(),worker()]).then(()=>{if(alive()){list=items;review()}}).catch(e=>{if(alive())msg.setText(e.message)})",
+          " Promise.all([worker(),worker()]).then(()=>{if(alive()){area.inert=false;list=items;review()}}).catch(e=>{if(alive()){area.inert=false;progress.setText(e.message)}})"
+        ],
+        [
+          " function review(){\n reset(seriesMode",
+          " function manualSeries(name,size){\n d.close()\n const entry=new Entry(core,'collection')\n entry.seed1516={title:name,total:size};entry.other1517=other;entry.open()\n }\n function seriesChoice(m,run){\n reset('Revisar Coleção')\n const head=row(area,'66px minmax(0,1fr)')\n preview(head,m,60)\n const info=head.createDiv()\n el(info,'strong',m.title,'font-size:15px;overflow-wrap:anywhere')\n small(info,m.author,'var(--mint)')\n small(info,[m.format,m.publisher,m.isbn].filter(Boolean).join(' · '))\n const top=row(area,'minmax(0,2fr) minmax(96px,1fr)')\n const name=formField(top,'Coleção',m.collection||m.suggest||m.title)\n const size=formField(top,'Total de volumes',groupSize)\n size.inputMode='numeric';size.placeholder='Opcional'\n const fields=row(area,'minmax(0,2fr) minmax(96px,1fr)')\n const volumes=formField(fields,'Volumes a adicionar',m.volume)\n volumes.placeholder='1–3, 5'\n const owned=formField(fields,'Acervo','Tenho',['Tenho','Wishlist'])\n const status=small(area,'');status.setAttribute('role','status')\n const existing=()=>rows.find(x=>x.m.type==='collection'&&brWords(x.m.title||'')===brWords(name.value.trim()))\n const update=()=>{\n const g=existing()\n size.disabled=!!g\n size.value=g?String(g.m.total||''):groupSize\n status.setText(g?'Coleção existente. Os novos volumes serão vinculados a ela.':'')\n }\n name.oninput=update;size.oninput=()=>groupSize=size.value.trim();update()\n button(foot,'Voltar',start)\n button(foot,'Revisar Volumes',()=>{\n try{\n const nums=parseVolumes(volumes.value.replace(/[–—]/g,'-'))\n groupName=name.value.trim()\n const total=size.value.trim()\n if(total&&(!/^[1-9]\\d{0,4}$/.test(total)||+total>10000||nums.at(-1)>+total))throw Error('Confira o total de volumes.')\n groupSize=total\n run(nums.map(n=>({titulo:groupName+' Vol. '+n,volume:n,formato:m.format,autor:m.author,acervo:owned.value})),m,status)\n }catch(e){status.setText(e.message)}\n },true)\n }\n function review(){\n reset(seriesMode"
+        ],
+        [
+          "await commit150(core,items,batch,t=>",
+          "await commit150(core,items,batch||seriesMode,t=>"
+        ],
+        [
+          "function preferences630(core,works,root){",
+          "function tint633(el,base){\n const update=()=>el.setAttribute('data-default633',String(el.value===String(base)))\n update();el.addEventListener('change',update)\n}\nfunction preferences630(core,works,root){"
+        ],
+        [
+          ".ph-home .ph-bar.v-filters.filter160{grid-template-columns:minmax(138px,1.52fr) repeat(4,minmax(0,1fr)) 24px 24px!important}",
+          ".ph-home .ph-bar.v-filters.filter160{grid-template-columns:minmax(138px,1.52fr) repeat(4,minmax(0,1fr)) 24px 24px!important}\n.ph-home.ph-home .ph-bar.ph-bar select[data-default633=\"true\"]{color:var(--text-muted)!important}\n.ph-home.ph-home .ph-bar.ph-bar select[data-default633=\"false\"]{color:var(--text-normal)!important}"
+        ],
+        [
+          " const dropdown=(label,options,value,fn)=>{",
+          " const shelfBase633=preset630('Estante',works,{...this.settings.filters630,shelf:chosen})\n const dropdown=(label,options,value,fn)=>{"
+        ],
+        [
+          " if(label==='Formato'){sel.createEl('option',{value:'',text:label});formatOptions14(sel,options.slice(1).map(o=>o[0]),true)}else for(const [v,text] of options)sel.createEl('option',{value:v,text});sel.value=value;sel.onchange=()=>fn(sel.value)",
+          " if(label==='Formato'){sel.createEl('option',{value:'',text:label});formatOptions14(sel,options.slice(1).map(o=>o[0]),true)}else for(const [v,text] of options)sel.createEl('option',{value:v,text});sel.value=value;sel.onchange=()=>fn(sel.value)\n tint633(sel,shelfBase633[{'Ordem':'sort8','Acervo':'collection','Formato':'format8','Situação':'status','Categoria':'category','Plataforma':'platform15'}[label]])"
+        ],
+        [
+          " const choose9=(host,name,opts,value,change)=>{const e=host.createEl('select');e.setAttribute('aria-label',name);for(const opt of opts)e.createEl('option',{text:opt,value:opt});e.value=value;e.onchange=()=>change(e.value);return e};",
+          " const choose9=(host,name,opts,value,change,key)=>{const e=host.createEl('select');e.setAttribute('aria-label',name);for(const opt of opts)e.createEl('option',{text:opt,value:opt});e.value=value;e.onchange=()=>change(e.value);const k=key||{'Ordenar Autores':'order160','Tipo de Coleção':'kind123','Ordenar Coleções':'co9','Tipo':'dt9','Eventos':'kind9'}[name]\n const pref=this.settings.filters630?.[k]\n tint633(e,opts.includes(pref)?pref:opts[0]);return e};"
+        ],
+        [
+          " const select=choose9(host,'Formato da Obra',options,options.includes(p[field])?p[field]:options[0],v=>{p[field]=v;p.limit=this.size;repaint()})",
+          " const select=choose9(host,'Formato da Obra',options,options.includes(p[field])?p[field]:options[0],v=>{p[field]=v;p.limit=this.size;repaint()},field)"
+        ],
+        [
+          " const sort=choose9(wrap,'Ordenar',modes,modes.includes(p[order])?p[order]:modes[0],v=>{p[order]=v;p.limit=this.size;sync();repaint()})",
+          " const sort=choose9(wrap,'Ordenar',modes,modes.includes(p[order])?p[order]:modes[0],v=>{p[order]=v;p.limit=this.size;sync();repaint()},order)"
+        ],
+        [
+          " catSel.value=p.cat7||'Todas';catSel.onchange=()=>{p.cat7=catSel.value;redraw()};",
+          " catSel.value=p.cat7||'Todas';catSel.onchange=()=>{p.cat7=catSel.value;redraw()};\n const statsBase633=preset630('Estatísticas',works,this.settings.filters630)\n tint633(catSel,statsBase633.cat7);tint633(scope,statsBase633.registrations?'all':'activity')"
+        ],
+        [
+          "Documentação · v1.6.32",
+          "Documentação · v1.6.33"
+        ],
+        [
+          "Diagnóstico · 1.6.32",
+          "Diagnóstico · 1.6.33"
+        ],
+        [
+          "VERSION140='1.6.32",
+          "VERSION140='1.6.33"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "30f261a26f2f0c0f72fbcff86c90e36bde43813851243b77a958fba6c466ac5d",
+      "after": "5bed8eae34717b90e57b46ee1252fd6bb6afe43ced76894cc169fe16d8deeeba",
+      "edits": [
+        [
+          "1.6.32",
+          "1.6.33"
+        ]
+      ]
+    }
+  ]
+}

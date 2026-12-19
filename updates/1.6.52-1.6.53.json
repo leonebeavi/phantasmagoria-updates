@@ -1,0 +1,53 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.52",
+  "to": "1.6.53",
+  "files": [
+    {
+      "key": "core",
+      "before": "e2b63385bd9d559236736059824c0c1ad5081084787bf351eaeb856471d9379f",
+      "after": "668104b70ac6c56a3f5869c3cede559c36dba01cd1b038dfa4be877ffba1ba48",
+      "edits": [
+        [
+          " const alerts=root.createDiv(),results=root.createDiv({cls:'tests618'});results.setAttribute('aria-live','polite')",
+          " const batch=root.createDiv({cls:'diag-head'})\n batch.style.display='none'\n const alerts=root.createDiv(),results=root.createDiv({cls:'tests618'});results.setAttribute('aria-live','polite')"
+        ],
+        [
+          " button(tools,'Reverificar',refresh)",
+          " const recheck=button(tools,'Reverificar',refresh)\n const jobs=new Set()\n let busy=false,stopped=false,ready=false\n function checkbox(host,name){\n const c=host.createEl('input')\n c.type='checkbox';c.checked=false;c.setAttribute('aria-label',name)\n c.style.cssText='width:17px;height:17px;margin:0;flex:none;cursor:pointer;accent-color:#71bba8'\n return c\n }\n const label=batch.createEl('label')\n label.style.cssText='display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px'\n const masterCheck=checkbox(label,'Selecionar tudo')\n label.createEl('span',{text:'Selecionar tudo'})\n const count=label.createEl('small')\n const solve=button(batch,'Resolver tudo',resolveBatch,true)\n const selected=()=>[...jobs].filter(j=>j.check.checked)\n function sync(){\n const n=selected().length\n batch.style.display=ready&&jobs.size?'flex':'none'\n masterCheck.checked=n>0&&n===jobs.size\n masterCheck.indeterminate=n>0&&n<jobs.size\n masterCheck.disabled=busy\n count.setText(n+' / '+jobs.size)\n solve.setText(busy?'Parar':masterCheck.indeterminate?'Resolver seleção':'Resolver tudo')\n }\n masterCheck.onchange=()=>{for(const j of jobs)j.check.checked=masterCheck.checked;sync()}\n function lock(on){\n busy=on;alerts.inert=on;recheck.disabled=on\n for(const j of jobs){j.run.disabled=on;j.check.disabled=on}\n sync()\n }\n async function resolveBatch(){\n if(busy){stopped=true;solve.disabled=true;return}\n const list=selected()\n if(!list.length)list.push(...jobs)\n if(!list.length||!ready)return\n stopped=false;lock(true);solve.disabled=true\n let saved=0,attempted=0\n try{\n if(!await ask(core.app,'Resolver em lote?',list.length+' fichas. Buscar e salvar sinopses e biografias em português com correspondência segura. Os demais alertas ficam para revisão manual.'))return\n solve.disabled=false\n for(const j of list){\n if(stopped||!root.isConnected)break\n stamp.setText('Buscando '+(++attempted)+' de '+list.length+' · '+j.name)\n if(await j.resolve(true))saved++\n }\n stamp.setText((stopped?'Interrompido · ':'')+saved+' de '+list.length+' resolvidos · '+(list.length-saved)+' pendentes')\n }finally{solve.disabled=false;lock(false);if(saved)core.refresh()}\n }"
+        ],
+        [
+          " const run=button(actions,'Buscar resumo',async()=>{\n if(run.disabled)return\n run.disabled=true;run.setText('Buscando…')\n try{\n const result=await find625(q,true)\n if(!result?.text){detail.setText(text+' · Nenhum resumo em português com correspondência segura.');return}\n if(!row.isConnected||!await ask(core.app,'Salvar resumo · '+q.title+'?',result.text+(result.source?'\\n\\nFonte · '+result.source:'')))return\n await core.app.fileManager.processFrontMatter(f,data=>{\n if(data.type!==type||data.phExample161||String(data.summary??'').trim()||JSON.stringify(query625(kind,{...data,title:data.title||f.basename},volumes))!==JSON.stringify(q))throw Error('A ficha mudou. Reverifique o diagnóstico.')\n data.summary=result.text\n })\n done('Resumo salvo · '+q.title)\n }catch(e){detail.setText(text+' · '+e.message)}\n finally{run.disabled=false;run.setText('Buscar resumo')}\n },true)",
+          " const check=checkbox(actions,'Selecionar '+f.basename)\n actions.prepend(check);check.onchange=sync\n const run=button(actions,'Buscar resumo',async()=>{\n if(busy||run.disabled)return\n lock(true);solve.disabled=true;run.setText('Buscando…')\n try{await resolve(false)}\n finally{run.setText('Buscar resumo');solve.disabled=false;lock(false)}\n },true)\n const job={check,run,resolve,name:f.basename}\n jobs.add(job)\n async function resolve(bulk){\n try{\n const result=await find625(q,true)\n if(!result?.text?.trim()){detail.setText(text+' · Nenhum resumo em português com correspondência segura.');return}\n if(!row.isConnected||(bulk?stopped:!await ask(core.app,'Salvar resumo · '+q.title+'?',result.text+(result.source?'\\n\\nFonte · '+result.source:''))))return\n await core.app.fileManager.processFrontMatter(f,data=>{\n if(data.type!==type||data.phExample161||String(data.summary??'').trim()||JSON.stringify(query625(kind,{...data,title:data.title||f.basename},volumes))!==JSON.stringify(q))throw Error('A ficha mudou. Reverifique o diagnóstico.')\n data.summary=result.text\n })\n jobs.delete(job)\n if(bulk){row.remove();errors--;recount();sync()}\n else done('Resumo salvo · '+q.title)\n return true\n }catch(e){detail.setText(text+' · '+e.message);return false}\n }"
+        ],
+        [
+          " recount()\n}\nfunction preview1",
+          " recount();ready=true;sync()\n}\nfunction preview1"
+        ],
+        [
+          "Documentação · v1.6.52",
+          "Documentação · v1.6.53"
+        ],
+        [
+          "Diagnóstico · 1.6.52",
+          "Diagnóstico · 1.6.53"
+        ],
+        [
+          "VERSION140='1.6.52",
+          "VERSION140='1.6.53"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "d13d08d6bedefcda33fbcf0b581cead257ae095c41b76922c3b2d03c531fcf17",
+      "after": "b9c059b65502296611d5e4fe6f9e74cfd7b613420d5566224529562cacd34296",
+      "edits": [
+        [
+          "1.6.52",
+          "1.6.53"
+        ]
+      ]
+    }
+  ]
+}

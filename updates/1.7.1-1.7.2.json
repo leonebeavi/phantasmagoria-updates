@@ -1,0 +1,121 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.1",
+  "to": "1.7.2",
+  "files": [
+    {
+      "key": "core",
+      "before": "72011ccd8a7c3a46adc90cbe6d4b811448ca04cbd6f2fb8500e87651c801cbe7",
+      "after": "f4c2d80ee8a4f42b639e55ae9682af3571e400a5916ee6ac27f83b9c70e5d57a",
+      "edits": [
+        [
+          " .repair170{display:grid;gap:8px;min-width:0;border-top:1px solid var(--background-modifier-border);padding-top:9px;margin-top:5px}\n .repair170[hidden]{display:none!important}\n .repair170 label{display:grid;gap:3px;min-width:0;color:var(--text-muted);font-size:12px}\n .repair170 :is(input:not([type=file]),select){width:100%;min-width:0;font-size:13px;height:32px}\n .repair170 .v-cover{display:flex;align-items:center;gap:10px}\n .repair170 .v-cover>div{flex:1;min-width:0}\n .repair170 .v-cover img{width:52px;max-height:78px;object-fit:contain}\n .repair170 .v-suggest{max-height:135px;overflow:auto}\n .repair170 .v-suggest button{display:flex;width:100%;text-align:left;gap:7px}\n .repair170 .v-suggest img{width:26px;height:38px}\n .repair170 .v-suggest small{display:block}\n .repair170 .v-actions{display:flex;flex-wrap:wrap;gap:4px}\n .repair170 small:empty{display:none}",
+          ""
+        ],
+        [
+          " let panel\n const toggle=button(actions,'Resolver',()=>{\n if(panel){panel.hidden=!panel.hidden;toggle.setText(panel.hidden?'Resolver':'Recolher');return}\n toggle.setText('Recolher')\n panel=row.createDiv({cls:'repair170'})\n const grid=panel.createDiv(),fields={}\n grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:8px'\n const count=()=>v.getMarkdownFiles().filter(g=>core.meta(g).collection===f.path&&core.meta(g).type==='work').length\n for(const [label,key,caption] of [['título','title','Título'],['autoria','creator','Autoria ou Canal'],['formato','format','Formato'],['editora','publisher','Editora'],['total de páginas','total','Total de Páginas'],['volumes','total','Total de Volumes']]){\n if(!missing.includes(label))continue\n const input=fields[key]=formField(grid,caption,key==='title'?f.basename:label==='volumes'?count():'',key==='format'?[['','Escolher'],...media]:null,key==='total'?'number':'text')\n if(key==='total')input.min='1'\n }\n const info=()=>({name:fields.title?.value||m.title||name,creator:fields.creator?.value||authorsOf(m.creator).join('; '),format:fields.format?.value||m.format,isbn:m.isbn,volume:m.volume})\n const cover=missing.includes('capa')?coverEditor({app:core.app,core,file:f},panel,{cover:''},info):null\n const status=panel.createEl('small')\n status.setAttribute('aria-live','polite')\n const foot=panel.createDiv()\n foot.style.cssText='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap'\n if(type==='work'&&(fields.creator||fields.publisher||fields.total)){\n button(foot,'Buscar Dados',()=>{\n const a=info(),id=isbnBR(a.isbn)\n metadata121(core.app,{...a,query132:id||a.name||name,fields:{isbn:{value:id},title:{value:a.name}},repair171:async(hit,active)=>{\n if(!panel.isConnected||!active())return\n if(id&&isbnBR(hit.isbn)!==id)throw Error('O ISBN da edição difere do cadastrado.')\n const expected=a.volume||volume150(a.name).volume,found=hit.volume||volume150(hit.title).volume\n if(!id&&expected&&found&&+expected!==+found)throw Error('Esta edição é de outro volume. Confira a seleção.')\n const values={...hit}\n if(hit.isbn&&(fields.total&&!+hit.total||fields.publisher&&!hit.publisher||fields.creator&&!hit.author)){\n try{\n const rows=await search150({isbn:hit.isbn,title:hit.title,format:a.format},false,active)\n const more=rows.find(r=>isbnBR(r.isbn)===hit.isbn)\n for(const k of ['author','publisher','total'])if(!values[k]&&more?.[k])values[k]=more[k]\n }catch{}\n }\n if(!panel.isConnected||!active())return\n if(info().name!==a.name||info().creator!==a.creator||info().format!==a.format)throw Error('Campos alterados. Busque novamente.')\n const staged=[]\n for(const [k,value] of Object.entries({creator:values.author,publisher:values.publisher,total:values.total})){\n const field=fields[k]\n if(!field||field.value.trim()&&field.value!==field.suggestion171)continue\n const val=String(value??'').trim()\n const usable=val&&(k!=='total'||Number.isSafeInteger(+val)&&+val>0)\n staged.push([field,usable?val:''])\n }\n if(!staged.some(([,v])=>v))throw Error('Esta edição não traz os dados pendentes. Tente outra edição ou preencha manualmente.')\n for(const [field,val] of staged){\n field.value=field.suggestion171=val\n field.oninput=()=>{delete field.suggestion171}\n }\n status.setText('Confira antes de salvar · '+[hit.title,hit.isbn].filter(Boolean).join(' · '))\n }})\n })\n }\n const save=button(foot,'Salvar',async()=>{\n if(busy||save.disabled)return\n save.disabled=true;lock(true);solve.disabled=true\n try{\n const patch={}\n for(const [key,field] of Object.entries(fields)){\n const val=field.value.trim()\n if(!val)continue\n if(key==='total'&&(!Number.isSafeInteger(+val)||+val<Math.max(1,type==='collection'?count():Number(m.position)||0)))throw Error('Confira o total e o progresso registrado.')\n if(key==='creator'&&!authorsOf(val).length)throw Error('Informe a autoria.')\n if(key==='title'&&!clean(val))throw Error('Informe um título válido.')\n patch[key]=key==='total'?+val:val\n }\n if(cover?.value){\n if(!imageFile(resolveCover({cover:cover.value},f)))throw Error('Escolha uma capa disponível no vault.')\n patch.cover=cover.value\n }\n if(!Object.keys(patch).length)throw Error('Preencha ao menos um campo.')\n",
+          " const toggle=button(actions,'Resolver',async()=>{\n if(busy||!ready||toggle.disabled)return\n const active=()=>root.isConnected&&row.isConnected&&f.path===path170\n toggle.disabled=true;toggle.setText('Buscando…');lock(true);solve.disabled=true\n try{\n const patch={},title=m.title||f.basename,id=isbnBR(m.isbn),authors=creators682(m)\n const volume=Number(m.volume||volume150(title).volume||0)\n const seed={title,isbn:m.isbn,author:authors.join('; '),format:m.format}\n if(missing.includes('volumes')){\n const members=v.getMarkdownFiles().map(g=>core.meta(g)).filter(g=>g.collection===f.path&&g.type==='work')\n patch.total=Math.max(members.length,...members.map(g=>Number(g.volume)||0))\n if(!Number.isSafeInteger(patch.total)||patch.total<=+m.total)throw Error('Confira os volumes na ficha.')\n }else{\n const norm=x=>brWords(x).split(' ').sort().join(' ')||folded(x)\n const safe=h=>{\n if(id)return isbnBR(h.isbn)===id\n const parsed=volume150(h.title),n=Number(h.volume||parsed.volume||0)\n if(n!==volume||!related171(parsed.collection||h.title,volume150(title).collection||title))return false\n if(m.publisher&&h.publisher&&brWords(m.publisher).replaceAll(' ','')!==brWords(h.publisher).replaceAll(' ',''))return false\n if(m.total&&h.total&&+m.total!==+h.total&&type==='work')return false\n if(m.format&&h.format&&unit(m.format)!==unit(h.format))return false\n return authors.length?authors.every(a=>authorsOf(h.author||'').some(b=>norm(a)===norm(b))):!!isbnBR(h.isbn)&&brWords(title)===brWords(h.title)\n }\n const local={...casas171,format:'Livro'}\n const verified=type==='work'&&(!m.isbn||id)&&safe(local)&&(id||authors.length)&&!missing.includes('capa')\n const hits=verified?[local]:(await search150(seed,true,active)).filter(safe)\n if(!active())return\n const ids=new Set(hits.map(h=>isbnBR(h.isbn)).filter(Boolean))\n if(ids.size>1)throw Error('Mais de uma edição encontrada. Confira o ISBN na ficha.')\n const data=ids.size?hits.filter(h=>isbnBR(h.isbn)):hits\n if(!data.length)throw Error('Não encontrei uma edição segura. Confira a ficha pela seta.')\n const unique=k=>{\n const vals=data.map(h=>h[k]).filter(Boolean)\n return new Set(vals.map(brWords)).size===1?vals[0]:null\n }\n if(missing.includes('título')&&clean(unique('title')||''))patch.title=unique('title')\n if(missing.includes('autoria')&&authorsOf(unique('author')||'').length)patch.creator=unique('author')\n if(missing.includes('formato')&&media.includes(unique('format')))patch.format=unique('format')\n if(missing.includes('editora')&&folded(unique('publisher')))patch.publisher=unique('publisher')\n const total=Number(unique('total'))\n if(missing.includes('total de páginas')&&Number.isSafeInteger(total)&&total>=Math.max(1,+m.position||0))patch.total=total\n if(missing.includes('capa')&&data.length===1){\n const hit=data[0],isbn=isbnBR(hit.isbn)\n try{\n const blob=await image150({...hit,alt:hit.alt||(isbn?'https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false':'')})\n const art=await crop(core.app,blob,{auto150:true})\n if(art instanceof Blob&&active()){\n for(const dir of ['Anexos','Anexos/Capas'])if(!await v.adapter.exists(dir))await v.createFolder(dir)\n const stem='Anexos/Capas/'+(clean(f.basename)||'Capa')\n let path=stem+'.jpg',i=1\n while(await v.adapter.exists(path))path=stem+'-'+(++i)+'.jpg'\n if(!active())return\n const file=await v.createBinary(path,await art.arrayBuffer())\n patch.cover='[['+file.path+']]'\n }\n }catch{}\n }\n }\n if(!active())return\n if(!Object.keys(patch).length)throw Error('Sem dados seguros para preencher. Confira a ficha pela seta.')\n"
+        ],
+        [
+          "...Object.keys(patch),'isbn','position'",
+          "...Object.keys(patch),'creator','publisher','total','isbn','position'"
+        ],
+        [
+          " }catch(e){status.setText(e.message)}\n finally{save.disabled=false;solve.disabled=false;lock(false)}\n },true)\n },true)\n return row",
+          " }catch(e){detail.setText(text+' · '+e.message)}\n finally{toggle.disabled=false;toggle.setText('Resolver');solve.disabled=false;lock(false)}\n },true)\n return row"
+        ],
+        [
+          " if(info.repair171){\n msg.setText('Conferindo dados da edição…')\n try{\n await info.repair171({...m},()=>seq===id)\n if(seq===id)d.close()\n }catch(e){if(seq===id)msg.setText(e.message)}\n finally{if(seq===id)choosing=false}\n return\n }\n",
+          ""
+        ],
+        [
+          " const useful171=info.repair171?Number(!!m.publisher)*15+Number(+m.total>0)*25:0\n",
+          ""
+        ],
+        [
+          " const rank=(item.rank||Math.min(5,brMatch(m.title,term)||1)*100+(/^978(65|85)/.test(isbn)?10:0))+useful171",
+          " const rank=item.rank||Math.min(5,brMatch(m.title,term)||1)*100+(/^978(65|85)/.test(isbn)?10:0)"
+        ],
+        [
+          " const casas171={title:'Casas estranhas',author:'Uketsu',publisher:'Intrínseca',total:176,isbn:'9788551013137',release:'2025'}\n",
+          ""
+        ],
+        [
+          "function metadata121(app,info,booksOnly=false){",
+          "const casas171={title:'Casas estranhas',author:'Uketsu',publisher:'Intrínseca',total:176,isbn:'9788551013137',release:'2025'}\nfunction metadata121(app,info,booksOnly=false){"
+        ],
+        [
+          " const prior170={\"Changelog\": [\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\", \"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\"], \"Organização\": [\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\", \"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\"], \"Guia de uso\": [\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\", \"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\", \"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\", \"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\", \"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\"], \"Guia de estilo\": [\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\", \"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\"], \"Testes e manutenção\": [\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\", \"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\"], \"Verificação\": [\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\", \"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\"]}",
+          " const prior170={\"Changelog\": [\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\", \"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\", \"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\"], \"Organização\": [\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\", \"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\", \"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\"], \"Guia de uso\": [\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\", \"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\", \"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\", \"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\", \"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\", \"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\"], \"Guia de estilo\": [\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\", \"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\", \"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\"], \"Testes e manutenção\": [\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\", \"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\", \"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\"], \"Verificação\": [\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\", \"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\", \"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\"]}"
+        ],
+        [
+          "# Organização · 1.7.1",
+          "# Organização · 1.7.2"
+        ],
+        [
+          "# Guia de uso · 1.7.1",
+          "# Guia de uso · 1.7.2"
+        ],
+        [
+          "# Guia de estilo · 1.7.1",
+          "# Guia de estilo · 1.7.2"
+        ],
+        [
+          "# Testes e manutenção · 1.7.1",
+          "# Testes e manutenção · 1.7.2"
+        ],
+        [
+          "# Verificação · 1.7.1",
+          "# Verificação · 1.7.2"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 1.7.1",
+          "# Histórico de Versões\\n\\n## 1.7.2\\n\\n- Resolver busca e salva dados pendentes em um toque, sem formulário intermediário.\\n\\n## 1.7.1"
+        ],
+        [
+          "Use **Resolver** no aviso para completar os campos e salvar sem sair do Diagnóstico. **Buscar Dados** sugere valores para revisão.",
+          "Toque em **Resolver** para buscar e salvar os dados ausentes automaticamente. Use a seta para revisar a ficha em caso de dúvida."
+        ],
+        [
+          "- **Resolver** abre os campos pendentes no próprio aviso. Use **Buscar Dados** para escolher uma edição por ISBN ou título e preencher autoria, editora e páginas em falta. Confira a edição antes de salvar. Para capas, selecione uma imagem do vault, importe, cole ou busque online. Você pode salvar parte dos dados.",
+          "- **Resolver** busca automaticamente os dados da edição e salva os campos ausentes que conseguir identificar. Se houver várias edições possíveis, confira o ISBN pela seta. Pendências restantes continuam visíveis."
+        ],
+        [
+          "const left=missing170(next,f)",
+          "const left=text.startsWith('Falta preencher')?missing170(next,f):[]"
+        ],
+        [
+          "const entry170=by.get(f.path),path170=f.path,m={...entry170.m}",
+          "const entry170=by.get(f.path)"
+        ],
+        [
+          "const active=()=>root.isConnected&&row.isConnected&&f.path===path170",
+          "const path170=f.path,m={...entry170.m}\n const active=()=>root.isConnected&&row.isConnected&&f.path===path170"
+        ],
+        [
+          "Documentação · v1.7.1",
+          "Documentação · v1.7.2"
+        ],
+        [
+          "Diagnóstico · 1.7.1",
+          "Diagnóstico · 1.7.2"
+        ],
+        [
+          "VERSION140='1.7.1",
+          "VERSION140='1.7.2"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "589b95e2f1db61f72180264f51c075c77d407715a83a6255abc304a7aa1e9e38",
+      "after": "3f4cd508541b963b85db35c2b708eaf289bfa6f2f8572de5d0bcc6dcc0e157c6",
+      "edits": [
+        [
+          "1.7.1",
+          "1.7.2"
+        ]
+      ]
+    }
+  ]
+}

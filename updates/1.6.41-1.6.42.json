@@ -1,0 +1,73 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.41",
+  "to": "1.6.42",
+  "files": [
+    {
+      "key": "core",
+      "before": "a8c29cd4b594d08d7a3603e6c485fc458e0123d73541e8d248371e657733ed5b",
+      "after": "fc413b83a0022a19bf28f292ebac5c4ec5b4db5f763bd22155713d03955bcff9",
+      "edits": [
+        [
+          ".ph-home.ph-home .corner161>button.shop634{position:absolute;left:auto!important;right:21px!important;bottom:-10px;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:26px!important;min-width:0!important;height:30px!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s,opacity .18s,filter .18s}",
+          ".ph-home.ph-home .corner161>button.shop634{position:absolute;left:auto!important;right:17px!important;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:18px!important;min-width:0!important;height:30px!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s,opacity .18s,filter .18s}"
+        ],
+        [
+          ".ph-home.ph-home .corner161:has(>button.shop634)>button.echo-star{width:26px!important;min-width:0!important;right:-5px!important}",
+          ".ph-home.ph-home .corner161:has(>button.shop634)>button.echo-star{width:18px!important;min-width:0!important;right:-1px!important}"
+        ],
+        [
+          "button:is(.shop634,.echo-star){transform:none!important}",
+          "button:is(.shop634,.echo-star){transform:none!important;bottom:-13px!important;box-sizing:border-box!important;gap:0!important;border:0!important}"
+        ],
+        [
+          "button:is(.shop634,.echo-star) svg{transition:transform .18s}",
+          "button:is(.shop634,.echo-star) svg{position:absolute!important;inset:0!important;margin:auto!important;display:block!important;pointer-events:none;transition:transform .18s}"
+        ],
+        [
+          "const run=button(head,'Testar Funções'",
+          "const tools=head.createDiv({cls:'diag-tools'})\n const run=button(tools,'Testar Funções'"
+        ],
+        [
+          "button(head,'Reverificar',refresh)",
+          "button(tools,'Reverificar',refresh)"
+        ],
+        [
+          " .ph-util618 .diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 12px}",
+          " .ph-util618 .diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 12px}\n .ph-util618 .diag-tools{display:flex;align-items:stretch;gap:6px;margin-left:auto;max-width:100%}\n .ph-util618 button.pd-control.p9-trash{color:#ea8985!important;border-color:#ea8985!important;padding:0!important;width:29px!important;height:29px!important;flex:none}\n .ph-util618 button.p9-trash svg{width:16px;height:16px}"
+        ],
+        [
+          "const trash=button(actions,'Lixeira',",
+          "const trash=button(actions,'',"
+        ],
+        [
+          " trash.style.setProperty('--tone618','#ea8985')",
+          " trash.style.setProperty('--tone618','#ea8985')\n trash.title='Mover capa para a lixeira'\n trash.setAttribute('aria-label',trash.title)\n trash.addClass('p9-trash')\n setIcon(trash,'trash-2')"
+        ],
+        [
+          "Documentação · v1.6.41",
+          "Documentação · v1.6.42"
+        ],
+        [
+          "Diagnóstico · 1.6.41",
+          "Diagnóstico · 1.6.42"
+        ],
+        [
+          "VERSION140='1.6.41",
+          "VERSION140='1.6.42"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "cdc2ddcf1860730ba72ae642f11b9ede3736c884d3b934231a2daf51e5231a44",
+      "after": "52a4cbe9e893ac9c429dc826e0179facdf1812388513874d264d8a3aa1ee300d",
+      "edits": [
+        [
+          "1.6.41",
+          "1.6.42"
+        ]
+      ]
+    }
+  ]
+}

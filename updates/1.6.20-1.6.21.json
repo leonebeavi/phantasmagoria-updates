@@ -1,0 +1,121 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.20",
+  "to": "1.6.21",
+  "files": [
+    {
+      "key": "core",
+      "before": "bbe509abf5c14d6a0ca65317517466e2cee2470a1e8080c31251f2132b13c9a4",
+      "after": "4cbea6ebbddc4733fa5bef4c55d3c77378ff519441c3090759d0b5f36c6ba251",
+      "edits": [
+        [
+          "const icons10=[['','Automático'],['library','Biblioteca'],['book-open','Livro'],['castle','Castelo'],['crown','Coroa'],['moon','Lua'],['star','Estrela'],['feather','Pena'],['skull','Caveira'],['flame','Chama'],['ghost','Fantasma'],['flower','Flor'],['swords','Espadas'],['film','Filme'],['gamepad-2','Controle'],['music','Música']];\n",
+          ""
+        ],
+        [
+          "function options620(host,core,f,m,name,total,symbol,src){",
+          "function wishlist621(h,core,f,m,name,total,src){"
+        ],
+        [
+          " const more=host.createEl('details')\n more.style.cssText='font-size:12px;color:var(--text-muted);min-width:0'\n const summary=more.createEl('summary',{text:'Mais opções'})\n summary.style.cssText='cursor:pointer;line-height:32px;font-weight:500'\n const h=more.createDiv()\n h.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0'\n const pick=h.createEl('select')\n pick.setAttribute('aria-label','Ícone da coleção')\n master(pick,'select')\n for(const [code,label] of icons10)pick.createEl('option',{text:code?label:'Ícone automático',value:code}).value=code\n const preview=h.createEl('span')\n const [auto,tone]=media620[vs[0]?.m.category]||['library','#a4c47a']\n preview.style.cssText='display:inline-flex;color:'+tone\n preview.setAttribute('aria-hidden','true')\n h.insertBefore(preview,pick)\n const paint=()=>{pick.value=symbol.value||'';setIcon(preview,symbol.value||auto)}\n pick.onchange=()=>{symbol.value=pick.value;paint()}\n paint()\n if(!f||!plan.blank.length||!m.total||plan.conflict||!vs.length)return paint\n",
+          " if(!f||!plan.blank.length||!m.total||plan.conflict||!vs.length)return\n h.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px;box-sizing:border-box;width:100%;text-align:left;white-space:nowrap;min-width:0'\n"
+        ],
+        [
+          " fill.setText('Buscando Vol. '+m.volume)",
+          " fill.setText('Buscando…')"
+        ],
+        [
+          "items,true,t=>fill.setText(t)",
+          "items,true,()=>fill.setText('Adicionando…')"
+        ],
+        [
+          " status.setText('Wishlist atualizada. Reabra a coleção para conferir os volumes.')\n",
+          ""
+        ],
+        [
+          " fill.style.marginInlineStart='auto'\n const status=h.createEl('small')\n status.style.cssText='flex-basis:100%;text-align:right;color:var(--text-muted);font-size:12px'\n status.setAttribute('role','status')\n status.setText('Sem ficha · '+ranges(plan.blank.slice(0,50))+(plan.blank.length>50?' · primeiros 50':''))\n return paint\n",
+          " fill.title='Completar Wishlist · '+ranges(plan.blank.slice(0,50))\n fill.setAttribute('aria-label',fill.title)\n fill.style.cssText='background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text-muted)!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important;font-weight:400!important;letter-spacing:normal;text-transform:none;padding:0 4px!important;width:auto!important;max-width:52%;min-width:0!important;height:30px!important;line-height:30px!important;cursor:pointer;display:block!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'\n const tone=c=>fill.style.setProperty('color',c,'important')\n fill.onpointerenter=fill.onfocus=()=>tone('#71bba8')\n fill.onpointerleave=fill.onblur=()=>tone('var(--text-muted)')\n if(h.ownerDocument?.defaultView?.matchMedia('(max-width: 400px)').matches)fill.setText('Wishlist')\n"
+        ],
+        [
+          "fill.disabled=false;fill.setText('Completar Wishlist')",
+          "fill.disabled=false;fill.setText(idle)"
+        ],
+        [
+          "fill.setText('Wishlist')\n}",
+          "fill.setText('Wishlist')\n const idle=fill.textContent\n}"
+        ],
+        [
+          ",redrawIcons=()=>{}",
+          ""
+        ],
+        [
+          "let symbol10,platform15;",
+          "let platform15;"
+        ],
+        [
+          " symbol10={value:m.symbol10||''};\n",
+          ""
+        ],
+        [
+          " redrawIcons=options620(form,core,f,m,title,total,symbol10,src)",
+          " if(edit)wishlist621(this.titleEl,core,f,m,title,total,src)"
+        ],
+        [
+          ",sym:symbol10?.value",
+          ""
+        ],
+        [
+          "if(symbol10){symbol10.value=t.sym;redrawIcons()}",
+          ""
+        ],
+        [
+          "if(symbol10)m.symbol10=symbol10.value;",
+          ""
+        ],
+        [
+          "return [group.m.symbol10||key,c]",
+          "return [key,c]"
+        ],
+        [
+          "k==='quote'?'Trecho':'Texto',doc?.body",
+          "k==='quote'?'Trecho':k==='collection'?'Notas':'Texto',doc?.body"
+        ],
+        [
+          " body.placeholder='Notas sobre a coleção…'",
+          " body.placeholder=''"
+        ],
+        [
+          "action(caption,'pencil','Editar Autor',edit)",
+          "action(caption,'sliders-horizontal','Editar Autor',edit).style.setProperty('color','var(--text-muted)','important')"
+        ],
+        [
+          "}else action(row,'pencil','Editar Ficha',edit);",
+          "}else action(row,'sliders-horizontal','Editar Ficha',edit).style.setProperty('color','var(--text-muted)','important');"
+        ],
+        [
+          "Documentação · v1.6.20",
+          "Documentação · v1.6.21"
+        ],
+        [
+          "Diagnóstico · 1.6.20",
+          "Diagnóstico · 1.6.21"
+        ],
+        [
+          "VERSION140='1.6.20",
+          "VERSION140='1.6.21"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "28ad50c409fcf370626487605840c79316d5fc9533333793b61fa5997ad1b26c",
+      "after": "c3dd721754d0b0d066bbd5ac3c39858337999466d96db7910ccf317c901df000",
+      "edits": [
+        [
+          "1.6.20",
+          "1.6.21"
+        ]
+      ]
+    }
+  ]
+}

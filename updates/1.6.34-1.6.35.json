@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.34",
+  "to": "1.6.35",
+  "files": [
+    {
+      "key": "core",
+      "before": "4401c8e19423923238e7b5b85f875e94bdc9acdc6fbe6e086beab39127164b4f",
+      "after": "607afa5305e91340c4e869005195b7391246acd0bb482f444878d9b57dfd67ad",
+      "edits": [
+        [
+          " format={get value(){return platform15.value?",
+          " format={element:select,get value(){return platform15.value?"
+        ],
+        [
+          "[author,format,isbn,volume])",
+          "[author,format?.element??format,isbn,volume])"
+        ],
+        [
+          "Documentação · v1.6.34",
+          "Documentação · v1.6.35"
+        ],
+        [
+          "Diagnóstico · 1.6.34",
+          "Diagnóstico · 1.6.35"
+        ],
+        [
+          "VERSION140='1.6.34",
+          "VERSION140='1.6.35"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "80d8f47cf42ce5200f20cb8f721b030ba5761bf01e3828e8d3531ea6722ca64c",
+      "after": "4caee47520537ba69626b41ccb2b873c12e98d5fc281326fb58cec7c9e12580a",
+      "edits": [
+        [
+          "1.6.34",
+          "1.6.35"
+        ]
+      ]
+    }
+  ]
+}

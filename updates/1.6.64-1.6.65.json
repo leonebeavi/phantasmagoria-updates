@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.64",
+  "to": "1.6.65",
+  "files": [
+    {
+      "key": "core",
+      "before": "afde31fe9dd129331bd036cdaf3590a71001b18e5129b2436d28ff285036378b",
+      "after": "b8aa7453b811252bba74f14fb31ed26a0a2f7cb2c46b82f209cc4e58ba40605b",
+      "edits": [
+        [
+          "function ratio126(m){",
+          "const progressGroup665=m=>m.status==='Abandonado'?2:m.status==='Concluído'?1:0\nfunction ratio126(m){"
+        ],
+        [
+          "p.sort8==='high'&&Number(a.m.status===states[1])-Number(b.m.status===states[1])",
+          "p.sort8==='high'&&progressGroup665(a.m)-progressGroup665(b.m)"
+        ],
+        [
+          "Documentação · v1.6.64",
+          "Documentação · v1.6.65"
+        ],
+        [
+          "Diagnóstico · 1.6.64",
+          "Diagnóstico · 1.6.65"
+        ],
+        [
+          "VERSION140='1.6.64",
+          "VERSION140='1.6.65"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "0011a55ebbe1de9f9b28545f956813d814eaee7250ca5a89bedc015b887ed065",
+      "after": "e1104b2f6d3d2b0b2182f3268d1beb04694c7c9cbc86a33f30d8e357dd7b8757",
+      "edits": [
+        [
+          "1.6.64",
+          "1.6.65"
+        ]
+      ]
+    }
+  ]
+}

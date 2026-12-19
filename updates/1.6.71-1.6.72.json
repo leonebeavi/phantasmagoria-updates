@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.71",
+  "to": "1.6.72",
+  "files": [
+    {
+      "key": "core",
+      "before": "506764cb802a7c7edbffb52a838e00e9b61e179105a955dba6e8625316cae58d",
+      "after": "43e9a9e8205d2229e88b7c8fbd771ec0a915293e33e3367b2ec40f75d7c1fce0",
+      "edits": [
+        [
+          "function query625(kind,m,vs=[]){",
+          "function candidates672(q,vs){\n const byNumber=new Map()\n for(const {m} of vs){\n  if(m.type!=='work'||m.phExample161)continue\n  const parsed=volume150(m.title),n=Number(m.volume||parsed.volume)\n  if(!Number.isInteger(n)||n<1||parsed.volume&&+parsed.volume!==n||byNumber.has(n))continue\n  if(!brWords(q.title)||brWords(parsed.collection||m.title)!==brWords(q.title))continue\n  const lang=edition666(m)||q.language||'pt'\n  if(lang!=='pt'&&!(lang==='en'&&q.language==='en'))continue\n  const work=query625('work',{...m,language:lang})\n  if(q.author&&work.author&&brWords(q.author)!==brWords(work.author))continue\n  byNumber.set(n,{work,text:String(m.summary||'').normalize('NFC').replace(/\\s+/g,' ').trim()})\n }\n const entries=[...byNumber].sort(([a],[b])=>a-b).map(([,v])=>v)\n if(entries.length<2)return []\n return entries.slice(0,2)\n}\nasync function shared672(q,retry){\n const pair=q.editions\n if(!pair?.length)return null\n const texts=await Promise.all(pair.map(async e=>e.text||(await find625(e.work,retry))?.text||''))\n const text=texts[0]\n if(!clean625(text)||text!==texts[1]||/\\b(?:vol(?:ume)?\\.?|tomo|livro)\\s*\\d+\\b/i.test(text))return null\n return {text,source:'Sinopse comum aos volumes '+pair.map(e=>e.work.volume).join(' e ')}\n}\nfunction query625(kind,m,vs=[]){"
+        ],
+        [
+          " return {kind,language:kind===\"collection\"?group666(m,vs):kind===\"work\"?edition666(m):\"\",title:String(m.title||'').trim(),author:authorsOf(data.creator)[0]||'',publisher:data.publisher||'',format:data.format||'',isbn:kind==='work'?isbnBR(m.isbn):'',volume:kind==='work'?String(m.volume||volume150(m.title).volume||''):'',demo:!!m.phExample161}",
+          " const q={kind,language:kind===\"collection\"?group666(m,vs):kind===\"work\"?edition666(m):\"\",title:String(m.title||'').trim(),author:authorsOf(data.creator)[0]||'',publisher:data.publisher||'',format:data.format||'',isbn:kind==='work'?isbnBR(m.isbn):'',volume:kind==='work'?String(m.volume||volume150(m.title).volume||''):'',demo:!!m.phExample161}\n if(kind==='collection')q.editions=candidates672(q,vs)\n return q"
+        ],
+        [
+          ".then(r=>r||english666(q)).catch(()=>null).then(r=>{record.pending",
+          ".then(r=>r||english666(q)).catch(()=>null).then(r=>r||shared672(q,retry)).catch(()=>null).then(r=>{record.pending"
+        ],
+        [
+          "Documentação · v1.6.71",
+          "Documentação · v1.6.72"
+        ],
+        [
+          "Diagnóstico · 1.6.71",
+          "Diagnóstico · 1.6.72"
+        ],
+        [
+          "VERSION140='1.6.71",
+          "VERSION140='1.6.72"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "a551f9d430db66cba30f6af707f8ce0e9097a613ab240ccc75d3c03609341304",
+      "after": "492d7f088749b51ee74c6962be277fcabf0a9490f029d5a915ce2897796b6c16",
+      "edits": [
+        [
+          "1.6.71",
+          "1.6.72"
+        ]
+      ]
+    }
+  ]
+}

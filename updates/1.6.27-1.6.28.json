@@ -1,0 +1,57 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.27",
+  "to": "1.6.28",
+  "files": [
+    {
+      "key": "core",
+      "before": "bef5ff26b9e305961b15c83eda98438b15bf239b4cb7f774984d32353b8e10ca",
+      "after": "41215c051765a7c76845c8387dd885640f4e84bc47a40df2ca862490fc062efd",
+      "edits": [
+        [
+          " body=formField(row('wide'),k==='quote'?'Trecho':k==='collection'?'Notas':'Texto',doc?.body?.trimEnd()||'',null,'textarea');body.rows=6;\n if(k==='collection'){\n body.rows=3;body.style.setProperty('min-height','80px','important');body.style.setProperty('height','96px','important')\n body.placeholder=''\n if(edit)wishlist621(this.titleEl,core,f,m,title,total,src)\n }",
+          " if(k==='collection'){\n body={value:doc?.body?.trimEnd()||''}\n if(edit)wishlist621(this.titleEl,core,f,m,title,total,src)\n }else{\n body=formField(row('wide'),k==='quote'?'Trecho':'Texto',doc?.body?.trimEnd()||'',null,'textarea');body.rows=6;\n }"
+        ],
+        [
+          " const raw=writeDoc(m,next);",
+          " let raw=writeDoc(m,next)\n if(k==='collection'&&f&&body.value===doc.body.trimEnd()){\n const tail=src.replace(/^\\uFEFF?---\\r?\\n[\\s\\S]*?\\r?\\n---(?:\\r?\\n|$)/,'')\n raw=raw.slice(0,raw.indexOf('\\n---\\n')+5)+tail.replace(/^(\\s*# )[^\\r\\n]*/,(_,prefix)=>prefix+m.title)\n }"
+        ],
+        [
+          " prose(x);list('Volumes',volumes,",
+          " list('Volumes',volumes,"
+        ],
+        [
+          " if(parent)collectionLink622(info,m,title(x),parent,title(parent),open,icon)\n",
+          ""
+        ],
+        [
+          "else preview625(info,query625('work',m))",
+          "else preview625(info,query625('work',m))\n if(parent)collectionLink622(info,m,title(x),parent,title(parent),open,icon)"
+        ],
+        [
+          "Documentação · v1.6.27",
+          "Documentação · v1.6.28"
+        ],
+        [
+          "Diagnóstico · 1.6.27",
+          "Diagnóstico · 1.6.28"
+        ],
+        [
+          "VERSION140='1.6.27",
+          "VERSION140='1.6.28"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "4a486a0f1ba73044a379d13aff9abf678fe80e13aafc6f5a541cdcd0ab9e983a",
+      "after": "3ee69da4462700d4a55cad9c34b2c91f6fa5fb4fa6645f6a1c20ac2106bb903b",
+      "edits": [
+        [
+          "1.6.27",
+          "1.6.28"
+        ]
+      ]
+    }
+  ]
+}

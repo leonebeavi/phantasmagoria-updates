@@ -1,0 +1,69 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.5",
+  "to": "1.5.6",
+  "files": [
+    {
+      "key": "core",
+      "before": "24c715055e95fbeb915b1a36ead3d91121e2e6fd25f63fccf650e8568042a926",
+      "after": "ff144d92ad2f555f85ca351469eebeb3a96d611a1501ea59050cd8657d6a7f9a",
+      "edits": [
+        [
+          "Documentação · v1.5.5",
+          "Documentação · v1.5.6"
+        ],
+        [
+          "Diagnóstico · 1.5.5",
+          "Diagnóstico · 1.5.6"
+        ],
+        [
+          "const VERSION140='1.5.5'",
+          "const VERSION140='1.5.6'"
+        ],
+        [
+          "m.close();create(k)});m.open()",
+          "m.close();if(k==='quick')intake150(this,false,null,null,'',true);else create(k)});m.open()"
+        ],
+        [
+          "function intake150(core,batch=false,other,pick155=null,query155=''){",
+          "function intake150(core,batch=false,other,pick155=null,query155='',rapid=false){"
+        ],
+        [
+          " start();d.open()\n}",
+          " function rapid156(){\n  reset('Registro Rápido')\n  const line=row(area),input=line.createEl('input')\n  input.type='text';input.placeholder='Título da Obra';input.setAttribute('aria-label',input.placeholder)\n  input.value=text;input.enterKeyHint='search'\n  const go=button(line,'Buscar',()=>runQuick(),true)\n  const msg=small(area,'');msg.addClass('ph-hint151');msg.setAttribute('role','status')\n  foot.style.display='none'\n  const manual=()=>{\n   d.close()\n   const entry=new Entry(core,'quick')\n   entry.prefill156=text.trim()\n   entry.open()\n  }\n  input.oninput=()=>{text=input.value;seq++;go.disabled=false;msg.setText('');foot.empty();foot.style.display='none'}\n  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();runQuick()}}\n  requestAnimationFrame(()=>{if(input.isConnected)input.focus({preventScroll:true})})\n  async function runQuick(){\n   if(go.disabled)return\n   text=input.value.trim()\n   if(!clean(text)||text.length>350)return msg.setText('Confira o título.')\n   const token=++seq,alive=()=>!closed&&seq===token\n   go.disabled=true;foot.empty();foot.style.display='none';msg.setText('Buscando a obra…')\n   const seed={title:text}\n   let hits=[]\n   try{hits=await search150(seed,false,alive,true)}catch{}\n   if(!alive())return\n   go.disabled=false;foot.style.removeProperty('display')\n   if(!hits.length){\n    msg.setText('Não encontrei uma correspondência. Tente outro título ou complete os dados manualmente.')\n    button(foot,'Cadastro Manual',manual);return\n   }\n   reset('Confirmar Registro')\n   const card=row(area,'auto minmax(0,1fr)')\n   card.style.columnGap='16px'\n   const art=card.createDiv(),info=card.createDiv()\n   info.style.cssText='min-width:0;display:grid;gap:4px;overflow-wrap:anywhere'\n   const options=hits.map((h,i)=>[i+1+' · '+h.title,h.format||'Livro',h.publisher||h.author,h.release,h.isbn].filter(Boolean).join(' · '))\n   let picker\n   if(hits.length>1){\n    picker=select(area,'Escolher Edição',options,options[0])\n    picker.style.cssText+=';width:100%;min-width:0;max-width:100%'\n    picker.onchange=()=>render(picker.selectedIndex)\n   }\n   const alert=small(area,'');alert.addClass('ph-hint151')\n   let current\n   button(foot,'Voltar',rapid156)\n   button(foot,'Cadastro Manual',manual)\n   const save=button(foot,'Confirmar',()=>{if(!save.disabled&&!busy)commit([current],false)},true)\n   function render(i){\n    seq++;revoke();art.empty();info.empty()\n    const hit=hits[i],m=resolveGroup(draft150(seed,hit))\n    m.status=states[1];m.acervo='Tenho'\n    if(shelf(m.format)!=='Biblioteca'&&!hit.volume){m.volume='';m.collection=hit.collection||''}\n    if(!validLaunch(m.release))m.release=String(m.release).match(/^\\d{4}/)?.[0]||''\n    if(m.isbn&&!isbnBR(m.isbn))m.isbn=''\n    if(!/^[1-9]\\d{0,5}$/.test(m.total))m.total=''\n    if(!m.url&&m.alt)m.url=m.alt\n    if(m.url&&check150(m)==='Confira o link da capa'){m.url='';m.alt=''}\n    current=m\n    if(m.url)preview(art,m,82)\n    else small(art,'Sem capa')\n    el(info,'strong',m.title,'font-size:16px;color:var(--ink);line-height:1.25')\n    if(m.author)small(info,m.author,'var(--mint)')\n    small(info,[m.format,m.publisher,m.release?.split('-').reverse().join('/'),m.total&&unit(m.format)?m.total+' '+unit(m.format).toLowerCase():''].filter(Boolean).join(' · '))\n    if(m.isbn)small(info,'ISBN '+m.isbn)\n    if(m.collection)small(info,[m.collection,m.volume&&'Vol. '+m.volume].filter(Boolean).join(' · '))\n    small(info,'Concluído · Tenho · '+date().split('-').reverse().join('/'),'var(--mint)')\n    const repeated=core.rows().some(x=>x.m.type==='work'&&duplicate150(m,x.m))\n    const reason=check150(m)\n    save.disabled=!!reason||repeated\n    alert.setText(repeated?'Esta obra já está na Estante.':reason||(!hit.exact?'Título aproximado. Confira a obra antes de confirmar.':''))\n   }\n   render(0)\n  }\n }\n if(rapid)rapid156();else start();d.open()\n}"
+        ],
+        [
+          "async function search150(seed,more,alive){",
+          "async function search150(seed,more,alive,cross=false){"
+        ],
+        [
+          "if(more||!hits.some(x=>x.exact)){",
+          "if(cross||more||!hits.some(x=>x.exact)){"
+        ],
+        [
+          "if(more&&books)keys.push",
+          "if(cross&&!fmt&&!id)keys.unshift('film','game','tv','album','podcast')\n if(cross)keys.splice(0,keys.length,...new Set(keys))\n if(more&&books)keys.push"
+        ],
+        [
+          "m.title||f?.basename);format=formField(a,'Formato',m.format||(quick?",
+          "m.title||f?.basename||this.prefill156);format=formField(a,'Formato',m.format||(quick?"
+        ],
+        [
+          "owned=!!m.owned,wish=!!m.wishlist",
+          "owned=quick||!!m.owned,wish=!!m.wishlist"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "5c80e68a89c5c914fdaffb0a8154f94d5e7fc3b7fdd1a6db486b139840adf9d9",
+      "after": "15dffd0ad1d04aa3a1b38d6aef24bce857fe858629d8f97f3b56b47830cf98df",
+      "edits": [
+        [
+          "\"version\": \"1.5.5\"",
+          "\"version\": \"1.5.6\""
+        ]
+      ]
+    }
+  ]
+}

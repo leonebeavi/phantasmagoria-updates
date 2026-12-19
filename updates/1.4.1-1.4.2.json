@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.4.1",
+  "to": "1.4.2",
+  "files": [
+    {
+      "key": "core",
+      "before": "87103472d590ac6139005649b40f42b1c5b53619f6b88b1a07bfee732add80da",
+      "after": "adf8375b784126025af2f39befb711094e12e08339f95ef0df4d9c231bdd26e2",
+      "edits": [
+        [
+          "Documentação · v1.4.1",
+          "Documentação · v1.4.2"
+        ],
+        [
+          "Diagnóstico · 1.4.1",
+          "Diagnóstico · 1.4.2"
+        ],
+        [
+          "const VERSION140='1.4.1'",
+          "const VERSION140='1.4.2'"
+        ],
+        [
+          " button(bar,'Restaurar Catálogo',()=>run(async()=>{",
+          " button(bar,'Exportar ZIP',()=>run(async()=>{\n const ad=d.app.vault.adapter,files={}\n for(const path of allowed140(d)){\n if(path.startsWith('Sistema/'))continue\n const data=await file140(ad,path)\n if(data!==null)files[path.slice(root140(d).length+1)]=new TextEncoder().encode(data)\n }\n if(!files['plugins/phantasmagoria-core/main.js']||!files['plugins/phantasmagoria-core/manifest.json'])throw Error('Sistema incompleto.')\n const bytes=zip141.zipSync(files,{level:6})\n const name='Phantasmagoria-'+VERSION140+'-Backup-'+Date.now()+'.zip'\n if(await ad.exists(name))throw Error('Já existe uma cópia com este nome.')\n await d.app.vault.createBinary(name,bytes.slice().buffer)\n const saved=new Uint8Array(await ad.readBinary(name))\n if(hash141(saved)!==hash141(bytes))throw Error('Não foi possível conferir o ZIP.')\n set('ZIP salvo na raiz do vault · '+name+'\\nInclui plugins e estilo. Não inclui fichas, capas, preferências ou catálogo.')\n }))\n button(bar,'Restaurar Catálogo',()=>run(async()=>{"
+        ],
+        [
+          "O backup do sistema inclui plugins e estilo. As fichas ficam fora da recuperação.",
+          "Backup interno em JSON · Exportação opcional em ZIP. Ambos incluem plugins e estilo. Fichas e catálogo ficam fora dessa cópia."
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "2bb006f3b0fb9a8716350b0ad8f7c5226c8840eca1492bfad19a03cd40358b9a",
+      "after": "d1e067d5ae0a7717ba8c3f73666892471e5a885bf15023d3c8705ab64ecf5b70",
+      "edits": [
+        [
+          "1.4.1",
+          "1.4.2"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.56",
+  "to": "1.6.57",
+  "files": [
+    {
+      "key": "core",
+      "before": "a3a2344219e4ab0580317d356e3e5d2145293e8bc1c552ceef40100abc32af1b",
+      "after": "515874a030a034a74fd754978b986a92062e0b04f7861c090183bc310ed1102a",
+      "edits": [
+        [
+          "function button(el,text,fn,selected=false){",
+          "let labelId657=0\nfunction quiet657(el,name){\n const label=el.createEl('span',{text:name})\n label.hidden=true;label.style.cssText='display:none!important'\n label.id='ph-name657-'+(++labelId657)\n el.setAttribute('aria-labelledby',label.id)\n}\nfunction button(el,text,fn,selected=false){"
+        ],
+        [
+          "by.setAttribute('aria-label','Autoria')",
+          ""
+        ],
+        [
+          "link.setAttribute('aria-label','Abrir autor · '+name)",
+          ""
+        ],
+        [
+          "el.setAttribute('aria-label',name);",
+          ""
+        ],
+        [
+          "complete.setAttribute('aria-label','Completar Automaticamente');",
+          ""
+        ],
+        [
+          "paste.setAttribute('aria-label','Colar Edição');",
+          ""
+        ],
+        [
+          ";complete.title='Completar';paste.title='Colar Edição'",
+          ""
+        ],
+        [
+          "b.title=name+' · '+detail;",
+          ""
+        ],
+        [
+          " const search9=(host,name,val='')=>{const e=host.createEl('input',{cls:'p9-search'});e.type='search';e.placeholder=name;e.value=val;e.setAttribute('aria-label',name);return e};",
+          " const search9=(host,name,val='')=>{const e=host.createEl('input',{cls:'p9-search'});e.type='search';e.placeholder=name;e.value=val;return e};"
+        ],
+        [
+          ";go.title=title(plan.next)",
+          ""
+        ],
+        [
+          "brand.title='Início';",
+          ""
+        ],
+        [
+          " card.title=[title(x),names,statusText(m),active?mark(pr.n,pr.t,pr.u,pr.season):''].filter(Boolean).join(' · ')",
+          ""
+        ],
+        [
+          "heading.title=title(n);",
+          ""
+        ],
+        [
+          "card.title=a.name;",
+          ""
+        ],
+        [
+          ";card.title=title(group)",
+          ""
+        ],
+        [
+          "art.title=title(chosen)",
+          ""
+        ],
+        [
+          "book.title='Abrir Ficha';",
+          ""
+        ],
+        [
+          "name.title='Abrir Ficha';",
+          ""
+        ],
+        [
+          ";go.setAttribute('aria-label','Abrir '+title(x))",
+          ""
+        ],
+        [
+          "sel.title=label;",
+          ""
+        ],
+        [
+          "card.title=title(x);",
+          ""
+        ],
+        [
+          ";art.title=title(work)",
+          ""
+        ],
+        [
+          " link.title='Abrir coleção · '+name",
+          ""
+        ],
+        [
+          " link.setAttribute('aria-label',link.title+(position?' · '+position:''))",
+          ""
+        ],
+        [
+          ";input.setAttribute('aria-label',batch?'Lista de Obras':'Título ou ISBN')",
+          ""
+        ],
+        [
+          ";input.setAttribute('aria-label',input.placeholder)",
+          ""
+        ],
+        [
+          " card.setAttribute('aria-label','Abrir '+(e.review?'resenha de ':e.rec?'registro de ':'')+title(e.x))",
+          " const caption657=card.querySelector('.ph-eventhead')\n if(caption657){caption657.id='ph-caption657-'+(++labelId657);card.setAttribute('aria-labelledby',caption657.id)}"
+        ],
+        [
+          "lookup.title='Buscar Edição';lookup.setAttribute('aria-label',lookup.title);setIcon(lookup,'search');lookup.createEl('span',{text:lookup.title})",
+          "setIcon(lookup,'search');lookup.createEl('span',{text:'Buscar Edição'})"
+        ],
+        [
+          "b.title=label;b.setAttribute('aria-label',label);icon(b,key,'currentColor');return b",
+          "icon(b,key,'currentColor')\n if(['orbit','feather','list-plus','rotate-ccw','sticky-note'].includes(key)||label==='Obra em Foco'){b.title=label;b.setAttribute('aria-label',label)}\n else quiet657(b,label)\n if(key==='star')b.style.setProperty('--ph-ink','#e1b767')\n if(key==='sliders-horizontal')b.style.setProperty('--ph-ink','var(--note-tone,var(--tone,#71bba8))')\n return b"
+        ],
+        [
+          " const b=wrap.lastElementChild\n b.setAttribute('aria-label',b.title+' · '+(x.m.title||x.f.path))",
+          ""
+        ],
+        [
+          "del.title='Excluir';del.setAttribute('aria-label','Excluir');del.addClass('p9-trash');setIcon(del,'trash-2')",
+          "del.addClass('p9-trash');setIcon(del,'trash-2');quiet657(del,'Excluir')"
+        ],
+        [
+          " trash.title='Mover capa para a lixeira'\n trash.setAttribute('aria-label',trash.title)\n trash.addClass('p9-trash')\n setIcon(trash,'trash-2')",
+          " trash.addClass('p9-trash')\n setIcon(trash,'trash-2');quiet657(trash,'Mover capa para a lixeira')"
+        ],
+        [
+          " jump.title='Abrir ficha · '+f.basename\n jump.setAttribute('aria-label',jump.title)\n jump.addClass('jump654')\n setIcon(jump,'arrow-up-right')",
+          " jump.addClass('jump654')\n setIcon(jump,'arrow-up-right');quiet657(jump,'Abrir ficha · '+f.basename)"
+        ],
+        [
+          "a.type='button';a.title='Wishlist · '+m.title\n a.setAttribute('aria-label',a.title);",
+          "a.type='button';quiet657(a,'Wishlist · '+m.title)\n "
+        ],
+        [
+          "sort.title='Ordenar · '+sort.value+(key==='timeline'&&sort.value===modes[2]?' em cada dia':'')",
+          "sort.removeAttribute('title');if(key==='timeline'&&sort.value===modes[2])sort.title='Por formato em cada dia'"
+        ],
+        [
+          "b.title=title;b.setAttribute('aria-label',title);setIcon(b,icon)",
+          "setIcon(b,icon);if(['search','crop','upload','clipboard'].includes(icon))quiet657(b,title);else{b.title=title;b.setAttribute('aria-label',title)}"
+        ],
+        [
+          "setIcon(b,name);b.setAttribute('aria-label',label);b.title=label;b.style.cssText",
+          "setIcon(b,name);if(name==='search')quiet657(b,label);else{b.setAttribute('aria-label',label);b.title=label}b.style.cssText"
+        ],
+        [
+          " q.setAttribute('aria-label',q.placeholder);master(q,'input')\n const find=button(line,'',search);setIcon(find,'search');find.setAttribute('aria-label','Buscar Dados')",
+          " q.setAttribute('aria-label',q.placeholder);master(q,'input')\n const find=button(line,'',search);setIcon(find,'search');quiet657(find,'Buscar Dados')"
+        ],
+        [
+          " q.setAttribute('aria-label','Título ou ISBN');q.enterKeyHint='search';master(q,'input')\n const find=button(line,'',search);setIcon(find,'search');find.setAttribute('aria-label','Buscar Dados')",
+          " q.setAttribute('aria-label','Título ou ISBN');q.enterKeyHint='search';master(q,'input')\n const find=button(line,'',search);setIcon(find,'search');quiet657(find,'Buscar Dados')"
+        ],
+        [
+          ".ph-home .ph-nav button.pd-control:not([aria-label]){font-size:clamp(10px,1.78cqi,12px)!important}",
+          ".ph-home .ph-nav button.pd-control:not([aria-label]){font-size:clamp(10px,1.78cqi,12px)!important}\n.ph-home .ph-inner button.ph-action[aria-labelledby]{flex:0 0 24px!important;padding:0!important}\n.ph-home .ph-nav>.ph-cog[aria-labelledby]{flex:0 0 30px}\n.ph-form .ph-foot button.p9-trash[aria-labelledby]{order:-1;margin-right:auto!important;border:1px solid #c97775!important;color:#ea8985!important;padding:0!important;width:24px!important;height:24px!important;min-width:24px!important}"
+        ],
+        [
+          "q.setAttribute('aria-label',q.placeholder);",
+          ""
+        ],
+        [
+          "q.setAttribute('aria-label','Título ou ISBN');",
+          ""
+        ],
+        [
+          "query.setAttribute('aria-label','Busca');",
+          ""
+        ],
+        [
+          "text.setAttribute('aria-label','Dados da Edição')",
+          ""
+        ],
+        [
+          "q.setAttribute('aria-label','Buscar Obra · '+p.author126)",
+          ""
+        ],
+        [
+          "sel.setAttribute('aria-label',label)",
+          "quietField657(sel,label)"
+        ],
+        [
+          "e.setAttribute('aria-label',name);for(const opt",
+          "quietField657(e,name);for(const opt"
+        ],
+        [
+          "select[aria-label=\"Ordenar Autores\"]",
+          "select[data-ph-field=\"Ordenar Autores\"]"
+        ],
+        [
+          "catSel.setAttribute('aria-label','Categoria')",
+          "quietField657(catSel,'Categoria')"
+        ],
+        [
+          "yr.setAttribute('aria-label','Ano do Mapa')",
+          "quietField657(yr,'Ano do Mapa')"
+        ],
+        [
+          "x.setAttribute('aria-label',label)",
+          "quietField657(x,label)"
+        ],
+        [
+          "c.setAttribute('aria-label',name)",
+          "quietField657(c,name)"
+        ],
+        [
+          "check.setAttribute('aria-label','Incluir '+m.title)",
+          "quietField657(check,'Incluir '+m.title)"
+        ],
+        [
+          "if(clear)clear.setAttribute('aria-label','Limpar Avaliação');",
+          ""
+        ],
+        [
+          "period.setAttribute('aria-label','Período');",
+          ""
+        ],
+        [
+          " .v-online .v-query.portrait-query input[aria-label]{",
+          " .v-online .v-query.portrait-query input{"
+        ],
+        [
+          " .v-online .v-query.portrait-query input[aria-label]:focus{border-color:#b58af9aa!important}",
+          " .v-online .v-query.portrait-query input:focus{border-color:#b58af9aa!important}"
+        ],
+        [
+          "function coverTool(row,title,icon,action){",
+          "function quietField657(el,name){\n el.setAttribute('data-ph-field',name)\n const host=el.closest?.('.ph-home,.modal-content')||el.parentElement\n const label=host.createEl('span',{text:name})\n label.hidden=true;label.style.cssText='display:none!important'\n label.id='ph-field657-'+(++labelId657)\n el.setAttribute('aria-labelledby',label.id)\n}\nfunction coverTool(row,title,icon,action){"
+        ],
+        [
+          "Documentação · v1.6.56",
+          "Documentação · v1.6.57"
+        ],
+        [
+          "Diagnóstico · 1.6.56",
+          "Diagnóstico · 1.6.57"
+        ],
+        [
+          "VERSION140='1.6.56",
+          "VERSION140='1.6.57"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "a695ee37d68d1f08ee9e13d579d4bee8c4e66bbfa2d587aafed49e65761b201c",
+      "after": "909b7c4339af5591c395e1a9d83adef2ddd8ee908128102b01642a6d10cc8b65",
+      "edits": [
+        [
+          "1.6.56",
+          "1.6.57"
+        ]
+      ]
+    }
+  ]
+}

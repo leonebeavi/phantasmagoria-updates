@@ -1,0 +1,93 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.51",
+  "to": "1.6.52",
+  "files": [
+    {
+      "key": "core",
+      "before": "827a7207033c0b6cb523ecfdc4e7ec2d3bc1ed7d19e2e9de71ff3b7270dea297",
+      "after": "e2b63385bd9d559236736059824c0c1ad5081084787bf351eaeb856471d9379f",
+      "edits": [
+        [
+          ".poster158,.p7-heat,.shop634,",
+          ".poster158,.p7-heat,.shop634,.resume650 button,"
+        ],
+        [
+          ".rotate121,.p11-actions button,.corner161>.echo-star",
+          ".rotate121,.p11-actions button,.resume650 button,.corner161>.echo-star"
+        ],
+        [
+          ".resume650{grid-template-columns:",
+          ".resume650:not(:empty){padding-block:8px;row-gap:26px;overflow:visible;grid-template-columns:"
+        ],
+        [
+          ".resume650>div{padding:8px 10px;gap:6px}",
+          ".resume650>div{padding:0 12px;gap:6px;overflow:visible}"
+        ],
+        [
+          ".ph-home .resume650 button{border:none!important;",
+          ".ph-home.ph-home .resume650>div>button:is(.open650,.ph-action){overflow:visible!important;border-radius:0!important;border:none!important;"
+        ],
+        [
+          " .ph-home .resume650 img{display:block;width:44px;height:66px;object-fit:cover;border-radius:4px;box-shadow:0 3px 8px #0006}",
+          " .ph-home .resume650 .open650>div:first-child{flex:none;margin-block:-7px;overflow:visible}\n .ph-home .resume650 img{display:block;width:56px;height:84px;object-fit:cover;border-radius:4px;box-shadow:0 4px 10px #0007}\n .ph-home .resume650 button:focus-visible{outline:1px solid var(--ink650);outline-offset:2px}\n .ph-home .resume650 .copy650{padding-block:5px}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .resume650 .open650 img{transform-origin:50% 54%;rotate:0deg;transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease!important}\n .ph-home .resume650 .open650:is(:hover,:focus-visible) img{transform:translateY(-3%) scale(1.075);animation:sway629 680ms ease-in-out -340ms infinite alternate}\n }"
+        ],
+        [
+          " .ph-home .resume650 .ph-action{color:var(--ink650)!important;flex:none;width:28px!important;height:32px!important}",
+          " .ph-home.ph-home .resume650>div>button.ph-action{color:#71bba8!important;flex:none;width:28px!important;height:32px!important;display:grid;place-items:center}\n .ph-home .resume650 .ph-action svg{width:16px;height:16px}\n .ph-home .resume650 .ph-action:hover svg{filter:saturate(1.4) brightness(1.15)}"
+        ],
+        [
+          "action(r,'plus','Registrar Progresso · '",
+          "action(r,'list-plus','Registrar Progresso · '"
+        ],
+        [
+          "grid-template-columns:18px minmax(0,1fr) 14px}",
+          "grid-template-columns:18px minmax(0,1fr)}"
+        ],
+        [
+          " .ph-home .updates650 .ph-icon:last-child svg{width:13px;height:13px}\n",
+          ""
+        ],
+        [
+          " else cached(x.f).then(s=>{if(p.md===owner)preview(info,splitDoc(s).body)}).catch(()=>preview(info,'Abra a nota para ler.'));\n icon(row,'arrow-up-right','#909090')",
+          " else cached(x.f).then(s=>{if(p.md===owner)preview(info,splitDoc(s).body)}).catch(()=>preview(info,'Abra a nota para ler.'));"
+        ],
+        [
+          " action(card,'arrow-up-right','Abrir em Aba',()=>open(n));",
+          " if(!diary)action(card,'arrow-up-right','Abrir em Aba',()=>open(n));"
+        ],
+        [
+          ".journal611 .ph-note-card{overflow:visible;margin-left:0}",
+          ".journal611 .ph-note-card{overflow:visible;margin-left:0;cursor:pointer}\n.ph-home .journal611 .ph-note-card:focus-visible{outline:1px solid var(--ph-ink);outline-offset:3px}"
+        ],
+        [
+          " card.dataset.kind=e.review?'review':e.rec?'comment':e.x.m.type",
+          " card.dataset.kind=e.review?'review':e.rec?'comment':e.x.m.type\n const visit=()=>locate(e.x,e.rec,e.review)\n card.tabIndex=0\n card.setAttribute('role','link')\n card.setAttribute('aria-label','Abrir '+(e.review?'resenha de ':e.rec?'registro de ':'')+title(e.x))\n card.onclick=ev=>{\n if(ev.defaultPrevented||ev.target.closest('button,a,input,textarea,select,summary,.art611,[contenteditable=true],[role=button]'))return\n const selection=card.ownerDocument.getSelection()\n if(selection&&!selection.isCollapsed&&card.contains(selection.anchorNode))return\n return visit()\n }\n card.onkeydown=ev=>{\n if(ev.target!==card||ev.repeat||ev.key!=='Enter')return\n ev.preventDefault();return visit()\n }"
+        ],
+        [
+          "Documentação · v1.6.51",
+          "Documentação · v1.6.52"
+        ],
+        [
+          "Diagnóstico · 1.6.51",
+          "Diagnóstico · 1.6.52"
+        ],
+        [
+          "VERSION140='1.6.51",
+          "VERSION140='1.6.52"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "4bf6998820847f26934929afae81ef98b3f268a4b027b8ecad04bdd81e515e29",
+      "after": "d13d08d6bedefcda33fbcf0b581cead257ae095c41b76922c3b2d03c531fcf17",
+      "edits": [
+        [
+          "1.6.51",
+          "1.6.52"
+        ]
+      ]
+    }
+  ]
+}

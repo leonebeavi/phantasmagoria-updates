@@ -1,0 +1,57 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.50",
+  "to": "1.6.51",
+  "files": [
+    {
+      "key": "core",
+      "before": "539fd2d677b0529e0bbce6fa3ad3b1d5d1b0a1c9c62e5247dbe8ea152faad30b",
+      "after": "827a7207033c0b6cb523ecfdc4e7ec2d3bc1ed7d19e2e9de71ff3b7270dea297",
+      "edits": [
+        [
+          "'Quero começar','Pausado'",
+          "'Pendente','Pausado'"
+        ],
+        [
+          "[2,['Ainda não comecei'",
+          "[2,['Quero começar','Ainda não comecei'"
+        ],
+        [
+          "'Quero começar':'#9aabdf'",
+          "[states[2]]:'#9aabdf'"
+        ],
+        [
+          "state.value='Quero começar'",
+          "state.value=states[2]"
+        ],
+        [
+          " const settings=this.settings=await this.loadData()||{};this.size=settings.pageSize||60;;",
+          " const settings=this.settings=await this.loadData()||{};this.size=settings.pageSize||60;;\n if(knownState125(settings.filters630?.status)===states[2])settings.filters630.status=states[2]"
+        ],
+        [
+          "Documentação · v1.6.50",
+          "Documentação · v1.6.51"
+        ],
+        [
+          "Diagnóstico · 1.6.50",
+          "Diagnóstico · 1.6.51"
+        ],
+        [
+          "VERSION140='1.6.50",
+          "VERSION140='1.6.51"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "0be02d73011535c978329f345abfcc8e6713114513dfbc431d10644d4de7c37d",
+      "after": "4bf6998820847f26934929afae81ef98b3f268a4b027b8ecad04bdd81e515e29",
+      "edits": [
+        [
+          "1.6.50",
+          "1.6.51"
+        ]
+      ]
+    }
+  ]
+}

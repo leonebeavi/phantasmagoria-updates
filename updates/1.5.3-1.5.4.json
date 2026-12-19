@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.3",
+  "to": "1.5.4",
+  "files": [
+    {
+      "key": "core",
+      "before": "bac735b1a74b41c96102a933ee0f4e3f3977c923c127a3a72e4ab178800dafd1",
+      "after": "5d1ee820b5ecd5c1b9c1c608166768c98b786b2aa1fc0971201a141b5b138122",
+      "edits": [
+        [
+          "Documentação · v1.5.3",
+          "Documentação · v1.5.4"
+        ],
+        [
+          "Diagnóstico · 1.5.3",
+          "Diagnóstico · 1.5.4"
+        ],
+        [
+          "const VERSION140='1.5.3'",
+          "const VERSION140='1.5.4'"
+        ],
+        [
+          " cover=coverEditor(this,form,m,()=>({fields:{title,format,author,release,publisher,isbn,get currentTotal(){return total},total:unit(format.value)===\"Páginas\"?total:null},persist:()=>this.persist?.(),name:title.value,creator:author.value,format:format.value,isbn:isbn.value,volume:volume.value}));",
+          " cover=coverEditor(this,form,m,()=>({fields:{title,format,author,release,publisher,isbn,get currentTotal(){return total},total:unit(format.value)===\"Páginas\"?total:null},persist:()=>this.persist?.(),name:title.value,creator:author.value,format:format.value,isbn:isbn.value,volume:volume.value}));\n this.modalEl.addClass('ph-work154')\n const main154=form.createDiv({cls:'ph-main154'}),edition154=form.createDiv({cls:'ph-side154'})\n main154.append(a,b)\n if(!f)main154.append(q)\n main154.append(controls,summary.parentElement.parentElement)\n edition154.append(pub,isbn.parentElement.parentElement,form.querySelector('.v-cover'))\n c.createEl('style',{text:`\n .modal.ph-form-modal.ph-work154{width:min(960px,96vw)!important}\n .ph-work154 .ph-fields> :is(.ph-main154,.ph-side154){display:grid;gap:11px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start}\n @container(min-width:740px){\n .ph-work154 .ph-form .ph-fields input::placeholder{font-size:12px}\n .modal.ph-work154 .ph-form .ph-fields label select{height:34px!important;min-height:34px!important;max-height:34px!important;border-radius:6px!important;padding-block:0!important}\n .ph-work154 .ph-form .ph-side154 .v-cover label input{height:34px!important}\n .ph-work154 .ph-form .ph-fields{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}\n .ph-work154 .ph-fields>.ph-side154{border-inline-start:1px solid var(--line);padding-inline-start:20px}\n .ph-work154 .ph-side154>.ph-pair{grid-template-columns:minmax(0,1fr);gap:11px}\n .ph-work154 .ph-side154 .v-cover{gap:9px}\n .ph-work154 .ph-side154 .v-cover>img:not([hidden]){width:24%}\n .ph-work154 .ph-main154>.ph-rating{align-items:start}\n .ph-work154 .ph-main154 .ph-choice{align-items:center;min-height:34px}\n .ph-work154 .ph-fields>.ph-main154{grid-template-rows:auto auto auto 1fr}\n .ph-work154 .ph-fields>.ph-main154:has(>.ph-pair){grid-template-rows:auto auto auto auto 1fr}\n .ph-work154 .ph-main154>.ph-wide{align-items:stretch}\n .ph-work154 .ph-main154>.ph-wide label{grid-template-rows:auto 1fr}\n .ph-work154 .ph-main154>.ph-wide textarea{height:100%!important;min-height:78px}\n }\n `})\n"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "eab55924c0c97fee828b02620032e70de53c1347173999c32a50b03b3eb099b9",
+      "after": "cb0e6ca2d47b1c1d5003bf97fa9fc1338c48cb74931e07370511d342789d891d",
+      "edits": [
+        [
+          "\"version\": \"1.5.3\"",
+          "\"version\": \"1.5.4\""
+        ]
+      ]
+    }
+  ]
+}

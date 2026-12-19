@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.2",
+  "to": "1.5.3",
+  "files": [
+    {
+      "key": "core",
+      "before": "ab5da2020a46af327b8428c21b7bd60165984aec78e6584ce8a6bd356cfd05b8",
+      "after": "bac735b1a74b41c96102a933ee0f4e3f3977c923c127a3a72e4ab178800dafd1",
+      "edits": [
+        [
+          "Documentação · v1.5.2",
+          "Documentação · v1.5.3"
+        ],
+        [
+          "Diagnóstico · 1.5.2",
+          "Diagnóstico · 1.5.3"
+        ],
+        [
+          "const VERSION140='1.5.2'",
+          "const VERSION140='1.5.3'"
+        ],
+        [
+          "async function remote141(path,limit){",
+          "async function release153(){\n const repo=DEFAULT140,stamp=Date.now()+'-'+Math.random().toString(36).slice(2)\n const urls=['https://raw.githubusercontent.com/'+repo+'/main/version.json?t='+stamp,\n 'https://api.github.com/repos/'+repo+'/contents/version.json?ref=main&t='+stamp]\n const checks=await Promise.allSettled(urls.map(async(url,i)=>{\n const r=await Promise.race([requestUrl({url,throw:false,headers:{'Cache-Control':'no-cache',Pragma:'no-cache',Accept:i?'application/vnd.github+json':'text/plain'}}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Tempo esgotado')),15000))])\n if(r.status!==200||!r.text||r.text.length>120000)throw Error('Resposta inválida')\n let data=JSON.parse(r.text)\n if(i&&data.encoding==='base64')data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))))\n if(data?.id!=='phantasmagoria-core'||!version140(data.version)||!data.updates)throw Error('Manifesto inválido')\n return data\n }))\n const results=checks.filter(x=>x.status==='fulfilled').map(x=>x.value).sort((a,b)=>compare140(b.version,a.version))\n if(!results.length)throw Error('Não foi possível consultar o GitHub. Verifique sua conexão.')\n const release=results[0]\n if(compare140(release.version,VERSION140)<=0&&(results.length<2||results[1].version!==release.version))throw Error('Consulta parcial ou versões divergentes no GitHub. Tente novamente.')\n return release\n}\nasync function remote141(path,limit){"
+        ],
+        [
+          "const release=JSON.parse(await remote141('version.json',65536))",
+          "const release=await release153()"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "6e2f79e25a19d19a80389c517af8c5b3a8818c384bafb196e3ae69afdcd4d60d",
+      "after": "eab55924c0c97fee828b02620032e70de53c1347173999c32a50b03b3eb099b9",
+      "edits": [
+        [
+          "\"version\": \"1.5.2\"",
+          "\"version\": \"1.5.3\""
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.82",
+  "to": "1.7.0",
+  "files": [
+    {
+      "key": "core",
+      "before": "90a513f0bdeb8c310f7c073c649809a5e64e937a885926f84037ddf119dc2083",
+      "after": "7743ebafbfb0049c1634596f60fdec9532d7af2b1be3a1699f16ef372abca8c2",
+      "edits": [
+        [
+          "function average624(volumes){",
+          "function rating170(value){\n if(typeof value!=='number'&&typeof value!=='string')return 0\n const n=Number(String(value).trim().replace(',','.'))\n return n>0&&n<=5?n:0\n}\nfunction average624(volumes){"
+        ],
+        [
+          " const values=volumes.map(v=>v.m.rating).filter(x=>typeof x==='number'||typeof x==='string').map(x=>Number(String(x).replace(',','.'))).filter(x=>x>0&&x<=5)",
+          " const values=volumes.map(v=>rating170(v.m.rating)).filter(Boolean)"
+        ],
+        [
+          "Number(initial)||0",
+          "rating170(initial)||0"
+        ],
+        [
+          "Number(m.rating)||null",
+          "rating170(m.rating)||null"
+        ],
+        [
+          " if(n!==(Number(m[key])||null)){",
+          " if(n!==(rating170(m[key])||null)){"
+        ],
+        [
+          " if((Number(data[key])||null)!==(Number(m[key])||null))throw Error('A avaliação mudou. Reabra a ficha.')",
+          " if((Number(data[key])||null)!==(rating170(m[key])||null))throw Error('A avaliação mudou. Reabra a ficha.')"
+        ],
+        [
+          "Number(data[key])||null",
+          "rating170(data[key])||null"
+        ],
+        [
+          " if(m.rating)stars(lift,m.rating)",
+          " if(rating170(m.rating))stars(lift,m.rating)"
+        ],
+        [
+          " if(m.rating)stars(scoreHost,m.rating);",
+          " if(rating170(m.rating))stars(scoreHost,m.rating);"
+        ],
+        [
+          "Number(x.m.rating)).filter(n=>n>0)",
+          "rating170(x.m.rating)).filter(n=>n>0)"
+        ],
+        [
+          "(b.m.rating||0)-(a.m.rating||0)",
+          "rating170(b.m.rating)-rating170(a.m.rating)"
+        ],
+        [
+          "function authorsOf(s){return String",
+          "function authorsOf(s){if(Array.isArray(s))return s.flatMap(authorsOf);return String"
+        ],
+        [
+          "author=formField(b,'Autoria ou Canal',m.creator)",
+          "author=formField(b,'Autoria ou Canal',authorsOf(m.creator).join('; '))"
+        ],
+        [
+          "author=formField(meta,'Autoria ou Canal',m.creator)",
+          "author=formField(meta,'Autoria ou Canal',authorsOf(m.creator).join('; '))"
+        ],
+        [
+          "const fits=(x,q)=>matchesText(q,title(x),x.m.creator,",
+          "const fits=(x,q)=>matchesText(q,title(x),x.m.creator,authorsOf(x.m.creator).map(display674).join(' '),"
+        ],
+        [
+          "w=>w.m.category===cat).length",
+          "w=>(w.m.category||categoryOf(w.m.format))===cat).length"
+        ],
+        [
+          " for(const x of works){if(p.cat7&&p.cat7!=='Todas'&&(shelves.includes(p.cat7)?shelf(x.m.format)!==p.cat7:x.m.category!==p.cat7))continue;",
+          " for(const x of works){if(p.cat7&&p.cat7!=='Todas'&&(shelves.includes(p.cat7)?shelf(x.m.format)!==p.cat7:(x.m.category||categoryOf(x.m.format))!==p.cat7))continue;"
+        ],
+        [
+          "(b.data.time||'').localeCompare(a.data.time||'')",
+          "String(b.data.time||'').localeCompare(String(a.data.time||''))"
+        ],
+        [
+          " const count624=head.createEl('small',{text:(vs.length===1?'1 volume':vs.length+' volumes')+(x.m.total?'':vs.length===1?' cadastrado':' cadastrados')})",
+          " const size170=Number(x.m.total)>0?Number(x.m.total):vs.length\n const count624=head.createEl('small',{text:(size170===1?'1 volume':size170+' volumes')+(Number(x.m.total)>0?'':size170===1?' cadastrado':' cadastrados')})"
+        ],
+        [
+          "owned:count(w=>w.m.owned),done:count",
+          "ended170:total>0&&vs.length>=total&&vs.every(w=>[states[1],states[4]].includes(w.m.status)),owned:count(w=>w.m.owned),done:count"
+        ],
+        [
+          "Number(a.done===1)-Number(b.done===1)",
+          "Number(a.done===1||!!a.ended170)-Number(b.done===1||!!b.ended170)"
+        ],
+        [
+          " ['Ano, mês e dia',",
+          " ['Autoria em lista',()=>authorsOf(['A; B','C']).join('/')==='A/B/C'],\n ['Notas decimais',()=>rating170('4,5')===4.5&&!rating170(6)&&!rating170(true)],\n ['Ano, mês e dia',"
+        ],
+        [
+          " const credited682=",
+          " const numbered170=new Map()\n const credited682="
+        ],
+        [
+          " if(!folded(m.format))missing.push('formato')",
+          " if(by.get(m.collection)?.m.type==='collection'&&/^\\d+$/.test(String(m.volume??'').trim())){\n const key=JSON.stringify([m.collection,Number(m.volume)])\n if(numbered170.has(key))warn(f,'Volume repetido · '+numbered170.get(key))\n else numbered170.set(key,f.basename)\n }\n if(!folded(m.format))missing.push('formato')"
+        ],
+        [
+          " if(text==='Sem sinopse'||person){",
+          " if((type==='work'||type==='collection')&&(text.startsWith('Falta preencher · ')||text==='Capa ausente'||text==='Volumes acima do total')){\n const m={...by.get(f.path).m}\n const missing=text==='Capa ausente'?['capa']:text==='Volumes acima do total'?['volumes']:text.split(' · ')[1].split(', ')\n let panel\n const toggle=button(actions,'Resolver',()=>{\n if(panel){panel.hidden=!panel.hidden;toggle.setText(panel.hidden?'Resolver':'Recolher');return}\n toggle.setText('Recolher')\n panel=row.createDiv({cls:'repair170'})\n const grid=panel.createDiv(),fields={}\n grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:8px'\n const count=()=>v.getMarkdownFiles().filter(g=>core.meta(g).collection===f.path&&core.meta(g).type==='work').length\n for(const [label,key,caption] of [['título','title','Título'],['autoria','creator','Autoria ou Canal'],['formato','format','Formato'],['editora','publisher','Editora'],['total de páginas','total','Total de Páginas'],['volumes','total','Total de Volumes']]){\n if(!missing.includes(label))continue\n const input=fields[key]=formField(grid,caption,key==='title'?f.basename:label==='volumes'?count():'',key==='format'?[['','Escolher'],...media]:null,key==='total'?'number':'text')\n if(key==='total')input.min='1'\n }\n const info=()=>({name:fields.title?.value||m.title||name,creator:fields.creator?.value||authorsOf(m.creator).join('; '),format:fields.format?.value||m.format,isbn:m.isbn,volume:m.volume})\n const cover=missing.includes('capa')?coverEditor({app:core.app,core,file:f},panel,{cover:''},info):null\n const status=panel.createEl('small')\n status.setAttribute('aria-live','polite')\n const foot=panel.createDiv()\n foot.style.cssText='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap'\n if(type==='work'&&(fields.creator||fields.publisher||fields.total)){\n const search=button(foot,'Buscar Dados',async()=>{\n if(search.disabled)return\n search.disabled=true;status.setText('Buscando edição…')\n try{\n const a=info(),id=isbnBR(a.isbn)\n const hits=await search150({title:a.name,author:a.creator,format:a.format,isbn:id},false,()=>panel.isConnected)\n const exact=hits.filter(h=>id?isbnBR(h.isbn)===id:h.exact&&brWords(a.name)===brWords(h.title))\n if(exact.length!==1){status.setText(exact.length?'Várias edições encontradas. Confira na ficha.':'Nenhuma edição identificada com segurança.');return}\n const hit=exact[0]\n let n=0\n for(const [k,value] of Object.entries({creator:hit.author,publisher:hit.publisher,total:hit.total})){\n if(fields[k]&&!fields[k].value.trim()&&value&&(k!=='total'||Number.isInteger(+value)&&+value>0)){fields[k].value=String(value);n++}\n }\n status.setText(n?'Confira os dados antes de salvar · '+hit.title:'Nenhum dado novo encontrado.')\n }catch(e){status.setText('Busca indisponível. Preencha os campos manualmente.')}\n finally{search.disabled=false}\n })\n }\n const save=button(foot,'Salvar',async()=>{\n if(busy||save.disabled)return\n save.disabled=true\n try{\n const patch={}\n for(const [key,field] of Object.entries(fields)){\n const val=field.value.trim()\n if(!val)continue\n if(key==='total'&&(!Number.isSafeInteger(+val)||+val<Math.max(1,type==='collection'?count():Number(m.position)||0)))throw Error('Confira o total e o progresso registrado.')\n if(key==='creator'&&!authorsOf(val).length)throw Error('Informe a autoria.')\n if(key==='title'&&!clean(val))throw Error('Informe um título válido.')\n patch[key]=key==='total'?+val:val\n }\n if(cover?.value){\n if(!imageFile(resolveCover({cover:cover.value},f)))throw Error('Escolha uma capa disponível no vault.')\n patch.cover=cover.value\n }\n if(!Object.keys(patch).length)throw Error('Preencha ao menos um campo.')\n await core.app.fileManager.processFrontMatter(f,data=>{\n const changed=()=>{throw Error('A ficha mudou. Reverifique o diagnóstico.')}\n if((data.type==='obra'?'work':data.type)!==type||data.phExample161)changed()\n for(const key of [...Object.keys(patch),'isbn','position','title','format','volume','collection']){\n const current=key==='title'?data.title||data.titulo:key==='format'?format124(data.format||data.midia):data[key]\n if(JSON.stringify(current??'')!==JSON.stringify(m[key]??''))changed()\n }\n if(patch.format)data.category=categoryOf(patch.format)\n Object.assign(data,patch)\n })\n if(patch.creator)queue666(core,{creator:patch.creator})\n if(patch.title)await syncPage671(core.app,f,patch.title)\n core.refresh()\n const next={...m,...patch}\n by.get(f.path).m=next\n const left=missing170(next,f)\n done('Dados salvos · '+name)\n if(left.length){\n const fresh=warn(f,'Falta preencher · '+left.join(', '))\n if(fresh)stamp.setText('Salvo · '+name+' · falta '+left.join(', '))\n recount()\n }\n }catch(e){status.setText(e.message)}\n finally{save.disabled=false}\n },true)\n },true)\n return row\n }\n if(text==='Sem sinopse'||person){"
+        ],
+        [
+          " .ph-util618 .diag-alert{",
+          " .repair170{display:grid;gap:8px;min-width:0;border-top:1px solid var(--background-modifier-border);padding-top:9px;margin-top:5px}\n .repair170[hidden]{display:none!important}\n .repair170 label{display:grid;gap:3px;min-width:0;color:var(--text-muted);font-size:12px}\n .repair170 :is(input:not([type=file]),select){width:100%;min-width:0;font-size:13px;height:32px}\n .repair170 .v-cover{display:flex;align-items:center;gap:10px}\n .repair170 .v-cover>div{flex:1;min-width:0}\n .repair170 .v-cover img{width:52px;max-height:78px;object-fit:contain}\n .repair170 .v-actions{display:flex;flex-wrap:wrap;gap:4px}\n .repair170 small:empty{display:none}\n .ph-util618 .diag-alert{"
+        ],
+        [
+          " const missing=[]\n if(!folded(m.title))missing.push('título')\n if(!creators682(m).length&&(m.type==='work'||!credited682.has(f.path)))missing.push('autoria')\n if(m.type==='work'){\n if(by.get(m.collection)?.m.type==='collection'&&/^\\d+$/.test(String(m.volume??'').trim())){\n const key=JSON.stringify([m.collection,Number(m.volume)])\n if(numbered170.has(key))warn(f,'Volume repetido · '+numbered170.get(key))\n else numbered170.set(key,f.basename)\n }\n if(!folded(m.format))missing.push('formato')\n if(!folded(m.cover))missing.push('capa')\n if(unit(m.format)==='Páginas'){\n if(!folded(m.publisher))missing.push('editora')\n if(!(Number(m.total)>0))missing.push('total de páginas')\n }\n }\n",
+          " if(by.get(m.collection)?.m.type==='collection'&&/^\\d+$/.test(String(m.volume??'').trim())){\n const key=JSON.stringify([m.collection,Number(m.volume)])\n if(numbered170.has(key))warn(f,'Volume repetido · '+numbered170.get(key))\n else numbered170.set(key,f.basename)\n }\n const missing=missing170(m,f)\n"
+        ],
+        [
+          " const seen666=new Set(rows.filter",
+          " function missing170(m,f){\n const missing=[]\n if(!folded(m.title))missing.push('título')\n if(!creators682(m).length&&(m.type==='work'||!credited682.has(f.path)))missing.push('autoria')\n if(m.type==='work'){\n if(!folded(m.format))missing.push('formato')\n if(!folded(m.cover))missing.push('capa')\n if(unit(m.format)==='Páginas'){\n if(!folded(m.publisher))missing.push('editora')\n if(!(Number(m.total)>0))missing.push('total de páginas')\n }\n }\n return missing\n }\n const seen666=new Set(rows.filter"
+        ],
+        [
+          " if(data.type!==type||data.phExample161||String(data.summary",
+          " if((data.type==='obra'?'work':data.type)!==type||data.phExample161||String(data.summary"
+        ],
+        [
+          " .repair170 .v-actions{",
+          " .repair170 .v-suggest{max-height:135px;overflow:auto}\n .repair170 .v-suggest button{display:flex;width:100%;text-align:left;gap:7px}\n .repair170 .v-suggest img{width:26px;height:38px}\n .repair170 .v-suggest small{display:block}\n .repair170 .v-actions{"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const prior170={\"Changelog\": [\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\"], \"Organização\": [\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\"], \"Guia de uso\": [\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\", \"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\", \"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\", \"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\"], \"Guia de estilo\": [\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\"], \"Testes e manutenção\": [\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\"], \"Verificação\": [\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\"]}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "if(prior===updated||hash141(prior.replace(/\\r\\n/g,'\\n'))!==hash)continue",
+          "if(prior===updated||![hash,...(prior170[name]||[])].includes(hash141(prior.replace(/\\r\\n/g,'\\n'))))continue"
+        ],
+        [
+          "# Organização · 1.6.66",
+          "# Organização · 1.7.0"
+        ],
+        [
+          "# Guia de uso · 1.6.66",
+          "# Guia de uso · 1.7.0"
+        ],
+        [
+          "# Guia de estilo · 1.6.66",
+          "# Guia de estilo · 1.7.0"
+        ],
+        [
+          "# Testes e manutenção · 1.6.66",
+          "# Testes e manutenção · 1.7.0"
+        ],
+        [
+          "# Verificação · 1.6.66",
+          "# Verificação · 1.7.0"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 1.6.66",
+          "# Histórico de Versões\\n\\n## 1.7.0\\n\\n- Diagnóstico com correção direta de campos, busca de dados, capas e alerta de volume repetido.\\n- Revisão da busca por autoria, de notas decimais e do progresso das coleções.\\n- Guias padrão atualizados com preservação de edições pessoais.\\n\\n## 1.6.66"
+        ],
+        [
+          "Use **Editar ficha** para completar os dados e **Reverificar** para atualizar os avisos.",
+          "Use **Resolver** no aviso para completar os campos e salvar sem sair do Diagnóstico. **Buscar Dados** sugere valores para revisão. Use **Reverificar** após editar fichas externas."
+        ],
+        [
+          "## Preenchimento\\n\\n- **Sem sinopse**",
+          "## Preenchimento\\n\\n- **Resolver** abre os campos pendentes no próprio aviso. A busca por ISBN ou título pode sugerir autoria, editora e páginas. Confira a edição antes de salvar. Para capas, selecione uma imagem do vault, importe, cole ou busque online. Você pode salvar parte dos dados.\\n- **Volume repetido** indica duas fichas com a mesma numeração na coleção. Confira as edições antes de alterar o volume.\\n- **Sem sinopse**"
+        ],
+        [
+          "**Completar autor** cria",
+          "**Completar Autor** cria"
+        ],
+        [
+          "# Testes e manutenção · 1.7.0",
+          "# Testes e manutenção · 1.7.0\\n\\nEm uma cópia de teste, abra uma obra sem editora e páginas pelo Diagnóstico. Salve apenas a editora e confira se o alerta restante pede somente o total. Salve o total, reverifique e confira o histórico."
+        ],
+        [
+          "vs.filter(x=>+x.m.rating>0)",
+          "vs.filter(x=>rating170(x.m.rating)>0)"
+        ],
+        [
+          "m.rating?'':'Avaliar'",
+          "rating170(m.rating)?'':'Avaliar'"
+        ],
+        [
+          "m.hearts?'':'Avaliar'",
+          "rating170(m.hearts)?'':'Avaliar'"
+        ],
+        [
+          "if(m.hearts)hearts160",
+          "if(rating170(m.hearts))hearts160"
+        ],
+        [
+          "if(a.m?.hearts)hearts160",
+          "if(rating170(a.m?.hearts))hearts160"
+        ],
+        [
+          " const m={...by.get(f.path).m}\n const missing=",
+          " const entry170=by.get(f.path),path170=f.path,m={...entry170.m}\n const missing="
+        ],
+        [
+          " by.get(f.path).m=next",
+          " entry170.m=next\n if(f.path!==path170){by.delete(path170);by.set(f.path,entry170);if(credited682.has(path170))credited682.add(f.path)}"
+        ],
+        [
+          " done('Dados salvos · '+name)\n if(left.length){",
+          " const sibling=row.nextElementSibling\n done('Dados salvos · '+name)\n if(left.length){"
+        ],
+        [
+          " if(fresh)stamp.setText",
+          " if(fresh&&sibling)alerts.insertBefore(fresh,sibling)\n if(fresh)stamp.setText"
+        ],
+        [
+          " const exact=hits.filter(h=>id?",
+          " if(info().name!==a.name||info().creator!==a.creator||info().format!==a.format){status.setText('Campos alterados. Busque novamente.');return}\n const exact=hits.filter(h=>id?"
+        ],
+        [
+          " const a=info(),id=isbnBR(a.isbn)",
+          " const a=info(),id=isbnBR(a.isbn)\n if(a.isbn&&!id){status.setText('Confira o ISBN na ficha antes de buscar.');return}"
+        ],
+        [
+          " if(busy||save.disabled)return\n save.disabled=true\n try{\n const patch={}",
+          " if(busy||save.disabled)return\n save.disabled=true;lock(true);solve.disabled=true\n try{\n const patch={}"
+        ],
+        [
+          " finally{save.disabled=false}\n },true)\n },true)\n return row",
+          " finally{save.disabled=false;solve.disabled=false;lock(false)}\n },true)\n },true)\n return row"
+        ],
+        [
+          "Documentação · v1.6.82",
+          "Documentação · v1.7.0"
+        ],
+        [
+          "Diagnóstico · 1.6.82",
+          "Diagnóstico · 1.7.0"
+        ],
+        [
+          "VERSION140='1.6.82",
+          "VERSION140='1.7.0"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "46877862ee982287de2974505e1fdfad7bcd9d865f31d51e9fd050d8f69f5bc5",
+      "after": "601d41ce8cca42b7ef646993cb745bf33d135aee5dad0c4ee0837769c00e7c68",
+      "edits": [
+        [
+          "1.6.82",
+          "1.7.0"
+        ]
+      ]
+    }
+  ]
+}

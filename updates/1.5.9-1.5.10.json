@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.9",
+  "to": "1.5.10",
+  "files": [
+    {
+      "key": "core",
+      "before": "e0f65cb21a4ce4ebadca6f6cd1fc784f164aaf667d5e5ca143885432e46d79b1",
+      "after": "22d17c15c0abd3cb94e72445d08387a658011d7e53e34e0de5fb0d39ceb69854",
+      "edits": [
+        [
+          "Documentação · v1.5.9",
+          "Documentação · v1.5.10"
+        ],
+        [
+          "Diagnóstico · 1.5.9",
+          "Diagnóstico · 1.5.10"
+        ],
+        [
+          "const VERSION140='1.5.9'",
+          "const VERSION140='1.5.10'"
+        ],
+        [
+          " .ph-home .poster158 .foot158{margin:auto 3px 0;padding-bottom:6px;font-size:11px;line-height:15px}\n .ph-home .poster158 .line158{display:flex;justify-content:space-between;align-items:center;gap:2px 4px;flex-wrap:wrap}\n .ph-home .poster158 .pct158{color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:10.5px}\n .ph-home .poster158 .track158{height:3px;border-radius:3px;background:var(--background-modifier-border);position:absolute;bottom:7px;left:9px;right:9px}\n .ph-home .poster158 .track158 div{height:100%;border-radius:inherit}\n",
+          " .ph-home .poster158 .foot158{margin:auto 3px 0;padding:0;font-size:11px;line-height:15px}\n .ph-home .poster158 .line158{display:flex;justify-content:space-between;align-items:center;gap:2px 4px;flex-wrap:wrap}\n .ph-home .poster158 .pct158{color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:10.5px}\n .ph-home .poster158 .track158{height:3px;border-radius:3px;background:var(--background-modifier-border);margin:0 0 6px}\n .ph-home .poster158 .track158 div{height:100%;border-radius:inherit}\n\n .ph-home .poster158 .track158:empty{height:1px;margin:1px 0 7px}\n .ph-home .poster158 .line158 .p7-state:only-child{margin-inline:auto}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .ph-grid button.poster158 .ph-art img{transition:transform 320ms cubic-bezier(.22,.68,.26,1)!important;transform-origin:center}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .ph-art img{transform:scale(1.065) rotate(-1.35deg)}\n }\n"
+        ],
+        [
+          " const foot=card.createDiv({cls:'foot158'}),line=foot.createDiv({cls:'line158'})\n flag(line,m)\n const pr=progress(m),active=[states[0],states[3]].includes(normalize(m.status))&&pr?.n>0\n const color=tone(m.status)\n card.style.setProperty('--wash158',color+'0c')\n if(active&&pr.t>0){\n const pct=Math.min(100,Math.round(100*pr.n/pr.t))\n line.createEl('span',{cls:'pct158',text:pct+'%'})\n const fill=foot.createDiv({cls:'track158'}).createDiv()\n fill.style.backgroundColor=color\n fill.style.width=Math.min(100,100*pr.n/pr.t)+'%'\n }else if(active)line.createEl('span',{cls:'pct158',text:mark(pr.n,null,pr.u,pr.season)})\n",
+          " const foot=card.createDiv({cls:'foot158'}),track=foot.createDiv({cls:'track158'}),line=foot.createDiv({cls:'line158'})\n flag(line,m)\n const pr=progress(m),active=[states[0],states[3]].includes(normalize(m.status))&&pr?.n>0\n const done=normalize(m.status)===states[1],color=tone(normalize(m.status))\n card.style.setProperty('--wash158',color+'0c')\n if(done||active&&pr.t>0){\n const pct=done?100:Math.min(100,Math.round(100*pr.n/pr.t))\n line.createEl('span',{cls:'pct158',text:pct+'%'})\n const fill=track.createDiv()\n fill.style.backgroundColor=color\n fill.style.width=done?'100%':Math.min(100,100*pr.n/pr.t)+'%'\n }else if(active)line.createEl('span',{cls:'pct158',text:mark(pr.n,null,pr.u,pr.season)})\n"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "c184c66dc53f7a6bdba19382a74ad695db3880772c68f19b6d7c8efe5b2ce05b",
+      "after": "81886a1c2c80c5ac0dcfba438723dbc854f9198ca81668c2b1ff882d3798106b",
+      "edits": [
+        [
+          "\"version\": \"1.5.9\"",
+          "\"version\": \"1.5.10\""
+        ]
+      ]
+    }
+  ]
+}

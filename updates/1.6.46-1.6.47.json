@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.46",
+  "to": "1.6.47",
+  "files": [
+    {
+      "key": "core",
+      "before": "773acd1f29d371674ce1fe943017db9e1d574b0bc6e31c1cb385877b2fc59b87",
+      "after": "513c586aeaebceb47494cb72c82a9e357bfc68538e293e2f1866f0524b3e7f0e",
+      "edits": [
+        [
+          "create=(k,parent)=>manual1517(this,k,parent,k==='obra'&&!parent?picker:null)",
+          "create=(k,parent)=>k==='collection'&&!parent?intake150(this,false,picker,null,'',false,true):manual1517(this,k,parent,k==='obra'&&!parent?picker:null)"
+        ],
+        [
+          "action(nav,'plus','Criar Registro',()=>create('obra'))",
+          "action(nav,'plus','Criar Registro',()=>create(tab==='Coleções'?'collection':'obra'))"
+        ],
+        [
+          "input.placeholder=seriesMode?'1-3, 5 ou um ISBN por linha'",
+          "input.placeholder=seriesMode?(batch?'1-3, 5 ou um ISBN por linha':'Título da coleção ou ISBN')"
+        ],
+        [
+          "Documentação · v1.6.46",
+          "Documentação · v1.6.47"
+        ],
+        [
+          "Diagnóstico · 1.6.46",
+          "Diagnóstico · 1.6.47"
+        ],
+        [
+          "VERSION140='1.6.46",
+          "VERSION140='1.6.47"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "74b852c04440583f393cc54ebb5e564ce3c7af2398ca4681a3cfb3f39124be5f",
+      "after": "73969a1a4e1649fe09168f29dd1fa77e91d31dd109e0b523897442088a70fc83",
+      "edits": [
+        [
+          "1.6.46",
+          "1.6.47"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.53",
+  "to": "1.6.54",
+  "files": [
+    {
+      "key": "core",
+      "before": "668104b70ac6c56a3f5869c3cede559c36dba01cd1b038dfa4be877ffba1ba48",
+      "after": "2ddc6f63b329ef1076fbffc32ed693152bf9d140086a8f236711101e4fde1721",
+      "edits": [
+        [
+          " ['thought','Depois da chuva',0,'00:12','','Terminei de ler com a janela aberta. Por alguns minutos, o barulho dos pneus na rua parecia o mar do livro.'],",
+          " ['thought','Depois da chuva',0,'00:12','','Terminei de ler com a janela aberta. Por alguns minutos, o barulho dos pneus na rua parecia o mar do livro.'],\n ['thought','A terceira margem do mapa',0,'00:18',book,`Voltei ao começo de O Farol de Dentro para conferir uma coisa que me incomodou na última página. Na primeira vez que o faroleiro desce até o cais, ele passa pela padaria, pela casa da mulher que conserta redes e por uma escola fechada há dez anos. Eu tinha certeza de que ele passava também por uma igreja. Lembrava até da cor da porta e do jeito que a tinta azul descascava perto da maçaneta.\n\nNão tem igreja nenhuma no capítulo.\n\nFui atrás do mapa que abre o livro. A rua acaba num barranco, bem onde eu teria colocado a igreja. E aí me dei conta de que conheço aquele caminho. É a descida da casa da minha avó até o ponto de ônibus, com a padaria do seu Nilo na esquina e o muro da escola coberto de cacos de vidro. A mulher das redes é novidade. No lugar dela morava um dentista.\n\nPassei a tarde tentando lembrar se a porta da igreja de lá era mesmo azul. Minha irmã diz que era de madeira escura. Mandou uma foto de nós duas na escadaria, de vestido igual, segurando cada uma a sua vela de primeira comunhão. Atrás da gente dá para ver a porta inteira.\n\nÉ azul. O que eu queria saber agora é por que, no vidro da janela ao lado, aparece o reflexo do mar. A gente morava a seis horas da praia.`],"
+        ],
+        [
+          ".shop634,.resume650 button,.corner161",
+          ".shop634,.resume650 button,.read654,.corner161"
+        ],
+        [
+          ".ph-home .journal611 .ph-comment{margin-top:5px;line-height:1.6;font-size:14px}",
+          ".ph-home .journal611 .ph-comment{margin-top:5px;line-height:1.6;font-size:14px}\n.ph-home .journal611 .ph-comment span.read654{display:inline;white-space:nowrap;cursor:pointer;color:var(--ph-ink)!important;font:500 .88em/1.2 var(--font-interface,system-ui);background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0;text-decoration:none}\n.ph-home .journal611 .ph-comment span.read654:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}"
+        ],
+        [
+          " const {text,long,brief}=preview1(source);\n\n\n const draw=async value=>{\n const inner=dest.createDiv();;\n try{await MarkdownRenderer.render(this.app,value,inner,path,owner)}catch{inner.setText(value)}\n if(!inner.textContent?.trim()&&value&&!inner.childElementCount)inner.setText(value)\n };\n draw(brief);\n if(!long)return;\n const words=folded(p.dq9).split(/\\s+/).filter(Boolean),needle=words.find(k=>!folded(brief).includes(k)&&folded(text).includes(k))\n if(needle){const i=folded(text).indexOf(needle);dest.createEl('small',{text:'…'+text.slice(Math.max(0,i-42),i+70)+'…',cls:'v-match'})}\n \n let expanded=false;\n const toggle=button(card,'Ler Mais',()=>{\n expanded=!expanded;dest.empty();draw(expanded?text:brief);;p.reading??=new Set();if(expanded)p.reading.add(token);else p.reading.delete(token);\n toggle.textContent=expanded?'Ler Menos':'Ler Mais';\n toggle.setAttribute('aria-expanded',String(expanded))\n });\n toggle.addClass('p15-more');toggle.setAttribute('aria-expanded','false');if(p.reading?.has(token))toggle.onclick()",
+          " const {text,long,brief}=preview1(source)\n let expanded=long&&!!p.reading?.has(token)\n const draw=async(restore=false)=>{\n const value=expanded?text:brief\n dest.empty()\n const inner=dest.createDiv()\n try{await MarkdownRenderer.render(this.app,value,inner,path,owner)}catch{inner.setText(value)}\n if(!inner.textContent?.trim()&&value&&!inner.childElementCount)inner.setText(value)\n if(!long||inner.parentElement!==dest)return\n let tail=inner\n while(tail.lastChild?.matches?.('div,blockquote,ol,ul,li,p'))tail=tail.lastChild\n tail.append('\\u00a0')\n const toggle=tail.createEl('span',{cls:'read654',text:expanded?'Ler menos':'Ler mais'})\n toggle.tabIndex=0\n toggle.setAttribute('role','button')\n toggle.setAttribute('aria-expanded',String(expanded))\n toggle.onclick=ev=>{\n ev.stopPropagation()\n expanded=!expanded\n p.reading??=new Set()\n if(expanded)p.reading.add(token);else p.reading.delete(token)\n return draw(ev.detail===0)\n }\n toggle.onkeydown=ev=>{\n if(ev.key!=='Enter'&&ev.key!==' ')return\n ev.preventDefault();ev.stopPropagation()\n if(!ev.repeat)toggle.click()\n }\n if(restore)toggle.focus({preventScroll:true})\n if(expanded)return\n const words=folded(p.dq9).split(/\\s+/).filter(Boolean),needle=words.find(k=>!folded(brief).includes(k)&&folded(text).includes(k))\n if(needle){const i=folded(text).indexOf(needle);dest.createEl('small',{text:'…'+text.slice(Math.max(0,i-42),i+70)+'…',cls:'v-match'})}\n }\n return draw()"
+        ],
+        [
+          " return {text,long,brief:long?chars.slice(0,360).join('').trimEnd()+'…':text}",
+          " let cut=chars.slice(0,360).join('')\n if(chars.length>360&&/\\S/u.test(chars[360]))cut=cut.replace(/\\s+\\S{1,48}$/u,'')\n return {text,long,brief:long?cut.trimEnd().replace(/(?:\\.{3}|…)+$/u,'')+'…':text}"
+        ],
+        [
+          " button(actions,'Abrir ficha',()=>{box.close();core.openNative(f)})",
+          " const jump=button(actions,'',()=>core.openNative(f))\n jump.title='Abrir ficha · '+f.basename\n jump.setAttribute('aria-label',jump.title)\n jump.addClass('jump654')\n setIcon(jump,'arrow-up-right')"
+        ],
+        [
+          " .ph-util618 button.p9-trash svg{width:16px;height:16px}",
+          " .ph-util618 button.p9-trash svg{width:16px;height:16px}\n .ph-util618 button.pd-control.jump654{width:29px!important;height:29px!important;padding:0!important;flex:none;--tone618:#71bba8}\n .ph-util618 button.jump654 svg{width:15px;height:15px}"
+        ],
+        [
+          "Documentação · v1.6.53",
+          "Documentação · v1.6.54"
+        ],
+        [
+          "Diagnóstico · 1.6.53",
+          "Diagnóstico · 1.6.54"
+        ],
+        [
+          "VERSION140='1.6.53",
+          "VERSION140='1.6.54"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "b9c059b65502296611d5e4fe6f9e74cfd7b613420d5566224529562cacd34296",
+      "after": "04e543957ac0ea3f597fc3fbe12bd45456664cab3b2300c2356e5b2a4edf1a31",
+      "edits": [
+        [
+          "1.6.53",
+          "1.6.54"
+        ]
+      ]
+    }
+  ]
+}

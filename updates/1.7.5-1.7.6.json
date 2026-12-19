@@ -1,0 +1,165 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.5",
+  "to": "1.7.6",
+  "files": [
+    {
+      "key": "core",
+      "before": "f66d47120f1fc3c87181f9a8a3a4a3aa2071cdc522749b69b82c028043dcd637",
+      "after": "0ef75cf03e7e99d0789509bf7c6ab16e35bac7ec495505a16e5b10196fb6c789",
+      "edits": [
+        [
+          " const lookup=button(d.titleEl,'Completar',()=>{",
+          " const searchAuthor176=(smart=false)=>{"
+        ],
+        [
+          "box.titleEl.setText('Completar Dados');h.addClass('meta121')",
+          "box.titleEl.setText(smart?'Importação Inteligente · Autor':'Completar Dados');h.addClass('meta121')"
+        ],
+        [
+          "entities(hits.map(x=>x.id),'claims|labels|descriptions')",
+          "entities(hits.map(x=>x.id),smart?'claims|labels|descriptions|sitelinks':'claims|labels|descriptions')"
+        ],
+        [
+          "()=>review({title,place,birth,death,pic:val(data,'P18'),id:hit.id})",
+          "()=>(smart?select176:review)({title,place,birth,death,pic:val(data,'P18'),id:hit.id,page:e.sitelinks?.ptwiki?.title})"
+        ],
+        [
+          " const review=async item=>{\n const dialog=new Modal(this.app),body=dialog.contentEl",
+          " const select176=async item=>{\n const id=++seq\n out.empty();msg.setText('Buscando biografia e retrato…')\n const file=encodeURIComponent('File:'+item.pic)\n const biography=async()=>{\n if(!item.page)return ''\n const wiki=await fetchCoverURL('https://pt.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=extracts%7Cpageprops&exintro=1&explaintext=1&titles='+encodeURIComponent(item.page),true)\n const p=wiki.query.pages[0]\n return p.pageprops?.wikibase_item===item.id?clean625(p.extract):''\n }\n const portrait=async()=>{\n if(!item.pic)return\n const info=await fetchCoverURL('https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=600&titles='+file,true)\n const link=Object.values(info.query.pages)[0].imageinfo[0].thumburl\n if(id!==seq||new URL(link).hostname!=='upload.wikimedia.org')return\n const pic=await fetchCoverURL(link)\n if(['image/jpeg','image/png','image/webp'].includes(pic.type)&&pic.size<=20971520)return pic\n }\n const [bio,photo]=await Promise.all([biography().catch(()=>''),portrait().catch(()=>null)])\n if(id!==seq)return\n name.value=item.title;country.value=item.place||'';born.value=item.birth||'';born.oninput();died.value=item.death||''\n field.value=bio||'';source='https://www.wikidata.org/wiki/'+item.id\n box.close();d.open()\n if(photo){showPhoto(photo,null);credit='https://commons.wikimedia.org/wiki/'+file}\n }\n const review=async item=>{\n const dialog=new Modal(this.app),body=dialog.contentEl"
+        ],
+        [
+          " box.open();q.focus();search()\n })\n lookup.addClass('complete121');lookup.addClass('author618')",
+          " if(smart){const bottom=h.createDiv({cls:'ph-foot'});button(bottom,'Cadastro Manual',()=>{name.value=q.value.trim();box.close();d.open()})}\n box.open();q.focus();if(q.value.trim())search()\n }\n const lookup=button(d.titleEl,'Completar',()=>searchAuthor176())\n lookup.addClass('complete121');lookup.addClass('author618')"
+        ],
+        [
+          " d.open()\n}\n\n\nconst authors=()=>{",
+          " if(a)d.open();else searchAuthor176(true)\n}\n\n\nconst authors=()=>{"
+        ],
+        [
+          "const notePicker=(f,rec=null)=>{const dlg=",
+          "const notePicker=(f,rec=null)=>{if(!f)return new Entry(this,'thought').open();const dlg="
+        ],
+        [
+          "for(const k of f?['note','quote']:['thought','idea'])",
+          "for(const k of ['note','quote'])"
+        ],
+        [
+          " 'Diário':['Escrever no Diário',()=>notePicker()]",
+          " 'Cronologia':['Escrever no Diário',()=>notePicker()],\n 'Diário':['Escrever no Diário',()=>notePicker()]"
+        ],
+        [
+          "class Entry extends Modal{",
+          "function diary176(modal,title,day,body,k){\n modal.titleEl.setText('Nova Entrada')\n const top=title.parentElement.parentElement,paper=body.parentElement.parentElement\n const tabs=top.createDiv(),bar=paper.createDiv()\n top.prepend(tabs);paper.prepend(title.parentElement)\n top.style.cssText='display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px'\n tabs.style.cssText='display:flex;gap:5px;align-items:center'\n day.parentElement.style.cssText='width:auto!important;max-width:100%;margin-left:auto'\n for(const [field,label] of [[title,'Título Opcional'],[day,'Data'],[body,'Texto']]){\n field.parentElement.firstElementChild.style.display='none'\n field.setAttribute('aria-label',label)\n }\n title.placeholder='Título opcional'\n paper.style.cssText='display:flex!important;flex-direction:column;gap:6px;padding:12px 14px 8px;border:1px solid var(--background-modifier-border);border-radius:10px;background:linear-gradient(145deg,var(--wash176),transparent 60%)'\n const flat='background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;width:100%!important;'\n title.style.cssText=flat+'font-size:18px!important;font-weight:600;height:32px!important'\n body.style.cssText=flat+'font-size:16px!important;line-height:1.65!important;height:clamp(130px,27vh,300px)!important;min-height:110px!important;resize:vertical'\n let type\n const buttons=[]\n function choose(v){\n type=['idea','ideia'].includes(v)?'idea':'thought'\n paper.style.setProperty('--wash176',type==='idea'?'#e4b65f0f':'#f08bb410')\n body.placeholder=type==='idea'?'Que ideia você quer guardar?':'O que ficou na sua cabeça hoje?'\n for(const [b,t,color] of buttons){\n const on=t===type\n b.setAttribute('aria-pressed',String(on))\n b.style.cssText='display:inline-flex;align-items:center;gap:6px;height:34px!important;--icon-size:15px;color:'+(on?color:'var(--text-muted)')+'!important;border-color:'+(on?color+'77':'transparent')+'!important;background:'+(on?color+'18':'transparent')+'!important'\n }\n }\n for(const [t,icon,color] of [['thought','pen-tool','#ee88b3'],['idea','lightbulb','#e4b65f']]){\n const b=button(tabs,labelType[t],()=>choose(t)),i=b.createSpan()\n setIcon(i,icon);b.prepend(i);buttons.push([b,t,color])\n }\n choose(k)\n bar.style.cssText='display:flex;align-items:center;gap:6px;border-top:1px solid var(--background-modifier-border);padding-top:7px'\n for(const [key,icon,label] of [['b','bold','Negrito'],['i','italic','Itálico']]){\n const b=button(bar,'',()=>{body.focus();styleText(body,key)})\n b.onmousedown=e=>e.preventDefault();setIcon(b,icon);quiet657(b,label)\n }\n const count=bar.createEl('small')\n count.style.cssText='margin-left:auto;color:var(--text-muted);font-size:12px'\n function update(){const n=(body.value.match(/\\S+/g)||[]).length;count.setText(n+(n===1?' palavra':' palavras'))}\n body.addEventListener('input',update)\n queueMicrotask(()=>{update();if(body.isConnected)body.focus()})\n return {get value(){return type},set value(v){choose(v)}}\n}\nclass Entry extends Modal{"
+        ],
+        [
+          " let language,time,total,pos,pin",
+          " let diaryType176,language,time,total,pos,pin"
+        ],
+        [
+          " body=formField(row('wide'),k==='quote'?'Trecho':'Texto',doc?.body?.trimEnd()||'',null,'textarea');body.rows=6;",
+          " body=formField(row('wide'),k==='quote'?'Trecho':'Texto',doc?.body?.trimEnd()||'',null,'textarea');body.rows=6;\n if(!f&&['thought','idea','pensamento','ideia'].includes(k))diaryType176=diary176(this,title,day,body,k)"
+        ],
+        [
+          "const inputs=()=>({format,day,time,season",
+          "const inputs=()=>({diaryType176,format,day,time,season"
+        ],
+        [
+          "if(!f)m.type=({quick:",
+          "if(!f)m.type=diaryType176?.value||({quick:"
+        ],
+        [
+          "clean(t)||d+' '+noun",
+          "clean(t)||d+' '+(labelType[diaryType176?.value]||noun)"
+        ],
+        [
+          "if(!String(m.summary??'').trim())warn(f,'Sem sinopse')",
+          "if(!String(m.summary??'').trim()&&!String(splitDoc(await v.read(f)).m.summary??'').trim())warn(f,'Sem sinopse')"
+        ],
+        [
+          " const job={check,run,resolve,name,issue}",
+          " const job={check,run,resolve,name,issue,file:person?null:f,finish:()=>{if(jobs.delete(job)){row.remove();errors--;recount();sync()}}}"
+        ],
+        [
+          " const result=await find625(q,true)\n if(!result?.text?.trim()){detail",
+          " if(!jobs.has(job))return true\n if(String(splitDoc(await v.read(f)).m.summary??'').trim()){job.finish();return true}\n const result=await find625(q,true)\n if(!jobs.has(job))return true\n if(!result?.text?.trim()){detail"
+        ],
+        [
+          " jobs.delete(job)\n if(bulk){row.remove();errors--;recount();sync()}\n else done('Resumo salvo · '+q.title)",
+          " job.finish()\n if(!bulk){stamp.setText('Resumo salvo · '+q.title);core.refresh()}"
+        ],
+        [
+          " const jobs=new Set()\n let busy=false,stopped=false,ready=false",
+          " const jobs=new Set()\n let busy=false,stopped=false,ready=false\n const modified176=v.on('modify',async file=>{\n const job=[...jobs].find(j=>j.file===file)\n if(!job)return\n try{if(String(splitDoc(await v.read(file)).m.summary??'').trim()&&root.isConnected)job.finish()}catch{}\n })\n const close176=box.onClose\n box.onClose=()=>{v.offref(modified176);close176?.call(box)}"
+        ],
+        [
+          "function coverEditor(modal,form,m,info,portrait=null){",
+          "function exclusive176(app,file,owner){\n if(!file?.path.startsWith('Anexos/Capas/')||!/^jpe?g$/i.test(file.extension))return false\n const cache=app.metadataCache\n for(const [path,links] of Object.entries(cache.resolvedLinks||{}))if(path!==owner?.path&&links[file.path])return false\n return !app.vault.getMarkdownFiles().some(f=>{\n if(f.path===owner?.path)return false\n const m=cache.getFileCache(f)?.frontmatter\n return [m?.cover,m?.portrait].some(x=>{\n if(!x)return false\n const path=String(x).replace(/^!?\\[\\[|\\]\\]$/g,'').split('|')[0]\n return path===file.path||cache.getFirstLinkpathDest(path,f.path)?.path===file.path\n })\n })\n}\nfunction coverEditor(modal,form,m,info,portrait=null){"
+        ],
+        [
+          " const state={value:'',set(value){",
+          " let pending176,preview176\n const reset176=()=>{if(preview176)URL.revokeObjectURL(preview176);preview176=null;pending176=null}\n const priorClose176=modal.onClose\n modal.onClose=()=>{reset176();priorClose176?.call(modal)}\n const state={value:'',async commit176(){\n if(!pending176)return\n const {file,path,time,original,out}=pending176\n const check=()=>{if(file.path!==path||v.getAbstractFileByPath(path)!==file||file.stat.mtime!==time||!exclusive176(modal.app,file,modal.file))throw Error('A capa mudou ou está compartilhada. Reabra o recorte.')}\n check()\n await remember(v,file,original)\n const bytes=await out.arrayBuffer()\n check()\n await v.modifyBinary(file,bytes)\n reset176()\n },set(value){\n reset176()"
+        ],
+        [
+          " if(!source)return new Notice('Escolha uma imagem primeiro.');const src=(portrait||source.path.startsWith(\"Anexos/Capas/\"))&&originalFor(v,source)||source;await crop(modal.app,new Blob([await v.readBinary(src)],{type:source.extension.toLowerCase()==='svg'?'image/svg+xml':'image/'+(src.extension==='jpg'?'jpeg':src.extension)}),info(),apply)}catch(e){new Notice(e.message)}})",
+          " if(!source)return new Notice('Escolha uma imagem primeiro.')\n const file=source,src=(portrait||file.path.startsWith('Anexos/Capas/'))&&originalFor(v,file)||file\n const path=file.path,time=file.stat.mtime\n const original=new Blob([await v.readBinary(src)],{type:src.extension==='svg'?'image/svg+xml':'image/'+(src.extension==='jpg'?'jpeg':src.extension)})\n if(!portrait&&exclusive176(modal.app,file,modal.file)){\n await crop(modal.app,original,{...info(),preview150:true,replace176:true},out=>{\n if(source!==file||!wrap.isConnected)return\n reset176();pending176={file,path,time,original,out}\n thumb.src=preview176=URL.createObjectURL(out)\n status.setText('Recorte pronto · Salve a ficha para aplicar.')\n })\n }else await crop(modal.app,original,info(),apply)\n }catch(e){new Notice(e.message)}})"
+        ],
+        [
+          ":'Arraste para posicionar · JPEG 800 × 1200 · nova cópia em Anexos/Capas'",
+          ":info.replace176?'Arraste para posicionar · Salve a ficha para atualizar a capa':info.preview150?'Arraste para posicionar · JPEG 800 × 1200':'Arraste para posicionar · JPEG 800 × 1200 · nova cópia em Anexos/Capas'"
+        ],
+        [
+          "if((work||k==='collection')&&(!f||originalCreator666",
+          "let cropWarning176=''\ntry{await cover?.commit176?.()}catch(e){cropWarning176='Ficha salva sem aplicar o recorte. '+e.message}\nif((work||k==='collection')&&(!f||originalCreator666"
+        ],
+        [
+          "new Notice(log?'Histórico atualizado.':'Salvo.')",
+          "new Notice(cropWarning176||(log?'Histórico atualizado.':'Salvo.'))"
+        ],
+        [
+          "**Recortar** volta ao original guardado para novos cortes.",
+          "**Recortar** volta ao original guardado para novos cortes. Ao salvar, o recorte substitui o JPEG de uso exclusivo em Anexos/Capas. Imagens compartilhadas, externas à pasta ou de outros formatos recebem um arquivo separado."
+        ],
+        [
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\",\"3db0228607d2efa487c41bb5b0536ef9a4e93c937987ad4f3b170675de4a402b\",\"ba565f83bf281be46985df0589013408a10e0cca81b5963385d89f6029c1afb2\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\",\"0df334175a8301cceba10886cc675efdaf9812d417907bae432835afde220c2f\",\"8a9e12687245a5a185d03b85b353fb890214076bf7ad7425714e07338968e07e\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}",
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\",\"3db0228607d2efa487c41bb5b0536ef9a4e93c937987ad4f3b170675de4a402b\",\"ba565f83bf281be46985df0589013408a10e0cca81b5963385d89f6029c1afb2\",\"0d49011ba6e9536e590fcb57616545d896e31d0a2457dd1492c5fd411d5616f2\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\",\"0df334175a8301cceba10886cc675efdaf9812d417907bae432835afde220c2f\",\"8a9e12687245a5a185d03b85b353fb890214076bf7ad7425714e07338968e07e\",\"56035926fbad09f4ff090838294e233d9e1eab44ba9f0a971ba9da1db8810b15\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 1.7.5",
+          "# Histórico de Versões\\n\\n## 1.7.6\\n\\n- Importação Inteligente de autores e editor único para Diário e Cronologia.\\n- Diagnóstico confere sinopses no arquivo. Recorte de capas exclusivas em JPEG mantém o mesmo arquivo.\\n\\n## 1.7.5"
+        ],
+        [
+          "# Guia de uso · 1.7.5",
+          "# Guia de uso · 1.7.6"
+        ],
+        [
+          "O **+** da barra superior cria um autor em Autores, uma coleção em Coleções e um registro em Diário. Nas demais abas, abre a Importação Inteligente de obras.",
+          "Em Autores, use **+** para buscar pelo nome e revisar os dados antes de salvar ou escolha Cadastro Manual. Em Diário e Cronologia, **+** abre Nova Entrada. Alterne entre Pensamento e Ideia sem perder o texto. O título é opcional e a data pode ser alterada. Em Coleções, **+** cria uma coleção. Nas demais abas, abre a Importação Inteligente de obras."
+        ],
+        [
+          "Documentação · v1.7.5",
+          "Documentação · v1.7.6"
+        ],
+        [
+          "Diagnóstico · 1.7.5",
+          "Diagnóstico · 1.7.6"
+        ],
+        [
+          "VERSION140='1.7.5",
+          "VERSION140='1.7.6"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "0aacf4b9d19a64ff3cbc273a059b2e6a906d6e992fb5709d009b04377c8aaf58",
+      "after": "f629790563f37fdf9f2056282b55117e498b558b0b83cd4fa9ab5ce599339412",
+      "edits": [
+        [
+          "1.7.5",
+          "1.7.6"
+        ]
+      ]
+    }
+  ]
+}

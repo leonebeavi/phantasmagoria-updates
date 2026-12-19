@@ -1,0 +1,61 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.19",
+  "to": "1.6.20",
+  "files": [
+    {
+      "key": "core",
+      "before": "9eaa31c7a1501b631e214d98829a3582225d52666068fad8eb47efa2b2dc6c81",
+      "after": "bbe509abf5c14d6a0ca65317517466e2cee2470a1e8080c31251f2132b13c9a4",
+      "edits": [
+        [
+          " if(plan.blank.length&&x.m.total&&!plan.conflict&&vs.length){\n const seed=vs.find(w=>w.m.owned)?.m||vs[0].m\n const mari=['o intimo de mari','inside mari'].includes(brWords(title(x)))&&(!seed.publisher||brWords(seed.publisher).replaceAll(' ','').includes('newpop'))&&seed.format==='Mangá'\n const fill=button(h,'Completar Wishlist',async()=>{\n if(fill.disabled)return\n fill.disabled=true\n try{\n const missing=plan.blank.slice(0,50)\n if(!await ask(this.app,'Completar Wishlist?','Adicionar os volumes '+ranges(missing)+' de '+title(x)+' à Wishlist? Vou buscar ISBNs e capas no catálogo e online. Sem edição segura, criarei uma ficha básica. As fichas existentes serão mantidas.'))return\n if(groups.filter(g=>brWords(title(g))===brWords(title(x))).length!==1||!vault160.getAbstractFileByPath(x.f.path))throw Error('Confira o nome da coleção.')\n const items=missing.map(n=>{\n const isbn=mari?({2:'9788583626220',3:'9788583626237',4:'9788583626176',5:'9788583626183'})[n]:''\n const url=isbn?'https://www.newpop.com.br/wp-content/uploads/'+(n<4?'2024/04':n===4?'2026/06':'2026/09')+'/NewPOP_Intimo_Mari_0'+n+'.jpg':''\n return {title:title(x)+' Vol. '+n,volume:String(n),collection:title(x),format:mari?'Mangá':seed.format,author:mari?'Shuzo Oshimi':seed.creator||'',publisher:mari?'NewPOP':seed.publisher||'',isbn:isbn||'',url,total:isbn?'192':'',acervo:'Wishlist',status:states[2]}\n })\n const alive=()=>!!vault160.getAbstractFileByPath(x.f.path)&&this.settings.examples161===demoState\n const demoState=this.settings.examples161\n const queue=items.filter(m=>!m.isbn&&['Livro','Quadrinho','Mangá','Webtoon','Poesia','Conto'].includes(m.format))\n\n const norm=s=>brWords(s||'').replace(/\\b(editora|books)\\b/g,'').replaceAll(' ','')\n async function resolve(){\n while(queue.length&&alive()){\n const m=queue.shift()\n fill.setText('Buscando Vol. '+m.volume)\n try{\n const hits=await search150(m,false,alive)\n const valid=hits.filter(b=>{\n const vol=volume150(b.title)\n return vol.volume===m.volume&&brWords(vol.collection)===brWords(m.collection)&&isbnBR(b.isbn)&&\n (!m.publisher||norm(m.publisher)===norm(b.publisher))&&\n (!m.author||!b.author||norm(authorsOf(m.author)[0])===norm(authorsOf(b.author)[0]))&&\n (m.publisher||m.author&&b.author||/^978(85|65)/.test(isbnBR(b.isbn)))\n })\n if(valid.length!==1)continue\n const hit=valid[0],d=draft150(m,hit)\n if(!d.url){\n const byId=await search150({isbn:d.isbn,format:m.format},true,alive)\n d.url=byId.find(b=>isbnBR(b.isbn)===isbnBR(d.isbn)&&b.url)?.url||''\n }\n if(check150(d))Object.assign(d,{release:'',total:''})\n if(check150(d))d.url=''\n if(!check150(d))Object.assign(m,{author:d.author,publisher:d.publisher,isbn:isbnBR(d.isbn),url:d.url,total:d.total,release:d.release})\n }catch{}\n }\n }\n await Promise.all([resolve(),resolve()])\n if(!alive()||this.rows().filter(g=>g.m.type==='collection'&&brWords(title(g))===brWords(title(x))).some(g=>g.f.path!==x.f.path)||brWords(this.meta(x.f).title)!==brWords(title(x)))throw Error('A coleção mudou. Reabra a ficha.')\n const result=await commit150(this,items,true,t=>fill.setText(t))\n new Notice(result+' · '+items.filter(m=>m.isbn).length+' com ISBN localizado · '+items.filter(m=>!m.url).length+' sem link de capa.',8000)\n }catch(e){new Notice(e.message)}finally{fill.disabled=false;fill.setText('Completar Wishlist')}\n })\n }",
+          ""
+        ],
+        [
+          " const mediaIcons={'Literatura':['book-open',P],'Quadrinhos':['panels-top-left',R],'Cinema':['film',B],'Séries':['tv',G],'Jogos':['gamepad-2',L],'Música':['music',Y],'Podcasts':['headphones','#df9476'],'Vídeos':['play','#ee666b']};",
+          " const mediaIcons=media620"
+        ],
+        [
+          "class Entry extends Modal{",
+          "const media620={'Literatura':['book-open','#b58af9'],'Quadrinhos':['panels-top-left','#ef80ad'],'Cinema':['film','#83a7d4'],'Séries':['tv','#71bba8'],'Jogos':['gamepad-2','#a4c47a'],'Música':['music','#e1b767'],'Podcasts':['headphones','#df9476'],'Vídeos':['play','#ee666b']};\nconst filling620=new WeakSet()\nfunction options620(host,core,f,m,name,total,symbol,src){\n const vault160=core.app.vault,title=x=>x.m.title||x.f.basename\n const rows=()=>core.rows().filter(w=>w.m.type==='work'&&w.m.collection===f?.path).sort((a,b)=>String(a.m.volume||'').localeCompare(String(b.m.volume||''),'pt',{numeric:true}))\n const vs=f?rows():[],plan=inventory(m,vs)\n const more=host.createEl('details')\n more.style.cssText='font-size:12px;color:var(--text-muted);min-width:0'\n const summary=more.createEl('summary',{text:'Mais opções'})\n summary.style.cssText='cursor:pointer;line-height:32px;font-weight:500'\n const h=more.createDiv()\n h.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0'\n const pick=h.createEl('select')\n pick.setAttribute('aria-label','Ícone da coleção')\n master(pick,'select')\n for(const [code,label] of icons10)pick.createEl('option',{text:code?label:'Ícone automático',value:code}).value=code\n const preview=h.createEl('span')\n const [auto,tone]=media620[vs[0]?.m.category]||['library','#a4c47a']\n preview.style.cssText='display:inline-flex;color:'+tone\n preview.setAttribute('aria-hidden','true')\n h.insertBefore(preview,pick)\n const paint=()=>{pick.value=symbol.value||'';setIcon(preview,symbol.value||auto)}\n pick.onchange=()=>{symbol.value=pick.value;paint()}\n paint()\n if(!f||!plan.blank.length||!m.total||plan.conflict||!vs.length)return paint\n const x={f,m},groups=core.rows().filter(r=>r.m.type==='collection')\n const path=f.path,signature=()=>JSON.stringify(rows().map(w=>[w.f.path,w.m.volume,w.m.format,w.m.publisher,w.m.creator,w.m.owned]))\n const baseline=signature()\n const valid=()=>f.path===path&&name.value.trim()===(m.title||'').trim()&&+total.value===+m.total&&baseline===signature()\n const fill=button(h,'Completar Wishlist',async()=>{\n if(fill.disabled||filling620.has(f))return\n fill.disabled=true;filling620.add(f)\n try{\n if(!valid()||await vault160.read(f)!==src)throw Error('Salve as alterações e reabra a coleção antes de completar a Wishlist.')\n const seed=vs.find(w=>w.m.owned)?.m||vs[0].m\n const mari=['o intimo de mari','inside mari'].includes(brWords(title(x)))&&(!seed.publisher||brWords(seed.publisher).replaceAll(' ','').includes('newpop'))&&seed.format==='Mangá'\n \n const missing=plan.blank.slice(0,50)\n if(!await ask(core.app,'Completar Wishlist?','Adicionar os volumes '+ranges(missing)+' de '+title(x)+' à Wishlist? Vou buscar ISBNs e capas no catálogo e online. Sem edição segura, criarei uma ficha básica. As fichas existentes serão mantidas.'))return\n if(!valid()||groups.filter(g=>brWords(title(g))===brWords(title(x))).length!==1||!vault160.getAbstractFileByPath(x.f.path))throw Error('Confira o nome da coleção.')\n const items=missing.map(n=>{\n const isbn=mari?({2:'9788583626220',3:'9788583626237',4:'9788583626176',5:'9788583626183'})[n]:''\n const url=isbn?'https://www.newpop.com.br/wp-content/uploads/'+(n<4?'2024/04':n===4?'2026/06':'2026/09')+'/NewPOP_Intimo_Mari_0'+n+'.jpg':''\n return {title:title(x)+' Vol. '+n,volume:String(n),collection:title(x),format:mari?'Mangá':seed.format,author:mari?'Shuzo Oshimi':seed.creator||'',publisher:mari?'NewPOP':seed.publisher||'',isbn:isbn||'',url,total:isbn?'192':'',acervo:'Wishlist',status:states[2]}\n })\n const alive=()=>fill.isConnected&&!!vault160.getAbstractFileByPath(x.f.path)&&core.settings.examples161===demoState\n const demoState=core.settings.examples161\n const queue=items.filter(m=>!m.isbn&&['Livro','Quadrinho','Mangá','Webtoon','Poesia','Conto'].includes(m.format))\n\n const norm=s=>brWords(s||'').replace(/\\b(editora|books)\\b/g,'').replaceAll(' ','')\n async function resolve(){\n while(queue.length&&alive()){\n const m=queue.shift()\n fill.setText('Buscando Vol. '+m.volume)\n try{\n const hits=await search150(m,false,alive)\n const valid=hits.filter(b=>{\n const vol=volume150(b.title)\n return vol.volume===m.volume&&brWords(vol.collection)===brWords(m.collection)&&isbnBR(b.isbn)&&\n (!m.publisher||norm(m.publisher)===norm(b.publisher))&&\n (!m.author||!b.author||norm(authorsOf(m.author)[0])===norm(authorsOf(b.author)[0]))&&\n (m.publisher||m.author&&b.author||/^978(85|65)/.test(isbnBR(b.isbn)))\n })\n if(valid.length!==1)continue\n const hit=valid[0],d=draft150(m,hit)\n if(!d.url){\n const byId=await search150({isbn:d.isbn,format:m.format},true,alive)\n d.url=byId.find(b=>isbnBR(b.isbn)===isbnBR(d.isbn)&&b.url)?.url||''\n }\n if(check150(d))Object.assign(d,{release:'',total:''})\n if(check150(d))d.url=''\n if(!check150(d))Object.assign(m,{author:d.author,publisher:d.publisher,isbn:isbnBR(d.isbn),url:d.url,total:d.total,release:d.release})\n }catch{}\n }\n }\n await Promise.all([resolve(),resolve()])\n if(!alive()||!valid()||core.rows().filter(g=>g.m.type==='collection'&&brWords(title(g))===brWords(title(x))).some(g=>g.f.path!==x.f.path)||brWords(core.meta(x.f).title)!==brWords(title(x)))throw Error('A coleção mudou. Reabra a ficha.')\n const result=await commit150(core,items,true,t=>fill.setText(t))\n fill.remove()\n status.setText('Wishlist atualizada. Reabra a coleção para conferir os volumes.')\n new Notice(result+' · '+items.filter(m=>m.isbn).length+' com ISBN localizado · '+items.filter(m=>!m.url).length+' sem link de capa.',8000)\n\n }catch(e){new Notice(e.message)}finally{filling620.delete(f);fill.disabled=false;fill.setText('Completar Wishlist')}\n })\n fill.style.marginInlineStart='auto'\n const status=h.createEl('small')\n status.style.cssText='flex-basis:100%;text-align:right;color:var(--text-muted);font-size:12px'\n status.setAttribute('role','status')\n status.setText('Sem ficha · '+ranges(plan.blank.slice(0,50))+(plan.blank.length>50?' · primeiros 50':''))\n return paint\n}\nclass Entry extends Modal{"
+        ],
+        [
+          " const palette=row('wide');palette.addClass('p11-icons');palette.setAttribute('role','group');palette.setAttribute('aria-label','Ícone da Coleção');\n const choices=icons10.map(([code,name])=>{\n const b=button(palette,'',()=>{symbol10.value=code;paintIcons()});\n b.title=name;b.setAttribute('aria-label',name);setIcon(b,code||'wand-2');return b\n });\n const paintIcons=()=>choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(icons10[i][0]===symbol10.value)));redrawIcons=paintIcons;paintIcons()",
+          " "
+        ],
+        [
+          "body.rows=6;\n }\nconst foot=",
+          "body.rows=6;\n if(k==='collection'){\n body.rows=3;body.style.setProperty('min-height','80px','important');body.style.setProperty('height','96px','important')\n body.placeholder='Notas sobre a coleção…'\n redrawIcons=options620(form,core,f,m,title,total,symbol10,src)\n }\n }\nconst foot="
+        ],
+        [
+          "action(row,'pencil','Editar Ficha',edit);",
+          "if(m.type==='collection'){\n h.title='Editar Coleção'\n const manage=action(row,'sliders-horizontal','Editar Coleção',edit)\n manage.style.setProperty('color','var(--text-muted)','important')\n }else action(row,'pencil','Editar Ficha',edit);"
+        ],
+        [
+          "Documentação · v1.6.19",
+          "Documentação · v1.6.20"
+        ],
+        [
+          "Diagnóstico · 1.6.19",
+          "Diagnóstico · 1.6.20"
+        ],
+        [
+          "VERSION140='1.6.19",
+          "VERSION140='1.6.20"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "702f553cfe2465ad3bcb7a427a4c161c8b2d40386364308556f278a3062079bf",
+      "after": "28ad50c409fcf370626487605840c79316d5fc9533333793b61fa5997ad1b26c",
+      "edits": [
+        [
+          "1.6.19",
+          "1.6.20"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.13",
+  "to": "1.6.14",
+  "files": [
+    {
+      "key": "core",
+      "before": "8a7d0c92257048394bd4f6e3a2f3278564263e5c645e59c321fca0c028087468",
+      "after": "241e715191d9543362ec43a46aebb911fb9c917c3aeec69213f52082cc506a38",
+      "edits": [
+        [
+          "Documentação · v1.6.13",
+          "Documentação · v1.6.14"
+        ],
+        [
+          "Diagnóstico · 1.6.13",
+          "Diagnóstico · 1.6.14"
+        ],
+        [
+          "const VERSION140='1.6.13'",
+          "const VERSION140='1.6.14'"
+        ],
+        [
+          "if(diary)star(meta11,n,false)",
+          "if(diary)corner161(card,n)"
+        ],
+        [
+          "if(review)star(meta,x,true);",
+          "if(review)corner161(card,x,true);"
+        ],
+        [
+          "const corner161=(host,x)=>",
+          "const corner161=(host,x,review=false)=>"
+        ],
+        [
+          "star(wrap,x,false)",
+          "star(wrap,x,review)"
+        ],
+        [
+          ".ph-home .corner161:hover,.ph-home .corner161:focus-within{z-index:3}",
+          ".ph-home .corner161:hover,.ph-home .corner161:focus-within{z-index:3}\n.ph-home .journal611 .ph-note-card{overflow:visible;margin-left:16px}\n.ph-home .journal611 .ph-note-card>.corner161{position:absolute;left:-1px;top:50%;width:0;height:0;z-index:4}\n.ph-home.ph-home .journal611 .ph-note-card>.corner161>button.echo-star{inset:-16px auto auto -16px!important;width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important}\n"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "4605a78fc71695d772ebdae9b846352ed774f16c17f5569c6e748230501d0db0",
+      "after": "839a80feaa680e18317db0b5a9fd6ec8235a2ff81270c94084b9ae4b21755ff6",
+      "edits": [
+        [
+          "\"version\": \"1.6.13\"",
+          "\"version\": \"1.6.14\""
+        ]
+      ]
+    }
+  ]
+}

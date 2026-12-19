@@ -1,0 +1,77 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.67",
+  "to": "1.6.68",
+  "files": [
+    {
+      "key": "core",
+      "before": "66aabac9a7a3bbc5d2f87e58facca33c2cd7d2bbcafb9f54ac0b40fde6a3013e",
+      "after": "bda8fadd45afda85c39d10f15ecce950c78775f3bdf0fbdbdbc80219600338da",
+      "edits": [
+        [
+          "function edition666(m){",
+          "function languageMark668(host,code){\n const lang=String(code||'').trim().toLowerCase().split(/[-_]/)[0]\n if(!lang||lang==='pt'||lang==='por')return\n const tag=lang==='other'?'OUT':lang==='eng'?'EN':lang.toUpperCase()\n if(!/^[A-Z]{2,3}$/.test(tag))return\n const mark=host.createEl('span',{cls:'language668',text:(host.textContent.trim()?' · ':'')+tag})\n mark.style.cssText='white-space:nowrap;font-size:.9em;letter-spacing:.06em;font-weight:600;opacity:.9'\n if(languages666[lang])mark.setAttribute('aria-description',languages666[lang])\n}\nfunction edition666(m){"
+        ],
+        [
+          "const release123=(host,m)=>{",
+          "const languageGroups668=new Map()\nconst workMark668=(host,m)=>{\n let code=m.language\n if(!code&&m.collection){\n const group=lookup(m.collection)?.m\n if(!languageGroups668.has(m.collection))languageGroups668.set(m.collection,group666(group||{},works.filter(w=>w.m.collection===m.collection)))\n code=group?.language||edition666(m)||languageGroups668.get(m.collection)\n }\n languageMark668(host,code||edition666(m))\n}\nconst release123=(host,m)=>{"
+        ],
+        [
+          "if(names)copy.createDiv({cls:'by158',text:names})",
+          "if(target===x){\n const by=copy.createDiv({cls:'by158',text:names})\n workMark668(by,m)\n if(!by.textContent)by.remove()\n }"
+        ],
+        [
+          " ;(copy.querySelector('.by158')||copy.createDiv({cls:'by158'})).setText('Coleção · '+vs.length+(vs.length===1?' volume':' volumes'))",
+          " ;(copy.querySelector('.by158')||copy.createDiv({cls:'by158'})).setText('Coleção · '+vs.length+(vs.length===1?' volume':' volumes'))\n languageMark668(copy.querySelector('.by158'),group666(group.m,vs))"
+        ],
+        [
+          "if(detail.length)panel.createDiv({cls:'p7-by',text:detail.join(' · ')})",
+          "const code668=group666(m,volumes)\n if(detail.length||code668&&code668!=='pt')languageMark668(panel.createDiv({cls:'p7-by',text:detail.join(' · ')}),code668)"
+        ],
+        [
+          "release123(credits,m)",
+          "release123(credits,m)\n workMark668(credits,m)"
+        ],
+        [
+          "release123(byline,m)",
+          "release123(byline,m)\n workMark668(byline,m)"
+        ],
+        [
+          " const count624=head.createEl('small',{text:(vs.length===1?'1 volume':vs.length+' volumes')+(x.m.total?'':vs.length===1?' cadastrado':' cadastrados')})",
+          " const count624=head.createEl('small',{text:(vs.length===1?'1 volume':vs.length+' volumes')+(x.m.total?'':vs.length===1?' cadastrado':' cadastrados')})\n languageMark668(count624,group666(x.m,vs))"
+        ],
+        [
+          " copy.createEl('small',{text:[present(m.format),hint,pct!=null&&pr.u!=='%'?pct+'%':''].filter(Boolean).join(' · ')})",
+          " workMark668(copy.createEl('small',{text:[present(m.format),hint,pct!=null&&pr.u!=='%'?pct+'%':''].filter(Boolean).join(' · ')}),m)"
+        ],
+        [
+          " if(ref)detail.createEl('span',{text:' · '+ref})",
+          " if(ref)detail.createEl('span',{text:' · '+ref})\n if(x.m.type==='work')workMark668(detail,x.m)"
+        ],
+        [
+          "Documentação · v1.6.67",
+          "Documentação · v1.6.68"
+        ],
+        [
+          "Diagnóstico · 1.6.67",
+          "Diagnóstico · 1.6.68"
+        ],
+        [
+          "VERSION140='1.6.67",
+          "VERSION140='1.6.68"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "3f17fe0b7f4fc0e06a1177fb801149e6fe28a09bb98cbf3897659a8ee02301ca",
+      "after": "75f0a371ba21897bebb4634b9d6720ede415e659cd7b82e37b53e5bc54076cb0",
+      "edits": [
+        [
+          "1.6.67",
+          "1.6.68"
+        ]
+      ]
+    }
+  ]
+}

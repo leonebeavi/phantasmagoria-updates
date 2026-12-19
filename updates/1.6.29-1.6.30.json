@@ -1,0 +1,77 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.29",
+  "to": "1.6.30",
+  "files": [
+    {
+      "key": "core",
+      "before": "4ef0f4e1ebb8b464d3a9684cbb9a080e51a6fb55350cbe235097ffbf7b90bf2a",
+      "after": "de99395d1955ecdd06f595d12fb4a38139941196ac587680b8c982ca3e78a0c1",
+      "edits": [
+        [
+          "function focus625(vs){",
+          "function options630(works,d={}){\n const all='Favoritos Primeiro',fav=k=>[k,'Favoritos',[[false,'Todos'],[true,'Só favoritos']]]\n const formats=[...new Set(works.map(x=>x.m.format).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'))\n const groups=formats.filter(fmt=>works.some(w=>w.m.format===fmt&&w.m.collection))\n const log=k=>[[k+'Format','Formato',['Formatos',...formats,'Sem Obra']],[k+'Order','Ordem',['Mais Recentes','Mais Antigos','Por Formato']]]\n const chosen=shelves.includes(d.shelf)?d.shelf:'Todas'\n const available=media.filter(f=>chosen==='Todas'||shelf(f)===chosen)\n const cats=Object.keys(categories).filter(c=>available.some(f=>categoryOf(f)===c))\n const shelfFields=[\n ['shelf','Estante inicial',['Todas',...shelves]],\n ['collection','Acervo',['Todos','Tenho','Wishlist']],\n ['sort8','Ordem',[['fav',all],['recent','Recentes'],['old','Antigos'],['az','A – Z'],['score','Nota'],['high','Maior Progresso'],['low','Menor Progresso']]],\n ['status','Situação',[['','Todas'],...stateOrder125.map(s=>[s,present(s)])]]]\n if(chosen==='Ludoteca')shelfFields.push(['platform15','Plataforma',[['','Todas'],...platforms15]])\n else {\n if(cats.length>1)shelfFields.push(['category','Categoria',[['Tudo','Todas'],...cats.map(c=>[c,chosen==='Fonoteca'&&c==='Literatura'?'Audiolivros':c])]])\n const cat=cats.includes(d.category)?d.category:'Tudo'\n const list=available.filter(f=>cat==='Tudo'||categoryOf(f)===cat).flatMap(f=>f==='Jogo'?platforms15:[f])\n shelfFields.push(['format8','Formato',[['','Todos'],...list]])\n }\n return {\n Estante:[...shelfFields,fav('favShelf160')],\n Autores:[['order160','Ordem',[all,'A – Z','Mais Obras','Melhor Avaliação']],fav('favAuthors160')],\n 'Coleções':[['co9','Ordem',[all,'A – Z','Recentes','Antigos','Por Tipo','Mais Completas','Menos Completas','Maior Progresso','Menor Progresso']],['kind123','Tipo',['Todos os Tipos',...groups]],fav('favGroups160')],\n 'Diário':[['dt9','Tipo',['Todos os Tipos','Comentário','Resenha','Ideia','Pensamento','Anotação','Citação']],...log('diary'),fav('onlyFav')],\n Cronologia:[['kind9','Eventos',['Todos','Progresso','Comentário','Resenha','Anotações']],['span630','Período',['Tudo','Hoje','7 Dias','Este Mês','Este Ano']],...log('timeline'),fav('favTimeline160')],\n 'Estatísticas':[['period','Período',[['','Tudo'],'Este Ano','Este Mês']],['cat7','Categoria',['Todas',...shelves,...Object.keys(categories)]],['registrations','Registros',[[false,'Só Atividade'],[true,'Atividade + Cadastros']]]],\n 'Início':[fav('favHome160')]\n }\n}\nconst pair630=o=>Array.isArray(o)?o:[o,o]\nfunction preset630(tab,works,saved={},today=date()){\n const defaults={}\n for(const [key,,opts] of options630(works,saved)[tab]||[]){\n const values=opts.map(o=>pair630(o)[0])\n defaults[key]=values.includes(saved[key])?saved[key]:values[0]\n }\n if(tab==='Estante')return {platform15:'',format8:'',category:'Tudo',author126:'',query9:'',finished:'',...defaults}\n if(tab==='Autores')defaults.authorQ160=''\n if(tab==='Coleções')defaults.cg9=''\n if(tab==='Diário')defaults.dq9=''\n if(tab==='Estatísticas')defaults.period=defaults.period==='Este Ano'?today.slice(0,4):defaults.period==='Este Mês'?today.slice(0,7):''\n if(tab==='Cronologia'){\n const week=new Date(today+'T12:00:00Z');week.setUTCDate(week.getUTCDate()-6)\n const from=({'Hoje':today,'7 Dias':week.toISOString().slice(0,10),'Este Mês':today.slice(0,8)+'01','Este Ano':today.slice(0,4)+'-01-01'})[defaults.span630]||''\n Object.assign(defaults,{timelineQ:'',date9:from,end9:from?today:'',mode9:!from?'Tudo':from===today?'Dia':'Intervalo'})\n }\n return defaults\n}\nfunction preferences630(core,works){\n const d=new Modal(core.app),c=d.contentEl,values={...core.settings.filters630}\n d.modalEl.addClass('ph-form-modal');c.addClass('ph-form')\n d.titleEl.setText('Filtros e ordenação')\n const form=c.createDiv({cls:'ph-fields'})\n const row=()=>form.createDiv({cls:'ph-line ph-wide'})\n const section=formField(row(),'Aba','Estante',Object.keys(options630(works)))\n master(section,'select')\n const grid=form.createDiv()\n grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;min-width:0'\n const paint=()=>{\n grid.empty()\n for(const [key,title,opts] of options630(works,values)[section.value]){\n const items=opts.map(pair630),active=items.find(([v])=>v===values[key])||items[0]\n const input=formField(grid,title,String(active[0]),items.map(([v,label])=>[String(v),label]))\n master(input,'select')\n input.onchange=()=>{\n values[key]=items.find(([v])=>String(v)===input.value)[0]\n if(key==='shelf'||key==='category'){\n const clean=preset630('Estante',works,values)\n for(const k of ['category','format8','platform15'])values[k]=clean[k]\n paint()\n }\n }\n }\n }\n section.onchange=paint;paint()\n form.createEl('small',{text:'Aplicados ao abrir cada aba. Alterações feitas na aba são temporárias.'}).style.cssText='font-size:12px;color:var(--text-muted)'\n const foot=c.createDiv({cls:'ph-foot'})\n button(foot,'Cancelar',()=>d.close())\n const save=button(foot,'Salvar',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{\n await core.saveData({...core.settings,filters630:values})\n core.settings.filters630=values\n d.close();new Notice('Preferências salvas.')\n }catch{save.disabled=false;new Notice('Não foi possível salvar as preferências.')}\n },true)\n d.open()\n}\nfunction edit630(b,tone){\n b.addClass('edit630')\n for(const [k,v] of Object.entries({'--ph-ink':tone,color:tone,'-webkit-text-fill-color':'currentColor',background:'transparent',border:'0','box-shadow':'none',padding:'0',margin:'0',width:'24px',height:'24px'}))b.style.setProperty(k,v,'important')\n return b\n}\n\nfunction focus625(vs){"
+        ],
+        [
+          " if(t==='Estante'&&!path)Object.assign(p,{author126:'',shelf:'Todas',status:ongoing?states[0]:'',category:'Tudo',collection:'Todos',query9:'',finished:'',sort8:'fav',format8:'',platform15:''})",
+          " if(!path){\n const defaults=preset630(t,works,this.settings.filters630)\n if(t==='Estante'&&ongoing)Object.assign(defaults,preset630(t,works),{status:states[0]})\n Object.assign(p,defaults)\n }"
+        ],
+        [
+          " draw(p){",
+          " draw(p){\n if(!p.init630){p.init630=true;if(!p.path)p.favHome160=!!this.settings.filters630?.favHome160}"
+        ],
+        [
+          " const change=name=>{Object.assign(p,{author126:'',query9:'',shelf:name,platform15:'',sort8:'fav',format8:'',category:'Tudo',collection:'Todos',status:'',finished:'',limit:this.size});redraw()};",
+          " const change=(name,clear=false)=>{\n const saved=clear?{}:this.settings.filters630||{}\n Object.assign(p,preset630('Estante',works,{...saved,shelf:name}),{limit:this.size});redraw()\n }"
+        ],
+        [
+          "p.favShelf160=false;change(chosen)",
+          "change(chosen,true)"
+        ],
+        [
+          " const opts=bar();opts.addClass('ph-options');",
+          " const opts=bar();opts.addClass('ph-options')\n const filters630=button(opts,'',()=>preferences630(this,works))\n icon(filters630,'list-filter',G);filters630.createEl('span',{text:'Filtros e ordenação'})\n "
+        ],
+        [
+          " action(caption,'sliders-horizontal','Editar Autor',edit).style.setProperty('color','var(--text-muted)','important')",
+          " edit630(action(caption,'sliders-horizontal','Editar Autor',edit),G)"
+        ],
+        [
+          " if(m.type==='collection'){\n const manage=action(row,'sliders-horizontal','Editar Coleção',edit)\n manage.style.setProperty('color','var(--text-muted)','important')\n }else action(row,'sliders-horizontal','Editar Ficha',edit).style.setProperty('color','var(--text-muted)','important');",
+          " edit630(action(row,'sliders-horizontal',m.type==='collection'?'Editar Coleção':'Editar Ficha',edit),c)"
+        ],
+        [
+          " if(r.text.length>220){\n const cut=r.text.slice(0,220).replace(/\\s+\\S*$/,'')+'…'\n text.setText(cut)\n const more=button(area,'Ler mais',()=>{const folded=text.textContent===cut;text.setText(folded?r.text:cut);more.setText(folded?'Recolher':'Ler mais')})\n more.style.cssText='font-size:12px;color:var(--text-accent);padding:2px 6px;height:24px;margin-top:4px'\n }",
+          ""
+        ],
+        [
+          " .ph-home .synopsis625:not([hidden]){margin:8px 0 0;font-size:13px;color:var(--text-normal);line-height:1.5;text-align:center;overflow-wrap:anywhere;white-space:pre-line}",
+          " .ph-home .synopsis625:not([hidden]){margin:8px 0 0;font-size:13px;color:var(--text-normal);line-height:1.5;text-align:center;overflow-wrap:anywhere;white-space:pre-line}\n .ph-home .p7-caption>button.edit630 .ph-icon,.ph-home .p7-caption>button.edit630 svg{width:19px!important;height:19px!important;color:inherit!important;stroke-width:1.6}\n .ph-home .p7-caption>button.edit630:is(:hover,:focus-visible){filter:brightness(1.2)}\n .ph-home :is(.ph-hero .p7-summary,.ph-hero .p7-summary p,.bio160>div>p,.synopsis625:not([hidden]),.synopsis625>div){color:#b9b8b1!important;color:color-mix(in srgb,var(--text-normal) 68%,var(--text-muted))!important}"
+        ],
+        [
+          "Documentação · v1.6.29",
+          "Documentação · v1.6.30"
+        ],
+        [
+          "Diagnóstico · 1.6.29",
+          "Diagnóstico · 1.6.30"
+        ],
+        [
+          "VERSION140='1.6.29",
+          "VERSION140='1.6.30"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "53d471cb361448d21f415f29031160e7b6d8834683d31194a835ad976e74c4e3",
+      "after": "713df0b4db5899938a853b67ed3cb8d158952f80b7645b2ab590b1cd94c6faac",
+      "edits": [
+        [
+          "1.6.29",
+          "1.6.30"
+        ]
+      ]
+    }
+  ]
+}

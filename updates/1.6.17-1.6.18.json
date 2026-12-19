@@ -1,0 +1,141 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.17",
+  "to": "1.6.18",
+  "files": [
+    {
+      "key": "core",
+      "before": "79569ce43610ab5349b5428a3ed49cccc434136a5d782ab7e9bfd80e67675b24",
+      "after": "4b5ef1ec016af3e374cd491984e6711615c9c0fe49ad667d4f377d661f8de1df",
+      "edits": [
+        [
+          "Documentação · v1.6.17",
+          "Documentação · v1.6.18"
+        ],
+        [
+          "Diagnóstico · 1.6.17",
+          "Diagnóstico · 1.6.18"
+        ],
+        [
+          "const VERSION140='1.6.17'",
+          "const VERSION140='1.6.18'"
+        ],
+        [
+          "function ask(app,title,text){",
+          "function utility618(d){\n const root=d.contentEl\n root.addClass('ph-util618')\n root.createEl('style',{text:`\n .ph-util618{font-size:13px;line-height:1.5;overflow-wrap:anywhere}\n .ph-util618 p{margin:8px 0 12px}\n .ph-util618 small{font-size:12px;color:var(--text-muted)}\n .ph-util618 textarea{border:1px solid var(--background-modifier-border);background:var(--background-primary);border-radius:6px;padding:9px;box-shadow:none;box-sizing:border-box}\n .ph-util618 .ph-foot{flex-wrap:wrap;gap:6px;border-top:1px solid var(--background-modifier-border)}\n .ph-util618 button.pd-control{\n --tone618:#b58af9;display:inline-flex!important;align-items:center;justify-content:center;gap:5px;\n box-sizing:border-box!important;max-width:100%;min-width:0!important;height:auto!important;min-height:29px!important;\n margin:0!important;padding:5px 9px!important;white-space:normal!important;overflow-wrap:anywhere;\n border-radius:6px!important;box-shadow:none!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;\n color:var(--text-normal)!important;background:transparent!important;border:1px solid var(--background-modifier-border)!important}\n .ph-util618 button.ph-selected{--tone618:#71bba8}\n .ph-util618 button:is(.ph-selected,.test618),\n .ph-util618 button.pd-control:is(:hover,:focus-visible,:active){\n color:var(--tone618)!important;border-color:color-mix(in srgb,var(--tone618) 55%,transparent)!important;\n background:color-mix(in srgb,var(--tone618) 8%,transparent)!important}\n .ph-util618 button.pd-control:is(:hover,:focus-visible,:active){\n border-color:var(--tone618)!important;background:color-mix(in srgb,var(--tone618) 16%,transparent)!important}\n .ph-util618 .diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 12px}\n .ph-util618 .diag-alert{display:grid;gap:3px;padding:9px 12px;margin:7px 0;border:1px solid #e5ba603d;border-radius:7px;background:linear-gradient(100deg,#e5ba6010,transparent)}\n .ph-util618 button.diag-alert{--tone618:#e5ba60;display:grid!important;width:100%;justify-content:start;text-align:left;margin:7px 0!important;padding:9px 12px!important;border-color:#e5ba603d!important;background:linear-gradient(100deg,#e5ba6010,transparent)!important}\n .ph-util618 .diag-alert strong{color:#e5ba60;font-weight:500}\n .ph-util618 .tests618:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:5px 12px;border-top:1px solid var(--background-modifier-border);margin-top:12px;padding-top:8px;font-size:12px}\n .ph-util618 .tests618 p{grid-column:1/-1;margin:0 0 4px;font-weight:600}\n .tests618 .pass618{color:#80c7b5}.tests618 .fail618{color:#ec8985}\n `})\n}\nfunction ask(app,title,text){"
+        ],
+        [
+          "modal.titleEl.setText('Confirmar Instalação')",
+          "utility618(modal);modal.titleEl.setText('Confirmar Instalação')"
+        ],
+        [
+          "box.titleEl.setText(title);box.contentEl",
+          "utility618(box);box.titleEl.setText(title);box.contentEl"
+        ],
+        [
+          "c.titleEl.setText(title);c.contentEl",
+          "utility618(c);c.titleEl.setText(title);c.contentEl"
+        ],
+        [
+          "box.titleEl.setText('Colar Edição')",
+          "utility618(box);box.titleEl.setText('Colar Edição')"
+        ],
+        [
+          "d.titleEl.setText('Cadastro Assistido')",
+          "utility618(d);d.titleEl.setText('Cadastro Assistido')"
+        ],
+        [
+          "box.titleEl.setText('Diagnóstico · 1.6.18')",
+          "utility618(box);box.titleEl.setText('Diagnóstico · 1.6.18')"
+        ],
+        [
+          "button(c.contentEl,'Cancelar',()=>c.close());button(c.contentEl,'Confirmar'",
+          "const foot=c.contentEl.createDiv({cls:'ph-foot'});button(foot,'Cancelar',()=>c.close());button(foot,'Confirmar'"
+        ],
+        [
+          "lookup.addClass('complete121')\n d.onClose",
+          "lookup.addClass('complete121');lookup.addClass('author618')\n lookup.setText('');setIcon(lookup,'wand-sparkles');lookup.createEl('span',{text:'Completar'})\n c.createEl('style',{text:'.ph-form-modal .modal-title button.author618.pd-control{margin-inline-start:10px!important;color:var(--text-accent,#b58af9)!important;border:1px solid #b58af970!important;background:#b58af912!important;box-shadow:none!important;border-radius:6px!important;height:28px!important;padding:3px 9px!important}.ph-form-modal .modal-title button.author618.pd-control:hover{background:#b58af926!important}'})\n d.onClose"
+        ],
+        [
+          " const info=root.createEl('p',{text:'Conferindo fichas…'});box.open()\n const run=button(root,'Testar Funções',()=>{selfCheck(results);run.textContent='Testar Novamente';results.scrollIntoView?.({block:'nearest'})})\n const results=root.createDiv();results.setAttribute('aria-live','polite')\n let errors=0\n const rows=v.getMarkdownFiles().map(f=>({f,m:core.meta(f)})).filter(x=>['work','collection','thought','idea','quote','note'].includes(x.m.type))\n const by=new Map(rows.map(x=>[x.f.path,x])),logs=new Map()\n const warn=(f,text)=>{errors++;const row=root.createDiv({cls:'v-actions'});if(f)button(row,f.basename,()=>{box.close();core.openNative(f)});row.createEl('small',{text})}\n if(core.settings.focus9&&!by.has(core.settings.focus9))warn(null,'Foco ausente. Selecione uma obra pela lupa.')\n",
+          " const head=root.createDiv({cls:'diag-head'}),summary=head.createDiv()\n const info=summary.createDiv({text:'Conferindo fichas…'}),stamp=summary.createEl('small')\n info.setAttribute('aria-live','polite')\n const run=button(head,'Testar Funções',()=>{selfCheck(results);run.textContent='Testar Novamente';results.scrollIntoView?.({block:'nearest'})})\n run.addClass('test618')\n const alerts=root.createDiv(),results=root.createDiv({cls:'tests618'});results.setAttribute('aria-live','polite')\n box.open()\n let errors=0\n const documents=v.getMarkdownFiles().map(f=>({f,m:core.meta(f)}))\n const all=documents.filter(x=>['work','collection','thought','idea','quote','note'].includes(x.m.type))\n const rows=all.filter(x=>!x.m.phExample161)\n const by=new Map(all.map(x=>[x.f.path,x])),logs=new Map()\n const warn=(f,text)=>{\n errors++\n const row=f?button(alerts,'',()=>{box.close();core.openNative(f)}):alerts.createDiv()\n row.addClass('diag-alert')\n row.createEl('strong',{text:f?f.basename+' ↗':'Alerta'})\n row.createEl('small',{text})\n }\n if(core.settings.focus9&&!by.has(core.settings.focus9)&&!documents.some(x=>x.m.phExample161&&x.f.path===core.settings.focus9))warn(null,'Foco ausente. Selecione uma obra pela lupa.')\n"
+        ],
+        [
+          "const used=new Set(rows.map(x=>String(x.m.cover",
+          "const used=new Set(all.map(x=>String(x.m.cover"
+        ],
+        [
+          "if(m.eventId&&!logs.get(m.work)",
+          "if(m.eventId&&!by.get(m.work)?.m.phExample161&&!logs.get(m.work)"
+        ],
+        [
+          "info.setText(new Date().toLocaleString('pt-BR')+' · '+rows.length",
+          "stamp.setText(new Date().toLocaleString('pt-BR')+' · Nenhuma alteração.')\n info.setText(rows.length"
+        ],
+        [
+          "(errors===1?' alerta':' alertas')+'. Nenhuma alteração.')",
+          "(errors===1?' alerta':' alertas'))"
+        ],
+        [
+          "root.createDiv({text:(ok?'✓ ':'Falha · ')+name})",
+          "root.createDiv({cls:ok?'pass618':'fail618',text:(ok?'✓ ':'Falha · ')+name})"
+        ],
+        [
+          " tools.addClass('p7-tools');\n const hdr=p.view?.containerEl?.querySelector('.view-header');\n const mid=hdr?.querySelector('.view-header-title-container');\n if(mid&&p.view.containerEl.clientWidth>=525&&hdr.clientWidth>0&&mid.parentElement===hdr){\n hdr.insertBefore(tools,mid);tools.addClass('ph-home');tools.addClass('p7-docked')\n }\n",
+          " dock618(tools)\n"
+        ],
+        [
+          "const authorView160=(a,native)=>{\n const tools=bar()\n action(tools,'arrow-left','Voltar',()=>{if(native)this.openNative(vault160.getAbstractFileByPath('Phantasmagoria.md'));else{delete p.person160;redraw()}})\n tools.createDiv({text:'Autor'}).style.cssText='flex:1;text-align:center;color:var(--text-muted)'\n star(tools,authorFile(a),false)\n action(tools,'pencil','Editar Autor',()=>editAuthor160(a))\n",
+          "const dock618=tools=>{\n p.tools=tools\n tools.addClass('p7-tools');\n const hdr=p.view?.containerEl?.querySelector('.view-header');\n const mid=hdr?.querySelector('.view-header-title-container');\n if(mid&&p.view.containerEl.clientWidth>=525&&hdr.clientWidth>0&&mid.parentElement===hdr){\n hdr.insertBefore(tools,mid);tools.addClass('ph-home');tools.addClass('p7-docked')\n }\n}\nconst authorView160=(a,native)=>{\n const tools=bar()\n dock618(tools)\n action(tools,native?'home':'arrow-left',native?'Início':'Voltar',()=>{if(native)this.openNative(vault160.getAbstractFileByPath('Phantasmagoria.md'));else{delete p.person160;redraw()}})\n star(tools,authorFile(a),false)\n tools.createEl('span',{cls:'p7-label',text:'Autor'})\n action(tools,'plus','Nova Obra',()=>{const entry=new Entry(this,'obra');entry.seed1516={creator:a.name};entry.open()})\n"
+        ],
+        [
+          " side.createDiv({cls:'name160',text:a.name})",
+          " const caption=side.createDiv({cls:'p7-caption'}),edit=()=>editAuthor160(a)\n caption.style.setProperty('--tone',G);icon(caption,'user',G)\n const name=caption.createEl('button',{cls:'p7-title',text:a.name});name.onclick=edit;name.title='Editar Autor'\n action(caption,'pencil','Editar Autor',edit)"
+        ],
+        [
+          ".ph-home .bio160 button{--ph-ink:#ff565f}",
+          ".ph-home .bio160 .p7-caption button{--ph-ink:var(--tone)}"
+        ],
+        [
+          ".ph-home .bio160 .name160{font-weight:600;font-size:21px;color:#83cdb8;overflow-wrap:anywhere}",
+          ".ph-home .bio160 button.rate618{--ph-ink:#ff565f;color:#ff747c!important;background:transparent!important;border-color:transparent!important;margin:5px auto 9px!important}"
+        ],
+        [
+          "else button(side,'Avaliar',()=>editAuthor160(a))",
+          "else button(side,'Avaliar',edit).addClass('rate618')"
+        ],
+        [
+          " if(portrait){\n act.addClass('portrait-query')",
+          " {\n act.addClass('portrait-query')"
+        ],
+        [
+          " .v-online .v-query.portrait-query button.pd-control{",
+          " .v-online .v-query.portrait-query{gap:6px;padding:0;border:0;background:transparent;box-shadow:none}\n .v-online .v-query.portrait-query input[aria-label]{\n height:34px!important;box-sizing:border-box;padding:0 9px!important;border-radius:6px!important;\n border:1px solid var(--background-modifier-border)!important;background:var(--background-primary)!important}\n .v-online .v-query.portrait-query input[aria-label]:focus{border-color:#b58af9aa!important}\n .v-online .v-query.portrait-query button.pd-control{"
+        ],
+        [
+          "margin:0!important;padding:0!important;border:0!important;border-radius:6px!important;box-shadow:none!important;\n color:var(--tone)!important;background:color-mix(in srgb,var(--tone) 9%",
+          "margin:0!important;padding:0!important;border:1px solid color-mix(in srgb,var(--tone) 42%,transparent)!important;border-radius:6px!important;box-shadow:none!important;\n color:var(--tone)!important;background:color-mix(in srgb,var(--tone) 6%"
+        ],
+        [
+          " coverTool(act,'Google Imagens','external-link',()=>{",
+          " if(portrait)coverTool(act,'Google Imagens','external-link',()=>{"
+        ],
+        [
+          " if(portrait)pastePhoto(actions,q,blob=>crop(modal.app,blob,info(),done))",
+          " pastePhoto(actions,q,blob=>crop(modal.app,blob,info(),done))"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "c5d0708c7ee28257cd22b72f18b85841af4f8ba7ac37e13903e21681a0bc1938",
+      "after": "eb12ec5b385daf8f927036b3c4ba5f47227699369bdce188e77a6b6dcf8e5d6a",
+      "edits": [
+        [
+          "\"version\": \"1.6.17\"",
+          "\"version\": \"1.6.18\""
+        ]
+      ]
+    }
+  ]
+}

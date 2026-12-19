@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.72",
+  "to": "1.6.73",
+  "files": [
+    {
+      "key": "core",
+      "before": "43e9a9e8205d2229e88b7c8fbd771ec0a915293e33e3367b2ec40f75d7c1fce0",
+      "after": "8d3e228bf973f0047ce6de4948b884ffaa8dfbae5d30a2bd0e4cb54934546862",
+      "edits": [
+        [
+          " if(averageView624(count624,vs))count624.lastElementChild.style.marginInlineStart='8px'",
+          " if(averageView624(count624,vs))count624.lastElementChild.style.marginInlineStart='8px'\n const names673=new Map()\n const explicit673=authorsOf(x.m.creator)\n for(const name of explicit673.length?explicit673:vs.flatMap(v=>authorsOf(v.m.creator))){\n const id=folded(name)\n if(!names673.has(id))names673.set(id,people.get(id)?.name||name)\n }\n if(names673.size){\n head.addClass('withCreator673')\n head.createEl('span',{cls:'creator673',text:[...names673.values()].join(' · ')}).style.color=G\n }"
+        ],
+        [
+          ".ph-home .p9-groups button.p9-group:has(.pile164) .p11-grouphead{align-self:center}",
+          ".ph-home .p9-groups button.p9-group:has(.pile164) .p11-grouphead{align-self:center}\n.ph-home .p9-group .p11-grouphead.withCreator673{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;text-align:left}\n.ph-home .p9-group .creator673{grid-column:1/-1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:400;line-height:1.3}"
+        ],
+        [
+          "Documentação · v1.6.72",
+          "Documentação · v1.6.73"
+        ],
+        [
+          "Diagnóstico · 1.6.72",
+          "Diagnóstico · 1.6.73"
+        ],
+        [
+          "VERSION140='1.6.72",
+          "VERSION140='1.6.73"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "492d7f088749b51ee74c6962be277fcabf0a9490f029d5a915ce2897796b6c16",
+      "after": "02df9559f7ee0772f7588e1a3a159cfffd4a9c843f67615e69befa090c2487a0",
+      "edits": [
+        [
+          "1.6.72",
+          "1.6.73"
+        ]
+      ]
+    }
+  ]
+}

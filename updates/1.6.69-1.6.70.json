@@ -1,0 +1,81 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.69",
+  "to": "1.6.70",
+  "files": [
+    {
+      "key": "core",
+      "before": "f0ed380a111807a5754c35bc25fccad8fb2fc32ef9097fa509e109dd199ceaf4",
+      "after": "5f1b30a94c0b1cd5209a48a1551bef65a483687d72b6b865d7e87a1d81424de7",
+      "edits": [
+        [
+          "const action=person?'Completar autor':'Buscar resumo'",
+          "const action=person?'Completar Autor':'Buscar resumo'"
+        ],
+        [
+          "async function lookup666(name,m){",
+          "async function lookup666(name,m,report={}){"
+        ],
+        [
+          "if(people.length>1)return {}",
+          "if(people.length>1){report.ambiguous=true;return {}}"
+        ],
+        [
+          "ids=hits.filter(x=>folded(x.label)===folded(name)).map(x=>x.id)",
+          "ids=hits.filter(x=>[x.label,x.match?.text,...(x.aliases||[])].some(s=>s&&folded(s)===folded(name))).map(x=>x.id)"
+        ],
+        [
+          " }catch{}\n if(!data.summary&&(!known||data.source)",
+          " }catch(error){report.failed=true}\n if(!data.summary&&(!known||data.source)"
+        ],
+        [
+          "async function complete666(core,name,file,active=()=>true){",
+          "async function complete666(core,name,file,active=()=>true,report={}){"
+        ],
+        [
+          "const data=await lookup666(m.title||name,m)",
+          "report.before=missing666(v,m)\n const data=await lookup666(m.title||name,m,report)\n if(data.born&&(!validLaunch(data.born)||m.birthUnknown===true))delete data.born"
+        ],
+        [
+          "const mark=button(birthLine669,",
+          "mark=button(birthLine669,"
+        ],
+        [
+          "if(person&&f&&missing666(v,by.get(f.path).m).includes('nascimento')){",
+          "let mark\n if(person&&f&&missing666(v,by.get(f.path).m).includes('nascimento')){"
+        ],
+        [
+          " const left=await complete666(core,person.key===folded(name)?name:person.key,f,()=>row.isConnected&&(!bulk||!stopped))",
+          " const report={}\n detail.setText('Consultando dados de autoria…')\n const left=await complete666(core,person.key===folded(name)?name:person.key,f,()=>row.isConnected&&(!bulk||!stopped),report)\n if(!left.includes('nascimento'))mark?.remove()\n if(left.length){\n const filled=(report.before||[]).filter(label=>!left.includes(label))\n const reason=bulk&&stopped?'Busca interrompida.':report.failed?'Falha ao consultar o Wikidata. Tente novamente.':report.ambiguous?'Há homônimos. Confira a autoria em Editar Autor.':left.length===1&&left[0]==='nascimento'?'Data de nascimento não encontrada.':'Nenhum dado novo encontrado.'\n const pending=left.length===1&&left[0]==='nascimento'&&!report.failed&&!report.ambiguous?'':' Falta preencher · '+left.join(', ')\n detail.setText((filled.length?'Salvo · '+filled.join(', ')+'. ':'')+(filled.length&&!report.failed?'Falta preencher · '+left.join(', '):reason+pending))\n core.refresh();return false\n }"
+        ],
+        [
+          " if(left.length){detail.setText('Falta preencher · '+left.join(', '));core.refresh();return false}",
+          ""
+        ],
+        [
+          "Documentação · v1.6.69",
+          "Documentação · v1.6.70"
+        ],
+        [
+          "Diagnóstico · 1.6.69",
+          "Diagnóstico · 1.6.70"
+        ],
+        [
+          "VERSION140='1.6.69",
+          "VERSION140='1.6.70"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "010edf9d026bc99349f9e98e156edf541fc1dbd55d917b7536f4ee1c77054fcd",
+      "after": "af3135e976a32c49b3998323e4aa1890bc89f87d0c374887500016e91eca47ff",
+      "edits": [
+        [
+          "1.6.69",
+          "1.6.70"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.81",
+  "to": "1.6.82",
+  "files": [
+    {
+      "key": "core",
+      "before": "47a88b908a6560d7d1c57bff43a18bd59e069f2f4e13fcc6ad317e9765bdf61d",
+      "after": "90a513f0bdeb8c310f7c073c649809a5e64e937a885926f84037ddf119dc2083",
+      "edits": [
+        [
+          " const seen666=new Set(rows.filter",
+          " const creators682=m=>(Array.isArray(m.creator)?m.creator:[m.creator]).flatMap(authorsOf).filter(name=>folded(name))\n const credited682=new Set(rows.filter(({m})=>m.type==='work'&&m.collection&&creators682(m).length).map(({m})=>m.collection))\n const seen666=new Set(rows.filter"
+        ],
+        [
+          "for(const name of authorsOf(m.creator)){\n const key=folded(name)\n if(!seen666",
+          "for(const name of creators682(m)){\n const key=folded(name)\n if(!seen666"
+        ],
+        [
+          " if(['work','collection'].includes(m.type)&&!String(m.summary??'').trim())warn(f,'Sem sinopse')",
+          " if(m.type==='work'||m.type==='collection'){\n const missing=[]\n if(!folded(m.title))missing.push('título')\n if(!creators682(m).length&&(m.type==='work'||!credited682.has(f.path)))missing.push('autoria')\n if(m.type==='work'){\n if(!folded(m.format))missing.push('formato')\n if(!folded(m.cover))missing.push('capa')\n if(unit(m.format)==='Páginas'){\n if(!folded(m.publisher))missing.push('editora')\n if(!(Number(m.total)>0))missing.push('total de páginas')\n }\n }\n if(missing.length)warn(f,'Falta preencher · '+missing.join(', '))\n if(!String(m.summary??'').trim())warn(f,'Sem sinopse')\n }"
+        ],
+        [
+          "if(m.cover&&!imageFile(core.app.metadataCache",
+          "if(folded(m.cover)&&!imageFile(core.app.metadataCache"
+        ],
+        [
+          "O Diagnóstico lista autores ausentes ou incompletos.",
+          "O Diagnóstico lista autores ausentes ou incompletos. Em obras, confira título, autoria, formato e capa. Para obras contadas em páginas, confira também editora e total de páginas. Coleções podem usar a autoria dos volumes. Use **Editar ficha** para completar os dados e **Reverificar** para atualizar os avisos."
+        ],
+        [
+          "Documentação · v1.6.81",
+          "Documentação · v1.6.82"
+        ],
+        [
+          "Diagnóstico · 1.6.81",
+          "Diagnóstico · 1.6.82"
+        ],
+        [
+          "VERSION140='1.6.81",
+          "VERSION140='1.6.82"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "b3e284a7c1d18cc83c6b9fd0bdc88087c189663af7ccdc0cc91d84ecaf338677",
+      "after": "46877862ee982287de2974505e1fdfad7bcd9d865f31d51e9fd050d8f69f5bc5",
+      "edits": [
+        [
+          "1.6.81",
+          "1.6.82"
+        ]
+      ]
+    }
+  ]
+}

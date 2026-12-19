@@ -1,0 +1,53 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.74",
+  "to": "1.6.75",
+  "files": [
+    {
+      "key": "core",
+      "before": "56cfd47efbd338f8d4f8030b8da891fff043e9c67d90d21c60170d752373aeec",
+      "after": "ecb98a06c9efaa3eecb29e35c0182b3f9320bb8c3b43569b911b9a26b113e041",
+      "edits": [
+        [
+          " const items=Array.from(await navigator.clipboard.read())",
+          " const cap=globalThis.Capacitor\n if(cap?.getPlatform?.()==='ios'&&cap.isPluginAvailable?.('Clipboard')&&typeof cap.Plugins?.Clipboard?.read==='function'){\n  let result\n  try{result=await cap.Plugins.Clipboard.read()}catch(error){\n   if(!['UNIMPLEMENTED','UNAVAILABLE'].includes(error?.code))throw error\n  }\n  if(!input.isConnected)return\n  if(result){\n   const value=String(result.value||'').trim()\n   const data=value.match(/^data:(image\\/(?:jpeg|png|webp|avif));base64,/i)\n   if(data||result.type==='image'||supported(result.type)){\n    const raw=atob(value.slice(data?.[0].length||0))\n    const type=data?.[1]||(supported(result.type)?result.type:raw.startsWith('\\x89PNG')?'image/png':raw.startsWith('\\xff\\xd8')?'image/jpeg':raw.slice(8,12)==='WEBP'?'image/webp':raw.slice(4,12)==='ftypavif'?'image/avif':'')\n    if(type&&raw.length){\n     const bytes=new Uint8Array(raw.length)\n     for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)\n     use(new Blob([bytes],{type}));return\n    }\n   }\n   if(url?.(value))return\n   new Notice('Copie uma imagem antes de colar.');return\n  }\n }\n const items=Array.from(await navigator.clipboard.read())"
+        ],
+        [
+          " if(input.isConnected){input.focus();input.select();new Notice('Copie a imagem e use Colar no campo de busca.')}",
+          " if(input.isConnected)new Notice('Não foi possível ler a imagem. Você também pode colar no campo de busca.')"
+        ],
+        [
+          " input.addEventListener('paste',e=>{\n const file=Array.from(e.clipboardData?.files||[]).find(f=>supported(f.type))",
+          " const pasteHost675=input.closest?.('.modal')||input\n pasteHost675.addEventListener('paste',e=>{\n if(e.defaultPrevented||e.target!==input&&e.target?.closest?.('input,textarea,[contenteditable=true]'))return\n const file=Array.from(e.clipboardData?.files||[]).find(f=>supported(f.type))"
+        ],
+        [
+          "if(file){e.preventDefault();use(file);return}",
+          "if(file){e.preventDefault();e.stopPropagation();use(file);return}"
+        ],
+        [
+          "Documentação · v1.6.74",
+          "Documentação · v1.6.75"
+        ],
+        [
+          "Diagnóstico · 1.6.74",
+          "Diagnóstico · 1.6.75"
+        ],
+        [
+          "VERSION140='1.6.74",
+          "VERSION140='1.6.75"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "4fa480f93ce5af6ea24d3cec3d2f34bb458c6b9d34b4a49eb5bfce75976481bd",
+      "after": "7959a37572d7922ec104fc15076a71dca9d8f6a36d2889bb9037f761149b7d3d",
+      "edits": [
+        [
+          "1.6.74",
+          "1.6.75"
+        ]
+      ]
+    }
+  ]
+}

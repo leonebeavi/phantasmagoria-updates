@@ -1,0 +1,161 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.2",
+  "to": "1.7.3",
+  "files": [
+    {
+      "key": "core",
+      "before": "f4c2d80ee8a4f42b639e55ae9682af3571e400a5916ee6ac27f83b9c70e5d57a",
+      "after": "b656256b8ca7cf055d70292623cb57c8cadd3baa4d2248fdb6ce80ceb9c3d926",
+      "edits": [
+        [
+          "function duplicate150(a,b){",
+          "\nfunction slot173(m){\n const n=Number(m.volume||volume150(m.title).volume)\n return Number.isInteger(n)&&n>0&&n<=10000?n:0\n}\nfunction base173(t){return brWords(volume150(t).collection||t)}\nfunction blocked173(a,b){\n return duplicate150(a,b)&&!(a.collection&&slot173(a)&&!b.collection&&!b.phExample161)\n}\nfunction candidates173(rows,g,item,items=[]){\n const id=isbnBR(item.isbn),n=slot173(item),key=brWords(g.title)\n const author=brWords(item.author||g.creator),publisher=brWords(item.publisher||g.publisher)\n const found=[]\n for(const x of rows){\n const b=x.m\n if(b.type!=='work'||b.collection||b.phExample161||g.phExample161)continue\n const other=isbnBR(b.isbn),exact=!!id&&id===other,num=slot173(b)\n if(id&&other&&!exact)continue\n if(!exact){\n if(other&&items.some(i=>isbnBR(i.isbn)===other&&slot173(i)!==n))continue\n if(!key||brWords(b.title)!==key&&base173(b.title)!==key&&(!item.title||base173(b.title)!==base173(item.title)))continue\n if(num?num!==n:n!==1||b.volume)continue\n }\n const writer=brWords(b.creator),pub=brWords(b.publisher)\n const conflict=b.language&&(item.language||g.language)&&b.language!==(item.language||g.language)||author&&writer&&author!==writer||publisher&&pub&&publisher!==pub||b.format&&(item.format||g.format)&&b.format!==(item.format||g.format)\n const safe=exact?(!num||num===n):!conflict&&num===n&&!!author&&author===writer\n found.push({x,safe,exact})\n }\n return found.some(a=>a.exact)?found.filter(a=>a.exact):found\n}\nasync function choose173(d,rows,g,item,items=[]){\n const options=candidates173(rows,g,item,items)\n if(!options.length)return null\n if(options.length===1&&options[0].safe)return options[0].x\n return new Promise(resolve=>{\n const box=new Modal(d.app),c=box.contentEl\n utility618(box);box.titleEl.setText('Vincular Obra Avulsa')\n c.createEl('p',{text:[g.title+' · Vol. '+slot173(item),item.author||g.creator,item.publisher||g.publisher,item.isbn].filter(Boolean).join(' · ')})\n const pick=formField(c,'Ficha Existente','',[['','Escolher obra'],...options.map(({x})=>[x.f.path,[x.m.title,x.m.creator,x.m.publisher,x.m.isbn,x.f.path].filter(Boolean).join(' · ')])])\n pick.style.width='100%'\n const foot=c.createDiv({cls:'ph-foot'})\n button(foot,'Pular Volume',()=>box.close())\n const yes=button(foot,'Vincular',()=>{\n const match=options.find(o=>o.x.f.path===pick.value)\n if(match){resolve(match.x);box.close()}\n },true)\n yes.disabled=true;pick.onchange=()=>yes.disabled=!pick.value\n box.onClose=()=>resolve(false);box.open()\n })\n}\nasync function link173(d,x,group,n,log){\n const v=d.app.vault,path=group.f.path\n if(!n||!v.getAbstractFileByPath(path)||group.m.phExample161||(+group.m.total>0&&+group.m.total<n))throw Error('Confira a coleção e o volume.')\n if(d.rows().some(r=>r.m.type==='work'&&r.m.collection===path&&slot173(r.m)===n))throw Error('Esse volume já está vinculado.')\n const prior={path:x.f.path,group:path,n:String(n)}\n await d.app.fileManager.processFrontMatter(x.f,b=>{\n if(!['work','obra'].includes(b.type)||b.collection||b.phExample161||['title','creator','volume','isbn','publisher','format'].some(k=>JSON.stringify((k==='title'?b.title||b.titulo:k==='format'?format124(b.format||b.midia):b[k])??'')!==JSON.stringify(x.m[k]??'')))throw Error('A obra mudou. Confira a ficha.')\n prior.volume=b.volume;prior.collection=b.collection\n b.collection=path;b.volume=String(n)\n })\n Object.assign(x.m,{collection:path,volume:String(n)})\n if(log){\n log.links.push(prior)\n await verified140(v.adapter,log150(d),JSON.stringify(log))\n }\n}\nasync function adopt173(d,f,m){\n if(m.phExample161||!brWords(m.title))return\n const rows=d.rows(),nums=new Set()\n for(const {m:b} of rows)if(b.type==='work'&&!b.collection&&!b.phExample161&&(brWords(b.title)===brWords(m.title)||base173(b.title)===brWords(m.title)))nums.add(slot173(b)||1)\n let count=0\n for(const n of nums){\n if(+m.total&&n>+m.total)continue\n const x=await choose173(d,rows,m,{volume:n})\n if(x){await link173(d,x,{f,m},n);count++}\n }\n if(count)new Notice(count===1?'1 obra vinculada.':count+' obras vinculadas.')\n}\nfunction duplicate150(a,b){"
+        ],
+        [
+          " target=await v.create(path,raw);",
+          " target=await v.create(path,raw);\n if(k==='collection')try{await adopt173(core,target,m)}catch(err){new Notice('Coleção criada. '+err.message)}"
+        ],
+        [
+          " for(const n of todo){\n const name=title(x)+' '+n",
+          " const pool173=this.rows()\n for(const n of todo){\n const found173=await choose173(this,pool173,x.m,{volume:n,author:creator.value.trim(),format:fmt.value})\n if(found173===false)continue\n if(found173){await link173(this,found173,x,n);count++;continue}\n const name=title(x)+' '+n"
+        ],
+        [
+          "let saved=0,missing=0,ignored=0",
+          "let saved=0,missing=0,ignored=0,linked173=0;log.links=[]"
+        ],
+        [
+          " if(works.some(x=>duplicate150(m,x))){ignored++;continue}",
+          " const n173=slot173(m)\n if(works.some(x=>blocked173(m,x))){ignored++;continue}\n if(m.collection&&groups.filter(g=>brWords(g.m.title)===brWords(m.collection)).length>1)throw Error('Há mais de uma coleção com esse nome.')"
+        ],
+        [
+          " if(group&&m.volume&&works.some(x=>x.collection===group.f.path&&String(x.volume||'').localeCompare(m.volume,'pt',{numeric:true})===0)){ignored++;continue}",
+          " if(group&&n173&&works.some(x=>x.collection===group.f.path&&slot173(x)===n173)){ignored++;continue}\n const found173=m.collection&&n173?await choose173(d,rows,group?.m||{title:m.collection},m,items.filter(i=>i.collection===m.collection)):null\n if(found173===false||!found173&&works.some(x=>duplicate150(m,x))){ignored++;continue}"
+        ],
+        [
+          " let art=m.art,cover=''\n if(!art&&m.url)try{art=await crop(d.app,await image150(m),{auto150:true});if(!(art instanceof Blob))throw Error()}catch{missing++;art=null}\n if(m.collection&&!group){\n const meta={title:m.collection,type:'collection',date:date()};if(m.groupTotal)meta.total=+m.groupTotal\n group={m:meta,f:{path:await create('Coleções',m.collection,writeDoc(meta,''))}};groups.push(group)\n }\n",
+          " if(m.collection&&!group){\n const meta={title:m.collection,type:'collection',date:date()};if(m.groupTotal)meta.total=+m.groupTotal\n group={m:meta,f:{path:await create('Coleções',m.collection,writeDoc(meta,''))}};groups.push(group)\n }\n if(found173){await link173(d,found173,group,n173,batch?log:null);linked173++;continue}\n let art=m.art,cover=''\n if(!art&&m.url)try{art=await crop(d.app,await image150(m),{auto150:true});if(!(art instanceof Blob))throw Error()}catch{missing++;art=null}\n"
+        ],
+        [
+          "return saved+(saved===1?' ficha criada':' fichas criadas')",
+          "return saved+(saved===1?' ficha criada':' fichas criadas')+(linked173?' · '+linked173+(linked173===1?' obra vinculada':' obras vinculadas'):'')"
+        ],
+        [
+          "saved+ignored+1",
+          "saved+ignored+linked173+1"
+        ],
+        [
+          "seen.some(b=>duplicate150(b,x.m))",
+          "seen.some(b=>blocked173(x.m,b))"
+        ],
+        [
+          "core.rows().some(r=>r.m.type==='work'&&duplicate150(m,r.m))",
+          "core.rows().some(r=>r.m.type==='work'&&blocked173(m,r.m))"
+        ],
+        [
+          "core.rows().some(x=>x.m.type==='work'&&duplicate150(m,x.m))",
+          "core.rows().some(x=>x.m.type==='work'&&blocked173(m,x.m))"
+        ],
+        [
+          "if(!journal?.files?.length)",
+          "if(!journal?.files?.length&&!journal?.links?.length)"
+        ],
+        [
+          "journal.files.length+' arquivos. Fichas alteradas",
+          "journal.files.length+' arquivos. '+(journal.links?.length?journal.links.length+' vínculo(s) a desfazer. ':'')+'Fichas alteradas"
+        ],
+        [
+          " const pending=[]\n for(const {path,sum} of [...journal.files].reverse()){",
+          " const pending=[],protected173=new Set(),restored173=new Map()\n let undone173=0\n for(const link of journal.links||[]){\n const f=v.getAbstractFileByPath(link.path)\n if(!f||!/^Obras\\/[^/\\\\]+\\.md$/.test(link.path)){protected173.add(link.group);continue}\n try{\n await d.app.fileManager.processFrontMatter(f,b=>{\n if(!['obra','work'].includes(b.type)||b.collection!==link.group||b.volume!==link.n||link.collection)throw Error('Vínculo alterado.')\n for(const k of ['collection','volume'])if(link[k]===undefined)delete b[k];else b[k]=link[k]\n })\n restored173.set(link.path,link.group);undone173++\n }catch{protected173.add(link.group)}\n }\n journal.links=[]\n for(const {path,sum} of [...journal.files].reverse()){"
+        ],
+        [
+          "if(used||d.rows().some(x=>x.f.path!==path",
+          "if(protected173.has(path)||used||d.rows().some(x=>restored173.get(x.f.path)!==path&&x.f.path!==path"
+        ],
+        [
+          "count+' arquivos na lixeira · '",
+          "(undone173?undone173+' vínculo(s) desfeito(s) · ':'')+count+' arquivos na lixeira · '"
+        ],
+        [
+          "As fichas existentes serão mantidas. Sem edição confirmada",
+          "Obras avulsas reconhecidas serão vinculadas com o acervo atual. Sem edição confirmada"
+        ],
+        [
+          ":manual1517(this,k,parent,k==='obra'&&!parent?picker:null)",
+          ":k==='obra'&&!parent?intake150(this,false,picker):manual1517(this,k,parent,null)"
+        ],
+        [
+          "callback:()=>new Entry(this,k).open()",
+          "callback:()=>k==='obra'?intake150(this):new Entry(this,k).open()"
+        ],
+        [
+          " action(tools,'plus','Nova Obra',()=>{const entry=new Entry(this,'obra');entry.seed1516={creator:a.name};entry.open()})",
+          " action(tools,'plus','Nova Obra',()=>intake150(this,false,null,null,'',false,false,'',a.name))"
+        ],
+        [
+          "seriesMode=false,size1517=''){",
+          "seriesMode=false,size1517='',creator173=''){"
+        ],
+        [
+          " function resolveGroup(m){",
+          " function resolveGroup(m){\n if(creator173&&!m.author)m.author=creator173"
+        ],
+        [
+          "manual1517(core,'obra',null,other)",
+          "manual1517(core,'obra',null,other,creator173)"
+        ],
+        [
+          "function manual1517(core,k,parent,other){",
+          "function manual1517(core,k,parent,other,creator173){"
+        ],
+        [
+          " entry.other1517=other",
+          " if(creator173)entry.seed1516={creator:creator173}\n entry.other1517=other"
+        ],
+        [
+          "()=>edit(draft150(seed))",
+          "()=>edit(resolveGroup(draft150(seed)))"
+        ],
+        [
+          "Obra e Coleção abrem a Importação Inteligente.",
+          "**Adicionar Obra**, **Nova Obra** e a criação de coleções abrem a Importação Inteligente. **Novo Volume** mantém a coleção selecionada no cadastro manual."
+        ],
+        [
+          " const prior170={\"Changelog\": [\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\", \"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\", \"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\"], \"Organização\": [\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\", \"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\", \"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\"], \"Guia de uso\": [\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\", \"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\", \"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\", \"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\", \"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\", \"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\"], \"Guia de estilo\": [\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\", \"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\", \"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\"], \"Testes e manutenção\": [\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\", \"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\", \"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\"], \"Verificação\": [\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\", \"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\", \"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\"]}",
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 1.7.2",
+          "# Histórico de Versões\\n\\n## 1.7.3\\n\\n- Vinculação de obras avulsas na criação, importação e inclusão em lote de volumes.\\n- Importação Inteligente por padrão em Adicionar Obra e Nova Obra.\\n\\n## 1.7.2"
+        ],
+        [
+          "# Guia de uso · 1.7.2",
+          "# Guia de uso · 1.7.3\\n\\n## Obras Avulsas\\n\\nAo criar ou importar uma coleção, as fichas reconhecidas são vinculadas sem perder o acervo, a avaliação ou o histórico. Em caso de dúvida, escolha a ficha ou use **Pular Volume**. Uma obra sem numeração e sem ISBN correspondente pode ser sugerida como primeiro volume. Para outro número, edite a obra e selecione a coleção e o volume."
+        ],
+        [
+          "Documentação · v1.7.2",
+          "Documentação · v1.7.3"
+        ],
+        [
+          "Diagnóstico · 1.7.2",
+          "Diagnóstico · 1.7.3"
+        ],
+        [
+          "VERSION140='1.7.2",
+          "VERSION140='1.7.3"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "3f4cd508541b963b85db35c2b708eaf289bfa6f2f8572de5d0bcc6dcc0e157c6",
+      "after": "460d10d3b9aa240e4ea6ba2ea6393214f922bf79b463b7cf68890ffd64ede772",
+      "edits": [
+        [
+          "1.7.2",
+          "1.7.3"
+        ]
+      ]
+    }
+  ]
+}

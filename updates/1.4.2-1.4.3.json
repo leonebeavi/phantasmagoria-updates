@@ -1,0 +1,105 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.4.2",
+  "to": "1.4.3",
+  "files": [
+    {
+      "key": "core",
+      "before": "adf8375b784126025af2f39befb711094e12e08339f95ef0df4d9c231bdd26e2",
+      "after": "bbf635570cef42f7e0bcbe6f2ac448a9eefee3d4d4570987fdc651a2fd0eff4c",
+      "edits": [
+        [
+          "Documentação · v1.4.2",
+          "Documentação · v1.4.3"
+        ],
+        [
+          "Diagnóstico · 1.4.2",
+          "Diagnóstico · 1.4.3"
+        ],
+        [
+          "const VERSION140='1.4.2'",
+          "const VERSION140='1.4.3'"
+        ],
+        [
+          " if(!asJSON&&Object.hasOwn(art140,raw)&&art140[raw])return new Blob([Uint8Array.from(atob(art140[raw]),c=>c.charCodeAt(0))],{type:'image/jpeg'})\n",
+          ""
+        ],
+        [
+          ",names132=[],art140={}",
+          ",names132=[]"
+        ],
+        [
+          ";art140=data.art||{}",
+          ";delete data.art"
+        ],
+        [
+          " const art={},gar=rows.find(r=>r[1]==='9786555982497')\n if(gar){\n gar[7]=gar[3];gar[3]=js.match(/gar132\\.url='([^']+)'/)?.[1]||gar[3]\n art[gar[3]]=js.match(/const garBytes132='([^']+)'/)?.[1]\n }\n",
+          ""
+        ],
+        [
+          " art[url]=js.match(/const pnLagBytes='([^']+)'/)?.[1]\n",
+          ""
+        ],
+        [
+          "return valid140({schema:1,rows,art})",
+          "return valid140({schema:1,rows})"
+        ],
+        [
+          "try{await load140(this)}",
+          "try{await load140(this);await clean143(this)}"
+        ],
+        [
+          "this.panels=new Set();this.startReaders();this.setupUpdates();this.recent=settings.recent||[];",
+          "this.panels=new Set();this.startReaders();this.setupUpdates();this.recent=settings.recent||[];schedule143(this);"
+        ],
+        [
+          "if(old!==null){valid140(JSON.parse(old));await verified140(ad,p+'.bak',old)}",
+          "if(old!==null){const prev=valid140(JSON.parse(old));if(JSON.stringify(prev.rows)!==JSON.stringify(data.rows)||!await ad.exists(p+'.bak'))await verified140(ad,p+'.bak',old)}"
+        ],
+        [
+          "async function refresh140(d,report,stop=()=>false,get=fetchCoverURL){\n const raw=await file140(d.app.vault.adapter,cat140(d))\n const base=raw===null?{schema:1,rows:[]}:valid140(JSON.parse(raw))\n const map=new Map(base.rows.map(r=>[r[1],r])),pending=[...feeds140],summary=[]\n let ok=0\n async function worker(){\n while(pending.length&&!stop()){\n const k=pending.shift(),label=brHosts[k][0],ids=new Set()\n let fails=0,added=0\n for(let n=1;n<=({pn:6,dark:3,ro:5,ant:3,rec:5,harp:5,sex:4,ale:2,ven:2}[k]);n++){\n if(stop())return\n report(label+' · Página '+n+' · '+count140(map.size-base.rows.length))\n try{\n const data=await get(page140(k,n),k==='pn'?'html':true)\n if(k!=='pn'&&(data.products||data).length===0)break\n const rows=parse140(k,data)\n if(!rows.length)throw Error('Formato inesperado')\n for(const r of rows){ids.add(r[1]);if(!map.has(r[1])){map.set(r[1],r);added++}}\n if(k!=='pn'&&(data.products||data).length<({v:50,w:100,s:250}[brHosts[k][2]]))break\n }catch{fails++;if(k!=='pn'||n>=2)break}\n }\n if(ids.size)ok++\n summary.push(label+' · '+(ids.size?count140(added)+(fails?' (parcial)':''):'sem dados válidos'))\n }\n }\n await Promise.all([worker(),worker()])\n if(stop())return 'Cancelado. Catálogo preservado.'\n if(ok)await save140(d,{...base,rows:[...map.values()],date:new Date().toISOString(),summary},raw)\n return (ok?count140(map.size-base.rows.length)+' · '+map.size+' no catálogo':'Nenhuma fonte respondeu com edições válidas. Catálogo preservado.')+'\\n'+summary.join('\\n')\n}\n",
+          "function supplement143(data){\n const seen=new Set()\n if(data?.schema!==1||!Number.isSafeInteger(data.revision)||data.revision<1||!Array.isArray(data.editions)||data.editions.length>4000)throw Error('Catálogo complementar incompatível.')\n function url(v){\n const u=new URL(v)\n if(u.protocol!=='https:'||u.username||u.password||u.port||!/^([a-z0-9-]+\\.)+[a-z]{2,}$/i.test(u.hostname)||/\\.(local|internal|localhost)$/.test(u.hostname))throw Error('URL inválida.')\n return u.href\n }\n for(const x of data.editions){\n if(typeof x.isbn!=='string'||!/^978(65|85)/.test(x.isbn)||isbnBR(x.isbn)!==x.isbn||seen.has(x.isbn))throw Error('ISBN inválido ou repetido.')\n seen.add(x.isbn)\n for(const k of ['title','publisher','author'])if(x[k]!=null&&(typeof x[k]!=='string'||!x[k].trim()||x[k].length>600||/[<>]/.test(x[k])))throw Error('Texto inválido.')\n if(!validLaunch(x.release)||x.pages!=null&&(!Number.isInteger(x.pages)||x.pages<1||x.pages>9999))throw Error('Data ou paginação inválida.')\n url(x.source);if(x.cover)url(x.cover)\n }\n return data\n}\nfunction merge143(map,r,curated=false){\n const old=map.get(r[1])\n if(!old){if(r[0]&&r[2]&&r[3])map.set(r[1],r.map(v=>v||''));return}\n const next=old.slice()\n for(const i of [0,2,3,4,5,6,7]){\n if(!r[i]||old[i]===r[i])continue\n if(i===5&&old[i]&&String(old[i]).length>String(r[i]).length)continue\n if(!curated&&i===4&&old[i]&&authorsOf(old[i]).length>authorsOf(r[i]).length)continue\n if(!curated&&i===2&&old[i]&&feeds140.some(k=>brHosts[k][0]===r[i])&&old[i]!==r[i])continue\n while(next.length<i)next.push('')\n next[i]=r[i]\n }\n map.set(r[1],next)\n}\nasync function refresh140(d,report,stop=()=>false,get=fetchCoverURL,download=remote141){\n const raw=await file140(d.app.vault.adapter,cat140(d))\n const base=raw===null?{schema:1,rows:[]}:valid140(JSON.parse(raw))\n const map=new Map(base.rows.map(r=>[r[1],r])),pending=[...feeds140],summary=[],results={}\n let overlay=base.overlay,remoteOK=false,ok=0\n try{\n report('Consultando catálogo complementar…')\n const next=supplement143(JSON.parse(await download('catalogo.json',950000)))\n if(next.revision<(overlay?.revision||0))throw Error()\n overlay=next;remoteOK=true\n }catch{}\n const caps={pn:20,dark:26,ro:10,ant:6,rec:9,harp:9,sex:8,ale:5,ven:5}\n async function worker(){\n while(pending.length&&!stop()){\n const k=pending.shift(),label=brHosts[k][0],ids=new Map(),finished=new Set()\n let fails=0\n for(let n=1;n<=caps[k];n++){\n if(stop())return\n if(k==='pn'&&finished.has(n%2))continue\n report(label+' · Página '+n)\n try{\n const data=await get(page140(k,n),k==='pn'?'html':true)\n if(k!=='pn'&&(data.products||data).length===0)break\n const rows=parse140(k,data)\n if(!rows.length&&k!=='pn'&&k!=='dark')throw Error()\n const size=ids.size\n for(const r of rows)if(!ids.has(r[1]))ids.set(r[1],r)\n if(k==='pn'){\n if(!rows.length||ids.size===size||data.split('product-image-photo').length<25)finished.add(n%2)\n if(!rows.length&&!data.includes('product-image-photo'))fails++\n if(finished.size===2)break\n }else if((data.products||data).length<({v:50,w:100,s:250}[brHosts[k][2]]))break\n }catch{fails++;if(k!=='pn')break;finished.add(n%2)}\n }\n results[k]={ids,fails,label}\n }\n }\n await Promise.all([worker(),worker()])\n if(stop())return 'Cancelado. Catálogo preservado.'\n for(const k of feeds140){\n const {ids,fails,label}=results[k]\n if(ids.size)ok++\n for(const r of ids.values())merge143(map,r)\n summary.push(label+' · '+(ids.size?ids.size+' ISBNs'+(fails?' (parcial)':''):'sem dados válidos'))\n }\n if(overlay)for(const x of supplement143(overlay).editions)merge143(map,[x.title,x.isbn,x.publisher,x.cover,x.author,x.release,x.pages],true)\n summary.unshift('GitHub · '+(overlay?'Revisão '+overlay.revision+(remoteOK?'':' (cópia local)'):'indisponível'))\n const changed=base.rows.filter(r=>JSON.stringify(r)!==JSON.stringify(map.get(r[1]))).length\n const headline=count140(map.size-base.rows.length)+' · '+changed+(changed===1?' atualizada':' atualizadas')+' · '+map.size+' no catálogo'\n const success=!!(ok||remoteOK)&&map.size>0\n if(success){\n const now=new Date().toISOString()\n const data={...base,rows:[...map.values()],overlay,date:now,summary:[headline,...summary],auto143:now,retry143:!remoteOK||!ok}\n delete data.art\n await save140(d,data,raw)\n }\n return (success?headline:'Nenhuma fonte respondeu com edições válidas. Catálogo preservado.')+'\\n'+summary.join('\\n')\n}\nconst periods143={'Diária':1,'Semanal':7,'Mensal':30,'Manual':0}\nfunction due143(d,now){\n const days=periods143[d.settings.period143]??7\n const last=Date.parse(d.catalog140?.auto143||'')\n return days>0&&(!Number.isFinite(last)||now-last>=(d.catalog140?.retry143?6:days*24)*3600000)&&now>=(d.next143||0)\n}\nfunction schedule143(d){\n let dead=false\n const tick=async()=>{\n if(dead||document.hidden||navigator.onLine===false||d.busy140||d.updating||d.restart140||d.sync143||!due143(d,Date.now()))return\n d.next143=Date.now()+6*3600000\n const job=d.sync143={message:'Consultando fontes…',cancel:false}\n try{\n job.result=await refresh140(d,s=>job.message=s,()=>dead||job.cancel||d.restart140)\n }catch(e){job.result='Sincronização interrompida · '+e.message}\n finally{d.sync143=null;job.finish?.(job.result)}\n }\n const timer=window.setTimeout(tick,15000)\n d.register(()=>{dead=true;window.clearTimeout(timer)})\n d.registerInterval(window.setInterval(tick,15*60000))\n d.registerDomEvent(document,'visibilitychange',tick)\n d.registerDomEvent(window,'online',tick)\n}\nasync function clean143(d){\n const ad=d.app.vault.adapter,p=cat140(d)\n for(const path of [p+'.bak',p]){\n const old=await file140(ad,path)\n if(!old)continue\n const data=valid140(JSON.parse(old))\n if(!data.art)continue\n delete data.art\n if(await ad.read(path)!==old)throw Error('Catálogo alterado durante a migração.')\n try{await verified140(ad,path,JSON.stringify(data))}catch(e){await verified140(ad,path,old);throw e}\n }\n}\n"
+        ],
+        [
+          "String(year||'').match(/\\b(?:19|20)\\d\\d\\b/)?.[0]||''",
+          "date143(year)"
+        ],
+        [
+          "function parse140(k,data){",
+          "function date143(year){\n const value=launch(String(year||'').replace(/\\./g,'/').split('T')[0])\n return validLaunch(value)?value:value.match(/\\b(?:19|20)\\d\\d\\b/)?.[0]||''\n}\nfunction parse140(k,data){"
+        ],
+        [
+          " if(mode==='Atualizar Catálogo'){",
+          " if(mode==='Atualizar Catálogo'){\n const pref=controls(),frequency=formField(pref,'Atualização Automática',d.settings.period143||'Semanal',Object.keys(periods143))\n frequency.parentElement.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted)'\n master(frequency,'select')\n frequency.onchange=()=>{d.settings.period143=frequency.value;d.save();if(d.sync143&&frequency.value==='Manual')d.sync143.cancel=true}\n const automatic=d.sync143\n if(automatic){\n set('Atualização automática em andamento · '+automatic.message)\n automatic.finish=t=>{if(!closed)set(t)}\n button(pref,'Cancelar',()=>{automatic.cancel=true;set('Cancelando…')})\n return\n }"
+        ],
+        [
+          " if(d.updating||d.busy140)return new Notice('Aguarde a operação atual.')",
+          " if(d.updating||d.busy140||d.sync143)return new Notice('Aguarde a operação atual.')"
+        ],
+        [
+          "if(this.updating||this.busy140||this.restart140)",
+          "if(this.updating||this.busy140||this.sync143||this.restart140)"
+        ],
+        [
+          "await save140(d,copy,old);set('Catálogo restaurado.')",
+          "await save140(d,copy,old);d.settings.period143='Manual';d.save();set('Catálogo restaurado. Atualização automática pausada.')"
+        ],
+        [
+          "try{set(await refresh140(d,s=>{if(!cancel)set(status()+'\\n'+s)},()=>cancel||closed))}finally{stop.disabled=true}",
+          "stop.style.display='';try{set(await refresh140(d,s=>{if(!cancel)set(status()+'\\n'+s)},()=>cancel||closed))}finally{stop.disabled=true;stop.style.setProperty('display','none','important')}"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "d1e067d5ae0a7717ba8c3f73666892471e5a885bf15023d3c8705ab64ecf5b70",
+      "after": "1228ba92ac97f6b25891ec2efa766b11cdd33608bd8e146e293a728180b476bb",
+      "edits": [
+        [
+          "1.4.2",
+          "1.4.3"
+        ]
+      ]
+    }
+  ]
+}

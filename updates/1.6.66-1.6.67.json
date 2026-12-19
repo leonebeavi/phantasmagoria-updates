@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.66",
+  "to": "1.6.67",
+  "files": [
+    {
+      "key": "core",
+      "before": "fbcb20626670956eb52417c2d7530c78da8e454d23a357799fa1b7d35ca92bb3",
+      "after": "66aabac9a7a3bbc5d2f87e58facca33c2cd7d2bbcafb9f54ac0b40fde6a3013e",
+      "edits": [
+        [
+          " amazon634(card.parentElement,m,true,this,x.f)",
+          " if(target===x)amazon634(card.parentElement,m,true,this,x.f)"
+        ],
+        [
+          " }\n return poster158",
+          " return card\n }\n return poster158"
+        ],
+        [
+          " poster(grid,first,group)\n const card=grid.lastElementChild.lastElementChild",
+          " const card=poster(grid,first,group)"
+        ],
+        [
+          "Documentação · v1.6.66",
+          "Documentação · v1.6.67"
+        ],
+        [
+          "Diagnóstico · 1.6.66",
+          "Diagnóstico · 1.6.67"
+        ],
+        [
+          "VERSION140='1.6.66",
+          "VERSION140='1.6.67"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "a4abcb8da9b4dee06d79af44f40898fda4a88c1a790071182752905c792b4539",
+      "after": "3f17fe0b7f4fc0e06a1177fb801149e6fe28a09bb98cbf3897659a8ee02301ca",
+      "edits": [
+        [
+          "1.6.66",
+          "1.6.67"
+        ]
+      ]
+    }
+  ]
+}

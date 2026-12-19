@@ -1,0 +1,57 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.39",
+  "to": "1.6.40",
+  "files": [
+    {
+      "key": "core",
+      "before": "3ed269fdfc6a85eeec6324a6fc45c40a1ce2c6d8e87a61b49324317ce96afd18",
+      "after": "f312b7382185f680f7d33e6202633b1bcf94eaef10d7d2d3768d2bac56c28a92",
+      "edits": [
+        [
+          " }),true)\n }catch(e){set('Atualização indisponível",
+          " }),true)\n bar.prepend(install)\n }catch(e){set('Atualização indisponível"
+        ],
+        [
+          "author:authorsOf(data.creator)[0]||'',format:data.format",
+          "author:authorsOf(data.creator)[0]||'',publisher:data.publisher||'',format:data.format"
+        ],
+        [
+          "creator:author?.value,isbn:isbn?.value,volume:volume?.value}),[author,format?.element??format,isbn,volume]",
+          "creator:author?.value,publisher:publisher?.value,isbn:isbn?.value,volume:volume?.value}),[author,format?.element??format,isbn,volume,publisher]"
+        ],
+        [
+          " const oshimi=t=>['shuzo oshimi','shuuzou oshimi','shuzou oshimi','oshimi shuzo'].includes(folded(t))",
+          " const variant640=t=>String(t||'').replace(/\\s*\\+\\s*brinde.*$/i,'').replace(/\\b(vol(?:ume)?\\.?|livro|tomo)\\s+([ivx]+)$/i,(_,prefix,n)=>{\n const i=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'].indexOf(n.toUpperCase())\n return i>0?'Vol. '+i:_\n })\n const parsed640=volume150(variant640(name)),base640=parsed640.collection||name\n const number640=Number(q.volume||parsed640.volume||0)\n const writer640=t=>key(t).split(' ').filter(Boolean).sort().join(' ')\n const match640=(title,sub,authors)=>{\n if(!title||q.author&&!authors?.some(a=>writer640(a)===writer640(q.author)))return false\n const a=volume150(variant640(title))\n if(a.volume&&+a.volume!==number640)return false\n if(key(a.collection||title)!==key(base640))return false\n const b=volume150(variant640('Obra '+(sub||'')))\n if(b.volume&&+b.volume!==number640)return false\n return Number(a.volume||b.volume||0)===number640\n }\n if(book&&!series&&key(base640)==='livros de sangue'&&(!q.author||writer640(q.author)==='barker clive')&&(!number640||number640===1)&&\n (q.isbn==='9786555980349'||!q.isbn&&number640===1&&q.author))\n return hit('Numa casa assombrada, Simon McNeal inventa mensagens dos mortos para convencer uma pesquisadora de seus poderes. O que ele não sabe é que escolheu uma casa por onde os mortos de fato passam. É ali que começa a primeira coletânea de contos de horror de Clive Barker.','DarkSide · Livros de Sangue, volume 1 · ISBN 9786555980349',0)\n const oshimi=t=>['shuzo oshimi','shuuzou oshimi','shuzou oshimi','oshimi shuzo'].includes(folded(t))"
+        ],
+        [
+          " if(book&&q.isbn)jobs.push((async()=>{\n const list=await read('https://www.livrariascuritiba.com.br/api/catalog_system/pub/products/search?fq=alternateIds_Ean:'+q.isbn)\n if(!Array.isArray(list))return\n const exact=list.find(x=>x.items?.some(i=>isbnBR(i.ean)===q.isbn))\n if(exact&&/^978(85|65)/.test(q.isbn))return hit(exact.description,'Livrarias Curitiba · ISBN',2)\n })())\n if(book&&!series)jobs.push((async()=>{\n const term=q.isbn?'isbn:'+q.isbn:'intitle:'+name+(q.author?' inauthor:'+q.author:'')\n const data=await read('https://www.googleapis.com/books/v1/volumes?maxResults=10&q='+enc(term))\n for(const row of data?.items||[]){\n const b=row.volumeInfo\n if(!b||!/^pt(-br)?$/i.test(b.language))continue\n if(q.isbn){if(!b.industryIdentifiers?.some(id=>isbnBR(id.identifier)===q.isbn))continue}\n else if(!same(b.title)||q.volume&&Number(volume150(b.title).volume)!==Number(q.volume)||q.author&&!b.authors?.some(a=>key(a)===key(q.author)))continue\n const result=hit(b.description,'Google Books · PT',q.isbn?1:3)\n if(result)return result\n }\n })())\n",
+          " if(book&&!series&&q.isbn&&/^978(85|65)/.test(q.isbn)){\n const pub=key(q.publisher||'').replaceAll(' ','')\n const shops=['mart','cur']\n if(pub.includes('darkside')||!pub)shops.unshift('dark')\n if(pub.includes('companhiadasletras'))shops.unshift('cia')\n for(const shop of shops)jobs.push((async()=>{\n const [label,host]=brHosts[shop]\n const url='https://'+host+'/api/catalog_system/pub/products/search?'\n const rows=await read(url+(shop==='cur'?'fq=alternateIds_Ean:':'ft=')+q.isbn)\n if(!Array.isArray(rows))return\n for(const x of rows){\n const attr=k=>Array.isArray(x[k])?x[k][0]:x[k]\n if(!x.items?.some(i=>isbnBR(i.ean)===q.isbn)&&isbnBR(attr('ISBN'))!==q.isbn)continue\n if(/importado/i.test(attr('Tipo item')||''))continue\n for(const field of ['Sinopse','Resumo','description','descriptionShort','metaTagDescription']){\n const raw=attr(field)\n if(typeof raw!=='string')continue\n const result=hit(raw.replace(/&nbsp;|&#160;/gi,' ').replace(/<br\\s*\\/?>|<\\/p>/gi,' '),label+' · ISBN',shop==='dark'||shop==='cia'?0:2)\n if(result&&!/frete gr[aá]tis|compre agora|adicionar ao carrinho/i.test(result.text))return result\n }\n }\n })())\n }\n if(book&&!series)jobs.push((async()=>{\n const google=async term=>(await read('https://www.googleapis.com/books/v1/volumes?maxResults=12&langRestrict=pt&q='+enc(term)))?.items||[]\n if(q.isbn)for(const row of await google('isbn:'+q.isbn)){\n const b=row.volumeInfo\n if(!/^pt(-br)?$/i.test(b?.language)||!b.industryIdentifiers?.some(id=>isbnBR(id.identifier)===q.isbn))continue\n const result=hit(b.description,'Google Books · ISBN',1)\n if(result)return result\n }\n if(q.isbn&&!q.author)return\n const term='intitle:'+base640+(q.author?' inauthor:'+q.author:'')\n for(const row of await google(term)){\n const b=row.volumeInfo\n if(!/^pt(-br)?$/i.test(b?.language)||!match640(b.title,b.subtitle,b.authors))continue\n const result=hit(b.description,'Google Books · título e autoria',3)\n if(result)return result\n }\n })())\n"
+        ],
+        [
+          "Documentação · v1.6.39",
+          "Documentação · v1.6.40"
+        ],
+        [
+          "Diagnóstico · 1.6.39",
+          "Diagnóstico · 1.6.40"
+        ],
+        [
+          "VERSION140='1.6.39",
+          "VERSION140='1.6.40"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "1afec84f704317585573fca8b72ebd4ea10767466b4d264bc3dae096d7aeef47",
+      "after": "5dae61b7c47e39c5833e186dd6ef68e8b46db3670a433496dc866cad503ea404",
+      "edits": [
+        [
+          "1.6.39",
+          "1.6.40"
+        ]
+      ]
+    }
+  ]
+}

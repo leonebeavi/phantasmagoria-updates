@@ -1,0 +1,65 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.70",
+  "to": "1.6.71",
+  "files": [
+    {
+      "key": "core",
+      "before": "5f1b30a94c0b1cd5209a48a1551bef65a483687d72b6b865d7e87a1d81424de7",
+      "after": "506764cb802a7c7edbffb52a838e00e9b61e179105a955dba6e8625316cae58d",
+      "edits": [
+        [
+          "const clean=t=>t.normalize('NFC').replace(/[\\\\/:*?\"<>|#^[\\]\\x00-\\x1f]/g,' ').replace(/\\s+/g,' ').trim().replace(/^[. ]+|[. ]+$/g,'').slice(0,95);",
+          "const clean=t=>t.normalize('NFC').replace(/[\\\\/:*?\"<>|#^[\\]\\x00-\\x1f]/g,' ').replace(/\\s+/g,' ').trim().replace(/^[. ]+|[. ]+$/g,'').slice(0,95);\nconst moving671=new WeakMap()\nasync function syncPage671(app,f,title){\n const v=app.vault,old=f.path,folder=old.slice(0,old.lastIndexOf('/')+1),name=clean(title)\n if(!name)return\n const stem=folder+name,eq=(a,b)=>a.normalize('NFC').toLowerCase()===b.normalize('NFC').toLowerCase()\n const occupied=p=>v.getAbstractFileByPath(p)||v.getAbstractFileByPathInsensitive?.(p)||v.getMarkdownFiles().find(x=>eq(x.path,p))\n let dest=stem+'.md',n=2\n while(true){\n  const other=occupied(dest)\n  if(!other||other===f)break\n  dest=stem+' ('+(n++)+').md'\n }\n if(dest===old)return\n const rename=path=>app.fileManager.renameFile(f,path)\n try{\n  try{await rename(dest)}catch(err){if(!eq(old,dest)||f.path!==old)throw err}\n  if(f.path===old&&eq(old,dest)){\n   const tmp=folder+'ph-rename-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.md'\n   if(occupied(tmp))throw Error()\n   moving671.set(f,{old,tmp})\n   try{\n    await rename(tmp)\n    if(occupied(dest))throw Error()\n    await rename(dest)\n   }catch(err){\n    if(f.path===tmp)await rename(old)\n    throw err\n   }finally{moving671.delete(f)}\n  }\n  if(f.path!==dest)throw Error()\n  if(n>2)new Notice('Nome já usado. Página salva como '+f.basename+'.')\n }catch(err){\n  console.error('Phantasmagoria · Renomear página',err)\n  new Notice('Ficha salva. Não foi possível renomear a página. Confira '+f.path+'.',9000)\n }\n}\n"
+        ],
+        [
+          " const changed=!log&&t&&t!==(core.meta(f).title||f.basename);\n const dest=changed&&clean(t)?f.path.slice(0,f.path.lastIndexOf('/')+1)+clean(t)+'.md':f.path;\n const ren=dest!==f.path&&!v.getAbstractFileByPath(dest);\n",
+          ""
+        ],
+        [
+          " if(ren)try{await this.app.fileManager.renameFile(f,dest)}catch{new Notice('Título salvo. O nome do arquivo foi mantido.')}",
+          " if(!log&&t&&t!==previous671)await syncPage671(this.app,f,t)"
+        ],
+        [
+          " if(f)await v.process(f,s=>{if(s!==original)throw Error('A ficha mudou. Reabra o editor.');const doc=splitDoc(s);return writeDoc({...doc.m,...data},doc.body)})",
+          " if(f){await v.process(f,s=>{if(s!==original)throw Error('A ficha mudou. Reabra o editor.');const doc=splitDoc(s);return writeDoc({...doc.m,...data},doc.body)})\n await syncPage671(this.app,f,title)\n }"
+        ],
+        [
+          " const map=v=>typeof v==='string'&&(v===old||v.startsWith(old+'/'))?file.path+v.slice(old.length):v;",
+          " const path671=file.path,move=moving671.get(file)\n if(move&&path671===move.tmp)return\n if(move&&old===move.tmp){old=move.old;if(old===path671)return}\n const map=v=>typeof v==='string'&&(v===old||v.startsWith(old+'/'))?path671+v.slice(old.length):v;"
+        ],
+        [
+          "if(!['work','note','quote'].includes(m.type))continue;",
+          "if(!['work','note','quote','idea','thought','collection'].includes(m.type))continue;"
+        ],
+        [
+          "const originalCreator666=m.creator;",
+          "const previous671=m.title||m.titulo||f?.basename,originalCreator666=m.creator;"
+        ],
+        [
+          "Documentação · v1.6.70",
+          "Documentação · v1.6.71"
+        ],
+        [
+          "Diagnóstico · 1.6.70",
+          "Diagnóstico · 1.6.71"
+        ],
+        [
+          "VERSION140='1.6.70",
+          "VERSION140='1.6.71"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "af3135e976a32c49b3998323e4aa1890bc89f87d0c374887500016e91eca47ff",
+      "after": "a551f9d430db66cba30f6af707f8ce0e9097a613ab240ccc75d3c03609341304",
+      "edits": [
+        [
+          "1.6.70",
+          "1.6.71"
+        ]
+      ]
+    }
+  ]
+}

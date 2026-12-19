@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.58",
+  "to": "1.6.59",
+  "files": [
+    {
+      "key": "core",
+      "before": "72cbb641e27b7d74ad39d5f58b7d0ade5a9e65a06a0356b9be3cb67c1a3dece5",
+      "after": "a559da22b6d8cfd617e7a36216278428f9e09f99a2bdea541dc0058c677e69bd",
+      "edits": [
+        [
+          " .ph-home .copy650 header{display:flex;gap:2px 10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}",
+          " .ph-home .updates650 .copy650{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}\n .ph-home .updates650 .copy650 header{display:contents}\n .ph-home .updates650 .copy650 time{order:1;margin-inline-start:auto;flex:none}\n .ph-home .updates650 .copy650 :is(strong,small,div){min-width:0;overflow:hidden;text-overflow:ellipsis}\n .ph-home .updates650 .copy650 strong{flex:0 1 auto}\n .ph-home .updates650 .copy650 small{flex:none;max-width:40%}\n .ph-home .updates650 .copy650 small::before{content:'·';margin-right:7px}\n .ph-home .updates650 .copy650>div{flex:1 1 0;font-size:11px;line-height:inherit}\n @container(max-width:430px){\n .ph-home .updates650 .copy650{gap:5px}\n .ph-home .updates650 .copy650 :is(small span,div){display:none}\n .ph-home .updates650 .copy650 small{max-width:36%}\n .ph-home .updates650 .copy650 time{font-size:10px}\n }"
+        ],
+        [
+          "width:100%;padding:9px 12px!important;display:grid!important;grid-template-columns:18px minmax(0,1fr)",
+          "width:100%;padding:8px 12px!important;display:grid!important;grid-template-columns:18px minmax(0,1fr)"
+        ],
+        [
+          "Documentação · v1.6.58",
+          "Documentação · v1.6.59"
+        ],
+        [
+          "Diagnóstico · 1.6.58",
+          "Diagnóstico · 1.6.59"
+        ],
+        [
+          "VERSION140='1.6.58",
+          "VERSION140='1.6.59"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "76f6cf9b2914fc31438eaf803aa3a37fb91bd936f9d82556fff24ce108fca5f8",
+      "after": "6430c4a38e8a7d36465ec6b5aa65204c5551bf455a56137722df11033dd5ef19",
+      "edits": [
+        [
+          "1.6.58",
+          "1.6.59"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.12",
+  "to": "1.5.13",
+  "files": [
+    {
+      "key": "core",
+      "before": "f584e554f6c266e57aecb4fec2db21d9cfc79da1d05b5c94fc476443503f4d7c",
+      "after": "f15a1704d1aee5f1599611aad65b3fa6ab30701473cb61fa9ba6b9c903434dd4",
+      "edits": [
+        [
+          "Documentação · v1.5.12",
+          "Documentação · v1.5.13"
+        ],
+        [
+          "Diagnóstico · 1.5.12",
+          "Diagnóstico · 1.5.13"
+        ],
+        [
+          "const VERSION140='1.5.12'",
+          "const VERSION140='1.5.13'"
+        ],
+        [
+          "@keyframes sway1512{0%,100%{rotate:0deg}25%{rotate:-1.35deg}75%{rotate:1.35deg}}",
+          "@keyframes sway1512{from{rotate:1.35deg}to{rotate:-1.35deg}}"
+        ],
+        [
+          "animation:sway1512 4s ease-in-out infinite",
+          "animation:sway1512 800ms ease-in-out -400ms infinite alternate"
+        ],
+        [
+          "background:linear-gradient(180deg,transparent 58%,var(--wash158));border-radius:7px;",
+          "background:linear-gradient(132deg,#eee6ff12,transparent 46%,#ddd2ff06 70%,transparent 85%),linear-gradient(180deg,transparent 55%,var(--wash158)),#18171bb8;\n border-color:#d9cdf425;box-shadow:inset 0 1px 0 #fff1,inset 1px 0 0 #ffffff07,0 4px 12px -4px #0007;\n -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border-radius:7px;"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "f01cff497cf8f09d1d7f945c2f7d73e4f66a908425b6b17134178e1823f656a5",
+      "after": "9a5309ce73248282eaff80467f29a0c93b750971e55e48a1ec56a0d1486883ba",
+      "edits": [
+        [
+          "\"version\": \"1.5.12\"",
+          "\"version\": \"1.5.13\""
+        ]
+      ]
+    }
+  ]
+}

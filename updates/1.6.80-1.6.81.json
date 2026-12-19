@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.80",
+  "to": "1.6.81",
+  "files": [
+    {
+      "key": "core",
+      "before": "d4d931684b41d61db82c9725c2a593c441fae20fa6b8d1eea6739d5800a31f4d",
+      "after": "47a88b908a6560d7d1c57bff43a18bd59e069f2f4e13fcc6ad317e9765bdf61d",
+      "edits": [
+        [
+          " if(key==='star'){\n const tip='Média das notas atuais das obras avaliadas com registro no filtro selecionado. Cada obra conta uma vez.'\n cell.title=tip;cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label','Nota Média · '+v+'. '+tip)\n cell.onclick=()=>new Notice(tip);cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cell.click()}}\n }\n",
+          ""
+        ],
+        [
+          "Toque em Nota Média para consultar o cálculo. A média considera",
+          "A Nota Média considera"
+        ],
+        [
+          "Documentação · v1.6.80",
+          "Documentação · v1.6.81"
+        ],
+        [
+          "Diagnóstico · 1.6.80",
+          "Diagnóstico · 1.6.81"
+        ],
+        [
+          "VERSION140='1.6.80",
+          "VERSION140='1.6.81"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "499dc0deb23ba53645a1c3276eee3d0d5201e89b620a5c3d924e0b302422a069",
+      "after": "b3e284a7c1d18cc83c6b9fd0bdc88087c189663af7ccdc0cc91d84ecaf338677",
+      "edits": [
+        [
+          "1.6.80",
+          "1.6.81"
+        ]
+      ]
+    }
+  ]
+}

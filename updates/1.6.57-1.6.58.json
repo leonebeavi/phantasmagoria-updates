@@ -1,0 +1,153 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.57",
+  "to": "1.6.58",
+  "files": [
+    {
+      "key": "core",
+      "before": "515874a030a034a74fd754978b986a92062e0b04f7861c090183bc310ed1102a",
+      "after": "72cbb641e27b7d74ad39d5f58b7d0ade5a9e65a06a0356b9be3cb67c1a3dece5",
+      "edits": [
+        [
+          " c.createEl('style',{text:`\n .modal.ph-form-modal.ph-work154{width:min(960px,96vw)!important}\n .ph-work154 .ph-fields> :is(.ph-main154,.ph-side154){display:grid;gap:11px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start}\n @container(min-width:740px){\n .ph-work154 .ph-form .ph-fields input::placeholder{font-size:12px}\n .modal.ph-work154 .ph-form .ph-fields label select{height:34px!important;min-height:34px!important;max-height:34px!important;border-radius:6px!important;padding-block:0!important}\n .ph-work154 .ph-form .ph-side154 .v-cover label input{height:34px!important}\n .ph-work154 .ph-form .ph-fields{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}\n .ph-work154 .ph-fields>.ph-side154{border-inline-start:1px solid var(--line);padding-inline-start:20px}\n .ph-work154 .ph-side154>.ph-pair{grid-template-columns:minmax(0,1fr);gap:11px}\n .ph-work154 .ph-side154 .v-cover{gap:9px}\n .ph-work154 .ph-side154 .v-cover>img:not([hidden]){width:24%}\n .ph-work154 .ph-main154>.ph-rating{align-items:start}\n .ph-work154 .ph-main154 .ph-choice{align-items:center;min-height:34px}\n .ph-work154 .ph-fields>.ph-main154{grid-template-rows:auto auto auto 1fr}\n .ph-work154 .ph-fields>.ph-main154:has(>.ph-pair){grid-template-rows:auto auto auto auto 1fr}\n .ph-work154 .ph-main154>.ph-wide{align-items:stretch}\n .ph-work154 .ph-main154>.ph-wide label{grid-template-rows:auto 1fr}\n .ph-work154 .ph-main154>.ph-wide textarea{height:100%!important;min-height:78px}\n }\n `})",
+          " editorLayout658(this)"
+        ],
+        [
+          "class Entry extends Modal{",
+          "function editorLayout658(modal){\n modal.modalEl.addClass('ph-work154')\n const c=modal.contentEl\n c.createEl('style',{text:`\n .modal.ph-form-modal.ph-work154{width:min(960px,96vw)!important}\n .ph-work154 .ph-fields> :is(.ph-main154,.ph-side154){display:grid;gap:11px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start}\n @container(min-width:740px){\n .ph-work154 .ph-form .ph-fields input::placeholder{font-size:12px}\n .modal.ph-work154 .ph-form .ph-fields label select{height:34px!important;min-height:34px!important;max-height:34px!important;border-radius:6px!important;padding-block:0!important}\n .ph-work154 .ph-form .ph-side154 .v-cover label input{height:34px!important}\n .ph-work154 .ph-form .ph-fields{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}\n .ph-work154 .ph-fields>.ph-side154{border-inline-start:1px solid var(--line);padding-inline-start:20px}\n .ph-work154 .ph-side154>.ph-pair{grid-template-columns:minmax(0,1fr);gap:11px}\n .ph-work154 .ph-side154 .v-cover{gap:9px}\n .ph-work154 .ph-side154 .v-cover>img:not([hidden]){width:24%}\n .ph-work154 .ph-main154>.ph-rating{align-items:start}\n .ph-work154 .ph-main154 .ph-choice{align-items:center;min-height:34px}\n .ph-work154 .ph-fields>.ph-main154{grid-template-rows:auto auto auto 1fr}\n .ph-work154 .ph-fields>.ph-main154:has(>.ph-pair){grid-template-rows:auto auto auto auto 1fr}\n .ph-work154 .ph-main154>.ph-wide{align-items:stretch}\n .ph-work154 .ph-main154>.ph-wide label{grid-template-rows:auto 1fr}\n .ph-work154 .ph-main154>.ph-wide textarea{height:100%!important;min-height:78px}\n }\n\n .ph-work154 .ph-fields>.ph-main154.entity658{grid-template-rows:auto auto minmax(106px,1fr)}\n .ph-work154 .entity658 .ph-rating{grid-template-columns:1fr}\n .ph-work154 .entity658 .summary658,.ph-work154 .entity658 .summary658 label{align-items:stretch;min-height:0}\n .ph-work154 .entity658 .summary658 label{grid-template-rows:auto minmax(0,1fr)}\n .ph-work154 .entity658 .summary658 textarea{height:100%!important;min-height:106px!important}\n .ph-work154 .ph-side154 .v-actions button.v-web.pd-control span{display:none}\n .ph-work154 .ph-side154 .v-actions button.v-web.pd-control{width:32px!important;padding:0!important}\n `})\n}\nfunction collectionData658(m,base={}){\n return {...base,creator:m.creator||base.creator,format:m.format||base.format,publisher:m.publisher||base.publisher}\n}\nclass Entry extends Modal{"
+        ],
+        [
+          " this.modalEl.addClass('ph-work154')\n const main154",
+          " const main154"
+        ],
+        [
+          "const data=kind==='collection'?first:m",
+          "const data=kind==='collection'?collectionData658(m,first):m"
+        ],
+        [
+          "const seed=vs.find(w=>w.m.owned)?.m||vs[0].m",
+          "const seed=collectionData658(m,vs.find(w=>w.m.owned)?.m||vs[0].m)"
+        ],
+        [
+          " const a=row(k==='collection'?'wide':'twoone');",
+          " const main658=k==='collection'?form.createDiv({cls:'ph-main154 entity658'}):null\n const a=main658?main658.createDiv({cls:'ph-line ph-wide'}):row('twoone');"
+        ],
+        [
+          " summary=formField(row('wide'),'Resumo',m.summary,null,'textarea')\n summary.rows=3;summary.style.setProperty('height','90px','important')",
+          " editorLayout658(this)\n const side=form.createDiv({cls:'ph-side154'})\n const base=f?focus625(core.rows().filter(w=>w.m.type==='work'&&w.m.collection===f.path).sort((a,b)=>+a.m.volume-+b.m.volume))?.m||{}:{}\n const meta=main658.createDiv({cls:'ph-line ph-twoone'})\n author=formField(meta,'Autoria ou Canal',m.creator)\n author.placeholder=base.creator||'Automática'\n format=formField(meta,'Formato',m.format||'',[['',base.format?'Auto · '+base.format:'Automático'],...new Set([...media,m.format].filter(Boolean))])\n summary=formField(main658.createDiv({cls:'ph-line ph-wide summary658'}),'Resumo',m.summary,null,'textarea')\n const pub=side.createDiv({cls:'ph-line ph-pair'})\n release=formField(pub,'Lançamento',String(m.release||'').split('-').reverse().join('/'))\n release.placeholder='AAAA · MM/AAAA · DD/MM/AAAA'\n publisher=formField(pub,'Editora ou Estúdio',m.publisher)\n publisher.placeholder=base.publisher||'Automático'\n cover=coverEditor(this,side,m,()=>({name:title.value,creator:author.value||base.creator,format:format.value||base.format,collection658:true}))"
+        ],
+        [
+          "query625('collection',{...m,title:title.value},",
+          "query625('collection',{...m,title:title.value,creator:author.value,format:format.value,publisher:publisher.value},"
+        ],
+        [
+          "if(k==='collection'){m.total=tally;m.summary=summary.value.trim()}",
+          "if(k==='collection'){\n m.total=tally;m.summary=summary.value.trim()\n for(const [key,value] of Object.entries({creator:author.value.trim(),format:format.value,publisher:publisher.value.trim(),release:launch(release.value),cover:cover.value})){\n if(value)m[key]=value\n else delete m[key]\n }\n}"
+        ],
+        [
+          "source=v.getAbstractFileByPath(value.replace",
+          "source=value&&v.getAbstractFileByPath(value.replace"
+        ],
+        [
+          "portrait?'Automático · Iniciais':'Automática · Cor da Categoria'",
+          "portrait?'Automático · Iniciais':info().collection658?'Automática · Volumes':'Automática · Cor da Categoria'"
+        ],
+        [
+          "const form=c.createDiv({cls:'ph-fields'}),pair=()=>form.createDiv({cls:'ph-line ph-pair'})",
+          "editorLayout658(d)\n const form=c.createDiv({cls:'ph-fields'}),main=form.createDiv({cls:'ph-main154 entity658'}),side=form.createDiv({cls:'ph-side154'})\n const pair=()=>main.createDiv({cls:'ph-line ph-pair'})"
+        ],
+        [
+          "const dates=pair(),born=",
+          "const dates=side.createDiv({cls:'ph-line ph-pair'}),born="
+        ],
+        [
+          "const extra=form.createDiv({cls:'ph-line ph-wide'}),field=formField(extra,'Resumo'",
+          "const rate=main.createDiv({cls:'ph-line ph-rating'}).createDiv()\n rate.createEl('span',{text:'Avaliação'})\n const rating=hearts160(rate,m.hearts,true)\n const extra=main.createDiv({cls:'ph-line ph-wide summary658'}),field=formField(extra,'Resumo'"
+        ],
+        [
+          " const rating=hearts160(form,m.hearts,true)",
+          ""
+        ],
+        [
+          "coverEditor(d,form,{cover:m.portrait}",
+          "coverEditor(d,side,{cover:m.portrait}"
+        ],
+        [
+          "button(foot,'Cancelar',()=>d.close())\n const save=button(foot,'Salvar',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{\n const title=name.value",
+          "button(foot,'Fechar',()=>d.close())\n const save=button(foot,'Salvar',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{\n const title=name.value"
+        ],
+        [
+          "if(chosen){\n hero.addClass('has625')",
+          "if(m.cover||chosen){\n hero.addClass('has625')"
+        ],
+        [
+          "cover(art,chosen)",
+          "cover(art,m.cover?x:chosen)"
+        ],
+        [
+          "const creators=[...new Set(volumes.flatMap(v=>authorsOf(v.m.creator)))]",
+          "const creators=m.creator?authorsOf(m.creator):[...new Set(volumes.flatMap(v=>authorsOf(v.m.creator)))]"
+        ],
+        [
+          "if(creators.length===1)byline626(panel,creators[0],profile)",
+          "if(m.creator||creators.length===1)for(const creator of creators)byline626(panel,creator,profile)"
+        ],
+        [
+          "const detail=[chosen?.m.format,chosen?.m.publisher,m.total?",
+          "const detail=[m.format||chosen?.m.format,m.publisher||chosen?.m.publisher,stamp(m.release),m.total?"
+        ],
+        [
+          "mediaIcons[vs[0]?.m.category]",
+          "mediaIcons[group.m.format?categoryOf(group.m.format):vs[0]?.m.category]"
+        ],
+        [
+          "if(vs.length){\n const pile=card.createDiv",
+          "if(x.m.cover||vs.length){\n const pile=card.createDiv"
+        ],
+        [
+          "cover(pile.createDiv({cls:'ph-art'}),ordered[0])",
+          "cover(pile.createDiv({cls:'ph-art'}),x.m.cover?x:ordered[0])"
+        ],
+        [
+          "if(vs.length>1)stack164(art.parentElement,vs)",
+          "if(group.m.cover){art.empty();cover(art,group)}\n if(vs.length>1)stack164(art.parentElement,vs)"
+        ],
+        [
+          "const formats=[...new Set(works.filter(w=>w.m.collection&&lookup(w.m.collection)?.m.type==='collection').map(w=>w.m.format).filter(Boolean))]",
+          "const formats=[...new Set([...groups,...works.filter(w=>w.m.collection&&lookup(w.m.collection)?.m.type==='collection')].map(w=>w.m.format).filter(Boolean))]"
+        ],
+        [
+          "kind.value==='Todos os Tipos'||vs.some(w=>w.m.format===kind.value)",
+          "kind.value==='Todos os Tipos'||x.m.format===kind.value||vs.some(w=>w.m.format===kind.value)"
+        ],
+        [
+          "(a.vs[0]?.m.format||'').localeCompare(b.vs[0]?.m.format||''",
+          "(a.x.m.format||a.vs[0]?.m.format||'').localeCompare(b.x.m.format||b.vs[0]?.m.format||''"
+        ],
+        [
+          "Documentação · v1.6.57",
+          "Documentação · v1.6.58"
+        ],
+        [
+          "Diagnóstico · 1.6.57",
+          "Diagnóstico · 1.6.58"
+        ],
+        [
+          "VERSION140='1.6.57",
+          "VERSION140='1.6.58"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "909b7c4339af5591c395e1a9d83adef2ddd8ee908128102b01642a6d10cc8b65",
+      "after": "76f6cf9b2914fc31438eaf803aa3a37fb91bd936f9d82556fff24ce108fca5f8",
+      "edits": [
+        [
+          "1.6.57",
+          "1.6.58"
+        ]
+      ]
+    }
+  ]
+}

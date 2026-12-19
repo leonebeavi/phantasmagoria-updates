@@ -1,0 +1,53 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.4.3",
+  "to": "1.4.4",
+  "files": [
+    {
+      "key": "core",
+      "before": "bbf635570cef42f7e0bcbe6f2ac448a9eefee3d4d4570987fdc651a2fd0eff4c",
+      "after": "87b3ef2d5d7a02145b2b1e892c463796df1303b7df6b600dd28202d4b616b0fe",
+      "edits": [
+        [
+          "Documentação · v1.4.3",
+          "Documentação · v1.4.4"
+        ],
+        [
+          "Diagnóstico · 1.4.3",
+          "Diagnóstico · 1.4.4"
+        ],
+        [
+          "const VERSION140='1.4.3'",
+          "const VERSION140='1.4.4'"
+        ],
+        [
+          " function sizes(){const s=(fit==='frame'?",
+          " const blur=slider('Desfoque',2,14,7)\n const backdrop=document.createElement('canvas')\n backdrop.width=160;backdrop.height=240\n let cachedRadius=0\n function softBackground(){\n const r=Number(blur.value),W=backdrop.width,H=backdrop.height\n if(r!==cachedRadius){\n const c=backdrop.getContext('2d'),s=1.1*Math.max(W/w,H/h)\n c.fillStyle='#14121a';c.fillRect(0,0,W,H)\n c.imageSmoothingQuality='high'\n c.drawImage(im,(W-w*s)/2,(H-h*s)/2,w*s,h*s)\n // Separable blur with extended edges, independent of Canvas filter support.\n const image=c.getImageData(0,0,W,H),pixels=image.data,tmp=new Uint8ClampedArray(pixels.length)\n function pass(src,dst,length,lines,step,stride){\n for(let line=0;line<lines;line++)for(let channel=0;channel<4;channel++){\n const start=line*stride+channel\n let sum=src[start]*(r+1)\n for(let i=1;i<=r;i++)sum+=src[start+i*step]\n for(let i=0;i<length;i++){\n dst[start+i*step]=sum/(2*r+1)\n sum+=src[start+Math.min(length-1,i+r+1)*step]-src[start+Math.max(0,i-r)*step]\n }\n }\n }\n for(let n=0;n<3;n++){\n pass(pixels,tmp,W,H,4,W*4)\n pass(tmp,pixels,H,W,W*4,4)\n }\n c.putImageData(image,0,0);cachedRadius=r\n }\n ctx.drawImage(backdrop,0,0,800,1200)\n const veil=ctx.createLinearGradient(0,0,0,1200)\n veil.addColorStop(0,'#09081238');veil.addColorStop(.5,'#09081255');veil.addColorStop(1,'#09081270')\n ctx.fillStyle=veil;ctx.fillRect(0,0,800,1200)\n }\n function sizes(){const s=(fit==='soft'?Math.min(704/w,1104/h):fit==='frame'?"
+        ],
+        [
+          " if(fit==='frame'){\n frame();",
+          " if(fit==='soft'){\n softBackground()\n ctx.save()\n ctx.shadowColor='rgba(0,0,0,.54)';ctx.shadowBlur=46;ctx.shadowOffsetY=19\n ctx.fillStyle='#19171b';ctx.fillRect(left,top,a,b)\n ctx.shadowBlur=10;ctx.shadowOffsetY=3;ctx.shadowColor='rgba(0,0,0,.36)'\n ctx.fillRect(left,top,a,b);ctx.restore()\n }else if(fit==='frame'){\n frame();"
+        ],
+        [
+          "['Moldura','frame']].map",
+          "['Moldura','frame'],['Fundo Desfocado','soft']].map"
+        ],
+        [
+          "function mark(){for(const [b,k] of modes)",
+          "function mark(){\n blur.parentElement.style.setProperty('display',fit==='soft'?'grid':'none','important')\n zoom.min=fit==='soft'?70:100\n for(const [b,k] of modes)"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "1228ba92ac97f6b25891ec2efa766b11cdd33608bd8e146e293a728180b476bb",
+      "after": "70c0be16caea34a06fae79d999e6d9ed2a1cae67ae48bd7f096b2f55e3ef8ec9",
+      "edits": [
+        [
+          "1.4.3",
+          "1.4.4"
+        ]
+      ]
+    }
+  ]
+}

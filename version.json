@@ -1,1 +1,10 @@
-{"id":"phantasmagoria-core","version":"1.4.0"}
+{
+  "id": "phantasmagoria-core",
+  "version": "1.4.2",
+  "updates": {
+    "1.4.1": {
+      "to": "1.4.2",
+      "sha256": "4d02dd664d29172e99d1ac1ca22123caeff3fef07354e8a4728df58366a67e70"
+    }
+  }
+}

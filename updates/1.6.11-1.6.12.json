@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.11",
+  "to": "1.6.12",
+  "files": [
+    {
+      "key": "core",
+      "before": "2a8ebe3a0b4337904284f0a9c9b570dc03b67b987b46a136c05dfc6420e1b97f",
+      "after": "f9e50a388c4917239b1613f880741c714823ea793cd73d9019522ab91d49c3f8",
+      "edits": [
+        [
+          "Documentação · v1.6.11",
+          "Documentação · v1.6.12"
+        ],
+        [
+          "Diagnóstico · 1.6.11",
+          "Diagnóstico · 1.6.12"
+        ],
+        [
+          "const VERSION140='1.6.11'",
+          "const VERSION140='1.6.12'"
+        ],
+        [
+          ".ph-home .p11-feature{--ph-ink:var(--hue)}",
+          ".ph-home .p11-feature{--ph-ink:var(--hue)}\n.ph-home.ph-home .p11-feature:is(:hover,:focus-within) button.p9-book{box-shadow:0 7px 16px #0009!important;filter:none!important;border:0!important}\n@media(prefers-reduced-motion:no-preference) and (any-pointer:fine){\n.ph-home .p11-feature button.p9-book{transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease!important;rotate:0deg}\n.ph-home .p11-feature:hover button.p9-book{transform:translateY(-3%) scale(1.075);animation:wave164 680ms ease-in-out -340ms infinite alternate}\n}"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "96463e481ef94ca7d9c58ed6bfcbcd600f66454dd501bdad08c9896af7d7b756",
+      "after": "20c458aedba82269237bd6a11a22818645b8d4510241a2c60a68cda38a5654d4",
+      "edits": [
+        [
+          "\"version\": \"1.6.11\"",
+          "\"version\": \"1.6.12\""
+        ]
+      ]
+    }
+  ]
+}

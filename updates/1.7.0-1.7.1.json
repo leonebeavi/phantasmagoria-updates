@@ -1,0 +1,153 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.0",
+  "to": "1.7.1",
+  "files": [
+    {
+      "key": "core",
+      "before": "7743ebafbfb0049c1634596f60fdec9532d7af2b1be3a1699f16ef372abca8c2",
+      "after": "72011ccd8a7c3a46adc90cbe6d4b811448ca04cbd6f2fb8500e87651c801cbe7",
+      "edits": [
+        [
+          " const search=button(foot,'Buscar Dados',async()=>{\n if(search.disabled)return\n search.disabled=true;status.setText('Buscando edição…')\n try{\n const a=info(),id=isbnBR(a.isbn)\n if(a.isbn&&!id){status.setText('Confira o ISBN na ficha antes de buscar.');return}\n const hits=await search150({title:a.name,author:a.creator,format:a.format,isbn:id},false,()=>panel.isConnected)\n if(info().name!==a.name||info().creator!==a.creator||info().format!==a.format){status.setText('Campos alterados. Busque novamente.');return}\n const exact=hits.filter(h=>id?isbnBR(h.isbn)===id:h.exact&&brWords(a.name)===brWords(h.title))\n if(exact.length!==1){status.setText(exact.length?'Várias edições encontradas. Confira na ficha.':'Nenhuma edição identificada com segurança.');return}\n const hit=exact[0]\n let n=0\n for(const [k,value] of Object.entries({creator:hit.author,publisher:hit.publisher,total:hit.total})){\n if(fields[k]&&!fields[k].value.trim()&&value&&(k!=='total'||Number.isInteger(+value)&&+value>0)){fields[k].value=String(value);n++}\n }\n status.setText(n?'Confira os dados antes de salvar · '+hit.title:'Nenhum dado novo encontrado.')\n }catch(e){status.setText('Busca indisponível. Preencha os campos manualmente.')}\n finally{search.disabled=false}\n })\n }\n",
+          " button(foot,'Buscar Dados',()=>{\n const a=info(),id=isbnBR(a.isbn)\n metadata121(core.app,{...a,query132:id||a.name||name,fields:{isbn:{value:id},title:{value:a.name}},repair171:async(hit,active)=>{\n if(!panel.isConnected||!active())return\n if(id&&isbnBR(hit.isbn)!==id)throw Error('O ISBN da edição difere do cadastrado.')\n const expected=a.volume||volume150(a.name).volume,found=hit.volume||volume150(hit.title).volume\n if(!id&&expected&&found&&+expected!==+found)throw Error('Esta edição é de outro volume. Confira a seleção.')\n const values={...hit}\n if(hit.isbn&&(fields.total&&!+hit.total||fields.publisher&&!hit.publisher||fields.creator&&!hit.author)){\n try{\n const rows=await search150({isbn:hit.isbn,title:hit.title,format:a.format},false,active)\n const more=rows.find(r=>isbnBR(r.isbn)===hit.isbn)\n for(const k of ['author','publisher','total'])if(!values[k]&&more?.[k])values[k]=more[k]\n }catch{}\n }\n if(!panel.isConnected||!active())return\n if(info().name!==a.name||info().creator!==a.creator||info().format!==a.format)throw Error('Campos alterados. Busque novamente.')\n const staged=[]\n for(const [k,value] of Object.entries({creator:values.author,publisher:values.publisher,total:values.total})){\n const field=fields[k]\n if(!field||field.value.trim()&&field.value!==field.suggestion171)continue\n const val=String(value??'').trim()\n const usable=val&&(k!=='total'||Number.isSafeInteger(+val)&&+val>0)\n staged.push([field,usable?val:''])\n }\n if(!staged.some(([,v])=>v))throw Error('Esta edição não traz os dados pendentes. Tente outra edição ou preencha manualmente.')\n for(const [field,val] of staged){\n field.value=field.suggestion171=val\n field.oninput=()=>{delete field.suggestion171}\n }\n status.setText('Confira antes de salvar · '+[hit.title,hit.isbn].filter(Boolean).join(' · '))\n }})\n })\n }\n"
+        ],
+        [
+          " const row=seen.get(key),m=row.meta",
+          " const row=seen.get(key),m=row.meta\n if(info.repair171){\n msg.setText('Conferindo dados da edição…')\n try{\n await info.repair171({...m},()=>seq===id)\n if(seq===id)d.close()\n }catch(e){if(seq===id)msg.setText(e.message)}\n finally{if(seq===id)choosing=false}\n return\n }"
+        ],
+        [
+          "row.meta.publisher,row.meta.release,isbn,row.provider",
+          "row.meta.publisher,row.meta.release,+row.meta.total>0&&unit(info.format)==='Páginas'?row.meta.total+' págs.':'',isbn,row.provider"
+        ],
+        [
+          " const local=[['Jogos Vorazes'",
+          " // Edição impressa conferida no catálogo da Intrínseca.\n const casas171={title:'Casas estranhas',author:'Uketsu',publisher:'Intrínseca',total:176,isbn:'9788551013137',release:'2025'}\n if(code===casas171.isbn||!code&&brMatch(casas171.title,term)>=3||!code&&brWords(term)==='casas estranhas 1')add(casas171,'Intrínseca',{rank:780,br:true})\n const local=[['Jogos Vorazes'"
+        ],
+        [
+          "if(folded(title)===folded(term)||code===isbn)",
+          "if(!code&&brMatch(title,term)||code===isbn)"
+        ],
+        [
+          " const rank=item.rank||Math.min(5,brMatch(m.title,term)||1)*100+(/^978(65|85)/.test(isbn)?10:0)",
+          " const useful171=info.repair171?Number(!!m.publisher)*15+Number(+m.total>0)*25:0\n const rank=(item.rank||Math.min(5,brMatch(m.title,term)||1)*100+(/^978(65|85)/.test(isbn)?10:0))+useful171"
+        ],
+        [
+          " section3(root,'Links de compra');shopSettings646(this,root,works)\n",
+          ""
+        ],
+        [
+          "function shopSettings646(core,root,works){\n const row=root.createDiv()\n row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:end'\n const pref=formField(row,'Comprar',core.settings.shopFirst646?'saved':'amazon',[['amazon','Amazon BR'],['saved','Primeiro link salvo']])\n pref.onchange=()=>{core.settings.shopFirst646=pref.value==='saved';core.save()}\n const items=works.filter(x=>x.m.wishlist).sort((a,b)=>String(a.m.title).localeCompare(b.m.title,'pt-BR',{numeric:true}))\n const pick=formField(row,'Wishlist','',[['',items.length?'Escolher obra':'Wishlist vazia'],...items.map(x=>[x.f.path,x.m.title||x.f.basename])])\n for(const el of [pref,pick]){\n master(el,'select')\n el.parentElement.style.cssText='display:grid;gap:4px;min-width:0;font-size:12px;color:var(--text-muted)'\n el.style.setProperty('width','100%','important')\n }\n const edit=button(row,'',()=>{\n const item=items.find(x=>x.f.path===pick.value)\n if(item)editLinks639(core,item.f,core.meta(item.f))\n })\n edit.title='Editar links de compra';edit.setAttribute('aria-label',edit.title);setIcon(edit,'link')\n edit.style.cssText='height:30px!important;width:30px!important;padding:0!important;margin:0!important'\n edit.disabled=true;pick.disabled=!items.length;pick.onchange=()=>edit.disabled=!pick.value\n}\n",
+          ""
+        ],
+        [
+          "function brMatch(title,term){",
+          "function related171(a,b){\n const clean=x=>brWords(x).replace(/^(?:a|o|os|as|the|an) /,'').replace(/ (?:edicao (?:especial|de luxo|ilustrada)|capa dura|com brinde)$/,'')\n const x=clean(a),y=clean(b)\n if(!x||!y)return false\n if(x===y)return true\n if(String(x.match(/\\d+/g))!==String(y.match(/\\d+/g)))return false\n const base=t=>clean(folded(t).split(/:|\\s+[-–—]\\s+/)[0])\n return x.length>=4&&x===base(b)||y.length>=4&&y===base(a)\n}\nfunction brMatch(title,term){"
+        ],
+        [
+          "return words.length&&words.every(w=>t.includes(' '+w+' '))?3:0",
+          "return words.length&&words.every(w=>t.includes(' '+w+' '))?3:related171(title,term)?2:0"
+        ],
+        [
+          "let score=brMatch(norm,query)",
+          "let score=brMatch(norm,query)||(!pub&&related171(meta.title,term)?2:0)"
+        ],
+        [
+          "if(norm!==query&&!norm.includes(words[0]||query))continue",
+          "if(norm!==query&&!norm.includes(words.find(w=>w!=='the')||query))continue"
+        ],
+        [
+          "function matchesText(q,...parts){const s=folded(parts.join(' '));return folded(q).split(/\\s+/).every(k=>s.includes(k))}",
+          "function matchesText(q,...parts){\n const raw=folded(parts.join(' ')),term=folded(q)\n if(!term)return true\n if(!/\\d/.test(term)&&term.split(/\\s+/).every(k=>raw.includes(k)))return true\n const hay=' '+brWords(raw)+' ',needle=brWords(term)\n if(!needle||/[^\\x00-\\x7f]/.test(term.replace(/[–—]/g,'')))return term.split(/\\s+/).every(k=>raw.includes(k))\n return needle.split(' ').every(k=>hay.includes(/^\\d+$/.test(k)&&k.length<4?' '+k+' ':k))\n}"
+        ],
+        [
+          "||brWords(seed.title)===brWords(g.name)).map(g=>",
+          "||brMatch(g.name,seed.title)).map(g=>"
+        ],
+        [
+          "if(x.meta?.count634&&brWords(x.meta.title)===brWords(name))",
+          "if(x.meta?.count634&&brMatch(x.meta.title,name))"
+        ],
+        [
+          "brWords(parsed.collection||m.title)!==brWords(q.title)",
+          "!related171(parsed.collection||m.title,q.title)"
+        ],
+        [
+          "if(key(a.collection||title)!==key(base640))return false",
+          "if(key(a.collection||title)!==key(base640)&&!(q.author&&related171(a.collection||title,base640)))return false"
+        ],
+        [
+          "brWords(v.collection||b.title)!==brWords(base)",
+          "!related171(v.collection||b.title,base)"
+        ],
+        [
+          "some(x=>brWords(x)===brWords(base))",
+          "some(x=>related171(x,base))"
+        ],
+        [
+          " const prior170={\"Changelog\": [\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\"], \"Organização\": [\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\"], \"Guia de uso\": [\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\", \"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\", \"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\", \"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\"], \"Guia de estilo\": [\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\"], \"Testes e manutenção\": [\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\"], \"Verificação\": [\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\"]}",
+          " const prior170={\"Changelog\": [\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\", \"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\"], \"Organização\": [\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\", \"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\"], \"Guia de uso\": [\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\", \"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\", \"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\", \"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\", \"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\"], \"Guia de estilo\": [\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\", \"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\"], \"Testes e manutenção\": [\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\", \"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\"], \"Verificação\": [\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\", \"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\"]}"
+        ],
+        [
+          "# Organização · 1.7.0",
+          "# Organização · 1.7.1"
+        ],
+        [
+          "# Guia de uso · 1.7.0",
+          "# Guia de uso · 1.7.1"
+        ],
+        [
+          "# Guia de estilo · 1.7.0",
+          "# Guia de estilo · 1.7.1"
+        ],
+        [
+          "# Testes e manutenção · 1.7.0",
+          "# Testes e manutenção · 1.7.1"
+        ],
+        [
+          "# Verificação · 1.7.0",
+          "# Verificação · 1.7.1"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 1.7.0",
+          "# Histórico de Versões\\n\\n## 1.7.1\\n\\n- Escolha da edição no Diagnóstico antes de salvar dados pendentes.\\n- Busca mais flexível por título, subtítulo e volume.\\n- Remoção de Links de Compra dos Settings. A Wishlist continua na Estante.\\n\\n## 1.7.0"
+        ],
+        [
+          "A busca por ISBN ou título pode sugerir autoria, editora e páginas.",
+          "Use **Buscar Dados** para escolher uma edição por ISBN ou título e preencher autoria, editora e páginas em falta."
+        ],
+        [
+          "Em **Links de compra**, escolha a prioridade e edite os links por obra.",
+          "Edite os links de compra na ficha de cada obra."
+        ],
+        [
+          "||folded(e.title)===folded(term)||",
+          "||brMatch(e.title,term)||"
+        ],
+        [
+          "Documentação · v1.7.0",
+          "Documentação · v1.7.1"
+        ],
+        [
+          "Diagnóstico · 1.7.0",
+          "Diagnóstico · 1.7.1"
+        ],
+        [
+          "VERSION140='1.7.0",
+          "VERSION140='1.7.1"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "601d41ce8cca42b7ef646993cb745bf33d135aee5dad0c4ee0837769c00e7c68",
+      "after": "589b95e2f1db61f72180264f51c075c77d407715a83a6255abc304a7aa1e9e38",
+      "edits": [
+        [
+          "1.7.0",
+          "1.7.1"
+        ]
+      ]
+    }
+  ]
+}

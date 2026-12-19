@@ -1,0 +1,89 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.45",
+  "to": "1.6.46",
+  "files": [
+    {
+      "key": "core",
+      "before": "6313d8baabfc32043c6d50926ef88147b3b936af5fd716c58a92e54417744974",
+      "after": "773acd1f29d371674ce1fe943017db9e1d574b0bc6e31c1cb385877b2fc59b87",
+      "edits": [
+        [
+          " return [amazon,'https://lista.mercadolivre.com.br/'+encodeURIComponent(q.trim().replace(/\\s+/g,'-'))]",
+          " return [amazon]"
+        ],
+        [
+          "function shops639(m){\n const [amazon,ml]=automatic639(m)\n const links=[...new Set(urls639(m))].map(store639).filter(Boolean)\n const output=[]\n for(const [name,url] of [['Amazon BR',amazon],['Mercado Livre',ml]]){\n const saved=links.filter(x=>x.name===name)\n output.push(...(saved.length?saved:[{name,url}]))\n }\n return output.concat(links.filter(x=>!['Amazon BR','Mercado Livre'].includes(x.name)))\n}\nfunction editLinks639(core,file,m){\n",
+          "function shops639(m,settings={}){\n const links=[...new Set(urls639(m))].map(store639).filter(Boolean)\n const primary=links.find(x=>x.name==='Amazon BR')||{name:'Amazon BR',url:automatic639(m)[0]}\n if(settings?.shopFirst646&&links.length)return links.includes(primary)?links:[...links,primary]\n return [primary,...links.filter(x=>x!==primary)]\n}\nfunction shopSettings646(core,root,works){\n const row=root.createDiv()\n row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:end'\n const pref=formField(row,'Comprar',core.settings.shopFirst646?'saved':'amazon',[['amazon','Amazon BR'],['saved','Primeiro link salvo']])\n pref.onchange=()=>{core.settings.shopFirst646=pref.value==='saved';core.save()}\n const items=works.filter(x=>x.m.wishlist).sort((a,b)=>String(a.m.title).localeCompare(b.m.title,'pt-BR',{numeric:true}))\n const pick=formField(row,'Wishlist','',[['',items.length?'Escolher obra':'Wishlist vazia'],...items.map(x=>[x.f.path,x.m.title||x.f.basename])])\n for(const el of [pref,pick]){\n master(el,'select')\n el.parentElement.style.cssText='display:grid;gap:4px;min-width:0;font-size:12px;color:var(--text-muted)'\n el.style.setProperty('width','100%','important')\n }\n const edit=button(row,'',()=>{\n const item=items.find(x=>x.f.path===pick.value)\n if(item)editLinks639(core,item.f,core.meta(item.f))\n })\n edit.title='Editar links de compra';edit.setAttribute('aria-label',edit.title);setIcon(edit,'link')\n edit.style.cssText='height:30px!important;width:30px!important;padding:0!important;margin:0!important'\n edit.disabled=true;pick.disabled=!items.length;pick.onchange=()=>edit.disabled=!pick.value\n}\nfunction editLinks639(core,file,m,apply){\n"
+        ],
+        [
+          "section3(root,'Preferências');preferences630(this,works,root)",
+          "section3(root,'Preferências');preferences630(this,works,root)\n section3(root,'Links de compra');shopSettings646(this,root,works)"
+        ],
+        [
+          " const note=c.createEl('small',{text:'Comprar abre o primeiro link da Amazon BR. Cole um link HTTPS por linha. Sem link da loja, usamos o automático.'})",
+          " const note=c.createEl('small',{text:'Um link HTTPS por linha. '+(core.settings?.shopFirst646?'O primeiro tem prioridade. Sem links, usamos a Amazon BR.':'A Amazon BR tem prioridade. Sem link da Amazon, geramos um automaticamente.')})"
+        ],
+        [
+          "of shops639(draft)",
+          "of shops639(draft,core.settings)"
+        ],
+        [
+          " const save=button(foot,'Salvar',async()=>{\n if(save.disabled)return\n const urls=[...new Set(field.value.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean))]\n if(urls.some(s=>!store639(s)))return note.setText('Confira os links. Use um endereço HTTPS completo por linha.')\n save.disabled=true\n try{\n await core.app.fileManager.processFrontMatter(file,data=>{\n if(data.type!=='work'||!data.wishlist||JSON.stringify(data.shopLinks639)!==JSON.stringify(m.shopLinks639))throw Error('A ficha mudou. Reabra os links.')\n if(urls.length)data.shopLinks639=urls\n else delete data.shopLinks639\n })\n d.close();core.refresh()\n }catch(e){save.disabled=false;note.setText(e.message)}\n },true)\n d.open()\n}\n",
+          " const save=button(foot,apply?'Aplicar':'Salvar',async()=>{\n if(save.disabled)return\n const urls=[...new Set(field.value.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean))]\n if(urls.some(s=>!store639(s)))return note.setText('Confira os links. Use um endereço HTTPS completo por linha.')\n if(apply){apply(urls);d.close();return}\n save.disabled=true\n try{\n await core.app.fileManager.processFrontMatter(file,data=>{\n if(data.type!=='work'||!data.wishlist||JSON.stringify(data.shopLinks639)!==JSON.stringify(m.shopLinks639))throw Error('A ficha mudou. Reabra os links.')\n if(urls.length)data.shopLinks639=urls\n else delete data.shopLinks639\n })\n d.close();core.refresh()\n }catch(e){save.disabled=false;note.setText(e.message)}\n },true)\n d.open()\n}\n"
+        ],
+        [
+          "function menu639(a,core,file,m,detail=false)",
+          "function menu639(a,core,file,m)"
+        ],
+        [
+          "window.open(shops639(m)[0].url",
+          "window.open(shops639(m,core.settings)[0].url"
+        ],
+        [
+          " if(detail)actions.push(['Links de compra','link',()=>editLinks639(core,file,m)])",
+          ""
+        ],
+        [
+          "menu639(e.currentTarget,this,f,m,true)",
+          "menu639(e.currentTarget,this,f,m)"
+        ],
+        [
+          "val.parentElement.title='Wishlist · Comprar e gerenciar links'",
+          "val.parentElement.title='Comprar ou marcar como tenho'"
+        ],
+        [
+          " const lib=controls.createDiv();lib.createEl('span',{text:'Acervo'});const pair=lib.createDiv({cls:'ph-choice'});",
+          " const lib=controls.createDiv();const shopLabel=lib.createEl('span',{text:'Acervo'});const pair=lib.createDiv({cls:'ph-choice'});\n shopLabel.style.cssText='display:flex;align-items:center;gap:6px'\n const links646=button(shopLabel,'',()=>editLinks639(core,f,{...m,title:title.value,isbn:isbn?.value,creator:author.value,publisher:publisher?.value,volume:volume.value},urls=>{\n if(urls.length)m.shopLinks639=urls\n else delete m.shopLinks639\n }))\n links646.title='Links de compra';links646.setAttribute('aria-label',links646.title);setIcon(links646,'link')\n links646.style.cssText='width:20px!important;height:18px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--text-accent)!important'"
+        ],
+        [
+          "function sync(){own.setAttribute('aria-pressed'",
+          "function sync(){links646.style.setProperty('display',wish?'inline-flex':'none','important');own.setAttribute('aria-pressed'"
+        ],
+        [
+          "Documentação · v1.6.45",
+          "Documentação · v1.6.46"
+        ],
+        [
+          "Diagnóstico · 1.6.45",
+          "Diagnóstico · 1.6.46"
+        ],
+        [
+          "VERSION140='1.6.45",
+          "VERSION140='1.6.46"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "9b1efa617c28100919f70bafa4e9588f9430f5abff96cb48d1a6edba989c97a5",
+      "after": "74b852c04440583f393cc54ebb5e564ce3c7af2398ca4681a3cfb3f39124be5f",
+      "edits": [
+        [
+          "1.6.45",
+          "1.6.46"
+        ]
+      ]
+    }
+  ]
+}

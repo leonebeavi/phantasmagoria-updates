@@ -1,0 +1,189 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.6",
+  "to": "1.7.7",
+  "files": [
+    {
+      "key": "core",
+      "before": "0ef75cf03e7e99d0789509bf7c6ab16e35bac7ec495505a16e5b10196fb6c789",
+      "after": "c5c0e3537ab6316402b36255eef21fc8ccbc4550a359453bbeb23c1526ab8398",
+      "edits": [
+        [
+          "function authorsOf(s){",
+          "function name177(name){return folded(name).replace(/[,、\\s]+/g,' ').trim()}\nfunction reverse177(name){\n const parts=name177(name).split(' ')\n return parts.length===2&&parts.every(s=>/^\\p{L}[\\p{L}’'-]+$/u.test(s))?parts.reverse().join(' '):''\n}\nfunction japanese177(m){\n const country=folded(m.country)\n return country?['jp','jpn','japan','japao','japones','japonesa','日本'].includes(country):[m.title,m.creatorKey].some(n=>[name177(n),reverse177(n)].includes('suehiro maruo'))\n}\nfunction pair177(a,b){\n const id=m=>String(m.source||'').match(/wikidata\\.org\\/wiki\\/(Q\\d+)/)?.[1]\n if(id(a)&&id(b)&&id(a)!==id(b))return false\n for(const k of ['born','died']){\n const x=String(a[k]||''),y=String(b[k]||'')\n if(x&&y&&!x.startsWith(y)&&!y.startsWith(x))return false\n }\n if(a.country&&!japanese177(a)||b.country&&!japanese177(b))return false\n return japanese177(a)||japanese177(b)||!!(id(a)&&id(a)===id(b))\n}\nfunction authors177(records){\n const exact=new Map(),aliases=new Map(),primary=new Map()\n const rank=m=>16*!!m.hearts+8*!!m.portrait+4*!!m.summary+2*!!m.born+Number(m.title!==m.title.toUpperCase())\n const sorted=records.filter(r=>r.m.title).sort((a,b)=>rank(b.m)-rank(a.m)||a.f.path.localeCompare(b.f.path))\n for(const r of sorted)for(const n of [r.m.title,r.m.creatorKey]){\n const k=name177(n)\n if(k&&!exact.has(k))exact.set(k,r)\n }\n for(const r of sorted){\n if(primary.has(r))continue\n primary.set(r,r)\n const rev=reverse177(r.m.title),other=exact.get(rev)\n if(other&&other!==r&&!primary.has(other)&&reverse177(other.m.title)===name177(r.m.title)&&pair177(r.m,other.m))primary.set(other,r)\n }\n for(const [key,r] of exact){\n const best=primary.get(r)\n aliases.set(key,best)\n const rev=reverse177(key)\n if(rev&&!exact.has(rev)&&japanese177(best.m))aliases.set(rev,best)\n }\n const find=n=>aliases.get(name177(n))\n const key=n=>{\n const m=find(n)?.m\n return m?folded(m.creatorKey||m.title):name177(n)==='maruo suehiro'||name177(n)==='suehiro maruo'?'suehiro maruo':folded(n)\n }\n return {key,find,main:r=>primary.get(r)||r,display:n=>find(n)?.m.title||(key(n)==='suehiro maruo'?'Suehiro Maruo':n)}\n}\nfunction files177(core){\n return core.app.vault.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>({f,m:core.meta(f)})).filter(x=>x.m.type==='ph-author'&&x.m.title&&!x.m.phExample161)\n}\nfunction people177(records,works,index){\n const people=new Map()\n for(const r of records)if(index.main(r)===r)people.set(index.key(r.m.title),{...r,name:r.m.title,books:[]})\n for(const x of works)for(const name of authorsOf(x.m.creator)){\n const k=index.key(name)\n if(!people.has(k))people.set(k,{name:index.display(name),books:[]})\n const a=people.get(k)\n if(!a.books.includes(x))a.books.push(x)\n }\n return people\n}\nfunction authorsOf(s){"
+        ],
+        [
+          "const people=new Map()\nconst display674=name=>people.get(folded(name))?.name||name\nfor(const x of works)for(const name of authorsOf(x.m.creator)){\n const k=folded(name);if(!people.has(k))people.set(k,{name,books:[]})\n const a=people.get(k);if(!a.books.includes(x))a.books.push(x)\n}\nconst vault160=this.app.vault\nconst records160=vault160.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>({f,m:this.meta(f)})).filter(x=>x.m.type==='ph-author'&&x.m.title&&(!x.m.phExample161||this.settings.examples161))\nfor(const {f,m} of records160){\n const k=folded(m.creatorKey||m.title)\n const a=people.get(k)||{name:m.title,books:[]}\n Object.assign(a,{name:m.title,m,f});people.set(k,a)\n}",
+          "const vault160=this.app.vault\nconst records160=vault160.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>({f,m:this.meta(f)})).filter(x=>x.m.type==='ph-author'&&x.m.title&&(!x.m.phExample161||this.settings.examples161))\nconst idx177=authors177(records160),people=people177(records160,works,idx177)\nconst display674=name=>people.get(idx177.key(name))?.name||name"
+        ],
+        [
+          "const key=folded(name),a=people.get(key)",
+          "const key=idx177.key(name),a=people.get(key)"
+        ],
+        [
+          "people.get(folded(p.author126))",
+          "people.get(idx177.key(p.author126))"
+        ],
+        [
+          "const selected=nativeAuthor?people.get(folded(nativeAuthor.m.creatorKey||nativeAuthor.m.title)):people.get(p.person160)",
+          "const selected=nativeAuthor?people.get(idx177.key(nativeAuthor.m.title)):people.get(idx177.key(p.person160))"
+        ],
+        [
+          " const creators=m.creator?authorsOf(m.creator):[...new Map(volumes.flatMap(v=>authorsOf(v.m.creator)).map(n=>[folded(n),n])).values()]",
+          " const creators=[...new Map((m.creator?authorsOf(m.creator):volumes.flatMap(v=>authorsOf(v.m.creator))).map(n=>[idx177.key(n),n])).values()]"
+        ],
+        [
+          "const id=folded(name)\n if(!names673",
+          "const id=idx177.key(name)\n if(!names673"
+        ],
+        [
+          " const profiles674=new Map(this.app.vault.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>this.meta(f)).filter(m=>m.type==='ph-author'&&m.title).map(m=>[folded(m.creatorKey||m.title),m.title]))\n const names674=x=>authorsOf(x.m.creator).map(n=>profiles674.get(folded(n))||n).join(' · ')",
+          " const profiles674=authors177(files177(this))\n const names674=x=>authorsOf(x.m.creator).map(profiles674.display).join(' · ')"
+        ],
+        [
+          " if([...people.values()].some(o=>o!==a&&(authorId(o)===folded(title)||folded(o.name)===folded(title))))throw Error('Este nome já aparece em Autores.')",
+          " const incoming177={title,country:country.value,source,born:b,died:e}\n if([...people.values()].some(o=>o!==a&&(authorId(o)===folded(title)||name177(o.name)===name177(title)||reverse177(title)===name177(o.name)&&pair177(incoming177,{...o.m,title:o.name}))))throw Error('Este autor já aparece em Autores. Confira também a ordem do nome.')"
+        ],
+        [
+          " const v=core.app.vault,key=folded(name),path='Autores/'+clean(name)+'.md'",
+          " const v=core.app.vault\n let key=folded(name)\n const path='Autores/'+clean(name)+'.md'"
+        ],
+        [
+          " file=v.getMarkdownFiles().find(f=>f.path.startsWith('Autores/')&&folded(core.meta(f).creatorKey||core.meta(f).title)===key)||v.getAbstractFileByPath(path)",
+          " const match177=authors177(files177(core)).find(name)\n if(match177){file=match177.f;key=folded(match177.m.creatorKey||match177.m.title)}else file=v.getAbstractFileByPath(path)"
+        ],
+        [
+          " for(const name of file?[m.creatorKey||m.title]:authorsOf(m.creator)){",
+          " const idx=authors177(files177(core))\n for(const raw177 of file?[m.creatorKey||m.title]:authorsOf(m.creator)){\n const name=file?raw177:idx.display(raw177)"
+        ],
+        [
+          " const seen666=new Set(rows.filter(x=>x.m.type==='ph-author').flatMap(x=>[folded(x.m.title),folded(x.m.creatorKey)]))",
+          " const idx=authors177(rows.filter(x=>x.m.type==='ph-author'))\n const seen666=new Set(rows.filter(x=>x.m.type==='ph-author').map(x=>idx.key(x.m.title||x.m.creatorKey)))"
+        ],
+        [
+          " const key=folded(name)\n if(!seen666.has(key)){seen666.add(key);warn(null,'Autor sem ficha',null,{name,key})}",
+          " const key=idx.key(name)\n if(!seen666.has(key)){seen666.add(key);warn(null,'Autor sem ficha',null,{name:idx.display(name),key})}"
+        ],
+        [
+          " const left=missing666(v,m)\n if(left.length)warn",
+          " if(idx.find(m.title)&&idx.find(m.title).f!==f)continue\n const left=missing666(v,m)\n if(left.length)warn"
+        ],
+        [
+          "const favorite=(x,r)=>this.settings.stars12?.some(([path,k])=>path===x.f.path&&k===favKey(x,r)[1])",
+          "const favMatch177=(path,x)=>path===x.f.path||(x.m.type==='ph-author'&&path.startsWith('@autor/')&&'@autor/'+idx177.key(path.slice(7))===x.f.path)\nconst favorite=(x,r)=>this.settings.stars12?.some(([path,k])=>favMatch177(path,x)&&k===favKey(x,r)[1])"
+        ],
+        [
+          " if(on)this.settings.stars12=set.filter(([path,k])=>path!==x.f.path||k!==favKey(x,r)[1])",
+          " if(on)this.settings.stars12=set.filter(([path,k])=>!favMatch177(path,x)||k!==favKey(x,r)[1])"
+        ],
+        [
+          "function preview625(host,q){\n const area=host.createDiv({cls:'synopsis625'})\n area.hidden=true\n find625(q).then(r=>{\n if(!r||!area.isConnected)return\n area.hidden=false\n paint627(area,r)\n })\n}",
+          "function saveSummary177(core,f,q,result){\n if(!result?.text?.trim()||q.demo)throw Error('Confira a sinopse.')\n const rows=core.rows().filter(x=>!x.m.phExample161)\n const vs=volumes177(rows,f)\n return core.app.fileManager.processFrontMatter(f,m=>{\n const type=m.type==='obra'?'work':m.type\n if(type!==q.kind||m.phExample161||String(m.summary??'').trim()||JSON.stringify(query625(type,{...m,title:m.title||m.titulo||f.basename,format:format124(m.format||m.midia),language:type==='work'?work666(m,rows):m.language},vs))!==JSON.stringify(q))throw Error('Ficha alterada. Reabra para conferir.')\n m.summary=result.text\n })\n}\nfunction volumes177(rows,f){\n return rows.filter(x=>x.m.type==='work'&&x.m.collection===f.path).sort((a,b)=>String(a.m.volume||'').localeCompare(String(b.m.volume||''),'pt',{numeric:true}))\n}\nfunction preview625(host,q,core,f){\n const area=host.createDiv({cls:'synopsis625'})\n area.hidden=true\n find625(q).then(r=>{\n if(!r||!area.isConnected)return\n area.hidden=false\n paint627(area,r)\n if(!core||!f||q.demo)return\n const save=button(area,'Salvar Sinopse',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{await saveSummary177(core,f,q,r);save.remove();core.refresh();new Notice('Sinopse salva.')}\n catch(e){save.disabled=false;new Notice(e.message)}\n })\n save.style.cssText='font-size:12px;margin-top:8px;color:var(--text-accent)'\n })\n}"
+        ],
+        [
+          " else preview625(panel,query625('collection',m,volumes))",
+          " else preview625(panel,query625('collection',m,volumes),this,f)"
+        ],
+        [
+          "else preview625(info,query625('work',{...m,language:work666(m,all)}))",
+          "else preview625(info,query625('work',{...m,language:work666(m,all)}),this,f)"
+        ],
+        [
+          " const jobs=new Set()",
+          " const jobs=new Set()\n const previews=root.createEl('details',{cls:'later661'})\n previews.hidden=true\n const label177=previews.createEl('summary')\n const available177=new Map()\n function count177(){\n previews.hidden=!available177.size\n label177.setText('Sinopses Disponíveis · '+available177.size)\n }\n function actionPreview177(row,actions,detail,f,q,r){\n available177.set(f,row);previews.append(row);count177()\n detail.setText(r.source||'Prévia online')\n const sample=row.createEl('details')\n sample.createEl('summary',{text:'Ver Sinopse'})\n sample.createEl('p',{text:r.text})\n const save=button(actions,'Salvar Sinopse',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{\n await saveSummary177(core,f,q,r)\n available177.delete(f);row.remove();count177();core.refresh();stamp.setText('Sinopse salva · '+q.title)\n }catch(e){detail.setText(e.message);save.disabled=false}\n },true)\n }"
+        ],
+        [
+          " if(!job)return\n try{if(String(splitDoc(await v.read(file)).m.summary??'').trim()&&root.isConnected)job.finish()}catch{}",
+          " if(!job&&!available177.has(file))return\n try{if(String(splitDoc(await v.read(file)).m.summary??'').trim()&&root.isConnected){job?.finish();available177.get(file)?.remove();available177.delete(file);count177()}}catch{}"
+        ],
+        [
+          " const volumes=kind==='collection'?rows.filter(x=>x.m.type==='work'&&x.m.collection===f.path):[]",
+          " const volumes=kind==='collection'?volumes177(rows,f):[]"
+        ],
+        [
+          " jobs.add(job)\n async function resolve(bulk){",
+          " jobs.add(job)\n if(!person){\n const cached=summaries625.get(JSON.stringify(q))\n cached?.job.then(r=>{\n if(!r?.text?.trim()||!jobs.has(job)||!root.isConnected||busy)return\n jobs.delete(job);errors--;recount();sync()\n check.remove();run.remove()\n actionPreview177(row,actions,detail,f,q,r)\n })\n }\n async function resolve(bulk){"
+        ],
+        [
+          " const result=await find625(q,true)",
+          " const result=await summaries625.get(JSON.stringify(q))?.job||await find625(q,true)"
+        ],
+        [
+          "function saveSummary177(core,f,q,result){",
+          "const visible177=new WeakMap()\nfunction saveSummary177(core,f,q,result){"
+        ],
+        [
+          " if(!core||!f||q.demo)return\n const save=button(area",
+          " if(!core||!f||q.demo)return\n visible177.set(f,{key:JSON.stringify(q),result:r,area})\n const save=button(area"
+        ],
+        [
+          " const cached=summaries625.get(JSON.stringify(q))\n cached?.job.then(r=>{",
+          " const queryKey=JSON.stringify(q),shown=visible177.get(f)\n const cached=shown?.area.isConnected&&shown.key===queryKey?Promise.resolve(shown.result):summaries625.get(queryKey)?.job\n cached?.then(r=>{"
+        ],
+        [
+          "if(selected){authorView160(selected,!!nativeAuthor);return}",
+          "if(selected){authorView160(nativeAuthor&&nativeAuthor.f!==selected.f?{...nativeAuthor,name:nativeAuthor.m.title,books:selected.books}:selected,!!nativeAuthor);return}"
+        ],
+        [
+          "const preset=presets160.get(folded(name))\n if(preset",
+          "const preset=presets160.get(name177(name)==='maruo suehiro'?'suehiro maruo':folded(name))\n if(preset"
+        ],
+        [
+          "m.presetPhoto&&presets160.has(folded(m.creatorKey||m.title))",
+          "m.presetPhoto&&presets160.has(name177(m.title)==='maruo suehiro'?'suehiro maruo':folded(m.creatorKey||m.title))"
+        ],
+        [
+          " const data=presets160.get(key)\n if(data&&!a.f)",
+          " const data=presets160.get(name177(a.name)==='maruo suehiro'?'suehiro maruo':key)\n if(data&&!a.f)"
+        ],
+        [
+          "presets160.get(authorId(a))?.photo!==a.m.photo",
+          "presets160.get(name177(a.name)==='maruo suehiro'?'suehiro maruo':authorId(a))?.photo!==a.m.photo"
+        ],
+        [
+          "presets160.get(authorId(a))?.photo===m.photo",
+          "presets160.get(name177(a.name)==='maruo suehiro'?'suehiro maruo':authorId(a))?.photo===m.photo"
+        ],
+        [
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\",\"3db0228607d2efa487c41bb5b0536ef9a4e93c937987ad4f3b170675de4a402b\",\"ba565f83bf281be46985df0589013408a10e0cca81b5963385d89f6029c1afb2\",\"0d49011ba6e9536e590fcb57616545d896e31d0a2457dd1492c5fd411d5616f2\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\",\"0df334175a8301cceba10886cc675efdaf9812d417907bae432835afde220c2f\",\"8a9e12687245a5a185d03b85b353fb890214076bf7ad7425714e07338968e07e\",\"56035926fbad09f4ff090838294e233d9e1eab44ba9f0a971ba9da1db8810b15\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}",
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\",\"3db0228607d2efa487c41bb5b0536ef9a4e93c937987ad4f3b170675de4a402b\",\"ba565f83bf281be46985df0589013408a10e0cca81b5963385d89f6029c1afb2\",\"0d49011ba6e9536e590fcb57616545d896e31d0a2457dd1492c5fd411d5616f2\",\"4704081dcf96f60c14f3f708bd37ab8fd5592c3543ea704f470cb07ccfd81775\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\",\"0df334175a8301cceba10886cc675efdaf9812d417907bae432835afde220c2f\",\"8a9e12687245a5a185d03b85b353fb890214076bf7ad7425714e07338968e07e\",\"56035926fbad09f4ff090838294e233d9e1eab44ba9f0a971ba9da1db8810b15\",\"73d6856ae27cc853ef10608fb96d249b8ec6e0fd4571fee8a132c8d57c878ea8\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 1.7.6",
+          "# Histórico de Versões\\n\\n## 1.7.7\\n\\n- Autores japoneses com nomes invertidos compartilham o mesmo cartão e a lista de obras.\\n- Sinopses em prévia podem ser salvas na ficha e aparecem separadas dos alertas.\\n\\n## 1.7.6"
+        ],
+        [
+          "# Guia de uso · 1.7.6",
+          "# Guia de uso · 1.7.7"
+        ],
+        [
+          "Em Autores, use **+**",
+          "O catálogo agrupa nomes japoneses de duas partes em ambas as ordens quando os dados são compatíveis. As fichas originais permanecem no vault.\\n\\n**Salvar Sinopse** grava a prévia exibida na ficha. O Diagnóstico separa prévias disponíveis de sinopses ausentes.\\n\\nEm Autores, use **+**"
+        ],
+        [
+          "Documentação · v1.7.6",
+          "Documentação · v1.7.7"
+        ],
+        [
+          "Diagnóstico · 1.7.6",
+          "Diagnóstico · 1.7.7"
+        ],
+        [
+          "VERSION140='1.7.6",
+          "VERSION140='1.7.7"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "f629790563f37fdf9f2056282b55117e498b558b0b83cd4fa9ab5ce599339412",
+      "after": "94815b9f7f34906336073a41fc94191436166f86894f9453fd7d872894710ffe",
+      "edits": [
+        [
+          "1.7.6",
+          "1.7.7"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.12",
+  "to": "1.7.13",
+  "files": [
+    {
+      "key": "core",
+      "before": "77219d6ea568f030d3c8e131337b9003003c8d80343c3c323e2df9f43a6b0c7d",
+      "after": "1ce1615ae072cc0b3e45e5c9eacd6d6583b61d38e3f987f779f6baa0c818757d",
+      "edits": [
+        [
+          "strip.addClass('p9-shelves')",
+          "strip.addClass('authorShelves1713')"
+        ],
+        [
+          ".ph-home.ph-home .ph-bar>select[data-ph-field=\"Ordenar Autores\"]",
+          ".ph-home .ph-bar.authorShelves1713{display:grid!important;grid-template-columns:26px repeat(4,minmax(0,1fr))!important;gap:5px;align-items:center}\n.ph-home .authorShelves1713>button:not(:first-child){width:100%!important;min-width:0!important;max-width:none!important;padding-inline:2px!important;font-size:11.5px!important;white-space:nowrap}\n@container(max-width:420px){.ph-home .ph-bar.authorShelves1713{grid-template-columns:26px repeat(2,minmax(0,1fr))!important}.ph-home .authorShelves1713>button:first-child{grid-row:1/span 2}}\n@container(max-width:220px){.ph-home .ph-bar.authorShelves1713{grid-template-columns:26px minmax(0,1fr)!important}.ph-home .authorShelves1713>button:first-child{grid-row:1/span 4}}\n.ph-home.ph-home .ph-bar>select[data-ph-field=\"Ordenar Autores\"]"
+        ],
+        [
+          " Autores:[['order160'",
+          " Autores:[['authorShelf1712','Estante inicial',['Todas',...shelves]],['order160'"
+        ],
+        [
+          "if(tab==='Autores'){defaults.authorQ160='';defaults.authorShelf1712='Todas'}",
+          "if(tab==='Autores')defaults.authorQ160=''"
+        ],
+        [
+          "function options630(works,d={}){",
+          "function groupFormats1713(works,collections){\n const paths=collections&&new Set(collections.map(c=>c.f.path))\n return [...new Set([...(collections||[]),...works.filter(w=>w.m.collection&&(!paths||paths.has(w.m.collection)))].map(w=>w.m.format).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'))\n}\nfunction options630(works,d={},collections){"
+        ],
+        [
+          " const groups=formats.filter(fmt=>works.some(w=>w.m.format===fmt&&w.m.collection))",
+          " const groups=groupFormats1713(works,collections)"
+        ],
+        [
+          " const formats=[...new Set([...groups,...works.filter(w=>w.m.collection&&lookup(w.m.collection)?.m.type==='collection')].map(w=>w.m.format).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'))",
+          " const formats=groupFormats1713(works,groups)"
+        ],
+        [
+          "function preferences630(core,works,root){",
+          "function preferences630(core,works,root,collections){"
+        ],
+        [
+          "preferences630(this,works,root)",
+          "preferences630(this,works,root,groups)"
+        ],
+        [
+          "options630(works,values)[section.value]",
+          "options630(works,values,collections)[section.value]"
+        ],
+        [
+          "function preset630(tab,works,saved={},today=date()){",
+          "function preset630(tab,works,saved={},today=date(),collections){"
+        ],
+        [
+          "options630(works,saved)[tab]",
+          "options630(works,saved,collections)[tab]"
+        ],
+        [
+          "const defaults=preset630(t,works,this.settings.filters630)",
+          "const defaults=preset630(t,works,this.settings.filters630,undefined,groups)"
+        ],
+        [
+          "Documentação · v1.7.12",
+          "Documentação · v1.7.13"
+        ],
+        [
+          "Diagnóstico · 1.7.12",
+          "Diagnóstico · 1.7.13"
+        ],
+        [
+          "VERSION140='1.7.12",
+          "VERSION140='1.7.13"
+        ],
+        [
+          "## 1.7.12",
+          "## 1.7.13\\n\\n- Corrigido o espaço dos filtros em Autores. Preferências de estante para Autores e formatos de Coleções sincronizados com as abas.\\n\\n## 1.7.12"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"d687008ba122abf7ede005d63d78dfd4c1b0cf5838b0d72104ec5ba2684f5713\","
+        ],
+        [
+          "Busque edições por título, autor, ambos ou ISBN.",
+          "Busque edições por título, autor, ambos ou ISBN. Em Settings → Preferências → Aba → Autores, escolha a estante inicial independentemente da aba Estante."
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"d43a48713e13c8bdfe71565b9c202f165b110412442234838f18c7283c04c08f\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "c8550c7da4a8ec1d589f50a22ebd926cd7ec01a7c55416162559aa23ae623299",
+      "after": "8883bf44cfc6261f0e7f4e481ca9016667e81d2559941f0bd1b9d839d81723a3",
+      "edits": [
+        [
+          "1.7.12",
+          "1.7.13"
+        ]
+      ]
+    }
+  ]
+}

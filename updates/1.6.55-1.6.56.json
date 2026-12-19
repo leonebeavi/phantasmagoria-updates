@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.55",
+  "to": "1.6.56",
+  "files": [
+    {
+      "key": "core",
+      "before": "fd1f7c7e76bc9b7be3fc1a6af204cb6c351bb43f41c2737a51fd62a6bba379f3",
+      "after": "a3a2344219e4ab0580317d356e3e5d2145293e8bc1c552ceef40100abc32af1b",
+      "edits": [
+        [
+          ".ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment.full655{overflow-y:auto;scrollbar-width:thin}",
+          ".ph-home .journal611 .ph-note-card:has(.art611):has(>.ph-comment.full655){height:auto;min-height:112px}\n.ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment.full655{flex:none;overflow:visible}"
+        ],
+        [
+          " dest.classList.toggle('full655',expanded)\n dest.scrollTop=0",
+          " dest.classList.toggle('full655',expanded)"
+        ],
+        [
+          "Documentação · v1.6.55",
+          "Documentação · v1.6.56"
+        ],
+        [
+          "Diagnóstico · 1.6.55",
+          "Diagnóstico · 1.6.56"
+        ],
+        [
+          "VERSION140='1.6.55",
+          "VERSION140='1.6.56"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "300bf36d98011610c424c5c241549df76347ee31510c5861ee817b2655239ab7",
+      "after": "a695ee37d68d1f08ee9e13d579d4bee8c4e66bbfa2d587aafed49e65761b201c",
+      "edits": [
+        [
+          "1.6.55",
+          "1.6.56"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.10",
+  "to": "1.7.11",
+  "files": [
+    {
+      "key": "core",
+      "before": "dc4ead9175fa5bd0f17b5ad5a1baf1e9306073a045e53a0d63152916ea1eae43",
+      "after": "b0f0ceddd0dc00150066e6ee1e5cadafbc143d64c6bbf0d4e2eba49f3a922a6f",
+      "edits": [
+        [
+          "const coverNames={",
+          "const filmProviders1711={jwBR:'JustWatch Brasil',adoroBR:'AdoroCinema',wpBR:'Wikipédia',imdbFilm:'IMDb',localFilm:'Catálogo local'}\nconst filmIndex1711=[\n ['O Farol','The Lighthouse',2019,'Robert Eggers','tt7984734'],\n ['A Bruxa','The Witch',2015,'Robert Eggers','tt4263482'],\n ['O Homem do Norte','The Northman',2022,'Robert Eggers','tt11138512'],\n ['Nosferatu','Nosferatu',2024,'Robert Eggers','tt5040012'],\n ['Nosferatu','Nosferatu, eine Symphonie des Grauens',1922,'F. W. Murnau','tt0013442'],\n ['Corra!','Get Out',2017,'Jordan Peele','tt5052448'],\n ['Nós','Us',2019,'Jordan Peele','tt6857112'],\n ['Não! Não Olhe!','Nope',2022,'Jordan Peele','tt10954984'],\n ['Hereditário','Hereditary',2018,'Ari Aster','tt7784604'],\n ['Midsommar: O Mal Não Espera a Noite','Midsommar',2019,'Ari Aster','tt8772262'],\n ['O Enigma de Outro Mundo','The Thing',1982,'John Carpenter','tt0084787'],\n ['Drácula de Bram Stoker',\"Bram Stoker's Dracula\",1992,'Francis Ford Coppola','tt0103874'],\n ['O Iluminado','The Shining',1980,'Stanley Kubrick','tt0081505'],\n ['Alien, o Oitavo Passageiro','Alien',1979,'Ridley Scott','tt0078748'],\n ['O Silêncio dos Inocentes','The Silence of the Lambs',1991,'Jonathan Demme','tt0102926'],\n ['Pecadores','Sinners',2025,'Ryan Coogler','tt31193180'],\n ['Casamento Sangrento','Ready or Not',2019,'Matt Bettinelli-Olpin; Tyler Gillett','tt7798634'],\n ['A Viagem de Chihiro','Spirited Away',2001,'Hayao Miyazaki','tt0245429'],\n ['Parasita','Parasite',2019,'Bong Joon-ho','tt6751668'],\n ['Cidade de Deus','City of God',2002,'Fernando Meirelles; Kátia Lund','tt0317248']\n]\nasync function films1711(key,value,api){\n const q=encodeURIComponent(value.trim())\n const row=(title,original,release,author,url)=>({br:key!=='imdbFilm',names:[title,original].filter(Boolean),meta:{title,release:String(release||''),author:author||''},url:/^https:\\/\\//i.test(url)?url:undefined})\n if(key==='localFilm')return filmIndex1711.map(([t,o,y,d,id])=>row(t,o,y,d,'https://images.metahub.space/poster/medium/'+id+'/img'))\n if(key==='jwBR'){\n const query='query Films($filter:TitleFilter){popularTitles(country:BR,first:15,filter:$filter){edges{node{... on Movie{content(country:BR,language:pt){title originalTitle originalReleaseYear posterUrl}}}}}}'\n const res=await requestUrl({url:'https://apis.justwatch.com/graphql',method:'POST',contentType:'application/json',body:JSON.stringify({query,variables:{filter:{searchQuery:value,objectTypes:['MOVIE']}}}),throw:false})\n const data=res.text?JSON.parse(res.text):res.json\n if(!data?.data?.popularTitles?.edges)throw Error('JustWatch indisponível')\n return data.data.popularTitles.edges.map(e=>e.node?.content).filter(Boolean).map(b=>{\n const path=b.posterUrl?.replace('{profile}','s592').replace('{format}','jpg')\n return row(b.title,b.originalTitle,b.originalReleaseYear,'',path?.startsWith('/')?'https://images.justwatch.com'+path:path)\n })\n }\n if(key==='imdbFilm'){\n const letter=folded(value).match(/[a-z0-9]/)?.[0]||'a'\n const r=await api('https://v3.sg.media-imdb.com/suggestion/'+letter+'/'+q+'.json')\n return (r.d||[]).filter(x=>/^tt\\d+$/.test(x.id)&&/^(movie|feature|short|tvMovie|tv movie|video)$/i.test(x.qid||x.q)).map(x=>row(x.l,x.aka,x.y,'',x.i?.imageUrl))\n }\n if(key==='adoroBR'){\n const html=await fetchCoverURL('https://www.adorocinema.com/pesquisar/?q='+q,'html')\n const template=document.createElement('template')\n template.innerHTML=html\n const found=[]\n for(const a of template.content.querySelectorAll('a.meta-title-link[href*=\"/filmes/filme-\"],a[href*=\"/filmes/filme-\"].entity-card-title')){\n const card=a.closest('.card,.entity-card,.item,.movie-card')||a.parentElement.parentElement\n const text=s=>card.querySelector(s)?.textContent?.trim()||''\n const year=text('.meta-body-item').match(/\\b(?:18|19|20)\\d\\d\\b/)?.[0]\n const director=[...card.querySelectorAll('.meta-body-direction a,.meta-body-direction .blue-link')].map(n=>n.textContent.trim()).join('; ')\n const img=card.querySelector('img'),url=img?.getAttribute('data-src')||img?.getAttribute('src')\n found.push(row(a.textContent.trim(),text('.meta-body-original-title').replace(/^Título original\\s*:?\\s*/i,''),year,director,url))\n }\n return found\n }\n const data=await api('https://pt.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrnamespace=0&gsrlimit=8&gsrsearch='+q+'%20filme&prop=extracts%7Clanglinks&exintro=1&explaintext=1&exlimit=8&exchars=550&lllang=en')\n const found=[]\n for(const p of data.query?.pages||[]){\n const intro=p.extract||''\n if(!/\\b(?:filme|longa-metragem|curta-metragem|documentário)\\b/i.test(intro)||/^(lista de |filmografia )/i.test(p.title))continue\n const year=intro.match(/\\b(?:18|19|20)\\d\\d\\b/)?.[0]\n if(!year)continue\n const clean=t=>t?.replace(/\\s*\\([^()]*\\)$/,'').trim()\n const director=intro.match(/(?:dirigid[oa] por|direção de)\\s+([\\p{Lu}][\\p{L}.-]+(?:\\s+(?:de |da |van |von )?[\\p{Lu}][\\p{L}.-]+){0,4})/u)?.[1]\n found.push(row(clean(p.title),clean(p.langlinks?.[0]?.title),year,director?.replace(/\\.$/,'')))\n }\n return found\n}\n\nconst coverNames={...filmProviders1711,"
+        ],
+        [
+          "if(key.startsWith('wd'))return wd1710(key,value,api)",
+          "if(filmProviders1711[key])return films1711(key,value,api)\n if(key.startsWith('wd'))return wd1710(key,value,api)"
+        ],
+        [
+          "const mediaSources1710={film:",
+          "const mediaSources1710={jwBR:'Filme',wpBR:'Filme',adoroBR:'Filme',imdbFilm:'Filme',localFilm:'Filme',film:"
+        ],
+        [
+          "cross=false,interactive=false){",
+          "cross=false,interactive=false,progress=null){"
+        ],
+        [
+          "const names=x.names||[m.title],year=",
+          "const names=(x.names||[m.title]).filter(n=>typeof n==='string'&&n.trim()),year="
+        ],
+        [
+          "const score=(exact?100:credit?65:10)",
+          "const score=(exact?100:credit?65:10)+(year?4:0)+(key==='localFilm'?1:0)"
+        ],
+        [
+          "const hit={...m,format,url:x.url,alt:x.alt,source:coverNames[key],score,exact:literal&&by}",
+          "const hit={...m,format,url:x.url,alt:x.alt,source:coverNames[key],score,exact:literal&&by,original:names.find(n=>words1710(n)!==words1710(m.title))}"
+        ],
+        [
+          "Object.assign(same,best,{author:best.author||extra.author,url:best.url||extra.url,alt:best.alt||extra.alt||extra.url})",
+          "Object.assign(same,best,{original:best.original||extra.original,author:best.author||extra.author,url:best.url||extra.url,alt:best.alt||extra.alt||extra.url})"
+        ],
+        [
+          "...(!fmt?['movie','wdFilm']:[])",
+          "...(!fmt?interactive?['localFilm','jwBR','movie','wpBR','adoroBR','wdFilm','imdbFilm']:['movie','wdFilm']:[])"
+        ],
+        [
+          " if(cross&&!fmt&&!id)keys.unshift",
+          " const cinema=!id&&(family==='Filme'||!fmt&&interactive)\n if(cinema&&fmt!=='Filme'&&fmt)keys.splice(keys.indexOf('localFilm'),1)\n if(cross&&!fmt&&!id)keys.unshift"
+        ],
+        [
+          " let open=true\n async function worker(){",
+          " let open=true\n let pivot=false\n const sorted=()=>hits.slice().sort((a,b)=>b.score-a.score)\n async function worker(){"
+        ],
+        [
+          "...(key.startsWith('wd')?[short,shorter].filter(v=>v.length>=3):[])",
+          "...(key.startsWith('wd')?[short,shorter].filter(v=>v.length>=3):filmProviders1711[key]&&direct!==plain?[direct]:[])"
+        ],
+        [
+          " for(const x of await catalog(key,t))if(open&&alive())add(x,key)",
+          " const rows=await catalog(key,t)\n if(!open||!alive())return\n for(const x of rows)add(x,key)\n if(cinema&&progress&&hits.length>before)progress(sorted())\n if(cinema&&interactive&&!pivot&&['wpBR','jwBR','wdFilm'].includes(key)){\n const match=rows.find(r=>r.names?.length>1&&words1710(r.meta.title)===words1710(plain)&&r.meta.release&&r.names.some(n=>typeof n==='string'&&words1710(n)!==words1710(plain)))\n if(match){\n const original=match.names.find(n=>typeof n==='string'&&words1710(n)!==words1710(plain))\n pivot=true\n const posters=await catalog('imdbFilm',original)\n if(!alive()||!open)return\n for(const p of posters)if(words1710(p.meta.title)===words1710(original)&&p.meta.release===match.meta.release&&p.url)add({...p,names:[match.meta.title,original],meta:{...p.meta,title:match.meta.title}},'imdbFilm')\n }\n }"
+        ],
+        [
+          "length:more?5:4},worker)),new Promise(r=>timer=setTimeout(r,more?18000:7500))",
+          "length:cinema&&interactive?8:more?5:4},worker)),new Promise(r=>timer=setTimeout(r,more?18000:cinema?12000:7500))"
+        ],
+        [
+          " const hits=await search150(seed,more,alive,false,true)\n if(!alive())return",
+          " const hits=await search150(seed,more,alive,false,true,partial=>render1711(partial,true))\n if(!alive())return\n render1711(hits,false)\n function render1711(hits,pending){\n if(!alive())return\n out.empty()"
+        ],
+        [
+          "msg.setText(hits.length?'Selecione a obra para revisar os dados.'",
+          "msg.setText(pending?'Buscando em mais catálogos…':hits.length?'Selecione a obra para revisar os dados.'"
+        ],
+        [
+          " small(card,m.author,'var(--mint)');small(card,[m.format",
+          " if(hit.original)small(card,hit.original)\n small(card,m.author,'var(--mint)');small(card,[m.format"
+        ],
+        [
+          " card.onclick=()=>edit(m);card.onkeydown=e=>{if(e.key==='Enter')card.click()}",
+          " card.onclick=()=>{seq++;edit(m)};card.onkeydown=e=>{if(e.key==='Enter')card.click()}"
+        ],
+        [
+          " showOnline(!more)\n if(!hits.length&&!seriesMode)",
+          " if(pending)return\n showOnline(!more)\n }\n if(!hits.length&&!seriesMode)"
+        ],
+        [
+          " if(done||active&&pr.t>0){",
+          " if((done||active)&&pr?.t>0){"
+        ],
+        [
+          "Documentação · v1.7.10",
+          "Documentação · v1.7.11"
+        ],
+        [
+          "Diagnóstico · 1.7.10",
+          "Diagnóstico · 1.7.11"
+        ],
+        [
+          "VERSION140='1.7.10",
+          "VERSION140='1.7.11"
+        ],
+        [
+          "## 1.7.10",
+          "## 1.7.11\\n\\n- Mais fontes para filmes e resultados progressivos na Importação Inteligente. Cartões sem progresso mensurável mostram apenas a situação.\\n\\n## 1.7.10"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"8db4acbad246d0bddffb744c0b746ce3be545c089f0907b6df54463a72aa62b4\","
+        ],
+        [
+          "Busque edições por título, autor, ambos ou ISBN.",
+          "Busque edições por título, autor, ambos ou ISBN. Em Filme, a busca também consulta JustWatch Brasil, AdoroCinema, IMDb e Wikipédia. Um pequeno catálogo local permite encontrar alguns filmes mesmo sem conexão. As capas online dependem da rede."
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"702f5d0bd410110e808d053332be9b68731685f07edbd2837760fc99453139f8\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "e7eb591094f20e1bc14de0f722bfd846be58125781ead47968bf165ba50763d6",
+      "after": "b615001e9571cd6a8e093ba749e9a0c800db94986ce2500c82408bf8b2903e78",
+      "edits": [
+        [
+          "1.7.10",
+          "1.7.11"
+        ]
+      ]
+    }
+  ]
+}

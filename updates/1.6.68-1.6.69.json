@@ -1,0 +1,81 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.68",
+  "to": "1.6.69",
+  "files": [
+    {
+      "key": "core",
+      "before": "bda8fadd45afda85c39d10f15ecce950c78775f3bdf0fbdbdbc80219600338da",
+      "after": "f0ed380a111807a5754c35bc25fccad8fb2fc32ef9097fa509e109dd199ceaf4",
+      "edits": [
+        [
+          " born.placeholder=died.placeholder='Ano ou DD/MM/AAAA'",
+          " born.placeholder=died.placeholder='Ano ou DD/MM/AAAA'\n const unknown669=birthControl669(side,born,m)\n"
+        ],
+        [
+          "function missing666(v,m){",
+          "function birthControl669(side,born,m){\n const label=side.createEl('label',{cls:'birth669'})\n label.style.cssText='display:flex!important;flex-direction:row!important;align-items:center;gap:6px;cursor:pointer;color:var(--text-muted);font-size:12px'\n const check=label.createEl('input')\n check.type='checkbox'\n check.style.cssText='width:15px!important;height:15px!important;min-width:15px;margin:0;accent-color:#71bba8'\n label.createEl('span',{text:'Data de Nascimento Desconhecida'})\n check.checked=m.birthUnknown===true&&!born.value.trim()\n const hint=born.placeholder\n check.onchange=()=>{\n born.disabled=check.checked\n born.placeholder=check.checked?'Desconhecida':hint\n }\n born.oninput=()=>{check.disabled=!!born.value.trim()}\n born.oninput();check.onchange()\n return check\n}\nfunction missing666(v,m){"
+        ],
+        [
+          "option(body,born,'Nascimento',item.birth);",
+          "if(!unknown669.checked)option(body,born,'Nascimento',item.birth);"
+        ],
+        [
+          "b=launch(born.value),e=launch(died.value)",
+          "b=unknown669.checked?'':launch(born.value),e=launch(died.value)"
+        ],
+        [
+          "born:b,died:e,summary:",
+          "born:b,birthUnknown:unknown669.checked,died:e,summary:"
+        ],
+        [
+          "if(!String(m[key]??'').trim())missing.push(label)",
+          "if(!(key==='born'&&m.birthUnknown===true)&&!String(m[key]??'').trim())missing.push(label)"
+        ],
+        [
+          ".some(k=>data[k]&&!String(m[k]??'').trim())",
+          ".some(k=>!(k==='born'&&m.birthUnknown===true)&&data[k]&&!String(m[k]??'').trim())"
+        ],
+        [
+          "if(data[k]&&!String(current[k]??'').trim())current[k]=data[k]",
+          "if(!(k==='born'&&current.birthUnknown===true)&&data[k]&&!String(current[k]??'').trim())current[k]=data[k]"
+        ],
+        [
+          " const job={check,run,resolve,name,issue}",
+          " const job={check,run,resolve,name,issue}\n if(person&&f&&missing666(v,by.get(f.path).m).includes('nascimento')){\n const mark=button(birthLine669,'Data Desconhecida',async()=>{\n if(busy||!ready)return\n lock(true);solve.disabled=true\n try{\n let left\n await core.app.fileManager.processFrontMatter(f,data=>{\n if(data.type!=='ph-author'||data.phExample161||folded(data.creatorKey||data.title||f.basename)!==person.key||String(data.born??'').trim())throw Error('A ficha mudou. Reverifique o diagnóstico.')\n data.birthUnknown=true\n left=missing666(v,data)\n })\n if(!left.length){jobs.delete(job);done('Nascimento marcado como desconhecido · '+name)}\n else{mark.remove();detail.setText('Falta preencher · '+left.join(', '));core.refresh()}\n }catch(err){new Notice(err.message)}\n finally{solve.disabled=false;lock(false)}\n })\n mark.style.cssText='display:inline-flex!important;margin-left:0;font-size:12px!important;color:var(--text-accent)!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;height:auto!important'\n }\n"
+        ],
+        [
+          "if(x.input)x.input.value=x.value",
+          "if(x.input){x.input.value=x.value;if(x.input===born)born.oninput()}"
+        ],
+        [
+          "const detail=row.createEl('small',{text})",
+          "const birthLine669=person&&f?row.createDiv():row\n if(birthLine669!==row)birthLine669.style.cssText='display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px'\n const detail=birthLine669.createEl('small',{text})"
+        ],
+        [
+          "Documentação · v1.6.68",
+          "Documentação · v1.6.69"
+        ],
+        [
+          "Diagnóstico · 1.6.68",
+          "Diagnóstico · 1.6.69"
+        ],
+        [
+          "VERSION140='1.6.68",
+          "VERSION140='1.6.69"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "75f0a371ba21897bebb4634b9d6720ede415e659cd7b82e37b53e5bc54076cb0",
+      "after": "010edf9d026bc99349f9e98e156edf541fc1dbd55d917b7536f4ee1c77054fcd",
+      "edits": [
+        [
+          "1.6.68",
+          "1.6.69"
+        ]
+      ]
+    }
+  ]
+}

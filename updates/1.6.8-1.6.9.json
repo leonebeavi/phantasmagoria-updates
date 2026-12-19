@@ -1,0 +1,161 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.8",
+  "to": "1.6.9",
+  "files": [
+    {
+      "key": "core",
+      "before": "e5ee3064781cfa4e44502c7d8732b3866a6ae717a365dce6a7bafe7a4cfb414b",
+      "after": "46eccbf22e57781ac26029603a1cc0f1518a29a4bce18e369e2df1e155888ea2",
+      "edits": [
+        [
+          "Documentação · v1.6.8",
+          "Documentação · v1.6.9"
+        ],
+        [
+          "Diagnóstico · 1.6.8",
+          "Diagnóstico · 1.6.9"
+        ],
+        [
+          "const VERSION140='1.6.8'",
+          "const VERSION140='1.6.9'"
+        ],
+        [
+          "const photo=pair(),path=formField(photo,'Retrato',m.portrait),pick=photo.createEl('input')\n path.placeholder='Caminho no Vault';pick.type='file';pick.accept='image/jpeg,image/png,image/webp';pick.setAttribute('aria-label','Escolher Retrato');pick.style.maxWidth='100%'\n const preview=form.createEl('img');preview.style.cssText='width:72px;height:100px;object-fit:cover;border-radius:5px';preview.hidden=true\n let blob=null,url='',revision=0,source=m.source||'',credit=m.credit||'',presetPhoto=!!m.photo\n function render(file){\n if(url)URL.revokeObjectURL(url)\n url=blob?URL.createObjectURL(blob):''\n preview.hidden=!file&&!url\n if(!preview.hidden)preview.src=url||v.getResourcePath(file)\n }\n render(path.value&&v.getAbstractFileByPath(path.value))\n if(m.photo&&presets160.get(authorId(a))?.photo===m.photo){\n const seq=revision\n photo160(m.photo).then(b=>{if(revision===seq&&presetPhoto){blob=b;render()}}).catch(()=>{})\n button(form,'Remover Retrato',()=>{path.value='';clearPhoto()})\n }\n const clearPhoto=()=>{revision++;blob=null;presetPhoto=false;credit='';pick.value='';render(v.getAbstractFileByPath(path.value))}\n path.oninput=clearPhoto\n pick.onchange=()=>{const file=pick.files[0];if(file){clearPhoto();path.value='';blob=file;render()}}\n ",
+          "let blob=null,originalPhoto=null,url='',revision=0,source=m.source||'',credit=m.credit||'',presetPhoto=!!m.photo\n const settings169={portrait:true,preview150:true,preset:q=>presets160.get(folded(q))}\n const path=coverEditor(d,form,{cover:m.portrait},()=>({...settings169,name:name.value.trim()}),{\n reset(){revision++;blob=originalPhoto=null;presetPhoto=false;credit='';if(url)URL.revokeObjectURL(url);url=''},\n credit:()=>credit,original:()=>originalPhoto||blob,\n accept(out,raw,ref){path.set('');credit=ref||'';showPhoto(out,raw)}\n })\n function showPhoto(out,raw){\n blob=out;originalPhoto=raw\n if(url)URL.revokeObjectURL(url)\n url=URL.createObjectURL(blob);path.preview(url)\n }\n if(!path.value&&m.photo&&presets160.get(authorId(a))?.photo===m.photo){\n const seq=revision\n photo160(m.photo).then(b=>{if(revision===seq&&presetPhoto)showPhoto(b,null)}).catch(()=>{})\n }\n "
+        ],
+        [
+          "blob=photo;credit='https://commons.wikimedia.org/wiki/'+encodeURIComponent(file);render()\n button(result,'Remover Retrato',()=>{clearPhoto();result.empty()})\n }\n",
+          "showPhoto(photo,null);credit='https://commons.wikimedia.org/wiki/'+encodeURIComponent(file)\n }\n"
+        ],
+        [
+          "await v.createBinary(portrait,await blob.arrayBuffer())",
+          "const saved=await v.createBinary(portrait,await blob.arrayBuffer())\n if(originalPhoto&&saved)try{await remember(v,saved,originalPhoto)}catch{new Notice('Retrato salvo sem cópia do original.')}"
+        ],
+        [
+          "function coverEditor(modal,form,m,info){",
+          "function coverEditor(modal,form,m,info,portrait=null){"
+        ],
+        [
+          "formField(side,'Capa', '')",
+          "formField(side,portrait?'Retrato':'Capa', '')"
+        ],
+        [
+          "state.value=value;source=v.getAbstract",
+          "if(portrait&&state.ready)portrait.reset();state.value=value;source=v.getAbstract"
+        ],
+        [
+          "value?'Imagem não encontrada · escolha outra':'Automática · Cor da Categoria'",
+          "value?'Imagem não encontrada · escolha outra':portrait?'Automático · Iniciais':'Automática · Cor da Categoria'"
+        ],
+        [
+          "state.set(m.cover||'')\n function show()",
+          "state.set(m.cover||'')\n if(portrait){\n state.ready=true;state.value=source?.path||state.value\n state.preview=url=>{thumb.src=url;thumb.hidden=false;status.setText('Retrato selecionado · Salve a ficha para confirmar.')}\n }\n function show()"
+        ],
+        [
+          "()=>state.set('[['+f.path+']]')",
+          "()=>state.set(portrait?f.path:'[['+f.path+']]')"
+        ],
+        [
+          "const done=f=>f&&state.set('[['+f.path+']]')",
+          "const done=portrait?portrait.accept:f=>f&&state.set('[['+f.path+']]')"
+        ],
+        [
+          "coverTool(actions,'Automática','wand-2',()=>state.set(''))",
+          "coverTool(actions,portrait?'Usar Iniciais':'Automática','wand-2',()=>state.set(''))"
+        ],
+        [
+          "const web=coverTool(actions,'Buscar Online','globe',()=>online(modal.app,info(),done))",
+          "const web=coverTool(actions,portrait?'Buscar Retrato':'Buscar Online','globe',()=>online(modal.app,info(),done))"
+        ],
+        [
+          "text:'Buscar Online'})\n coverTool(actions,'Recortar'",
+          "text:portrait?'Buscar Retrato':'Buscar Online'})\n coverTool(actions,'Recortar'"
+        ],
+        [
+          "try{if(!source)return new Notice('Escolha uma imagem primeiro.');const src=source.path.startsWith(\"Anexos/Capas/\")&&originalFor(v,source)||source;",
+          "try{\n const current=portrait?.original(),apply=portrait?(out,raw)=>portrait.accept(out,raw,portrait.credit()):done\n if(current)return await crop(modal.app,current,info(),apply)\n if(!source)return new Notice('Escolha uma imagem primeiro.');const src=(portrait||source.path.startsWith(\"Anexos/Capas/\"))&&originalFor(v,source)||source;"
+        ],
+        [
+          "src.extension)}),info(),done)",
+          "src.extension)}),info(),apply)"
+        ],
+        [
+          "setText('Ajustar Capa')",
+          "setText(info.portrait?'Ajustar Retrato':'Ajustar Capa')"
+        ],
+        [
+          "let fit=square?'frame':false",
+          "let fit=square&&!info.portrait?'frame':false"
+        ],
+        [
+          "button(bar,'Usar Capa',",
+          "button(bar,info.portrait?'Usar Retrato':'Usar Capa',"
+        ],
+        [
+          "if(info.preview150){done(out);",
+          "if(info.preview150){if(info.portrait)done(out,blob);else done(out);"
+        ],
+        [
+          "text:'Arraste para posicionar · JPEG 800 × 1200 · nova cópia em Anexos/Capas'",
+          "text:info.portrait?'Arraste para posicionar · JPEG 800 × 1200 · Salve na ficha do autor':'Arraste para posicionar · JPEG 800 × 1200 · nova cópia em Anexos/Capas'"
+        ],
+        [
+          "if(key==='url')return [{name:'Imagem',url:value}]",
+          "if(key==='url')return [{name:'Imagem',url:value}]\n if(key==='portraits'){\n const data=await api('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url%7Cmime%7Csize&iiurlwidth=960&gsrsearch='+q)\n return Object.values(data.query?.pages||{}).flatMap(page=>{\n const i=page.imageinfo?.[0]\n if(!i||!['image/jpeg','image/png','image/webp'].includes(i.mime)||!i.url.startsWith('https://upload.wikimedia.org/')||/logo|signature|autograph|book cover|assinatura/i.test(page.title))return []\n return [{name:page.title.replace(/^File:/,'').replace(/\\.[^.]+$/,''),url:i.thumburl||i.url,alt:i.url,credit:i.descriptionurl,source:'Wikimedia Commons',rank:(i.height>=i.width?60:30)-page.index}]\n })\n }"
+        ],
+        [
+          "box.titleEl.setText('Buscar Capa')",
+          "const portrait=info.portrait;box.titleEl.setText(portrait?'Buscar Retrato':'Buscar Capa')"
+        ],
+        [
+          "query.placeholder='Título, ISBN ou Endereço HTTPS da Imagem'",
+          "query.placeholder=portrait?'Nome do autor ou URL da foto':'Título, ISBN ou Endereço HTTPS da Imagem'"
+        ],
+        [
+          "button(root,'Mais Capas',",
+          "button(root,portrait?'Mais Retratos':'Mais Capas',"
+        ],
+        [
+          "const plan=coverPlan(info.format,term),direct=plan[0]==='url'\n const code=isbnBR(term)\n if(!code&&isbnShape130(term))",
+          "const plan=portrait&&!/^https?:/i.test(term)?['portraits','wikipt','wikien','preset']:coverPlan(info.format,term),direct=plan[0]==='url'\n const code=portrait?'':isbnBR(term)\n if(!portrait&&!code&&isbnShape130(term))"
+        ],
+        [
+          "f=>{done(f);box.close()}))",
+          "(f,raw)=>{if(portrait)done(f,raw,item.credit||link);else done(f);box.close()}))"
+        ],
+        [
+          "msg.setText('Toque em uma capa para ajustar o corte.')",
+          "msg.setText(portrait?'Confira a pessoa e toque para recortar.':'Toque em uma capa para ajustar o corte.')"
+        ],
+        [
+          "const items=await catalog(key,code||",
+          "const known=key==='preset'&&info.preset(term)\n if(key==='preset'&&!known?.photo)return\n const items=known?[{url:known.photo,name:term,source:known.photoLabel||'Retrato',credit:known.credit,rank:100}]:await catalog(key,code||"
+        ],
+        [
+          "more.hidden=true;msg.setText('Procurando mais capas…')",
+          "more.hidden=true;msg.setText(portrait?'Procurando mais retratos…':'Procurando mais capas…')"
+        ],
+        [
+          ":'Nenhuma capa disponível. Experimente",
+          ":portrait?'Nenhum retrato encontrado. Tente outra grafia ou cole a URL da foto.':'Nenhuma capa disponível. Experimente"
+        ],
+        [
+          "msg.setText('A lupa pesquisa só o texto acima. Aceita título, ISBN ou URL de imagem.')\n box.open()",
+          "msg.setText(portrait?'Busque pelo nome ou cole o endereço HTTPS da foto.':'A lupa pesquisa só o texto acima. Aceita título, ISBN ou URL de imagem.')\n box.open()\n if(portrait&&query.value.trim())run()"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "210cee7599936b7d190db37a3e5337f018103eaaeaa7c8c90dba60608094e0cc",
+      "after": "a14e44b8a4bab3721ac530434912a2f4b833b09ddb07f867e441b0b2f64ed534",
+      "edits": [
+        [
+          "\"version\": \"1.6.8\"",
+          "\"version\": \"1.6.9\""
+        ]
+      ]
+    }
+  ]
+}

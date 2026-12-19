@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.2",
+  "to": "1.6.3",
+  "files": [
+    {
+      "key": "core",
+      "before": "589a04ae9f7d3655844b35e3e97d41742ee00e7077c12bfcc02d83b6b7434a55",
+      "after": "3c459c77d4a3b8782abb10eea92d824e84f0aa8af80e00b3df05d46f4c2670ba",
+      "edits": [
+        [
+          "Documentação · v1.6.2",
+          "Documentação · v1.6.3"
+        ],
+        [
+          "Diagnóstico · 1.6.2",
+          "Diagnóstico · 1.6.3"
+        ],
+        [
+          "const VERSION140='1.6.2'",
+          "const VERSION140='1.6.3'"
+        ],
+        [
+          "padding:9px 0;font-size:12px;color:#bda1ea}",
+          "padding:9px 0;font-size:12px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px clamp(10px,3vw,22px);font-variant-numeric:tabular-nums}\n.ph-home .bio160 .stats160>div{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}\n.ph-home .bio160 .stats160 .ph-icon svg{width:14px;height:14px;stroke-width:1.7}"
+        ],
+        [
+          " side.createDiv({cls:'stats160',text:'Acervo · '+a.books.filter(x=>x.m.owned).length+'     /     Concluídas · '+a.books.filter(x=>x.m.status===states[1]).length})",
+          " const stats=side.createDiv({cls:'stats160'})\n for(const [label,key,color,count] of [\n ['Acervo','bookmark',P,a.books.filter(x=>x.m.owned).length],\n ['Concluídas','check-circle',G,a.books.filter(x=>x.m.status===states[1]).length]\n ]){\n const item=stats.createDiv()\n icon(item,key,color)\n item.lastElementChild.setAttribute('aria-hidden','true')\n item.createEl('span',{text:label+' · '+count})\n }"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "60e3f68526e1be52b110604e1d4765cfbc760807e6faed9e2b324d15e69f67da",
+      "after": "edd5a22a112039865e07751b18f13bae8e75b756ac29acc128185be0e3a42258",
+      "edits": [
+        [
+          "\"version\": \"1.6.2\"",
+          "\"version\": \"1.6.3\""
+        ]
+      ]
+    }
+  ]
+}

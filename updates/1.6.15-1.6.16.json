@@ -1,0 +1,69 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.15",
+  "to": "1.6.16",
+  "files": [
+    {
+      "key": "core",
+      "before": "cf74d3dce3ef6308a20719d9dd83020fb3739a2851660ceca035dcfb4b33f099",
+      "after": "b703d1446ab2df2cb47844641e0c930fcb46fd39a5423beadaaa8dd93e19bc6c",
+      "edits": [
+        [
+          "Documentação · v1.6.15",
+          "Documentação · v1.6.16"
+        ],
+        [
+          "Diagnóstico · 1.6.15",
+          "Diagnóstico · 1.6.16"
+        ],
+        [
+          "const VERSION140='1.6.15'",
+          "const VERSION140='1.6.16'"
+        ],
+        [
+          " coverTool(act,'Buscar','search',run)",
+          " coverTool(act,'Buscar','search',run)\n if(portrait){\n const tools=root.createDiv()\n root.insertBefore(tools,msg)\n tools.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'\n button(tools,'Google Imagens ↗',()=>{\n const name=query.value.trim()||info.name||''\n if(!name||/^(https?:|data:)/i.test(name))return new Notice('Digite o nome do autor.')\n window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(name),'_blank','noopener,noreferrer')\n })\n\n const use=blob=>crop(app,blob,info,(f,raw)=>{done(f,raw,'');box.close()})\n const pasteURL=s=>{\n if(!/^https:\\/\\//i.test(s.trim()))return false\n const u=new URL(s.trim())\n query.value=(/(^|\\.)google\\.(com|com\\.br)$/i.test(u.hostname)&&u.pathname==='/imgres'&&u.searchParams.get('imgurl'))||u.href\n run();return true\n }\n pastePhoto(tools,query,use,pasteURL)\n }"
+        ],
+        [
+          " const known=key==='preset'&&info.preset(maruo?'Suehiro Maruo':term)",
+          " const known=key==='preset'&&info.preset(maruo?'Suehiro Maruo':term)\n const oshimi=key==='preset'&&['shuzooshimi','oshimishuzo','shuuzouoshimi','oshimishuuzou','押見修造'].includes(folded(term).replace(/[\\s,、]+/g,''))"
+        ],
+        [
+          "if(key==='preset'&&!known?.photo)return",
+          "if(key==='preset'&&!known?.photo&&!oshimi)return"
+        ],
+        [
+          "rank:100}]:await catalog(key,code",
+          "rank:100}]:oshimi?[]:await catalog(key,code"
+        ],
+        [
+          " if(maruo&&known){",
+          " if(oshimi)for(const [url,source,credit] of [\n ['https://img.cinematoday.jp/a/Wf92Qwu_tEku/_size_640x/_v_1530872424/main.jpg','Cinema Today','https://www.cinematoday.jp/news/N0102079'],\n ['https://www.crank-in.net/img/db/1479485_1200.jpg','Crank-in! · NHK','https://www.crank-in.net/gallery/news/90511/8'],\n ['https://img.huffingtonpost.com/asset/5c639f9a360000fa0a6aba30.jpeg?ops=1200_630','HuffPost Japão','https://www.huffingtonpost.jp/entry/oshimi-syuzo-redon_jp_5c5d7c43e4b0974f75b31819']\n ])items.push({url,source,credit,name:'Shūzō Oshimi',rank:95})\n if(maruo&&known){"
+        ],
+        [
+          "Nenhum retrato encontrado. Tente outra grafia ou cole a URL da foto.",
+          "Abra o Google Imagens, copie uma foto e volte para colar aqui."
+        ],
+        [
+          "function online(app,info,done){",
+          "function pastePhoto(row,input,use,url){\n const supported=t=>/^image\\/(jpeg|png|webp|avif)$/i.test(t)\n input.addEventListener('paste',e=>{\n const file=Array.from(e.clipboardData?.files||[]).find(f=>supported(f.type))\n if(file){e.preventDefault();use(file);return}\n try{if(url?.(e.clipboardData?.getData('text/plain')||''))e.preventDefault()}catch{}\n })\n const b=coverTool(row,'Colar Imagem','clipboard',async()=>{\n if(b.disabled)return\n b.disabled=true\n try{\n const items=Array.from(await navigator.clipboard.read())\n for(const item of items){\n const type=item.types.find(supported)\n if(type){const blob=await item.getType(type);if(input.isConnected)use(blob);return}\n }\n const link=url&&items.find(i=>i.types.includes('text/plain'))\n if(link){\n const text=await (await link.getType('text/plain')).text()\n if(!input.isConnected||url(text))return\n }\n }catch{}finally{b.disabled=false}\n if(input.isConnected){input.focus();input.select();new Notice('Copie a imagem e use Colar no campo de busca.')}\n })\n}\nfunction online(app,info,done){"
+        ],
+        [
+          " coverTool(actions,'Importar','upload',()=>file.click())",
+          " coverTool(actions,'Importar','upload',()=>file.click())\n if(portrait)pastePhoto(actions,q,blob=>crop(modal.app,blob,info(),done))"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "16a96337c849dcd7de60fa625a6396619eff39e27450720e3aa0aebf902415b0",
+      "after": "cdc0e25bf25f455739e1766b9bbf6aeed4f9bfb9a99895e63ae9f744a0c79a4f",
+      "edits": [
+        [
+          "\"version\": \"1.6.15\"",
+          "\"version\": \"1.6.16\""
+        ]
+      ]
+    }
+  ]
+}

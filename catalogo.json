@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "editions": [
+    {"isbn":"9786555321449","title":"Jogos Vorazes","author":"Suzanne Collins","publisher":"Rocco","release":"2022-03-16","pages":400,"cover":"https://rocco.com.br/wp-content/uploads/2022/12/9786555321449.jpg","source":"https://rocco.com.br/produto/jogos-vorazes/"},
+    {"isbn":"9786555320749","title":"Em Chamas","author":"Suzanne Collins","publisher":"Rocco","release":"2021-04-13","pages":416,"cover":"https://rocco.com.br/wp-content/uploads/2022/12/9786555320749.jpg","source":"https://rocco.com.br/produto/em-chamas/"},
+    {"isbn":"9786555320756","title":"A Esperança","author":"Suzanne Collins","publisher":"Rocco","release":"2021-04-13","pages":424,"cover":"https://rocco.com.br/wp-content/uploads/2022/12/9786555320756.jpg","source":"https://rocco.com.br/produto/a-esperanca/"},
+    {"isbn":"9786554481977","title":"A Lagarta","author":"Suehiro Maruo; Ranpo Edogawa","publisher":"Pipoca & Nanquim","pages":148,"cover":"https://pipocaenanquim.com.br/media/catalog/product/9/7/9786554481977.main.jpg","source":"https://pipocaenanquim.com.br/a-lagarta.html"}
+  ]
+}

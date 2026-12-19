@@ -1,0 +1,65 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.11",
+  "to": "1.7.12",
+  "files": [
+    {
+      "key": "core",
+      "before": "b0f0ceddd0dc00150066e6ee1e5cadafbc143d64c6bbf0d4e2eba49f3a922a6f",
+      "after": "77219d6ea568f030d3c8e131337b9003003c8d80343c3c323e2df9f43a6b0c7d",
+      "edits": [
+        [
+          "if(tab==='Autores')defaults.authorQ160=''",
+          "if(tab==='Autores'){defaults.authorQ160='';defaults.authorShelf1712='Todas'}"
+        ],
+        [
+          " const tools=bar(),q=search9(tools,'Buscar Autor ou Obra',p.authorQ160||'')",
+          " const strip=bar(),chosen=shelves.includes(p.authorShelf1712)?p.authorShelf1712:'Todas'\n strip.addClass('p9-shelves')\n const change=name=>{p.authorShelf1712=name;p.limit=this.size;redraw()}\n const all=action(strip,'layout-grid','Todas as Estantes',()=>change('Todas'))\n if(chosen==='Todas')all.addClass('ph-selected')\n all.setAttribute('aria-pressed',String(chosen==='Todas'))\n for(const name of shelves)button(strip,name,()=>change(name),chosen===name).setAttribute('aria-pressed',String(chosen===name))\n const tools=bar(),q=search9(tools,'Buscar Autor ou Obra',p.authorQ160||'')"
+        ],
+        [
+          " const found=[...people.values()].filter(a=>(!p.favAuthors160",
+          " const visible=chosen==='Todas'?[...people.values()]:[...people.values()].map(a=>({...a,books:a.books.filter(x=>shelf(x.m.format)===chosen)})).filter(a=>a.books.length)\n const found=visible.filter(a=>(!p.favAuthors160"
+        ],
+        [
+          "Documentação · v1.7.11",
+          "Documentação · v1.7.12"
+        ],
+        [
+          "Diagnóstico · 1.7.11",
+          "Diagnóstico · 1.7.12"
+        ],
+        [
+          "VERSION140='1.7.11",
+          "VERSION140='1.7.12"
+        ],
+        [
+          "## 1.7.11",
+          "## 1.7.12\\n\\n- Filtros por estante na aba Autores.\\n\\n## 1.7.11"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"af50989277bdd3bf8f7b427b61888404327ba227737bfb276c1191553257402f\","
+        ],
+        [
+          "Busque edições por título, autor, ambos ou ISBN.",
+          "Busque edições por título, autor, ambos ou ISBN. Em Autores, escolha Biblioteca, Cinemateca, Ludoteca ou Fonoteca. A busca por obra, as contagens e a ordem por quantidade de obras acompanham a seleção. O ícone de grade mostra todos os autores."
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"25fcbe86eb3657a5cf5c24de01d04a51086e8aee72b92d53af11765576ace333\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "b615001e9571cd6a8e093ba749e9a0c800db94986ce2500c82408bf8b2903e78",
+      "after": "c8550c7da4a8ec1d589f50a22ebd926cd7ec01a7c55416162559aa23ae623299",
+      "edits": [
+        [
+          "1.7.11",
+          "1.7.12"
+        ]
+      ]
+    }
+  ]
+}

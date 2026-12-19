@@ -1,0 +1,61 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.44",
+  "to": "1.6.45",
+  "files": [
+    {
+      "key": "core",
+      "before": "719102e251207438e37ec0f7af59a583c13024c90ee1d4ba7a8b63e5da225813",
+      "after": "6313d8baabfc32043c6d50926ef88147b3b936af5fd716c58a92e54417744974",
+      "edits": [
+        [
+          "function editor625(input,main,get,extra=[]){",
+          "function editor625(input,main,get,extra=[]){\n for(const [key,value] of Object.entries({'font-size':'13px','line-height':'18px','padding-block':'7px','box-sizing':'border-box','min-height':'106px','overflow-y':'auto'}))input.style.setProperty(key,value,'important')"
+        ],
+        [
+          "function menu639(a,core,file,m){",
+          "function menu639(a,core,file,m,detail=false){"
+        ],
+        [
+          " function buy(){\n const counts=new Map()\n const entries=shops639(m).map(({name,url})=>{\n const i=(counts.get(name)||0)+1;counts.set(name,i)\n return [i===1?name:name+' · '+i,'external-link',()=>window.open(url,'_blank','noopener,noreferrer')]\n })\n entries.push([urls639(m).length?'Editar links':'Adicionar link','link',()=>editLinks639(core,file,m)])\n popup(entries)\n }\n popup([['Marcar como tenho','bookmark-check',own],['Comprar','shopping-bag',buy]])",
+          " const buy=()=>window.open(shops639(m)[0].url,'_blank','noopener,noreferrer')\n const actions=[['Marcar como tenho','bookmark-check',own],['Comprar','shopping-bag',buy]]\n if(detail)actions.push(['Links de compra','link',()=>editLinks639(core,file,m)])\n popup(actions)"
+        ],
+        [
+          " const note=c.createEl('small',{text:'Cole um link por linha. Ao remover um link da Amazon BR ou do Mercado Livre, a opção automática volta a aparecer.'})",
+          " const note=c.createEl('small',{text:'Comprar abre o primeiro link da Amazon BR. Cole um link HTTPS por linha. Sem link da loja, usamos o automático.'})\n const destinations=c.createDiv()\n destinations.style.cssText='display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:12px'\n const preview=()=>{\n destinations.empty()\n const draft={...m,shopLinks639:field.value.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean)}\n const custom=new Set(urls639(draft).map(v=>store639(v)?.url))\n for(const {name,url} of shops639(draft)){\n const link=destinations.createEl('a',{text:name+(custom.has(url)?'':' · automático')})\n link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.title=url\n }\n }\n field.oninput=preview;preview()"
+        ],
+        [
+          " if(collect(m.format))field(meta,'Acervo',m.owned?'Tenho':m.wishlist?'Wishlist':'Definir',m.wishlist?R:B,null,m.owned?'bookmark':m.wishlist?'heart':null);",
+          " if(m.wishlist){\n const val=field(meta,'Acervo','Wishlist',R,e=>menu639(e.currentTarget,this,f,m,true),'shopping-bag')\n val.parentElement.setAttribute('aria-haspopup','menu')\n val.parentElement.title='Wishlist · Comprar e gerenciar links'\n }else if(collect(m.format))field(meta,'Acervo',m.owned?'Tenho':'Definir',B,null,m.owned?'bookmark':null)"
+        ],
+        [
+          " amazon634(jacket,m,false,this,f)",
+          ""
+        ],
+        [
+          "Documentação · v1.6.44",
+          "Documentação · v1.6.45"
+        ],
+        [
+          "Diagnóstico · 1.6.44",
+          "Diagnóstico · 1.6.45"
+        ],
+        [
+          "VERSION140='1.6.44",
+          "VERSION140='1.6.45"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "620fd7b2e26b7b3500629b70bdf23952618031832cf49661b78b79f6222d455a",
+      "after": "9b1efa617c28100919f70bafa4e9588f9430f5abff96cb48d1a6edba989c97a5",
+      "edits": [
+        [
+          "1.6.44",
+          "1.6.45"
+        ]
+      ]
+    }
+  ]
+}

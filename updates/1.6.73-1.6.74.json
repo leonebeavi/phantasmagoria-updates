@@ -1,0 +1,89 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.73",
+  "to": "1.6.74",
+  "files": [
+    {
+      "key": "core",
+      "before": "8d3e228bf973f0047ce6de4948b884ffaa8dfbae5d30a2bd0e4cb54934546862",
+      "after": "56cfd47efbd338f8d4f8030b8da891fff043e9c67d90d21c60170d752373aeec",
+      "edits": [
+        [
+          "function byline626(host,name,profile){",
+          "function byline626(host,name,profile,label=name){"
+        ],
+        [
+          "const link=button(by,name,()=>profile(name))",
+          "const link=button(by,label,()=>profile(name))"
+        ],
+        [
+          "const people=new Map()",
+          "const people=new Map()\nconst display674=name=>people.get(folded(name))?.name||name"
+        ],
+        [
+          "const creators=m.creator?authorsOf(m.creator):[...new Set(volumes.flatMap(v=>authorsOf(v.m.creator)))]",
+          "const creators=m.creator?authorsOf(m.creator):[...new Map(volumes.flatMap(v=>authorsOf(v.m.creator)).map(n=>[folded(n),n])).values()]"
+        ],
+        [
+          "byline626(panel,creator,profile)",
+          "byline626(panel,creator,profile,display674(creator))"
+        ],
+        [
+          "byline626(info,authorsOf(m.creator)[0],profile)",
+          "byline626(info,authorsOf(m.creator)[0],profile,display674(authorsOf(m.creator)[0]))"
+        ],
+        [
+          "const names=authorsOf(m.creator).slice(0,1).join(' · ')",
+          "const names=display674(authorsOf(m.creator)[0])||''"
+        ],
+        [
+          "[authorsOf(m.creator)[0],present",
+          "[display674(authorsOf(m.creator)[0]),present"
+        ],
+        [
+          "[authorsOf(x.m.creator)[0],x.m.format",
+          "[display674(authorsOf(x.m.creator)[0]),x.m.format"
+        ],
+        [
+          "people.get(id)?.name||name",
+          "display674(name)"
+        ],
+        [
+          " const works=this.rows().filter(x=>x.m.type==='work')\n const picker=",
+          " const works=this.rows().filter(x=>x.m.type==='work')\n const profiles674=new Map(this.app.vault.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>this.meta(f)).filter(m=>m.type==='ph-author'&&m.title).map(m=>[folded(m.creatorKey||m.title),m.title]))\n const names674=x=>authorsOf(x.m.creator).map(n=>profiles674.get(folded(n))||n).join(' · ')\n const picker="
+        ],
+        [
+          "x.f.basename,x.m.creator,x.m.volume,x.m.isbn",
+          "x.f.basename,x.m.creator,names674(x),x.m.volume,x.m.isbn"
+        ],
+        [
+          "text:[x.m.creator,x.m.format]",
+          "text:[names674(x),x.m.format]"
+        ],
+        [
+          "Documentação · v1.6.73",
+          "Documentação · v1.6.74"
+        ],
+        [
+          "Diagnóstico · 1.6.73",
+          "Diagnóstico · 1.6.74"
+        ],
+        [
+          "VERSION140='1.6.73",
+          "VERSION140='1.6.74"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "02df9559f7ee0772f7588e1a3a159cfffd4a9c843f67615e69befa090c2487a0",
+      "after": "4fa480f93ce5af6ea24d3cec3d2f34bb458c6b9d34b4a49eb5bfce75976481bd",
+      "edits": [
+        [
+          "1.6.73",
+          "1.6.74"
+        ]
+      ]
+    }
+  ]
+}

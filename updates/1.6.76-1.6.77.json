@@ -1,0 +1,81 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.76",
+  "to": "1.6.77",
+  "files": [
+    {
+      "key": "core",
+      "before": "9cc07d9ed1854a92b5e5efed1ad30944205bb805645e4b7eb4a68aa3446e2d0b",
+      "after": "1155b7329326a8ff77853d4b66396771488f890f1d1e8478b72bf62f48ba659b",
+      "edits": [
+        [
+          "let group=m.collection&&groups.find(x=>brWords(x.m.title)===brWords(m.collection))",
+          "let group=m.collection?groups.find(x=>brWords(x.m.title)===brWords(m.collection)):null"
+        ],
+        [
+          "group?.m.phExample161",
+          "group?.m?.phExample161"
+        ],
+        [
+          "function check150(m){",
+          "function check150(m){\n if(m.quickDay677!=null&&(m.quickDay677.length!==10||!validLaunch(m.quickDay677)))return 'Confira a data de conclusão.'"
+        ],
+        [
+          "release:launch(m.release),date:date(),cover,status",
+          "release:launch(m.release),date:m.quickDay677||date(),cover,status"
+        ],
+        [
+          " function rapid156(){",
+          " let quickDay677=date()\n function rapid156(){"
+        ],
+        [
+          "entry.prefill156=text.trim()",
+          "entry.prefill156=text.trim()\n   entry.quickDay677=quickDay677"
+        ],
+        [
+          "day=dayField(q);state=",
+          "day=dayField(q,quick?this.quickDay677:null);state="
+        ],
+        [
+          "   const alert=small(area,'');alert.addClass('ph-hint151')",
+          "   const when=row(area,'minmax(0,1fr) minmax(0,46%)')\n   small(when,'Concluído · Tenho','var(--mint)')\n   const day=formField(when,'Data de Conclusão',quickDay677,null,'date')\n   day.required=true\n   day.style.cssText='min-width:0;width:100%'\n   day.oninput=day.onchange=()=>{quickDay677=day.value}\n   const alert=small(area,'');alert.addClass('ph-hint151')"
+        ],
+        [
+          "    small(info,'Concluído · Tenho · '+date().split('-').reverse().join('/'),'var(--mint)')",
+          ""
+        ],
+        [
+          "if(!save.disabled&&!busy)commit([current],false)",
+          "if(save.disabled||busy)return\n    const item={...current,quickDay677:day.value}\n    const reason=check150(item)\n    if(reason){alert.setText(reason);day.focus();return}\n    return commit([item],false)"
+        ],
+        [
+          "O Registro Rápido já marca a obra como concluída.",
+          "O Registro Rápido marca a obra como concluída. Na confirmação, ajuste a Data de Conclusão se necessário. O campo vem preenchido com a data de hoje. A data escolhida aparece na ficha e no histórico."
+        ],
+        [
+          "Documentação · v1.6.76",
+          "Documentação · v1.6.77"
+        ],
+        [
+          "Diagnóstico · 1.6.76",
+          "Diagnóstico · 1.6.77"
+        ],
+        [
+          "VERSION140='1.6.76",
+          "VERSION140='1.6.77"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "48ef3782aff08e6c4a77406fb0fe4001480fae05c64b2edca4b00472236ae368",
+      "after": "56bf4839e00eb3019d39184edae102e817b640815aa3f5f4f703e6d2a1789a78",
+      "edits": [
+        [
+          "1.6.76",
+          "1.6.77"
+        ]
+      ]
+    }
+  ]
+}

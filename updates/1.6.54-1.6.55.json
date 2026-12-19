@@ -1,0 +1,89 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.54",
+  "to": "1.6.55",
+  "files": [
+    {
+      "key": "core",
+      "before": "2ddc6f63b329ef1076fbffc32ed693152bf9d140086a8f236711101e4fde1721",
+      "after": "fd1f7c7e76bc9b7be3fc1a6af204cb6c351bb43f41c2737a51fd62a6bba379f3",
+      "edits": [
+        [
+          ".ph-home .journal611 .ph-note-card:has(.art611){--book613:clamp(60px,13%,86px);padding-left:calc(var(--book613) + 30px);min-height:112px;margin-block:26px;overflow:visible}",
+          " .ph-home .journal611 .ph-note-card:has(.art611){--book613:84px;box-sizing:border-box;height:112px;min-height:0;display:flex;flex-direction:column;padding:9px 30px 9px 114px;margin-block:26px;overflow:visible}\n.ph-home .journal611 .ph-note-card:has(.art611)>.ph-eventhead{flex:none;max-height:44px;overflow:hidden;row-gap:0}\n.ph-home .journal611 .ph-note-card:has(.art611)>.ph-eventhead :is(.ph-note-link,strong,.p11-meta){white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex-wrap:nowrap!important}\n.ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment{flex:1;min-height:0;overflow:hidden}\n.ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment.full655{overflow-y:auto;scrollbar-width:thin}\n.ph-home .journal611 .ph-note-card:has(.art611)>.corner161{top:55px}"
+        ],
+        [
+          ".journal611 .art611{position:absolute;top:-9px;",
+          ".journal611 .art611{position:absolute;top:-8px;"
+        ],
+        [
+          ".ph-home .journal611 .ph-comment{margin-top:5px;line-height:1.6;font-size:14px}",
+          ".ph-home .journal611 .ph-comment{margin-top:4px}\n.ph-home .journal611 .ph-comment,.ph-home .journal611 .ph-comment :is(div,p,blockquote,li){font-family:var(--font-interface,system-ui)!important;font-size:13px!important;line-height:1.45!important}"
+        ],
+        [
+          ".ph-home .journal611 [data-kind=thought] .ph-comment :is(div,p){font:16px/1.55 Georgia,serif}",
+          ""
+        ],
+        [
+          "font:italic 16px/1.65 Georgia,serif;color:var(--quote-tone);text-wrap:pretty",
+          "font-style:italic;color:var(--quote-tone)"
+        ],
+        [
+          "var(--text-normal));margin-top:8px}",
+          "var(--text-normal));margin-top:4px}"
+        ],
+        [
+          "let expanded=long&&!!p.reading?.has(token)",
+          "let expanded=!!p.reading?.has(token),observer"
+        ],
+        [
+          " const value=expanded?text:brief",
+          " observer?.disconnect()\n dest.classList.toggle('full655',expanded)\n dest.scrollTop=0\n const value=expanded?text:brief"
+        ],
+        [
+          " if(!long||inner.parentElement!==dest)return",
+          " const covered=!!card.querySelector('.art611')\n if(inner.parentElement!==dest||(!covered&&!long))return"
+        ],
+        [
+          " tail.append('\\u00a0')",
+          " if(!covered||expanded||long)tail.append('\\u00a0')"
+        ],
+        [
+          " if(restore)toggle.focus({preventScroll:true})",
+          " if(covered&&!expanded){\n const plain=inner.textContent.slice(0,-toggle.textContent.length).trimEnd().replace(/…$/,'')\n toggle.remove()\n const compact=dest.createDiv()\n const needle=folded(p.dq9).split(/\\s+/).find(w=>w&&!folded(plain).includes(w)&&folded(text).includes(w))\n const start=needle?Math.max(0,folded(text).indexOf(needle)-32):0\n const excerpt=needle?'…'+text.slice(start,start+360):plain\n const snippet=compact.createEl('span')\n const fit=()=>{\n if(!dest.isConnected){observer?.disconnect();return}\n inner.hidden=false;compact.hidden=true\n if(long)tail.append(toggle)\n if(!needle&&dest.scrollHeight<=dest.clientHeight){\n if(!long)toggle.remove()\n\n return\n }\n\n compact.append(toggle);inner.hidden=true;compact.hidden=false\n const chars=Array.from(excerpt)\n const show=n=>snippet.textContent=chars.slice(0,n).join('').trimEnd()+'…\\u00a0'\n let lo=0,hi=chars.length\n while(lo<hi){\n const mid=Math.ceil((lo+hi)/2);show(mid)\n if(dest.scrollHeight<=dest.clientHeight)lo=mid\n else hi=mid-1\n }\n const prefix=chars.slice(0,lo).join('')\n show(chars[lo]&&/\\S/.test(chars[lo])?Array.from(prefix.replace(/\\s+\\S{1,40}$/u,'')).length:lo)\n }\n fit()\n if(typeof ResizeObserver!=='undefined'){\n observer=new ResizeObserver(fit);observer.observe(dest)\n }\n }\n if(restore)toggle.focus({preventScroll:true})"
+        ],
+        [
+          " if(expanded)return\n const words=folded(p.dq9)",
+          " if(expanded||covered)return\n const words=folded(p.dq9)"
+        ],
+        [
+          ".ph-note-card:hover .art611{transform:translateY(-2%) scale(1.075)",
+          ".ph-note-card:hover .art611{transform:scale(1.075)"
+        ],
+        [
+          "Documentação · v1.6.54",
+          "Documentação · v1.6.55"
+        ],
+        [
+          "Diagnóstico · 1.6.54",
+          "Diagnóstico · 1.6.55"
+        ],
+        [
+          "VERSION140='1.6.54",
+          "VERSION140='1.6.55"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "04e543957ac0ea3f597fc3fbe12bd45456664cab3b2300c2356e5b2a4edf1a31",
+      "after": "300bf36d98011610c424c5c241549df76347ee31510c5861ee817b2655239ab7",
+      "edits": [
+        [
+          "1.6.54",
+          "1.6.55"
+        ]
+      ]
+    }
+  ]
+}

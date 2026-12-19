@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.6",
+  "to": "1.5.7",
+  "files": [
+    {
+      "key": "core",
+      "before": "ff144d92ad2f555f85ca351469eebeb3a96d611a1501ea59050cd8657d6a7f9a",
+      "after": "fee0add8f9e9a1284475e1b95e91ff3abe127469e2fd4823040aa31872a22b14",
+      "edits": [
+        [
+          "Documentação · v1.5.6",
+          "Documentação · v1.5.7"
+        ],
+        [
+          "Diagnóstico · 1.5.6",
+          "Diagnóstico · 1.5.7"
+        ],
+        [
+          "const VERSION140='1.5.6'",
+          "const VERSION140='1.5.7'"
+        ],
+        [
+          " field(meta,'Situação',statusText(m),tone(m.status),log,m.status===states[1]?'check-circle':'circle');\n if(pr){const val=field(meta,pr.u==='%'?'Platina':pr.u,mark(pr.n,pr.t,pr.u,pr.season),G,log);arc(val,pr.n,pr.t)}\nconst ratingBox=meta.createDiv({cls:'p8-rate'});\n const scoreHost=field(ratingBox,'Avaliação',m.rating?'':'Avaliar',Y,edit);\n if(m.rating)stars(scoreHost,m.rating);\n const review=()=>new Review(this,f).open();\n\n if(parent)field(meta,'Coleção',title(parent),L,()=>open(parent),'library');\n if(collect(m.format)&&(m.owned||m.wishlist))field(meta,'Acervo',m.owned?'Tenho':'Wishlist',m.owned?B:R,edit,m.owned?'bookmark':'heart');\n\n\n",
+          " meta.addClass('ph-stats157')\n info.createEl('style',{text:`\n .ph-home .ph-hero .ph-stats157{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;padding-block:5px;container-type:inline-size}\n .ph-home .ph-stats157.p7-fields :is(.p7-field,.p8-rate){min-width:0;flex:1 1 0;margin:0}\n .ph-home .ph-stats157.p7-fields>.p7-field:first-child{flex-grow:1.32}\n .ph-home .ph-stats157.p7-fields>.p7-field:nth-child(2){flex-grow:1.13}\n .ph-home .ph-stats157.p7-fields .p7-field{padding:3px 1px!important;gap:3px;align-content:start;grid-template-columns:minmax(0,1fr);grid-template-rows:15px auto;font-size:12px;line-height:15px}\n .ph-home .ph-stats157 .p7-value{gap:4px;min-height:17px;line-height:17px;font-variant-numeric:tabular-nums}\n .ph-home .ph-stats157 .p7-value .ph-stars span{line-height:17px}\n .ph-home .ph-stats157 .p8-rate{align-items:stretch}\n .ph-home .ph-stats157 .p7-arc{width:13px;height:13px}\n .ph-home .ph-hero .p7-by button.ph-group157{color:var(--group157)!important;background:none!important;border:none!important;box-shadow:none!important;height:auto!important;min-height:0!important;padding:0 3px!important;font-size:12px;white-space:normal}\n @container(max-width:365px){\n .ph-home .ph-stats157.p7-fields .p7-field{font-size:11px}\n .ph-home .ph-stats157 .p7-value .ph-stars span{font-size:11px}\n .ph-home .ph-stats157 .p7-value{gap:2px}\n }\n @container(max-width:300px){.ph-home .ph-stats157 .p7-value .ph-icon,.ph-home .ph-stats157 .p7-arc{display:none!important}}\n `})\n field(meta,'Situação',statusText(m),tone(m.status),log);\n if(pr){\n const value=mark(pr.n,pr.t,pr.u,pr.season)\n const val=field(meta,pr.u==='%'?'Platina':pr.u,pr.u==='Páginas'?value.replace(/^p\\. /,''):value,G,log)\n arc(val,pr.n,pr.t)\n }\n const ratingBox=meta.createDiv({cls:'p8-rate'});\n const scoreHost=field(ratingBox,'Avaliação',m.rating?'':'Avaliar',Y,edit);\n if(m.rating)stars(scoreHost,m.rating);\n const review=()=>new Review(this,f).open();\n if(parent){\n const link=button(credits,title(parent),()=>open(parent))\n link.addClass('ph-group157');link.style.setProperty('--group157',L);link.title='Abrir Coleção'\n }\n if(collect(m.format))field(meta,'Acervo',m.owned?'Tenho':m.wishlist?'Wishlist':'Definir',m.wishlist?R:B,edit,m.owned?'bookmark':m.wishlist?'heart':null);\n"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "15dffd0ad1d04aa3a1b38d6aef24bce857fe858629d8f97f3b56b47830cf98df",
+      "after": "fc01fd74c0ef2c11ab2e9535170a2d0178fd256038203936dae7b6f59e0895a2",
+      "edits": [
+        [
+          "\"version\": \"1.5.6\"",
+          "\"version\": \"1.5.7\""
+        ]
+      ]
+    }
+  ]
+}

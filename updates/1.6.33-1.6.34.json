@@ -1,0 +1,105 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.33",
+  "to": "1.6.34",
+  "files": [
+    {
+      "key": "core",
+      "before": "44035fc0f00c1b7b153837579226f6477b3aeaea0cdd4c76f609155fed19fd23",
+      "after": "4401c8e19423923238e7b5b85f875e94bdc9acdc6fbe6e086beab39127164b4f",
+      "edits": [
+        [
+          " const queue=items.filter(m=>!m.isbn&&['Livro','Quadrinho','Mangá','Webtoon','Poesia','Conto'].includes(m.format))\n\n const norm=s=>brWords(s||'').replace(/\\b(editora|books)\\b/g,'').replaceAll(' ','')\n async function resolve(){\n while(queue.length&&alive()){\n const m=queue.shift()\n caption.setText('Buscando…')\n try{\n const hits=await search150(m,false,alive)\n const valid=hits.filter(b=>{\n const vol=volume150(b.title)\n return vol.volume===m.volume&&brWords(vol.collection)===brWords(m.collection)&&isbnBR(b.isbn)&&\n (!m.publisher||norm(m.publisher)===norm(b.publisher))&&\n (!m.author||!b.author||norm(authorsOf(m.author)[0])===norm(authorsOf(b.author)[0]))&&\n (m.publisher||m.author&&b.author||/^978(85|65)/.test(isbnBR(b.isbn)))\n })\n if(valid.length!==1)continue\n const hit=valid[0],d=draft150(m,hit)\n if(!d.url){\n const byId=await search150({isbn:d.isbn,format:m.format},true,alive)\n d.url=byId.find(b=>isbnBR(b.isbn)===isbnBR(d.isbn)&&b.url)?.url||''\n }\n if(check150(d))Object.assign(d,{release:'',total:''})\n if(check150(d))d.url=''\n if(!check150(d))Object.assign(m,{author:d.author,publisher:d.publisher,isbn:isbnBR(d.isbn),url:d.url,total:d.total,release:d.release})\n }catch{}\n }\n }\n await Promise.all([resolve(),resolve()])\n",
+          " await enrich634(items,alive,()=>caption.setText('Buscando…'))\n"
+        ],
+        [
+          "function wishlist621(h,core,f,m,name,total,src){",
+          "const gleipnir634=[[\"9781632367631\",\"2019-03-19\",\"192\"],[\"9781632367648\",\"2019-05-28\",\"192\"],[\"9781632367914\",\"2019-07-23\",\"193\"],[\"9781632368355\",\"2019-10-15\",\"192\"],[\"9781632368362\",\"2019-11-19\",\"192\"],[\"9781632369093\",\"2020-02-18\",\"192\"],[\"9781646510146\",\"2020-08-18\",\"192\"],[\"9781646510429\",\"2020-12-15\",\"192\"],[\"9781646511990\",\"2021-06-22\",\"192\"],[\"9781646513598\",\"2021-12-14\",\"176\"],[\"9781646513970\",\"2022-07-12\",\"192\"],[\"9781646516377\",\"2023-01-10\",\"176\"],[\"9781646516964\",\"2023-09-12\",\"192\"],[\"9798888770429\",\"2024-03-19\",\"192\"]]\nfunction kod634(n){\n const [isbn,release,total]=gleipnir634[n-1]\n return {isbn,release,total,author:'Sun Takeda',publisher:'Kodansha',format:'Mangá',url:'https://images.penguinrandomhouse.com/cover/700jpg/'+isbn,alt:'https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false'}\n}\nfunction amazon634(host,m,compact=false){\n if(!m.wishlist)return\n const isbn=isbnBR(m.isbn)\n let asin=/^[A-Z0-9]{10}$/.test(m.asin||'')?m.asin:''\n if(!asin&&isbn.startsWith('978')){\n const base=isbn.slice(3,12),d=(11-[...base].reduce((a,b,i)=>a+b*(10-i),0)%11)%11\n asin=base+(d===10?'X':d)\n }\n const q=isbn||[m.title,m.volume&&!volume150(m.title).volume?'Vol. '+m.volume:'',m.creator,m.publisher,m.platform].filter(Boolean).join(' ')\n const a=host.createEl('a',{cls:'shop634'})\n a.href='https://www.amazon.com.br/'+(asin?'dp/'+asin:'s?k='+encodeURIComponent(q))\n a.target='_blank';a.rel='noopener noreferrer'\n a.title=(asin?'Ver na Amazon BR':'Buscar na Amazon BR')+' · '+m.title\n a.setAttribute('aria-label',a.title);a.onclick=e=>e.stopPropagation()\n setIcon(a,'shopping-bag')\n if(!compact)a.createEl('span',{text:'Amazon BR'})\n}\nfunction groups634(seed,hits){\n const map=new Map()\n for(const h of hits){\n const v=volume150(h.title),name=h.collection||v.collection||h.title,key=brWords(name)\n if(!key||!['Livro','Mangá','Quadrinho','Webtoon','Conto','Poesia'].includes(h.format||'Livro'))continue\n if(!map.has(key))map.set(key,{name,hits:[],max:0})\n const g=map.get(key)\n g.hits.push(h);g.max=Math.max(g.max,+v.volume||0)\n const count=h.count634||h.title.match(/\\(de (\\d+)\\)$/i)?.[1]\n if(+count>0)g.count=+count\n if(!v.volume||+v.volume===1||!g.url)g.url=h.url||g.url\n }\n return [...map.values()].filter(g=>g.count||g.max||g.hits.some(h=>h.format==='Mangá')||brWords(seed.title)===brWords(g.name)).map(g=>{\n const first=k=>g.hits.find(h=>h[k])?.[k]||''\n return {...g,author:first('author'),publisher:first('publisher'),format:seed.format||g.hits.find(h=>h.format==='Mangá')?.format||first('format')||'Livro'}\n }).sort((a,b)=>Number(brWords(b.name)===brWords(seed.title))-Number(brWords(a.name)===brWords(seed.title)))\n}\nasync function enrich634(items,alive,progress,known=[]){\n const queue=items.filter(m=>!m.isbn&&['Livro','Quadrinho','Mangá','Webtoon','Poesia','Conto'].includes(m.format))\n\n const norm=s=>brWords(s||'').replace(/\\b(editora|books)\\b/g,'').replaceAll(' ','')\n async function resolve(){\n while(queue.length&&alive()){\n const m=queue.shift()\n progress()\n try{\n let hits=known.filter(h=>volume150(h.title).volume===m.volume&&isbnBR(h.isbn))\n if(!hits.length)hits=await search150(m,false,alive)\n const valid=hits.filter(b=>{\n const vol=volume150(b.title)\n return vol.volume===m.volume&&brWords(vol.collection)===brWords(m.collection)&&isbnBR(b.isbn)&&\n (!m.publisher||norm(m.publisher)===norm(b.publisher))&&\n (!m.author||!b.author||norm(authorsOf(m.author)[0])===norm(authorsOf(b.author)[0]))&&\n (m.publisher||m.author&&b.author||/^978(85|65)/.test(isbnBR(b.isbn)))\n })\n if(valid.length!==1)continue\n const hit=valid[0],d=draft150(m,hit)\n if(!d.url){\n const byId=await search150({isbn:d.isbn,format:m.format},true,alive)\n d.url=byId.find(b=>isbnBR(b.isbn)===isbnBR(d.isbn)&&b.url)?.url||''\n }\n if(check150(d))Object.assign(d,{release:'',total:''})\n if(check150(d))d.url=''\n if(!check150(d))Object.assign(m,{author:d.author,publisher:d.publisher,isbn:isbnBR(d.isbn),url:d.url,total:d.total,release:d.release})\n }catch{}\n }\n }\n await Promise.all([resolve(),resolve()])\n}\nfunction wishlist621(h,core,f,m,name,total,src){"
+        ],
+        [
+          "includes[]=cover_art&limit=5",
+          "includes[]=cover_art&includes[]=author&limit=5"
+        ],
+        [
+          "release:String(b.attributes.year||'')",
+          "release:String(b.attributes.year||''),count634:b.attributes.status==='completed'?b.attributes.lastVolume:'',author:b.relationships.find(x=>x.type==='author')?.attributes?.name"
+        ],
+        [
+          " function run(data,reference,status){\n if(!data.length||data.length>100)throw Error('Use de 1 a 100 obras por lote.')\n const all=data.map(seed150),items=[],token=++seq,alive=()=>!closed&&token===seq\n if(seriesMode){\n const name=groupName||all.find(x=>x.collection)?.collection\n if(!name||!clean(name))throw Error('Informe o nome da coleção.')\n for(const x of all){\n if(x.collection&&brWords(x.collection)!==brWords(name))throw Error('Use uma coleção por vez.')\n x.collection=name;x.groupTotal=groupSize||x.groupTotal\n }\n }\n if(all.every(x=>!x.title&&!x.isbn))throw Error('Inclua uma coluna Título ou ISBN.')\n let i=0,done=0\n const progress=status||msg,controls=status?foot:out\n if(status){area.inert=true;foot.empty()}\n controls.empty();button(controls,'Parar Pesquisa',()=>{seq++;if(status){area.inert=false;start();return}out.empty();msg.setText('Pesquisa interrompida. Nenhuma obra salva.')})\n async function worker(){\n while(i<all.length&&alive()){\n const n=i++,seed=all[n]\n progress.setText('Pesquisando · '+done+' de '+all.length)\n if(reference&&+seed.volume===+reference.volume){\n const m={...reference,collection:groupName,volume:seed.volume,groupTotal:groupSize,acervo:seed.acervo}\n items[n]={m,seed,hits:[],selected:true,reason:''};done++;continue\n }\n const hits=seed.url&&seed.title&&seed.format?[]:await search150(seed,false,alive)\n const sure=hits.filter(x=>x.exact&&(!reference||(!reference.publisher||!x.publisher||brWords(reference.publisher)===brWords(x.publisher))&&(!x.format||x.format===reference.format))),chosen=sure[0]||{},m=resolveGroup(draft150(seed,chosen))\n const selected=sure.length===1||!hits.length&&!!seed.title&&!!type150(seed)\n items[n]={m,seed,hits,selected,reason:selected?'':sure.length>1?'Escolha a edição':'Revisar dados'};done++\n }\n }\n Promise.all([worker(),worker()]).then(()=>{if(alive()){area.inert=false;list=items;review()}}).catch(e=>{if(alive()){area.inert=false;progress.setText(e.message)}})\n }\n }\n",
+          " function run(data){\n if(!data.length||data.length>100)throw Error('Use de 1 a 100 obras por lote.')\n const all=data.map(seed150),items=[],token=++seq,alive=()=>!closed&&token===seq\n if(seriesMode){\n const name=groupName||all.find(x=>x.collection)?.collection\n if(!name||!clean(name))throw Error('Informe o nome da coleção.')\n for(const x of all){\n if(x.collection&&brWords(x.collection)!==brWords(name))throw Error('Use uma coleção por vez.')\n x.collection=name;x.groupTotal=groupSize||x.groupTotal\n }\n }\n if(all.every(x=>!x.title&&!x.isbn))throw Error('Inclua uma coluna Título ou ISBN.')\n let i=0,done=0\n out.empty();button(out,'Parar Pesquisa',()=>{seq++;out.empty();msg.setText('Pesquisa interrompida. Nenhuma obra salva.')})\n async function worker(){\n while(i<all.length&&alive()){\n const n=i++,seed=all[n]\n msg.setText('Pesquisando · '+done+' de '+all.length)\n const hits=seed.url&&seed.title&&seed.format?[]:await search150(seed,false,alive)\n const sure=hits.filter(x=>x.exact),chosen=sure[0]||{},m=resolveGroup(draft150(seed,chosen))\n const selected=sure.length===1||!hits.length&&!!seed.title&&!!type150(seed)\n items[n]={m,seed,hits,selected,reason:selected?'':sure.length>1?'Escolha a edição':'Revisar dados'};done++\n }\n }\n Promise.all([worker(),worker()]).then(()=>{if(alive()){list=items;review()}}).catch(e=>{if(alive())msg.setText(e.message)})\n }\n }\n"
+        ],
+        [
+          " function seriesChoice(m,run){\n reset('Revisar Coleção')\n const head=row(area,'66px minmax(0,1fr)')\n preview(head,m,60)\n const info=head.createDiv()\n el(info,'strong',m.title,'font-size:15px;overflow-wrap:anywhere')\n small(info,m.author,'var(--mint)')\n small(info,[m.format,m.publisher,m.isbn].filter(Boolean).join(' · '))\n const top=row(area,'minmax(0,2fr) minmax(96px,1fr)')\n const name=formField(top,'Coleção',m.collection||m.suggest||m.title)\n const size=formField(top,'Total de volumes',groupSize)\n size.inputMode='numeric';size.placeholder='Opcional'\n const fields=row(area,'minmax(0,2fr) minmax(96px,1fr)')\n const volumes=formField(fields,'Volumes a adicionar',m.volume)\n volumes.placeholder='1–3, 5'\n const owned=formField(fields,'Acervo','Tenho',['Tenho','Wishlist'])\n const status=small(area,'');status.setAttribute('role','status')\n const existing=()=>rows.find(x=>x.m.type==='collection'&&brWords(x.m.title||'')===brWords(name.value.trim()))\n const update=()=>{\n const g=existing()\n size.disabled=!!g\n size.value=g?String(g.m.total||''):groupSize\n status.setText(g?'Coleção existente. Os novos volumes serão vinculados a ela.':'')\n }\n name.oninput=update;size.oninput=()=>groupSize=size.value.trim();update()\n button(foot,'Voltar',start)\n button(foot,'Revisar Volumes',()=>{\n try{\n const nums=parseVolumes(volumes.value.replace(/[–—]/g,'-'))\n groupName=name.value.trim()\n const total=size.value.trim()\n if(total&&(!/^[1-9]\\d{0,4}$/.test(total)||+total>10000||nums.at(-1)>+total))throw Error('Confira o total de volumes.')\n groupSize=total\n run(nums.map(n=>({titulo:groupName+' Vol. '+n,volume:n,formato:m.format,autor:m.author,acervo:owned.value})),m,status)\n }catch(e){status.setText(e.message)}\n },true)\n }\n",
+          " async function seriesSearch(seed,more,alive,msg,out,find){\n msg.setText('Buscando coleções…')\n const kod=/^gleipnir( (da )?kodansha( usa)?)?$/.test(brWords(volume150(seed.title).collection||seed.title))||gleipnir634.some(([id])=>id===isbnBR(seed.isbn))\n const hits=kod?[]:await search150(seed,more,alive)\n if(!alive())return\n const found=kod?[{...kod634(1),name:'Gleipnir',count:14,kod:true,hits:[]}]:groups634(seed,hits)\n msg.setText(found.length?'':'Nenhuma coleção identificada. Confira o título ou o ISBN.')\n for(const g of found){\n const line=row(out,'70px minmax(0,1fr)')\n line.style.cssText+=';padding:12px 0;border-top:1px solid var(--background-modifier-border);gap:14px'\n if(g.url)preview(line,g,70);else line.createDiv()\n const info=line.createDiv()\n el(info,'strong',g.name,'font-size:16px;color:#ef80ad')\n small(info,[g.author,g.publisher,g.kod?'Impresso em inglês':g.format].filter(Boolean).join(' · '),'var(--mint)')\n const match=()=>core.rows().filter(x=>x.m.type==='collection'&&brWords(x.m.title||x.f.basename)===brWords(g.name))\n const existing=match()[0]\n const fields=row(info,'minmax(80px,1fr) auto')\n fields.style.marginTop='8px'\n const total=formField(fields,'Volumes',String(existing?.m.total||groupSize||g.count||g.max||''))\n total.inputMode='numeric';total.disabled=!!existing?.m.total||!!g.kod\n if(g.kod)total.value='14'\n const importAll=button(fields,existing?'Completar Wishlist':'Importar Coleção',async()=>{\n if(busy||!alive())return\n const size=+total.value\n if(!Number.isInteger(size)||size<1||size>10000)return new Notice('Confira o total de volumes.')\n if(match().length>1||match()[0]?.f.path!==existing?.f.path)return new Notice('Confira as coleções com esse nome.')\n const linked=()=>existing?core.rows().filter(x=>x.m.type==='work'&&x.m.collection===existing.f.path):[]\n const vs=linked(),plan=inventory({total:size},vs)\n if(plan.conflict||existing?.m.total&&+existing.m.total!==size)return new Notice('Confira a numeração da coleção existente.')\n if(!plan.blank.length)return new Notice('Todos os volumes já têm ficha.')\n const prior=vs.find(x=>x.m.owned)?.m||vs[0]?.m\n if(g.kod&&vs.some(x=>x.m.publisher&&!/kodansha/i.test(x.m.publisher)||isbnBR(x.m.isbn)&&isbnBR(x.m.isbn)!==gleipnir634[+x.m.volume-1]?.[0]))return new Notice('Já existe uma coleção Gleipnir de outra edição. Confira a editora.')\n const stamp=()=>JSON.stringify([match().map(x=>[x.f.path,x.m.total]),linked().map(x=>[x.f.path,x.m.volume,x.m.isbn])])\n const before=stamp()\n busy=true;area.inert=foot.inert=true\n try{\n if(!await ask(core.app,'Importar '+g.name+'?', 'Adicionar à Wishlist os volumes '+ranges(plan.blank)+(g.publisher?' · '+g.publisher:'')+'? As fichas existentes serão mantidas. Sem edição confirmada, será criada uma ficha básica.'))return\n if(!alive())return\n const items=plan.blank.map(n=>({title:g.name+' Vol. '+n,volume:String(n),collection:g.name,groupTotal:String(size),format:prior?.format||g.format,author:prior?.creator||g.author,publisher:prior?.publisher||g.publisher,acervo:'Wishlist',status:states[2],isbn:'',url:'',total:'',...(g.kod?kod634(n):{})}))\n await enrich634(items,alive,()=>msg.setText('Buscando edições…'),g.hits)\n if(!alive())return\n if(stamp()!==before)throw Error('A coleção mudou. Faça a busca novamente.')\n const result=await commit150(core,items,true,t=>msg.setText(t))\n new Notice(result,7000);d.close()\n }catch(e){msg.setText(e.message)}finally{busy=false;area.inert=foot.inert=false}\n },true)\n if(!g.count&&!existing?.m.total&&!groupSize)small(info,g.max?'Maior volume encontrado. Confira o total.':'Informe o total de volumes.')\n }\n if(!more&&!kod)button(out,'Buscar Online',()=>find(true))\n }\n"
+        ],
+        [
+          " msg.setText('Buscando edições…')\n const hits=await search150(seed,more,alive)",
+          " if(seriesMode)return seriesSearch(seed,more,alive,msg,out,find)\n msg.setText('Buscando edições…')\n const hits=await search150(seed,more,alive)"
+        ],
+        [
+          "seriesMode?seriesChoice(m,run):edit(m)",
+          "edit(m)"
+        ],
+        [
+          "(seriesMode?'Escolha um volume como referência para a coleção.':'Selecione a edição para revisar os dados.')",
+          "'Selecione a edição para revisar os dados.'"
+        ],
+        [
+          " card.onclick=()=>open(x)\n const lift=card.createDiv({cls:'lift1512'})",
+          " card.onclick=()=>open(x)\n amazon634(card.parentElement,m,true)\n const lift=card.createDiv({cls:'lift1512'})"
+        ],
+        [
+          " if(!m.review){const link=button(jacket,'Escrever Resenha',review);link.addClass('p9-review');icon(link,'feather','currentColor')}",
+          " amazon634(jacket,m)\n if(!m.review){const link=button(jacket,'Escrever Resenha',review);link.addClass('p9-review');icon(link,'feather','currentColor')}"
+        ],
+        [
+          ".ph-home .corner161{position:relative;display:flex;min-width:0;isolation:isolate}",
+          ".ph-home .corner161{position:relative;display:flex;min-width:0;isolation:isolate}\n.ph-home a.shop634{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#dfba77!important;font-size:12px;text-decoration:none!important;background:transparent!important;padding:4px 7px;min-height:26px;border-radius:6px}\n.ph-home a.shop634 svg{width:15px;height:15px;stroke-width:1.7}\n.ph-home .corner161>a.shop634{position:absolute;left:-7px;bottom:-10px;z-index:5;width:32px;height:32px;padding:0;filter:drop-shadow(0 1px 2px #000)}\n.ph-home .corner161>a.shop634 svg{fill:#161616}\n.ph-home a.shop634:is(:hover,:focus-visible){color:#ffdb91!important;transform:scale(1.06)}"
+        ],
+        [
+          ".ph-home .echo-orb{--ph-ink:var(--glow)}",
+          ".ph-home .echo-orb{--ph-ink:var(--glow)}\n.ph-home .echo-duo button.echo-orb .echo-verse{font-size:15px!important;line-height:1.4!important;-webkit-line-clamp:4!important;line-clamp:4;max-height:5.6em}"
+        ],
+        [
+          " let asin=/^[A-Z0-9]{10}$/.test(m.asin||'')?m.asin:''",
+          " let asin=/^[A-Z0-9]{10}$/.test(m.asin||'')?m.asin:''\n if(!asin&&isbn==='9798888770429')asin='B0C1YHD6QL'"
+        ],
+        [
+          " const isbn=isbnBR(m.isbn)\n let asin=",
+          " const v=volume150(m.title)\n const known=brWords(v.collection||m.title||'')==='gleipnir'&&/kodansha/i.test(m.publisher||'')?gleipnir634[+(m.volume||v.volume)-1]?.[0]:''\n const isbn=isbnBR(m.isbn)||known||''\n let asin="
+        ],
+        [
+          " const queue=items.filter(m=>!m.isbn&&['Livro','Quadrinho','Mangá','Webtoon','Poesia','Conto'].includes(m.format))",
+          " for(const m of items)if(!m.isbn&&brWords(m.collection)==='gleipnir'&&/kodansha/i.test(m.publisher||'')&&gleipnir634[+m.volume-1])Object.assign(m,kod634(+m.volume))\n const queue=items.filter(m=>!m.isbn&&['Livro','Quadrinho','Mangá','Webtoon','Poesia','Conto'].includes(m.format))"
+        ],
+        [
+          " const hits=kod?[]:await search150(seed,more,alive)",
+          " const hits=kod?[]:await search150(seed,more,alive)\n if(!kod&&alive()&&!hits.some(h=>h.count634)){\n const name=seed.isbn?volume150(hits[0]?.title).collection:seed.title\n if(name&&(!seed.format||seed.format==='Mangá')&&(seed.isbn||!hits.some(h=>h.source==='MangaDex')))try{\n const extra=await catalog('manga',name)\n for(const x of extra)if(x.meta?.count634&&brWords(x.meta.title)===brWords(name))hits.push({...x.meta,url:x.url,format:'Mangá'})\n }catch{}\n }"
+        ],
+        [
+          "Documentação · v1.6.33",
+          "Documentação · v1.6.34"
+        ],
+        [
+          "Diagnóstico · 1.6.33",
+          "Diagnóstico · 1.6.34"
+        ],
+        [
+          "VERSION140='1.6.33",
+          "VERSION140='1.6.34"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "5bed8eae34717b90e57b46ee1252fd6bb6afe43ced76894cc169fe16d8deeeba",
+      "after": "80d8f47cf42ce5200f20cb8f721b030ba5761bf01e3828e8d3531ea6722ca64c",
+      "edits": [
+        [
+          "1.6.33",
+          "1.6.34"
+        ]
+      ]
+    }
+  ]
+}

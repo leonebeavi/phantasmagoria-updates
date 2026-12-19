@@ -1,0 +1,73 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.3",
+  "to": "1.7.4",
+  "files": [
+    {
+      "key": "core",
+      "before": "b656256b8ca7cf055d70292623cb57c8cadd3baa4d2248fdb6ce80ceb9c3d926",
+      "after": "63826421c81eb61063df9b6a7a5c794c8f221ad5a6007ab072b5048d60e76b51",
+      "edits": [
+        [
+          " action(nav,'plus','Criar Registro',()=>create(tab==='Coleções'?'collection':'obra'));",
+          " const [addLabel174,add174]=({\n 'Autores':['Novo Autor',()=>editAuthor160()],\n 'Coleções':['Nova Coleção',()=>create('collection')],\n 'Diário':['Escrever no Diário',()=>notePicker()]\n })[tab]||['Adicionar Obra',()=>create('obra')]\n action(nav,'plus',addLabel174,add174);"
+        ],
+        [
+          " action(tools,'plus','Novo Autor',()=>editAuthor160())",
+          ""
+        ],
+        [
+          "action(tools,'plus','Nova Coleção',()=>create('collection'));",
+          ""
+        ],
+        [
+          "action(tools,'plus','Escrever no Diário',()=>notePicker());;",
+          ""
+        ],
+        [
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}",
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\",\"3db0228607d2efa487c41bb5b0536ef9a4e93c937987ad4f3b170675de4a402b\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\",\"0df334175a8301cceba10886cc675efdaf9812d417907bae432835afde220c2f\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 1.7.3",
+          "# Histórico de Versões\\n\\n## 1.7.4\\n\\n- O botão + da navegação acompanha a aba aberta. Foram removidos os botões repetidos nos filtros.\\n\\n## 1.7.3"
+        ],
+        [
+          "# Guia de uso · 1.7.3",
+          "# Guia de uso · 1.7.4"
+        ],
+        [
+          "Use o **+** ao lado das abas para cadastrar uma obra.",
+          "O **+** da barra superior cria um autor em Autores, uma coleção em Coleções e um registro em Diário. Nas demais abas, abre a Importação Inteligente de obras."
+        ],
+        [
+          "começar com um pensamento ou uma ideia pelo **+**",
+          "começar com um pensamento ou uma ideia em **Início → + → Outros Registros**"
+        ],
+        [
+          "Documentação · v1.7.3",
+          "Documentação · v1.7.4"
+        ],
+        [
+          "Diagnóstico · 1.7.3",
+          "Diagnóstico · 1.7.4"
+        ],
+        [
+          "VERSION140='1.7.3",
+          "VERSION140='1.7.4"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "460d10d3b9aa240e4ea6ba2ea6393214f922bf79b463b7cf68890ffd64ede772",
+      "after": "4b3627371fe47f643cf2fac4d17de2092b16faad1ef2744521945cc925c9a7f4",
+      "edits": [
+        [
+          "1.7.3",
+          "1.7.4"
+        ]
+      ]
+    }
+  ]
+}

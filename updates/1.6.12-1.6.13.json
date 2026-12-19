@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.12",
+  "to": "1.6.13",
+  "files": [
+    {
+      "key": "core",
+      "before": "f9e50a388c4917239b1613f880741c714823ea793cd73d9019522ab91d49c3f8",
+      "after": "8a7d0c92257048394bd4f6e3a2f3278564263e5c645e59c321fca0c028087468",
+      "edits": [
+        [
+          "Documentação · v1.6.12",
+          "Documentação · v1.6.13"
+        ],
+        [
+          "Diagnóstico · 1.6.12",
+          "Diagnóstico · 1.6.13"
+        ],
+        [
+          "const VERSION140='1.6.12'",
+          "const VERSION140='1.6.13'"
+        ],
+        [
+          ".ph-home .journal611 .ph-note-card:has(.art611){padding-left:79px;min-height:101px}\n.ph-home .journal611 .art611{position:absolute;top:13px;left:13px;width:50px;cursor:pointer;transition:transform .2s}\n.ph-home .journal611 .art611:hover{transform:rotate(-2deg) scale(1.07);filter:none!important}\n.ph-home .journal611 .art611 img{display:block;width:50px;height:75px;object-fit:cover;border-radius:4px;box-shadow:0 4px 10px #0006;margin:0}\n",
+          ".ph-home .journal611:has(>.ph-note-card:last-child .art611){padding-bottom:1px}\n.ph-home .journal611 .ph-note-card:has(.art611){--book613:clamp(60px,13%,86px);padding-left:calc(var(--book613) + 30px);min-height:112px;margin-block:26px;overflow:visible}\n.ph-home .journal611 .art611{position:absolute;top:-9px;left:14px;width:var(--book613);aspect-ratio:2/3;cursor:pointer;z-index:1}\n.ph-home .journal611 .art611 img{display:block;width:100%!important;height:100%!important;object-fit:cover;border-radius:5px;box-shadow:0 6px 13px #0009;margin:0!important}\n.ph-home .journal611 .ph-note-card:hover .art611{filter:none!important}\n@media(prefers-reduced-motion:no-preference) and (any-pointer:fine){\n.ph-home .journal611 .art611{transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease;rotate:0deg}\n.ph-home .journal611 .ph-note-card:hover .art611{transform:translateY(-2%) scale(1.075);animation:wave164 680ms ease-in-out -340ms infinite alternate}\n}\n"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "20c458aedba82269237bd6a11a22818645b8d4510241a2c60a68cda38a5654d4",
+      "after": "4605a78fc71695d772ebdae9b846352ed774f16c17f5569c6e748230501d0db0",
+      "edits": [
+        [
+          "\"version\": \"1.6.12\"",
+          "\"version\": \"1.6.13\""
+        ]
+      ]
+    }
+  ]
+}

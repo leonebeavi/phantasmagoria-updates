@@ -1,0 +1,69 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.43",
+  "to": "1.6.44",
+  "files": [
+    {
+      "key": "core",
+      "before": "0ccc06ffbc2ceb2d18b2ca4226f048de51ff5b8ae28e110474fac8efc4ab4a0a",
+      "after": "719102e251207438e37ec0f7af59a583c13024c90ee1d4ba7a8b63e5da225813",
+      "edits": [
+        [
+          "const line=row(area,batch?'1fr':'minmax(0,1fr) minmax(90px,25%) auto auto')",
+          "const line=row(area,batch?'1fr':'minmax(0,1fr) minmax(90px,25%) auto auto')\n let online\n function showOnline(show){\n if(!online)return\n online.style.setProperty('display',show?'inline-flex':'none','important')\n line.style.setProperty('grid-template-columns','minmax(0,1fr) minmax(90px,25%) auto auto'+(show?' auto':''),'important')\n }"
+        ],
+        [
+          "input.oninput=()=>{text=input.value;seq++;out.empty();msg.setText('')}",
+          "input.oninput=()=>{text=input.value;seq++;showOnline(false);out.empty();msg.setText('')}"
+        ],
+        [
+          " icon(line,'search','Pesquisar',()=>find())",
+          " icon(line,'search','Pesquisar',()=>find())\n online=icon(line,'globe','Buscar Online',()=>find(true))\n showOnline(false)"
+        ],
+        [
+          "async function find(more=false){",
+          "async function find(more=false){\n showOnline(false)"
+        ],
+        [
+          "if(!more)button(out,'Buscar Online',()=>find(true))",
+          "showOnline(!more)"
+        ],
+        [
+          "if(!more&&!kod)button(out,'Buscar Online',()=>find(true))",
+          "showOnline(!more&&!kod)"
+        ],
+        [
+          "return seriesSearch(seed,more,alive,msg,out,find)",
+          "return seriesSearch(seed,more,alive,msg,out,showOnline)"
+        ],
+        [
+          "function seriesSearch(seed,more,alive,msg,out,find)",
+          "function seriesSearch(seed,more,alive,msg,out,showOnline)"
+        ],
+        [
+          "Documentação · v1.6.43",
+          "Documentação · v1.6.44"
+        ],
+        [
+          "Diagnóstico · 1.6.43",
+          "Diagnóstico · 1.6.44"
+        ],
+        [
+          "VERSION140='1.6.43",
+          "VERSION140='1.6.44"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "39f5e6f05079378323a4ee2cc7f6b756610406824bbec534de03277c21244651",
+      "after": "620fd7b2e26b7b3500629b70bdf23952618031832cf49661b78b79f6222d455a",
+      "edits": [
+        [
+          "1.6.43",
+          "1.6.44"
+        ]
+      ]
+    }
+  ]
+}

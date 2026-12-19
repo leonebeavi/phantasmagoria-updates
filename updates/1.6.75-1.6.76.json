@@ -1,0 +1,69 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.75",
+  "to": "1.6.76",
+  "files": [
+    {
+      "key": "core",
+      "before": "ecb98a06c9efaa3eecb29e35c0182b3f9320bb8c3b43569b911b9a26b113e041",
+      "after": "9cc07d9ed1854a92b5e5efed1ad30944205bb805645e4b7eb4a68aa3446e2d0b",
+      "edits": [
+        [
+          " const shape='url(\"data:image/svg+xml,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M12 22C10 21 1 15 1 8.5C1 2 8 0 12 5C16 0 23 2 23 8.5C23 15 14 21 12 22Z\"/></svg>')+'\") center / 92% auto no-repeat'\n e.style.setProperty('display','inline-block','important')\n if(!edit)e.style.cssText+=';width:1.08em!important;height:1.08em!important'\n e.style.setProperty('-webkit-mask',shape,'important')\n e.style.setProperty('mask',shape,'important')\n",
+          ""
+        ],
+        [
+          " e.style.setProperty('background','linear-gradient(90deg,#ff535f var(--fill),#59383e var(--fill))','important')",
+          ""
+        ],
+        [
+          " const score=stars(host,rating,edit),row=host.lastElementChild;",
+          " const score=stars(host,rating,edit,true),row=host.lastElementChild;"
+        ],
+        [
+          "function stars(host,initial,edit=false){",
+          "function stars(host,initial,edit=false,heart=false){\n const path=heart?'M12 22C10 21 1 15 1 8.5C1 2 8 0 12 5C16 0 23 2 23 8.5C23 15 14 21 12 22Z':'M12 1.3 15.35 8.15 23 9.22 17.45 14.57 18.8 22.1 12 18.52 5.2 22.1 6.55 14.57 1 9.22 8.65 8.15Z'\n const colors=heart?['#ff535f','#59383e']:['#f7c226','#594e34']\n const shape='url(\"data:image/svg+xml,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"'+path+'\"/></svg>')+'\") center / 92% auto no-repeat'\n"
+        ],
+        [
+          " const item=row.createEl(edit?'button':'span',{text:'★'});items.push(item);",
+          " const item=row.createEl(edit?'button':'span');items.push(item)\n item.style.setProperty('display','inline-block','important')\n if(!edit)item.style.cssText+=';width:1.08em!important;height:1.08em!important'\n item.style.setProperty('-webkit-mask',shape,'important')\n item.style.setProperty('mask',shape,'important')\n item.style.setProperty('background','linear-gradient(90deg,'+colors[0]+' var(--fill),'+colors[1]+' var(--fill))','important')"
+        ],
+        [
+          " if(names673.size){\n head.addClass('withCreator673')",
+          " const publisher676=String(x.m.publisher||'').trim()||String(vs.find(v=>+v.m.volume===1)?.m.publisher||'').trim()||vs.map(v=>String(v.m.publisher||'').trim()).find(Boolean)\n if(names673.size||publisher676){\n head.addClass('withCreator673')\n const credits676=head.createDiv({cls:'credits676'})\n if(publisher676)credits676.createEl('span',{cls:'publisher676',text:publisher676})\n if(names673.size)"
+        ],
+        [
+          "head.createEl('span',{cls:'creator673'",
+          "credits676.createEl('span',{cls:'creator673'"
+        ],
+        [
+          ".ph-home .p9-group .creator673{grid-column:1/-1;",
+          ".ph-home .p9-group .credits676{grid-column:1/-1;display:flex;gap:6px;align-items:baseline;min-width:0}\n.ph-home .p9-group .credits676 .publisher676{order:1;margin-inline-start:auto;text-align:right;color:var(--dim);font-size:10px;font-weight:400;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}\n.ph-home .p9-group .creator673{"
+        ],
+        [
+          "Documentação · v1.6.75",
+          "Documentação · v1.6.76"
+        ],
+        [
+          "Diagnóstico · 1.6.75",
+          "Diagnóstico · 1.6.76"
+        ],
+        [
+          "VERSION140='1.6.75",
+          "VERSION140='1.6.76"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "7959a37572d7922ec104fc15076a71dca9d8f6a36d2889bb9037f761149b7d3d",
+      "after": "48ef3782aff08e6c4a77406fb0fe4001480fae05c64b2edca4b00472236ae368",
+      "edits": [
+        [
+          "1.6.75",
+          "1.6.76"
+        ]
+      ]
+    }
+  ]
+}

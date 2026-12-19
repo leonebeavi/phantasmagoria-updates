@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.42",
+  "to": "1.6.43",
+  "files": [
+    {
+      "key": "core",
+      "before": "fc413b83a0022a19bf28f292ebac5c4ec5b4db5f763bd22155713d03955bcff9",
+      "after": "0ccc06ffbc2ceb2d18b2ca4226f048de51ff5b8ae28e110474fac8efc4ab4a0a",
+      "edits": [
+        [
+          ".ph-home.ph-home .corner161:has(>button.shop634)>button:is(.shop634,.echo-star){transform:none!important;bottom:-13px!important;box-sizing:border-box!important;gap:0!important;border:0!important}",
+          ".ph-home.ph-home .corner161:has(>button.shop634)>button:is(.shop634,.echo-star){transform:none!important;bottom:-13px!important;height:24px!important;min-height:24px!important;max-height:24px!important;box-sizing:border-box!important;gap:0!important;border:0!important}\n.ph-home.ph-home .corner161:has(>button.shop634)>button.echo-star>.ph-icon{display:contents!important}"
+        ],
+        [
+          " if(!g.count&&!existing?.m.total&&!groupSize)small(info,g.max?'Maior volume encontrado. Confira o total.':'Informe o total de volumes.')",
+          " for(const control of [total,importAll]){\n control.style.setProperty('box-sizing','border-box','important')\n control.style.setProperty('height','34px','important')\n control.style.setProperty('margin-block','0','important')\n }\n importAll.style.setProperty('align-self','end','important')\n total.parentElement.style.setProperty('padding-bottom','0','important')\n if(!g.count&&!existing?.m.total&&!groupSize)small(info,g.max?'Maior volume encontrado. Confira o total.':'Informe o total de volumes.')"
+        ],
+        [
+          "Documentação · v1.6.42",
+          "Documentação · v1.6.43"
+        ],
+        [
+          "Diagnóstico · 1.6.42",
+          "Diagnóstico · 1.6.43"
+        ],
+        [
+          "VERSION140='1.6.42",
+          "VERSION140='1.6.43"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "52a4cbe9e893ac9c429dc826e0179facdf1812388513874d264d8a3aa1ee300d",
+      "after": "39f5e6f05079378323a4ee2cc7f6b756610406824bbec534de03277c21244651",
+      "edits": [
+        [
+          "1.6.42",
+          "1.6.43"
+        ]
+      ]
+    }
+  ]
+}

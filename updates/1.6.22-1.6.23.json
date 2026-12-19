@@ -1,0 +1,61 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.22",
+  "to": "1.6.23",
+  "files": [
+    {
+      "key": "core",
+      "before": "7f1a1f53951025c60d6d363882284d9a090d8ea34fe82c77dab3fc2ae1fe1aa3",
+      "after": "47922fa09ce4cb4394945be92f68ec0ba4a94ce66087fbc893e8ecd0962077d8",
+      "edits": [
+        [
+          " h.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px;box-sizing:border-box;width:100%;text-align:left;white-space:nowrap;min-width:0'",
+          " h.addClass('wishHeader623')\n h.createEl('style',{text:`\n .ph-form-modal .wishHeader623 button.complete121 svg{width:15px;height:15px;stroke-width:1.7}\n .ph-form-modal .wishHeader623{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;padding-inline-end:36px;width:100%;box-sizing:border-box;container-type:inline-size}\n .ph-form-modal .wishHeader623 button.pd-control.complete121{\n   display:inline-flex!important;align-items:center;justify-content:center;gap:5px;box-shadow:none!important;font-size:12px!important;flex:none;margin:0!important;height:28px!important;padding:3px 9px!important;border-radius:6px!important;\n   border:1px solid #b58af970!important;background:#b58af912!important;color:var(--text-accent,#b58af9)!important;\n   font-weight:500!important;line-height:1!important;box-sizing:border-box;white-space:nowrap;\n   transition:background-color .14s,border-color .14s\n }\n .ph-form-modal .wishHeader623 button.complete121:first-of-type{margin-inline-start:5px!important}\n .ph-form-modal .wishHeader623 button.complete121:is(:hover,:focus-visible){border-color:#b58af9!important;background:#b58af926!important}\n .ph-form-modal .wishHeader623 button.complete121:active{background:#b58af93b!important}\n @container(max-width:370px){\n .ph-form-modal .wishHeader623 button.pd-control.complete121{width:31px!important;padding:0!important}\n .ph-form-modal .wishHeader623 button.complete121 span{display:none}\n } `})"
+        ],
+        [
+          " const fill=button(h,'Completar Wishlist',async()=>{",
+          " const fill=button(h,'',async()=>{"
+        ],
+        [
+          " fill.setText('Buscando…')",
+          " caption.setText('Buscando…')"
+        ],
+        [
+          " const result=await commit150(core,items,true,()=>fill.setText('Adicionando…'))",
+          " const result=await commit150(core,items,true,()=>caption.setText('Adicionando…'))"
+        ],
+        [
+          " }catch(e){new Notice(e.message)}finally{filling620.delete(f);fill.disabled=false;fill.setText(idle)}",
+          " }catch(e){new Notice(e.message)}finally{filling620.delete(f);fill.disabled=false;caption.setText(idle)}"
+        ],
+        [
+          " fill.style.cssText='background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text-muted)!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important;font-weight:400!important;letter-spacing:normal;text-transform:none;padding:0 4px!important;width:auto!important;max-width:52%;min-width:0!important;height:30px!important;line-height:30px!important;cursor:pointer;display:block!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'\n const tone=c=>fill.style.setProperty('color',c,'important')\n fill.onpointerenter=fill.onfocus=()=>tone('#71bba8')\n fill.onpointerleave=fill.onblur=()=>tone('var(--text-muted)')\n if(h.ownerDocument?.defaultView?.matchMedia('(max-width: 400px)').matches)fill.setText('Wishlist')\n const idle=fill.textContent",
+          " fill.addClass('complete121')\n setIcon(fill,'wand-sparkles')\n const idle='Completar Wishlist',caption=fill.createEl('span',{text:idle})"
+        ],
+        [
+          "Documentação · v1.6.22",
+          "Documentação · v1.6.23"
+        ],
+        [
+          "Diagnóstico · 1.6.22",
+          "Diagnóstico · 1.6.23"
+        ],
+        [
+          "VERSION140='1.6.22",
+          "VERSION140='1.6.23"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "5b15d3c589319d034619c221b2cdebaf86553f7a622c76473f29c15308ea5d5d",
+      "after": "1a98c53284e9c4a5f3546bf0bd05777c35eb6f4f6c766a0c396e5a1c66149873",
+      "edits": [
+        [
+          "1.6.22",
+          "1.6.23"
+        ]
+      ]
+    }
+  ]
+}

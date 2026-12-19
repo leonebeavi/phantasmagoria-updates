@@ -1,0 +1,45 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.77",
+  "to": "1.6.78",
+  "files": [
+    {
+      "key": "core",
+      "before": "1155b7329326a8ff77853d4b66396771488f890f1d1e8478b72bf62f48ba659b",
+      "after": "ab37bfc93347755851a022b727064efda5c8616793895ef3fde9a3b8b8907a3f",
+      "edits": [
+        [
+          "   const when=row(area,'minmax(0,1fr) minmax(0,46%)')\n   small(when,'Concluído · Tenho','var(--mint)')\n   const day=formField(when,'Data de Conclusão',quickDay677,null,'date')\n   day.required=true\n   day.style.cssText='min-width:0;width:100%'\n   day.oninput=day.onchange=()=>{quickDay677=day.value}\n",
+          "   const when=document.createElement('div')\n   when.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0'\n   small(when,'Concluído · Tenho','var(--mint)')\n   const dateBox=when.createDiv({cls:'quick-date678'})\n   dateBox.style.cssText='position:relative;display:inline-flex;align-items:center;gap:5px;color:var(--mint);font-size:12px;line-height:1.5;min-height:24px;white-space:nowrap;cursor:pointer;--icon-size:13px'\n   const calendar=dateBox.createEl('span')\n   calendar.style.cssText='display:flex;align-items:center'\n   setIcon(calendar,'calendar-days')\n   const value678=dateBox.createEl('span')\n   const day=dateBox.createEl('input')\n   day.type='date';day.required=true;day.value=quickDay677\n   day.setAttribute('aria-label','Data de Conclusão')\n   day.style.cssText='position:absolute;inset:0;opacity:0;height:100%!important;cursor:pointer;padding:0!important;border:0'\n   day.oninput=day.onchange=()=>{quickDay677=day.value;value678.setText(quickDay677?quickDay677.split('-').reverse().join('/'):'Escolher Data')}\n   day.oninput()\n   day.onclick=()=>{try{day.showPicker?.()}catch{}}\n   when.createEl('style',{text:'.quick-date678:is(:hover,:focus-within){text-decoration:underline;text-underline-offset:3px}.quick-date678 svg{width:13px!important;height:13px!important}'})\n"
+        ],
+        [
+          "    const repeated=core.rows().some(x=>x.m.type==='work'&&duplicate150(m,x.m))",
+          "    info.appendChild(when)\n    const repeated=core.rows().some(x=>x.m.type==='work'&&duplicate150(m,x.m))"
+        ],
+        [
+          "Documentação · v1.6.77",
+          "Documentação · v1.6.78"
+        ],
+        [
+          "Diagnóstico · 1.6.77",
+          "Diagnóstico · 1.6.78"
+        ],
+        [
+          "VERSION140='1.6.77",
+          "VERSION140='1.6.78"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "56bf4839e00eb3019d39184edae102e817b640815aa3f5f4f703e6d2a1789a78",
+      "after": "b47734fd9c5bb84be320390adb94f3a6688081a93e10db45f4bf4c1b5a1a8181",
+      "edits": [
+        [
+          "1.6.77",
+          "1.6.78"
+        ]
+      ]
+    }
+  ]
+}

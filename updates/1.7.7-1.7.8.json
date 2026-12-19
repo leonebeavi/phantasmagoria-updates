@@ -1,0 +1,125 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.7",
+  "to": "1.7.8",
+  "files": [
+    {
+      "key": "core",
+      "before": "c5c0e3537ab6316402b36255eef21fc8ccbc4550a359453bbeb23c1526ab8398",
+      "after": "c6b3a2e560f8035e3007381f23808a927d461dc6a3f47970ed612732b3dd4a6e",
+      "edits": [
+        [
+          "function draft150(seed,hit={}){",
+          "function case178(raw,kind='title'){\n if(typeof raw!=='string'||!/\\p{Lu}/u.test(raw)||/\\p{Ll}/u.test(raw))return raw\n if(kind==='publisher'){\n const brand=new Map([['newpop','NewPOP'],['darkside','DarkSide'],['darksidebooks','DarkSide Books'],['harpercollins','HarperCollins'],['harpercollinsbrasil','HarperCollins Brasil'],['globolivros','Globo Livros']])\n const known=brand.get(folded(raw).replace(/\\s+/g,''))\n if(known)return known\n }\n const small=/^(?:a|o|as|os|de|do|da|dos|das|e|em|no|na|nos|nas|ao|aos|à|às|por|para|com|sem|que|ou|um|uma|uns|umas|the|of|and|in|to|on|for|von|van)$/i\n return raw.replace(/[\\p{L}\\p{M}\\d]+/gu,(w,i)=>{\n if(/^(?:MADK|DRCL|GOTH|JBC|DC|HQ|HQS|HP|RPG|USA|BR|UK|BBC|DNA|ISBN|LGBTQIA|IT|DVD|TV|[IVX]+|[A-Z]+\\d+[A-Z\\d]*)$/.test(w))return w\n if(kind==='publisher'&&w.length<4&&!small.test(w))return w\n const before=raw.slice(0,i).trimEnd()\n if(small.test(w)&&before&&!/[:;–—\\-(/&]$/.test(before))return w.toLowerCase()\n return w[0]+w.slice(1).toLowerCase()\n })\n}\nfunction import178(data){\n const out={...data}\n for(const k of ['title','publisher','collection'])if(out[k])out[k]=case178(out[k],k)\n if(typeof out.author==='string')out.author=out.author.split(/([;\\n])/).map(x=>case178(x,'author')).join('')\n return out\n}\nfunction draft150(seed,hit={}){\n hit=import178(hit)"
+        ],
+        [
+          " const m={...x.meta}\n if(!m.title||id",
+          " const m=import178(x.meta)\n if(!m.title||id"
+        ],
+        [
+          "item.meta={...item.meta,format:type150(item.meta)}",
+          "item={...item,meta:import178({...item.meta,format:type150(item.meta)})}"
+        ],
+        [
+          "if(seq!==id||!m?.title)return",
+          "if(seq!==id||!m?.title)return\n m=import178(m)"
+        ],
+        [
+          "title=label(e)||hit.label||term",
+          "title=case178(label(e)||hit.label,'author')||term"
+        ],
+        [
+          "hits.push({...x.meta,url:x.url,format:'Mangá'})",
+          "hits.push(import178({...x.meta,url:x.url,format:'Mangá'}))"
+        ],
+        [
+          "return {meta,links:[...new Set([link,cached?.url",
+          "return {meta:import178(meta),links:[...new Set([link,cached?.url"
+        ],
+        [
+          "function resolveGroup(m){",
+          "let authorIdx178\n function resolveGroup(m){\n if(m.author&&core.app.vault.getMarkdownFiles){\n const idx=authorIdx178??=authors177(files177(core))\n m.author=authorsOf(m.author).map(n=>case178(idx.find(n)?.m.title,'author')||n).join('; ')\n }"
+        ],
+        [
+          "const visible177=new WeakMap()",
+          "const listeners178=new Set()\nfunction previewKey178(f,q){return JSON.stringify([f.path,q])}\nfunction stored178(core,f,q){\n const cache=core?.settings?.previews178\n return f&&Array.isArray(cache)&&cache.find(x=>x.key===previewKey178(f,q))?.result\n}\nfunction remember178(core,f,q,r){\n if(!core?.settings||!f||q.demo||!r?.text?.trim())return\n const key=previewKey178(f,q)\n if(!stored178(core,f,q)){\n const prior=core.settings.previews178\n core.settings.previews178=[{key,result:{text:r.text,source:r.source}},...(Array.isArray(prior)?prior:[])].slice(0,100)\n core.save()\n }\n for(const fn of listeners178)fn(key,r)\n}\nfunction forFile178(kind,m,f,rows){\n return query625(kind,{...m,title:m.title||m.titulo||f.basename,format:format124(m.format||m.midia),language:kind==='work'?work666(m,rows):m.language},kind==='collection'?volumes177(rows,f):[])\n}\nconst visible177=new WeakMap()"
+        ],
+        [
+          " find625(q).then(r=>{\n if(!r||!area.isConnected)return",
+          " const prior178=stored178(core,f,q)\n Promise.resolve(prior178||find625(q)).then(r=>{\n if(!r||!area.isConnected)return\n remember178(core,f,q,r)"
+        ],
+        [
+          "preview625(info,query625('work',{...m,language:work666(m,all)}),this,f)",
+          "preview625(info,forFile178('work',m,f,all),this,f)"
+        ],
+        [
+          "preview625(panel,query625('collection',m,volumes),this,f)",
+          "preview625(panel,forFile178('collection',m,f,all),this,f)"
+        ],
+        [
+          "const available177=new Map()",
+          "const available177=new Map(),waiting178=new Map()\n const notify178=(key,r)=>waiting178.get(key)?.(r)\n listeners178.add(notify178)"
+        ],
+        [
+          "box.onClose=()=>{v.offref(modified176);",
+          "box.onClose=()=>{listeners178.delete(notify178);v.offref(modified176);"
+        ],
+        [
+          "busy=on;alerts.inert=on;",
+          "busy=on;if(!busy)for(const update of waiting178.values())update();alerts.inert=on;"
+        ],
+        [
+          "const q=query625(kind,{...m,language:kind==='work'?work666(m,rows):m.language,title:m.title||f.basename},volumes)",
+          "const q=person?query625(kind,m):forFile178(kind,m,f,rows)"
+        ],
+        [
+          " const queryKey=JSON.stringify(q),shown=visible177.get(f)\n const cached=shown?.area.isConnected&&shown.key===queryKey?Promise.resolve(shown.result):summaries625.get(queryKey)?.job\n cached?.then(r=>{\n if(!r?.text?.trim()||!jobs.has(job)||!root.isConnected||busy)return\n jobs.delete(job);errors--;recount();sync()\n check.remove();run.remove()\n actionPreview177(row,actions,detail,f,q,r)\n })\n }\n",
+          " const key=previewKey178(f,q),queryKey=JSON.stringify(q),shown=visible177.get(f)\n detail.setText('Sinopse não salva · '+f.path)\n let pending\n function update(r){\n if(r?.text?.trim())pending=r\n if(!pending||!jobs.has(job)||!root.isConnected||busy)return\n waiting178.delete(key)\n jobs.delete(job);errors--;recount();sync()\n check.remove();run.remove()\n actionPreview177(row,actions,detail,f,q,pending)\n }\n waiting178.set(key,update)\n update(stored178(core,f,q)||(shown?.key===queryKey&&shown.result))\n if(jobs.has(job))summaries625.get(queryKey)?.job.then(update)\n }\n"
+        ],
+        [
+          "if(!String(m.summary??'').trim()&&!String(splitDoc(await v.read(f)).m.summary??'').trim())warn(f,'Sem sinopse')",
+          "if(!String(m.summary??'').trim()){\n const disk=splitDoc(await v.read(f)).m\n if(!String(disk.summary??'').trim()&&!String(core.meta(f).summary??'').trim())warn(f,'Sem sinopse')\n }"
+        ],
+        [
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\",\"3db0228607d2efa487c41bb5b0536ef9a4e93c937987ad4f3b170675de4a402b\",\"ba565f83bf281be46985df0589013408a10e0cca81b5963385d89f6029c1afb2\",\"0d49011ba6e9536e590fcb57616545d896e31d0a2457dd1492c5fd411d5616f2\",\"4704081dcf96f60c14f3f708bd37ab8fd5592c3543ea704f470cb07ccfd81775\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\",\"0df334175a8301cceba10886cc675efdaf9812d417907bae432835afde220c2f\",\"8a9e12687245a5a185d03b85b353fb890214076bf7ad7425714e07338968e07e\",\"56035926fbad09f4ff090838294e233d9e1eab44ba9f0a971ba9da1db8810b15\",\"73d6856ae27cc853ef10608fb96d249b8ec6e0fd4571fee8a132c8d57c878ea8\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}",
+          " const prior170={\"Changelog\":[\"a1f0267c6da77d3430cad83f2d5e90acab5b9f414243a25a4c7f71b740e78d72\",\"be4f17b70b79e072c69d594377c67f45d030e1490b9102706ea1b75a02b2892e\",\"523232c9eaaed9c4c46347f4a37b328ab3d3baf11bf63be0084e9a8ec6d158e4\",\"24ce3b6488047f23b09ab24d87acba7422444d795f97a00a90a21580c415e564\",\"3db0228607d2efa487c41bb5b0536ef9a4e93c937987ad4f3b170675de4a402b\",\"ba565f83bf281be46985df0589013408a10e0cca81b5963385d89f6029c1afb2\",\"0d49011ba6e9536e590fcb57616545d896e31d0a2457dd1492c5fd411d5616f2\",\"4704081dcf96f60c14f3f708bd37ab8fd5592c3543ea704f470cb07ccfd81775\",\"ecb0926a562171539cc455bdc6241cb3a6e3874bb7933ba3ccc77148ec551124\"],\"Organização\":[\"88e49a20b45251e21ea419ec0b834bd79423a75286257236f96a4a83bd7a520a\",\"d8dadc4659224c61898da9210bfb84236038ed933cbe8b246fb74c20adf3bf92\",\"50dd988ee6519df62dcf720998e8e7847ff4526eac9937046f2e79f2146e99d4\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\"],\"Guia de uso\":[\"52f292eb25fbcb968827d2b33b92c8a314665bd3624aa64191714ef8288bdba1\",\"622edd33007d26975f156e097c5660fdfe61a855ecb7bc04f89c78f5341cea3b\",\"b7cb5b084a62bc2aa43fdbddcfb40d4c2be011817283662ffcb87265dbb720d9\",\"c07b304d22b51a4b67759b0eea4ccd2e30229d72da832253f6adfe77b38bd480\",\"df5fda31ddbf43176cc113f32b90f6f4d3cfc6f7efe54e333d9b880178cdec8e\",\"fb89a71f5b360570645f5006ce3348237cba352bfb341841f128e6b7d161bac4\",\"9dd7e543c72a3a9ad4251c48cde3133539ccfdcbf0578476217d557a67e7f096\",\"0df334175a8301cceba10886cc675efdaf9812d417907bae432835afde220c2f\",\"8a9e12687245a5a185d03b85b353fb890214076bf7ad7425714e07338968e07e\",\"56035926fbad09f4ff090838294e233d9e1eab44ba9f0a971ba9da1db8810b15\",\"73d6856ae27cc853ef10608fb96d249b8ec6e0fd4571fee8a132c8d57c878ea8\",\"9e115bfbd5bf11a51b59a75eb27f88df90f4a62644a75c2849b70c87c8f46f1a\"],\"Guia de estilo\":[\"4a68eda16bd39e105d0cc34b3a764cad28fff36b18896367ee0772adc4f59c42\",\"7ac290b9fc6f00e8ac50a71fda75787c921f79aaa13deac71427da23c848dacf\",\"5f940f504084474a144434a03e8963a96fc53dee1c059a80d797a30e891da419\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\"],\"Testes e manutenção\":[\"d24d41a9feb36bbb46b1d1b7623ab1874607b787401da75fc88ef1947b536c86\",\"8a22b724f3458c89929f64ba64a0a89d59da20e23b31073323fdffb6ac06342d\",\"16d1a64e4b2c2f30f97959e689deebebb5c345a510aed271dcfc8974a19ab1a4\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\"],\"Verificação\":[\"ed54853e0a1c24971d050bbc44e1b0c6e8cd25a92c03db31647f7d5cf37488b6\",\"db930c2affab64dfe4506bdc00ff16fb11f1fa385d1377be6b1964b7c617ad3c\",\"fc565035ff927ba169b29942b51bae7299c461b32dd9f112438c4e8eee64dd12\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\"]}"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 1.7.7",
+          "# Histórico de Versões\\n\\n## 1.7.8\\n\\n- A importação ajusta títulos, autoria e editoras em caixa alta. O Diagnóstico acompanha prévias de sinopse por ficha.\\n\\n## 1.7.7"
+        ],
+        [
+          "# Guia de uso · 1.7.7",
+          "# Guia de uso · 1.7.8"
+        ],
+        [
+          "Em Autores, use **+**",
+          "A Importação Inteligente ajusta dados em caixa alta antes da revisão. As últimas 100 prévias de sinopse ficam disponíveis localmente até mesmo após reiniciar o aplicativo.\\n\\nEm Autores, use **+**"
+        ],
+        [
+          "Documentação · v1.7.7",
+          "Documentação · v1.7.8"
+        ],
+        [
+          "Diagnóstico · 1.7.7",
+          "Diagnóstico · 1.7.8"
+        ],
+        [
+          "VERSION140='1.7.7",
+          "VERSION140='1.7.8"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "94815b9f7f34906336073a41fc94191436166f86894f9453fd7d872894710ffe",
+      "after": "750aaea1f608c5ce961c999e8b52ffb3ae9c54eb990d156fb5a63612d1437798",
+      "edits": [
+        [
+          "1.7.7",
+          "1.7.8"
+        ]
+      ]
+    }
+  ]
+}

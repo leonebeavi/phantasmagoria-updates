@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.6.6",
+  "to": "1.6.7",
+  "files": [
+    {
+      "key": "core",
+      "before": "93c8a334f4878f4982d32dadf5ddff373933bb2e8886841ee915401e23a20c26",
+      "after": "3a325b24c9d555589bb6bb773faf44cda5ef89b22f6f53340d7b95454750c892",
+      "edits": [
+        [
+          "Documentação · v1.6.6",
+          "Documentação · v1.6.7"
+        ],
+        [
+          "Diagnóstico · 1.6.6",
+          "Diagnóstico · 1.6.7"
+        ],
+        [
+          "const VERSION140='1.6.6'",
+          "const VERSION140='1.6.7'"
+        ],
+        [
+          "'Cronologia','Recentes'])button(nav,name,()=>go(name),!current&&name===tab);",
+          "'Cronologia'])button(nav,name,()=>go(name),!current&&name===tab);\n const clock167=action(nav,'clock','Recentes',()=>go('Recentes'));\n clock167.setAttribute('aria-pressed',String(tab==='Recentes'));\n if(tab==='Recentes')clock167.addClass('ph-selected');"
+        ],
+        [
+          "toggle160(bar(),'favRecent160');list('Últimas Fichas Abertas'",
+          "list('Últimas Fichas Abertas'"
+        ],
+        [
+          ".filter(x=>x&&(!p.favRecent160||favorite(x)))",
+          ".filter(Boolean)"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "c3787cbd8978a8f1f46200a5ee692f594b4b7701bcee3ef826db7576cd9e1a27",
+      "after": "e47925e7782c89a9e81cc506d1f953ff96c7dd9e5a498ec8fd2ed56b7697e56b",
+      "edits": [
+        [
+          "\"version\": \"1.6.6\"",
+          "\"version\": \"1.6.7\""
+        ]
+      ]
+    }
+  ]
+}

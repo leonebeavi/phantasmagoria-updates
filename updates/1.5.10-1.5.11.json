@@ -1,0 +1,41 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.5.10",
+  "to": "1.5.11",
+  "files": [
+    {
+      "key": "core",
+      "before": "22d17c15c0abd3cb94e72445d08387a658011d7e53e34e0de5fb0d39ceb69854",
+      "after": "61c41f477387faf31218b72ea9ab4fd082390618937450fe2e6d935533c6953c",
+      "edits": [
+        [
+          "Documentação · v1.5.10",
+          "Documentação · v1.5.11"
+        ],
+        [
+          "Diagnóstico · 1.5.10",
+          "Diagnóstico · 1.5.11"
+        ],
+        [
+          "const VERSION140='1.5.10'",
+          "const VERSION140='1.5.11'"
+        ],
+        [
+          " .ph-home .poster158 .track158{height:3px;border-radius:3px;background:var(--background-modifier-border);margin:0 0 6px}\n .ph-home .poster158 .track158 div{height:100%;border-radius:inherit}\n\n .ph-home .poster158 .track158:empty{height:1px;margin:1px 0 7px}\n .ph-home .poster158 .line158 .p7-state:only-child{margin-inline:auto}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .ph-grid button.poster158 .ph-art img{transition:transform 320ms cubic-bezier(.22,.68,.26,1)!important;transform-origin:center}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .ph-art img{transform:scale(1.065) rotate(-1.35deg)}\n }\n",
+          " .ph-home .poster158 .track158{height:3px;border-radius:3px;background:#ffffff31;margin:0 0 6px}\n .ph-home .poster158 .track158 div{height:100%;border-radius:inherit}\n .ph-home .poster158 .track158:empty{height:2px;margin:0 0 7px;background:#ffffff42}\n .ph-home .poster158 .line158 .p7-state:only-child{margin-inline:auto}\n .ph-home .ph-grid button.ph-card.poster158{overflow:visible;isolation:isolate}\n .ph-home .ph-grid button.poster158 .copy158{position:relative}\n .ph-home .ph-grid button.poster158 .ph-art{position:relative;box-shadow:0 2px 3px #0008,0 6px 9px -3px #000c,0 1px 0 #ffffff38}\n .ph-home .ph-grid button.poster158 .ph-art::after{content:\"\";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff38,inset 1px 0 0 #ffffff24,inset -1px -1px 0 #0003}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible){z-index:2}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .ph-art{box-shadow:0 3px 5px #0009,0 12px 15px -5px #000d,0 1px 0 #ffffff45}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .ph-grid button.poster158 .ph-art{transition:transform 300ms cubic-bezier(.22,.68,.26,1),box-shadow 300ms ease!important;transform-origin:center}\n .ph-home .ph-grid button.poster158:is(:hover,:focus-visible) .ph-art{transform:translateY(-3%) scale(1.075) rotate(-1.35deg)}\n }\n"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "81886a1c2c80c5ac0dcfba438723dbc854f9198ca81668c2b1ff882d3798106b",
+      "after": "bc0f4aaf1b1c7e408f24080feca07cbbb64000f8a539dd71ba70ba52f25c4435",
+      "edits": [
+        [
+          "\"version\": \"1.5.10\"",
+          "\"version\": \"1.5.11\""
+        ]
+      ]
+    }
+  ]
+}

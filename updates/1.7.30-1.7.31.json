@@ -1,0 +1,85 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.30",
+  "to": "1.7.31",
+  "files": [
+    {
+      "key": "core",
+      "before": "8b03deef11f1b76018b2d3ff0dcb7ac10c9274259bbed1f17f4c94d40714a19a",
+      "after": "ecd8dafff330d9b34695413631e5b1a5d1beee77ba917b925698114aeaf05bf6",
+      "edits": [
+        [
+          "const coverNames={",
+          "const coverNames={ani31:'AniList',"
+        ],
+        [
+          "const mediaSources1710={",
+          "const mediaSources1710={ani31:'Anime',"
+        ],
+        [
+          "keys.unshift('anime174')",
+          "keys.unshift('ani31','anime174')"
+        ],
+        [
+          " if(key==='anime174'){",
+          " if(key==='ani31'){\n const query=\"query($title:String){Page(perPage:6){media(search:$title,type:ANIME){title{romaji english native} startDate{year month day} episodes coverImage{large} source format idMal studios(isMain:true){nodes{name}} relations{edges{relationType node{type format staff(perPage:8){edges{role node{name{full}}}}}}} staff(perPage:15,sort:RELEVANCE){edges{role node{name{full}}}}}}}\"\n const response=await requestUrl({url:'https://graphql.anilist.co',method:'POST',contentType:'application/json',body:JSON.stringify({query,variables:{title:value.trim()}}),throw:false})\n if(response.status!==200)return []\n return JSON.parse(response.text).data.Page.media.filter(b=>['TV','TV_SHORT','ONA','OVA','SPECIAL'].includes(b.format)).map(b=>{\n const names=[...new Set(Object.values(b.title).filter(Boolean))]\n const names31=(edges,role)=>[...new Set(edges.filter(e=>role.test(e.role?.trim())).map(e=>e.node?.name?.full).filter(Boolean))]\n const credits31=names31(b.staff.edges,/^(Original Creator|Original Story|Original Work)$/i)\n const works31=(b.relations?.edges||[]).filter(e=>e.relationType==='ADAPTATION'&&e.node?.type==='MANGA'&&e.node.format===(b.source==='LIGHT_NOVEL'?'NOVEL':b.source))\n const author=b.source==='ORIGINAL'?'':(credits31.length?credits31:works31.length===1?names31(works31[0].node.staff?.edges||[],/^(Story|Story & Art|Original Story)$/i):[]).join('; ')\n const studio174=[...new Set(b.studios.nodes.map(x=>x.name==='bones'?'Bones':x.name==='MADHOUSE'?'Madhouse':x.name).filter(Boolean))].join('; ')\n const {year,month,day}=b.startDate\n const release=year?String(year)+(month?'-'+String(month).padStart(2,'0')+(day?'-'+String(day).padStart(2,'0'):''):''):''\n return {names,url:b.coverImage?.large,meta:{title:b.title.english||names[0],release,author,original31:!!author,anime174:true,mal174:b.idMal,studio174,publisher:studio174,count174:b.episodes}}\n })\n }\n if(key==='anime174'){"
+        ],
+        [
+          "rows.push({names,creators,meta:",
+          "rows.push({names,creators,based31:tv?ids(e,'P144'):[],meta:"
+        ],
+        [
+          " const credits=new Map()",
+          " if(key==='wdSeries'){\n try{\n const originals=new Map((await entities([...new Set(rows.flatMap(r=>r.based31))].slice(0,20),'claims')).map(e=>[e.id,ids(e,'P50')]))\n for(const r of rows){\n const authors=[...new Set(r.based31.flatMap(id=>originals.get(id)||[]))]\n if(authors.length){r.creators=authors;r.meta.original31=true}\n }\n }catch{}\n }\n const credits=new Map()"
+        ],
+        [
+          " if(key==='tv'&&!m.animation174)return",
+          " if(key==='tv'&&!m.animation174)return\n if(!m.original31)m.author=''"
+        ],
+        [
+          "+(key==='anime174'?8:0)",
+          "+(m.original31&&m.author?35:key==='anime174'?8:0)"
+        ],
+        [
+          "author:best.author||extra.author,url:best.url",
+          "original31:best.original31||extra.original31,author:best.original31&&best.author||extra.original31&&extra.author||best.author||extra.author,url:best.url"
+        ],
+        [
+          "author:'Autoria',release:'Lançamento',publisher:'Editora ou Estúdio'",
+          "author:item.meta.original31?'Autor da obra original':'Autoria',release:'Lançamento',publisher:'Editora ou Estúdio'"
+        ],
+        [
+          "Documentação · v1.7.30",
+          "Documentação · v1.7.31"
+        ],
+        [
+          "Diagnóstico · 1.7.30",
+          "Diagnóstico · 1.7.31"
+        ],
+        [
+          "VERSION140='1.7.30",
+          "VERSION140='1.7.31"
+        ],
+        [
+          "## 1.7.30",
+          "## 1.7.31\\n\\n- Autoria da obra original em animes e adaptações de séries.\\n\\n## 1.7.30"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"9b6229a11dd122b750cf27c2c8cf6ae50005db298f926840b81a3d934d041dbf\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "5db9e601ffaca0e895a953e207db7b0918e022869f6abc9bdc100fd393a99a39",
+      "after": "74ea129fc9b677b347e4f34bfde9cfb768cd74a669efd0c23e99d7188336d034",
+      "edits": [
+        [
+          "1.7.30",
+          "1.7.31"
+        ]
+      ]
+    }
+  ]
+}

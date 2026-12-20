@@ -1,0 +1,397 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.35",
+  "to": "2.0.0",
+  "files": [
+    {
+      "key": "core",
+      "before": "b7800e147e9eacc2964a7090c270816a150615e33ebca892271e0dcef79a608e",
+      "after": "b745d791da4f3f52c9c76ae5f51af69324de18b9e6ab236bf52274a62ebe85ff",
+      "edits": [
+        [
+          "function logTarget666(core){",
+          "// 2.0 · Routines shared by the home screen, editors and diagnostics.\nfunction concise200(raw,limit=320){\n const text=String(raw??'').replace(/\\s+/gu,' ').trim()\n if(!text)return ''\n // Keep complete sentences. Do not turn initials, abbreviations or decimals into sentence breaks.\n const ends=[...text.matchAll(/[.!?…]+[”’\"»)]*(?=\\s+|$)/gu)].filter(hit=>{\n  const prefix=text.slice(0,hit.index)\n  return !hit[0].startsWith('.')||!/(?:^|\\s)(?:\\p{Lu}|[Dd]ra?|[Ss]ra?|[Vv]ol|[Pp]rof|[Jj]r|[Ss]t|[Mm]rs?|[Mm]s)$/u.test(prefix)\n })\n const points=ends.map(x=>x.index+x[0].length).filter(i=>i<=limit)\n if(points.length){\n  const stop=points[Math.min(1,points.length-1)]\n  if(stop>=52||points.length>=2||stop===text.length)return text.slice(0,stop)\n }\n if(text.length<=limit)return text\n const first=text.slice(0,limit-1)\n const cut=Math.max(first.lastIndexOf(' — '),first.lastIndexOf('; '),first.lastIndexOf(', '))\n const brief=(cut>limit*.66?first.slice(0,cut):first.replace(/\\s+\\S*$/u,'')).replace(/[\\s,;:–—-]+$/u,'')\n return Array.from(brief).slice(0,limit-1).join('')+'…'\n}\nfunction summaryTools200(input,header){\n const count=header.createEl('small'),shorten=button(header,'Encurtar',e=>{\n  e.preventDefault();e.stopPropagation()\n  if(original&&input.value===brief){input.value=original;original=brief=''}\n  else{original=input.value;brief=concise200(original);input.value=brief}\n  input.dispatchEvent(new Event('input',{bubbles:true}))\n })\n count.style.cssText='font-variant-numeric:tabular-nums;font-size:11px;color:var(--text-muted)'\n shorten.addClass('brief200')\n let original='',brief=''\n function update(){\n  if(input.value!==brief)original=brief=''\n  const n=Array.from(input.value).length\n  count.setText(n+' caracteres')\n  const rollback=!!original&&input.value===brief\n  shorten.setText(rollback?'Desfazer':'Encurtar')\n  shorten.style.setProperty('display',rollback||n>200&&concise200(input.value)!==input.value?'inline-flex':'none','important')\n }\n input.addEventListener('input',update);update()\n}\nfunction nextEpisode200(m,today=date()){\n if(!series(m.format)||m.phExample161||[states[1],states[4]].includes(m.status)||release25(m,today)>0)return\n for(const r of seasonStats174(m).rows){\n  if(!r.t||!Number.isSafeInteger(r.t)||r.t>10000)return\n  if(r.n>=r.t)continue\n  if(r.checked&&!Array.isArray(r.checked))return\n  const seen=r.checked?new Set(r.checked):null\n  let ep=seen?1:r.n+1\n  while(seen?.has(ep))ep++\n  const day=m.episodeReleases?.[r.id]?.[ep]\n  if(ep>r.t||day&&String(day)>today)return\n  return {sn:r.id,ep,label:'T'+r.id+' · Ep. '+ep}\n }\n}\nfunction playable200(m,today=date()){\n return m.type==='work'&&!m.phExample161&&!wish25(m)&&!m.editionPending200&&release25(m,today)<=0\n}\nfunction queue200(works,mode,today=date()){\n const bySeries=new Map()\n const watchRank=m=>Number.isInteger(m.watchOrder)?m.watchOrder:parseInt(Object.values(m.watchOrder||{})[0],10)||0\n for(const x of works){\n  const m=x.m,k=m.collection\n  if(!k||m.phExample161||[states[1],states[4]].includes(m.status)||!Number.isInteger(+m.volume)||+m.volume<1)continue\n  bySeries.set(k,Math.min(bySeries.get(k)??Infinity,+m.volume))\n }\n return works.filter(({m})=>{\n  if(!playable200(m,today)||[states[1],states[4]].includes(m.status))return false\n  if(mode==='Assistir')return shelf(m.format)==='Cinemateca'&&m.watchlist===true\n  if(mode==='Retomar')return [states[0],states[3]].includes(m.status)\n  if(m.status!==states[2]||collect(m.format)&&!m.owned)return false\n  if(m.collection&&+m.volume>bySeries.get(m.collection))return false\n  return true\n }).sort((a,b)=> (mode==='Assistir'?((watchRank(a.m)||Infinity)-(watchRank(b.m)||Infinity)):0) ||stateOrder125.indexOf(a.m.status)-stateOrder125.indexOf(b.m.status)||String(b.m.date||'').localeCompare(String(a.m.date||''))||String(a.m.title||a.f.basename).localeCompare(String(b.m.title||b.f.basename),'pt',{numeric:true}))\n}\nfunction setFocus200(core,f){\n core.settings.focus9=f.path\n for(const p of core.panels)p.focus=f.path\n core.save();core.refresh()\n}\nfunction openProgress200(core,f,m){\n const entry=new Entry(core,'log',f),next=nextEpisode200(m)\n if(next)entry.target174=next.sn\n entry.open()\n}\nfunction daily200(core){\n const dlg=new Modal(core.app),root=dlg.contentEl\n utility618(dlg);root.addClass('queue200');dlg.titleEl.setText('Minha Fila')\n const tabs=root.createDiv({cls:'modes200'}),search=root.createEl('input'),list=root.createDiv({cls:'items200'})\n search.type='search';search.placeholder='Título, autoria ou formato';search.setAttribute('aria-label','Buscar na fila')\n const pool=core.rows().filter(x=>x.m.type==='work'&&!x.m.phExample161)\n const modes=['Retomar','Começar','Assistir'],groups=modes.map(k=>queue200(pool,k))\n let selected=groups.findIndex(xs=>xs.length),cap=18\n if(selected<0)selected=0\n const buttons=modes.map((k,i)=>button(tabs,k+' · '+groups[i].length,()=>{selected=i;cap=18;paint()}))\n search.oninput=()=>{cap=18;paint()}\n const leave=fn=>()=>{dlg.close();fn()}\n function paint(){\n  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))\n  list.empty()\n  const matches=groups[selected].filter(({m})=>matchesText(search.value,m.title,m.creator,m.format,m.platform,...(Array.isArray(m.aliases)?m.aliases:[])))\n  if(!matches.length)list.createEl('p',{text:search.value?'Nada encontrado neste filtro.':['Nenhuma obra em andamento ou pausada.','Nenhuma obra disponível para começar.','Use “Quero assistir” na ficha de um filme ou série.'][selected]})\n  for(const {f,m} of matches.slice(0,cap)){\n   const row=list.createDiv({cls:'qrow200'}),copy=button(row,'',leave(()=>core.openNative(f)))\n   copy.addClass('qcopy200')\n   const pic=m.cover&&core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\\[\\[|\\]\\]$/g,'').split('|')[0],f.path)\n   if(imageFile(pic)){const img=copy.createEl('img');img.alt='';img.loading='lazy';img.src=core.app.vault.getResourcePath(pic)}\n   const text=copy.createEl('span'),pr=progress(m),next=nextEpisode200(m)\n   text.createEl('strong',{text:m.title||f.basename})\n   text.createEl('small',{text:[m.format,normalize(m.status),next?'A seguir · '+next.label:pr?mark(pr.n,pr.t,pr.u,pr.season):''].filter(Boolean).join(' · ')})\n   const controls=row.createDiv({cls:'qcontrols200'})\n   const focus=button(controls,'',leave(()=>{setFocus200(core,f);new Notice('Em foco · '+(m.title||f.basename))}))\n   setIcon(focus,'focus');focus.setAttribute('aria-label','Colocar em foco · '+f.basename)\n   focus.setAttribute('aria-pressed',String(f.path===core.settings.focus9))\n   const log=button(controls,'',leave(()=>openProgress200(core,f,m)))\n   setIcon(log,'list-plus');log.setAttribute('aria-label','Registrar progresso · '+f.basename)\n   if(next){\n    const check=button(controls,'',async()=>{\n     if(check.disabled)return\n     check.disabled=true\n     try{\n      const title=m.title||f.basename\n      if(!await ask(core.app,'Marcar como assistido?',title+' · '+next.label))return\n      const latest=splitDoc(await core.app.vault.read(f)).m,n=nextEpisode200(latest)\n      if(!n||!playable200(latest)||n.sn!==next.sn||n.ep!==next.ep||latest.title!==m.title)throw Error('A ficha mudou. Reabra a fila.')\n      await toggle22(core,f,n.sn,n.ep,true)\n      dlg.close();new Notice('Assistido · '+title+' · '+n.label)\n     }catch(e){new Notice(e.message)}finally{check.disabled=false}\n    })\n    setIcon(check,'check');check.setAttribute('aria-label','Marcar '+next.label+' como assistido · '+f.basename)\n   }\n  }\n  if(matches.length>cap)button(list,'Ver Mais',()=>{cap+=18;paint()})\n }\n paint();dlg.open()\n}\nfunction watch200(core,host,f,m){\n let checked=!!m.watchlist\n const toggle=button(host,checked?'Na lista · Quero assistir':'Quero assistir',async()=>{\n  if(toggle.disabled)return\n  toggle.disabled=true\n  try{\n   await core.app.fileManager.processFrontMatter(f,d=>{\n    if(!['work','obra'].includes(d.type)||d.phExample161||format124(d.format||d.midia)!==m.format||(d.title||d.titulo)!==m.title||!!d.watchlist!==checked)throw Error('A ficha mudou. Reabra para conferir.')\n    d.watchlist=!checked\n   })\n   checked=!checked\n   toggle.setText(checked?'Na lista · Quero assistir':'Quero assistir')\n   toggle.setAttribute('aria-pressed',String(checked));core.refresh()\n  }catch(e){new Notice(e.message)}finally{toggle.disabled=false}\n })\n toggle.addClass('watch200');toggle.setAttribute('aria-pressed',String(!!m.watchlist))\n}\nfunction fieldWarnings200(m,ids,name){\n const out=[]\n if(m.type==='work'){\n  if(m.isbn){\n   const id=isbnBR(m.isbn)\n   if(!id)out.push('ISBN inválido')\n   else if(ids.has(id))out.push('ISBN repetido · '+ids.get(id))\n   else ids.set(id,name)\n  }\n  if(m.owned&&wish25(m))out.push('Acervo · Tenho e Wishlist marcados')\n  if(m.category&&m.format&&categoryOf(m.format)!==m.category)out.push('Formato e categoria divergentes')\n  if(m.release&&!validLaunch(launch(m.release)))out.push('Lançamento inválido')\n  if(['Anime','Filme','Série','Minissérie'].includes(m.format)&&folded(m.creator)&&folded(m.creator)===folded(m.publisher))out.push('Autoria igual ao estúdio · conferir crédito original')\n  if(series(m.format)){\n   for(const [k,list] of Object.entries(m.checked22||{})){\n    const cap=Number(m.seasons?.[k])\n    if(!Array.isArray(list)||new Set(list).size!==list.length||list.some(n=>!Number.isInteger(n)||n<1||cap>0&&n>cap))out.push('Episódios inconsistentes · T'+k)\n   }\n  }\n }\n if(m.type==='ph-author'){\n  if([m.born,m.died].some(d=>d&&!validLaunch(launch(d))))out.push('Data biográfica inválida')\n  else if(m.born&&m.died&&launch(m.born).slice(0,Math.min(launch(m.born).length,launch(m.died).length))>launch(m.died).slice(0,Math.min(launch(m.born).length,launch(m.died).length)))out.push('Datas biográficas invertidas')\n }\n return out\n}\nfunction localCredit200(m,rows){\n if(!['Anime','Mangá','Quadrinho','Livro'].includes(m.format))return ''\n const key=animeKey34(m.title||'')\n const pool=rows.filter(({m:x})=>{\n  if(x.phExample161||!['collection','work'].includes(x.type)||!authorsOf(x.creator).length||folded(x.creator)===folded(x.publisher))return false\n  if(m.format==='Anime')return x.format==='Mangá'&&key.length>=5&&[x.title,x.original,...(Array.isArray(x.aliases)?x.aliases:[])].some(t=>t&&animeKey34(/(?:\\bvol(?:ume)?\\.?\\s*|#)\\d+$/i.test(t)?volume150(t).collection||t:t)===key)\n  return x.type==='collection'&&x.format===m.format&&!!m.collection\n }).filter(x=>m.format==='Anime'||x.f.path===m.collection)\n const answers=new Map(pool.map(({m:x})=>[authorsOf(x.creator).map(name177).sort().join(';'),authorsOf(x.creator).join('; ')]))\n return answers.size===1?[...answers.values()][0]:''\n}\nfunction extraEpisodes200(m){\n const issues=[]\n for(const [sn,times] of Object.entries(m.episodeReleases||{})){\n  let earlier=''\n  for(const [ep,day] of Object.entries(times||{}).sort(([a],[b])=>+a-+b)){\n   if(!day)continue\n   const d=launch(day)\n   if(!validLaunch(d)||d.length!==10||earlier&&earlier>d&&Date.parse(earlier)-Date.parse(d)>30*86400000)issues.push('Conferir exibição · T'+sn+' Ep. '+ep)\n   earlier=d\n  }\n }\n return issues\n}\nfunction originalCredit200(m){\n const y=Number(launch(m.originalRelease||m.release).slice(0,4)),id=Number(m.mal174)\n if(!['Anime','Filme'].includes(m.format))return ''\n const candidates=known34(m.title).filter(r=>(m.format==='Filme')===r[2]&&(id?r[0]===id:!!y&&y===r[1]))\n return candidates.length===1?candidates[0][3]:''\n}\n\nfunction editionInfo200(m,cover,release,total,isbn,today=date()){\n if((m.cover||'')!==(cover||'')){\n  const label=m.coverLabel200\n  if(label&&m.editionNote200?.startsWith(label+'. '))m.editionNote200=m.editionNote200.slice(label.length+2)\n  else if(label&&m.editionNote200===label)delete m.editionNote200\n  delete m.coverSource200;delete m.coverLabel200\n }\n if(m.editionPending200&&total>0&&isbnBR(isbn)&&release?.length===10&&validLaunch(release)&&release<=today){\n  delete m.editionPending200\n  m.editionNote200=m.coverLabel200||''\n }\n}\n\nfunction logTarget666(core){"
+        ],
+        [
+          "document.head.appendChild(sheet)",
+          "sheet.textContent+=`\n/* Phantasmagoria 2 · shared reading and touch controls */\n.ph-home,.ph-util618,.ph-form-modal{--ph-action200:#7dcab5;--ph-line200:var(--background-modifier-border);--ph-radius200:7px}\n.ph-util618 .modes200,.ph-util618 .tools200,.ph-util618 .qcontrols200{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.ph-util618 .modes200>button{flex:1 1 auto}\n.ph-util618 .tools200{margin-block:10px;gap:8px}\n.ph-util618 .tools200>input,.ph-util618 .tools200>select,.ph-util618.queue200>input{\n min-width:0;max-width:100%;flex:1 1 120px;border:1px solid var(--ph-line200);border-radius:var(--ph-radius200);box-sizing:border-box;padding:5px 9px;background:var(--background-primary);height:34px}\n.ph-util618.queue200>input{width:100%;margin-block:12px 6px}\n.ph-util618 .items200{display:grid;gap:0}\n.ph-util618 .qrow200{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--ph-line200);padding-block:8px}\n.ph-util618 .qrow200 button.qcopy200{display:flex!important;justify-content:flex-start!important;flex:1 1 148px;min-width:0;text-align:left!important;padding:0!important;border:0!important;gap:10px!important;background:transparent!important}\n.ph-util618 .qcopy200>span{min-width:0;display:grid;gap:3px;line-height:1.36}\n.ph-util618 .qcopy200 strong{font-size:13px;font-weight:600;overflow-wrap:anywhere;white-space:normal}\n.ph-util618 .qcopy200 small{font-size:11px;font-variant-numeric:tabular-nums}\n.ph-util618 .qcopy200 img{width:34px;height:51px;object-fit:cover;flex:none;border-radius:4px;box-shadow:0 2px 6px #0004}\n.ph-util618 .qcontrols200{margin-left:auto}\n.ph-util618 .qcontrols200 button.pd-control{min-width:34px!important;min-height:34px!important;padding:5px!important}\n.ph-util618 .qcontrols200 svg{width:16px;height:16px}\n.ph-home .ph-section button.queueLink200,.ph-home button.watch200,.ph-form-modal button.brief200{\n display:inline-flex;align-items:center;justify-content:center;height:auto!important;max-width:100%!important;min-height:26px!important;width:auto!important;padding:3px 8px!important;box-shadow:none!important;border:1px solid var(--ph-line200)!important;border-radius:6px!important;background:transparent!important;font-size:12px!important;line-height:1.3!important;color:var(--text-muted)!important}\n.ph-home .ph-section button.queueLink200{margin-left:auto!important;text-transform:none;letter-spacing:normal}\n.ph-home button.watch200{margin:8px 0 0!important}\n.ph-util618.queue200 button[aria-pressed=true],.ph-home button.watch200[aria-pressed=true],.ph-home .ph-section button.queueLink200:hover{\n color:var(--ph-action200)!important;background:color-mix(in srgb,var(--ph-action200) 9%,transparent)!important;border-color:color-mix(in srgb,var(--ph-action200) 40%,transparent)!important}\n.ph-util618 .diag-alert[hidden],.ph-util618 .tools200[hidden]{display:none!important}\n.ph-util618 :is(input,select,button):focus-visible,.ph-home button:is(.queueLink200,.watch200):focus-visible{outline:2px solid var(--ph-action200)!important;outline-offset:2px}\n.ph-home .edition200{color:var(--text-muted);font-size:12px;line-height:1.5;margin-block:6px;overflow-wrap:anywhere}\n@media(pointer:coarse){\n .ph-util618 :is(.modes200,.qcontrols200,.diag-tools) button.pd-control,.ph-home .ph-section button.queueLink200,.ph-home button.watch200,.ph-form-modal button.brief200{min-height:36px!important;min-width:36px!important}\n .ph-util618 .tools200 :is(input,select),.ph-util618.queue200>input{font-size:16px;height:38px}\n}\n@media(prefers-reduced-motion:reduce){.ph-home *,.ph-util618 *{transition:none!important;animation-duration:0s!important}}\n.ph-home .ph-section:has(.queueLink200)::after{margin-right:88px;pointer-events:none}\n.ph-form-modal .ph-line label.role200{grid-column:1/-1;display:flex!important;align-items:center;gap:7px;flex-direction:row!important;color:var(--text-muted);font-size:12px}\n.ph-form-modal .ph-line label.role200 input[type=checkbox]{appearance:auto!important;width:16px!important;min-width:16px!important;height:16px!important;margin:0;accent-color:#71bba8}\n`\n document.head.appendChild(sheet)"
+        ],
+        [
+          "section3(root,'Continuar')",
+          "button(section3(root,'Continuar'),'Minha Fila',()=>daily200(this)).addClass('queueLink200')"
+        ],
+        [
+          " this.addCommand({id:'import-works'",
+          " this.addCommand({id:'daily-queue',name:'Minha Fila',callback:()=>daily200(this)})\n this.addCommand({id:'diagnostic',name:'Diagnóstico',callback:()=>inspectVault(this,()=>this.app.commands.executeCommandById(this.manifest.id+':change-focus'))})\n this.addCommand({id:'import-works'"
+        ],
+        [
+          " const eligible=works.filter(w=>!wish25(w.m)&&w.f.path!==focus.f.path)",
+          " const eligible=[...queue200(works,'Começar'),...queue200(works,'Retomar')].filter(w=>w.f.path!==focus.f.path)"
+        ],
+        [
+          "return vs.slice(index+1).find(x=>x.m.status!=='Abandonado')?.f",
+          "return vs.slice(index+1).find(x=>x.m.status!=='Abandonado'&&playable200(x.m))?.f"
+        ],
+        [
+          "if(game(m.format))return m.platinum?{n:m.position||0,t:100,u:'%'}:null;",
+          "if(game(m.format))return m.platinum?{n:m.position||0,t:100,u:'%'}:m.status===states[1]&&Number.isFinite(m.completionPercent)&&m.completionPercent>0&&m.completionPercent<=100?{n:m.completionPercent,t:100,u:'%'}:null;"
+        ],
+        [
+          "pr.u==='%'?'Platina':pr.u",
+          "pr.u==='%'?(m.platinum?'Platina':'Progresso'):pr.u"
+        ],
+        [
+          "if(m.summary){const desc=info.createDiv({cls:'p7-summary'})",
+          "if(!m.phExample161&&shelf(m.format)==='Cinemateca'&&(m.status!==states[1]||m.watchlist))watch200(this,info,f,m)\n if(m.editionNote200)info.createDiv({cls:'edition200',text:m.editionNote200})\n if(m.summary){const desc=info.createDiv({cls:'p7-summary'})"
+        ],
+        [
+          "section3(root,'Settings');",
+          "section3(root,'Sistema');"
+        ],
+        [
+          "['Testes e manutenção','Validação da Versão','sticky-note',B]",
+          "['Verificação','Como Resolver Avisos','list-checks',G],['Testes e manutenção','Validação da Versão','sticky-note',B]"
+        ],
+        [
+          " tile(docs,'Atalhos',",
+          " const audit200=this.app.vault.getAbstractFileByPath('Sistema/Auditoria 2.0.md')\n if(audit200)tile(docs,'Auditoria 2.0','Revisão do Acervo','clipboard-check',B,()=>this.openNative(audit200))\n tile(docs,'Atalhos',"
+        ],
+        [
+          "if(!m.manualNames20?.[key]?.[j]&&(!m.manualTotals20?.[key]||+j<=m.seasons[key]))names[key][j]=name",
+          "if(!m.manualNames20?.[key]?.[j]&&!String(names[key][j]??'').trim()&&String(name??'').trim()&&(!m.seasons[key]||+j<=m.seasons[key]))names[key][j]=name"
+        ],
+        [
+          "if(!m.publisher&&data.studio174)m.publisher=data.studio174",
+          "if(!m.publisher&&data.studio174)m.publisher=data.studio174\n if(!m.studio174&&data.studio174)m.studio174=data.studio174"
+        ],
+        [
+          "x.m.format,x.m.platform,x.m.volume,x.m.isbn,x.m.publisher,x.m.release,lookup(x.m.collection)?.m.title",
+          "x.m.format,x.m.platform,x.m.volume,x.m.isbn,x.m.publisher,x.m.release,x.m.aliases,x.m.original,lookup(x.m.collection)?.m.title"
+        ],
+        [
+          " if(text.length>650){const s=text.slice(0,648),end=Math.max(s.lastIndexOf('. '),s.lastIndexOf('! '),s.lastIndexOf('? '));text=end>240?s.slice(0,end+1):s.slice(0,s.lastIndexOf(' '))+'…'}\n return text\n}\n",
+          " return concise200(text)\n}\n"
+        ],
+        [
+          "then(r=>{record.pending=false;record.until=",
+          "then(r=>{if(r?.text)r={...r,text:concise200(r.text)};record.pending=false;record.until="
+        ],
+        [
+          "m.summary=result.text",
+          "m.summary=concise200(result.text)\n if(result.source)m.summarySource200=String(result.source).slice(0,600)"
+        ],
+        [
+          "const cache=core?.settings?.previews178\n return f&&Array.isArray(cache)&&cache.find(x=>x.key===previewKey178(f,q))?.result",
+          "const cache=core?.settings?.previews178\n const r=f&&Array.isArray(cache)&&cache.find(x=>x.key===previewKey178(f,q))?.result\n return r?.text?{...r,text:concise200(r.text)}:null"
+        ],
+        [
+          " let serial=0,inserted='',origin=''",
+          " summaryTools200(input,header)\n let serial=0,inserted='',origin=''"
+        ],
+        [
+          "img.style.objectFit='cover';vivid155(img)",
+          "img.style.objectFit='cover';vivid155(img)\n if(a.m?.photoLabel)img.title=a.m.photoLabel\n if(a.m?.portraitFocus200)img.style.setProperty('object-position',a.m.portraitFocus200,'important')\n if(a.m?.logo200||a.m?.photoLabel==='Autorretrato'){\n  img.style.setProperty('object-fit','contain','important')\n  img.style.setProperty('background-color',a.m?.logo200==='dark'?'#29272a':'#f2eee7','important')\n  img.style.setProperty('box-sizing','border-box','important');img.style.padding='7%'\n }"
+        ],
+        [
+          "country=formField(top,'Nacionalidade',m.country)",
+          "country=formField(top,m.organization?'País':'Nacionalidade',m.country)"
+        ],
+        [
+          "born=formField(dates,'Nascimento',stamp(m.born)),died=formField(dates,'Falecimento',stamp(m.died))",
+          "born=formField(dates,m.organization?'Fundação':'Nascimento',stamp(m.born)),died=formField(dates,m.organization?'Encerramento':'Falecimento',stamp(m.died))"
+        ],
+        [
+          "label.createEl('span',{text:'Data de Nascimento Desconhecida'})",
+          "label.createEl('span',{text:m.organization?'Data de Fundação Desconhecida':'Data de Nascimento Desconhecida'})"
+        ],
+        [
+          "const detail=[m.country,stamp(m.born),stamp(m.died)]",
+          "const detail=[m.country,m.organization&&m.born?'Fundação em '+stamp(m.born):stamp(m.born),m.organization&&m.died?'Encerramento em '+stamp(m.died):stamp(m.died)]"
+        ],
+        [
+          "if(pic&&!m.portrait)try{",
+          "if(pic&&!m.portrait&&!m.portraitUnknown200)try{"
+        ],
+        [
+          "if(m.portrait?!imageFile(v.getAbstractFileByPath(m.portrait)):!(m.presetPhoto",
+          "if(m.portrait?!imageFile(v.getAbstractFileByPath(m.portrait)):!m.portraitUnknown200&&!(m.presetPhoto"
+        ],
+        [
+          "if(!current.portrait&&!current.presetPhoto&&(data.portrait||data.presetPhoto)){",
+          "if(!current.portrait&&!current.presetPhoto&&!current.portraitUnknown200&&(data.portrait||data.presetPhoto)){"
+        ],
+        [
+          "if(data.blob&&active())try{",
+          "if(data.blob&&active()&&!m.portraitUnknown200)try{"
+        ],
+        [
+          "photoLabel:presetPhoto?m.photoLabel:''}",
+          "photoLabel:presetPhoto||portrait===String(m.portrait||'')?m.photoLabel||'':'',...(portrait!==String(m.portrait||'')?{logo200:false,portraitFocus200:'',portraitUnknown200:false}:{})}"
+        ],
+        [
+          " const m=this.meta(f);if(!['work','note','quote','idea','thought','collection'].includes(m.type))continue;",
+          " const m=this.meta(f)\n if(m.type==='ph-author'&&m.portrait&&map(m.portrait)!==m.portrait)await this.app.fileManager.processFrontMatter(f,a=>{if(a.portrait===m.portrait)a.portrait=map(a.portrait)})\n if(!['work','note','quote','idea','thought','collection'].includes(m.type))continue;"
+        ],
+        [
+          "for(const panel of this.panels)panel.path=map(panel.path);",
+          "for(const panel of this.panels){panel.path=map(panel.path);panel.focus=map(panel.focus)}"
+        ],
+        [
+          " if(!m.original31)m.author=''",
+          " if(!m.original31){\n const original=originalCredit200({...m,format,title:m.title||term})\n m.author=original||'';if(original)m.original31=true\n }"
+        ],
+        [
+          "const candidates=known34(title)",
+          "const candidates=[...new Set([title,m.original,...(Array.isArray(m.aliases)?m.aliases:[])].filter(Boolean).flatMap(known34))]"
+        ],
+        [
+          "if(!exactID&&!h.names33.some(n=>animeKey34(n)===animeKey34(title)))return false",
+          "if(!exactID&&!h.names33.some(n=>[title,m.original,...(Array.isArray(m.aliases)?m.aliases:[])].filter(Boolean).some(a=>animeKey34(n)===animeKey34(a))))return false"
+        ],
+        [
+          " if(anime34||film34){",
+          " const local200=missing.includes('autoria')&&!authors.length&&localCredit200(m,rows)\n if(local200&&!known34(title).length){\n raw33=[{format:m.format,title,author:local200,original31:true}]\n shared34=true\n }else if(anime34||film34){"
+        ],
+        [
+          "if(!(Number(m.total)>0))missing.push('total de páginas')",
+          "if(!(Number(m.total)>0)&&!m.editionPending200)missing.push('total de páginas')"
+        ],
+        [
+          " const selected=()=>[...jobs].filter(j=>j.check.checked)\n function sync(){\n const n=selected().length\n defer.style.setProperty('display',n&&!busy?'inline-flex':'none','important')\n batch.style.display=ready&&jobs.size?'flex':'none'\n masterCheck.checked=n>0&&n===jobs.size\n masterCheck.indeterminate=n>0&&n<jobs.size\n masterCheck.disabled=busy\n const manual33=(n?selected():[...jobs]).filter(j=>!j.resolve).length\n if(!busy)solve.disabled=manual33===(n||jobs.size)\n solve.title=manual33?manual33+' para revisão manual. Você pode selecionar e adiar esses avisos.':''\n count.setText(n+' / '+jobs.size)\n solve.setText(busy?'Parar':masterCheck.indeterminate?'Resolver seleção':'Resolver tudo')\n }\n masterCheck.onchange=()=>{for(const j of jobs)j.check.checked=masterCheck.checked;sync()}\n",
+          " const filterRow=root.createDiv({cls:'tools200'}),filterText=filterRow.createEl('input'),filterMode=filterRow.createEl('select')\n filterText.type='search';filterText.placeholder='Buscar ficha ou aviso';filterText.setAttribute('aria-label',filterText.placeholder)\n filterMode.setAttribute('aria-label','Filtrar pendências')\n for(const s of ['Tudo','Automáticos','Manuais','Obras','Autores','Coleções','Imagens','Histórico'])filterMode.createEl('option',{value:s,text:s})\n root.insertBefore(filterRow,batch)\n filterRow.hidden=true\n function visible200(j){\n  if(!matchesText(filterText.value,j.name,j.issue.reason,j.detail.textContent))return false\n  switch(filterMode.value){\n   case 'Automáticos':return !!j.resolve\n   case 'Manuais':return !j.resolve\n   case 'Obras':return j.kind==='work'\n   case 'Autores':return j.kind==='ph-author'\n   case 'Coleções':return j.kind==='collection'\n   case 'Imagens':return /capa|retrato|imagem|logotipo/i.test(j.issue.reason+' '+j.detail.textContent)\n   case 'Histórico':return /histórico|progresso|episódio|exibição|registro/i.test(j.issue.reason)\n   default:return true\n  }\n }\n const visibleJobs=()=>[...jobs].filter(visible200)\n filterText.oninput=filterMode.onchange=()=>{if(!busy){for(const j of jobs)j.check.checked=false;sync()}}\n const selected=()=>visibleJobs().filter(j=>j.check.checked)\n function sync(){\n const visible=visibleJobs(),n=visible.filter(j=>j.check.checked).length,total=visible.length\n filterRow.hidden=!ready||!jobs.size;filterText.disabled=filterMode.disabled=busy\n for(const j of jobs)j.row.hidden=!visible200(j)\n defer.style.setProperty('display',n&&!busy?'inline-flex':'none','important')\n batch.style.display=ready&&jobs.size?'flex':'none'\n masterCheck.checked=n>0&&n===total\n masterCheck.indeterminate=n>0&&n<total\n masterCheck.disabled=busy||!total\n const manual33=(n?selected():visible).filter(j=>!j.resolve).length\n if(!busy)solve.disabled=!total||manual33===(n||total)\n solve.title=manual33?manual33+' para revisão manual. Selecione para adiar.':''\n count.setText(!total?'Sem resultados':n+' / '+total+(total!==jobs.size?' visíveis':''))\n solve.setText(busy?'Parar':n?'Resolver seleção':total!==jobs.size?'Resolver visíveis':'Resolver tudo')\n }\n masterCheck.onchange=()=>{for(const j of visibleJobs())j.check.checked=masterCheck.checked;sync()}\n"
+        ],
+        [
+          "const targets=subset.length?subset:[...jobs]",
+          "const targets=subset.length?subset:visibleJobs()"
+        ],
+        [
+          "const job={check,name,issue,detail}",
+          "const job={check,name,issue,detail,row,kind:person?'ph-author':img?'image':by.get(f?.path)?.m.type}"
+        ],
+        [
+          "const done=message=>{jobs.delete(job);row.remove();errors--;",
+          "const done=message=>{if(!row.isConnected)return;jobs.delete(job);row.remove();errors--;"
+        ],
+        [
+          "const seen666=new Set(rows.filter(x=>x.m.type==='ph-author')",
+          "const uniq200=new Map(),credited200=new Set(rows.filter(x=>x.m.type==='work').flatMap(x=>creators682(x.m).map(idx.key)))\n const seen666=new Set(rows.filter(x=>x.m.type==='ph-author')"
+        ],
+        [
+          " if(m.type==='ph-author'){\n if(idx.find(m.title)",
+          " for(const msg of fieldWarnings200(m,uniq200,f.basename))warn(f,msg)\n if(m.type==='work'&&series(m.format))for(const msg of extraEpisodes200(m))warn(f,msg)\n if(m.type==='ph-author'&&!credited200.has(idx.key(m.title)))warn(f,'Autoria sem obra vinculada')\n if(m.type==='ph-author'){\n if(idx.find(m.title)"
+        ],
+        [
+          "if(idx.find(m.title)&&idx.find(m.title).f!==f)continue",
+          "if(idx.find(m.title)&&idx.find(m.title).f!==f){warn(f,'Possível autoria repetida · '+idx.find(m.title).f.basename);continue}"
+        ],
+        [
+          "const save=button(actions,'Tentar novamente',async()=>{",
+          "const save=button(actions,'Salvar Sinopse',async()=>{"
+        ],
+        [
+          " save.hidden=true;save.onclick()",
+          " save.hidden=false"
+        ],
+        [
+          "const left=missing666(v,m)\n if(left.length)warn(f,'Falta preencher · '",
+          "const left=missing666(v,m).map(x=>m.organization?({nascimento:'fundação',nacionalidade:'país',retrato:'logotipo'})[x]||x:x)\n if(left.length)warn(f,'Falta preencher · '"
+        ],
+        [
+          "const action=person?'Completar Autor':'Buscar resumo'",
+          "const action=person?'Completar Autor':'Buscar Sinopse'"
+        ],
+        [
+          " ['Autoria em lista',()=>",
+          " ['Resumo em duas frases',()=>concise200('Um quarto trancado há vinte anos guarda cartas ainda úmidas. Alguém volta para buscá-las. Terceira parte.')==='Um quarto trancado há vinte anos guarda cartas ainda úmidas. Alguém volta para buscá-las.'],\n ['Iniciais preservadas',()=>concise200('A. B. Silva encontrou uma carta perdida ao voltar do parque. O carteiro já partira. Mais uma frase.').endsWith('partira.')],\n ['Limite do resumo',()=>concise200('Neblina '.repeat(80)).length<=320],\n ['Crédito único',()=>localCredit200({format:'Anime',title:'Cidade Submersa'},[{m:{type:'work',creator:'Lia',format:'Mangá',title:'Cidade Submersa Vol. 1'}}])==='Lia'],\n ['Créditos conflitantes',()=>!localCredit200({format:'Anime',title:'Cidade Submersa'},['A','B'].map(creator=>({m:{creator,type:'work',format:'Mangá',title:'Cidade Submersa'}})))],\n ['Próximo episódio com lacuna',()=>nextEpisode200({format:'Série',seasons:{1:4},position:2,checked22:{1:[1,3]}})?.ep===2],\n ['Episódio futuro',()=>!nextEpisode200({format:'Anime',total:1,episodeReleases:{1:{1:'2090-01-01'}}},'2026-01-01')],\n ['Preservar título de episódio',()=>{const m={episodeNames:{1:{1:'A noite'}}};apply174(m,{episodeNames:{1:{1:'Night',2:'Day'}}},true);return m.episodeNames[1][1]==='A noite'&&m.episodeNames[1][2]==='Day'}],\n ['Fila sem wishlist',()=>!queue200([{m:{type:'work',format:'Livro',status:'Pendente',wishlist:true}}],'Começar').length],\n ['Progresso sem troféu',()=>progress({format:'Jogo',status:'Concluído',completionPercent:100})?.n===100],\n ['ISBN inválido',()=>fieldWarnings200({type:'work',isbn:'9780000000000'},new Map(),'teste').includes('ISBN inválido')],\n ['Episódio repetido',()=>fieldWarnings200({type:'work',format:'Série',checked22:{1:[1,1]}},new Map(),'teste').length===1],\n ['Frase curta com trecho sem ponto',()=>concise200('Uma casa. A família muda de cidade')==='Uma casa. A família muda de cidade'],\n ['Edição em pré-venda',()=>{const m={editionPending200:true};editionInfo200(m,'','2090-03',192,'9780306406157','2026-01-01');return m.editionPending200}],\n ['Atualizar edição confirmada',()=>{const m={editionPending200:true,coverLabel200:'Referência',cover:'arte',editionNote200:'Referência. Previsão'};editionInfo200(m,'nova','2026-03-14',192,'9780306406157','2026-04-01');return !m.editionPending200&&!m.editionNote200&&!m.coverLabel200}],\n ['Autoria em lista',()=>"
+        ],
+        [
+          "'Diagnóstico · 1.7.35'",
+          "'Diagnóstico · 2.0.0'"
+        ],
+        [
+          "'Documentação · v1.7.35'",
+          "'Documentação · v2.0.0'"
+        ],
+        [
+          "const VERSION140='1.7.35'",
+          "const VERSION140='2.0.0'"
+        ],
+        [
+          " if(phone29()){\n const sheet=document.createElement('style')\n sheet.textContent=",
+          " {\n const sheet=document.createElement('style')\n if(phone29())sheet.textContent="
+        ],
+        [
+          "m.status=state;m.date=day;m.season=sn;delete m.completedBefore20",
+          "m.status=state;m.date=day;m.season=sn;delete m.estimatedDate;delete m.completedBefore20"
+        ],
+        [
+          "line=block(d,(repeat?'Revisita · ':'')+state.value,b,{heading:",
+          "line=block(d,(repeat?'Revisita · ':'')+state.value,b,{...(record?.data.estimated&&d===record.date?{estimated:true}:{}),heading:"
+        ],
+        [
+          " m.status=last.status;m.date=last.date;",
+          " m.status=last.status;m.date=last.date;if(last.data.estimated)m.estimatedDate=true;else delete m.estimatedDate;"
+        ],
+        [
+          "meta.emptyHistory=!last;",
+          "meta.emptyHistory=!last;if(last?.data.estimated)meta.estimatedDate=true;else delete meta.estimatedDate;"
+        ],
+        [
+          "if(m.date)state.title='Último Registro · '+stamp(m.date);",
+          "if(m.date)state.title='Último Registro · '+stamp(m.date)+(m.estimatedDate?' · data estimada':'');"
+        ],
+        [
+          "label+' · '+stamp(m.date)",
+          "label+(m.date?' · '+stamp(m.date)+(m.estimatedDate?' · estimativa':''):'')"
+        ],
+        [
+          "const refLabel=r=>[r.date.split('-').reverse().join('/'),r.data.time",
+          "const refLabel=r=>[r.date.split('-').reverse().join('/')+(r.data.estimated?' (estimativa)':''),r.data.time"
+        ],
+        [
+          "const detail=review?['Resenha',time]:rec?[rec.data.heading,time,rec.repeat?",
+          "const detail=review?['Resenha',time]:rec?[rec.data.heading,time,rec.data.estimated?'Estimativa':'',rec.repeat?"
+        ],
+        [
+          " Object.assign(m,{release:launch(release.value),publisher:publisher.value.trim(),creator:author.value.trim(),format:format.value,category:categoryOf(format.value),summary:summary.value.trim(),collection:group.value",
+          " if(m.summary!==summary.value.trim())delete m.summarySource200\n editionInfo200(m,cover.value,launch(release.value),tally,isbn.value)\n Object.assign(m,{release:launch(release.value),publisher:publisher.value.trim(),creator:author.value.trim(),format:format.value,category:categoryOf(format.value),summary:summary.value.trim(),collection:group.value"
+        ],
+        [
+          "const seasons={},episodeNames={}\n for(const e of ss)",
+          "const seasons={},episodeNames={},episodeReleases={}\n for(const e of ss)"
+        ],
+        [
+          " if(e.name&&e.name!=='TBA')(episodeNames[i]??={})[j]=String(e.name)",
+          " if(e.airdate?.length===10&&validLaunch(e.airdate))(episodeReleases[i]??={})[j]=e.airdate\n if(e.name&&e.name!=='TBA')(episodeNames[i]??={})[j]=String(e.name)"
+        ],
+        [
+          "seasons,episodeNames,tv174:id",
+          "seasons,episodeNames,episodeReleases,tv174:id"
+        ],
+        [
+          " const names={}\n for(let page=1;page<=Math.min(10,Math.ceil(count/100));page++){",
+          " const names={},dates={}\n for(let page=1;page<=Math.min(10,Math.ceil(count/100));page++){"
+        ],
+        [
+          "for(const e of response.data)if(e.mal_id>0&&e.mal_id<=count&&e.title)names[e.mal_id]=String(e.title)",
+          "for(const e of response.data)if(Number.isInteger(e.mal_id)&&e.mal_id>0&&e.mal_id<=count){\n if(e.title)names[e.mal_id]=String(e.title)\n const day=String(e.aired||'').slice(0,10)\n if(day.length===10&&validLaunch(day))dates[e.mal_id]=day\n }"
+        ],
+        [
+          "if(Object.keys(names).length)data.episodeNames={1:names}",
+          "if(Object.keys(names).length)data.episodeNames={1:names}\n if(Object.keys(dates).length)data.episodeReleases={1:dates}"
+        ],
+        [
+          " if(data.tv174)m.tv174=data.tv174",
+          " if(data.episodeReleases){\n const releases={...m.episodeReleases}\n for(const [sn,eps] of Object.entries(data.episodeReleases)){\n if(!/^[1-9]\\d*$/.test(sn)||!m.seasons[sn])continue\n const season={...releases[sn]}\n for(const [ep,value] of Object.entries(eps||{}))if(/^[1-9]\\d*$/.test(ep)&&+ep<=+m.seasons[sn]&&!season[ep]&&value?.length===10&&validLaunch(value))season[ep]=value\n releases[sn]=season\n }\n m.episodeReleases=releases\n }\n if(data.tv174)m.tv174=data.tv174"
+        ],
+        [
+          "const log9=x=>new Entry(this,'log',x.f).open();",
+          "const log9=x=>openProgress200(this,x.f,x.m);"
+        ],
+        [
+          "if(f)new Entry(this,'log',f).open()\n else new Notice('Nenhuma obra disponível para registrar neste contexto.')",
+          "if(f)openProgress200(this,f,this.meta(f))\n else new Notice('Nenhuma obra disponível para registrar neste contexto.')"
+        ],
+        [
+          "available177.set(f,row);previews.append(row);count177()",
+          "row.hidden=false;available177.set(f,row);previews.append(row);count177()"
+        ],
+        [
+          "['Tabula Editora','Tabula']",
+          "['Tábula','Tabula Editora','Tábula Editora','Tabula']"
+        ],
+        [
+          "id:'change-focus',name:'Trocar Obra em Foco',hotkeys:[{modifiers:['Mod','Shift'],key:'o'}]",
+          "id:'change-focus',name:'Trocar Obra em Foco',hotkeys:[{modifiers:['Mod','Shift'],key:'l'}]"
+        ],
+        [
+          "['⌘ ⇧ O','Trocar Obra em Foco']",
+          "['⌘ ⇧ L','Trocar Obra em Foco']"
+        ],
+        [
+          "if(area.isConnected){area.hidden=false;paint627(area,r)}",
+          "if(!area.isConnected)return\n area.hidden=false;paint627(area,r)"
+        ],
+        [
+          " const dates=side.createDiv({cls:'ph-line ph-pair'}),born=",
+          " const role200=top.createEl('label',{cls:'role200'}),org200=role200.createEl('input')\n org200.type='checkbox';org200.checked=!!m.organization\n role200.createEl('span',{text:'Estúdio ou coletivo'})\n  const dates=side.createDiv({cls:'ph-line ph-pair'}),born="
+        ],
+        [
+          " const unknown669=birthControl669(",
+          " org200.onchange=()=>{\n  country.parentElement.firstElementChild.setText(org200.checked?'País':'Nacionalidade')\n  born.parentElement.firstElementChild.setText(org200.checked?'Fundação':'Nascimento')\n  died.parentElement.firstElementChild.setText(org200.checked?'Encerramento':'Falecimento')\n  const hint=side.querySelector('.birth669 span')\n  if(hint)hint.setText(org200.checked?'Data de Fundação Desconhecida':'Data de Nascimento Desconhecida')\n }\n const unknown669=birthControl669("
+        ],
+        [
+          "const data={type:'ph-author',title,creatorKey:key,country:country.value.trim()",
+          "const data={type:'ph-author',title,creatorKey:key,organization:org200.checked,country:country.value.trim()"
+        ],
+        [
+          "const data=await lookup666(m.title||name,m,report)",
+          "if(m.organization)return report.before\n const data=await lookup666(m.title||name,m,report)"
+        ],
+        [
+          "report.failed?'Falha ao consultar o Wikidata. Tente novamente.'",
+          "person&&f&&by.get(f.path)?.m.organization?'Revise os dados do estúdio ou coletivo na ficha.':report.failed?'Falha ao consultar o Wikidata. Tente novamente.'"
+        ],
+        [
+          " const box=new Modal(this.app),h=box.contentEl\n box.titleEl.setText(smart?'Importação Inteligente · Autor':'Completar Dados')",
+          " if(org200.checked){new Notice('Para estúdios e coletivos, informe os dados da organização diretamente na ficha.');return}\n const box=new Modal(this.app),h=box.contentEl\n box.titleEl.setText(smart?'Importação Inteligente · Autor':'Completar Dados')"
+        ],
+        [
+          " if(m.summary)side.createEl('p',{text:m.summary})",
+          " if(m.photoLabel||m.credit){\n const caption200=side.createDiv({cls:'edition200'})\n if(m.photoLabel)caption200.createEl('span',{text:m.photoLabel})\n if(typeof m.credit==='string'&&/^https:\\/\\//i.test(m.credit)){\n const link=caption200.createEl('a',{text:(m.photoLabel?' · ':'')+'Fonte da imagem'})\n link.href=m.credit;link.target='_blank';link.rel='noopener noreferrer'\n }\n }\n if(m.summary)side.createEl('p',{text:m.summary})"
+        ],
+        [
+          " stamp.setText(new Date().toLocaleString('pt-BR'))\n recount();ready=true;sync()",
+          " const pending200=rows.filter(({m})=>m.editionPending200||m.portraitUnknown200)\n if(pending200.length){\n const reminder=root.createEl('details',{cls:'later661'})\n reminder.createEl('summary',{text:'A confirmar · '+pending200.length})\n for(const {m,f} of pending200){\n const row=reminder.createDiv(),info=row.createDiv()\n info.createEl('strong',{text:m.title||f.basename})\n info.createEl('small',{text:m.editionNote200||m.photoLabel||'Aguardando confirmação'})\n button(row,'Abrir',()=>{box.close();core.openNative(f)})\n }\n }\n stamp.setText(new Date().toLocaleString('pt-BR'))\n recount();ready=true;sync()"
+        ],
+        [
+          "'checked22','tv174','episodeNames','imported174'",
+          "'checked22','tv174','episodeNames','episodeReleases','imported174'"
+        ],
+        [
+          "\"# Histórico de Versões\\n\\n## 1.7.35\\n\\n- Cartões e retratos de autores falecidos em cinza, com cor ao passar o cursor, focar pelo teclado ou pressionar.\\n\\n## 1.7.34\\n\\n- Autoria de animes e filmes de animação por créditos originais, títulos alternativos e versões.\\n\\n## 1.7.33\\n\\n- Diagnóstico com seleção unificada, correções em lote e busca de autoria por mídia.\\n\\n## 1.7.32\\n\\n- Rótulos de autoria e produção por formato no cadastro, edição, coleções e importação.\\n\\n## 1.7.31\\n\\n- Autoria da obra original em animes e adaptações de séries.\\n\\n## 1.7.30\\n\\n- Padronização de editoras e ajustes na busca por formato.\\n\\n## 1.7.29\\n\\n- Ajustes de tela para celulares e melhorias no preenchimento inteligente.\\n\\n## 1.7.28\\n\\n- Animes têm campos separados para Autor e Editora ou Estúdio. Atualizar episódios preserva a autoria.\\n\\n## 1.7.27\\n\\n- Lançamentos mostra quantos dias faltam quando a data está completa.\\n\\n## 1.7.26\\n\\n- Obras futuras recuperam a cor ao passar o cursor, receber foco pelo teclado ou pressionar o cartão.\\n\\n## 1.7.25\\n\\n- Lançamentos com capas e datas para todas as mídias. Obras futuras em cinza fora da seção. Acervo restrito a livros, quadrinhos impressos e jogos.\\n\\n## 1.7.24\\n\\n- Rolagem · atualizações adiadas durante a rolagem e em abas ocultas, carregamento incremental na Estante e em Autores e menos medições no Diário.\\n\\n## 1.7.23\\n\\n- Filtros da Ludoteca alinhados à busca, com Favoritos e Limpar filtros na margem direita.\\n\\n## 1.7.22\\n\\n- Marcação individual de episódios, engrenagem de edição e botão de nova temporada à direita. Preferências reorganizadas e indicadores centralizados.\\n\\n## 1.7.21\\n\\n- Lápis acima do + na lateral da temporada. Toque no cabeçalho para expandir ou recolher.\\n\\n## 1.7.20\\n\\n- Criação e edição de temporadas e nomes de episódios sem registrar progresso.\\n\\n## 1.7.19\\n\\n- Foco e registro de progresso lado a lado com os dados da temporada, como em Continuar.\\n\\n## 1.7.18\\n\\n- Preferências independentes por estante em Estante e Autores.\\n- Progresso total no título de Temporadas e registro pelo ícone de cada temporada.\\n- Resenha em toda a largura da ficha, com aba visível apenas quando há texto.\\n\\n## 1.7.17\\n\\n- Temporadas em cartões expansíveis, aba Resenha e indicadores centralizados nas fichas.\\n\\n## 1.7.16\\n\\n- Exemplos dos 19 formatos, seis plataformas e históricos vinculados.\\n\\n## 1.7.15\\n\\n- Coleções concluídas usam a capa do primeiro volume por padrão.\\n\\n## 1.7.14\\n\\n- Temporadas expansíveis, episódios, progresso global e avanço automático em séries, minisséries e animes. Autoria de anime por estúdio.\\n\\n## 1.7.13\\n\\n- Corrigido o espaço dos filtros em Autores. Preferências de estante para Autores e formatos de Coleções sincronizados com as abas.\\n\\n## 1.7.12\\n\\n- Filtros por estante na aba Autores.\\n\\n## 1.7.11\\n\\n- Mais fontes para filmes e resultados progressivos na Importação Inteligente. Cartões sem progresso mensurável mostram apenas a situação.\\n\\n## 1.7.10\\n\\n- Importação com mais catálogos de filmes, séries, jogos e áudio, títulos alternativos e busca por criador e ano.\\n\\n## 1.7.9\\n\\n- Busca por autor e título combinados, sinopses automáticas, Google Imagens em capas e ajuste no cadastro manual.\\n\\n## 1.7.8\\n\\n- A importação ajusta títulos, autoria e editoras em caixa alta. O Diagnóstico acompanha prévias de sinopse por ficha.\\n\\n## 1.7.7\\n\\n- Autores japoneses com nomes invertidos compartilham o mesmo cartão e a lista de obras.\\n- Sinopses em prévia podem ser salvas na ficha e aparecem separadas dos alertas.\\n\\n## 1.7.6\\n\\n- Importação Inteligente de autores e editor único para Diário e Cronologia.\\n- Diagnóstico confere sinopses no arquivo. Recorte de capas exclusivas em JPEG mantém o mesmo arquivo.\\n\\n## 1.7.5\\n\\n- Limpar Filtros disponível em todas as abas com filtros, sem alterar as preferências salvas.\\n\\n## 1.7.4\\n\\n- O botão + da navegação acompanha a aba aberta. Foram removidos os botões repetidos nos filtros.\\n\\n## 1.7.3\\n\\n- Vinculação de obras avulsas na criação, importação e inclusão em lote de volumes.\\n- Importação Inteligente por padrão em Adicionar Obra e Nova Obra.\\n\\n## 1.7.2\\n\\n- Resolver busca e salva dados pendentes em um toque, sem formulário intermediário.\\n\\n## 1.7.1\\n\\n- Escolha da edição no Diagnóstico antes de salvar dados pendentes.\\n- Busca mais flexível por título, subtítulo e volume.\\n- Remoção de Links de Compra dos Settings. A Wishlist continua na Estante.\\n\\n## 1.7.0\\n\\n- Diagnóstico com correção direta de campos, busca de dados, capas e alerta de volume repetido.\\n- Revisão da busca por autoria, de notas decimais e do progresso das coleções.\\n- Guias padrão atualizados com preservação de edições pessoais.\\n\\n## 1.6.66\\n\\n- Autores recebem preenchimento automático. Diagnóstico identifica fichas ausentes e dados incompletos.\\n- Idioma compartilhado entre coleção e volumes, com opção individual. Sinopses em inglês quando faltar uma correspondência em português para edições em inglês.\\n- ⌘ ⇧ O troca a obra em foco. ⌘ ⇧ R considera a obra, a coleção ou o fo",
+          "\"# Histórico de Versões\\n\\n## 2.0.0 · 20/12/2026\\n\\n- Minha Fila reúne obras em andamento, pausadas e disponíveis para começar. A seção Assistir acompanha a lista pessoal e permite confirmar o próximo episódio.\\n- O atalho para trocar o foco passa a ⌘ ⇧ L. A busca da Estante aceita títulos alternativos. O Oráculo evita estreias futuras, itens de compra e volumes posteriores ao primeiro ainda pendente.\\n- Sinopses automáticas mais curtas. O editor mostra a contagem de caracteres e permite encurtar ou desfazer antes de salvar.\\n- Diagnóstico com busca, filtros, seleção do que está visível e verificação de créditos, datas, ISBN, episódios e acervo. Sugestões armazenadas aguardam confirmação no relatório.\\n- As atualizações de episódios respeitam títulos já preenchidos. Os registros preservam a indicação de data estimada. A revisão de autoria aproveita vínculos inequívocos do próprio acervo.\\n- Empresas e coletivos usam rótulos de fundação e encerramento. A ficha distingue progresso de 100% e objetivo de platina.\\n- Ajustes para toque, contraste de marcas, teclado e redução de movimento. Os guias reconhecem versões anteriores conhecidas e preservam personalizações locais.\\n\\n## 1.7.35\\n\\n- Cartões e retratos de autores falecidos em cinza, com cor ao passar o cursor, focar pelo teclado ou pressionar.\\n\\n## 1.7.34\\n\\n- Autoria de animes e filmes de animação por créditos originais, títulos alternativos e versões.\\n\\n## 1.7.33\\n\\n- Diagnóstico com seleção unificada, correções em lote e busca de autoria por mídia.\\n\\n## 1.7.32\\n\\n- Rótulos de autoria e produção por formato no cadastro, edição, coleções e importação.\\n\\n## 1.7.31\\n\\n- Autoria da obra original em animes e adaptações de séries.\\n\\n## 1.7.30\\n\\n- Padronização de editoras e ajustes na busca por formato.\\n\\n## 1.7.29\\n\\n- Ajustes de tela para celulares e melhorias no preenchimento inteligente.\\n\\n## 1.7.28\\n\\n- Animes têm campos separados para Autor e Editora ou Estúdio. Atualizar episódios preserva a autoria.\\n\\n## 1.7.27\\n\\n- Lançamentos mostra quantos dias faltam quando a data está completa.\\n\\n## 1.7.26\\n\\n- Obras futuras recuperam a cor ao passar o cursor, receber foco pelo teclado ou pressionar o cartão.\\n\\n## 1.7.25\\n\\n- Lançamentos com capas e datas para todas as mídias. Obras futuras em cinza fora da seção. Acervo restrito a livros, quadrinhos impressos e jogos.\\n\\n## 1.7.24\\n\\n- Rolagem · atualizações adiadas durante a rolagem e em abas ocultas, carregamento incremental na Estante e em Autores e menos medições no Diário.\\n\\n## 1.7.23\\n\\n- Filtros da Ludoteca alinhados à busca, com Favoritos e Limpar filtros na margem direita.\\n\\n## 1.7.22\\n\\n- Marcação individual de episódios, engrenagem de edição e botão de nova temporada à direita. Preferências reorganizadas e indicadores centralizados.\\n\\n## 1.7.21\\n\\n- Lápis acima do + na lateral da temporada. Toque no cabeçalho para expandir ou recolher.\\n\\n## 1.7.20\\n\\n- Criação e edição de temporadas e nomes de episódios sem registrar progresso.\\n\\n## 1.7.19\\n\\n- Foco e registro de progresso lado a lado com os dados da temporada, como em Continuar.\\n\\n## 1.7.18\\n\\n- Preferências independentes por estante em Estante e Autores.\\n- Progresso total no título de Temporadas e registro pelo ícone de cada temporada.\\n- Resenha em toda a largura da ficha, com aba visível apenas quando há texto.\\n\\n## 1.7.17\\n\\n- Temporadas em cartões expansíveis, aba Resenha e indicadores centralizados nas fichas.\\n\\n## 1.7.16\\n\\n- Exemplos dos 19 formatos, seis plataformas e históricos vinculados.\\n\\n## 1.7.15\\n\\n- Coleções concluídas usam a capa do primeiro volume por padrão.\\n\\n## 1.7.14\\n\\n- Temporadas expansíveis, episódios, progresso global e avanço automático em séries, minisséries e animes. Autoria de anime por estúdio.\\n\\n## 1.7.13\\n\\n- Corrigido o espaço dos filtros em Autores. Preferências de estante para Autores e formatos de Coleções sincronizados com as abas.\\n\\n## 1.7.12\\n\\n- Filtros por estante na aba Autores.\\n\\n## 1.7.11\\n\\n- Mais fontes para filmes e resultados progressivos na Importação Inteligente. Cartões sem progresso mensurável mostram apenas a situação.\\n\\n## 1.7.10\\n\\n- Importação com mais catálogos de filmes, séries, jogos e áudio, títulos alternativos e busca por criador e ano.\\n\\n## 1.7.9\\n\\n- Busca por autor e título combinados, sinopses automáticas, Google Imagens em capas e ajuste no cadastro manual.\\n\\n## 1.7.8\\n\\n- A importação ajusta títulos, autoria e editoras em caixa alta. O Diagnóstico acompanha prévias de sinopse por ficha.\\n\\n## 1.7.7\\n\\n- Autores japoneses com nomes invertidos compartilham o mesmo cartão e a lista de obras.\\n- Sinopses em prévia podem ser salvas na ficha e aparecem separadas dos alertas.\\n\\n## 1.7.6\\n\\n- Importação Inteligente de autores e editor único para Diário e Cronologia.\\n- Diagnóstico confere sinopses no arquivo. Recorte de capas exclusivas em JPEG mantém o mesmo arquivo.\\n\\n## 1.7.5\\n\\n- Limpar Filtros disponível em todas as abas com filtros, sem alterar as preferências salvas.\\n\\n## 1.7.4\\n\\n- O botão + da navegação acompanha a aba aberta. Foram removidos os botões repetidos nos filtros.\\n\\n## 1.7.3\\n\\n- Vinculação de obras avulsas na criação, importação e inclusão em lote de volumes.\\n- Importação Inteligente por padrão em Adicionar Obra e Nova Obra.\\n\\n## 1.7.2\\n\\n- Resolver busca e salva dados pendentes em um toque, sem formulário intermediário.\\n\\n## 1.7.1\\n\\n- Escolha da edição no Diagnóstico antes de salvar dados pendentes.\\n- Busca mais flexível por título, subtítulo e volume.\\n- Remoção de Links de Compra dos Sistema. A Wishlist continua na Estante.\\n\\n## 1.7.0\\n\\n- Diagnóstico com correção direta de campos, busca de dados, capas e alerta de volume repetido.\\n- Revisão da busca por autoria, de notas decimais e do progresso das coleções.\\n- Guias padrão atualizados com preservação de edições pessoais.\\n\\n## 1.6.66\\n\\n- Autores recebem preenchimento automático. Diagnóstico identifica fichas ausentes e dados incompletos.\\n- Idioma compartilhado entre coleção e volumes, com opção individual. Sinopses em inglês quando faltar uma correspondência em português para edições em inglês.\\n- ⌘ ⇧ L troca a obra em foco. ⌘ ⇧ R considera a obra, a coleção ou o fo"
+        ],
+        [
+          "\"# Organização · 1.7.2\\n\\n| Estante | Formatos de cadastro |\\n| --- | --- |\\n| Bibliot",
+          "\"# Organização · 2.0.0\\n\\n## Dados da versão 2\\n\\n- Animações creditam a autoria da obra de origem ou a criação original. Use o campo de estúdio para a produção. Em séries, preserve o criador e a produtora em campos separados. Nos jogos, separe desenvolvimento, publicação e plataforma.\\n- A autoria usa nomes separados por ponto e vírgula. O índice aceita as variantes já reconhecidas. Evite recriar a pessoa invertendo sobrenome e nome.\\n- `organization` identifica coletivos e empresas. `logo200` controla o fundo de marcas. `portraitUnknown200` permite usar iniciais quando não há imagem identificada com segurança. A foto manual substitui essa preferência.\\n- `watchlist` controla Quero assistir. `completionPercent` registra a porcentagem independente de troféu. `estimatedDate` e `estimated` sinalizam datas de consumo aproximadas na ficha e no registro.\\n- `editionPending200` indica edição ainda sem dados definitivos. `editionNote200` contextualiza a edição, e `coverSource200` guarda a procedência da capa. `summarySource200` registra a fonte quando o preenchimento automático a fornece. As avaliações e os comentários são sempre pessoais.\\n\\n| Estante | Formatos de cadastro |\\n| --- | --- |\\n| Bibliot"
+        ],
+        [
+          "\"# Guia de uso · 1.7.8\\n\\n## Obras Avulsas\\n\\nAo criar ou importar uma coleção, as fichas reconhecidas são vinculadas sem perder o acervo, a avaliação ou o histórico. Em caso de dúvida, escolha a ficha ou use **Pular Volume**. Uma obra sem numeração e sem ISBN correspondente pode ser sugerida como primeiro volume. Para outro número, edite a obra e selecione a coleção e o volume.\\n\\n## Primeiro cadastro\\n\\nAbra [[Phantasmagoria]] em modo de leitura e use **+**. **Adicionar Obra**, **Nova Obra** e a criação de coleções abrem a Importação Inteligente. **Novo Volume** mantém a coleção selecionada no cadastro manual. Pesquise por título ou ISBN e confira edição e volume antes de salvar. Para preencher a ficha do zero, escolha **Cadastro Manual**.\\n\\nVocê também pode começar com um pensamento ou uma ideia em **Início → + → Outros Registros**. Ecos recupera textos de dias anteriores. A tela inicial muda conforme os registros disponíveis. Consulte [[Testes e manutenção]] para instalação e backup.\\n\\n## Retomar uma obra\\n\\nToque na capa para abrir a obra. A lupa troca o foco. Na borda inferior, use os ícones para registrar progresso, anotar ou resenhar. Em **Continuar**, o ícone superior coloca a obra em foco e o inferior registra progresso.\\n\\n### Teclado\\n\\n- **⌘ ⇧ O** abre a busca de obra em foco. Digite o título ou a autoria, escolha com as setas e pressione Enter.\\n- **⌘ ⇧ R** abre o registro da obra atual. Em uma coleção, usa o volume em andamento editado mais recentemente. Se nenhum estiver em andamento, procura o primeiro volume disponível após o de maior número já concluído. Sem concluídos, começa pelo primeiro. Pula abandonados. Ao fim da coleção, avisa sem trocar para outra obra.\\n- Em outras telas, **⌘ ⇧ R** usa a obra em foco no Início. Confira os dados e salve. No PC, use Ctrl no lugar de ⌘. Personalize os comandos em Configurações → Teclas de atalho no Obsidian.\\n\\n## Idioma e sinopses\\n\\nEm **Editar Coleção**, escolha o idioma da edição para que os volumes em Automático o acompanhem. Se a coleção estiver em Automático, ela usa o idioma em comum dos volumes identificados. Em acervos mistos, escolha o idioma de cada edição em **Editar Obra**. Uma escolha explícita na obra tem prioridade.\\n\\n**Buscar** tenta português primeiro. Para edições em inglês, tenta também inglês se a busca inicial falhar. A edição da Kodansha de Gleipnir tem identificação por ISBN e textos próprios para a série e os 14 volumes. Para completar fichas antigas, use **Diagnóstico → Resolver tudo**. O texto já salvo é preservado.\\n\\n## Autoria e privacidade\\n\\nSepare nomes com ponto e vírgula. Ao adicionar autores, o sistema procura dados para os campos vazios. Pode enviar o nome ao Wikidata e à Wikipédia e obter um retrato do Wikimedia Commons. A busca por sinopses pode enviar título, autoria e ISBN aos catálogos. Confira homônimos e use **Editar Autor → Completar** para escolher a pessoa manualmente.\\n\\n## Wishlist\\n\\nNa sacola, **Comprar** abre o destino prioritário e **Marcar como tenho** muda o acervo. Edite os links de compra na ficha de cada obra. A busca automática da Amazon BR não compara preços.\\n\\n**Limpar Filtros** limpa a busca e restaura os filtros e a ordem da aba atual. As preferências salvas voltam ao reabrir a aba.\\n\\nO catálogo agrupa nomes japoneses de duas partes em ambas as ordens quando os dados são compatíveis. As fichas originais permanecem no vault.\\n\\nAs fichas e o Diagnóstico salvam automaticamente as sinopses encontradas em obras e coleções sem resumo. Busque edições por título, autor, ambos ou ISBN. Em Settings, use Mostrar Exemplos. Se já estiverem ativos, oculte e mostre novamente para criar apenas os que faltam. Os exemplos são fictícios e entram nas estatísticas enquanto visíveis.\\n\\n### Resenhas e temporadas\\n\\nNa ficha da obra, abra Resenha para ler. Use a pena na barra de abas para escrever ou editar. No Diário e na Cronologia, toque na resenha para abrir essa aba. Na Visão Geral de séries, minisséries e animes, expanda o cartão de cada temporada para conferir os episódios e registrar o progresso.\\n\\n### Preferências por estante\\n\\nEm Settings → Preferências, escolha Estante ou Autores. Estante inicial define onde a aba abre. Use os botões abaixo para configurar os filtros de cada mídia e de Todas separadamente. As mudanças são salvas automaticamente. Limpar Filtros afeta somente a visualização atual.\\n\\n### Temporadas e episódios\\n\\nNa Visão Geral de séries, minisséries e animes, use o + ao lado de Temporadas para criar uma temporada. Toque no círculo de um episódio para marcar ou desmarcar apenas esse episódio. A engrenagem de cada cartão permite editar seu nome, total e títulos dos episódios. Use + Episódio para acrescentar um item. Salvar mantém o histórico intacto.\\n\\n### Roteiro de demonstração\\n\\n- A Estação Submersa está na T2, episódio 2 de 3. Registre o terceiro para avançar à T3. Abra a anotação vinculada ao episódio anterior.\\n- Jardim de Cinzas tem dois estúdios e duas temporadas. Três Noites de Vidro é uma minissérie concluída.\\n- A Casa que Respira tem resenha, citação e revisita. Compare Cartas no Escuro com Rádio Neblina para ver podcasts com e sem total.\\n- Compare os jogos O Poço das Horas e Ilha de Papel para ver os objetivos de platinar e zerar.\\n- Noites de Âmbar exibe a capa do volume 1. Arquivo da Maré reúne leitura em andamento e Wishlist.\\n\\n Ao concluir todos os volumes de uma coleção, a ficha volta a exibir a capa do primeiro volume. Uma capa personalizada continua tendo prioridade. Em séries, minisséries e animes, abra uma temporada na Visão Geral para registrar progresso. A importação consulta TVmaze e, para animes, Jikan. Use Buscar temporadas ou Atualizar episódios nas fichas existentes. O último episódio avança para a próxima temporada conhecida. Marque a série como concluída manualmente. Podcasts continuam por episódio. Em Settings → Preferências → Aba → Autores, escolha a estante inicial indep",
+          "\"# Guia de uso · 2.0.0\\n\\n## Minha Fila\\n\\nNo Início, toque em **Minha Fila** ao lado de Continuar. O mesmo comando está na paleta do Obsidian. A fila funciona com os dados locais e exclui exemplos, itens de compra, edições não confirmadas e lançamentos futuros.\\n\\n- **Retomar** mostra o que está em andamento ou pausado. A mira muda a obra em foco. O ícone de lista abre o registro de progresso.\\n- **Começar** oferece obras pendentes. Para itens colecionáveis, exige Tenho. Nas coleções numeradas só sugere o primeiro volume incompleto cadastrado.\\n- **Assistir** reúne as obras marcadas com **Quero assistir**. Toque nesse botão na ficha de um filme ou série para entrar ou sair da lista. A conclusão tira a obra da fila. A lista preserva as marcações de temporadas já anotadas.\\n- O ✓ pede confirmação para marcar o primeiro episódio em aberto. Antes de confirmar, confira a obra e a numeração. Para desfazer, abra a temporada e desmarque esse episódio. O histórico registra a correção.\\n\\nUse a busca da Estante para localizar uma obra por título alternativo. No editor, **Encurtar** prepara uma versão breve do resumo. **Desfazer** volta ao texto anterior antes de outra alteração. Revise e salve. Os resumos automáticos privilegiam duas frases, até 320 caracteres. O texto manual pode ser maior. A abreviação automática usa pontuação e pode exigir revisão de sentido ou de spoilers.\\n\\nEm **Sistema → Diagnóstico**, filtre as pendências por tipo ou procure uma ficha. **Resolver visíveis** age sobre o recorte atual. A seleção de alertas tem prioridade. [[Verificação|Ver instruções de revisão]].\\n\\n## Obras Avulsas\\n\\nAo criar ou importar uma coleção, as fichas reconhecidas são vinculadas sem perder o acervo, a avaliação ou o histórico. Em caso de dúvida, escolha a ficha ou use **Pular Volume**. Uma obra sem numeração e sem ISBN correspondente pode ser sugerida como primeiro volume. Para outro número, edite a obra e selecione a coleção e o volume.\\n\\n## Primeiro cadastro\\n\\nAbra [[Phantasmagoria]] em modo de leitura e use **+**. **Adicionar Obra**, **Nova Obra** e a criação de coleções abrem a Importação Inteligente. **Novo Volume** mantém a coleção selecionada no cadastro manual. Pesquise por título ou ISBN e confira edição e volume antes de salvar. Para preencher a ficha do zero, escolha **Cadastro Manual**.\\n\\nVocê também pode começar com um pensamento ou uma ideia em **Início → + → Outros Registros**. Ecos recupera textos de dias anteriores. A tela inicial muda conforme os registros disponíveis. Consulte [[Testes e manutenção]] para instalação e backup.\\n\\n## Retomar uma obra\\n\\nToque na capa para abrir a obra. A lupa troca o foco. Na borda inferior, use os ícones para registrar progresso, anotar ou resenhar. Em **Continuar**, o ícone superior coloca a obra em foco e o inferior registra progresso.\\n\\n### Teclado\\n\\n- **⌘ ⇧ L** abre a busca de obra em foco. Digite o título ou a autoria, escolha com as setas e pressione Enter.\\n- **⌘ ⇧ R** abre o registro da obra atual. Em uma coleção, usa o volume em andamento editado mais recentemente. Se nenhum estiver em andamento, procura o primeiro volume disponível após o de maior número já concluído. Sem concluídos, começa pelo primeiro. Pula abandonados, Wishlist de compra e volumes futuros. Ao fim da coleção, avisa sem trocar para outra obra.\\n- Em outras telas, **⌘ ⇧ R** usa a obra em foco no Início. Confira os dados e salve. No PC, use Ctrl no lugar de ⌘. Personalize os comandos em Configurações → Teclas de atalho no Obsidian.\\n\\n## Idioma e sinopses\\n\\nEm **Editar Coleção**, escolha o idioma da edição para que os volumes em Automático o acompanhem. Se a coleção estiver em Automático, ela usa o idioma em comum dos volumes identificados. Em acervos mistos, escolha o idioma de cada edição em **Editar Obra**. Uma escolha explícita na obra tem prioridade.\\n\\n**Buscar** tenta português primeiro. Para edições em inglês, tenta também inglês se a busca inicial falhar. A edição da Kodansha de Gleipnir tem identificação por ISBN e textos próprios para a série e os 14 volumes. Para completar fichas antigas, use **Diagnóstico → Resolver tudo**. O texto já salvo é preservado.\\n\\n## Autoria e privacidade\\n\\nSepare nomes com ponto e vírgula. Ao adicionar autores, o sistema procura dados para os campos vazios. Pode enviar o nome ao Wikidata e à Wikipédia e obter um retrato do Wikimedia Commons. A busca por sinopses pode enviar título, autoria e ISBN aos catálogos. Confira homônimos e use **Editar Autor → Completar** para escolher a pessoa manualmente.\\n\\n## Wishlist\\n\\nNa sacola, **Comprar** abre o destino prioritário e **Marcar como tenho** muda o acervo. Edite os links de compra na ficha de cada obra. A busca automática da Amazon BR não compara preços.\\n\\n**Limpar Filtros** limpa a busca e restaura os filtros e a ordem da aba atual. As preferências salvas voltam ao reabrir a aba.\\n\\nO catálogo agrupa nomes japoneses de duas partes em ambas as ordens quando os dados são compatíveis. As fichas originais permanecem no vault.\\n\\nAo abrir uma ficha sem resumo, o painel pode buscar e salvar uma sinopse. No Diagnóstico, as prévias armazenadas aguardam confirmação. Busque edições por título, autor, ambos ou ISBN. Em Sistema, use Mostrar Exemplos. Se já estiverem ativos, oculte e mostre novamente para criar apenas os que faltam. Os exemplos são fictícios e entram nas estatísticas enquanto visíveis.\\n\\n### Resenhas e temporadas\\n\\nNa ficha da obra, abra Resenha para ler. Use a pena na barra de abas para escrever ou editar. No Diário e na Cronologia, toque na resenha para abrir essa aba. Na Visão Geral de séries, minisséries e animes, expanda o cartão de cada temporada para conferir os episódios e registrar o progresso.\\n\\n### Preferências por estante\\n\\nEm Sistema → Preferências, escolha Estante ou Autores. Estante inicial define onde a aba abre. Use os botões abaixo para configurar os filtros de cada mídia e de Todas separadamente. As mudanças são salvas automaticamente. Limpar Filtros afeta somente a visualização atual.\\n\\n### Temporadas e episódios\\n\\nNa Visão Geral de séries, minisséries e animes, use o + ao lado de Temporadas para criar uma temporada. Toque no círculo de um episódio para marcar ou desmarcar apenas esse episódio. A engrenagem de cada cartão permite editar seu nome, total e títulos dos episódios. Use + Episódio para acrescentar um item. Salvar mantém o histórico intacto.\\n\\n### Roteiro de demonstração\\n\\n- A Estação Submersa está na T2, episódio 2 de 3. Registre o terceiro para avançar à T3. Abra a anotação vinculada ao episódio anterior.\\n- Jardim de Cinzas tem dois estúdios e duas temporadas. Três Noites de Vidro é uma minissérie concluída.\\n- A Casa que Respira tem resenha, citação e revisita. Compare Cartas no Escuro com Rádio Neblina para ver podcasts com e sem total.\\n- Compare os jogos O Poço das Horas e Ilha de Papel para ver os objetivos de platinar e zerar.\\n- Noites de Âmbar exibe a capa do volume 1. Arquivo da Maré reúne leitura em andamento e Wishlist.\\n\\n Ao concluir todos os volumes de uma coleção, a ficha volta a exibir a capa do primeiro volume. Uma capa personalizada continua tendo prioridade. Em séries, minisséries e animes, abra uma temporada na Visão Geral para registrar progresso. A importação consulta TVmaze e, para animes, Jikan. Use Buscar temporadas ou Atualizar episódios nas fichas existentes. O último episódio avança para a próxima temporada conhecida. Marque a série como concluída manualmente. Podcasts continuam por episódio. Em Sistema → Preferências → Aba → Autores, escolha a estante inicial indep"
+        ],
+        [
+          "\"# Guia de estilo · 1.7.2\\n\\n## Início\\nA faixa de foco combina capa saliente, progresso,",
+          "\"# Guia de estilo · 2.0.0\\n\\n## Leitura no iPad\\n\\nUse o tema Minimal escuro com o snippet phantasmagoria. Verde-água assinala ações selecionadas, lilás indica ferramentas e vermelho fica reservado a exclusão, falhas e corações. Preserve a grafia dos nomes e os títulos das obras. Nos filtros e nas ações, use verbos diretos.\\n\\nEm Minha Fila, use capa 2:3, título, progresso e ações no mesmo cartão. Permita quebrar linhas em telas estreitas. Dê foco visível ao teclado e mantenha os alvos de toque separados. Respeite a preferência de movimento reduzido. Ajuste logotipos sem cortar o desenho.\\n\\n## Texto editorial\\n\\nDê à sinopse um conflito, uma imagem ou uma escolha concreta. Em geral bastam duas frases. Evite slogans, avaliações promocionais, desfechos e biografias dentro do resumo. Diferencie os volumes sem antecipar as últimas páginas. Para autorias, destaque uma contribuição e uma obra em vez de repetir datas e país.\\n\\n## Início\\nA faixa de foco combina capa saliente, progresso,"
+        ],
+        [
+          "\"# Testes e manutenção · 1.7.2\\n\\nEm uma cópia de teste, abra uma obra sem editora e páginas pelo Diagnóstico. Salve apenas a editora e confira se o alerta restante pede somente o total. Salve o total, reverifique e confira o histórico.\\n\\n## Primeira abertura\\n\\nAbra o vault no Obsidian, mantenha os plugins do Phantasmagoria ativos e aguarde a indexação. Confira a versão na área Documentação.\\n\\n## Atualizações futuras\\n\\n**Atualizar Catálogo** renova o índice de edições. Para instalar código, use **Verificar Atualizações**. Se a consulta ao GitHub estiver parcial ou as versões divergirem, aguarde e tente novamente. Após instalar, reabra o Obsidian e confira a versão. Se houver outra atualização incremental, repita a verificação.\\n\\nEm futuras atualizações incrementais, uma diferença nos guias do Sistema preserva o arquivo local. Se houver conflito de código, a instalação para antes de gravar. Confira a versão em Diagnóstico.\\n\\nSe o painel mostrar apenas um bloco de código, confira o modo de leitura e a ativação do plugin Phantasmagoria · Diário nos plugins da comunidade. Para a apresentação prevista, use o tema Minimal e o snippet phantasmagoria. A nota inicial é [[Phantasmagoria]].\\n\\n## Conferir o cofre\\n\\nAbra **Diagnóstico**. Os exemplos ficam fora da contagem. **Testar Funções** faz verificações locais em memória. **Verificar Links** usa o índice do Obsidian. Consulte [[Verificação]].\\n\\nTeste a troca de foco com ⌘ ⇧ O e o registro com ⌘ ⇧ R no Início, em uma obra e em uma coleção.",
+          "\"# Testes e manutenção · 2.0.0\\n\\n## Roteiro rápido da 2.0\\n\\n1. Faça uma cópia separada. Abra Minha Fila, procure uma obra por título ou autoria e troque o foco. Reabra o painel e confira o destino.\\n2. Em uma série de teste, desmarque um episódio intermediário. Verifique se ele reaparece primeiro na fila. Cancele a confirmação e confira se o registro continua intacto.\\n3. Edite uma sinopse longa, use Encurtar e Desfazer. Confira o conteúdo antes de salvar. Atualize as temporadas e confira se títulos locais continuaram iguais.\\n4. Filtre o Diagnóstico, selecione avisos e troque o filtro. A seleção deve ser limpa. Em Testar Funções, confira o total aprovado.\\n5. Teste os controles no iPad em tela cheia e dividida. Confira imagens, toque, rolagem, teclado, foco e contraste.\\n\\n## Instalar e recuperar\\n\\nA partir de 1.7.35, abra **Sistema → Verificar Atualizações**. Instale a 2.0.0, confirme e reabra o Obsidian. Versões anteriores seguem as etapas oferecidas. A atualização pública contém o sistema e os guias. A revisão de um acervo particular acompanha apenas a cópia privada. Para restaurar o código, use **Backup e Recuperação**. Guarde uma cópia integral antes de substituir arquivos pessoais.\\n\\nEm uma cópia de teste, abra uma obra sem editora e páginas pelo Diagnóstico. Salve apenas a editora e confira se o alerta restante pede somente o total. Salve o total, reverifique e confira o histórico.\\n\\n## Primeira abertura\\n\\nAbra o vault no Obsidian, mantenha os plugins do Phantasmagoria ativos e aguarde a indexação. Confira a versão na área Documentação.\\n\\n## Atualizações futuras\\n\\n**Atualizar Catálogo** renova o índice de edições. Para instalar código, use **Verificar Atualizações**. Se a consulta ao GitHub estiver parcial ou as versões divergirem, aguarde e tente novamente. Após instalar, reabra o Obsidian e confira a versão. Se houver outra atualização incremental, repita a verificação.\\n\\nEm futuras atualizações incrementais, uma diferença nos guias do Sistema preserva o arquivo local. Se houver conflito de código, a instalação para antes de gravar. Confira a versão em Diagnóstico.\\n\\nSe o painel mostrar apenas um bloco de código, confira o modo de leitura e a ativação do plugin Phantasmagoria · Diário nos plugins da comunidade. Para a apresentação prevista, use o tema Minimal e o snippet phantasmagoria. A nota inicial é [[Phantasmagoria]].\\n\\n## Conferir o cofre\\n\\nAbra **Diagnóstico**. Os exemplos ficam fora da contagem. **Testar Funções** faz verificações locais em memória. **Verificar Links** usa o índice do Obsidian. Consulte [[Verificação]].\\n\\nTeste a troca de foco com ⌘ ⇧ L e o registro com ⌘ ⇧ R no Início, em uma obra e em uma coleção."
+        ],
+        [
+          "\"# Verificação · 1.7.2\\n\\nAbra **Diagnóstico** pela engrenagem. A leitura inicial pres",
+          "\"# Verificação · 2.0.0\\n\\n## Como revisar em lote\\n\\nComece por **Manuais** para conferir conflitos. A seta abre a ficha. Use **Automáticos** para os campos que admitem busca ou correção. Digite um nome ou parte de um aviso para restringir a lista. Mudar de filtro limpa as marcações. Selecionar tudo considera só os avisos visíveis. A quantidade na confirmação indica quantas correções serão tentadas.\\n\\nO diagnóstico confere ISBN inválido ou repetido, categoria incompatível, acervo contraditório, episódios duplicados ou acima do total, inversões grandes de exibição, autoria idêntica ao estúdio e fichas sem obra. Confira edições diferentes antes de resolver. Uma data parcial é válida. Volumes com edição pendente não recebem páginas inventadas. Um retrato sem identificação segura pode ficar em iniciais.\\n\\nAbra **A confirmar** para ver edições provisórias e perfis sem retrato confirmado. Ao salvar uma edição com ISBN válido, total e data completa de lançamento já alcançada, ela sai dessa lista. Uma capa de referência continua identificada até ser substituída.\\n\\nAs prévias guardadas aparecem em **Sinopses Disponíveis**. Abra o texto e toque em **Salvar Sinopse** para aplicar. Resolver outros itens não altera uma prévia separada. A abertura do relatório por si só não grava fichas.\\n\\nAbra **Diagnóstico** pela engrenagem. A leitura inicial pres"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes200={\"Changelog\":[\"c9740c830fce4c70bd7ab4a12656049cb4c299923b7b7ab5d02dd987cef7b79b\",\"198e42d61ca16fc826a5490ab1cc55b8e3fa96c0673aa3939045c564e9573a04\"],\"Organização\":[\"5f90e6927b41803b2d0b332880bcca2b53a6aa8da839ad33382765a444da945c\",\"5842b58ecf5bf9a5cdb025ba11c595a40e3504de2081ea45412aad279e027af9\"],\"Guia de uso\":[\"727e6dd8f6e383105ca5de0359e8e5c9a1cbe4b6337bbc69a5a62eb56866d4bc\",\"e0b3c0a8f7cd5d31f614c1b9b18b4d9ef0abbf3a18dbb8d0e566452a16f22552\"],\"Guia de estilo\":[\"094d9589a7c08986c8e6b8702ec3bc7966b9e7712f2ca02cc346b85610beb4e8\",\"1b48d071d0e7e0eefb1957fe737e797402a4c69fcf31e112a3b16ea644e1f15a\"],\"Testes e manutenção\":[\"7e4e97152451ec69ca593eac16cf8099c5ff1b874580ea514251c72ce69fd788\",\"1fff6f2f0e8a62bf940c95b71857f71e742249cafde8ff6f005586fed94cb2ed\"],\"Verificação\":[\"f8bd2dcf6443b13433616588b3ec5981f0511c7feb965ac627d5df7bddcec45c\",\"31e0261349b42fe9a2792936ebbd885f1a3bca237762d68a423a4d19369c7281\"]}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,...(prior170[name]||[])].includes",
+          "![hash,...(hashes200[name]||[]),...(prior170[name]||[])].includes"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "2e3ce4cad2c26242acecb8b8345238914c976fe098d16cce5fd6d0c4eb046afb",
+      "after": "27641c78f5952b21a99f35832bed37d255f9c6aa92bfcae730373b0f84881c19",
+      "edits": [
+        [
+          "1.7.35",
+          "2.0.0"
+        ]
+      ]
+    }
+  ]
+}

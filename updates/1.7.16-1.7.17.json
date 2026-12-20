@@ -1,0 +1,85 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.16",
+  "to": "1.7.17",
+  "files": [
+    {
+      "key": "core",
+      "before": "21e8c84553e71a7069c07211c1adfc14b5148d5c8170114045de074ebf89f796",
+      "after": "6fd7041eb7dbf156d507e0addbf1a3b5769372cf525ccb34f4c971f45f2af883",
+      "edits": [
+        [
+          "reader.sub=review?'Visão Geral'",
+          "reader.sub=review?'Resenha'"
+        ],
+        [
+          " for(const key of ['Visão Geral','Histórico','Anotações'])button(tabs,key,()=>{p.sub=key;redraw()},key===p.sub);\n if(p.sub!=='Visão Geral')caption(root);\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+          " tabs.addClass('workTabs17')\n for(const key of ['Visão Geral','Histórico','Anotações','Resenha']){\n const b=button(tabs,key,()=>{p.sub=key;redraw()},key===p.sub)\n b.addClass('tab17')\n }\n const hasReview=!!m.review?.trim()\n const pen=action(tabs,'feather',hasReview?'Editar Resenha':'Escrever Resenha',()=>new Review(this,f).open())\n pen.style.setProperty('--ph-ink',Y)\n if(p.sub!=='Visão Geral')caption(root);\n if(p.sub==='Resenha'){\n const sheet=root.createDiv({cls:'reader17'})\n const by=sheet.createDiv({cls:'by17'})\n icon(by,'feather',Y)\n by.createEl('strong',{text:'Minha resenha'})\n if(hasReview){\n if(m.reviewDay)by.createEl('span',{text:stamp(m.reviewDay)})\n if(rating170(m.rating))stars(by.createEl('span'),m.rating)\n corner161(sheet,x,true)\n const prose=sheet.createDiv({cls:'ph-prose p8-review'})\n MarkdownRenderer.render(this.app,m.review,prose,f.path,p.md).catch(()=>prose.setText(m.review))\n reveal(sheet,'review')\n }else sheet.createEl('p',{text:'Toque na pena na barra de abas para escrever sua resenha.'})\n return\n }\n"
+        ],
+        [
+          " const review=()=>new Review(this,f).open();",
+          ""
+        ],
+        [
+          " if(!m.review){const link=button(jacket,'Escrever Resenha',review);link.addClass('p9-review');icon(link,'feather','currentColor')}\nif(m.review){\n const line=section3(root,'Resenha');action(line,'pencil','Editar Resenha',review);\n const prose=root.createDiv({cls:'ph-prose p8-review'});MarkdownRenderer.render(this.app,m.review,prose,f.path,p.md).catch(()=>prose.setText(m.review));reveal(prose,'review');\n }\n",
+          ""
+        ],
+        [
+          " box.style.cssText='margin:18px 0;display:grid;gap:6px'",
+          " box.addClass('seasons17')"
+        ],
+        [
+          "function panel174(root,core,f,m,cached){",
+          "function panel174(root,core,f,m,cached){\n section3(root,'Temporadas')"
+        ],
+        [
+          " label.setText('Temporadas · '+n+(t?' / '+t+' episódios · '+Math.round(n/t*100)+'%':' episódios vistos'))\n for(const r of rows){\n const d=box.createEl('details')\n d.style.cssText='border:1px solid var(--line);border-radius:7px;padding:8px 12px'\n const h=d.createEl('summary',{text:'Temporada '+r.id+' · '+r.n+' / '+(r.t||'?')+' episódios'})\n h.style.cssText='cursor:pointer;color:'+(x.season===r.id?'var(--mint)':'var(--ink)')\n d.ontoggle=()=>{\n if(!d.open||d.childElementCount>1)return\n const list=d.createDiv()\n const log=button(list,'Registrar progresso',()=>{const e=new Entry(core,'log',f);e.target174=r.id;e.open()})\n log.style.marginBlock='8px'\n let j=1\n const more=button(list,'Ver mais',draw)\n function draw(){\n const end=Math.max(r.t||0,r.n),limit=Math.min(end,j+49)\n for(;j<=limit;j++){\n const name=x.episodeNames?.[r.id]?.[j]\n const row=list.createDiv({text:(j<=r.n?'✓ ':'○ ')+'Ep. '+j+(name?' · '+name:'')})\n row.style.cssText='padding:5px 0;overflow-wrap:anywhere;color:'+(j<=r.n?'var(--mint)':'var(--text-muted)')\n }\n if(j<=end)list.appendChild(more);else more.remove()\n }\n draw()\n }\n }\n",
+          " label.setText(n+(t?' / '+t+' episódios · '+Math.round(n/t*100)+'%':' episódios vistos'))\n for(const r of rows){\n const done=r.t&&r.n>=r.t,active=!done&&+x.season===r.id\n const d=box.createEl('details',{cls:'season17 '+(done?'finished':active?'watching':'')})\n const h=d.createEl('summary')\n h.createEl('span',{cls:'number17',text:'T'+String(r.id).padStart(2,'0')})\n const body=h.createDiv(),line=body.createDiv({cls:'line17'})\n line.createEl('strong',{text:'Temporada '+r.id})\n line.createEl('span',{text:r.n+(r.t?' / '+r.t:'')+' ep.'})\n if(r.t){\n const track=body.createDiv({cls:'track17'})\n if(r.t<=32)track.style.setProperty('--step',100/r.t+'%')\n track.createDiv().style.width=Math.max(0,Math.min(100,r.n/r.t*100))+'%'\n }\n const arrow=h.createEl('span',{cls:'arrow17'})\n setIcon(arrow,'chevron-down')\n d.ontoggle=()=>{\n if(!d.open||d.childElementCount>1)return\n const list=d.createDiv({cls:'episodes17'})\n const log=button(list,'Registrar progresso',()=>{const e=new Entry(core,'log',f);e.target174=r.id;e.open()})\n let j=1\n const more=button(list,'Ver mais',draw)\n function draw(){\n const end=Math.max(r.t||0,r.n),limit=Math.min(end,j+49)\n for(;j<=limit;j++){\n const name=x.episodeNames?.[r.id]?.[j],seen=j<=r.n\n const row=list.createDiv({cls:'ep17 '+(seen?'seen':j===r.n+1?'next':'')})\n row.createEl('span',{text:'Ep. '+String(j).padStart(2,'0')})\n row.createEl('span',{text:name||(seen?'Assistido':j===r.n+1?'Próximo episódio':'Pendente')})\n const mark=row.createEl('span')\n mark.setAttribute('aria-label',seen?'Assistido':'Pendente')\n setIcon(mark,seen?'check-circle':'circle')\n }\n if(!end)list.createDiv({text:'Total de episódios ainda desconhecido.'})\n if(j<=end)list.appendChild(more);else more.remove()\n list.appendChild(log)\n }\n draw()\n }\n if(active||rows.length===1)d.open=true\n }\n"
+        ],
+        [
+          ".ph-home .day611{",
+          ".ph-home .seasons17{display:grid;gap:8px;margin:0 0 18px}\n.ph-home .seasons17>div:first-child{font-size:12px;color:var(--text-muted);padding-bottom:3px}\n.ph-home .seasons17 details.season17{--t:#9486bd;border:1px solid var(--line,#38363d);border-radius:10px;overflow:hidden;margin:0;padding:0;background:linear-gradient(105deg,color-mix(in srgb,var(--t) 11%,transparent),transparent 82%)}\n.ph-home .seasons17 details.finished{--t:#71bba8}\n.ph-home .seasons17 details.watching{--t:#b58af9;border-color:color-mix(in srgb,var(--t) 48%,transparent)}\n.ph-home .season17>summary{cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr) 16px;gap:12px;align-items:center;padding:12px 15px;list-style:none;color:var(--text-normal)}\n.ph-home .season17>summary::-webkit-details-marker{display:none}\n.ph-home .season17>summary::before{display:none}\n.ph-home .number17{display:grid;place-items:center;min-height:40px;border:1px solid color-mix(in srgb,var(--t) 38%,transparent);color:var(--t);border-radius:7px;font-size:13px;font-weight:600;letter-spacing:.04em}\n.ph-home .line17,.ph-home .by17{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;color:var(--text-muted);font-size:12px;font-variant-numeric:tabular-nums}\n.ph-home .line17{justify-content:space-between}\n.ph-home :is(.line17,.by17) strong{color:var(--text-normal);font-size:14px}\n.ph-home .track17{height:4px;margin-top:8px;background:#8883;border-radius:4px;overflow:hidden;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(var(--step,110%) - 2px),transparent 0 var(--step,110%))}\n.ph-home .track17>div{height:100%;background:var(--t)}\n.ph-home .arrow17{display:flex;color:var(--t)}\n.ph-home .season17[open] .arrow17{transform:rotate(180deg)}\n.ph-home .episodes17{display:grid;gap:0;margin:0 15px 12px;font-size:13px;color:var(--text-muted)}\n.ph-home .ep17{display:grid;grid-template-columns:46px 1fr 16px;align-items:center;gap:7px;overflow-wrap:anywhere;border-top:1px solid var(--line,#333);padding:9px 0}\n.ph-home .ep17>span:first-child{font-size:11px;font-variant-numeric:tabular-nums}\n.ph-home .ep17>span:nth-child(2){color:var(--text-normal)}\n.ph-home .ep17.seen>span:last-child{color:#71bba8}\n.ph-home .ep17.next{color:#b58af9}\n.ph-home .ep17 svg,.ph-home .arrow17 svg{display:block;width:15px;height:15px}\n.ph-home .episodes17>button{justify-self:end;margin-top:8px;--ph-ink:#71bba8}\n.ph-home .reader17{position:relative;max-width:65ch;margin:20px auto;padding:18px clamp(14px,4%,26px);border:1px solid #ddb57038;border-radius:10px;background:linear-gradient(135deg,#dfb66310,transparent 75%);overflow-wrap:anywhere;--ph-ink:#e1b767}\n.ph-home .reader17 .by17{padding:0 24px 12px 0;border-bottom:1px solid #ddb57038}\n.ph-home .reader17 .ph-prose{line-height:1.75;text-align:left;margin:14px 0 0}\n.ph-home .reader17>p{color:var(--text-muted);font-size:13px}\n.ph-home .workTabs17,.ph-home.workTabs17{display:flex!important;gap:4px!important;flex-wrap:wrap!important;container-type:inline-size;min-width:0}\n.ph-home .workTabs17 .tab17,.ph-home.workTabs17 .tab17{flex:1 1 64px!important;min-width:0!important;padding-inline:2px!important;white-space:nowrap}\n@container(max-width:465px){.ph-home .workTabs17 .tab17,.ph-home.workTabs17 .tab17{font-size:10px!important;flex-basis:53px!important}}\n.ph-home .p7-fields .p7-field{justify-items:center!important;text-align:center!important}\n.ph-home .p7-fields .p7-field>small,.ph-home .p7-fields .p7-field>.p7-value{justify-self:center!important;text-align:center!important;margin-inline:0!important}\n.ph-home .p7-fields .p7-field>.p7-value{display:flex!important;justify-content:center!important;align-items:center!important;max-width:100%;min-width:0}\n.ph-home .p7-field>.p7-value:has(>.ph-icon,>.p7-arc){width:100%;gap:3px!important}\n.ph-home .p7-field>.p7-value:is(:has(>.ph-icon),:has(>.p7-arc))::after{content:\"\";flex:0 0 13px}\n.ph-home .p7-field>.p7-value>:is(.ph-icon,.p7-arc){order:-1;display:flex;align-items:center;justify-content:center;margin:0!important;flex:0 0 13px!important;width:13px!important;height:13px!important}\n.ph-home .p7-field>.p7-value>.ph-icon svg{width:13px!important;height:13px!important}\n.ph-home .p7-field>.p7-value>span:not(.ph-icon,.p7-arc,.avg624){white-space:normal;overflow-wrap:anywhere}\n@container(max-width:390px){\n.ph-home .ph-stats157 .p7-field>.p7-value:is(:has(>.ph-icon),:has(>.p7-arc))::after,.ph-home .ph-stats157 .p7-field>.p7-value>:is(.ph-icon,.p7-arc){display:none!important}\n}\n@container(max-width:280px){\n.ph-home .metrics624 .p7-field>.p7-value:is(:has(>.ph-icon),:has(>.p7-arc))::after{display:none!important}\n}\n.ph-home.workTabs17.p7-docked{flex:1 1 auto!important}\n.ph-home .workTabs17 button.ph-action,.ph-home.workTabs17 button.ph-action{flex:0 0 24px!important;padding-inline:0!important}\n.ph-home .reader17 .p8-review>:last-child{margin-bottom:0}\n.ph-home .p7-fields .p7-field>.p7-value>:is(.ph-icon,.p7-arc){margin-inline:0!important}\n.ph-home .p7-fields .p7-field>.p7-value>.avg624{display:inline-flex;align-items:center}\n.ph-home .day611{"
+        ],
+        [
+          "Documentação · v1.7.16",
+          "Documentação · v1.7.17"
+        ],
+        [
+          "Diagnóstico · 1.7.16",
+          "Diagnóstico · 1.7.17"
+        ],
+        [
+          "VERSION140='1.7.16",
+          "VERSION140='1.7.17"
+        ],
+        [
+          "## 1.7.16",
+          "## 1.7.17\\n\\n- Temporadas em cartões expansíveis, aba Resenha e indicadores centralizados nas fichas.\\n\\n## 1.7.16"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"6183868b00cf4f1bc06c20489c26ce188da5058973a0c58735ece0fbd736f5c3\","
+        ],
+        [
+          "### Roteiro de demonstração",
+          "### Resenhas e temporadas\\n\\nNa ficha da obra, abra Resenha para ler. Use a pena na barra de abas para escrever ou editar. No Diário e na Cronologia, toque na resenha para abrir essa aba. Na Visão Geral de séries, minisséries e animes, expanda o cartão de cada temporada para conferir os episódios e registrar o progresso.\\n\\n### Roteiro de demonstração"
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"8b21032dc85ade8f157ba7d7cd299c5e520ac0c7a9e63be5ef94503c4da54cbd\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "53bf1bd775edea792d850b34cd8b3b5f2785eadaaac79be2bbfab62ca81256be",
+      "after": "a8a266f1127c0d02bb2a05323c00def96d5f7c7faf45c9042007d7e8b1c1948e",
+      "edits": [
+        [
+          "1.7.16",
+          "1.7.17"
+        ]
+      ]
+    }
+  ]
+}

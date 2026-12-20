@@ -1,0 +1,97 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.33",
+  "to": "1.7.34",
+  "files": [
+    {
+      "key": "core",
+      "before": "ca71f9c6c02766f64842a0d5f77c9a33fdd321ee25460e860a37cdbc5dcb588e",
+      "after": "318be28d24152e8abbbd6898587493dcda67afb2dfd1a3ee9f0a2b9bb228c945",
+      "edits": [
+        [
+          "async function catalog(key,value){",
+          "// Original credits keyed by MyAnimeList ID. Alternative titles are for discovery only.\nconst credits34=[[202, 2003, false, \"Keiko Nobumoto\", [\"Wolf’s Rain\", \"Wolf's Rain\"]], [156, 2001, false, \"CLAMP\", [\"X\", \"X (TV)\"]], [440, 1997, false, \"Be-Papas\", [\"Revolutionary Girl Utena\", \"Shoujo Kakumei Utena\"]], [41006, 2020, false, \"Ryukishi07\", [\"Higurashi no Naku Koro ni Gou\", \"Higurashi: When They Cry - GOU\"]], [52967, 2025, true, \"Riyoko Ikeda\", [\"A Rosa de Versalhes\", \"The Rose of Versailles\", \"Versailles no Bara Movie\"]], [205, 2004, false, \"Shinichiro Watanabe\", [\"Samurai Champloo\"]], [54250, 2026, true, \"Akihito Tsukushi\", [\"Made in Abyss Awakening Mystery\", \"Made in Abyss: Mezameru Shinpi\"]], [50594, 2022, true, \"Makoto Shinkai\", [\"Suzume\", \"Suzume no Tojimari\"]], [13601, 2012, false, \"Gen Urobuchi\", [\"Psycho-Pass\", \"PSYCHO-PASS\"]], [57555, 2025, true, \"Tatsuki Fujimoto\", [\"Chainsaw Man O Filme — Arco da Reze\", \"Chainsaw Man – The Movie: Reze Arc\", \"Chainsaw Man: Reze-hen\"]], [621, 1998, false, \"Ayana Itsuki\", [\"Nightwalker The Midnight Detective\", \"Nightwalker: The Midnight Detective\", \"Night Walker: Mayonaka no Tantei\"]], [28223, 2015, false, \"Yuzuru Tachikawa\", [\"Death Parade\"]], [43299, 2021, false, \"Shinji Nojima\", [\"Wonder Egg Priority\", \"WONDER EGG PRIORITY\"]], [48488, 2021, false, \"Ryukishi07\", [\"Higurashi no Naku Koro ni Sotsu\", \"Higurashi: When They Cry - SOTSU\"]], [12355, 2012, true, \"Mamoru Hosoda\", [\"Crianças Lobo\", \"Wolf Children\", \"Ookami Kodomo no Ame to Yuki\"]], [28851, 2016, true, \"Yoshitoki Oima\", [\"A Voz do Silêncio\", \"A Silent Voice\", \"Koe no Katachi\"]], [58913, 2025, false, \"Mokumokuren\", [\"O Verão em que Hikaru Morreu\", \"The Summer Hikaru Died\", \"Hikaru ga Shinda Natsu\"]], [15037, 2013, false, \"Makoto Kedouin\", [\"Corpse Party Tortured Souls\", \"Corpse Party\", \"Corpse Party: Tortured Souls - Bougyakusareta Tamashii no Jukyou\"]], [32281, 2016, true, \"Makoto Shinkai\", [\"Your Name\", \"Your Name.\", \"Kimi no Na wa.\"]], [326, 1999, false, \"Matsuri Akino\", [\"Pet Shop of Horrors\", \"Petshop of Horrors\"]], [11061, 2011, false, \"Yoshihiro Togashi\", [\"Hunter × Hunter\", \"Hunter x Hunter (2011)\", \"HUNTER×HUNTER (2011)\"]], [52991, 2023, false, \"Kanehito Yamada\", [\"Frieren e a Jornada para o Além\", \"Frieren: Beyond Journey’s End\", \"Sousou no Frieren\"]], [53393, 2023, false, \"Masakazu Ishiguro\", [\"Heavenly Delusion\", \"Tengoku Daimakyo\", \"Tengoku Daimakyou\"]], [543, 2000, true, \"Hideyuki Kikuchi\", [\"Vampire Hunter D Bloodlust\", \"Vampire Hunter D: Bloodlust\", \"Vampire Hunter D (2000)\"]], [437, 1998, true, \"Yoshikazu Takeuchi\", [\"Perfect Blue\", \"PERFECT BLUE\"]], [136, 1999, false, \"Yoshihiro Togashi\", [\"Hunter x Hunter\", \"HUNTER×HUNTER\"]], [155, 1996, true, \"CLAMP\", [\"X\"]], [338, 1979, false, \"Riyoko Ikeda\", [\"A Rosa de Versalhes\", \"Lady Oscar: The Rose of Versailles\", \"Versailles no Bara\"]]]\nfunction animeTerm34(s){\n return String(s||'').normalize('NFKC').replace(/×/g,' x ').replace(/[’‘]/g,\"'\").replace(/\\s*\\((?:19\\d\\d|20\\d\\d|TV)\\)\\s*$/i,'').replace(/\\s+/g,' ').trim()\n}\nconst animeKey34=s=>words1710(animeTerm34(s)).replace(/ /g,'')\nfunction known34(title){return credits34.filter(r=>r[4].some(n=>animeKey34(n)===animeKey34(title)))}\nasync function catalog(key,value,mal34=0){"
+        ],
+        [
+          " const query=\"query($title:String){Page(perPage:6){media(search:$title,type:ANIME){title{romaji english native} startDate",
+          " const record34=known34(value)[0]\n const term34=animeTerm34(record34?.[4][1]||value)\n const query=(mal34?'query($title:Int){Page(perPage:1){media(idMal:$title,type:ANIME){':'query($title:String){Page(perPage:12){media(search:$title,type:ANIME){')+\"title{romaji english native} synonyms startDate"
+        ],
+        [
+          "variables:{title:value.trim()}",
+          "variables:{title:mal34||term34}"
+        ],
+        [
+          "['TV','TV_SHORT','ONA','OVA','SPECIAL'].includes(b.format)",
+          "['TV','TV_SHORT','ONA','OVA','SPECIAL','MOVIE'].includes(b.format)"
+        ],
+        [
+          " const names=[...new Set(Object.values(b.title).filter(Boolean))]\n const names31",
+          " const row34=credits34.find(r=>r[0]===b.idMal)\n const names=[...new Set([...Object.values(b.title),...(b.synonyms||[]),...(row34?.[4]||[])].filter(Boolean))]\n const names31"
+        ],
+        [
+          "const author=b.source==='ORIGINAL'?'':(credits31.length?credits31:works31.length===1?",
+          "const author=row34?.[3]||(credits31.length?credits31:b.source!=='ORIGINAL'&&works31.length===1?"
+        ],
+        [
+          "meta:{title:b.title.english||names[0],release,author,original31",
+          "meta:{movie34:b.format==='MOVIE',title:b.title.english||names[0],release,author:author.trim(),original31"
+        ],
+        [
+          " const matches=t=>names.some(n=>words1710(n)===words1710(t))",
+          " const matches=t=>names.some(n=>words1710(n)===words1710(t)||key==='ani31'&&animeKey34(n)===animeKey34(t)&&!/[12]\\d{3}\\)$/.test(t))"
+        ],
+        [
+          " if(typeof raw!=='string')return raw\n if(kind==='publisher')",
+          " if(typeof raw!=='string')return raw\n if(kind==='author'&&raw.trim()==='CLAMP')return raw\n if(kind==='publisher')"
+        ],
+        [
+          " if(m.format==='Anime'&&media33&&missing.length===1&&missing[0]==='autoria'){\n try{\n const rows33=await lookup33(catalog('ani31',title),7000)\n raw33=rows33.map(x=>({...import178(x.meta),format:'Anime',names33:x.names})).filter(safe)\n }catch(e){if(!active())throw e}\n }\n",
+          " const anime34=media33&&missing.includes('autoria')&&m.format==='Anime'\n const film34=media33&&missing.includes('autoria')&&m.format==='Filme'\n let shared34=false\n if(anime34||film34){\n const year=launch(m.release).slice(0,4),tag=title.match(/\\(((?:19|20)\\d\\d)\\)\\s*$/)?.[1]\n const mal=Number(m.mal174)||0\n if(tag&&year&&year!==tag)throw Error('O ano do título difere do lançamento. Confira a versão.')\n const candidates=known34(title)\n const accept34=h=>{\n if(film34&&!h.movie34)return false\n if(mal&&mal!==Number(h.mal174))return false\n const exactID=mal&&mal===Number(h.mal174)\n if(!exactID&&!h.names33.some(n=>animeKey34(n)===animeKey34(title)))return false\n if(!exactID&&animeKey34(title).length<4&&!year&&!tag)return false\n const y=launch(h.release).slice(0,4)\n if(tag&&tag!==y)return false\n if(year&&year!==y&&!(h.movie34&&Math.abs(Number(year)-Number(y))===1&&animeKey34(title).length>=6))return false\n return !!(exactID||year&&y||tag||animeKey34(title).length>3&&y&&!film34)\n }\n let possible=candidates.map(([mal174,y,movie34,author,names33])=>({mal174,release:String(y),movie34,author,names33,original31:true})).filter(accept34)\n if(!possible.length&&(anime34||mal||candidates.length)){\n try{\n let rows=await lookup33(catalog('ani31',title,mal),11000)\n if(active()&&!mal&&typeof m.original==='string'&&m.original.trim()&&animeKey34(m.original)!==animeKey34(title)&&!rows.some(x=>x.names.some(n=>animeKey34(n)===animeKey34(title)))){\n rows=await lookup33(catalog('ani31',m.original),9500)\n rows=rows.filter(x=>x.names.some(n=>animeKey34(n)===animeKey34(m.original))).map(x=>({...x,names:[...x.names,title]}))\n }\n possible=rows.map(x=>({...x.meta,names33:x.names})).filter(accept34)\n }catch(e){if(!active())throw e}\n }\n if(!active())return false\n if(possible.length&&possible.every(h=>h.original31&&h.author)){\n if(new Set(possible.map(h=>words1710(h.author))).size!==1)throw Error('Créditos diferentes. Confira o ano e a versão da obra.')\n // Only the shared credit is safe across adaptations.\n raw33=[{format:m.format,title,release:m.release,author:possible[0].author,original31:true}]\n shared34=true\n }\n }\n"
+        ],
+        [
+          " const hits=raw33.filter(safe)",
+          " const hits=shared34?raw33:raw33.filter(safe)"
+        ],
+        [
+          "if(missing.includes('capa')&&data.length===1){",
+          "if(!shared34&&missing.includes('capa')&&data.length===1){"
+        ],
+        [
+          "'collection','release','mal174']",
+          "'collection','release','mal174','original']"
+        ],
+        [
+          "Documentação · v1.7.33",
+          "Documentação · v1.7.34"
+        ],
+        [
+          "Diagnóstico · 1.7.33",
+          "Diagnóstico · 1.7.34"
+        ],
+        [
+          "VERSION140='1.7.33",
+          "VERSION140='1.7.34"
+        ],
+        [
+          "## 1.7.33",
+          "## 1.7.34\\n\\n- Autoria de animes e filmes de animação por créditos originais, títulos alternativos e versões.\\n\\n## 1.7.33"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"862290c47b94e5e1c1da9ea95d2ec9ec990aedcc6ffe2ffae42b1a4676920162\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "67e351ae75a62899b4ee52fbe61bca41ed0f0acf69a78781c5bc11ca383099ff",
+      "after": "4620ee9c940586e7e3a69345a84e56bcaa940f5f901a8af249d95a4fc0158247",
+      "edits": [
+        [
+          "1.7.33",
+          "1.7.34"
+        ]
+      ]
+    }
+  ]
+}

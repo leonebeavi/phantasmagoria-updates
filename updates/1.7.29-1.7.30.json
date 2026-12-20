@@ -1,0 +1,209 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.29",
+  "to": "1.7.30",
+  "files": [
+    {
+      "key": "core",
+      "before": "08eabe69ce22de65cc138eac2e0356117b3e12b1a3e56ac283b4067d93b0697b",
+      "after": "8b03deef11f1b76018b2d3ff0dcb7ac10c9274259bbed1f17f4c94d40714a19a",
+      "edits": [
+        [
+          "function case178(raw,kind='title'){\n if(typeof raw!=='string'||!/\\p{Lu}/u.test(raw)||/\\p{Ll}/u.test(raw))return raw\n if(kind==='publisher'){\n const brand=new Map([['newpop','NewPOP'],['darkside','DarkSide'],['darksidebooks','DarkSide Books'],['harpercollins','HarperCollins'],['harpercollinsbrasil','HarperCollins Brasil'],['globolivros','Globo Livros']])\n const known=brand.get(folded(raw).replace(/\\s+/g,''))\n if(known)return known\n }\n",
+          "const brands30=new Map()\nfunction signature30(v){\n return folded(v).replace(/&amp;|&|\\be\\b/g,'e').replace(/[^a-z0-9]/g,'')\n}\nfor(const [name,...aliases] of [\n ['DarkSide','DarkSide Books','DarkSide Books Brasil','DarkSide Books - Graphic Novel','DarkSide Graphic Novel','DarkSide Books - Macabra','DarkSide Books - Medo Clássico','DarkSide Books - DarkLove'],\n ['NewPOP'],['JBC','Japan Brazil Communication'],['HarperCollins'],['HarperCollins Brasil'],['Pipoca & Nanquim'],\n ['Panini','Panini Brasil','Panini Books'],['Antofágica'],['Intrínseca'],['Companhia das Letras','Cia das Letras'],['Quadrinhos na Cia','Quadrinhos na Companhia'],\n ['Globo Livros'],['Rocco'],['Sextante'],['Aleph'],['Veneta'],['Tabula Editora','Tabula'],['Suma','Suma de Letras'],['Penguin-Companhia'],['MAPPA'],['A24']\n])for(const a of [name,...aliases])brands30.set(signature30(a),name)\nfunction case178(raw,kind='title'){\n if(typeof raw!=='string')return raw\n if(kind==='publisher'){\n raw=raw.normalize('NFC').replace(/\\s+/g,' ').trim()\n const alias=raw.replace(/^(?:editora|ed\\.)\\s+/i,'').replace(/(?:[ ,.-]+(?:ltda|s\\.?a|editora|livros? digitais)\\.?)+$/i,'')\n const known=brands30.get(signature30(raw))||brands30.get(signature30(alias))\n if(known)return known\n }\n if(!/\\p{Lu}/u.test(raw)||/\\p{Ll}/u.test(raw))return raw\n"
+        ],
+        [
+          "publisher:get('publisher','editora','estudio')",
+          "publisher:case178(get('publisher','editora','estudio'),'publisher')"
+        ],
+        [
+          "folded(publisher)===folded(m.publisher)",
+          "folded(case178(publisher,'publisher'))===folded(m.publisher)"
+        ],
+        [
+          "publisher:brText(publisher||(!multi?label:''))",
+          "publisher:case178(brText(publisher||(!multi?label:'')),'publisher')"
+        ],
+        [
+          "const brWords=t=>folded(t).replace(",
+          "const brWords=t=>folded(t).replace(/\\bvol\\s+\\.(?=\\s*\\d)/g,'vol.').replace("
+        ],
+        [
+          "const out={...data}\n for(const k of ['title','publisher','collection'])",
+          "const out={...data}\n if(typeof out.title==='string')out.title=out.title.replace(/\\bvol\\s*\\.\\s*(?=\\d)/gi,w=>w.startsWith('VOL')?'VOL. ':'Vol. ')\n for(const k of ['title','publisher','collection'])"
+        ],
+        [
+          " const rank=(item.rank||Math.min",
+          " const match30=book&&!code?edition30(info.format,m.title,term):0\n const rank=match30+(item.rank||Math.min"
+        ],
+        [
+          "function brMatch(title,term){",
+          "function edition30(format,title,q){\n const t=brWords(title)\n if(['Conto','Poesia','Livro'].includes(format)&&/\\b(em quadrinhos|graphic novel|adaptacao em manga)\\b/.test(t)&&!/(quadrinho|graphic novel|manga)/.test(brWords(q)))return -400\n return t===brWords(q)?190:0\n}\nfunction brMatch(title,term){"
+        ],
+        [
+          "score:(exact?100:credit?45:0)",
+          "score:edition30(fmt,m.title,q)/10+(exact?100:credit?45:0)"
+        ],
+        [
+          "const coverNames={anime174:",
+          "const coverNames={audioUS:'Apple Books · EUA',libri:'LibriVox',boardPT:'Wikipédia',boardEN:'Wikipedia',anime174:"
+        ],
+        [
+          "const mediaSources1710={anime174:",
+          "const mediaSources1710={audiobook:'Audiolivro',audioUS:'Audiolivro',libri:'Audiolivro',boardPT:'Jogo de tabuleiro',boardEN:'Jogo de tabuleiro',anime174:"
+        ],
+        [
+          " if(game(format))return ['game'",
+          " if(format==='Jogo de tabuleiro')return ['boardPT','boardEN']\n if(format==='EP')return ['album','dzalbum']\n if(format==='Vídeo')return ['musicVideo']\n if(game(format))return ['game'"
+        ],
+        [
+          "'Audiolivro':['audiobook','books','ebook']",
+          "'Audiolivro':['audiobook','audioUS','libri']"
+        ],
+        [
+          " if(key==='game'){\n const res=await api",
+          " if(key==='boardPT'||key==='boardEN'){\n const rows=await api('https://'+key.slice(-2).toLowerCase()+'.wikipedia.org/w/rest.php/v1/search/page?q='+q+'&limit=8')\n return rows.pages.filter(b=>/board game|jogo de tabuleiro/i.test(b.description)).map(b=>({meta:{title:b.title},name:b.title,url:b.thumbnail?.url?.replace(/^\\/\\//,'https://').replace('/60px-','/500px-')}))\n }\n if(key==='libri'){\n const r=await api('https://librivox.org/api/feed/audiobooks/?format=json&title='+q)\n return (r.books||[]).map(b=>({br:b.language==='Portuguese',name:b.title,meta:{title:b.title,author:(b.authors||[]).map(a=>[a.first_name,a.last_name].filter(Boolean).join(' ')).join('; '),publisher:'LibriVox',release:b.catalog_date?.slice(0,10)},url:b.coverart_jpg}))\n }\n if(key==='game'){\n const res=await api"
+        ],
+        [
+          " const res=await api('https://itunes.apple.com/search?term='+q+'&country=br&'+(key==='ebook'?",
+          " const res=await api('https://itunes.apple.com/search?term='+q+(key==='audioUS'?'&country=us&entity=audiobook':'&country=br&'+(key==='ebook'?"
+        ],
+        [
+          "'media=ebook':'entity='+key)+'&limit=20'",
+          "'media=ebook':'entity='+key))+'&limit=20'"
+        ],
+        [
+          "map(b=>({br:true,meta:{title:b.trackName||b.collectionName,author:b.artistName,release:b.releaseDate?.slice(0,10)}",
+          "map((b,i)=>({order30:i,br:key!=='audioUS',meta:{title:b.trackName||b.collectionName,author:b.artistName,release:key==='podcast'?'':b.releaseDate?.slice(0,10)}"
+        ],
+        [
+          "return r.data.map(b=>({meta:{title:b.title,author:b.artist?.name,release:b.release_date}",
+          "return r.data.map((b,i)=>({order30:i,pop30:b.rank,meta:{title:b.title,author:b.artist?.name,release:key==='dzpod'?'':b.release_date}"
+        ],
+        [
+          " const exact=matches(term)",
+          " const music30=['Álbum','Música'].includes(mediaSources1710[key])\n const exact=matches(term)||music30&&names.some(n=>words1710(n.replace(/\\s*[(\\[].*(?:mix|remaster|deluxe).*$/i,''))===words1710(term))"
+        ],
+        [
+          " const score=(exact?100:credit?65:10)",
+          " const preference30=music30?Math.max(0,10-(x.order30??10))+Math.min(20,(Number(x.pop30)||0)/45000):0\n const score=preference30+(exact?100:credit?65:10)"
+        ],
+        [
+          " const family=series(info.format)?",
+          " const family=info.format==='EP'?'Álbum':series(info.format)?"
+        ],
+        [
+          " const family=series(fmt)?",
+          " const family=fmt==='EP'?'Álbum':series(fmt)?"
+        ],
+        [
+          "'Poesia','Conto','Webtoon'].includes(fmt)",
+          "'Poesia','Conto','Webtoon','Outro','Graphic novel'].includes(fmt)"
+        ],
+        [
+          " if(!id&&fmt==='Anime')keys.unshift('anime174')",
+          " if(!id&&fmt==='Anime')keys.unshift('anime174')\n if(!id&&fmt==='Outro')keys.push('film','tv','game','album','podcast','song','musicVideo')"
+        ],
+        [
+          " if(!value||key!=='art'&&!input||key==='release'",
+          " if(key==='total'&&unit(info.format)!=='Páginas')continue\n if(!value||key!=='art'&&!input||key==='release'"
+        ],
+        [
+          " const exact=media.find(x=>brWords(x)===val)",
+          " const exact=Object.values(categories).flat().find(x=>brWords(x)===val)"
+        ],
+        [
+          " const exact=matches(term)||music30",
+          " const ep30=fmt==='EP'&&names.some(n=>/ - EP$/i.test(n)&&words1710(n.slice(0,-5))===words1710(term))\n const exact=matches(term)||ep30||music30"
+        ],
+        [
+          " const score=preference30+",
+          " const score=preference30+(ep30?25:0)+"
+        ],
+        [
+          " const old=seen.get(key)\n const author=info.fields",
+          " if(isbn&&book&&!code){\n if(edition30(info.format,m.title,term)<0){\n excluded30.add(isbn)\n seen.get(key)?.b.remove()\n seen.delete(key)\n return\n }\n if(excluded30.has(isbn))return\n }\n const old=seen.get(key)\n const author=info.fields"
+        ],
+        [
+          " const seen=new Map()\n let choosing=false",
+          " const seen=new Map(),excluded30=new Set()\n let choosing=false"
+        ],
+        [
+          "const cover=b.relationships.find(x=>x.type==='cover_art')?.attributes,t=b.attributes.title",
+          "const cover=b.relationships.find(x=>x.type==='cover_art')?.attributes,t=b.attributes.title\n const preferred=[...Object.values(t),...(b.attributes.altTitles||[]).flatMap(x=>Object.values(x))].find(n=>words1710(n)===words1710(value))\n const actual=preferred||t['pt-br']||t.en||Object.values(t)[0]"
+        ],
+        [
+          "title:t['pt-br']||t.en||Object.values(t)[0],release:String(b.attributes.year",
+          "title:actual,release:String(b.attributes.year"
+        ],
+        [
+          "name:label(t['pt-br']||t.en||Object.values(t)[0],cover?.volume",
+          "name:label(actual,cover?.volume"
+        ],
+        [
+          " const match30=book&&!code?edition30(info.format,m.title,term):0",
+          " const match30=book&&!code?edition30(info.format,m.title,term)+(info.format==='Webtoon'&&provider==='MangaDex'&&brWords(m.title)===brWords(term)?300:0):0"
+        ],
+        [
+          "field('Autor 1')||field('Autor para link')||field('Autor')",
+          "field('Autor 1')||(k==='mart'?credit30(field('Autor')):'')||field('Autor para link')||field('Autor')"
+        ],
+        [
+          "function edition30(format,title,q){",
+          "function credit30(raw){\n return brText(raw).split(';').map(a=>{\n const m=a.trim().match(/^([^,/&|]+),\\s*([^,/&|]+)$/)\n return m&&!/^(?:jr\\.?|filho|neto|iii?|iv)$/i.test(m[2])?m[2].trim()+' '+m[1].trim():a.trim()\n }).join('; ')\n}\nfunction edition30(format,title,q){"
+        ],
+        [
+          "score:edition30(fmt,m.title,q)/10+",
+          "score:edition30(fmt,m.title,q)/10+(/^978(65|85)/.test(isbnBR(m.isbn))?6:0)+(m.publisher?2:0)+"
+        ],
+        [
+          " const saved=hits.find(h=>h.isbn&&isbnBR(h.isbn)===isbnBR(m.isbn))",
+          " const saved=hits.find(h=>h.isbn&&isbnBR(h.isbn)===isbnBR(m.isbn))\n if(saved&&brHosts[key]&&!['mart','cur'].includes(key)&&m.author&&(!saved.author||brWords(m.author).split(' ').sort().join(' ')===brWords(saved.author).split(' ').sort().join(' ')))saved.author=m.author"
+        ],
+        [
+          " const match=String(title||'').replace(/",
+          " const match=String(title||'').replace(/\\bvol\\s+\\.(?=\\s*\\d)/gi,'Vol.').replace(/"
+        ],
+        [
+          " const fmt=type150(seed),hits=[],seen=new Set(),aliases=new Map()",
+          " const fmt=type150(seed),hits=[],seen=new Set(),aliases=new Map(),excluded30=new Set()"
+        ],
+        [
+          " if(!m.title||id&&isbnBR(m.isbn)!==id||!id&&!credit&&!brMatch(m.title,q))return",
+          " if(!m.title||id&&isbnBR(m.isbn)!==id||!id&&!credit&&!brMatch(m.title,q))return\n const id30=isbnBR(m.isbn)\n if(!id&&edition30(fmt,m.title,q)<0){\n if(id30){\n excluded30.add(id30)\n const i=hits.findIndex(h=>isbnBR(h.isbn)===id30)\n if(i>=0)hits.splice(i,1)\n }\n return\n }\n if(id30&&excluded30.has(id30))return"
+        ],
+        [
+          "Documentação · v1.7.29",
+          "Documentação · v1.7.30"
+        ],
+        [
+          "Diagnóstico · 1.7.29",
+          "Diagnóstico · 1.7.30"
+        ],
+        [
+          "VERSION140='1.7.29",
+          "VERSION140='1.7.30"
+        ],
+        [
+          "## 1.7.29",
+          "## 1.7.30\\n\\n- Padronização de editoras e ajustes na busca por formato.\\n\\n## 1.7.29"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"7e05ce167ea8d2d3332d0fdbf5307f8dbff6e52b73e0b3110abe2128b4431e47\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "455715bc316684198dbe18f6ff62217761f2bf5467aec5dc5a4cc7342072beca",
+      "after": "5db9e601ffaca0e895a953e207db7b0918e022869f6abc9bdc100fd393a99a39",
+      "edits": [
+        [
+          "1.7.29",
+          "1.7.30"
+        ]
+      ]
+    }
+  ]
+}

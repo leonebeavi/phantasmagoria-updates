@@ -1,0 +1,49 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.22",
+  "to": "1.7.23",
+  "files": [
+    {
+      "key": "core",
+      "before": "27c2ac6b0f20b65edd265e322e53a97d9ffc108c59250693646573e6989fc002",
+      "after": "5ca7270817b42721bb9201856d7f5a89ea3ccab1c3219060971beb9a21790ad5",
+      "edits": [
+        [
+          "@container(max-width:553px){.ph-home .ph-bar.v-filters.filter160{grid-template-columns:repeat(3,minmax(0,1fr)) 24px!important}.ph-home .ph-bar.v-filters.filter160>select:nth-child(5){grid-column:span 2}}",
+          "@container(max-width:553px){.ph-home .ph-bar.v-filters.filter160{grid-template-columns:repeat(3,minmax(0,1fr)) 24px!important}.ph-home .ph-bar.v-filters.filter160>select:nth-child(5){grid-column:span 2}}\n.ph-home .ph-bar.v-filters.filter160:has(>button:nth-child(5)){\n grid-template-columns:minmax(138px,1.52fr) repeat(3,minmax(0,1fr)) 24px 24px!important;\n align-items:center\n}\n.ph-home .ph-bar.v-filters.filter160:has(>button:nth-child(5))>select{\n grid-column:auto!important;width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box\n}\n@container(max-width:553px){\n .ph-home .ph-bar.v-filters.filter160:has(>button:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr)) 24px!important}\n .ph-home .ph-bar.v-filters.filter160>button:nth-child(5){grid-area:1/3!important}\n .ph-home .ph-bar.v-filters.filter160>button:nth-child(5)+button{grid-area:2/3!important}\n}"
+        ],
+        [
+          "Documentação · v1.7.22",
+          "Documentação · v1.7.23"
+        ],
+        [
+          "Diagnóstico · 1.7.22",
+          "Diagnóstico · 1.7.23"
+        ],
+        [
+          "VERSION140='1.7.22",
+          "VERSION140='1.7.23"
+        ],
+        [
+          "## 1.7.22",
+          "## 1.7.23\\n\\n- Filtros da Ludoteca alinhados à busca, com Favoritos e Limpar filtros na margem direita.\\n\\n## 1.7.22"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"74fab67343e3f4833a0e0530a688dfa3fbb803cb88cfea2216c2bf804eba246f\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "cef1d3743cab3f9b26beaa411706d844b46c0d9bb6aa5831d3a0e8dc51aa1194",
+      "after": "b4bac7af5435cab1f39e62c50968e666888c938347b3390b2233e8550c1032be",
+      "edits": [
+        [
+          "1.7.22",
+          "1.7.23"
+        ]
+      ]
+    }
+  ]
+}

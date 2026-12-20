@@ -1,0 +1,153 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.19",
+  "to": "1.7.20",
+  "files": [
+    {
+      "key": "core",
+      "before": "549a6d09a22e81e102a49710fad371cf2d39196987e52109314b336f7daefde2",
+      "after": "be31112a1aee7a962655ade8653199f1223f2ed5aa63ac06f319d3e408f1726e",
+      "edits": [
+        [
+          "function panel174(root,core,f,m,cached){",
+          "async function editSeason20(core,f,id){\n try{\n const src=await core.app.vault.read(f),{m,body}=splitDoc(src)\n if(!series(m.format))throw Error('Confira o formato da obra.')\n const entries=history(body).sort(order),view={...m}\n if(entries.some(e=>e.data.n!=null))sync174(view,entries)\n const rows=seasonStats174(view).rows\n const used=rows.filter(r=>r.t||r.n||m.seasonTitles20?.[r.id]||Object.keys(m.episodeNames?.[r.id]||{}).length||entries.some(e=>e.data.n!=null&&+(e.data.season||1)===r.id))\n const current=rows.find(r=>r.id===id)\n if(id&&!current)throw Error('Reabra a ficha para atualizar as temporadas.')\n const initial=id||used.reduce((max,r)=>Math.max(max,r.id),0)+1\n const dlg=new Modal(core.app),c=dlg.contentEl\n dlg.titleEl.setText(id?'Editar temporada '+id:'Nova temporada')\n dlg.modalEl.addClass('ph-form-modal');c.addClass('ph-form')\n const grid=c.createDiv()\n grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px'\n const field=(host,label,value,type='text')=>{\n const el=formField(host,label,value,null,type)\n el.parentElement.style.cssText='display:grid;gap:4px;min-width:0;color:var(--text-muted);font-size:12px'\n el.style.cssText='width:100%;min-width:0;height:34px'\n if(type==='number'){el.min='1';el.step='1';el.inputMode='numeric'}\n return el\n }\n const number=field(grid,'Temporada',initial,'number')\n number.readOnly=!!id\n const names={...m.episodeNames?.[id]},before={...names}\n const count=field(grid,'Total de episódios',Math.max(current?.t||0,current?.n||0,...Object.keys(names).map(Number))||1,'number')\n const title=field(grid,'Nome da temporada',m.seasonTitles20?.[id]||'')\n title.placeholder='Opcional';title.parentElement.style.gridColumn='1/-1'\n const toolbar=c.createDiv()\n toolbar.style.cssText='display:flex;align-items:center;gap:6px;margin:14px 0 8px;flex-wrap:wrap'\n const range=toolbar.createEl('strong');range.style.cssText='margin-right:auto;font-size:12px'\n const list=c.createDiv()\n list.style.cssText='display:grid;gap:6px;max-height:36vh;overflow:auto;padding:3px'\n let start=1\n const size=25,valid=n=>Number.isSafeInteger(n)&&n>0\n const prev=button(toolbar,'‹',()=>{start-=size;paint()})\n const next=button(toolbar,'›',()=>{start+=size;paint()})\n prev.setAttribute('aria-label','Episódios anteriores');next.setAttribute('aria-label','Próximos episódios')\n button(toolbar,'+ Episódio',()=>{\n const n=+count.value\n if(!valid(n+1))return\n count.value=String(n+1);start=n+1;paint();list.lastElementChild?.querySelector('input')?.focus()\n })\n function paint(){\n list.empty()\n const n=+count.value\n prev.hidden=next.hidden=!(valid(n)&&n>size)\n if(!valid(n)){range.setText('Episódios');return}\n start=Math.floor((Math.min(n,Math.max(1,start))-1)/size)*size+1\n const end=Math.min(n,start+size-1)\n range.setText(n>size?'Episódios '+start+'–'+end:'Episódios')\n prev.disabled=start===1;next.disabled=end===n\n for(let i=start;i<=end;i++){\n const input=field(list,'Ep. '+String(i).padStart(2,'0'),names[i]||'')\n input.parentElement.style.cssText='display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;font-size:12px;color:var(--text-muted)'\n input.placeholder='Nome do episódio'\n input.oninput=()=>{names[i]=input.value}\n }\n list.scrollTop=0\n }\n count.oninput=paint;paint()\n const foot=c.createDiv({cls:'ph-foot'})\n button(foot,'Cancelar',()=>dlg.close())\n const save=button(foot,'Salvar',async()=>{\n if(save.disabled)return\n save.disabled=true\n try{\n const sn=id||+number.value,n=+count.value\n if(!valid(sn)||!valid(n))throw Error('Use números inteiros positivos para a temporada e o total.')\n if(!id&&used.some(r=>r.id===sn))throw Error('Essa temporada já existe. Use o lápis para editá-la.')\n const min=entries.reduce((a,e)=>+(e.data.season||1)===sn?Math.max(a,+e.data.n||0):a,Math.max(current?.n||0,+m.seasonPositions?.[sn]||0,+(m.season||1)===sn?+m.position||0:0))\n if(n<min)throw Error('Há progresso até o episódio '+min+'. Confira o total.')\n if(Object.keys(names).some(k=>+k>n&&String(names[k]).trim()))throw Error('Há episódios com nome além do total. Apague esses nomes antes de reduzir.')\n const clean={},locked={...m.manualNames20?.[sn]}\n for(const [key,value] of Object.entries(names)){\n const name=String(value||'').trim()\n if(+key<=n&&name)clean[key]=name\n if(name!==String(before[key]||''))locked[key]=true\n if(+key>n)delete locked[key]\n }\n const updated={...m,seasons:{...view.seasons,[sn]:n},episodeNames:{...m.episodeNames,[sn]:clean},seasonTitles20:{...m.seasonTitles20,[sn]:title.value.trim()},manualNames20:{...m.manualNames20,[sn]:locked}}\n if(n!==current?.t)updated.manualTotals20={...m.manualTotals20,[sn]:true}\n if(+(m.season||1)===sn)updated.total=n\n const out=src.replace(/^(\\uFEFF?---\\r?\\n)[\\s\\S]*?(\\r?\\n---(?:\\r?\\n|$))/,(_,open,end)=>open+stringifyYaml(updated).trimEnd()+end)\n await core.app.vault.process(f,raw=>{if(raw!==src)throw Error('A ficha mudou. Reabra a temporada antes de salvar.');return out})\n dlg.close();core.refresh();new Notice('Temporada '+sn+' salva.')\n }catch(e){new Notice(e.message)}finally{save.disabled=false}\n },true)\n dlg.open()\n }catch(e){new Notice(e.message)}\n}\nfunction panel174(root,core,f,m,cached){"
+        ],
+        [
+          " if(t>=(m.seasonPositions",
+          " if(!m.manualTotals20?.[key]&&t>=(m.seasonPositions"
+        ],
+        [
+          " for(const [key,list] of Object.entries(data.episodeNames))names[key]={...names[key],...list}",
+          " for(const [key,list] of Object.entries(data.episodeNames)){\n names[key]={...names[key]}\n for(const [j,name] of Object.entries(list))if(!m.manualNames20?.[key]?.[j]&&(!m.manualTotals20?.[key]||+j<=m.seasons[key]))names[key][j]=name\n }"
+        ],
+        [
+          "'episodeNames','imported174'",
+          "'episodeNames','imported174','manualTotals20','manualNames20','seasonTitles20'"
+        ],
+        [
+          " const label=head.children[0]",
+          " const label=head.children[0]\n const add=button(head,'',()=>editSeason20(core,f))\n add.addClass('sync18');add.style.gridColumn='1';add.style.justifySelf='start'\n add.title='Adicionar temporada';add.setAttribute('aria-label',add.title);setIcon(add,'plus')"
+        ],
+        [
+          " line.createEl('strong',{text:'Temporada '+r.id})",
+          " const heading=line.createEl('strong',{text:x.seasonTitles20?.[r.id]||'Temporada '+r.id})\n heading.style.cssText='overflow-wrap:anywhere;min-width:0;flex:1 1 80px'\n const edit=button(line,'',event=>{event.preventDefault();event.stopPropagation();return editSeason20(core,f,r.id)})\n edit.addClass('editSeason20');edit.title='Editar temporada '+r.id+' e episódios';edit.setAttribute('aria-label',edit.title);setIcon(edit,'pencil')"
+        ],
+        [
+          ".ph-home .line17{justify-content:space-between}",
+          ".ph-home .line17{justify-content:space-between}\n.ph-home .season17 .line17{gap:4px;justify-content:flex-start}\n.ph-home .seasons17 details.season17>summary .line17 button.editSeason20{order:2;width:28px!important;height:28px!important;min-height:28px!important;display:grid;place-items:center;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--text-muted)!important}\n.ph-home .season17 .editSeason20 svg{width:14px;height:14px}\n.ph-home .season17 .editSeason20:is(:hover,:focus-visible) svg{color:var(--t)}\n.ph-home .season17 .ep17{grid-template-columns:46px minmax(0,1fr) 16px}\n"
+        ],
+        [
+          " const pinned19=this.settings.focusSeason19\n const target19=focus&&pinned19?.path===focus.f.path&&series(focus.m.format)?seasonStats174(focus.m).rows.find(r=>r.id===pinned19.id):null\n const log9=x=>{const e=new Entry(this,'log',x.f);if(x===focus&&target19)e.target174=target19.id;e.open()};",
+          " const log9=x=>new Entry(this,'log',x.f).open();"
+        ],
+        [
+          "m=focus.m,pr=target19?{...target19,u:'Episódios',season:target19.id}:progress(m);",
+          "m=focus.m,pr=progress(m);"
+        ],
+        [
+          "p.focus=this.settings.focus9=x.f.path;delete this.settings.focusSeason19;this.save();dlg",
+          "p.focus=this.settings.focus9=x.f.path;this.save();dlg"
+        ],
+        [
+          " core.settings.focus9=x.f.path;delete core.settings.focusSeason19",
+          " core.settings.focus9=x.f.path"
+        ],
+        [
+          "p.focus=this.settings.focus9=selected.f.path;delete this.settings.focusSeason19",
+          "p.focus=this.settings.focus9=selected.f.path"
+        ],
+        [
+          " p.focus=this.settings.focus9=x.f.path;delete this.settings.focusSeason19",
+          " p.focus=this.settings.focus9=x.f.path"
+        ],
+        [
+          "if(log&&f&&core.settings.focusSeason19?.path===f.path){delete core.settings.focusSeason19;core.save()}\ndraft?.clear(); this.close();core.refresh();if(!f)",
+          "draft?.clear(); this.close();core.refresh();if(!f)"
+        ],
+        [
+          " const arrow=h.createEl('span',{cls:'arrow17'})\n setIcon(arrow,'chevron-down')\n const rail=h.createEl('span',{cls:'rail19'})\n const tool=(icon,label,run)=>{\n const b=button(rail,'',event=>{event.preventDefault();event.stopPropagation();return run()})\n b.title=label+' · Temporada '+r.id\n b.setAttribute('aria-label',b.title)\n setIcon(b,icon)\n }\n tool('focus','Colocar em foco',async()=>{\n core.settings.focus9=f.path\n core.settings.focusSeason19={path:f.path,id:r.id}\n for(const panel of core.panels||[])panel.focus=f.path\n await core.save()\n core.refresh()\n new Notice('Em foco · '+(x.title||f.basename)+' · T'+r.id)\n })\n tool('list-plus','Registrar progresso',()=>{\n const e=new Entry(core,'log',f);e.target174=r.id;e.open()\n })\n",
+          " const rail=h.createEl('span',{cls:'rail19'})\n const arrow=rail.createEl('span',{cls:'arrow17'})\n setIcon(arrow,'chevron-down')\n const log=button(rail,'',event=>{\n event.preventDefault();event.stopPropagation()\n const e=new Entry(core,'log',f);e.target174=r.id;e.open()\n })\n log.title='Registrar progresso · Temporada '+r.id\n log.setAttribute('aria-label',log.title)\n setIcon(log,'plus')\n"
+        ],
+        [
+          "16px 41px;gap:clamp(6px,1.5cqw,12px);align-items:center;padding:5px 6px 5px 15px",
+          "34px;gap:clamp(6px,1.5cqw,12px);align-items:center;padding:4px 1px 4px 15px"
+        ],
+        [
+          "display:grid;justify-items:center;position:relative;cursor:default",
+          "display:grid;justify-items:center;position:relative;cursor:pointer"
+        ],
+        [
+          ".ph-home .seasons17 details.season17>summary .rail19 button.pd-control:first-child{color:var(--t)!important}",
+          ".ph-home .season17 .rail19 .arrow17{width:32px;height:32px;display:grid;place-items:center}\n.ph-home .season17 .rail19 button.pd-control:last-child{width:32px!important;color:var(--t)!important}\n.ph-home .season17 .line17>span:last-child{margin-inline-start:auto}"
+        ],
+        [
+          "min-width:0;flex:1 1 80px",
+          "min-width:0;flex:0 1 auto"
+        ],
+        [
+          "button.editSeason20{order:2;",
+          "button.editSeason20{"
+        ],
+        [
+          ".season17>summary:has(.rail19:is(:hover,:focus-within))",
+          ".season17>summary:has(:is(.rail19,.editSeason20):is(:hover,:focus-within))"
+        ],
+        [
+          "m.status===states[1]&&t?t:+pos[id]||0",
+          "m.status===states[1]&&t?(m.completedBefore20?.[id]??t):+pos[id]||0"
+        ],
+        [
+          " if(n!==current?.t)updated.manualTotals20",
+          " if(m.status===states[1]&&n!==current?.t)updated.completedBefore20={...m.completedBefore20,[sn]:current?.n||0}\n if(n!==current?.t)updated.manualTotals20"
+        ],
+        [
+          " if(log){delete m.emptyHistory;",
+          " if(log){delete m.emptyHistory;delete m.completedBefore20;"
+        ],
+        [
+          "'manualNames20','seasonTitles20']",
+          "'manualNames20','seasonTitles20','completedBefore20']"
+        ],
+        [
+          "Documentação · v1.7.19",
+          "Documentação · v1.7.20"
+        ],
+        [
+          "Diagnóstico · 1.7.19",
+          "Diagnóstico · 1.7.20"
+        ],
+        [
+          "VERSION140='1.7.19",
+          "VERSION140='1.7.20"
+        ],
+        [
+          "## 1.7.19",
+          "## 1.7.20\\n\\n- Criação e edição de temporadas e nomes de episódios sem registrar progresso.\\n\\n## 1.7.19"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"612f29d98988ff01b22962b242e4a657a2054f6d788301f8c0e0471879fb8e32\","
+        ],
+        [
+          "### Roteiro de demonstração",
+          "### Temporadas e episódios\\n\\nNa Visão Geral de séries, minisséries e animes, use o + ao lado de Temporadas para criar uma temporada. O lápis de cada cartão permite editar seu nome, total e títulos dos episódios. Use + Episódio para acrescentar um item. Salvar mantém o histórico intacto.\\n\\n### Roteiro de demonstração"
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"8ef2fd352fceedf4065f4767d0e16410a17e366356f6153f70adaf2bbb21b530\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "bcbf46fb1be46d63dc0a63c4368692a49d385b07feec112bb37ab44da6deee43",
+      "after": "902c20da1ac11a2a2e8b129ea6fd62e16a83cd0183a8e730be918a5fac0b072b",
+      "edits": [
+        [
+          "1.7.19",
+          "1.7.20"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.17",
+  "to": "1.7.18",
+  "files": [
+    {
+      "key": "core",
+      "before": "6fd7041eb7dbf156d507e0addbf1a3b5769372cf525ccb34f4c971f45f2af883",
+      "after": "ce2023312f4bc094dd2e994d4309454141a874de94f9b463048f561c170f2e22",
+      "edits": [
+        [
+          "function preferences630(core,works,root,collections){\n const values={...core.settings.filters630}\n const form=root.createDiv()\n form.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:10px 8px'\n const style=el=>{\n master(el,'select')\n el.parentElement.style.cssText='display:grid;gap:4px;min-width:0;font-size:12px;color:var(--text-muted)'\n el.style.setProperty('width','100%','important')\n }\n const section=formField(form,'Aba','Estante',Object.keys(options630(works)))\n style(section)\n const grid=form.createDiv()\n grid.style.cssText='display:contents'\n const paint=()=>{\n grid.empty()\n for(const [key,title,opts] of options630(works,values,collections)[section.value]){\n const items=opts.map(pair630),active=items.find(([v])=>v===values[key])||items[0]\n const input=formField(grid,title,String(active[0]),items.map(([v,label])=>[String(v),label]))\n style(input)\n input.onchange=()=>{\n values[key]=items.find(([v])=>String(v)===input.value)[0]\n if(key==='shelf'||key==='category'){\n const clean=preset630('Estante',works,values)\n for(const k of ['category','format8','platform15'])values[k]=clean[k]\n paint()\n }\n core.settings.filters630={...values};core.save()\n }\n }\n }\n section.onchange=paint;paint()\n}\n",
+          "const scope18=tab=>tab==='Estante'?'shelf':tab==='Autores'?'authorShelf1712':null\nfunction scoped18(tab,saved,name){\n const key=scope18(tab)\n if(!key)return saved\n const selected=shelves.includes(name)?name:'Todas'\n return {...saved,...saved.profiles18?.[tab]?.[selected],[key]:selected}\n}\nfunction preferences630(core,works,root,collections){\n const values={...core.settings.filters630}\n const form=root.createDiv()\n form.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:10px 8px'\n const add=(host,title,opts,value,change)=>{\n const items=opts.map(pair630),active=items.find(([v])=>v===value)||items[0]\n const el=formField(host,title,String(active[0]),items.map(([v,label])=>[String(v),label]))\n master(el,'select')\n el.parentElement.style.cssText='display:grid;gap:4px;min-width:0;font-size:12px;color:var(--text-muted)'\n el.style.setProperty('width','100%','important')\n el.onchange=()=>change(items.find(([v])=>String(v)===el.value)[0])\n return el\n }\n const start=tab=>shelves.includes(values[scope18(tab)])?values[scope18(tab)]:'Todas'\n let selected=start('Estante')\n const section=add(form,'Aba',Object.keys(options630(works)),'Estante',tab=>{selected=start(tab);paint()})\n const grid=form.createDiv()\n grid.style.cssText='display:contents'\n const save=()=>{core.settings.filters630={...values};core.save()}\n function paint(){\n grid.empty()\n const tab=section.value,key=scope18(tab)\n const local=scoped18(tab,values,selected)\n const fields=options630(works,local,collections)[tab]\n if(key){\n add(grid,'Estante inicial',['Todas',...shelves],start(tab),name=>{values[key]=name;selected=name;save();paint()})\n const strip=grid.createDiv()\n strip.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-block:3px'\n strip.setAttribute('role','group');strip.setAttribute('aria-label','Configurar filtros por estante')\n for(const name of ['Todas',...shelves]){\n const b=button(strip,name,()=>{selected=name;paint()},selected===name)\n b.style.flex='1 0 88px';b.style.minWidth='0'\n b.setAttribute('aria-pressed',String(selected===name))\n }\n }\n for(const [k,title,opts] of fields){\n if(k===key)continue\n add(grid,title,opts,local[k],value=>{\n if(!key){values[k]=value;save();return}\n local[k]=value\n const valid=preset630(tab,works,{...local,profiles18:undefined})\n const profile={}\n for(const [field] of options630(works,valid,collections)[tab])if(field!==key)profile[field]=valid[field]\n const profiles=values.profiles18||{}\n values.profiles18={...profiles,[tab]:{...profiles[tab],[selected]:profile}}\n save()\n if(k==='category')paint()\n })\n }\n }\n paint()\n}\n"
+        ],
+        [
+          "function preset630(tab,works,saved={},today=date(),collections){",
+          "function preset630(tab,works,saved={},today=date(),collections){\n saved=scoped18(tab,saved,saved[scope18(tab)])"
+        ],
+        [
+          "const change=name=>{p.authorShelf1712=name;p.limit=this.size;redraw()}",
+          "const change=name=>{Object.assign(p,preset630('Autores',works,{...this.settings.filters630,authorShelf1712:name}),{limit:this.size});redraw()}"
+        ],
+        [
+          "const pref=this.settings.filters630?.[k]",
+          "const pref=scoped18(tab,this.settings.filters630||{},p[scope18(tab)])?.[k]"
+        ],
+        [
+          "Object.assign(p,preset630(tab,works),{limit:this.size})",
+          "Object.assign(p,preset630(tab,works,tab==='Autores'?{authorShelf1712:p.authorShelf1712}:{}),{limit:this.size})"
+        ],
+        [
+          "v=>{p.category=v;redraw()}",
+          "v=>{p.category=v;if(v!=='Tudo'&&p.format8&&categoryOf(platforms15.includes(p.format8)?'Jogo':p.format8)!==v)p.format8='';redraw()}"
+        ],
+        [
+          "media.filter(fmt=>chosen==='Todas'||shelf(fmt)===chosen).map(fmt=>[fmt,present(fmt)])",
+          "media.filter(fmt=>(chosen==='Todas'||shelf(fmt)===chosen)&&(!p.category||p.category==='Tudo'||categoryOf(fmt)===p.category)).map(fmt=>[fmt,present(fmt)])"
+        ],
+        [
+          " section3(root,'Temporadas')",
+          " const head=section3(root,'Temporadas')"
+        ],
+        [
+          " const head=box.createDiv();head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap'\n const label=head.createEl('strong',{text:'Temporadas'})\n const update=button(head,m.tv174?'Atualizar episódios':'Buscar temporadas',async()=>{\n",
+          " const label=head.children[0]\n const update=button(head,'',async()=>{\n"
+        ],
+        [
+          "update.setText('Buscando…')",
+          "setIcon(update,'loader')"
+        ],
+        [
+          "update.setText('Atualizar episódios')",
+          "setIcon(update,'refresh-cw')"
+        ],
+        [
+          " if(m.phExample161)update.remove()",
+          " update.addClass('sync18')\n update.setAttribute('aria-label',m.tv174?'Atualizar episódios':'Buscar temporadas')\n setIcon(update,'refresh-cw')\n if(m.phExample161)update.remove()"
+        ],
+        [
+          "label.setText(n+(t?' / '+t+' episódios · '+Math.round(n/t*100)+'%':' episódios vistos'))",
+          "label.setText('TEMPORADAS · '+n+(t?' / '+t+' EP. · '+Math.round(n/t*100)+'%':' EP. VISTOS'))"
+        ],
+        [
+          " const log=button(list,'Registrar progresso',()=>{const e=new Entry(core,'log',f);e.target174=r.id;e.open()})",
+          ""
+        ],
+        [
+          " list.appendChild(log)\n }\n draw()",
+          " }\n draw()"
+        ],
+        [
+          " const arrow=h.createEl('span',{cls:'arrow17'})",
+          " const log=button(h,'',event=>{\n event.preventDefault();event.stopPropagation()\n const e=new Entry(core,'log',f);e.target174=r.id;e.open()\n })\n log.addClass('log18')\n log.setAttribute('aria-label','Registrar progresso · Temporada '+r.id)\n setIcon(log,'plus-circle')\n const arrow=h.createEl('span',{cls:'arrow17'})"
+        ],
+        [
+          "grid-template-columns:40px minmax(0,1fr) 16px;gap:12px",
+          "grid-template-columns:40px minmax(0,1fr) 32px 16px;gap:clamp(6px,1.5cqw,12px)"
+        ],
+        [
+          ".ph-home .seasons17>div:first-child{font-size:12px;color:var(--text-muted);padding-bottom:3px}",
+          ".ph-home .ph-section button.sync18{grid-area:1/3;justify-self:end;z-index:1;background:var(--background-primary)!important}\n.ph-home button:is(.sync18,.log18){width:32px!important;height:32px!important;min-width:32px!important;padding:0!important;display:grid;place-items:center;--ph-ink:#71bba8;color:#71bba8!important}\n.ph-home :is(.sync18,.log18) svg{width:17px;height:17px}"
+        ],
+        [
+          " const hasReview=!!m.review?.trim()\n const pen=action",
+          " const pen=action"
+        ],
+        [
+          " for(const key of ['Visão Geral','Histórico','Anotações','Resenha']){",
+          " const hasReview=!!m.review?.trim()\n if(!hasReview&&p.sub==='Resenha'){p.sub='Visão Geral';p.seek=null}\n const visibleTabs=['Visão Geral','Histórico','Anotações']\n if(hasReview)visibleTabs.push('Resenha')\n for(const key of visibleTabs){"
+        ],
+        [
+          " if(hasReview){\n if(m.reviewDay)",
+          " if(m.reviewDay)"
+        ],
+        [
+          " }else sheet.createEl('p',{text:'Toque na pena na barra de abas para escrever sua resenha.'})",
+          ""
+        ],
+        [
+          "max-width:65ch;margin:20px auto;padding:18px",
+          "box-sizing:border-box;width:100%;max-width:none;min-width:0;margin:20px 0;padding:18px"
+        ],
+        [
+          "Documentação · v1.7.17",
+          "Documentação · v1.7.18"
+        ],
+        [
+          "Diagnóstico · 1.7.17",
+          "Diagnóstico · 1.7.18"
+        ],
+        [
+          "VERSION140='1.7.17",
+          "VERSION140='1.7.18"
+        ],
+        [
+          "## 1.7.17",
+          "## 1.7.18\\n\\n- Preferências independentes por estante em Estante e Autores.\\n- Progresso total no título de Temporadas e registro pelo ícone de cada temporada.\\n- Resenha em toda a largura da ficha, com aba visível apenas quando há texto.\\n\\n## 1.7.17"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"8129f93a4b707e805ed7abd27b095a78b4c8b44ca528a04f1424534ad3f1002b\","
+        ],
+        [
+          "### Roteiro de demonstração",
+          "### Preferências por estante\\n\\nEm Settings → Preferências, escolha Estante ou Autores. Estante inicial define onde a aba abre. Use os botões abaixo para configurar os filtros de cada mídia e de Todas separadamente. As mudanças são salvas automaticamente. Limpar Filtros afeta somente a visualização atual.\\n\\n### Roteiro de demonstração"
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"0ce9d3dd25fb6bac8c09ceb61a984063e7d219d89eeed9910fa7a39138c5af4e\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "a8a266f1127c0d02bb2a05323c00def96d5f7c7faf45c9042007d7e8b1c1948e",
+      "after": "2ff6db66e61685b27b3cffd4903a403e0df0502f2576a2f955f3b3cadefff13c",
+      "edits": [
+        [
+          "1.7.17",
+          "1.7.18"
+        ]
+      ]
+    }
+  ]
+}

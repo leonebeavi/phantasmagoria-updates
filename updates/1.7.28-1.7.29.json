@@ -1,0 +1,109 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.28",
+  "to": "1.7.29",
+  "files": [
+    {
+      "key": "core",
+      "before": "35e2ee37ab01e40fc181bdd0956aca38b168d1e15814380af9d6659fb4aa677c",
+      "after": "08eabe69ce22de65cc138eac2e0356117b3e12b1a3e56ac283b4067d93b0697b",
+      "edits": [
+        [
+          "module.exports=class Diary extends Plugin{",
+          "function phone29(){\n const p=require('obsidian').Platform\n return !!p?.isPhone&&!p.isTablet&&!(typeof navigator!=='undefined'&&(/iPad/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))\n}\nfunction precise29(old,next){\n const iso=v=>String(v||'').trim().split('/').reverse().join('-')\n return /^\\d{4}(-\\d{2})?$/.test(iso(old))&&iso(next).startsWith(iso(old)+'-')&&validLaunch(iso(next))\n}\nmodule.exports=class Diary extends Plugin{"
+        ],
+        [
+          " async onload(){",
+          " async onload(){\n if(phone29()){\n const sheet=document.createElement('style')\n sheet.textContent=`.ph-home.ph-home .ep17{grid-template-columns:46px minmax(0,1fr) 32px!important}\n.ph-home.ph-home .ph-grid{padding-inline:7px!important}\n.ph-home.ph-home :is(.sync18,.oracle121){min-width:32px!important;min-height:32px!important;padding:0!important}\n.ph-home.ph-home :is(.ep17,.rail19) button{min-height:32px!important;min-width:32px!important}\n.modal:is(.ph-form-modal,.ph-util618){max-width:calc(100vw - 12px)!important;max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;overscroll-behavior:contain}\n.modal .ph-form.ph-form .ph-foot{flex-wrap:wrap!important;gap:5px!important}\n.modal .ph-form.ph-form .ph-foot button{min-height:34px!important;max-width:100%;white-space:normal!important}\n.modal .ph-form.ph-form .query29>input:first-child{grid-column:1/-1!important;width:100%!important}\n.modal .ph-form.ph-form .query29>button{width:36px!important;height:36px!important;padding:0!important}\n@media(max-height:500px){\n.modal.ph-form-modal.ph-form-modal{display:block!important}\n.modal.ph-form-modal .modal-content.ph-form,.modal.ph-form-modal .ph-form .ph-fields{overflow:visible!important;max-height:none!important;height:auto!important;flex:none!important}\n.modal.ph-form-modal .ph-form .ph-foot{position:static!important}\n}\n@media(max-width:600px){\n.ph-home.ph-home .ep17>*{overflow-wrap:anywhere}\n.ph-home.ph-home .p11-name{font-size:14px!important;letter-spacing:normal!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.15!important}\n.ph-home.ph-home .ph-nav{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:5px!important}\n.ph-home.ph-home .ph-nav>button,.ph-home.ph-home .ph-bar:is(.p9-shelves,.authorShelves1713,.filter160)>button,.ph-home.ph-home .ph-bar.filter160>select{width:100%!important;min-width:0!important;max-width:none!important;height:36px!important;min-height:36px!important;padding-inline:3px!important}\n.ph-home.ph-home .ph-nav>button{grid-area:auto/auto/auto/span 4!important;font-size:12px!important}\n.ph-home.ph-home .ph-nav>button:nth-of-type(n+7){grid-column:span 3!important}\n.ph-home.ph-home .ph-bar:is(.p9-shelves,.authorShelves1713){display:grid!important;grid-template-columns:36px repeat(2,minmax(0,1fr))!important;gap:5px!important}\n.ph-home.ph-home .ph-bar:is(.p9-shelves,.authorShelves1713)>*{grid-area:auto!important}\n.ph-home.ph-home .ph-bar.p9-shelves>button:first-of-type{grid-area:1/1!important}\n.ph-home.ph-home .ph-bar.p9-shelves>button:nth-of-type(2){grid-area:2/1!important}\n.ph-home.ph-home .ph-bar.authorShelves1713>button:first-of-type{grid-area:1/1/3/2!important;height:100%!important}\n.ph-home.ph-home .ph-bar.p9-shelves>:is(input,.p9-search){grid-column:1/-1!important;min-height:36px}\n.ph-home.ph-home.ph-home .ph-bar.v-filters.filter160{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr)) 36px!important;gap:5px!important}\n.ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>select{grid-area:auto!important}\n.ph-home.ph-home.ph-home .ph-bar.v-filters.filter160:has(>select:last-of-type:nth-of-type(odd))>select:first-of-type{grid-column:span 2!important}\n.ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>button:first-of-type{grid-area:1/3!important}\n.ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>button:last-of-type{grid-area:2/3!important}\n.ph-home.ph-home .ph-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:12px!important}\n.ph-home.ph-home .ph-hero{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}\n.ph-home.ph-home .ph-hero>.p11-jacket{width:min(40%,150px)!important;margin-inline:auto!important}\n.ph-home.ph-home .ph-hero .ph-stats157.p7-fields:has(>:nth-child(4)){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}\n.ph-home.ph-home .workTabs17:not(.p7-docked){display:flex!important;flex-wrap:wrap!important;gap:4px!important;justify-content:center!important}\n.ph-home.ph-home .workTabs17:not(.p7-docked)>button{min-height:34px!important;min-width:34px!important}\n.ph-home.ph-home .workTabs17:not(.p7-docked)>button.tab17{flex:1 1 24%!important;order:-1;min-width:0!important;white-space:normal!important;padding:1px!important;font-size:11px!important}\n.ph-home.ph-home .workTabs17:not(.p7-docked):not(:has(.tab17:nth-of-type(6)))>button.tab17{flex-basis:30%!important}\n.ph-home.ph-home .resume650{grid-template-columns:minmax(0,1fr)!important}\n.ph-home.ph-home .ph-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}\n.ph-home.ph-home .ph-tiles :is(small,strong),.modal .echo-check{overflow-wrap:anywhere;white-space:normal!important}\n.modal.ph-form-modal.ph-form-modal{padding:12px!important}\n.modal .ph-form.ph-form .ph-line:is(.ph-four,.ph-vol,.ph-twoone){grid-template-columns:repeat(2,minmax(0,1fr))!important}\n.modal .ph-form.ph-form .ph-line>*{min-width:0}\n.modal .ph-form.ph-form :is(input:not([type=checkbox]),select,textarea){font-size:16px!important;max-width:100%}\n}\n@media(max-width:600px){\n.ph-home.ph-home .ph-bar:not(.p9-shelves):has(>input):has(>select){display:flex!important;flex-wrap:wrap!important;gap:5px!important}\n.ph-home.ph-home .ph-bar:not(.p9-shelves):has(>select)>input{flex:1 0 100%!important;min-height:36px!important}\n.ph-home.ph-home .ph-bar:has(>input)>select{flex:1 1 115px!important;max-width:100%!important;min-height:34px!important}\n.ph-home.ph-home .ph-bar:has(>input)>button{min-height:34px!important;min-width:34px!important}\n}\n`\n document.head.appendChild(sheet)\n this.register(()=>sheet.remove())\n }"
+        ],
+        [
+          " online.style.setProperty('display',show?'inline-flex':'none','important')",
+          " online.style.setProperty('display',show?'inline-flex':'none','important')\n if(phone29()){\n line.addClass('query29')\n line.style.setProperty('grid-template-columns','minmax(0,1fr) repeat('+(show?3:2)+',36px)','important')\n return\n }"
+        ],
+        [
+          "studio174:best.studio174||extra.studio174,count174:",
+          "studio174:best.studio174||extra.studio174,publisher:best.studio174||extra.studio174||best.publisher||extra.publisher,release:precise29(best.release,extra.release)?extra.release:best.release,count174:"
+        ],
+        [
+          "if(!saved.url)saved.url=x.url",
+          "if(saved.isbn&&precise29(saved.release,m.release))saved.release=m.release\n if(!saved.url)saved.url=x.url\n else if(x.url&&x.url!==saved.url&&!saved.alt)saved.alt=x.url"
+        ],
+        [
+          " const key=isbn||[m.title,m.author,m.release].join('|')",
+          " const requested=volume150(term).volume||info.volume\n const found=volume150(m.title).volume\n if(book&&!code&&+requested&&found&&+requested!==+found)return\n const key=isbn||item.identity29||[m.title,m.author,m.release,m.publisher].map(x=>folded(String(x||''))).join('|')"
+        ],
+        [
+          " const rank=item.rank||Math.min(5,brMatch(m.title,term)||1)*100+(/^978(65|85)/.test(isbn)?10:0)",
+          " const author=info.fields.author?.value.trim(),publisher=info.fields.publisher?.value.trim()\n const rank=(item.rank||Math.min(5,brMatch(m.title,term)||1)*100+(/^978(65|85)/.test(isbn)?10:0))+(book&&author&&credit179('',m.author,author)?120:0)+(book&&publisher&&m.publisher&&folded(publisher)===folded(m.publisher)?30:0)+(book&&found&&+requested===+found?100:0)"
+        ],
+        [
+          " const merge=better?old.meta:meta,base=better?meta:old.meta",
+          " const merge=better?old.meta:meta,base=better?meta:old.meta\n if(isbn&&precise29(base.release,merge.release))base.release=merge.release"
+        ],
+        [
+          " if(!booksOnly&&!code)for(const k of coverPlan(info.format,term).filter(k=>!['url','books'].includes(k)))jobs.push(catalog(k,term).then(items=>items.forEach(e=>add(e.meta,coverNames[k]))))",
+          " const family=series(info.format)?'Série':categoryOf(info.format)==='Cinema'?'Filme':info.format\n if(!book&&!code&&Object.values(mediaSources1710).includes(family)){\n const collect=hits=>hits.forEach(hit=>add(hit,hit.source,{...hit,identity29:hit,rank:hit.score}))\n jobs.push(search150({title:term,format:info.format,author:info.fields.author?.value.trim()},false,()=>seq===id,false,true,collect).then(collect))\n }else if(!booksOnly&&!code)for(const k of coverPlan(info.format,term).filter(k=>!['url','books'].includes(k)))jobs.push(catalog(k,term).then(items=>items.forEach(e=>add(e.meta,coverNames[k],e))))"
+        ],
+        [
+          " const failed=results.filter(x=>x.status==='rejected')",
+          " if(!book&&!code)return msg.setText('Nenhum resultado disponível. Tente o título original ou inclua o ano.')\n const failed=results.filter(x=>x.status==='rejected')"
+        ],
+        [
+          "assist(app,info,{meta:m,preview:true}",
+          "assist(app,info,{meta:seen.get(key).meta,preview:true}"
+        ],
+        [
+          "b.checked=key==='art'?!(item.preview&&info.hasCover):key==='format'?input.value==='Livro':!input.value",
+          "b.checked=key==='art'?!info.hasCover:!String(input.value??'').trim()||key==='release'&&precise29(input.value,value)"
+        ],
+        [
+          " const use=choices.filter(e=>e.b.checked)",
+          " const use=choices.filter(e=>e.b.checked)\n if(!use.length)return new Notice('Marque ao menos um campo para aplicar.')\n if(use.some(e=>e.key==='format'&&unit(e.value)!=='Páginas')&&use.some(e=>e.key==='total'))return new Notice('Desmarque as páginas para mudar de formato.')"
+        ],
+        [
+          " if(prev&&info.fields.currentTotal)info.fields.currentTotal.value=prev",
+          " if(info.fields.currentTotal)info.fields.currentTotal.value=use.find(e=>e.key==='total')?.value??prev??''"
+        ],
+        [
+          "Google Books',{url:isbn&&b.imageLinks",
+          "Google Books',{url:b.imageLinks"
+        ],
+        [
+          " const better=!old||rank>old.rank",
+          " const better=!old||rank>old.rank||item.identity29&&rank===old.rank"
+        ],
+        [
+          "Documentação · v1.7.28",
+          "Documentação · v1.7.29"
+        ],
+        [
+          "Diagnóstico · 1.7.28",
+          "Diagnóstico · 1.7.29"
+        ],
+        [
+          "VERSION140='1.7.28",
+          "VERSION140='1.7.29"
+        ],
+        [
+          "## 1.7.28",
+          "## 1.7.29\\n\\n- Ajustes de tela para celulares e melhorias no preenchimento inteligente.\\n\\n## 1.7.28"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"981be34097e768de92b26fe8fe5dec923409f90ca49a88cfb930d62548e38bc4\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "0bc6399d9e11cc97fae528fbddc27059e7c475406f743005e4ad3399c7bb5780",
+      "after": "455715bc316684198dbe18f6ff62217761f2bf5467aec5dc5a4cc7342072beca",
+      "edits": [
+        [
+          "1.7.28",
+          "1.7.29"
+        ]
+      ]
+    }
+  ]
+}

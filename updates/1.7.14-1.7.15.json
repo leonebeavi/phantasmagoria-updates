@@ -1,0 +1,61 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.14",
+  "to": "1.7.15",
+  "files": [
+    {
+      "key": "core",
+      "before": "5fde13322521832998c17eb163cc8c3f5e754545c5c5f4af6643913df78f493c",
+      "after": "d6de0bb11c4221e5f655ac602f12890bab30801245cdbdcd05a3d1d7fdd2b580",
+      "edits": [
+        [
+          "function focus625(vs){",
+          "function collectionArt1715(group,volumes,chosen){\n if(group.m.cover)return group\n if(!volumes.length||volumes.length<Number(group.m.total)||!volumes.every(v=>v.m.status===states[1]))return chosen\n const first=volumes.find(v=>Number(v.m.volume)===1)||volumes.find(v=>v.m.volume)||volumes[0]\n return first.m.cover&&!String(first.m.cover).includes('Sistema/Capas/')?first:chosen\n}\nfunction focus625(vs){"
+        ],
+        [
+          "cover(art,m.cover?x:chosen)",
+          "cover(art,collectionArt1715(x,volumes,chosen))"
+        ],
+        [
+          "Documentação · v1.7.14",
+          "Documentação · v1.7.15"
+        ],
+        [
+          "Diagnóstico · 1.7.14",
+          "Diagnóstico · 1.7.15"
+        ],
+        [
+          "VERSION140='1.7.14",
+          "VERSION140='1.7.15"
+        ],
+        [
+          "## 1.7.14",
+          "## 1.7.15\\n\\n- Coleções concluídas usam a capa do primeiro volume por padrão.\\n\\n## 1.7.14"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"696fe02c3571c5b9605ffd2a98f1e024f581336469a297c44c499a7a1169fe2f\","
+        ],
+        [
+          "Busque edições por título, autor, ambos ou ISBN.",
+          "Busque edições por título, autor, ambos ou ISBN. Ao concluir todos os volumes de uma coleção, a ficha volta a exibir a capa do primeiro volume. Uma capa personalizada continua tendo prioridade."
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"e3469d4f10c9bc339ed18dd2266c8a90540efa34d792ea01952738b1268819a8\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "72c40dd76fdfac50ae50078e5264af64c49ae8727228681f0f82b549d6e0bd95",
+      "after": "5a3138ca43f3588b53aa8fe41b0227d02d0f1b11578fc0ab1e216aa8082d251c",
+      "edits": [
+        [
+          "1.7.14",
+          "1.7.15"
+        ]
+      ]
+    }
+  ]
+}

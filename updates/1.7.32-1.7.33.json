@@ -1,0 +1,229 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.32",
+  "to": "1.7.33",
+  "files": [
+    {
+      "key": "core",
+      "before": "0739e08f62034a10bc7104aed15e4f6391a78ee8b521af3a10a3d9cd04b9314a",
+      "after": "ca71f9c6c02766f64842a0d5f77c9a33fdd321ee25460e860a37cdbc5dcb588e",
+      "edits": [
+        [
+          " const jobs=new Set()",
+          " const jobs=new Set()\n let interrupt33\n async function lookup33(task,ms=15000){\n let timer\n try{return await Promise.race([task,new Promise((_,reject)=>{\n interrupt33=()=>reject(Error('Busca interrompida.'))\n timer=setTimeout(()=>reject(Error('A fonte demorou. Tente novamente ou abra a ficha.')),ms)\n })])}finally{clearTimeout(timer);interrupt33=null}\n }"
+        ],
+        [
+          "box.onClose=()=>{listeners178",
+          "box.onClose=()=>{stopped=true;interrupt33?.();listeners178"
+        ],
+        [
+          " masterCheck.disabled=busy\n count.setText",
+          " masterCheck.disabled=busy\n const manual33=(n?selected():[...jobs]).filter(j=>!j.resolve).length\n if(!busy)solve.disabled=manual33===(n||jobs.size)\n solve.title=manual33?manual33+' para revisão manual. Você pode selecionar e adiar esses avisos.':''\n count.setText"
+        ],
+        [
+          "for(const j of jobs){j.run.disabled=on;",
+          "for(const j of jobs){if(j.run)j.run.disabled=on;"
+        ],
+        [
+          "if(busy){stopped=true;solve.disabled=true;return}",
+          "if(busy){stopped=true;interrupt33?.();solve.disabled=true;return}"
+        ],
+        [
+          " const list=selected()\n if(!list.length)list.push(...jobs)",
+          " const subset=selected()\n const targets=subset.length?subset:[...jobs]\n const list=targets.filter(j=>j.resolve)\n const manual=targets.length-list.length"
+        ],
+        [
+          " if(!await ask(core.app,'Resolver em lote?',list.length+' fichas. Completar autores e buscar sinopses em português, com alternativa em inglês para edições em inglês. Apenas campos vazios serão preenchidos. Os demais alertas ficam para revisão manual.'))return",
+          " if(!await ask(core.app,'Resolver em lote?',list.length+' alerta(s) com correção automática. Buscar dados ausentes, capas e sinopses, completar autores e ajustar totais de volumes inconsistentes. Resultados ambíguos ficam pendentes.'+(manual?' Outros '+manual+' exigem revisão manual.':'')))return"
+        ],
+        [
+          " if(await j.resolve(true))saved++",
+          " if(!jobs.has(j)){saved++;continue}\n try{if(await j.resolve(true))saved++}catch(e){j.detail.setText(e.message)}\n await new Promise(r=>setTimeout(r,0))"
+        ],
+        [
+          "+(list.length-saved)+' pendentes'",
+          "+(list.length-saved)+' pendentes'+(manual?' · '+manual+' manuais':'')"
+        ],
+        [
+          " const done=message=>{row.remove();errors--;recount();stamp.setText(message);core.refresh()}",
+          " const check=checkbox(actions,'Selecionar aviso de '+name)\n actions.prepend(check);check.onchange=sync\n const job={check,name,issue,detail}\n jobs.add(job)\n const automatic33=person||text==='Sem sinopse'||f&&['work','collection'].includes(by.get(f.path)?.m.type)&&(text.startsWith('Falta preencher · ')||text==='Capa ausente'||text==='Volumes acima do total')\n if(!automatic33)detail.setText(text+' · Revisão manual')\n const done=message=>{jobs.delete(job);row.remove();errors--;recount();sync();stamp.setText(message);if(!busy)core.refresh()}"
+        ],
+        [
+          " const check=checkbox(actions,'Selecionar '+name)\n actions.prepend(check);check.onchange=sync\n",
+          ""
+        ],
+        [
+          " const job={check,run,resolve,name,issue,file:person?null:f,finish:()=>{if(jobs.delete(job)){row.remove();errors--;recount();sync()}}}",
+          " Object.assign(job,{run,resolve,file:person?null:f,finish:()=>{if(jobs.delete(job)){row.remove();errors--;recount();sync()}}})"
+        ],
+        [
+          " jobs.add(job)\n if(!person){",
+          " if(!person){"
+        ],
+        [
+          " const toggle=button(actions,'Resolver',async()=>{\n if(busy||!ready||toggle.disabled)return",
+          " const toggle=button(actions,'Resolver',async()=>{\n if(busy||!ready||toggle.disabled)return\n stopped=false;lock(true)\n try{await repair33(false)}finally{solve.disabled=false;lock(false);core.refresh()}\n },true)\n Object.assign(job,{run:toggle,resolve:repair33})\n async function repair33(bulk){\n let valid33=true"
+        ],
+        [
+          "const active=()=>root.isConnected&&row.isConnected&&f.path===path170",
+          "const active=()=>valid33&&!stopped&&root.isConnected&&row.isConnected&&f.path===path170"
+        ],
+        [
+          " toggle.disabled=true;toggle.setText('Buscando…');lock(true);solve.disabled=true",
+          " toggle.setText('Buscando…');detail.setText(text+' · Consultando fontes…')"
+        ],
+        [
+          " const seed={title,isbn:m.isbn,author:authors.join('; '),format:m.format}",
+          " const seed={title,isbn:m.isbn,author:authors.join('; '),format:m.format}\n const media33=!id&&!!unitMedia33(m.format)\n if(media33)seed.isbn=''\n function unitMedia33(fmt){return series(fmt)||['Cinema','Música','Jogos','Vídeos','Podcasts'].includes(categoryOf(fmt))||fmt==='Audiolivro'}"
+        ],
+        [
+          " if(id)return isbnBR(h.isbn)===id\n const parsed=volume150(h.title)",
+          " if(id)return isbnBR(h.isbn)===id\n if(media33){\n if(h.format!==m.format||![h.title,h.original,...(h.names33||[])].some(n=>n&&words1710(n)===words1710(title)))return false\n const year=launch(m.release).slice(0,4),hy=launch(h.release).slice(0,4)\n if(year&&hy&&year!==hy)return false\n if(m.mal174&&h.mal174&&+m.mal174!==+h.mal174)return false\n if(m.format==='Anime'&&missing.includes('autoria')&&!h.original31)return false\n if(authors.length&&h.author&&!authors.every(a=>authorsOf(h.author).some(b=>norm(a)===norm(b))))return false\n return !!(year&&hy||m.mal174&&h.mal174||authors.length&&h.author||h.original31&&words1710(title).length>3&&hy)\n }\n const parsed=volume150(h.title)"
+        ],
+        [
+          "if(m.publisher&&h.publisher&&brWords(m.publisher).replaceAll(' ','')!==brWords(h.publisher).replaceAll(' ',''))",
+          "if(m.publisher&&h.publisher&&signature30(case178(m.publisher,'publisher'))!==signature30(case178(h.publisher,'publisher')))"
+        ],
+        [
+          "const hits=verified?[local]:(await search150(seed,true,active)).filter(safe)",
+          "let raw33=[]\n if(m.format==='Anime'&&media33&&missing.length===1&&missing[0]==='autoria'){\n try{\n const rows33=await lookup33(catalog('ani31',title),7000)\n raw33=rows33.map(x=>({...import178(x.meta),format:'Anime',names33:x.names})).filter(safe)\n }catch(e){if(!active())throw e}\n }\n if(!active())return false\n if(!raw33.length)raw33=verified?[local]:await lookup33(search150(seed,true,active,false,true),19500)\n const hits=raw33.filter(safe)\n if(media33&&new Set(hits.map(h=>launch(h.release).slice(0,4)).filter(Boolean)).size>1)throw Error('Mais de um lançamento. Confira o ano na ficha.')"
+        ],
+        [
+          "if(!data.length)throw Error('Não encontrei uma edição segura. Confira a ficha pela seta.')",
+          "if(!data.length)throw Error(!raw33.length?'Nenhum resultado das fontes. Tente novamente.':media33?'Sem correspondência segura. Confira o título e o ano em Completar.':'Não encontrei uma edição segura. Confira o ISBN.')"
+        ],
+        [
+          "const vals=data.map(h=>h[k]).filter(Boolean)\n return new Set(vals.map(brWords))",
+          "const vals=data.map(h=>h[k]).filter(Boolean)\n return new Set(vals.map(words1710))"
+        ],
+        [
+          "const hit={...m,format,url:x.url,alt:x.alt,source:coverNames[key],score,exact:literal",
+          "const hit={...m,names33:names,format,url:x.url,alt:x.alt,source:coverNames[key],score,exact:literal"
+        ],
+        [
+          "const blob=await image150({...hit,alt:hit.alt||(isbn?'https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false':'')})",
+          "const blob=await lookup33(image150({...hit,alt:hit.alt||(isbn?'https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false':'')}))"
+        ],
+        [
+          " const art=await crop(core.app,blob,{auto150:true})\n if(art instanceof Blob&&active())",
+          " const art=await lookup33(crop(core.app,blob,{auto150:true}))\n if(art instanceof Blob&&active())"
+        ],
+        [
+          "if((data.type==='obra'?'work':data.type)!==type||data.phExample161)changed()",
+          "if(!active()||(data.type==='obra'?'work':data.type)!==type||data.phExample161)changed()"
+        ],
+        [
+          "'position','title','format','volume','collection']",
+          "'position','title','format','volume','collection','release','mal174']"
+        ],
+        [
+          " core.refresh()\n const next={...m,...patch}",
+          " const next={...m,...patch}"
+        ],
+        [
+          " }catch(e){detail.setText(text+' · '+e.message)}\n finally{toggle.disabled=false;toggle.setText('Resolver');solve.disabled=false;lock(false)}\n },true)",
+          " return !left.length\n }catch(e){detail.setText(text+' · '+e.message);return false}\n finally{valid33=false;toggle.setText('Resolver');if(stopped&&jobs.has(job))detail.setText(text+' · Busca interrompida.')}\n }"
+        ],
+        [
+          " lock(true);solve.disabled=true;run.setText('Buscando…')",
+          " stopped=false;lock(true);run.setText('Buscando…')"
+        ],
+        [
+          "const left=await complete666(core,person.key===folded(name)?name:person.key,f,()=>row.isConnected&&(!bulk||!stopped),report)",
+          "let live33=true,left\n try{left=await lookup33(complete666(core,person.key===folded(name)?name:person.key,f,()=>live33&&row.isConnected&&!stopped,report),22000)}finally{live33=false}"
+        ],
+        [
+          "const result=await summaries625.get(JSON.stringify(q))?.job||await find625(q,true)",
+          "const current33=forFile178(kind,by.get(f.path).m,f,rows)\n const result=await lookup33(find625(current33,true),22000)"
+        ],
+        [
+          "if(!row.isConnected||bulk&&stopped)return\n await auto179(core,f,q,result)",
+          "if(!row.isConnected||stopped)return\n await auto179(core,f,current33,result)"
+        ],
+        [
+          " for(const {f,m} of rows)try{",
+          " let scanned33=0\n for(const {f,m} of rows)try{\n if(!root.isConnected)return\n let raw33\n if(++scanned33%25===0){stamp.setText(scanned33+' / '+rows.length+' fichas');await new Promise(r=>setTimeout(r,0))}"
+        ],
+        [
+          " if(!String(m.summary??'').trim()){\n const disk=splitDoc(await v.read(f)).m",
+          " raw33=m.type==='work'&&!String(m.summary??'').trim()?await v.read(f):null\n if(!String(m.summary??'').trim()){\n const disk=splitDoc(raw33??await v.read(f)).m"
+        ],
+        [
+          "const list=history(splitDoc(await v.cachedRead(f)).body).sort(order),last=list[0]",
+          "const list=history(splitDoc(raw33??await v.cachedRead(f)).body).sort(order),last=list[0]"
+        ],
+        [
+          " const recount=()=>info.setText(rows.length",
+          " let dirty33=false\n const recount=()=>info.setText(rows.length"
+        ],
+        [
+          "if(saved)core.refresh()",
+          "if(saved||dirty33)core.refresh()"
+        ],
+        [
+          " if(patch.creator)queue666(core,{creator:patch.creator})",
+          " dirty33=true\n if(patch.creator)queue666(core,{creator:patch.creator})"
+        ],
+        [
+          "const check=checkbox(actions,'Selecionar aviso de '+name)",
+          "const check=checkbox(actions,'Selecionar aviso de '+name+' · '+issue.reason.split(' · ')[0])"
+        ],
+        [
+          "if(!automatic33)detail.setText(text+' · Revisão manual')",
+          "if(!automatic33)detail.setText(text+' · Revisão manual')\n title.style.overflowWrap='anywhere';title.style.minWidth='0'"
+        ],
+        [
+          " }catch(e){detail.setText(text+' · '+e.message);return false}\n finally{valid33",
+          " }catch(e){\n detail.setText(text+' · '+e.message)\n if(!stopped&&!job.edit33)job.edit33=button(actions,'Editar ficha',()=>new Entry(core,type,f).open())\n return false\n }\n finally{valid33"
+        ],
+        [
+          " const current33=forFile178(kind,by.get(f.path).m,f,rows)",
+          " const current33=forFile178(kind,by.get(f.path).m,f,rows)\n if(stopped||!root.isConnected)return false"
+        ],
+        [
+          " let scanned33=0\n for(const {f,m} of rows)try{\n if(!root.isConnected)return\n let raw33\n if(++scanned33%25===0){stamp.setText(scanned33+' / '+rows.length+' fichas');await new Promise(r=>setTimeout(r,0))}",
+          " const reads33=new Map()\n for(const [i33,{f,m}] of rows.entries())try{\n if(!root.isConnected)return\n if(i33%6===0){\n if(i33%24===0){\n stamp.setText(i33+' / '+rows.length+' fichas')\n await new Promise(r=>setTimeout(r,0))\n }\n reads33.clear()\n await Promise.all(rows.slice(i33,i33+6).map(async({f,m})=>{\n if(!['work','collection'].includes(m.type))return\n const summary33=!!String(m.summary??'').trim()\n if(summary33&&m.type==='collection')return\n try{reads33.set(f,splitDoc(await (summary33?v.cachedRead(f):v.read(f))))}\n catch(e){reads33.set(f,{failed:e})}\n }))\n if(!root.isConnected)return\n }\n const disk33=reads33.get(f)\n if(disk33?.failed)throw disk33.failed"
+        ],
+        [
+          " raw33=m.type==='work'&&!String(m.summary??'').trim()?await v.read(f):null\n if(!String(m.summary??'').trim()){\n const disk=splitDoc(raw33??await v.read(f)).m",
+          " if(!String(m.summary??'').trim()){\n const disk=disk33.m"
+        ],
+        [
+          "history(splitDoc(raw33??await v.cachedRead(f)).body)",
+          "history(disk33.body)"
+        ],
+        [
+          "Documentação · v1.7.32",
+          "Documentação · v1.7.33"
+        ],
+        [
+          "Diagnóstico · 1.7.32",
+          "Diagnóstico · 1.7.33"
+        ],
+        [
+          "VERSION140='1.7.32",
+          "VERSION140='1.7.33"
+        ],
+        [
+          "## 1.7.32",
+          "## 1.7.33\\n\\n- Diagnóstico com seleção unificada, correções em lote e busca de autoria por mídia.\\n\\n## 1.7.32"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"59dcee1fa54052103696fe635467724b63ab5706a6d9b3d72fde4750c0d28faf\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "04b94c9a37c4e2c30ff0e2a503f892ac5f9dbb9455aa3d120a9ea45826568fac",
+      "after": "67e351ae75a62899b4ee52fbe61bca41ed0f0acf69a78781c5bc11ca383099ff",
+      "edits": [
+        [
+          "1.7.32",
+          "1.7.33"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.27",
+  "to": "1.7.28",
+  "files": [
+    {
+      "key": "core",
+      "before": "d3bfacc9d8b219a83bcfd1183b360ebd6bf01bc6adb21a433faf64add68d61ef",
+      "after": "35e2ee37ab01e40fc181bdd0956aca38b168d1e15814380af9d6659fb4aa677c",
+      "edits": [
+        [
+          "==='Anime'?'Estúdio de animação':'Autoria ou Canal'",
+          "==='Anime'?'Autor':'Autoria ou Canal'"
+        ],
+        [
+          "==='Anime'?'Estúdio de animação':'Autor principal primeiro'",
+          "==='Anime'?'Autor':'Autor principal primeiro'"
+        ],
+        [
+          "==='Anime'?'Estúdio de animação':'Autoria'",
+          "==='Anime'?'Autor':'Autoria'"
+        ],
+        [
+          " fmt.addEventListener('change',()=>{if(m.format==='Anime'&&m.author&&!m.studio174)author174.value=m.author=''})\n",
+          ""
+        ],
+        [
+          "const author=[...new Set((b.studios",
+          "const studio174=[...new Set((b.studios"
+        ],
+        [
+          "studio174:author,author,count174:",
+          "studio174,publisher:studio174,count174:"
+        ],
+        [
+          "if(info.format==='Anime')m={...m,format:'Anime',author:m.studio174||''}",
+          "if(info.format==='Anime')m={...m,format:'Anime',publisher:m.studio174||m.publisher||''}"
+        ],
+        [
+          " m.author=m.studio174||''",
+          " m.publisher=m.studio174||m.publisher||''"
+        ],
+        [
+          "author:format==='Anime'?hit.studio174||seed.author||'':take('author'),publisher:take('publisher')",
+          "author:take('author'),publisher:format==='Anime'?seed.publisher||hit.studio174||hit.publisher||'':take('publisher')"
+        ],
+        [
+          "if(!m.creator&&data.studio174)m.creator=data.studio174",
+          "if(!m.publisher&&data.studio174)m.publisher=data.studio174"
+        ],
+        [
+          " const prior=x.creator,data=await episodes174(x)\n if(data.studio174&&x.creator&&words1710(String(x.creator))!==words1710(data.studio174)){\n if(await ask(core.app,'Usar estúdio de animação?', 'Substituir '+x.creator+' por '+data.studio174+' na autoria deste anime?'))x.creator=data.studio174\n }\n if(!data.seasons&&(!data.studio174||x.creator===prior&&x.creator))throw Error('Nenhuma temporada confirmada. Confira o título e o ano.')\n",
+          " const data=await episodes174(x)\n if(!data.seasons&&(!data.studio174||x.publisher))throw Error('Nenhuma temporada confirmada. Confira o título e o ano.')\n"
+        ],
+        [
+          " if(x.creator!==prior&&data.studio174)queue666(core,x)\n",
+          ""
+        ],
+        [
+          "   author.value=item.author||'';publisher.value=item.publisher||''",
+          "   if(format.value==='Anime'){\n    author.value=author.value.trim()||item.author||''\n    publisher.value=publisher.value.trim()||item.studio174||item.publisher||''\n   }else{author.value=item.author||'';publisher.value=item.publisher||''}"
+        ],
+        [
+          "'Anime',studio+'; '+studio2,'Dois irmãos cultivam flores que guardam os sonhos de quem já partiu.',{",
+          "'Anime','','Dois irmãos cultivam flores que guardam os sonhos de quem já partiu.',{publisher:studio+'; '+studio2,"
+        ],
+        [
+          "'Anime',studio,'A cada badalada, uma casa da vila apaga as luzes.',{",
+          "'Anime','','A cada badalada, uma casa da vila apaga as luzes.',{publisher:studio,"
+        ],
+        [
+          "Documentação · v1.7.27",
+          "Documentação · v1.7.28"
+        ],
+        [
+          "Diagnóstico · 1.7.27",
+          "Diagnóstico · 1.7.28"
+        ],
+        [
+          "VERSION140='1.7.27",
+          "VERSION140='1.7.28"
+        ],
+        [
+          "## 1.7.27",
+          "## 1.7.28\\n\\n- Animes têm campos separados para Autor e Editora ou Estúdio. Atualizar episódios preserva a autoria.\\n\\n## 1.7.27"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"1af274a54e975fea7488bd094b4c02667dba43f513f2d13b0c7db066b19f8634\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "b90f021c8d546ac19628fe83de30880adb3943c2d9f8bcaeedc576b307392049",
+      "after": "0bc6399d9e11cc97fae528fbddc27059e7c475406f743005e4ad3399c7bb5780",
+      "edits": [
+        [
+          "1.7.27",
+          "1.7.28"
+        ]
+      ]
+    }
+  ]
+}

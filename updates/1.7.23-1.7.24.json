@@ -1,0 +1,149 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.23",
+  "to": "1.7.24",
+  "files": [
+    {
+      "key": "core",
+      "before": "5ca7270817b42721bb9201856d7f5a89ea3ccab1c3219060971beb9a21790ad5",
+      "after": "d5b85a5b823b103fa87f17689365916b9b4b87406eaf5045bb668e113b76f10c",
+      "edits": [
+        [
+          " refresh(){clearTimeout(this.timer);this.timer=setTimeout(()=>this.panels.forEach(p=>this.draw(p)),180)}",
+          " watch24(p){\n const sc=p.view?p.el.parentElement:p.el.closest?.('.markdown-preview-view, .cm-scroller')\n if(!sc||sc===p.sc24)return\n p.release24?.()\n p.sc24=sc\n const moving=()=>{p.until24=Date.now()+180}\n sc.addEventListener('scroll',moving,{passive:true})\n const visible=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{\n if(entries[0]?.contentRect.width>0&&p.dirty24)this.queue24(p)\n })\n visible?.observe(p.el)\n p.release24=()=>{\n sc.removeEventListener('scroll',moving)\n visible?.disconnect()\n clearTimeout(p.wait24)\n p.wait24=null;p.sc24=null;p.dirty24=false\n }\n }\n queue24(p){\n if(!this.panels.has(p))return\n p.dirty24=true\n if(p.wait24!=null)return\n const flush=()=>{\n p.wait24=null\n if(!p.dirty24||!this.panels.has(p)||!p.el.isConnected)return\n const delay=(p.until24||0)-Date.now()\n if(delay>0){p.wait24=setTimeout(flush,delay);return}\n if(p.el.getClientRects&&!p.el.getClientRects().length)return\n const sc=p.sc24\n const y=sc?.scrollTop||0\n const hold=y>0&&!p.view&&['Diário','Cronologia'].includes(p.tab)\n if(hold&&!p.hold24){\n p.hold24={min:p.el.style.minHeight}\n p.el.style.minHeight=p.el.offsetHeight+'px'\n }\n try{this.draw(p)}catch(err){this.releaseHeight24(p);console.error(err);return}\n if(y>0&&sc.scrollTop!==y)sc.scrollTop=y\n }\n p.wait24=setTimeout(flush,0)\n }\n releaseHeight24(p){\n if(p.hold24){p.el.style.minHeight=p.hold24.min;delete p.hold24}\n }\n refresh(){\n clearTimeout(this.timer)\n this.timer=setTimeout(()=>{for(const p of this.panels)this.queue24(p)},180)\n }"
+        ],
+        [
+          "this.readers.delete(leaf);this.panels.delete(p);",
+          "p.release24?.();this.readers.delete(leaf);this.panels.delete(p);"
+        ],
+        [
+          "child.onunload=()=>{panel.md",
+          "child.onunload=()=>{panel.release24?.();this.releaseHeight24(panel);panel.md"
+        ],
+        [
+          "this.register(()=>clearTimeout(this.timer));",
+          "this.register(()=>{clearTimeout(this.timer);for(const p of this.panels){p.release24?.();this.releaseHeight24(p)}});"
+        ],
+        [
+          "wide=next;this.draw(p)",
+          "wide=next;this.queue24(p)"
+        ],
+        [
+          " draw(p){\n\n const {el:root,tab}=p;",
+          " draw(p){\n p.dirty24=false\n this.watch24(p)\n if(p.view||!['Diário','Cronologia'].includes(p.tab))this.releaseHeight24(p)\n const {el:root,tab}=p;"
+        ],
+        [
+          " ready=true;paint();restore()",
+          " if(p.md!==owner)return\n ready=true;paint();this.releaseHeight24(p);restore()"
+        ],
+        [
+          " ready=true;paint()\n const pending=",
+          " if(p.md!==owner)return\n ready=true;paint();this.releaseHeight24(p)\n const pending="
+        ],
+        [
+          " if(p.md===owner&&q.value)paint();;restore()",
+          " if(p.md!==owner)return\n if(q.value)paint()\n restore()"
+        ],
+        [
+          "function vivid155(img){",
+          "function vivid155(img){\n img.decoding='async'"
+        ],
+        [
+          " fit()\n if(typeof ResizeObserver!=='undefined'){\n observer=new ResizeObserver(fit);observer.observe(dest)\n }",
+          " if(typeof ResizeObserver!=='undefined'){\n let width=-1,height=-1\n const ro=observer=new ResizeObserver(([entry])=>{\n if(observer!==ro||inner.parentElement!==dest||!dest.isConnected){ro.disconnect();return}\n const r=entry.contentRect\n if(!r.width||!r.height||width===r.width&&height===r.height)return\n width=r.width;height=r.height;fit()\n })\n ro.observe(dest)\n owner.register?.(()=>ro.disconnect())\n }else fit()"
+        ],
+        [
+          " if(inner.parentElement!==dest||(!covered&&!long))return",
+          " if(inner.parentElement!==dest||!dest.isConnected||(!covered&&!long))return"
+        ],
+        [
+          " for(const x of show.slice(0,p.limit))poster158(host,x) ",
+          " const append24=start=>{for(const x of show.slice(start,p.limit))poster158(host,x)}\n append24(0)"
+        ],
+        [
+          " if(show.length>p.limit)button(results.createDiv({cls:'ph-bar'}),'Ver Mais',()=>{p.limit+=60;redraw()})",
+          " if(show.length>p.limit){\n const more=results.createDiv({cls:'ph-bar'})\n button(more,'Ver Mais',()=>{\n const start=p.limit;p.limit+=60;append24(start)\n if(p.limit>=show.length)more.remove()\n })\n }"
+        ],
+        [
+          " for(const a of found.slice(0,p.limit))avatar160(grid,a,()=>profile(authorId(a)))",
+          " const append24=start=>{for(const a of found.slice(start,p.limit))avatar160(grid,a,()=>profile(authorId(a)))}\n append24(0)"
+        ],
+        [
+          " if(found.length>p.limit)button(out,'Ver Mais',()=>{p.limit+=60;paint()})",
+          " if(found.length>p.limit){\n const more=button(out,'Ver Mais',()=>{\n const start=p.limit;p.limit+=60;append24(start)\n if(p.limit>=found.length)more.remove()\n })\n }"
+        ],
+        [
+          " const current=lookup(p.path),redraw=()=>this.draw(p);",
+          " const current=lookup(p.path),redraw=()=>this.draw(p)\n let slice24=Date.now()\n const yield24=async()=>{\n if(Date.now()-slice24<8)return\n await new Promise(resolve=>setTimeout(resolve,0))\n slice24=Date.now()\n }"
+        ],
+        [
+          " for(const x of works){\n if(p.md!==owner)return;\n if(events.length===6",
+          " for(const x of works){\n await yield24()\n if(p.md!==owner)return;\n if(events.length===6"
+        ],
+        [
+          " for(const x of works){\n if(p.md!==owner)return;\n try{const rows=history(splitDoc(await cached(x.f)).body);\n if(!rows.length",
+          " for(const x of works){\n await yield24()\n if(p.md!==owner)return;\n try{const rows=history(splitDoc(await cached(x.f)).body);\n if(!rows.length"
+        ],
+        [
+          "for(let j=0;j<ns.length;j+=8){if(owner!==p.md)",
+          "for(let j=0;j<ns.length;j+=8){await yield24();if(owner!==p.md)"
+        ],
+        [
+          "for(let i=0;i<works.length;i+=8){\n if(p.md!==owner)return;\n await Promise.all(works.slice(i,i+8)",
+          "for(let i=0;i<works.length;i+=8){await yield24();\n if(p.md!==owner)return;\n await Promise.all(works.slice(i,i+8)"
+        ],
+        [
+          "for(let j=0;j<pending.length;j+=8){\n if(p.md!==owner)return;",
+          "for(let j=0;j<pending.length;j+=8){await yield24();\n if(p.md!==owner)return;"
+        ],
+        [
+          "const diaryText15=(card,dest,source,path,owner,token=path)=>{",
+          " const fits24=new Set()\n const clearFits24=()=>{for(const ro of fits24)ro.disconnect();fits24.clear()}\n p.md.register?.(clearFits24)\nconst diaryText15=(card,dest,source,path,owner,token=path)=>{"
+        ],
+        [
+          " observer?.disconnect()\n dest.classList",
+          " observer?.disconnect();fits24.delete(observer)\n dest.classList"
+        ],
+        [
+          " owner.register?.(()=>ro.disconnect())",
+          " fits24.add(ro)"
+        ],
+        [
+          " out.empty();\n const rows=byFormat(events)",
+          " clearFits24();out.empty();\n const rows=byFormat(events)"
+        ],
+        [
+          "Documentação · v1.7.23",
+          "Documentação · v1.7.24"
+        ],
+        [
+          "Diagnóstico · 1.7.23",
+          "Diagnóstico · 1.7.24"
+        ],
+        [
+          "VERSION140='1.7.23",
+          "VERSION140='1.7.24"
+        ],
+        [
+          "## 1.7.23",
+          "## 1.7.24\\n\\n- Rolagem · atualizações adiadas durante a rolagem e em abas ocultas, carregamento incremental na Estante e em Autores e menos medições no Diário.\\n\\n## 1.7.23"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"8c312b64aef8928fbe1154fbcd477fdf0b1f18af8012971c3f88cf5444d28587\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "b4bac7af5435cab1f39e62c50968e666888c938347b3390b2233e8550c1032be",
+      "after": "75c8ffb5f143b228ff2a53fe3ac643a468702d8ea20047cd0f527ed2a77bcb10",
+      "edits": [
+        [
+          "1.7.23",
+          "1.7.24"
+        ]
+      ]
+    }
+  ]
+}

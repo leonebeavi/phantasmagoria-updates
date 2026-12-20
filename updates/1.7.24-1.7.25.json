@@ -1,0 +1,213 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.24",
+  "to": "1.7.25",
+  "files": [
+    {
+      "key": "core",
+      "before": "d5b85a5b823b103fa87f17689365916b9b4b87406eaf5045bb668e113b76f10c",
+      "after": "9d01c5366e7a403d1f416945b62f584663902faf9233e4b278e9e49d2cdee256",
+      "edits": [
+        [
+          "const collect=f=>true;",
+          "const collect=f=>['Livro','Conto','Poesia','Mangá','Quadrinho','Graphic novel','Jogo','Jogo de tabuleiro'].includes(f)\nconst wish25=m=>collect(m.format)&&!!m.wishlist\nconst shelf25=name=>['Todas','Biblioteca','Ludoteca'].includes(name)\nconst group25=(m,vs)=>vs.length?vs.some(x=>collect(x.m.format)):collect(m.format||'Livro')\nfunction release25(m,today=date()){\n const d=launch(m.release)\n if(!d||!validLaunch(d))return -1\n if(d===today)return 0\n return d>today.slice(0,d.length)?1:-1\n}\nfunction launches25(works,today){\n return works.filter(x=>release25(x.m,today)>=0).sort((a,b)=>launch(a.m.release).padEnd(10,'9').localeCompare(launch(b.m.release).padEnd(10,'9')))\n}\nconst gray25=m=>release25(m)>0||collect(m.format)&&!m.owned\nconst show25=(m,filter)=>!collect(m.format)||filter==='Tenho'&&m.owned||filter==='Wishlist'&&m.wishlist||!['Tenho','Wishlist'].includes(filter)\n"
+        ],
+        [
+          " ['collection','Acervo',['Todos','Tenho','Wishlist']],",
+          " ...(shelf25(chosen)?[['collection','Acervo',['Todos','Tenho','Wishlist']]]:[]),"
+        ],
+        [
+          "return {platform15:'',format8:",
+          "return {collection:'Todos',platform15:'',format8:"
+        ],
+        [
+          " dropdown('Acervo',",
+          " if(shelf25(chosen))dropdown('Acervo',"
+        ],
+        [
+          "(p.collection==='Tenho'?x.m.owned:p.collection==='Wishlist'?x.m.wishlist:true)",
+          "show25(x.m,p.collection)"
+        ],
+        [
+          " if(type!=='collection')return (works.find(x=>x.f.path===core.settings.focus9)||works.find(x=>x.m.status===states[0]&&!x.m.wishlist)||works[0])?.f",
+          " if(type!=='collection')return (works.find(x=>x.f.path===core.settings.focus9)||works.find(x=>x.m.status===states[0]&&!wish25(x.m))||works[0])?.f"
+        ],
+        [
+          " return recent(vs.filter(x=>x.m.status===states[0]&&!x.m.wishlist),changed)||",
+          " return recent(vs.filter(x=>x.m.status===states[0]&&!wish25(x.m)),changed)||"
+        ],
+        [
+          " const active=works.filter(x=>x.m.status==='Em andamento'&&!x.m.wishlist);",
+          " const active=works.filter(x=>x.m.status==='Em andamento'&&!wish25(x.m));"
+        ],
+        [
+          " const eligible=works.filter(w=>!w.m.wishlist&&w.f.path!==focus.f.path)",
+          " const eligible=works.filter(w=>!wish25(w.m)&&w.f.path!==focus.f.path)"
+        ],
+        [
+          " const show=works.filter(x=>(!p.favShelf160||favorite(x))&&(!p.author126||people.get(idx177.key(p.author126))?.books.includes(x))&&fits(x,p.query9)&&(chosen!=='Ludoteca'||!p.platform15||p.platform15===x.m.platform)&&(!p.format8||x.m.format===p.format8||game(x.m.format)&&x.m.platform===p.format8)&&(chosen==='Todas'||shelf(x.m.format)===chosen)&&(!p.status||p.status===x.m.status&&!(p.status===states[0]&&x.m.wishlist))&&(!p.finished||x.m.status==='Concluído'&&String(x.m.date).startsWith(p.finished))&&(!p.category||p.category==='Tudo'||p.category===x.m.category)&&show25(x.m,p.collection));",
+          " const show=works.filter(x=>(!p.favShelf160||favorite(x))&&(!p.author126||people.get(idx177.key(p.author126))?.books.includes(x))&&fits(x,p.query9)&&(chosen!=='Ludoteca'||!p.platform15||p.platform15===x.m.platform)&&(!p.format8||x.m.format===p.format8||game(x.m.format)&&x.m.platform===p.format8)&&(chosen==='Todas'||shelf(x.m.format)===chosen)&&(!p.status||p.status===x.m.status&&!(p.status===states[0]&&wish25(x.m)))&&(!p.finished||x.m.status==='Concluído'&&String(x.m.date).startsWith(p.finished))&&(!p.category||p.category==='Tudo'||p.category===x.m.category)&&show25(x.m,p.collection));"
+        ],
+        [
+          "if(!m.wishlist)return",
+          "if(!wish25(m))return"
+        ],
+        [
+          " if(m.wishlist){",
+          " if(wish25(m)){"
+        ],
+        [
+          "if(x?.m.type==='work'&&!x.m.owned)",
+          "if(x?.m.type==='work'&&gray25(x.m))"
+        ],
+        [
+          "const old=(wish&&state.value",
+          "const old=(collect(format.value)&&wish&&state.value"
+        ],
+        [
+          "m.status=wish&&state.value",
+          "m.status=collect(m.format)&&wish&&state.value"
+        ],
+        [
+          "rating:score(),owned,wishlist:wish,isbn:",
+          "rating:score(),...(collect(format.value)?{owned,wishlist:wish}:{}),isbn:"
+        ],
+        [
+          "const status=m.acervo==='Wishlist'?",
+          "const status=collect(m.format)&&m.acervo==='Wishlist'?"
+        ],
+        [
+          "cover,status,owned:m.acervo==='Tenho',wishlist:m.acervo==='Wishlist'}",
+          "cover,status,...(collect(m.format)?{owned:m.acervo==='Tenho',wishlist:m.acervo==='Wishlist'}:{})}"
+        ],
+        [
+          " state.disabled=m.acervo==='Wishlist';",
+          " ac.parentElement.hidden=!collect(m.format)\n ac.parentElement.style.setProperty('display',collect(m.format)?'grid':'none','important')\n g.style.setProperty('grid-template-columns',collect(m.format)?'1fr 1fr':'1fr','important')\n state.disabled=collect(m.format)&&m.acervo==='Wishlist';"
+        ],
+        [
+          " all.onchange=()=>{if(all.selectedIndex){for(const x of list)x.m.acervo=all.value;review()}}",
+          " if(!list.some(x=>collect(x.m.format)))all.style.setProperty('display','none','important')\n all.onchange=()=>{if(all.selectedIndex){for(const x of list)if(collect(x.m.format))x.m.acervo=all.value;review()}}"
+        ],
+        [
+          "m.format,m.publisher,m.acervo",
+          "m.format,m.publisher,collect(m.format)&&m.acervo"
+        ],
+        [
+          "lib.hidden=!collect(format.value);",
+          "lib.hidden=!collect(format.value);lib.style.setProperty(\"display\",lib.hidden?\"none\":\"block\",\"important\");"
+        ],
+        [
+          " field(stats,'Acervo',String(a.books.filter(x=>x.m.owned).length),P,null,'bookmark')",
+          " const physical25=a.books.filter(x=>collect(x.m.format))\n if(physical25.length===a.books.length&&physical25.length)field(stats,'Acervo',String(physical25.filter(x=>x.m.owned).length),P,null,'bookmark')\n else field(stats,'Obras',String(a.books.length),P,null,'library')"
+        ],
+        [
+          "if(!f||!plan.blank.length",
+          "if(!group25(m,vs)||!f||!plan.blank.length"
+        ],
+        [
+          "fmt.onchange=()=>platform.parentElement.hidden=!game(fmt.value);fmt.onchange()",
+          "fmt.onchange=()=>{platform.parentElement.hidden=!game(fmt.value);ac.parentElement.hidden=!collect(fmt.value);second.style.gridTemplateColumns=collect(fmt.value)?'1fr 1fr':'1fr'}"
+        ],
+        [
+          " for(const el of [fmt,platform,numbers,creator,ac])",
+          " fmt.onchange()\n for(const el of [fmt,platform,numbers,creator,ac])"
+        ],
+        [
+          "owned:ac.value==='Tenho',wishlist:ac.value==='Wishlist'",
+          "...(collect(fmt.value)?{owned:ac.value==='Tenho',wishlist:ac.value==='Wishlist'}:{})"
+        ],
+        [
+          "if(!x?.m.owned)gaps.push(i)",
+          "if(!x||collect(x.m.format||'Livro')&&!x.m.owned)gaps.push(i)"
+        ],
+        [
+          "if(!next&&x?.m.owned&&",
+          "if(!next&&x&&(x.m.owned||x.m.format&&!collect(x.m.format))&&"
+        ],
+        [
+          "x.m.total?'Acervo Completo':'Em Dia'",
+          "x.m.total&&group25(x.m,vs)?'Acervo Completo':'Em Dia'"
+        ],
+        [
+          "vs[0]?.m.format||'Livro',media.filter",
+          "vs[0]?.m.format||x.m.format||'Livro',media.filter"
+        ],
+        [
+          "card.classList.toggle('wish160',!owned)",
+          "card.classList.toggle('wish160',release25(group.m)>0||vs.every(w=>gray25(w.m)))"
+        ],
+        [
+          "if(vs.length&&!vs.some(w=>w.m.owned))card.classList.add",
+          "if(release25(x.m)>0||vs.length&&vs.every(w=>gray25(w.m)))card.classList.add"
+        ],
+        [
+          "owned:count(w=>w.m.owned)",
+          "owned:count(w=>!collect(w.m.format)||w.m.owned)"
+        ],
+        [
+          "const first=vs[0],owned=vs.filter(x=>x.m.owned).length",
+          "const first=vs[0],has25=group25(group.m,vs),owned=vs.filter(x=>has25?collect(x.m.format)&&x.m.owned:x.m.status===states[1]).length"
+        ],
+        [
+          "text:'Acervo · '+owned",
+          "text:(has25?'Acervo':'Concluídos')+' · '+owned"
+        ],
+        [
+          " for(const [key,n,c] of [['Acervo',volumes.filter(v=>v.m.owned).length,P],[volumes.some(v=>shelf(v.m.format)!=='Biblioteca')?'Concluídos':'Leitura',volumes.filter(v=>v.m.status===states[1]).length,G]]){",
+          " for(const [key,n,c] of [['Acervo',volumes.filter(v=>v.m.owned).length,P],[volumes.some(v=>shelf(v.m.format)!=='Biblioteca')?'Concluídos':'Leitura',volumes.filter(v=>v.m.status===states[1]).length,G]]){\n if(key==='Acervo'&&!group25(m,volumes))continue"
+        ],
+        [
+          " else for(const [key,n,c] of [['Acervo',vs.filter(w=>w.m.owned).length,B],[vs.some(v=>shelf(v.m.format)!=='Biblioteca')?'Concluídos':'Leitura',vs.filter(w=>w.m.status===states[1]).length,G]]){",
+          " else for(const [key,n,c] of [['Acervo',vs.filter(w=>w.m.owned).length,B],[vs.some(v=>shelf(v.m.format)!=='Biblioteca')?'Concluídos':'Leitura',vs.filter(w=>w.m.status===states[1]).length,G]]){\n if(key==='Acervo'&&!group25(x.m,vs))continue"
+        ],
+        [
+          " const details=panel.createDiv({cls:'p7-fields metrics624'})",
+          " const details=panel.createDiv({cls:'p7-fields metrics624'})\n if(!group25(m,volumes))details.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important')"
+        ],
+        [
+          "const launches121=()=>{\n const releases=works.filter(x=>x.m.wishlist&&validLaunch(x.m.release)&&x.m.release&&x.m.release>=date().slice(0,x.m.release.length)).sort((a,b)=>a.m.release.padEnd(10,'9').localeCompare(b.m.release.padEnd(10,'9')))\n if(releases.length){section3(root,'Lançamentos');const out=grid();out.addClass('releases123')\n for(const x of releases)gray160(tile(out,title(x),x.m.release===date()?'Hoje':stamp(x.m.release),'calendar-days',Y,()=>open(x)),x);\n }\n}\n\n",
+          "const launches121=()=>{\n const today=date(),releases=launches25(works,today)\n if(!releases.length)return\n section3(root,'Lançamentos')\n const out=root.createDiv({cls:'resume650 launches25'})\n out.createEl('style',{text:`\n .ph-home .resume650.launches25>div{grid-template-columns:minmax(0,1fr);padding:0 12px}\n .ph-home .resume650.launches25>div::after{display:none}\n .ph-home .launches25 .open650{width:100%;min-width:0}\n .ph-home .launches25 .open650 .copy650{margin:0;min-width:0}\n .ph-home .launches25 .copy650 :is(strong,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n .ph-home .launches25 .copy650 time{display:flex;align-items:center;gap:5px;color:var(--ink650);font-size:12px;font-weight:500}\n .ph-home .launches25 time :is(.ph-icon,svg){display:flex;width:13px;height:13px}\n `})\n for(const x of releases){\n const m=x.m,d=launch(m.release),col=(mediaIcons[m.category]||mediaIcons[categoryOf(m.format)]||kinds.work)[1]\n const row=out.createDiv()\n row.style.setProperty('--ink650',col)\n const go=row.createEl('button',{cls:'open650'})\n go.onclick=()=>open(x)\n cover(go.createDiv(),x)\n const copy=go.createDiv({cls:'copy650'})\n copy.createEl('strong',{text:title(x)})\n copy.createEl('small',{text:[present(m.format),display674(authorsOf(m.creator)[0])].filter(Boolean).join(' · ')})\n const when=copy.createEl('time')\n when.dateTime=d\n icon(when,'calendar-days',col)\n when.createEl('span',{text:d===today?'Hoje · '+stamp(d):stamp(d)})\n go.setAttribute('aria-label',title(x)+' · '+stamp(d))\n }\n}\n\n"
+        ],
+        [
+          " card.classList.add('wish160')\n card.style",
+          " card.classList.add('wish160')\n if(release25(x.m)>0)card.classList.add('future25')\n card.style"
+        ],
+        [
+          ".ph-home.ph-home .wish160{transition:",
+          ".ph-home.ph-home .wish160.future25{filter:grayscale(1)!important}\n.ph-home.ph-home .wish160{transition:"
+        ],
+        [
+          "Documentação · v1.7.24",
+          "Documentação · v1.7.25"
+        ],
+        [
+          "Diagnóstico · 1.7.24",
+          "Diagnóstico · 1.7.25"
+        ],
+        [
+          "VERSION140='1.7.24",
+          "VERSION140='1.7.25"
+        ],
+        [
+          "## 1.7.24",
+          "## 1.7.25\\n\\n- Lançamentos com capas e datas para todas as mídias. Obras futuras em cinza fora da seção. Acervo restrito a livros, quadrinhos impressos e jogos.\\n\\n## 1.7.24"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"89a1673d8b0f23d512f87bde906005a60b25cfa9bfa3ca0d5c4a101c2e5b7013\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "75c8ffb5f143b228ff2a53fe3ac643a468702d8ea20047cd0f527ed2a77bcb10",
+      "after": "821c62156f132d6cc08d3574994320554a63f8bfd38aec88d48e760a556a523b",
+      "edits": [
+        [
+          "1.7.24",
+          "1.7.25"
+        ]
+      ]
+    }
+  ]
+}

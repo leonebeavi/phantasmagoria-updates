@@ -1,0 +1,53 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.25",
+  "to": "1.7.26",
+  "files": [
+    {
+      "key": "core",
+      "before": "9d01c5366e7a403d1f416945b62f584663902faf9233e4b278e9e49d2cdee256",
+      "after": "3b3ca537a48fb0c4b8bd3dc1c63da901515ecf6fd0f9b3bc1349556f826a25e2",
+      "edits": [
+        [
+          " if(release25(x.m)>0)card.classList.add('future25')\n",
+          ""
+        ],
+        [
+          ".ph-home.ph-home .wish160.future25{filter:grayscale(1)!important}\n",
+          ""
+        ],
+        [
+          "Documentação · v1.7.25",
+          "Documentação · v1.7.26"
+        ],
+        [
+          "Diagnóstico · 1.7.25",
+          "Diagnóstico · 1.7.26"
+        ],
+        [
+          "VERSION140='1.7.25",
+          "VERSION140='1.7.26"
+        ],
+        [
+          "## 1.7.25",
+          "## 1.7.26\\n\\n- Obras futuras recuperam a cor ao passar o cursor, receber foco pelo teclado ou pressionar o cartão.\\n\\n## 1.7.25"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"0b2e1cff014b83eb57cd4b088c50c7f70c8ba22e8351107cc1eb1126692939f4\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "821c62156f132d6cc08d3574994320554a63f8bfd38aec88d48e760a556a523b",
+      "after": "a026965c4f0c7ac885074faf5d8d3b9813f04d662533bfae1854b3649e6fd34d",
+      "edits": [
+        [
+          "1.7.25",
+          "1.7.26"
+        ]
+      ]
+    }
+  ]
+}

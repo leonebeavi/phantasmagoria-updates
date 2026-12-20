@@ -1,0 +1,137 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.3",
+  "to": "2.0.4",
+  "files": [
+    {
+      "key": "core",
+      "before": "6b39f458f2696505a62704a524c00884c8d052835d79279167842a835ae43298",
+      "after": "a39d7ce646934147711f671b402ffac27ca1bb27b726b27139a0204bb9def652",
+      "edits": [
+        [
+          "const VERSION140='2.0.3'",
+          "const VERSION140='2.0.4'"
+        ],
+        [
+          "Documentação · v2.0.3",
+          "Documentação · v2.0.4"
+        ],
+        [
+          "Diagnóstico · 2.0.3",
+          "Diagnóstico · 2.0.4"
+        ],
+        [
+          "const authorSections203=['Livros','Mangás','Quadrinhos','Filmes','Anime','Outros']",
+          "const authorSections203=['Livros','Quadrinhos','Filmes','Anime','Jogos','Outros']"
+        ],
+        [
+          " if(tab==='Autores'&&shelves.includes(name)){",
+          " if(tab==='Autores'&&name==='Mangás')return 'Quadrinhos'\n if(tab==='Autores'&&shelves.includes(name)){"
+        ],
+        [
+          "Cinemateca:'Filmes',Ludoteca:'Outros',Fonoteca:'Outros'",
+          "Cinemateca:'Filmes',Ludoteca:'Jogos',Fonoteca:'Outros'"
+        ],
+        [
+          "const legacyGroup203={Livros:'Biblioteca','Mangás':'Biblioteca',Quadrinhos:'Biblioteca',Filmes:'Cinemateca',Anime:'Cinemateca',Outros:'Ludoteca'}",
+          "const legacyGroup203={Livros:'Biblioteca',Quadrinhos:'Biblioteca',Filmes:'Cinemateca',Anime:'Cinemateca',Jogos:'Ludoteca',Outros:'Fonoteca'}\nfunction authorFilters204(filters){\n if(!filters||filters.authorGroups204)return\n const prior=filters.profiles18?.Autores,home=filters.authorShelf1712\n if(prior){\n  const profiles={...prior}\n  const merged=home==='Mangás'?prior['Mangás']||prior.Quadrinhos:prior.Quadrinhos||prior['Mangás']\n  if(merged)profiles.Quadrinhos={...merged}\n  if(!profiles.Jogos&&(prior.Ludoteca||prior.Outros))profiles.Jogos={...(prior.Ludoteca||prior.Outros)}\n  filters.profiles18={...filters.profiles18,Autores:profiles}\n }\n if(home)filters.authorShelf1712=section203('Autores',home)\n filters.authorGroups204=true\n}"
+        ],
+        [
+          " if(f==='Mangá')return 'Mangás'",
+          " if(categoryOf(f)==='Jogos')return 'Jogos'"
+        ],
+        [
+          " const prior=tab==='Autores'&&selected!=='Todas'?(selected==='Outros'&&saved[key]==='Fonoteca'?'Fonoteca':legacyGroup203[selected]):null\n return {...saved,...(profiles?.[selected]??(prior&&profiles?.[prior])),[key]:selected}",
+          " const prior=tab==='Autores'&&selected!=='Todas'?legacyGroup203[selected]:null\n const merged=tab==='Autores'&&selected==='Quadrinhos'?profiles?.['Mangás']:null\n return {...saved,...(profiles?.[selected]??merged??(prior&&profiles?.[prior])),[key]:selected}"
+        ],
+        [
+          " if(knownState125(settings.filters630?.status)",
+          " authorFilters204(settings.filters630)\n if(knownState125(settings.filters630?.status)"
+        ],
+        [
+          "['Abas de autoria',()=>['Livro','Mangá','Quadrinho','Filme','Anime','Jogo']",
+          "['Abas de autoria',()=>['Livro','Quadrinho','Filme','Anime','Jogo','Podcast']"
+        ],
+        [
+          "authorShelf1712==='Mangás'&&preset630('Estante'",
+          "authorShelf1712==='Quadrinhos'&&preset630('Estante'"
+        ],
+        [
+          " ['Filme de anime',()=>",
+          " ['Quadrinhos e mangás',()=>['Mangá','Quadrinho','Graphic novel','Webtoon'].every(format=>authorSection203({format})==='Quadrinhos')],\n ['Jogos separados de Outros',()=>['Jogo','Jogo de tabuleiro'].every(format=>authorSection203({format})==='Jogos')&&authorSection203({format:'Música'})==='Outros'],\n ['Filme de anime',()=>"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.3",
+          "# Histórico de Versões\\n\\n## 2.0.4 · 20/12/2026\\n\\n- Em **Autores**, **Quadrinhos** reúne mangás, quadrinhos, graphic novels e webtoons. **Jogos** vem antes de **Outros** e inclui jogos de tabuleiro.\\n- A busca e as contagens seguem a aba selecionada. Os formatos das obras e a organização da Estante permanecem iguais.\\n\\n## 2.0.3"
+        ],
+        [
+          "# Organização · 2.0.3",
+          "# Organização · 2.0.4"
+        ],
+        [
+          "# Guia de uso · 2.0.3",
+          "# Guia de uso · 2.0.4"
+        ],
+        [
+          "# Guia de estilo · 2.0.3",
+          "# Guia de estilo · 2.0.4"
+        ],
+        [
+          "# Testes e manutenção · 2.0.3",
+          "# Testes e manutenção · 2.0.4"
+        ],
+        [
+          "# Verificação · 2.0.3",
+          "# Verificação · 2.0.4"
+        ],
+        [
+          "## Roteiro rápido da 2.0.3",
+          "## Roteiro rápido da 2.0.4"
+        ],
+        [
+          "Abra Autores → Outros, compare",
+          "Abra Autores → Jogos, compare"
+        ],
+        [
+          "3. Confira as avaliações, os links internos dos relatórios e a resolução na galeria de imagens.",
+          "3. Busque um mangá e uma HQ em **Quadrinhos**. Confira uma desenvolvedora em **Jogos**. Verifique se os jogos ficaram fora de **Outros** e se os filmes de anime continuam em **Anime**.\\n4. Confira as avaliações, os links internos dos relatórios e a resolução na galeria de imagens."
+        ],
+        [
+          "Na versão 2.0.2, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.3, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.3.",
+          "reabra para carregar a 2.0.4."
+        ],
+        [
+          "**Mangás** reúne mangás. **Quadrinhos** inclui quadrinhos, graphic novels e webtoons.",
+          "**Quadrinhos** reúne mangás, quadrinhos, graphic novels e webtoons. A obra mantém o formato de cadastro."
+        ],
+        [
+          "**Outros** reúne jogos, músicas, vídeos, podcasts e os demais formatos.",
+          "**Jogos** inclui videogames e jogos de tabuleiro. **Outros** reúne músicas, vídeos, podcasts e os demais formatos."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes204={\"Changelog\":\"b1c581ea5ffec16fd84f73282083c982616cbd1d46260da09b8272d459854eca\",\"Organização\":\"4c6bec7dd524ab4be33bcb408fb38b24fc4fc02bdf0bc9a752b7a054ac9fb26d\",\"Guia de uso\":\"2f3a56b4d0890230ae51ef82095dc2734a50aa07c74763446e1d32a444b603f1\",\"Guia de estilo\":\"c99846ff0a71c363ecb751ca8e020ddd7f603bb5f38b8b05d2a2a830b21a83cb\",\"Testes e manutenção\":\"bee0fee015f15e5c7db3f7d1826e77d6afd7d96ace99006c79208b8c25fe3bda\",\"Verificação\":\"3d63714a75fbb92e1cec99da123014b1ab571cc8e14b7339342d6d9797baf7bb\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes203[name],",
+          "![hash,hashes204[name],hashes203[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "296f55fa9f6dbb215bfc98245e8dea8910a6b88453cfa6defbc6eb9b31fcb7bb",
+      "after": "64b28e02ee449969c8c1fca726c3bcc12cacd4a4f730e6be3b4a9fa4fb9d60c5",
+      "edits": [
+        [
+          "2.0.3",
+          "2.0.4"
+        ]
+      ]
+    }
+  ]
+}

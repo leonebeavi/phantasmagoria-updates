@@ -1,19 +1,25 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.0.0** chega pelo instalador integrado da 1.7.35. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
+Canal de atualizações do painel para Obsidian. A versão **2.0.1** chega pelo instalador integrado da 2.0.0. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
 
 ## Atualizar pelo Obsidian
 
 1. Faça uma cópia do vault, incluindo a pasta oculta `.obsidian`. Aguarde a sincronização terminar e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações**. Confira a versão de destino e toque em **Instalar Atualização → Confirmar**.
 3. Mantenha o aplicativo aberto até a confirmação de instalação. Feche o Obsidian por completo e reabra.
-4. Confira **Sistema → Documentação · v2.0.0**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
+4. Confira **Sistema → Documentação · v2.0.1**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
 
 O arquivo ZIP que o próprio GitHub oferece em **Code** contém este repositório de distribuição. Para uma primeira instalação, use um vault com o painel e o atualizador já configurados.
 
-## Novidades da 2.0.0
+## Novidades da 2.0.1
 
-- **Minha Fila** permite retomar uma obra, escolher o primeiro volume pendente e acompanhar **Quero assistir**. O próximo episódio pede confirmação. A busca reconhece títulos alternativos.
+- No **Início**, toque em **+** para escolher Obra, Registro Rápido, Coleção, Autor, Pensamento ou Ideia. O menu Adicionar mantém os cartões do painel. Estante, Autores, Coleções, Diário e Cronologia conservam os atalhos de cada área.
+- O ✓ em **Continuar**, na **Obra em Foco** e na ficha de uma série pede confirmação do próximo episódio. A gravação verifica se o progresso mudou. O ícone de lista continua disponível para registros com data e comentário.
+- O botão **Próximo** da coleção, o atalho de progresso e o **Oráculo** respeitam a sequência dos volumes. Uma edição futura ou uma lacuna interrompe a sugestão de leitura.
+- As marcações de **Quero assistir** ficam em **Estante → Cinemateca → Situação**. A atualização remove a tela Minha Fila e o caminho Outros Registros.
+
+## Outros recursos da versão 2
+
 - **Sinopses** automáticas têm até 320 caracteres. O editor permite encurtar, desfazer e manter uma versão manual mais longa.
 - **Diagnóstico** filtra por obra, autoria, imagem ou histórico, separa revisão manual e ação automática e restringe os lotes à seleção visível. **A confirmar** mostra dados ainda provisórios.
 - **Autoria** distingue criação, adaptação, estúdio e coletivo. Os perfis identificam a imagem quando há crédito ou legenda. As atualizações de episódios preservam títulos já preenchidos.

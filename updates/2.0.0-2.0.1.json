@@ -1,0 +1,217 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.0",
+  "to": "2.0.1",
+  "files": [
+    {
+      "key": "core",
+      "before": "b745d791da4f3f52c9c76ae5f51af69324de18b9e6ab236bf52274a62ebe85ff",
+      "after": "8a917eb689a4a3fe15450b8f2f3147cedd6c8cd700eaab0ec127a0eeab1b9875",
+      "edits": [
+        [
+          "/* Phantasmagoria 2 · shared reading and touch controls */\n.ph-home,.ph-util618,.ph-form-modal{--ph-action200:#7dcab5;--ph-line200:var(--background-modifier-border);--ph-radius200:7px}\n.ph-util618 .modes200,.ph-util618 .tools200,.ph-util618 .qcontrols200{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.ph-util618 .modes200>button{flex:1 1 auto}\n.ph-util618 .tools200{margin-block:10px;gap:8px}\n.ph-util618 .tools200>input,.ph-util618 .tools200>select,.ph-util618.queue200>input{\n min-width:0;max-width:100%;flex:1 1 120px;border:1px solid var(--ph-line200);border-radius:var(--ph-radius200);box-sizing:border-box;padding:5px 9px;background:var(--background-primary);height:34px}\n.ph-util618.queue200>input{width:100%;margin-block:12px 6px}\n.ph-util618 .items200{display:grid;gap:0}\n.ph-util618 .qrow200{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--ph-line200);padding-block:8px}\n.ph-util618 .qrow200 button.qcopy200{display:flex!important;justify-content:flex-start!important;flex:1 1 148px;min-width:0;text-align:left!important;padding:0!important;border:0!important;gap:10px!important;background:transparent!important}\n.ph-util618 .qcopy200>span{min-width:0;display:grid;gap:3px;line-height:1.36}\n.ph-util618 .qcopy200 strong{font-size:13px;font-weight:600;overflow-wrap:anywhere;white-space:normal}\n.ph-util618 .qcopy200 small{font-size:11px;font-variant-numeric:tabular-nums}\n.ph-util618 .qcopy200 img{width:34px;height:51px;object-fit:cover;flex:none;border-radius:4px;box-shadow:0 2px 6px #0004}\n.ph-util618 .qcontrols200{margin-left:auto}\n.ph-util618 .qcontrols200 button.pd-control{min-width:34px!important;min-height:34px!important;padding:5px!important}\n.ph-util618 .qcontrols200 svg{width:16px;height:16px}\n.ph-home .ph-section button.queueLink200,.ph-home button.watch200,.ph-form-modal button.brief200{\n display:inline-flex;align-items:center;justify-content:center;height:auto!important;max-width:100%!important;min-height:26px!important;width:auto!important;padding:3px 8px!important;box-shadow:none!important;border:1px solid var(--ph-line200)!important;border-radius:6px!important;background:transparent!important;font-size:12px!important;line-height:1.3!important;color:var(--text-muted)!important}\n.ph-home .ph-section button.queueLink200{margin-left:auto!important;text-transform:none;letter-spacing:normal}\n.ph-home button.watch200{margin:8px 0 0!important}\n.ph-util618.queue200 button[aria-pressed=true],.ph-home button.watch200[aria-pressed=true],.ph-home .ph-section button.queueLink200:hover{\n color:var(--ph-action200)!important;background:color-mix(in srgb,var(--ph-action200) 9%,transparent)!important;border-color:color-mix(in srgb,var(--ph-action200) 40%,transparent)!important}\n.ph-util618 .diag-alert[hidden],.ph-util618 .tools200[hidden]{display:none!important}\n.ph-util618 :is(input,select,button):focus-visible,.ph-home button:is(.queueLink200,.watch200):focus-visible{outline:2px solid var(--ph-action200)!important;outline-offset:2px}\n.ph-home .edition200{color:var(--text-muted);font-size:12px;line-height:1.5;margin-block:6px;overflow-wrap:anywhere}\n@media(pointer:coarse){\n .ph-util618 :is(.modes200,.qcontrols200,.diag-tools) button.pd-control,.ph-home .ph-section button.queueLink200,.ph-home button.watch200,.ph-form-modal button.brief200{min-height:36px!important;min-width:36px!important}\n .ph-util618 .tools200 :is(input,select),.ph-util618.queue200>input{font-size:16px;height:38px}\n}\n@media(prefers-reduced-motion:reduce){.ph-home *,.ph-util618 *{transition:none!important;animation-duration:0s!important}}\n.ph-home .ph-section:has(.queueLink200)::after{margin-right:88px;pointer-events:none}\n.ph-form-modal .ph-line label.role200{grid-column:1/-1;display:flex!important;align-items:center;gap:7px;flex-direction:row!important;color:var(--text-muted);font-size:12px}\n.ph-form-modal .ph-line label.role200 input[type=checkbox]{appearance:auto!important;width:16px!important;min-width:16px!important;height:16px!important;margin:0;accent-color:#71bba8}\n",
+          "/* Phantasmagoria 2 · shared reading and touch controls */\n.ph-home,.ph-util618,.ph-form-modal{--ph-action200:#7dcab5;--ph-line200:var(--background-modifier-border);--ph-radius200:7px}\n.ph-util618 .tools200{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.ph-util618 .tools200{margin-block:10px;gap:8px}\n.ph-util618 .tools200>input,.ph-util618 .tools200>select{\n min-width:0;max-width:100%;flex:1 1 120px;border:1px solid var(--ph-line200);border-radius:var(--ph-radius200);box-sizing:border-box;padding:5px 9px;background:var(--background-primary);height:34px}\n.ph-home button.watch200,.ph-form-modal button.brief200{\n display:inline-flex;align-items:center;justify-content:center;height:auto!important;max-width:100%!important;min-height:26px!important;width:auto!important;padding:3px 8px!important;box-shadow:none!important;border:1px solid var(--ph-line200)!important;border-radius:6px!important;background:transparent!important;font-size:12px!important;line-height:1.3!important;color:var(--text-muted)!important}\n.ph-home button.watch200{margin:8px 0 0!important}\n.ph-home button.watch200[aria-pressed=true]{\n color:var(--ph-action200)!important;background:color-mix(in srgb,var(--ph-action200) 9%,transparent)!important;border-color:color-mix(in srgb,var(--ph-action200) 40%,transparent)!important}\n.ph-util618 .diag-alert[hidden],.ph-util618 .tools200[hidden]{display:none!important}\n.ph-util618 :is(input,select,button):focus-visible,.ph-home button.watch200:focus-visible{outline:2px solid var(--ph-action200)!important;outline-offset:2px}\n.ph-home .edition200{color:var(--text-muted);font-size:12px;line-height:1.5;margin-block:6px;overflow-wrap:anywhere}\n@media(pointer:coarse){\n .ph-util618 .diag-tools button.pd-control,.ph-home button.watch200,.ph-form-modal button.brief200{min-height:36px!important;min-width:36px!important}\n .ph-util618 .tools200 :is(input,select){font-size:16px;height:38px}\n}\n@media(prefers-reduced-motion:reduce){.ph-home *,.ph-util618 *{transition:none!important;animation-duration:0s!important}}\n.ph-form-modal .ph-line label.role200{grid-column:1/-1;display:flex!important;align-items:center;gap:7px;flex-direction:row!important;color:var(--text-muted);font-size:12px}\n.ph-form-modal .ph-line label.role200 input[type=checkbox]{appearance:auto!important;width:16px!important;min-width:16px!important;height:16px!important;margin:0;accent-color:#71bba8}\n.ph-tiles.add201{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;container-type:inline-size}\n.ph-tiles.add201 button.ph-tile{width:100%;min-height:54px}\n.ph-tiles.add201 .ph-icon{flex:none}\n.ph-tiles.add201 :is(strong,small){white-space:normal;overflow-wrap:anywhere;text-overflow:clip}\n@container(max-width:414px){\n .ph-tiles.add201 button.ph-tile{grid-column:1/-1;min-height:50px;padding:8px 10px}\n}\n.ph-home .resume650>div:has(.ep201){grid-template-rows:repeat(3,34px);padding-block:2px}\n.ph-home .resume650>div:has(.ep201)::after,.ph-home .resume650>div:has(.ep201)>.open650{grid-row:1/4}\n.ph-home .resume650>div>.ph-action.ep201{grid-row:3}\n.ph-home .resume650>div:has(.ep201)>.ph-action{align-self:center}\n.ph-home .ep201 .ph-icon{display:inline-flex;align-items:center;justify-content:center}\n.ph-home .ep201 svg{height:16px;width:16px}\n.ph-home.ph-home button.ep201{--ph-ink:#71bba8;color:var(--mint,#71bba8)!important}\n.ph-home .ph-hero button.ep201{display:inline-flex!important;align-items:center;justify-content:center;height:auto!important;gap:5px;font-size:12px;min-height:32px;padding:4px 9px!important;box-shadow:none!important;border-radius:6px;background:transparent!important;border:1px solid #71bba854!important;margin:8px 8px 0 0;vertical-align:middle}\n.ph-home .ph-hero button.watch200{vertical-align:middle}\n.ph-home button.ep201:focus-visible,.ph-tiles.add201 button:focus-visible{outline:2px solid #71bba8;outline-offset:2px}\n"
+        ],
+        [
+          "function queue200(works,mode,today=date()){\n const bySeries=new Map()\n const watchRank=m=>Number.isInteger(m.watchOrder)?m.watchOrder:parseInt(Object.values(m.watchOrder||{})[0],10)||0\n for(const x of works){\n  const m=x.m,k=m.collection\n  if(!k||m.phExample161||[states[1],states[4]].includes(m.status)||!Number.isInteger(+m.volume)||+m.volume<1)continue\n  bySeries.set(k,Math.min(bySeries.get(k)??Infinity,+m.volume))\n }\n return works.filter(({m})=>{\n  if(!playable200(m,today)||[states[1],states[4]].includes(m.status))return false\n  if(mode==='Assistir')return shelf(m.format)==='Cinemateca'&&m.watchlist===true\n  if(mode==='Retomar')return [states[0],states[3]].includes(m.status)\n  if(m.status!==states[2]||collect(m.format)&&!m.owned)return false\n  if(m.collection&&+m.volume>bySeries.get(m.collection))return false\n  return true\n }).sort((a,b)=> (mode==='Assistir'?((watchRank(a.m)||Infinity)-(watchRank(b.m)||Infinity)):0) ||stateOrder125.indexOf(a.m.status)-stateOrder125.indexOf(b.m.status)||String(b.m.date||'').localeCompare(String(a.m.date||''))||String(a.m.title||a.f.basename).localeCompare(String(b.m.title||b.f.basename),'pt',{numeric:true}))\n}\nfunction setFocus200(core,f){\n core.settings.focus9=f.path\n for(const p of core.panels)p.focus=f.path\n core.save();core.refresh()\n}\n",
+          "function nextVolume201(vs,today=date()){\n // Keep a deliberately started volume, even if it was read out of order.\n const available=m=>playable200(m,today)&&(m.status!==states[2]||!collect(m.format)||!!m.owned)\n const real=vs.filter(x=>!x.m.phExample161)\n const reading=real.filter(x=>x.m.status===states[0]&&available(x.m))\n if(reading.length)return reading.sort((a,b)=>(b.f?.stat?.mtime||0)-(a.f?.stat?.mtime||0))[0]\n const numbered=real.filter(x=>Number.isSafeInteger(+x.m.volume)&&+x.m.volume>0).sort((a,b)=>+a.m.volume-+b.m.volume)\n if(!numbered.length)return real.find(x=>[states[2],states[3]].includes(x.m.status)&&available(x.m))\n let expected=1\n for(let i=0;i<numbered.length;i++){\n  const x=numbered[i]\n  if(+x.m.volume!==expected||+numbered[i+1]?.m.volume===expected)return\n  if(![states[1],states[4]].includes(x.m.status))return available(x.m)?x:undefined\n  expected++\n }\n}\nfunction oracle201(works,today=date()){\n const groups=new Map(),choices=new Set()\n for(const x of works){\n  if(!x.m.collection||x.m.phExample161)continue\n  if(!groups.has(x.m.collection))groups.set(x.m.collection,[])\n  groups.get(x.m.collection).push(x)\n }\n for(const vs of groups.values()){\n  const next=nextVolume201(vs,today)\n  if(next)choices.add(next)\n }\n return works.filter(x=>{\n  const m=x.m\n  if(!playable200(m,today))return false\n  if([states[0],states[3]].includes(m.status))return true\n  return m.status===states[2]&&(!collect(m.format)||!!m.owned)&&(!m.collection||choices.has(x))\n })\n}\nfunction watchMatch201(m){\n return m.watchlist===true&&!m.phExample161&&shelf(m.format)==='Cinemateca'&&![states[1],states[4]].includes(m.status)\n}\n"
+        ],
+        [
+          "function daily200(core){\n const dlg=new Modal(core.app),root=dlg.contentEl\n utility618(dlg);root.addClass('queue200');dlg.titleEl.setText('Minha Fila')\n const tabs=root.createDiv({cls:'modes200'}),search=root.createEl('input'),list=root.createDiv({cls:'items200'})\n search.type='search';search.placeholder='Título, autoria ou formato';search.setAttribute('aria-label','Buscar na fila')\n const pool=core.rows().filter(x=>x.m.type==='work'&&!x.m.phExample161)\n const modes=['Retomar','Começar','Assistir'],groups=modes.map(k=>queue200(pool,k))\n let selected=groups.findIndex(xs=>xs.length),cap=18\n if(selected<0)selected=0\n const buttons=modes.map((k,i)=>button(tabs,k+' · '+groups[i].length,()=>{selected=i;cap=18;paint()}))\n search.oninput=()=>{cap=18;paint()}\n const leave=fn=>()=>{dlg.close();fn()}\n function paint(){\n  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))\n  list.empty()\n  const matches=groups[selected].filter(({m})=>matchesText(search.value,m.title,m.creator,m.format,m.platform,...(Array.isArray(m.aliases)?m.aliases:[])))\n  if(!matches.length)list.createEl('p',{text:search.value?'Nada encontrado neste filtro.':['Nenhuma obra em andamento ou pausada.','Nenhuma obra disponível para começar.','Use “Quero assistir” na ficha de um filme ou série.'][selected]})\n  for(const {f,m} of matches.slice(0,cap)){\n   const row=list.createDiv({cls:'qrow200'}),copy=button(row,'',leave(()=>core.openNative(f)))\n   copy.addClass('qcopy200')\n   const pic=m.cover&&core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\\[\\[|\\]\\]$/g,'').split('|')[0],f.path)\n   if(imageFile(pic)){const img=copy.createEl('img');img.alt='';img.loading='lazy';img.src=core.app.vault.getResourcePath(pic)}\n   const text=copy.createEl('span'),pr=progress(m),next=nextEpisode200(m)\n   text.createEl('strong',{text:m.title||f.basename})\n   text.createEl('small',{text:[m.format,normalize(m.status),next?'A seguir · '+next.label:pr?mark(pr.n,pr.t,pr.u,pr.season):''].filter(Boolean).join(' · ')})\n   const controls=row.createDiv({cls:'qcontrols200'})\n   const focus=button(controls,'',leave(()=>{setFocus200(core,f);new Notice('Em foco · '+(m.title||f.basename))}))\n   setIcon(focus,'focus');focus.setAttribute('aria-label','Colocar em foco · '+f.basename)\n   focus.setAttribute('aria-pressed',String(f.path===core.settings.focus9))\n   const log=button(controls,'',leave(()=>openProgress200(core,f,m)))\n   setIcon(log,'list-plus');log.setAttribute('aria-label','Registrar progresso · '+f.basename)\n   if(next){\n    const check=button(controls,'',async()=>{\n     if(check.disabled)return\n     check.disabled=true\n     try{\n      const title=m.title||f.basename\n      if(!await ask(core.app,'Marcar como assistido?',title+' · '+next.label))return\n      const latest=splitDoc(await core.app.vault.read(f)).m,n=nextEpisode200(latest)\n      if(!n||!playable200(latest)||n.sn!==next.sn||n.ep!==next.ep||latest.title!==m.title)throw Error('A ficha mudou. Reabra a fila.')\n      await toggle22(core,f,n.sn,n.ep,true)\n      dlg.close();new Notice('Assistido · '+title+' · '+n.label)\n     }catch(e){new Notice(e.message)}finally{check.disabled=false}\n    })\n    setIcon(check,'check');check.setAttribute('aria-label','Marcar '+next.label+' como assistido · '+f.basename)\n   }\n  }\n  if(matches.length>cap)button(list,'Ver Mais',()=>{cap+=18;paint()})\n }\n paint();dlg.open()\n}\n",
+          "function quickEpisode201(core,host,x,withLabel=false){\n const {m,f}=x,n=nextEpisode200(m)\n if(!n||!playable200(m))return\n const title=m.title||f.basename,label='Marcar '+n.label+' como assistido · '+title\n const check=button(host,'',async()=>{\n  if(check.disabled)return\n  check.disabled=true\n  try{\n   if(!await ask(core.app,'Marcar como assistido?',title+' · '+n.label))return\n   await toggle22(core,f,n.sn,n.ep,true,{title:m.title,status:m.status,format:m.format})\n   new Notice('Assistido · '+title+' · '+n.label)\n  }catch(e){new Notice(e.message);core.refresh()}\n  finally{check.disabled=false}\n })\n check.addClass('ep201')\n if(!withLabel)check.addClass('ph-action')\n check.title=label;check.setAttribute('aria-label',label)\n setIcon(check.createEl('span',{cls:'ph-icon'}),'check')\n if(withLabel)check.createEl('span',{text:n.label})\n return check\n}\n"
+        ],
+        [
+          " this.addCommand({id:'daily-queue',name:'Minha Fila',callback:()=>daily200(this)})\n",
+          ""
+        ],
+        [
+          "button(section3(root,'Continuar'),'Minha Fila',()=>daily200(this)).addClass('queueLink200')",
+          "section3(root,'Continuar')"
+        ],
+        [
+          "const eligible=[...queue200(works,'Começar'),...queue200(works,'Retomar')].filter",
+          "const eligible=oracle201(works).filter"
+        ],
+        [
+          " const current=vs.filter(x=>x.m.status===states[0]).sort((a,b)=>(b.f.stat?.mtime||0)-(a.f.stat?.mtime||0))[0]\n if(current)return current.f\n const index=vs.map(x=>x.m.status).lastIndexOf(states[1])\n return vs.slice(index+1).find(x=>x.m.status!=='Abandonado'&&playable200(x.m))?.f",
+          " return nextVolume201(vs)?.f"
+        ],
+        [
+          " let next\n for(let i=1;i<=end;i++){",
+          " const next=nextVolume201(vs)\n for(let i=1;i<=end;i++){"
+        ],
+        [
+          " if(!next&&x&&(x.m.owned||x.m.format&&!collect(x.m.format))&&![states[1],states[4]].includes(x.m.status))next=x\n",
+          ""
+        ],
+        [
+          "async function toggle22(core,f,sn,ep,desired){",
+          "async function toggle22(core,f,sn,ep,desired,expected201){"
+        ],
+        [
+          " const rows=seasonStats174(m).rows,r=rows.find(a=>a.id===sn)",
+          " if(expected201){\n  const now=nextEpisode200(m)\n  if(!playable200(m)||m.title!==expected201.title||m.status!==expected201.status||m.format!==expected201.format||now?.sn!==sn||now?.ep!==ep)throw Error('O progresso ou a ficha mudou. Confira o próximo episódio.')\n }\n const rows=seasonStats174(m).rows,r=rows.find(a=>a.id===sn)"
+        ],
+        [
+          " if(r.n>=r.t)continue\n  if(r.checked&&!Array.isArray(r.checked))return",
+          " if(!Number.isSafeInteger(r.n)||r.n<0||r.n>r.t)return\n  if(r.checked&&(!Array.isArray(r.checked)||r.checked.length!==r.n||new Set(r.checked).size!==r.n||r.checked.some(ep=>!Number.isInteger(ep)||ep<1||ep>r.t)))return\n  if(r.n===r.t)continue"
+        ],
+        [
+          "action(controls,'list-plus','Registrar Progresso',()=>log9(focus));action(controls,'sticky-note'",
+          "action(controls,'list-plus','Registrar Progresso',()=>log9(focus));quickEpisode201(this,controls,focus);action(controls,'sticky-note'"
+        ],
+        [
+          " action(r,'list-plus','Registrar Progresso · '+title(x),()=>log9(x))",
+          " action(r,'list-plus','Registrar Progresso · '+title(x),()=>log9(x))\n quickEpisode201(this,r,x)"
+        ],
+        [
+          "p.sub='Histórico';redraw();new Entry(this,'log',f).open()",
+          "p.sub='Histórico';redraw();openProgress200(this,f,m)"
+        ],
+        [
+          "if(!m.phExample161&&shelf(m.format)==='Cinemateca'&&(m.status!==states[1]||m.watchlist))",
+          "quickEpisode201(this,info,x,true)\n if(!m.phExample161&&shelf(m.format)==='Cinemateca'&&(m.status!==states[1]||m.watchlist))"
+        ],
+        [
+          "const options=stateOrder125.map(s=>[s,present(s)]);",
+          "const options=stateOrder125.map(s=>[s,present(s)]);\n if(chosen==='Cinemateca')options.push(['watch201','Quero assistir'])"
+        ],
+        [
+          "['status','Situação',[['','Todas'],...stateOrder125.map(s=>[s,present(s)])]]]",
+          "['status','Situação',[['','Todas'],...stateOrder125.map(s=>[s,present(s)]),...(chosen==='Cinemateca'?[['watch201','Quero assistir']]:[])]]]"
+        ],
+        [
+          "(!p.status||p.status===x.m.status&&!(p.status===states[0]&&wish25(x.m)))",
+          "(p.status==='watch201'?watchMatch201(x.m):!p.status||p.status===x.m.status&&!(p.status===states[0]&&wish25(x.m)))"
+        ],
+        [
+          "intake150(this,false,picker,null,'',false,true):k==='obra'&&!parent?intake150(this,false,picker)",
+          "intake150(this,false,null,null,'',false,true):k==='obra'&&!parent?intake150(this)"
+        ],
+        [
+          " const picker=()=>{const m=new Modal(this.app);m.titleEl.setText('Outros Registros');const host=m.contentEl.createDiv({cls:'ph-tiles ph-two'});\n for(const [k,label,desc,ic,col] of [['collection','Coleção','Agrupar Volumes','library',L],['pensamento','Pensamento','Escrever Livremente','pen-tool',R],['ideia','Ideia','Guardar Inspiração','lightbulb',Y],['quick','Registro Rápido','Já Concluí','check-circle',G]])tile(host,label,desc,ic,col,()=>{m.close();if(k==='quick')intake150(this,false,null,null,'',true);else create(k)});m.open()};\n",
+          " const addMenu201=()=>{\n  const box=new Modal(this.app)\n  box.titleEl.setText('Adicionar')\n  const host=box.contentEl.createDiv({cls:'ph-tiles ph-two add201'})\n  const option=(name,detail,key,color,run)=>tile(host,name,detail,key,color,()=>{\n   box.close()\n   run()\n  })\n  option('Obra','Cadastrar na estante','book-open',P,()=>create('obra'))\n  option('Registro Rápido','Já concluí a obra','check-circle',G,()=>intake150(this,false,null,null,'',true))\n  option('Coleção','Agrupar volumes','library',L,()=>create('collection'))\n  option('Autor','Criar uma ficha','user-plus',B,()=>editAuthor160())\n  option('Pensamento','Escrever livremente','pen-tool',R,()=>create('pensamento'))\n  option('Ideia','Guardar inspiração','lightbulb',Y,()=>create('ideia'))\n  box.open()\n }\n"
+        ],
+        [
+          " if(other)button(foot,'Outros Registros',()=>{d.close();other()})\n",
+          ""
+        ],
+        [
+          " if(this.other1517)button(foot,'Outros Registros',nav(this.other1517))\n",
+          ""
+        ],
+        [
+          " 'Autores':['Novo Autor',()=>editAuthor160()],",
+          " 'Estante':['Adicionar Obra',()=>create('obra')],\n 'Autores':['Novo Autor',()=>editAuthor160()],"
+        ],
+        [
+          " })[tab]||['Adicionar Obra',()=>create('obra')]",
+          " })[tab]||['Adicionar',addMenu201]"
+        ],
+        [
+          " ['Fila sem wishlist',()=>!queue200([{m:{type:'work',format:'Livro',status:'Pendente',wishlist:true}}],'Começar').length],",
+          " ['Oráculo sem Wishlist',()=>!oracle201([{m:{type:'work',format:'Livro',status:'Pendente',owned:true,wishlist:true}}]).length],\n ['Volume anterior indisponível',()=>!nextVolume201([1,2].map(volume=>({m:{type:'work',format:'Mangá',volume,status:'Pendente',owned:volume===2}})))],\n ['Lacuna de numeração',()=>!nextVolume201([1,3].map(volume=>({m:{type:'work',format:'Mangá',volume,status:volume===1?'Concluído':'Pendente',owned:true}})))],\n ['Quero assistir exclui conclusões',()=>watchMatch201({watchlist:true,format:'Filme',status:'Pendente'})&&!watchMatch201({watchlist:true,format:'Filme',status:'Concluído'})],\n ['Conferir episódios antes de sugerir',()=>!nextEpisode200({format:'Anime',total:8,position:2,checked22:{1:[1,1]}})],"
+        ],
+        [
+          "const VERSION140='2.0.0'",
+          "const VERSION140='2.0.1'"
+        ],
+        [
+          "Documentação · v2.0.0",
+          "Documentação · v2.0.1"
+        ],
+        [
+          "Diagnóstico · 2.0.0",
+          "Diagnóstico · 2.0.1"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.0",
+          "# Histórico de Versões\\n\\n## 2.0.1 · 20/12/2026\\n\\n- O + do Início abre Adicionar com seis opções diretas. Nas abas especializadas, o mesmo botão mantém o atalho próprio de cada área.\\n- Removidos Minha Fila, o comando da paleta e a etapa Outros Registros.\\n- Na Obra em Foco, em Continuar e na ficha de uma série, o ✓ permite confirmar o primeiro episódio em aberto. O painel confere o progresso ao gravar e preserva o registro com comentário.\\n- O filtro Quero assistir fica na Cinemateca. As marcações existentes continuam válidas.\\n- O Oráculo, o atalho de progresso e o botão Próximo da coleção compartilham a ordem dos volumes. Uma lacuna, uma edição indisponível ou um volume de compra pendente interrompe a sugestão.\\n\\n## 2.0.0"
+        ],
+        [
+          "## Minha Fila\\n\\nNo Início, toque em **Minha Fila** ao lado de Continuar. O mesmo comando está na paleta do Obsidian. A fila funciona com os dados locais e exclui exemplos, itens de compra, edições não confirmadas e lançamentos futuros.\\n\\n- **Retomar** mostra o que está em andamento ou pausado. A mira muda a obra em foco. O ícone de lista abre o registro de progresso.\\n- **Começar** oferece obras pendentes. Para itens colecionáveis, exige Tenho. Nas coleções numeradas só sugere o primeiro volume incompleto cadastrado.\\n- **Assistir** reúne as obras marcadas com **Quero assistir**. Toque nesse botão na ficha de um filme ou série para entrar ou sair da lista. A conclusão tira a obra da fila. A lista preserva as marcações de temporadas já anotadas.\\n- O ✓ pede confirmação para marcar o primeiro episódio em aberto. Antes de confirmar, confira a obra e a numeração. Para desfazer, abra a temporada e desmarque esse episódio. O histórico registra a correção.\\n\\n",
+          "## Adicionar pelo Início\\n\\nToque em **+** para escolher diretamente o que quer registrar.\\n\\n- **Obra** abre a busca por título, autoria ou ISBN. O cadastro manual e a importação em lote continuam disponíveis.\\n- **Registro Rápido** permite anotar uma obra já concluída e escolher a data da conclusão.\\n- **Coleção** reúne volumes. **Autor** abre a busca de perfis.\\n- **Pensamento** e **Ideia** abrem o diário com o tipo escolhido. É possível trocar o tipo sem perder o texto.\\n\\n## Acompanhar o progresso\\n\\nNa **Obra em Foco**, em **Continuar** ou na ficha da série, toque em **✓**. Confira o título, a temporada e o episódio antes de confirmar. O painel procura a primeira lacuna e respeita datas de exibição futuras conhecidas. Se o progresso mudar enquanto você confirma, reabra a ficha. Para corrigir uma marcação, desmarque o episódio na temporada. Use **Registrar Progresso** para escrever um comentário ou escolher outra data.\\n\\nEm **Estante → Cinemateca → Situação → Quero assistir**, consulte os filmes e séries marcados que ainda estão pendentes, em andamento ou pausados. Para incluir ou retirar uma obra, toque em **Quero assistir** na ficha. Para consultar obras pausadas de qualquer mídia, escolha **Pausado** na situação da estante.\\n\\nNa coleção, **Próximo** e o atalho de registro dão prioridade ao volume em andamento mais recente. O Oráculo também respeita a ordem dos volumes ao sugerir o que começar. Para uma série numerada, confira o volume anterior se a sugestão estiver ausente.\\n\\n"
+        ],
+        [
+          "Você também pode começar com um pensamento ou uma ideia em **Início → + → Outros Registros**. Ecos recupera textos",
+          "Ecos recupera textos"
+        ],
+        [
+          "Em **Continuar**, o ícone superior coloca a obra em foco e o inferior registra progresso.",
+          "Em **Continuar**, a mira coloca a obra em foco e o ícone de lista registra o progresso. O ✓ confirma o próximo episódio, quando disponível."
+        ],
+        [
+          "Se nenhum estiver em andamento, procura o primeiro volume disponível após o de maior número já concluído. Sem concluídos, começa pelo primeiro. Pula abandonados, Wishlist de compra e volumes futuros.",
+          "Sem leitura ativa, procura o primeiro volume em aberto desde o início, pulando concluídos e abandonados. Se houver lacuna ou o próximo item estiver na Wishlist, em pré-venda ou sem posse confirmada, a sugestão para nesse ponto."
+        ],
+        [
+          "Nas demais abas, abre a Importação Inteligente de obras.",
+          "Na Estante, **+** abre a Importação Inteligente de obras. Nas demais abas gerais, abre o menu Adicionar."
+        ],
+        [
+          "O próximo volume é o primeiro que você tem e ainda não concluiu nem abandonou.",
+          "O próximo volume respeita a ordem da coleção e as datas de lançamento. Uma leitura já iniciada tem prioridade."
+        ],
+        [
+          "Em Minha Fila, use capa 2:3, título, progresso e ações no mesmo cartão.",
+          "Em Adicionar, use os mesmos cartões com ícones coloridos, título e uma linha de apoio. Organize os seis cartões em duas colunas no iPad e uma coluna quando faltar espaço."
+        ],
+        [
+          "uma divisória vertical e duas ações discretas com foco acima de registro.",
+          "uma divisória vertical e os ícones de foco e registro. Em séries, acrescente o ✓ quando houver um episódio disponível."
+        ],
+        [
+          "## Roteiro rápido da 2.0\\n\\n1. Faça uma cópia separada. Abra Minha Fila, procure uma obra por título ou autoria e troque o foco. Reabra o painel e confira o destino.\\n2. Em uma série de teste, desmarque um episódio intermediário. Verifique se ele reaparece primeiro na fila. Cancele a confirmação e confira se o registro continua intacto.\\n",
+          "## Roteiro rápido da 2.0.1\\n\\n1. Em uma cópia separada, abra o + do Início. Confira os seis atalhos e os botões de criação nas abas especializadas. Em Cinemateca, filtre por Quero assistir e confira as marcações.\\n2. Desmarque um episódio intermediário e use o ✓ de Continuar. Cancele e confira o histórico. Confirme uma vez e verifique se surgiu apenas um registro. Teste também uma coleção com o segundo volume em pré-venda. O terceiro não deve aparecer como próximo.\\n"
+        ],
+        [
+          "A partir de 1.7.35, abra **Sistema → Verificar Atualizações**. Instale a 2.0.0, confirme e reabra o Obsidian.",
+          "Na versão 2.0.0, abra **Sistema → Verificar Atualizações**. Toque em **Instalar Atualização**, confirme e aguarde o término. Feche o Obsidian por completo e reabra para carregar a 2.0.1."
+        ],
+        [
+          "# Organização · 2.0.0",
+          "# Organização · 2.0.1"
+        ],
+        [
+          "# Guia de uso · 2.0.0",
+          "# Guia de uso · 2.0.1"
+        ],
+        [
+          "# Guia de estilo · 2.0.0",
+          "# Guia de estilo · 2.0.1"
+        ],
+        [
+          "# Testes e manutenção · 2.0.0",
+          "# Testes e manutenção · 2.0.1"
+        ],
+        [
+          "# Verificação · 2.0.0",
+          "# Verificação · 2.0.1"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes201={\"Changelog\":\"7667ec12705f77e9973aff5f00a406f1d2977c2fd68dc4817f9b01587ddaa040\",\"Organização\":\"5c397876dd9961a5888306ed6b1d0437fe49d54a60967cd6ec87defd1a68c1db\",\"Guia de uso\":\"57508aaa6e1d0e2c3df14ed64b87509cf2ec3833c9352bccee4d992f5ca49c66\",\"Guia de estilo\":\"6925608b4e408fa2ae0493a9e5ba417bdd775f2d9a47ea20e6a2031838ca8061\",\"Testes e manutenção\":\"0ac4b27847715c907638e3c2fafb8fcbe5660a5e5be750bc59bb9eaa474306a5\",\"Verificação\":\"08f40438cbda371459b2eebbf27ac70a7554d05336f6bdf7dbf98034b02fc7e7\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,...(hashes200[name]||[])",
+          "![hash,hashes201[name],...(hashes200[name]||[])"
+        ],
+        [
+          " await v.process(file,s=>s===prior?updated:s)\n }\n}\nconst hash141=",
+          " await v.process(file,s=>s===prior?updated:s)\n }\n const tip201=v.getAbstractFileByPath('Sistema/Quero assistir.md')\n if(tip201){\n  const raw=await v.read(tip201)\n  if(hash141(raw.replace(/\\r\\n/g,'\\n'))===\"00dcaef27a41ffdfb3b7d3688c4ca5584dd64c058bc9858c81474c79105c87c4\"){\n   const nl=raw.includes('\\r\\n')?'\\r\\n':'\\n'\n   const t=raw.split(nl+nl)\n   if(t[2]?.startsWith('> [!tip]')){\n    t[2]=\"> [!tip] Seleção atual\\n> Em **Estante → Cinemateca**, escolha **Quero assistir** no filtro **Situação**. Esta nota conserva a seleção e a ordem da data acima.\".replace(/\\n/g,nl)\n    await v.process(tip201,s=>s===raw?t.join(nl+nl):s)\n   }\n  }\n }\n}\nconst hash141="
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "27641c78f5952b21a99f35832bed37d255f9c6aa92bfcae730373b0f84881c19",
+      "after": "ecdaa8bacc44cd45d2de3c1377239b3f2544778d870aad371bf904b15d5dbe3c",
+      "edits": [
+        [
+          "2.0.0",
+          "2.0.1"
+        ]
+      ]
+    }
+  ]
+}

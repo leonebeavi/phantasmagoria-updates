@@ -1,0 +1,201 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.2",
+  "to": "2.0.3",
+  "files": [
+    {
+      "key": "core",
+      "before": "3fd5dc96dacc573876dfd24b7d3a2ac36c8b41fa6055449da06f59d305981c19",
+      "after": "6b39f458f2696505a62704a524c00884c8d052835d79279167842a835ae43298",
+      "edits": [
+        [
+          "const VERSION140='2.0.2'",
+          "const VERSION140='2.0.3'"
+        ],
+        [
+          "Documentação · v2.0.2",
+          "Documentação · v2.0.3"
+        ],
+        [
+          "Diagnóstico · 2.0.2",
+          "Diagnóstico · 2.0.3"
+        ],
+        [
+          "async function updateDocs666(core){",
+          "async function alignLogos203(v){\n if(!v.getMarkdownFiles||!v.readBinary||!v.adapter)return\n // Reconhece somente pares conferidos de moldura e logotipo presentes no mesmo vault.\n const pairs=new Map([[\"f9fad61885e43799f165dc9d60a39cc532de5e7fe1d5ee564a24b42adfa94be0\",[\"3938a414e1b09c951d6d1452e5f305980deb12703940260f54d833a8b9a68188\",\"33cc001b6d2f20800fb58cab5bdac9781eec1bf24593881fd27a77455a691eb0\",\"svg\",\"dark\"]],[\"2e669e83186ef0409f5a76fa945ad2444c9f78801de1bf0b3e791ba142142923\",[\"dfe20df8687452239595ea93a82443489567c2bb4f0bdbaa04ff5df0a0316bcf\",\"bdf9acc6bb0afb24d9e9f59aabb13b1345fd1a7cbf18836228b0be2c36ca1543\",\"svg\",\"light\"]],[\"f6b7b9b0e3373583eb89caed745da3aea1a6a4a198c9e3451b8284747748b637\",[\"e1ffe7a54551824baaa45e3bbef29b604ee4239321904c19e81eb76b09eb5612\",\"814b277d1ad8317fee3373d31c896cfbabae5e9bed52bd44f586c0dfa43ac350\",\"jpg\",\"dark\"]]])\n const pending=[]\n for(const file of v.getMarkdownFiles()){\n  if(!file.path.startsWith('Autores/'))continue\n  const pair=pairs.get(hash141(file.path))\n  if(!pair)continue\n  const [framed,original,ext,tone]=pair\n  const raw=await v.read(file)\n  let m\n  try{m=splitDoc(raw).m}catch{continue}\n  if(m.type!=='ph-author'||!m.organization||m.photoLabel!=='Logotipo'||m.logo200!=null||m.portraitFocus200)continue\n  const path='Anexos/Retratos/'+file.basename\n  if(typeof m.portrait!=='string'||!m.portrait.startsWith(path+'-')||!/-\\d+\\.jpg$/.test(m.portrait))continue\n  const old=v.getAbstractFileByPath(m.portrait),logo=v.getAbstractFileByPath(path+'.'+ext)\n  if(!old||!logo)continue\n  const digest=async f=>hash141(new Uint8Array(await v.readBinary(f)))\n  if(await digest(old)!==framed||await digest(logo)!==original)continue\n  const next=raw.replace(/^(\\uFEFF?---\\r?\\n)([\\s\\S]*?)(\\r?\\n---(?:\\r?\\n|$))/,(_,start,yaml,end)=>{\n   const nl=start.endsWith('\\r\\n')?'\\r\\n':'\\n'\n   const edit=yaml.replace(/^portrait:[ \\t]*([^\\r\\n]+)$/m,(line,val)=>{\n    const v=val.trim()\n    if(![m.portrait,'\"'+m.portrait+'\"',\"'\"+m.portrait+\"'\"].includes(v))return line\n    return 'portrait: '+logo.path+nl+'logo200: '+tone\n   })\n   return start+edit+end\n  })\n  if(raw!==next)pending.push({file,raw,next})\n }\n if(!pending.length)return\n const backup=v.configDir+'/phantasmagoria-notas-2.0.3-'+Date.now()+'.json'\n await verified140(v.adapter,backup,JSON.stringify(pending.map(({file,raw})=>({path:file.path,before:raw}))))\n for(const {file,raw,next} of pending)await v.process(file,s=>s===raw?next:s)\n}\nasync function updateDocs666(core){"
+        ],
+        [
+          " await audit202(v)\n}",
+          " await audit202(v)\n await alignLogos203(v)\n}"
+        ],
+        [
+          " if(!logo)return\n const fit=()=>{",
+          " if(!logo)return\n const darkJpeg=m?.logo200==='dark'&&/\\.jpe?g$/i.test(m?.portrait||'')\n if(darkJpeg)css('background-color','#000')\n const fit=()=>{"
+        ],
+        [
+          "    return\n   }\n   if(total>.86*w*h",
+          "    if(darkJpeg&&mono>total*.6&&img.parentElement?.classList.contains('ph-art')){\n     // Em imagens opacas, use apenas a folga preta que circunda o desenho.\n     let half=0\n     for(let i=0;i<data.length;i+=4)if(Math.max(data[i],data[i+1],data[i+2])>25)half=Math.max(half,Math.abs(i/4%w+.5-w/2)+.5)\n     const zoom=Math.min(1.45,.44*w/half)\n     if(half&&ratio>=1&&zoom>1.05)css('transform','scale('+zoom+')')\n    }\n    return\n   }\n   if(total>.86*w*h"
+        ],
+        [
+          "function options630(works,d={},collections){",
+          "const authorSections203=['Livros','Mangás','Quadrinhos','Filmes','Anime','Outros']\nconst sectionNames203=tab=>tab==='Autores'?authorSections203:shelves\nfunction section203(tab,name){\n if(tab==='Autores'&&shelves.includes(name)){\n  return ({Biblioteca:'Livros',Cinemateca:'Filmes',Ludoteca:'Outros',Fonoteca:'Outros'})[name]\n }\n return sectionNames203(tab).includes(name)?name:'Todas'\n}\nconst legacyGroup203={Livros:'Biblioteca','Mangás':'Biblioteca',Quadrinhos:'Biblioteca',Filmes:'Cinemateca',Anime:'Cinemateca',Outros:'Ludoteca'}\nconst studios203=new Set([\n 'studio ghibli','ghibli','madhouse','kyoto animation','kyoani','ufotable','mappa','studio 4c','studio chizu','studio deen',\n 'comix wave films','production ig','kinema citrus','tokyo movie shinsha','tms entertainment','topcraft','toei animation',\n 'studio trigger','wit studio','bones','sunrise','a1 pictures','cloverworks','science saru','studio ponoc','studio khara',\n 'studio pierrot','white fox','pa works','jc staff','doga kobo','gainax','shaft','orange animation','tezuka productions'\n].map(s=>s.replace(/ /g,'')))\nfunction animeScreen203(m){\n if(m.format==='Anime')return true\n if(!['Filme','Curta','Série','Minissérie'].includes(m.format))return false\n if(m.anime174===false)return false\n if(m.anime174===true||Number(m.mal174)>0)return true\n if([m.category,m.tags,m.genre,m.genres].flat().some(v=>/(^|[#,;/\\s])anime($|[,;/\\s])/.test(folded(v))))return true\n if(!['Filme','Curta'].includes(m.format))return false\n const studios=[m.studio174,m.publisher].flatMap(authorsOf)\n if(studios.some(n=>studios203.has(words1710(n).replace(/ /g,''))))return true\n const year=String(m.originalRelease||m.release||'').slice(0,4)\n if(!/^\\d{4}$/.test(year))return false\n return [m.title,m.original,...(Array.isArray(m.aliases)?m.aliases:[])].filter(Boolean).some(t=>movies203.get(animeKey34(t))?.has(+year))\n}\nfunction authorSection203(m){\n const f=m.format\n if(categoryOf(f)==='Literatura')return 'Livros'\n if(f==='Mangá')return 'Mangás'\n if(categoryOf(f)==='Quadrinhos')return 'Quadrinhos'\n if(animeScreen203(m))return 'Anime'\n if(categoryOf(f)==='Cinema'||f==='Série'||f==='Minissérie')return 'Filmes'\n return 'Outros'\n}\nfunction options630(works,d={},collections){"
+        ],
+        [
+          "async function wd1710(key,value,api,storeOnly=false){",
+          "const movies203=new Map()\nfor(const [,year,movie,,names] of credits34)if(movie)for(const n of names){\n const key=animeKey34(n)\n if(!movies203.has(key))movies203.set(key,new Set())\n movies203.get(key).add(year)\n}\nasync function wd1710(key,value,api,storeOnly=false){"
+        ],
+        [
+          "Autores:[['authorShelf1712','Estante inicial',['Todas',...shelves]]",
+          "Autores:[['authorShelf1712','Aba inicial',['Todas',...authorSections203]]"
+        ],
+        [
+          " const selected=shelves.includes(name)?name:'Todas'\n return {...saved,...saved.profiles18?.[tab]?.[selected],[key]:selected}",
+          " const selected=section203(tab,name),profiles=saved.profiles18?.[tab]\n const prior=tab==='Autores'&&selected!=='Todas'?(selected==='Outros'&&saved[key]==='Fonoteca'?'Fonoteca':legacyGroup203[selected]):null\n return {...saved,...(profiles?.[selected]??(prior&&profiles?.[prior])),[key]:selected}"
+        ],
+        [
+          " const start=tab=>shelves.includes(values[scope18(tab)])?values[scope18(tab)]:'Todas'",
+          " const start=tab=>section203(tab,values[scope18(tab)])"
+        ],
+        [
+          " add(grid,'Estante inicial',['Todas',...shelves],start(tab)",
+          " add(grid,tab==='Autores'?'Aba inicial':'Estante inicial',['Todas',...sectionNames203(tab)],start(tab)"
+        ],
+        [
+          "strip.setAttribute('aria-label','Configurar filtros por estante')",
+          "strip.setAttribute('aria-label',tab==='Autores'?'Configurar filtros de autoria por aba':'Configurar filtros por estante')"
+        ],
+        [
+          " for(const name of ['Todas',...shelves]){",
+          " for(const name of ['Todas',...sectionNames203(tab)]){"
+        ],
+        [
+          "const strip=bar(),chosen=shelves.includes(p.authorShelf1712)?p.authorShelf1712:'Todas'",
+          "const strip=bar(),chosen=section203('Autores',p.authorShelf1712)"
+        ],
+        [
+          " strip.addClass('authorShelves1713')",
+          " strip.addClass('authorShelves1713');strip.setAttribute('role','group');strip.setAttribute('aria-label','Autores por formato')"
+        ],
+        [
+          "const all=action(strip,'layout-grid','Todas as Estantes'",
+          "const all=action(strip,'layout-grid','Todos os Autores'"
+        ],
+        [
+          "for(const name of shelves)button(strip,name,()=>change(name)",
+          "for(const name of authorSections203)button(strip,name,()=>change(name)"
+        ],
+        [
+          " const visible=chosen==='Todas'?[...people.values()]:[...people.values()].map(a=>({...a,books:a.books.filter(x=>shelf(x.m.format)===chosen)})).filter(a=>a.books.length)\n",
+          ""
+        ],
+        [
+          " const paint=()=>{\n out.empty()\n const found=visible.filter",
+          " const visible=chosen==='Todas'?[...people.values()]:[...people.values()].map(a=>({...a,books:a.books.filter(x=>authorSection203(x.m)===chosen)})).filter(a=>a.books.length)\n const paint=()=>{\n out.empty()\n const found=visible.filter"
+        ],
+        [
+          ".ph-home .ph-bar.authorShelves1713{display:grid!important;grid-template-columns:26px repeat(4,minmax(0,1fr))!important;gap:5px;align-items:center}\n.ph-home .authorShelves1713>button:not(:first-child){width:100%!important;min-width:0!important;max-width:none!important;padding-inline:2px!important;font-size:11.5px!important;white-space:nowrap}\n@container(max-width:420px){.ph-home .ph-bar.authorShelves1713{grid-template-columns:26px repeat(2,minmax(0,1fr))!important}.ph-home .authorShelves1713>button:first-child{grid-row:1/span 2}}\n@container(max-width:220px){.ph-home .ph-bar.authorShelves1713{grid-template-columns:26px minmax(0,1fr)!important}.ph-home .authorShelves1713>button:first-child{grid-row:1/span 4}}\n",
+          ".ph-home .ph-bar.authorShelves1713{display:grid!important;grid-template-columns:26px repeat(6,minmax(0,1fr))!important;gap:5px;align-items:center}\n.ph-home .authorShelves1713>button:not(:first-child){width:100%!important;min-width:0!important;max-width:none!important;padding-inline:2px!important;font-size:11.5px!important;white-space:nowrap}\n@container(max-width:540px){\n .ph-home .ph-bar.authorShelves1713{grid-template-columns:32px repeat(3,minmax(0,1fr))!important}\n .ph-home .authorShelves1713>button:first-child{grid-area:1/1/3/2!important;height:100%!important}\n}\n@container(max-width:306px){\n .ph-home.ph-home .ph-bar.authorShelves1713{grid-template-columns:30px repeat(2,minmax(0,1fr))!important}\n .ph-home.ph-home .ph-bar.authorShelves1713>button:first-child{grid-area:1/1/4/2!important}\n}\n@container(max-width:212px){\n .ph-home.ph-home .ph-bar.authorShelves1713{grid-template-columns:28px minmax(0,1fr)!important}\n .ph-home.ph-home .ph-bar.authorShelves1713>button:first-child{grid-area:1/1/7/2!important}\n}\n"
+        ],
+        [
+          ".ph-home.ph-home .ph-bar:is(.p9-shelves,.authorShelves1713){display:grid!important;grid-template-columns:36px repeat(2,minmax(0,1fr))!important;gap:5px!important}",
+          ".ph-home.ph-home .ph-bar.p9-shelves{display:grid!important;grid-template-columns:36px repeat(2,minmax(0,1fr))!important;gap:5px!important}\n.ph-home.ph-home .ph-bar.authorShelves1713{display:grid!important;grid-template-columns:36px repeat(3,minmax(0,1fr))!important;gap:5px!important}\n@container(max-width:306px){.ph-home.ph-home.ph-home .ph-bar.authorShelves1713{grid-template-columns:30px repeat(2,minmax(0,1fr))!important}.ph-home.ph-home.ph-home .ph-bar.authorShelves1713>button:first-of-type{grid-area:1/1/4/2!important}}\n@container(max-width:212px){.ph-home.ph-home.ph-home .ph-bar.authorShelves1713{grid-template-columns:28px minmax(0,1fr)!important}.ph-home.ph-home.ph-home .ph-bar.authorShelves1713>button:first-of-type{grid-area:1/1/7/2!important}}"
+        ],
+        [
+          " return {title,...(steamId?{steamAppId:steamId}:{}),...(series(format)?",
+          " const filmAnime=['Filme','Curta'].includes(format)&&(hit.anime174===true||seed.anime174===true||Number(take('mal174'))>0||animeScreen203({format,genre:take('genre')}))\n return {title,...(steamId?{steamAppId:steamId}:{}),...(filmAnime?{anime174:true}:{}),...(series(format)?"
+        ],
+        [
+          " if(m.format==='Jogo'&&steamId202(m.steamAppId))x.steamAppId",
+          " if(['Filme','Curta'].includes(m.format)&&m.anime174===true)x.anime174=true\n if(m.format==='Jogo'&&steamId202(m.steamAppId))x.steamAppId"
+        ],
+        [
+          "if(m.title!==original174){delete m.tv174;",
+          "if(m.title!==original174){delete m.anime174;delete m.tv174;"
+        ],
+        [
+          " ['Autoria em lista',()=>",
+          " ['Abas de autoria',()=>['Livro','Mangá','Quadrinho','Filme','Anime','Jogo'].map(format=>authorSection203({format})).join('|')===authorSections203.join('|')],\n ['Filme de anime',()=>authorSection203({format:'Filme',anime174:true})==='Anime'&&authorSection203({format:'Filme',studio174:'Studio Ghibli'})==='Anime'],\n ['Filme sem indicação de anime',()=>authorSection203({format:'Filme',animation174:true,creator:'Lia',publisher:'Estúdio de Cinema'})==='Filmes'],\n ['Autoria independente da estante',()=>preset630('Autores',[],{authorShelf1712:'Mangás',shelf:'Cinemateca'}).authorShelf1712==='Mangás'&&preset630('Estante',[],{shelf:'Cinemateca'}).shelf==='Cinemateca'],\n ['Autoria em lista',()=>"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.2",
+          "# Histórico de Versões\\n\\n## 2.0.3 · 20/12/2026\\n\\n- Autores reúne Livros, Mangás, Quadrinhos, Filmes, Anime e Outros. Filmes de anime ficam em Anime. A pesquisa, as contagens e as preferências acompanham a aba selecionada.\\n- Três fichas de desenvolvedoras passam a usar os logotipos locais sem a moldura decorativa. O painel verifica as duas imagens antes da troca e mantém os anexos anteriores. Capas personalizadas permanecem como estão.\\n\\n## 2.0.2"
+        ],
+        [
+          "# Organização · 2.0.2",
+          "# Organização · 2.0.3"
+        ],
+        [
+          "# Guia de uso · 2.0.2",
+          "# Guia de uso · 2.0.3"
+        ],
+        [
+          "# Guia de estilo · 2.0.2",
+          "# Guia de estilo · 2.0.3"
+        ],
+        [
+          "# Testes e manutenção · 2.0.2",
+          "# Testes e manutenção · 2.0.3"
+        ],
+        [
+          "# Verificação · 2.0.2",
+          "# Verificação · 2.0.3"
+        ],
+        [
+          "## Roteiro rápido da 2.0.2",
+          "## Roteiro rápido da 2.0.3"
+        ],
+        [
+          "Em uma ficha de pessoa, verifique a foto e a posição da biografia.",
+          "Confira o contraste das marcas e a ausência de moldura decorativa. Em uma ficha de pessoa, verifique a foto e a posição da biografia."
+        ],
+        [
+          "Na versão 2.0.1, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.2, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.2.",
+          "reabra para carregar a 2.0.3."
+        ],
+        [
+          "Mostre a marca inteira, com margem proporcional e contraste suficiente.",
+          "Use o logotipo original sem moldura decorativa, com margem proporcional e fundo que dê contraste à marca inteira."
+        ],
+        [
+          "Abra Autores na Ludoteca, compare",
+          "Abra Autores → Outros, compare"
+        ],
+        [
+          "Em Sistema → Preferências, escolha Estante ou Autores. Estante inicial define onde a aba abre.",
+          "Em Sistema → Preferências, escolha Estante ou Autores. Use Estante inicial ou Aba inicial para escolher onde abrir cada área."
+        ],
+        [
+          "Em Sistema → Preferências → Aba → Autores, escolha a estante inicial independentemente da aba Estante. Em Autores, escolha Biblioteca, Cinemateca, Ludoteca ou Fonoteca. A busca por obra, as contagens e a ordem por quantidade de obras acompanham a seleção. O ícone de grade mostra todos os autores.",
+          "Em Sistema → Preferências → Autores, escolha a aba inicial independentemente da Estante. A busca por obra, as contagens e a ordem por quantidade de obras acompanham a seleção. O ícone de grade mostra todos os autores.\\n\\n### Autores por formato\\n\\n- **Livros** inclui livros, contos, poesia e audiolivros. **Mangás** reúne mangás. **Quadrinhos** inclui quadrinhos, graphic novels e webtoons.\\n- **Filmes** inclui filmes, curtas, documentários, séries e minisséries. **Anime** reúne animes e filmes de anime. Os longas conservam o formato Filme na Estante. A classificação usa os dados da obra, incluindo o estúdio e os identificadores disponíveis. Se necessário, use a tag anime na nota do filme.\\n- **Outros** reúne jogos, músicas, vídeos, podcasts e os demais formatos. A mesma pessoa pode aparecer em várias abas quando tem obras em formatos diferentes. A ficha individual continua reunindo todas as suas obras.\\n\\n### Busca de filmes\\n\\n"
+        ],
+        [
+          "### Busca de filmes\\n\\n Um pequeno catálogo",
+          "### Busca de filmes\\n\\nUm pequeno catálogo"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes203={\"Changelog\":\"2d8a570203a22c09423e6d5d7b4ef7f98123e32b335ac332e2ac63d0e3101e46\",\"Organização\":\"43e90ef2a549b2eb7d14b57112d49b171e44f434dfc84223dcf86739ff081f61\",\"Guia de uso\":\"792240751c5c24d99dcc378ae13d3dd453b9751c25d38ab6996c0ec235af3c3d\",\"Guia de estilo\":\"a4b2eb747a0e702d2fde6150f64ca3c3837d7796f7b60df1b331ccb04dd9ee44\",\"Testes e manutenção\":\"b16ed839a9a45d3b84d66f90c9ed7de3bb2e1d7bc85b7140fa1eb664299bafdc\",\"Verificação\":\"4613f3b7ff79e5a213c438354e1cfc452a027e7c520d5adb9d1df03257be370f\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes202[name],",
+          "![hash,hashes203[name],hashes202[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "a044d69c6692e05b5a70c7e9ff98ab3eaed46dd5c93ec08412bf947b640ef3bf",
+      "after": "296f55fa9f6dbb215bfc98245e8dea8910a6b88453cfa6defbc6eb9b31fcb7bb",
+      "edits": [
+        [
+          "2.0.2",
+          "2.0.3"
+        ]
+      ]
+    }
+  ]
+}

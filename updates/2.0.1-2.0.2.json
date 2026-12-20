@@ -1,0 +1,389 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.1",
+  "to": "2.0.2",
+  "files": [
+    {
+      "key": "core",
+      "before": "8a917eb689a4a3fe15450b8f2f3147cedd6c8cd700eaab0ec127a0eeab1b9875",
+      "after": "3fd5dc96dacc573876dfd24b7d3a2ac36c8b41fa6055449da06f59d305981c19",
+      "edits": [
+        [
+          "const name=/(^|\\.)amazon",
+          "const name=u.hostname==='store.steampowered.com'?'Steam':/(^|\\.)amazon"
+        ],
+        [
+          "function shops639(m,settings={}){\n const links=[...new Set(urls639(m))].map(store639).filter(Boolean)\n const primary=links.find(x=>x.name==='Amazon BR')||{name:'Amazon BR',url:automatic639(m)[0]}\n if(settings?.shopFirst646&&links.length)return links.includes(primary)?links:[...links,primary]\n return [primary,...links.filter(x=>x!==primary)]\n}\n",
+          "const stock202=new Map()\nfunction steamId202(v){\n return ['string','number'].includes(typeof v)&&/^[1-9]\\d{0,9}$/.test(v)&&+v<=4294967295?String(v):''\n}\nfunction gameTerm202(t){\n return String(t||'').replace(/[™®©]/g,'').replace(/[’‘]/g,\"'\").replace(/\\s*\\((?:19|20)\\d\\d\\)\\s*$/,'').replace(/\\s+/g,' ').trim()\n}\nfunction gameKey202(t){return words1710(gameTerm202(t).replace(/'/g,''))}\nfunction pc202(m){\n return /\\b(pc|windows|steam|linux|mac(?:os)?|mac os x|os x)\\b/i.test([m.platform,m.platforms].flat().join(' '))\n}\nfunction steam202(id,title){\n return {name:'Steam',url:'https://store.steampowered.com/'+(steamId202(id)?'app/'+id+'/':'search/?term='+encodeURIComponent(title))}\n}\nfunction physical202(m){\n const q=[m.title,m.platform!=='Outra'&&m.platform,'mídia física'].filter(Boolean).join(' ')\n return {name:'Amazon BR',url:'https://www.amazon.com.br/'+( /^[A-Z0-9]{10}$/.test(m.asin||'')?'dp/'+m.asin:'s?k='+encodeURIComponent(q))}\n}\nfunction matchGame202(rows,keys,year){\n const edition=/\\s+(?:goty|game of the year)(?: edition)?$/\n const matches=(r,relaxed)=>(r.names||[r.name]).some(n=>{\n  const k=gameKey202(n)\n  return keys.includes(relaxed?k.replace(edition,''):k)\n })\n let hits=rows.filter(r=>matches(r,false))\n if(!hits.length)hits=rows.filter(r=>matches(r,true))\n if(year&&hits.some(r=>r.meta.release===year))hits=hits.filter(r=>r.meta.release===year)\n const ids=new Set(hits.map(r=>steamId202(r.meta.steamAppId)).filter(Boolean))\n if(ids.size||hits.some(r=>r.meta.pc202)){\n  const sole=ids.size===1&&hits.every(r=>steamId202(r.meta.steamAppId))\n  return {pc:true,id:sole?[...ids][0]:''}\n }\n}\nasync function lookupGame202(m,term){\n const keys=[...new Set([m.title,m.original,...(Array.isArray(m.aliases)?m.aliases:[])].map(gameKey202).filter(Boolean))]\n if(!keys.length||term.length>350||/^https?:/i.test(term))return {}\n const year=String(m.release||'').slice(0,4)\n const key=JSON.stringify([keys,year])\n const prior=stock202.get(key)\n if(prior?.until>Date.now())return prior.task\n async function timed(fn,ms){\n  let timer\n  try{return await Promise.race([fn(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Tempo esgotado')),ms)})])}\n  finally{clearTimeout(timer)}\n }\n async function resolve(){\n  let failed=false\n  try{\n   const rows=await timed(()=>catalog('game',term),8000)\n   const result=matchGame202(rows,keys,year)\n   if(result)return result\n  }catch{failed=true}\n  try{\n   const rows=await timed(()=>wd1710('wdGame',term,url=>{\n    if(coverPause.get('www.wikidata.org')>Date.now())throw Error('Em pausa')\n    return fetchCoverURL(url,true)\n   },true),2300)\n   const result=matchGame202(rows,keys,year)\n   if(result)return result\n   return {failed:failed&&!rows.some(r=>r.names.some(n=>keys.includes(gameKey202(n))))}\n  }catch{return {failed,retry:true}}\n }\n if(stock202.size>=120)stock202.delete(stock202.keys().next().value)\n const record={until:Date.now()+1800000,task:resolve()}\n stock202.set(key,record)\n const result=await record.task\n if((result.failed||result.retry)&&stock202.get(key)===record)stock202.delete(key)\n return result\n}\nasync function shops639(m){\n const links=[...new Set(urls639(m))].map(store639).filter(Boolean)\n const amazon=links.find(x=>x.name==='Amazon BR')\n let primary=amazon\n if(m.format==='Jogo'){\n  const term=gameTerm202(m.title),id=steamId202(m.steamAppId)\n  const direct=links.find(x=>x.name==='Steam'&&steamId202(new URL(x.url).pathname.match(/^\\/app\\/(\\d+)(?:\\/|$)/)?.[1]))\n  if(direct)primary=direct\n  else if(id||pc202(m))primary=steam202(id,term)\n  else{\n   const found=await lookupGame202(m,term)\n   primary=found.pc||found.failed&&(!m.platform||m.platform==='Outra')?steam202(found.id,term):amazon||physical202(m)\n  }\n }else if(!primary)primary={name:'Amazon BR',url:automatic639(m)[0]}\n return [primary,...links.filter(x=>x.url!==primary.url)]\n}\n"
+        ],
+        [
+          " const note=c.createEl('small',{text:'Um link HTTPS por linha. '+(core.settings?.shopFirst646?'O primeiro tem prioridade. Sem links, usamos a Amazon BR.':'A Amazon BR tem prioridade. Sem link da Amazon, geramos um automaticamente.')})\n",
+          " const note=c.createEl('small',{text:'Um link HTTPS por linha. '+(m.format==='Jogo'?'Steam para PC. Para os demais jogos, mídia física na Amazon BR.':'A Amazon BR tem prioridade.')})\n"
+        ],
+        [
+          " const preview=()=>{\n destinations.empty()",
+          " let serial202=0\n const preview=async()=>{\n const serial=++serial202\n destinations.empty()"
+        ],
+        [
+          " for(const {name,url} of shops639(draft,core.settings)){",
+          " const wait=destinations.createEl('small',{text:'Verificando…'})\n const links=await shops639(draft)\n if(serial!==serial202||!destinations.isConnected)return\n wait.remove()\n for(const {name,url} of links){"
+        ],
+        [
+          "function menu639(a,core,file,m){",
+          "async function menu639(a,core,file,m){"
+        ],
+        [
+          " const buy=()=>window.open(shops639(m,core.settings)[0].url,'_blank','noopener,noreferrer')\n const actions=[['Marcar como tenho','bookmark-check',own],['Comprar','shopping-bag',buy]]\n\n popup(actions)\n}\n",
+          " if(a.getAttribute('aria-busy')==='true')return\n a.setAttribute('aria-busy','true')\n const doc=a.ownerDocument\n let canceled=false,notice\n const cancel=e=>{if(e.type==='keydown'&&e.key!=='Escape')return;canceled=true;notice?.hide()}\n doc.addEventListener('pointerdown',cancel,true)\n doc.addEventListener('keydown',cancel,true)\n const timer=setTimeout(()=>{if(!canceled&&a.isConnected)notice=new Notice('Conferindo a versão para PC…',11000)},450)\n try{\n  const [dest]=await shops639(m)\n  if(canceled||!a.isConnected)return\n  const buy=()=>window.open(dest.url,'_blank','noopener,noreferrer')\n  popup([['Marcar como tenho','bookmark-check',own],['Comprar na '+dest.name,'shopping-bag',buy]])\n }catch{new Notice('Confira os links de compra da ficha.')}\n finally{\n  clearTimeout(timer);notice?.hide();a.removeAttribute('aria-busy')\n  doc.removeEventListener('pointerdown',cancel,true)\n  doc.removeEventListener('keydown',cancel,true)\n }\n}\n"
+        ],
+        [
+          "editLinks639(core,f,{...m,title:title.value,isbn:",
+          "editLinks639(core,f,{...m,title:title.value,format:format.value,platform:platform15?.value||m.platform,release:release?.value,steamAppId:appFor202(title.value),isbn:"
+        ],
+        [
+          " const addPlatform=()=>{",
+          " let gameTitle202=previous671,gameId202=steamId202(m.steamAppId)\n const appFor202=t=>format.value==='Jogo'&&gameKey202(t)===gameKey202(gameTitle202)?gameId202:''\n const selectedGame202=item=>{\n  if(format.value!=='Jogo'||!steamId202(item.steamAppId)||gameKey202(item.title)!==gameKey202(title.value))return\n  gameTitle202=title.value;gameId202=steamId202(item.steamAppId)\n }\n const addPlatform=()=>{"
+        ],
+        [
+          "const details121=()=>({name:title.value,volume:volume.value,",
+          "const details121=()=>({selectedGame202,name:title.value,volume:volume.value,"
+        ],
+        [
+          "   if(format.value==='Anime'){\n    author.value=author.value.trim()",
+          "   selectedGame202(item)\n   if(format.value==='Anime'){\n    author.value=author.value.trim()"
+        ],
+        [
+          " info.persist();d.close();done(f)}",
+          " if(use.some(e=>e.key==='title'))info.selectedGame202?.(item.meta)\n info.persist();d.close();done(f)}"
+        ],
+        [
+          " m.title=t||d;if(!work&&k!",
+          " if(work){\n  const appId=appFor202(t)\n  if(appId)m.steamAppId=appId\n  else delete m.steamAppId\n }\n m.title=t||d;if(!work&&k!"
+        ],
+        [
+          "return res.items.map(b=>({meta:{title:b.name},name:b.name,url:'https://cdn.cloudflare.steamstatic.com/",
+          "return res.items.filter(b=>b.type==='app'&&steamId202(b.id)&&typeof b.name==='string').map(b=>({meta:{title:b.name,steamAppId:steamId202(b.id)},name:b.name,url:'https://cdn.cloudflare.steamstatic.com/"
+        ],
+        [
+          "async function wd1710(key,value,api){",
+          "async function wd1710(key,value,api,storeOnly=false){"
+        ],
+        [
+          " rows.push({names,creators,based31:tv?",
+          " const appIds=videogame?[...new Set(vals(e,'P1733').map(steamId202).filter(Boolean))]:[]\n const pc=videogame&&(appIds.length||ids(e,'P400').some(id=>['Q1406','Q388','Q14116','Q43627'].includes(id)))\n rows.push({names,creators,based31:tv?"
+        ],
+        [
+          "meta:{title:names[0],release:year},url:imdb",
+          "meta:{title:names[0],release:year,...(appIds.length===1?{steamAppId:appIds[0]}:{}),...(pc?{pc202:true}:{})},url:imdb"
+        ],
+        [
+          " if(key==='wdSeries'){\n try{\n const originals=",
+          " if(storeOnly)return rows\n if(key==='wdSeries'){\n try{\n const originals="
+        ],
+        [
+          " return {title,...(series(format)?{mal174:",
+          " const steamId=format==='Jogo'&&steamId202(take('steamAppId'))\n return {title,...(steamId?{steamAppId:steamId}:{}),...(series(format)?{mal174:"
+        ],
+        [
+          " if(game(m.format))x.platform='Outra'",
+          " if(m.format==='Jogo'&&steamId202(m.steamAppId))x.steamAppId=steamId202(m.steamAppId)\n if(game(m.format))x.platform='Outra'"
+        ],
+        [
+          " if(m.title!==original174){delete m.tv174;",
+          " if(gameKey202(m.title)!==gameKey202(original174))delete m.steamAppId\n if(m.title!==original174){delete m.tv174;"
+        ],
+        [
+          "function face160(host,a){",
+          "function logo202(img,m={}){\n img.style.objectFit='cover';vivid155(img)\n const css=(k,v)=>img.style.setProperty(k,v,'important')\n if(m?.portraitFocus200)css('object-position',m.portraitFocus200)\n const logo=m?.logo200||m?.photoLabel==='Logotipo'||(m?.organization&&!m?.photoLabel)\n if(!logo&&m?.photoLabel!=='Autorretrato')return\n css('box-sizing','border-box');css('object-fit','contain')\n css('padding',logo?'5%':'7%');css('background-color',m?.logo200==='dark'?'#29272a':'#f2eee7')\n if(!logo)return\n const fit=()=>{\n  const ratio=img.naturalWidth/img.naturalHeight,poster=Math.abs(ratio-2/3)<.04\n  if(poster)css('padding','0')\n  try{\n   // A amostra serve só para medir margens e contraste. O navegador exibe o original.\n   const c=img.ownerDocument.createElement('canvas')\n   const w=c.width=Math.max(8,Math.round(144*Math.min(1,ratio))),h=c.height=Math.max(8,Math.round(144/ratio*Math.min(1,ratio)))\n   const ctx=c.getContext('2d')\n   ctx.drawImage(img,0,0,w,h)\n   const data=ctx.getImageData(0,0,w,h).data\n   let total=0,mono=0,light=0,gray=0,bx=0,by=0\n   const edge=[[],[],[]]\n   for(let i=0;i<data.length;i+=4){\n    if(data[i+3]<20)continue\n    const x=i/4%w,y=Math.floor(i/4/w),r=data[i],g=data[i+1],b=data[i+2]\n    const l=.21*r+.72*g+.07*b\n    bx=Math.max(bx,Math.abs(x+.5-w/2)+.5);by=Math.max(by,Math.abs(y+.5-h/2)+.5)\n    total++\n    if(Math.max(r,g,b)<55)mono++\n    if(l>140)light++\n    if(Math.abs(y/h-.5)<.14&&l>55&&l<100&&Math.max(r,g,b)-Math.min(r,g,b)<15)gray++\n    if((!x||!y||x===w-1||y===h-1)&&data[i+3]>235){\n     edge[0].push(r);edge[1].push(g);edge[2].push(b)\n    }\n   }\n   if(!total)return\n   if(poster){\n    if(!m?.logo200&&!m?.photoLabel)return\n    css('background-color','#1b1920')\n    if(gray>total*.012&&light<total*.025&&mono>total*.75)css('filter','brightness(1.85) contrast(1.12) saturate(.8)')\n    return\n   }\n   if(total>.96*w*h&&edge[0].length>.5*(2*w+2*h-4)){\n    css('background-color','rgb('+edge.map(row=>row.sort((a,b)=>a-b)[Math.floor(row.length/2)]).join(',')+')')\n    return\n   }\n   if(total>.86*w*h&&mono>total*.7&&light>total*.06){css('background-color','#050505');return}\n   const inverse=mono>total*.995&&img.parentElement?.classList.contains('ph-art')\n   const dark=inverse||m?.logo200==='dark'||(!m?.logo200&&light>total*.6)\n   const bg=dark?'radial-gradient(ellipse at center,#302c38,#16151c)':'radial-gradient(ellipse at center,#f8f5ec,#d7d0c4)'\n   if(inverse){\n    css('filter','invert(.93)');css('background-color','transparent')\n    img.parentElement?.style.setProperty('background',bg,'important')\n   }else css('background-image',bg)\n   // A ampliação só ocupa margens transparentes dentro do quadro 2:3.\n   const scale=Math.min(.9/ratio,1.4)\n   const zoom=Math.min(2.8,.88*w/(2*bx*ratio*scale),1.36*h/(2*by*scale))\n   if(zoom>1.08&&img.parentElement?.classList.contains('ph-art'))css('transform','scale('+zoom+')')\n  }catch{}\n }\n if(img.complete&&img.naturalWidth)fit()\n else img.addEventListener('load',fit,{once:true})\n}\nfunction face160(host,a){"
+        ],
+        [
+          " img.style.objectFit='cover';vivid155(img)\n if(a.m?.photoLabel)img.title=a.m.photoLabel\n if(a.m?.portraitFocus200)img.style.setProperty('object-position',a.m.portraitFocus200,'important')\n if(a.m?.logo200||a.m?.photoLabel==='Autorretrato'){\n  img.style.setProperty('object-fit','contain','important')\n  img.style.setProperty('background-color',a.m?.logo200==='dark'?'#29272a':'#f2eee7','important')\n  img.style.setProperty('box-sizing','border-box','important');img.style.padding='7%'\n }",
+          " logo202(img,a.m)"
+        ],
+        [
+          "()=>({...settings169,name:name.value.trim()})",
+          "()=>({...settings169,logo202:org200.checked,name:name.value.trim()})"
+        ],
+        [
+          "let fit=square&&!info.portrait?'frame':false",
+          "let fit=info.logo202?true:square&&!info.portrait?'frame':false"
+        ],
+        [
+          " function paint(){const [a,b]=sizes();ctx.fillStyle='#100f0f'",
+          " let backdrop202='#100f0f'\n if(info.logo202){\n  const pixels=tiny.getImageData(0,0,8,12).data\n  let alpha=0,light=0\n  for(let i=0;i<pixels.length;i+=4){\n   alpha+=pixels[i+3]\n   light+=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)*pixels[i+3]\n  }\n  if(alpha&&light/alpha<120)backdrop202='#f2eee7'\n }\n function paint(){const [a,b]=sizes();ctx.fillStyle='#100f0f'"
+        ],
+        [
+          " function paint(){const [a,b]=sizes();ctx.fillStyle='#100f0f'",
+          " function paint(){const [a,b]=sizes();ctx.fillStyle=fit===true?backdrop202:'#100f0f'"
+        ],
+        [
+          "key,result:{text:r.text,source:r.source}",
+          "key,result:{text:r.text}"
+        ],
+        [
+          " if(m.photoLabel||m.credit){\n const caption200=side.createDiv({cls:'edition200'})\n if(m.photoLabel)caption200.createEl('span',{text:m.photoLabel})\n if(typeof m.credit==='string'&&/^https:\\/\\//i.test(m.credit)){\n const link=caption200.createEl('a',{text:(m.photoLabel?' · ':'')+'Fonte da imagem'})\n link.href=m.credit;link.target='_blank';link.rel='noopener noreferrer'\n }\n }\n",
+          ""
+        ],
+        [
+          " if(x.tv174){const a=box.createEl('a',{text:'Episódios · TVmaze'});a.href='https://www.tvmaze.com/shows/'+Number(x.tv174);a.style.fontSize='11px'}\n",
+          ""
+        ],
+        [
+          " if(r.source)text.title=r.source\n",
+          ""
+        ],
+        [
+          "inserted=input.value=r.text;origin=key;run.title=r.source;input.title=r.source",
+          "inserted=input.value=r.text;origin=key"
+        ],
+        [
+          "detail.setText(r.source||'Prévia online')",
+          "detail.setText('Sinopse disponível')"
+        ],
+        [
+          "text:(item.source||coverNames[key])+' · '+img.naturalWidth",
+          "text:img.naturalWidth"
+        ],
+        [
+          "'',isbn,row.provider].filter",
+          "'',isbn].filter"
+        ],
+        [
+          " small(card,m.isbn||hit.source||'','#b492e6')",
+          " if(m.isbn)small(card,m.isbn,'#b492e6')"
+        ],
+        [
+          "m.editionNote200||m.photoLabel||'Aguardando confirmação'",
+          "m.editionNote200||'Aguardando confirmação'"
+        ],
+        [
+          "A fonte demorou.",
+          "A busca demorou."
+        ],
+        [
+          " toggle.setText('Buscando…');detail.setText(text+' · Consultando fontes…')\n",
+          " toggle.setText('Buscando…');detail.setText(text+' · Pesquisando…')\n"
+        ],
+        [
+          " const job=d.sync143={message:'Consultando fontes…',cancel:false}\n",
+          " const job=d.sync143={message:'Pesquisando…',cancel:false}\n"
+        ],
+        [
+          "Nenhum resultado das fontes.",
+          "Nenhum resultado."
+        ],
+        [
+          "A fonte demorou a responder.",
+          "A busca demorou a responder."
+        ],
+        [
+          "Fonte indisponível · ",
+          "Serviço indisponível · "
+        ],
+        [
+          "Nenhuma fonte respondeu com edições válidas.",
+          "Nenhuma edição válida encontrada."
+        ],
+        [
+          "Falha ao consultar o Wikidata.",
+          "Falha ao buscar os dados."
+        ],
+        [
+          "'Fonte · '+DEFAULT140+'\\nO sistema",
+          "'O sistema"
+        ],
+        [
+          " · Pacote conferido.\\n'+DEFAULT140",
+          " · Pacote conferido.'"
+        ],
+        [
+          "async function updateDocs666(core){",
+          "function personId202(m){\n if(/^Q\\d+$/.test(m?.personId202))return m.personId202\n return String(m?.source||'').match(/^https:\\/\\/(?:www\\.)?wikidata\\.org\\/wiki\\/(Q\\d+)\\/?$/)?.[1]||''\n}\nfunction cleanCard202(raw){\n const head=raw.match(/^\\uFEFF?---\\r?\\n([\\s\\S]*?)\\r?\\n---(?:\\r?\\n|$)/)\n if(!head)return raw\n let m\n try{m=parseYaml(head[1])}catch{return raw}\n const person=['ph-author','ph-studio'].includes(m?.type)&&m.creatorKey\n if(!person&&!['work','collection','obra'].includes(m?.type))return raw\n const id=person&&personId202(m),nl=raw.includes('\\r\\n')?'\\r\\n':'\\n'\n const changed=head[0].replace(/^(source|credit|coverSource200|summarySource200):[^\\r\\n]*(?:\\r?\\n|$)/gm,(line,k)=>{\n  if(k==='source'||k==='credit'){\n   if(!person||m[k]&&!/^https?:\\/\\/\\S+$/i.test(m[k]))return line\n   if(k==='source'&&id&&!m.personId202)return 'personId202: '+id+nl\n  }\n  if(!Object.hasOwn(m,k)||m[k]!=null&&typeof m[k]!=='string'||/[|>]\\s*$/.test(line)||/\\s+#/.test(line))return line\n  return ''\n })\n if(changed===head[0])return raw\n try{\n  const next=parseYaml(changed.replace(/^\\uFEFF?---\\r?\\n/,'').replace(/\\r?\\n---(?:\\r?\\n|$)/,''))\n  for(const k of Object.keys(m))if(!['credit','source','coverSource200','summarySource200'].includes(k)&&JSON.stringify(next[k])!==JSON.stringify(m[k]))return raw\n }catch{return raw}\n return changed+raw.slice(head[0].length)\n}\nasync function cleanVault202(v){\n // A migração de notas só se aplica ao acervo revisado. Os demais recebem apenas a interface.\n if(!v.adapter||!v.getMarkdownFiles||!v.getAbstractFileByPath('Sistema/Auditoria 2.0.md'))return\n const stamp=v.configDir+'/phantasmagoria-2.0.2.json',ad=v.adapter\n if(await ad.exists(stamp))return\n const files=v.getMarkdownFiles().filter(f=>/^(?:Autores|Obras|Coleções|Sistema\\/Estúdios)\\/[^/]+\\.md$/.test(f.path))\n if(!files.length)return\n const changes=[]\n for(const f of files){\n  const raw=await v.read(f),next=cleanCard202(raw)\n  if(next!==raw)changes.push({f,raw,next})\n }\n if(changes.length){\n  const backup=v.configDir+'/phantasmagoria-notas-2.0.2-'+Date.now()+'.json'\n  await verified140(ad,backup,JSON.stringify(changes.map(({f,raw})=>({path:f.path,before:raw}))))\n  let conflict=false\n  for(const {f,raw,next} of changes)await v.process(f,s=>{\n   if(s===raw)return next\n   conflict=true\n   return s\n  })\n  if(conflict)return\n }\n await verified140(ad,stamp,JSON.stringify({version:'2.0.2',count:changes.length}))\n}\nasync function audit202(v){\n const dir='Sistema/Auditoria/',old='Fontes da biblioteca',title='Edições da biblioteca'\n const path=n=>dir+n+'.md'\n // Os índices de parágrafo valem apenas para os arquivos originais identificados abaixo.\n const load=async(filePath,hash)=>{\n  const file=v.getAbstractFileByPath(filePath)\n  if(!file)return null\n  const raw=await v.read(file),text=raw.replace(/\\r\\n/g,'\\n')\n  return {file,raw,text,original:hash141(text)===hash}\n }\n const save=async(doc,text)=>{\n  if(!doc?.original||doc.text===text)return\n  const modified=doc.raw.includes('\\r\\n')?text.replace(/\\n/g,'\\r\\n'):text\n  await v.process(doc.file,s=>s===doc.raw?modified:s)\n }\n const strip=s=>s.replace(/\\[([^\\]\\n]+)\\]\\(https?:\\/\\/[^)\\s]+\\)/g,'$1')\n const filter=(text,fn)=>text.split('\\n').map((line,i)=>fn(line,i+1)).join('\\n').replace(/\\n{3,}/g,'\\n\\n').trimEnd()+'\\n'\n const cols=(line,n)=>{\n  const cells=line.slice(1,-1).split(' | ').slice(0,n).map(x=>x.trim())\n  if(n===3)cells[2]=cells[2].split(', ').filter(x=>!['fonte','crédito','fonte da capa'].includes(x)).join(', ')||'—'\n  return '| '+cells.join(' | ')+' |'\n }\n const summary=await load('Sistema/Auditoria 2.0.md','82578009f6c6b32e9663d8c8c76e0313a4a8021ae78848dd02075adef3d6a812')\n const works=await load(path('Revisão das obras'),'c97ccc4ccfa33e17ea8cf19cacda614a6691d8f0b18bf26a7622fbf37238caec')\n const bookHash='e4bd86b5577081e65f02ef2f0bb0a3c3a68e8c89c43cd413671623123f4b81fd'\n const book=await load(path(old),bookHash)\n const blocked=[summary,works].some(d=>d&&!d.original&&d.text.includes(old))\n const destination=path(title)\n // Em caso de conflito o nome anterior permanece válido para os links já existentes.\n if(book?.original){\n  const cleaned=filter(book.text,(line,n)=>{\n   if(n===1)return '# '+title\n   if(n===5)return 'As datas de leitura são independentes das datas de edição. A paginação pode variar entre tiragens.'\n   if(n===7)return strip(line).split('. ')[0]+'.'\n   if(n===9)return ''\n   if(n===12)return '| --- | --- |'\n   return line.startsWith('|')?cols(line,2):line\n  })\n  await save(book,cleaned)\n }\n const isClean=async p=>(await load(p,'05b58d82a2fc696503b799b073ace3f239da4ab73516fae8a58353aabe8d3761'))?.original\n // Retomar também se a atualização anterior foi interrompida antes ou logo após a renomeação.\n if(book&&!blocked&&v.rename&&await isClean(path(old))&&!v.getAbstractFileByPath(destination)){\n  await v.rename(book.file,destination)\n }\n const moved=!v.getAbstractFileByPath(path(old))&&await isClean(destination)\n const link=s=>s.replace('fontes da biblioteca','edições da biblioteca').replace(old,moved?title:old)\n if(works?.original)await save(works,filter(works.text,(s,n)=>s.startsWith('|')?cols(s,3):n===5?s.replace(/ Links externos.*/,''):link(s)))\n if(summary?.original)await save(summary,filter(strip(summary.text),(s,n)=>{\n  if(n===8)return '> Em **Continuar**, toque em ✓ para confirmar o próximo episódio. Use **Registrar Progresso** para incluir um comentário. Na **Estante**, escolha **Cinemateca → Situação → Quero assistir** para ver as obras marcadas.'\n  if(n===14||n===15||n===19||n===20)return link(s.split(' | ')[0])+' | '+({\n   14:'Alterações por ficha e autoria atual',15:'Obras associadas e estúdios de produção',\n   19:'Livros, mangás e ISBNs disponíveis',20:'Variantes, ilustrações, recortes e ajustes de contraste'\n  })[n]+' |'\n  if(n===57)return s.split(' | ')[0]+' | O painel sugere o primeiro episódio pendente e respeita as datas de exibição | Confira a sugestão em **Continuar** |'\n  if(n===58)return s.split(' | ')[0]+' | O Oráculo considera a disponibilidade e a ordem dos volumes | Confira a sugestão na coleção |'\n  return s.replace('A fila e o diagnóstico consultam','A Estante e o diagnóstico consultam')\n    .replace(/ Todos os perfis ativos têm fonte[^.]*\\./,'')\n    .replace(/A fonte confirma a autoria, mas não encontrei/,'Não encontrei')\n    .replace(/ [^.]*sem fonte de origem[^.]*\\./,'')\n    .replace(', vínculos da obra original e rótulos de imagem',' e vínculos da obra original').replace('datas fornecidas pelas fontes','datas de exibição')\n    .replace(' na fila',' no painel').replace('busca, fila, cancelamento','busca, cancelamento')\n }))\n const profiles=await load(path('Revisão dos perfis'),'d48fa15b31be663d4a8e5c0d9d09e230353a20936e27c6f0383dbc4dcd4ea1b8')\n if(profiles?.original)await save(profiles,filter(profiles.text,(s,n)=>s.startsWith('|')?cols(s,3):n===5?s.replace(/ A coluna de referência.*? disponível\\./,''):s))\n const series=await load(path('Revisão das coleções'),'b748cf4729b4fe98b6382e85839bf0e6cc0919eb7b85f7a7bbf53552a4143daa')\n if(series?.original)await save(series,strip(series.text).replace(/ Ver capa\\./g,'').replace(/Pré-cadastro na .*? com ISBN/g,'Pré-cadastro com ISBN'))\n const images=await load(path('Autoria e imagens'),'49a34108d8209d38ef4f05ff5ee04a938dfda9e5cc2487c1000c529d3a307407')\n if(images?.original)await save(images,filter(strip(images.text),(s,n)=>{\n  if(n===14)return s.replace(/ constam de perfis.*/,' foram registradas. |')\n  if(n===15)return s.replace(/ \\| A .*?(\\d{2}\\/\\d{2}\\/\\d{4}).*? A biografia/,' | Data registrada em $1. A biografia')\n  if(n===27)return s.replace(/ O [^.]* informou que /,' ')\n  if(n===28)return s.replace(/^- A .*? informa que /,'- ').replace(/ Os créditos de .*? confirmam a colaboração de (.*?) com a (.*?), sem detalhar.*$/,' $1 colaborou com a $2.')\n  if(n===41)return s.replace(/ A ficha do arquivo.*? autora\\./,'')\n  if(n===54)return s.replace(/ apresentados pela .*?\\. A ficha/,'. A ficha')\n  if(n===63)return 'A conferência visual ajuda a detectar capas trocadas e problemas de recorte. A identificação de pessoas e tiragens ainda pode exigir revisão.'\n  if(n>=68&&n<=71)return s.split(' — ')[0]+' — '+['Autorretrato','Ícone','Imagem de perfil','Retrato'][n-68]\n  if(n===73)return 'As fichas abaixo conservaram a imagem local.'\n  if(n===77)return ''\n  return s.replace(', fonte e biografia',' e biografia').replace(/ Cada uma das .*?campo .*/,'').replace('As fontes locais','Os arquivos locais')\n }))\n const media=await load(path('Relatório por mídia'),'cdd57167d70727df68802833edd26498371655b609c980390025052852169aa3')\n if(media?.original)await save(media,filter(strip(media.text),(s,n)=>{\n  if(n>=55&&n<=60)return cols(s,2)\n  if(n===9)return s.replace(/foram cotejados.*? externas/,'foram conferidos').replace(/ nos catálogos da .*$/,'.')\n  if(n===11)return s.replace('O projeto da editora informa','Foram registradas').replace(/ segue a [^.]*\\.$/,' foi conferida.')\n  if(n===18)return s.replace(/, conforme .*/,'.')\n  if(n===25)return s.replace(/ Os (\\d+) novos perfis de autoria têm fonte biográfica\\./,' Foram criados $1 perfis de autoria.')\n  if(n===27)return s.replace(/^- Nos créditos do .*?, /,'- ')\n  if(n===44)return s.replace(/ segundo o .*? indique /,', com uma data alternativa em ')\n  if(n===62)return s.replace(/ A revisão usou .*?\\. (\\*[^*]+\\* manteve)/,' $1').replace(/mudança na programação da [^ ]+/,'mudança na programação')\n  if(n===64)return s.replace(/, também indicada .*? A estreia brasileira.*? O .*? confirma a francesa de /,'. A estreia brasileira segue incerta. A data francesa é ')\n  if(n===79)return s.replace(/a data acompanha a loja.*?\\. Em /,'o lançamento corresponde à edição para PC. Em ').replace(/, a .*? identifica a /,', a ficha identifica a ')\n  return s\n }))\n}\n\nasync function updateDocs666(core){"
+        ],
+        [
+          " }\n}\nconst hash141=",
+          " }\n await cleanVault202(v)\n await audit202(v)\n}\nconst hash141="
+        ],
+        [
+          " if(result.source)m.summarySource200=String(result.source).slice(0,600)\n",
+          " delete m.summarySource200\n"
+        ],
+        [
+          " const id=m=>String(m.source||'').match(/wikidata\\.org\\/wiki\\/(Q\\d+)/)?.[1]\n",
+          " const id=personId202\n"
+        ],
+        [
+          " const known=String(m.source||'').match(/^https:\\/\\/www\\.wikidata\\.org\\/wiki\\/(Q\\d+)$/)?.[1]\n",
+          " const known=personId202(m)\n"
+        ],
+        [
+          "if(preset&&!m.source||preset&&preset.source===m.source)return",
+          "if(preset&&(!m.source&&!m.personId202||personId202(preset)===personId202(m)))return"
+        ],
+        [
+          "source=m.source||'',credit=m.credit||''",
+          "source=personId202(m)?'https://www.wikidata.org/wiki/'+personId202(m):'',credit=''"
+        ],
+        [
+          "hearts:rating(),portrait,source,credit,presetPhoto,",
+          "hearts:rating(),portrait,...(personId202({source})?{personId202:personId202({source})}:{}),presetPhoto,"
+        ],
+        [
+          "current.source!==m.source||folded(current.creatorKey",
+          "personId202(current)!==personId202(m)||folded(current.creatorKey"
+        ],
+        [
+          "for(const k of ['country','born','died','summary','source'])",
+          "if(!personId202(current)&&personId202(data))current.personId202=personId202(data)\n for(const k of ['country','born','died','summary'])"
+        ],
+        [
+          " if(!current.credit)current.credit=data.credit\n",
+          ""
+        ],
+        [
+          " ['Autoria em lista',()=>",
+          " ['Steam em jogo multiplataforma',()=>pc202({platform:'Xbox',platforms:['Windows']})&&steam202('123','Lua').url.endsWith('/app/123/')],\n ['Jogo e trilha distintos',()=>!matchGame202([{name:'Lua - OST',meta:{steamAppId:'123'}}],['lua'])],\n ['Edição de jogo',()=>matchGame202([{name:'Lua™ II - GOTY Edition',meta:{steamAppId:'123'}}],['lua ii'])?.id==='123'],\n ['Mídia física',()=>decodeURIComponent(physical202({title:'Lua',platform:'Nintendo'}).url).endsWith('Lua Nintendo mídia física')],\n ['Identidade do autor',()=>personId202({personId202:'Q123'})==='Q123'],\n ['Autoria em lista',()=>"
+        ],
+        [
+          "const VERSION140='2.0.1'",
+          "const VERSION140='2.0.2'"
+        ],
+        [
+          "Documentação · v2.0.1",
+          "Documentação · v2.0.2"
+        ],
+        [
+          "Diagnóstico · 2.0.1",
+          "Diagnóstico · 2.0.2"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.1",
+          "# Histórico de Versões\\n\\n## 2.0.2 · 20/12/2026\\n\\n- A sacola da Wishlist mostra a loja antes de abrir o link. Jogos com versão para PC abrem na Steam, inclusive quando a ficha indica um console. Para os demais jogos, a Amazon BR pesquisa mídia física e plataforma. Os outros formatos continuam na Amazon BR.\\n- As fichas exibem a biografia logo abaixo das avaliações. A galeria mostra o título e a resolução de cada imagem.\\n- Os logotipos de desenvolvedoras aparecem inteiros, com margem e contraste ajustados à arte. As fotos pessoais conservam o enquadramento.\\n- O painel guarda uma cópia local das fichas afetadas antes de limpar campos automáticos antigos no acervo revisado. Os relatórios da versão 2.0 preservam os links internos e os ISBNs.\\n\\n## 2.0.1"
+        ],
+        [
+          "Mais fontes para filmes e resultados progressivos",
+          "Busca ampliada de filmes e resultados progressivos"
+        ],
+        [
+          "A galeria reúne fontes automaticamente por formato e indica a resolução.",
+          "A galeria agrupa imagens por formato e indica a resolução."
+        ],
+        [
+          "# Organização · 2.0.1",
+          "# Organização · 2.0.2"
+        ],
+        [
+          "# Guia de uso · 2.0.1",
+          "# Guia de uso · 2.0.2"
+        ],
+        [
+          "# Guia de estilo · 2.0.1",
+          "# Guia de estilo · 2.0.2"
+        ],
+        [
+          "# Testes e manutenção · 2.0.1",
+          "# Testes e manutenção · 2.0.2"
+        ],
+        [
+          "# Verificação · 2.0.1",
+          "# Verificação · 2.0.2"
+        ],
+        [
+          "Na sacola, **Comprar** abre o destino prioritário e **Marcar como tenho** muda o acervo. Edite os links de compra na ficha de cada obra. A busca automática da Amazon BR não compara preços.",
+          "Toque na sacola de uma obra para ver a loja. **Marcar como tenho** move a obra para o acervo. Você pode editar os links de compra na própria ficha.\\n\\n- **Comprar na Steam** abre o jogo pelo identificador ou por um link direto salvo. Quando a ficha indica PC, mas falta o identificador, a loja abre a pesquisa pelo título.\\n- Para outros jogos, abrir a sacola ou os links pode enviar o título à Steam e a um catálogo de plataformas. Uma versão para PC tem prioridade mesmo em fichas de console. Se a consulta falhar, o painel usa a plataforma cadastrada. Sem essa informação, uma falha de conexão leva à busca na Steam.\\n- **Comprar na Amazon BR** usa o link da Amazon salvo na ficha ou pesquisa o jogo pela plataforma e por mídia física. Para os demais formatos, a busca usa a edição cadastrada quando possível. A pesquisa não compara preços nem garante estoque."
+        ],
+        [
+          "Pode enviar o nome ao Wikidata e à Wikipédia e obter um retrato do Wikimedia Commons.",
+          "Pode consultar o nome online e baixar um retrato."
+        ],
+        [
+          "A importação consulta TVmaze e, para animes, Jikan. ",
+          ""
+        ],
+        [
+          "Em Filme, a busca também consulta JustWatch Brasil, AdoroCinema, IMDb e Wikipédia. ",
+          ""
+        ],
+        [
+          "reimporte a fonte para recuperar",
+          "reimporte o original para recuperar"
+        ],
+        [
+          "| Obra | Fontes automáticas |\\n| --- | --- |\\n| Livros e quadrinhos | Catálogos brasileiros, Open Library e Apple Books |\\n| Mangás e webtoons | Catálogos brasileiros, MangaDex, Open Library e Apple Books |\\n| Filmes, curtas, documentários e vídeos | Cinemeta, Apple TV e Wikipédia |\\n| Séries, minisséries e animes | TVmaze, Cinemeta e Apple TV |\\n| Jogos | Steam e Wikipédia |\\n| Músicas e álbuns | Deezer e Apple Music |\\n| Podcasts | Apple Podcasts e Deezer |\\n| Audiolivros | Catálogos brasileiros, Apple Books e Open Library |\\n\\nNa busca por título, se houver poucas imagens, a busca também tenta a Wikipédia em português e inglês. A galeria exibe fonte e resolução. ",
+          "A galeria exibe o título e a resolução de cada imagem. "
+        ],
+        [
+          "Uma fonte que limitar requisições fica em pausa por um minuto.",
+          "Quando há um limite de requisições, a busca aguarda um minuto antes de tentar o mesmo serviço."
+        ],
+        [
+          "A busca combina fontes conforme formato e consulta. As editoras e lojas incluem DarkSide, Companhia das Letras e seus selos, Antofágica, Rocco, Pipoca & Nanquim, Grupo Record, HarperCollins Brasil, Aleph, Sextante, Veneta, Draco, Faro Editorial, Intrínseca, Panini, NewPOP, JBC, Martins Fontes Paulista e Livrarias Curitiba. As livrarias ampliam o alcance a outros selos. Nem toda fonte fornece ISBN ou imagem frontal. Títulos semelhantes podem ter capas diferentes.\\n\\n",
+          "Confira se a capa e o ISBN correspondem à edição desejada. Títulos semelhantes podem ter capas diferentes.\\n\\n"
+        ],
+        [
+          " A pesquisa também usa Open Library, Google Books e, por código, BrasilAPI.",
+          ""
+        ],
+        [
+          "Ajuste logotipos sem cortar o desenho.",
+          "Mostre a marca inteira, com margem proporcional e contraste suficiente. Ao recortar imagens de empresas e coletivos, o editor começa em Inteira."
+        ],
+        [
+          "- `editionPending200` indica edição ainda sem dados definitivos. `editionNote200` contextualiza a edição, e `coverSource200` guarda a procedência da capa. `summarySource200` registra a fonte quando o preenchimento automático a fornece. As avaliações e os comentários são sempre pessoais.",
+          "- O campo editionPending200 indica edição ainda sem dados definitivos. O campo editionNote200 contextualiza a edição. As avaliações e os comentários são sempre pessoais."
+        ],
+        [
+          "Anexos/Originais guarda as fontes de novos recortes.",
+          "Anexos/Originais guarda as imagens para novos recortes."
+        ],
+        [
+          " source e credit identificam as fontes.",
+          " personId202 ajuda a distinguir homônimos."
+        ],
+        [
+          "A preferência de compra e o foco ficam nas configurações do plugin.",
+          "steamAppId identifica o jogo na Steam independentemente da plataforma cadastrada. O foco fica nas configurações do plugin."
+        ],
+        [
+          "Se a fonte não identificar a pessoa ou a edição, revise a ficha manualmente.",
+          "Em caso de dúvida sobre a pessoa ou a edição, revise a ficha manualmente."
+        ],
+        [
+          "## Roteiro rápido da 2.0.1",
+          "## Roteiro rápido da 2.0.2\\n\\n1. Abra a sacola de um jogo de console também lançado para PC. Confira a Steam. Em um exclusivo, confira a plataforma e a expressão mídia física na busca da Amazon BR. Verifique um livro com ISBN e um link salvo.\\n2. Abra Autores na Ludoteca, compare as miniaturas com as fichas e confira se os logotipos cabem inteiros. Em uma ficha de pessoa, verifique a foto e a posição da biografia.\\n3. Confira as avaliações, os links internos dos relatórios e a resolução na galeria de imagens.\\n\\n## Conferir o painel"
+        ],
+        [
+          "Na versão 2.0.0, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.1, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.1.",
+          "reabra para carregar a 2.0.2."
+        ],
+        [
+          "A atualização pública contém o sistema e os guias. A revisão de um acervo particular acompanha apenas a cópia privada.",
+          "No acervo com a auditoria 2.0, o painel limpa campos antigos após salvar uma cópia das notas afetadas na pasta de configurações. Relatórios personalizados permanecem intactos."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes202={\"Changelog\":\"a6a94ae17574be132f01c93db87b501cc78a9dafebfa9bae0f6b414cfcae8cc6\",\"Organização\":\"e77b85043125685a77e1e1d465d0acfdfe094faa14d486e34e916d299bffc73f\",\"Guia de uso\":\"2913441ef4eb5d811ae6ab97494a89e9ca22e1abff40664ebc821102525b22b7\",\"Guia de estilo\":\"7813b4933a9bc26882609150c938a42a780c581eff4bec92f1431335659ea3de\",\"Testes e manutenção\":\"fd2c04a7efeac62b69404a1a0b17154007ea421193aa2bda410fdfb7b728dcab\",\"Verificação\":\"82f1b8e5a342fcaa7760cad80aea706ea03b48d40304807a199b08a1872cca9a\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes201[name],",
+          "![hash,hashes202[name],hashes201[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "ecdaa8bacc44cd45d2de3c1377239b3f2544778d870aad371bf904b15d5dbe3c",
+      "after": "a044d69c6692e05b5a70c7e9ff98ab3eaed46dd5c93ec08412bf947b640ef3bf",
+      "edits": [
+        [
+          "2.0.1",
+          "2.0.2"
+        ]
+      ]
+    }
+  ]
+}

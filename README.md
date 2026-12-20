@@ -1,15 +1,24 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.0.1** chega pelo instalador integrado da 2.0.0. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
+Canal de atualizações do painel para Obsidian. A versão **2.0.2** chega pelo instalador integrado da 2.0.1. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
 
 ## Atualizar pelo Obsidian
 
 1. Faça uma cópia do vault, incluindo a pasta oculta `.obsidian`. Aguarde a sincronização terminar e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações**. Confira a versão de destino e toque em **Instalar Atualização → Confirmar**.
 3. Mantenha o aplicativo aberto até a confirmação de instalação. Feche o Obsidian por completo e reabra.
-4. Confira **Sistema → Documentação · v2.0.1**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
+4. Confira **Sistema → Documentação · v2.0.2**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
 
 O arquivo ZIP que o próprio GitHub oferece em **Code** contém este repositório de distribuição. Para uma primeira instalação, use um vault com o painel e o atualizador já configurados.
+
+## Novidades da 2.0.2
+
+- A sacola da Wishlist mostra a loja antes de abrir o link. Jogos com versão para PC abrem na Steam, inclusive quando a ficha indica um console. Para os demais jogos, a Amazon BR pesquisa mídia física e plataforma. Os outros formatos continuam na Amazon BR.
+- As fichas exibem a biografia logo abaixo das avaliações. A galeria mostra o título e a resolução de cada imagem.
+- Os logotipos de desenvolvedoras aparecem inteiros, com margem e contraste ajustados à arte. As fotos pessoais conservam o enquadramento.
+- O painel guarda uma cópia local das fichas afetadas antes de limpar campos automáticos antigos no acervo revisado. Os relatórios da versão 2.0 preservam os links internos e os ISBNs.
+
+Ao abrir a sacola ou editar links de um jogo sem identificação para PC, o painel pode consultar a Steam e o Wikidata pelo título. A plataforma registrada na ficha permanece intacta. Sem conexão, o painel usa a plataforma conhecida. Se não houver indicação de plataforma, uma falha de consulta leva à busca na Steam.
 
 ## Novidades da 2.0.1
 
@@ -22,9 +31,9 @@ O arquivo ZIP que o próprio GitHub oferece em **Code** contém este repositóri
 
 - **Sinopses** automáticas têm até 320 caracteres. O editor permite encurtar, desfazer e manter uma versão manual mais longa.
 - **Diagnóstico** filtra por obra, autoria, imagem ou histórico, separa revisão manual e ação automática e restringe os lotes à seleção visível. **A confirmar** mostra dados ainda provisórios.
-- **Autoria** distingue criação, adaptação, estúdio e coletivo. Os perfis identificam a imagem quando há crédito ou legenda. As atualizações de episódios preservam títulos já preenchidos.
+- **Autoria** distingue criação, adaptação, estúdio e coletivo. As atualizações de episódios preservam títulos já preenchidos.
 - **Histórico** dá visibilidade a estimativas e distingue o progresso de um jogo da platina. O atalho para troca de foco passa a ⌘ ⇧ L no iPad e no Mac.
-- **Guias** acompanham a atualização. O instalador preserva edições personalizadas que não reconhece. A instalação pública mantém a biblioteca pessoal como está.
+- **Guias** acompanham a atualização. O instalador preserva edições personalizadas que não reconhece. A limpeza local dos campos automáticos só ocorre em vaults com a auditoria 2.0. Antes dessa etapa, o painel grava uma cópia das fichas afetadas na pasta de configuração.
 
 ## Recuperação
 

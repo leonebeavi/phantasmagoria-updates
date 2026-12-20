@@ -1,0 +1,93 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.15",
+  "to": "1.7.16",
+  "files": [
+    {
+      "key": "core",
+      "before": "d6de0bb11c4221e5f655ac602f12890bab30801245cdbdcd05a3d1d7fdd2b580",
+      "after": "21e8c84553e71a7069c07211c1adfc14b5148d5c8170114045de074ebf89f796",
+      "edits": [
+        [
+          "function collectionArt1715(group,volumes,chosen){",
+          "function examples1716(add,ago){\n const [ongoing,done,pending,paused,dropped]=states\n const director='Nara do Cais',studio='Estúdio Tsukishio',studio2='Ateliê Komorebi',sound='Coro de Sal',gameLab='Lanterna Abissal',voice='Ivo das Dunas'\n for(const [title,country,hearts,summary] of [\n [director,'Brasil',4.5,'Cineasta e fotógrafa. Filma lugares que desaparecem na maré alta.'],\n [studio,'Japão',5,'Estúdio de animação que combina aquarela e recortes de papel.'],\n [studio2,'Japão',3.5,'Ateliê especializado em animação de sombras.'],\n [sound,'Portugal',4,'Coletivo musical que grava com instrumentos de vidro.'],\n [gameLab,'Brasil',4,'Desenvolvedora de jogos de exploração e mistério.'],\n [voice,'Brasil',null,'Sonoplasta, narrador e apresentador de rádio.']\n ])add('Autores',{type:'ph-author',title,creatorKey:folded(title),country,hearts,summary})\n function work(title,format,creator,summary,props,events){\n const u=game(format)&&!props.platinum?'':unit(format)\n const m={type:'work',title,format,category:categoryOf(format),creator,summary,owned:true,wishlist:false,...props}\n const ids=[]\n let body='## Histórico\\n'\n events.forEach(([days,status,n,text='',season,extra={}],i)=>{\n const id='demo16-'+clean(title).replace(/\\s+/g,'-')+'-'+i\n ids.push(id)\n m.date=ago(days);m.status=status\n if(season){m.season=season;m.total=m.seasons[season]}\n if(n!=null)m.position=n\n body+='\\n'+block(m.date,status,text,{id,time:extra.time||'20:15',initial:i===0&&status===pending,u,n:n??null,total:m.total??null,...(season?{season}:{}),...extra})\n })\n if(series(format))sync174(m,history(body).sort(order))\n if(m.review){m.reviewDay=m.date;m.reviewClock='22:30'}\n return {path:add('Obras',m,body),ids}\n }\n function seasons(...lists){\n const o={seasons:{},episodeNames:{}}\n lists.forEach((list,i)=>{\n o.seasons[i+1]=list.length\n o.episodeNames[i+1]=Object.fromEntries(list.map((name,j)=>[j+1,name]))\n })\n return o\n }\n const serie=work('A Estação Submersa','Série',director,'Uma estação de trem reaparece sempre que a água do reservatório baixa.',{\n ...seasons(['A seca','Bilhete de ida','O guarda','Último trem'],['Linha morta','A volta','Plataforma zero'],['Travessia','A nascente']),\n publisher:'Canal da Maré',release:'2024',rating:4.5},\n [[32,pending],[12,ongoing,2,'O relógio do saguão anda para trás.',1],[6,ongoing,4,'O trem chegou vazio.',1],[1,ongoing,2,'Falta um episódio para descobrir quem comprou a passagem.',2,{pin:true,heading:'O bilhete'}]])\n add('Diário/_Annotations',{type:'note',title:'A hora da partida',date:ago(1),noteTime:'20:40',work:serie.path,eventId:serie.ids[3]},'Na segunda temporada, o bilhete marca a mesma hora do relógio da estação.')\n work('Três Noites de Vidro','Minissérie',director,'Três testemunhas descrevem a mesma noite de formas incompatíveis.',{...seasons(['A filha','A vizinha','A mãe']),rating:5,review:'Revi a primeira cena depois do final. Cada reflexo entrega uma pista.'},[[15,ongoing,1,'',1],[14,done,3,'',1]])\n work('Jardim de Cinzas','Anime',studio+'; '+studio2,'Dois irmãos cultivam flores que guardam os sonhos de quem já partiu.',{...seasons(['Semente','Raiz','Espinhos'],['Geada','Estufa','Pólen','Floração']),rating:4,release:'2023'},[[9,ongoing,1,'',1],[4,ongoing,3,'A troca de estúdio aparece até no jeito de desenhar a neve.',1],[2,ongoing,1,'',2]])\n work('O Sino das Mariposas','Anime',studio,'A cada badalada, uma casa da vila apaga as luzes.',{...seasons(['Casulo','Asas','Vigília']),owned:false,wishlist:true},[[7,pending]])\n const movie=work('A Casa que Respira','Filme',director,'Uma restauradora descobre que as paredes da casa se movem durante o sono.',{release:'2022',publisher:'Janela Norte',rating:4.5,review:'O som das vigas faz a casa parecer viva. Na segunda vez, reparei que a respiração começa antes da primeira imagem.'},[[44,pending],[38,done,null,'Vi de madrugada, com fones.'],[0,done,null,'Dessa vez ouvi uma segunda respiração.',null,{repeat:true,heading:'Segunda sessão',time:'16:30'}]])\n add('Diário/_Annotations',{type:'quote',title:'O pulmão da casa',work:movie.path,eventId:movie.ids[1],date:ago(38),noteTime:'21:05'},'“A casa prende o ar quando a gente entra.”')\n work('O Vão','Curta',director,'Uma menina deixa bilhetes por baixo de uma porta pintada na parede.',{},[[1,pending]])\n work('Marés de Concreto','Documentário',director+'; '+voice,'Os últimos moradores de uma vila acompanham a construção de uma barragem.',{rating:3.5},[[20,done]])\n work('Como gravar o silêncio','Vídeo',voice,'Um ensaio sobre o som de salas vazias.',{},[[3,done]])\n work('Cartas no Escuro','Podcast',voice,'Cartas anônimas lidas ao vivo depois da meia-noite.',{total:12,rating:4},[[18,ongoing,2],[4,paused,5,'Retomar na carta do mergulhador.']])\n work('Rádio Neblina','Podcast',voice,'Boletins semanais de uma cidade que não consta nos mapas.',{},[[3,ongoing,7],[0,ongoing,8,'A previsão do tempo é sempre para ontem.']])\n work('A Voz da Falésia','Audiolivro','Eva Luz','Uma guardiã de farol começa a receber pedidos de socorro em sua própria voz.',{total:11,publisher:'Vozes do Porto'},[[8,ongoing,1],[1,ongoing,6,'A narração muda no capítulo seis.']])\n work('Canções de Naufrágio','Álbum',sound,'Peças para vidro e gravações de campo.',{total:9,rating:4.5},[[7,ongoing,4],[6,done,9]])\n work('Coral de Inverno','Música',sound,'Uma canção gravada dentro de uma cisterna.',{rating:5},[[0,done]])\n work('O Quarto de Baixo','Conto','Lia Fontes','O elevador para em um andar que não tem botão.',{total:28,rating:2},[[19,ongoing,6],[17,dropped,14,'Perdi o interesse na segunda metade.']])\n work('Sal nos Olhos','Poesia','Eva Luz','Poemas curtos escritos durante uma travessia.',{total:64},[[11,ongoing,20]])\n work('Rua das Sombras','Webtoon','Lia Fontes; Eva Luz','Uma cidade se estende para baixo, quadro a quadro.',{total:180},[[3,ongoing,52]])\n const group=add('Coleções',{type:'collection',title:'Noites de Âmbar',total:2,date:ago(24),creator:'Eva Luz',publisher:'Casa do Poente',format:'Livro',language:'en',summary:'Dois relatos de uma mesma expedição ao Ártico.'})\n for(const i of [1,2])work('Noites de Âmbar Vol. '+i,'Livro','Eva Luz',i===1?'O diário da capitã.':'O caderno do médico de bordo.',{collection:group,volume:String(i),language:'en',total:100+i*10,publisher:'Casa do Poente',rating:i===1?4:5,ratedAt625:Date.parse(ago(i===1?8:2))},[[i===1?22:7,ongoing,30],[i===1?8:2,done,100+i*10]])\n for(const [title,platform,platinum,status,n,summary] of [\n ['O Poço das Horas','Steam',true,ongoing,68,'Resolva enigmas em uma torre que afunda a cada hora.'],\n ['Vigília de Pedra','PlayStation',true,done,100,'Explore as ruínas de um observatório.'],\n ['Ilha de Papel','Nintendo',false,done,null,'Reconstrua um arquipélago dobrando mapas.'],\n ['A Última Balsa','Xbox',false,paused,null,'Conduza viajantes entre duas margens.'],\n ['Vaga-lumes','Mobile',false,pending,null,'Ilumine caminhos com pequenos insetos.'],\n ['Arquivo Zero','Outra',true,dropped,23,'Decifre mensagens em fitas de áudio.']\n ])work(title,'Jogo',gameLab,summary,{platform,platinum,...(platinum?{total:100}:{}),...(status===pending?{owned:false,wishlist:true}:{})},[[16,pending],...(status===pending?[]:[[2,status,n,platinum?'Conferi as conquistas restantes.':'']])])\n work('Museu das Ausências','Outro',gameLab,'Uma instalação interativa em cinco salas.',{total:5},[[1,ongoing,2]])\n}\nfunction demoArt1716(m){\n const colors=['#a69ad9','#69b9ab','#d38e9a','#e7b469','#83a5c9']\n const n=Number(m.volume)||0\n const seed=[...String(m.title)].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,0)\n const tone=colors[n?n%5:seed%5]\n const rays=Array.from({length:36},(_,i)=>'<path transform=\"rotate('+10*i+' 150 200)\" d=\"M150 125v-'+(10+((seed+i*31)%43))+'\"/>').join('')\n const safe=s=>String(s).replace(/[<>&\"'\\u0000-\\u001f]/g,'')\n const label=n?'VOL. '+n:safe(m.format).toUpperCase()\n const initial=safe(m.title).split(/\\s+/).slice(0,3).map(v=>Array.from(v)[0]).join('').toUpperCase()\n return '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 450\"><rect width=\"300\" height=\"450\" fill=\"#131218\"/><g stroke=\"'+tone+'\" fill=\"none\"><rect x=\"13\" y=\"13\" width=\"274\" height=\"424\"/><circle cx=\"150\" cy=\"200\" r=\"66\"/>'+rays+'</g><g text-anchor=\"middle\" fill=\"'+tone+'\"><text x=\"150\" y=\"56\" font-family=\"sans-serif\" font-size=\"13\" letter-spacing=\"4\">EXEMPLO</text><text x=\"150\" y=\"212\" font-family=\"serif\" font-size=\"34\">'+initial+'</text><text x=\"150\" y=\"393\" font-family=\"serif\" font-size=\"22\" letter-spacing=\"2\">'+label+'</text></g></svg>'\n}\nfunction collectionArt1715(group,volumes,chosen){"
+        ],
+        [
+          "return first.m.cover&&!String(first.m.cover)",
+          "return first.m.phExample161||first.m.cover&&!String(first.m.cover)"
+        ],
+        [
+          "encodeURIComponent(defaultArt14[cat].replaceAll",
+          "encodeURIComponent(x.m.phExample161?demoArt1716(x.m):defaultArt14[cat].replaceAll"
+        ],
+        [
+          " const pending=[]\n for(const row of notes){",
+          " examples1716(add,dayAgo)\n const names=new Set(notes.filter(r=>['ph-author','collection'].includes(r.m.type)).map(r=>folded(r.m.title)))\n if([...people.values()].some(a=>names.has(folded(a.name)))||groups.some(g=>names.has(folded(title(g)))))throw Error('Um dos nomes de demonstração já está em uso no acervo.')\n const pending=[]\n for(const row of notes){"
+        ],
+        [
+          " const taken=new Set(['Lia Fontes','Eva Luz','Arquivo da Maré','Atlas de Vidro','As Casas de Sal'].map(folded))",
+          ""
+        ],
+        [
+          " if([...people.values()].some(a=>taken.has(folded(a.name)))||groups.some(g=>taken.has(folded(title(g)))))throw Error('Um dos nomes de demonstração já está em uso no acervo.')",
+          ""
+        ],
+        [
+          "type:'work',title:'O Farol de Dentro',creator:'Eva Luz',format:'Livro',category:categoryOf('Livro'),date:dayAgo(3)",
+          "type:'work',title:'O Farol de Dentro',creator:'Eva Luz',format:'Livro',category:categoryOf('Livro'),date:dayAgo(1)"
+        ],
+        [
+          "next=b;if(parent)m.work=parent.path;",
+          "next=b;if(parent){m.work=parent.path;if(core.meta(parent)?.phExample161)m.phExample161=true}"
+        ],
+        [
+          "if(work&&series(m.format)&&!f){",
+          "if(work&&series(m.format)&&!f&&!m.phExample161){"
+        ],
+        [
+          " cached(f).then(src=>{\n if(!box.isConnected)return",
+          " if(m.phExample161)update.remove()\n cached(f).then(src=>{\n if(!box.isConnected)return"
+        ],
+        [
+          "Documentação · v1.7.15",
+          "Documentação · v1.7.16"
+        ],
+        [
+          "Diagnóstico · 1.7.15",
+          "Diagnóstico · 1.7.16"
+        ],
+        [
+          "VERSION140='1.7.15",
+          "VERSION140='1.7.16"
+        ],
+        [
+          "## 1.7.15",
+          "## 1.7.16\\n\\n- Exemplos dos 19 formatos, seis plataformas e históricos vinculados.\\n\\n## 1.7.15"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"64959b31b45749bce58352505b402b88445d9a11a144ee9282ab4db068cf253a\","
+        ],
+        [
+          "Busque edições por título, autor, ambos ou ISBN.",
+          "Busque edições por título, autor, ambos ou ISBN. Em Settings, use Mostrar Exemplos. Se já estiverem ativos, oculte e mostre novamente para criar apenas os que faltam. Os exemplos são fictícios e entram nas estatísticas enquanto visíveis.\\n\\n### Roteiro de demonstração\\n\\n- A Estação Submersa está na T2, episódio 2 de 3. Registre o terceiro para avançar à T3. Abra a anotação vinculada ao episódio anterior.\\n- Jardim de Cinzas tem dois estúdios e duas temporadas. Três Noites de Vidro é uma minissérie concluída.\\n- A Casa que Respira tem resenha, citação e revisita. Compare Cartas no Escuro com Rádio Neblina para ver podcasts com e sem total.\\n- Compare os jogos O Poço das Horas e Ilha de Papel para ver os objetivos de platinar e zerar.\\n- Noites de Âmbar exibe a capa do volume 1. Arquivo da Maré reúne leitura em andamento e Wishlist.\\n\\n"
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"d29fbeff08d04a8b5486f2ca1b51a51841b2d644ca2a8d629b91325723fc3024\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "5a3138ca43f3588b53aa8fe41b0227d02d0f1b11578fc0ab1e216aa8082d251c",
+      "after": "53bf1bd775edea792d850b34cd8b3b5f2785eadaaac79be2bbfab62ca81256be",
+      "edits": [
+        [
+          "1.7.15",
+          "1.7.16"
+        ]
+      ]
+    }
+  ]
+}

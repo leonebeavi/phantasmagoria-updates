@@ -1,0 +1,173 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.13",
+  "to": "1.7.14",
+  "files": [
+    {
+      "key": "core",
+      "before": "1ce1615ae072cc0b3e45e5c9eacd6d6583b61d38e3f987f779f6baa0c818757d",
+      "after": "5fde13322521832998c17eb163cc8c3f5e754545c5c5f4af6643913df78f493c",
+      "edits": [
+        [
+          "function progress(m){",
+          "function seasonStats174(m){\n const map={...m.seasons},pos={...m.seasonPositions},current=+m.season||1\n if(m.total)map[current]=+m.total\n if(m.position!=null)pos[current]=+m.position\n const ids=[...new Set([current,...Object.keys(map).map(Number),...Object.keys(pos).map(Number)])].filter(i=>Number.isSafeInteger(i)&&i>0).sort((a,b)=>a-b)\n const rows=ids.map(id=>{\n const t=+map[id]||null,n=m.status===states[1]&&t?t:+pos[id]||0\n return {id,t,n}\n })\n return {rows,n:rows.reduce((s,x)=>s+x.n,0),t:rows.every(x=>x.t)?rows.reduce((s,x)=>s+x.t,0):null,u:'Episódios'}\n}\nfunction sync174(m,entries){\n const pos={},map={...m.seasons}\n for(const {data:e} of entries){\n if(e.u!=='Episódios')continue\n const i=+e.season||1\n if(e.total&&!(i in map))map[i]=e.total\n if(e.n!=null&&!(i in pos))pos[i]=e.n\n }\n m.seasons=map;m.seasonPositions=pos\n let i=+m.season||1\n if(m.status===states[0])while(map[i]>0&&pos[i]===+map[i]&&Object.hasOwn(map,i+1))i++\n m.season=i;m.position=pos[i]??null;m.total=map[i]||null\n}\nfunction match174(rows,m){\n const y=String(m.release||'').match(/\\b(?:19|20)\\d\\d\\b/)?.[0]\n const names=[m.title,m.original].filter(Boolean).map(words1710)\n const hits=rows.filter(x=>[x.meta.title,...(x.names||[])].some(t=>t&&names.includes(words1710(t)))&&(!y||String(x.meta.release||'').startsWith(y)))\n return hits.length===1?hits[0].meta:null\n}\nasync function episodes174(m){\n const anime=m.format==='Anime'\n const studio=anime&&!m.studio174?catalog('anime174',m.title).then(a=>match174(a,m)).catch(()=>null):null\n const tv=async()=>{\n let id=+m.tv174\n if(!id){\n for(const title of new Set([m.title,m.original].filter(Boolean))){\n const hit=match174((await catalog('tv',title)).filter(x=>!anime||x.meta.animation174),m)\n if(hit){id=hit.tv174;break}\n }\n }\n if(!Number.isSafeInteger(id)||id<1)return null\n const url='https://api.tvmaze.com/shows/'+id\n const [eps,ss]=await Promise.all([fetchCoverURL(url+'/episodes',true).catch(()=>[]),fetchCoverURL(url+'/seasons',true).catch(()=>[])])\n const seasons={},episodeNames={}\n for(const e of ss)if(Number.isSafeInteger(e.number)&&e.number>0&&e.episodeOrder>0&&Number.isSafeInteger(e.episodeOrder))seasons[e.number]=e.episodeOrder\n const starts={}\n for(const e of eps)if(e.type!=='special'&&Number.isSafeInteger(e.number)&&e.number>0)starts[e.season]=Math.min(starts[e.season]||Infinity,e.number)\n let prior=0\n const offsets={}\n for(const key of Object.keys(starts)){\n offsets[key]=starts[key]===prior+1?prior:0\n prior+=seasons[key]||0\n }\n for(const e of eps){\n const i=e.season,j=Number.isSafeInteger(e.number)?e.number-(offsets[i]||0):null\n if(!Number.isSafeInteger(i)||!Number.isSafeInteger(j)||i<1||j<1||j>10000||e.type==='special')continue\n seasons[i]=Math.max(seasons[i]||0,j)\n if(e.name&&e.name!=='TBA')(episodeNames[i]??={})[j]=String(e.name)\n }\n return Object.keys(seasons).length?{seasons,episodeNames,tv174:id}:null\n }\n const [a,b]=await Promise.all([studio,tv().catch(()=>null)])\n const data=b||{}\n const count=m.count174||a?.count174\n if(!b&&count&&!m.tv174){\n data.seasons={1:count}\n const mal=+(m.mal174||a?.mal174)\n if(Number.isSafeInteger(mal)&&mal>0){\n const names={}\n for(let page=1;page<=Math.min(10,Math.ceil(count/100));page++){\n if(page>1)await new Promise(r=>setTimeout(r,400))\n const response=await fetchCoverURL('https://api.jikan.moe/v4/anime/'+mal+'/episodes?page='+page,true).catch(()=>null)\n if(!Array.isArray(response?.data))break\n for(const e of response.data)if(e.mal_id>0&&e.mal_id<=count&&e.title)names[e.mal_id]=String(e.title)\n if(!response.pagination?.has_next_page)break\n }\n if(Object.keys(names).length)data.episodeNames={1:names}\n }\n }\n if(anime)data.studio174=m.studio174||a?.studio174||''\n return data\n}\nfunction apply174(m,data,refresh=false){\n const i=m.season||1\n const old={...m.seasons}\n if(m.total)old[i]=+m.total\n m.seasons={...old}\n for(const [key,t] of Object.entries(data.seasons||{})){\n if(t>=(m.seasonPositions?.[key]||(+key===+i?m.position:0)||0)&&(!old[key]||refresh&&old[key]===m.imported174?.[key]&&t>=old[key]))m.seasons[key]=t\n }\n if(data.seasons)m.imported174={...m.imported174,...data.seasons}\n if(data.tv174)m.tv174=data.tv174\n if(data.episodeNames){\n const names={...m.episodeNames}\n for(const [key,list] of Object.entries(data.episodeNames))names[key]={...names[key],...list}\n m.episodeNames=names\n }\n m.season=i;m.total=m.seasons[i]||null\n if(!m.creator&&data.studio174)m.creator=data.studio174\n}\nfunction panel174(root,core,f,m,cached){\n const box=root.createDiv()\n box.style.cssText='margin:18px 0;display:grid;gap:6px'\n const head=box.createDiv();head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap'\n const label=head.createEl('strong',{text:'Temporadas'})\n const update=button(head,m.tv174?'Atualizar episódios':'Buscar temporadas',async()=>{\n if(update.disabled)return\n update.disabled=true\n try{\n const src=await core.app.vault.read(f),doc=splitDoc(src),x=doc.m\n if(!series(x.format))throw Error('Confira o formato da obra.')\n update.setText('Buscando…')\n const prior=x.creator,data=await episodes174(x)\n if(data.studio174&&x.creator&&words1710(String(x.creator))!==words1710(data.studio174)){\n if(await ask(core.app,'Usar estúdio de animação?', 'Substituir '+x.creator+' por '+data.studio174+' na autoria deste anime?'))x.creator=data.studio174\n }\n if(!data.seasons&&(!data.studio174||x.creator===prior&&x.creator))throw Error('Nenhuma temporada confirmada. Confira o título e o ano.')\n apply174(x,data,true)\n const entries=history(doc.body).sort(order)\n if(entries.some(e=>e.data.n!=null))sync174(x,entries)\n await core.app.vault.process(f,s=>{if(s!==src)throw Error('A ficha mudou. Tente novamente.');return writeDoc(x,doc.body)})\n if(x.creator!==prior&&data.studio174)queue666(core,x)\n core.refresh();new Notice(data.seasons?'Temporadas atualizadas.':'Estúdio atualizado. Nenhuma temporada confirmada.')\n }catch(e){new Notice(e.message)}finally{update.disabled=false;update.setText('Atualizar episódios')}\n })\n cached(f).then(src=>{\n if(!box.isConnected)return\n const doc=splitDoc(src),x=doc.m,entries=history(doc.body).sort(order)\n if(entries.some(e=>e.data.n!=null))sync174(x,entries)\n const {rows,n,t}=seasonStats174(x)\n label.setText('Temporadas · '+n+(t?' / '+t+' episódios · '+Math.round(n/t*100)+'%':' episódios vistos'))\n for(const r of rows){\n const d=box.createEl('details')\n d.style.cssText='border:1px solid var(--line);border-radius:7px;padding:8px 12px'\n const h=d.createEl('summary',{text:'Temporada '+r.id+' · '+r.n+' / '+(r.t||'?')+' episódios'})\n h.style.cssText='cursor:pointer;color:'+(x.season===r.id?'var(--mint)':'var(--ink)')\n d.ontoggle=()=>{\n if(!d.open||d.childElementCount>1)return\n const list=d.createDiv()\n const log=button(list,'Registrar progresso',()=>{const e=new Entry(core,'log',f);e.target174=r.id;e.open()})\n log.style.marginBlock='8px'\n let j=1\n const more=button(list,'Ver mais',draw)\n function draw(){\n const end=Math.max(r.t||0,r.n),limit=Math.min(end,j+49)\n for(;j<=limit;j++){\n const name=x.episodeNames?.[r.id]?.[j]\n const row=list.createDiv({text:(j<=r.n?'✓ ':'○ ')+'Ep. '+j+(name?' · '+name:'')})\n row.style.cssText='padding:5px 0;overflow-wrap:anywhere;color:'+(j<=r.n?'var(--mint)':'var(--text-muted)')\n }\n if(j<=end)list.appendChild(more);else more.remove()\n }\n draw()\n }\n }\n if(x.tv174){const a=box.createEl('a',{text:'Episódios · TVmaze'});a.href='https://www.tvmaze.com/shows/'+Number(x.tv174);a.style.fontSize='11px'}\n }).catch(()=>label.setText('Não foi possível ler as temporadas.'))\n}\nfunction progress(m){"
+        ],
+        [
+          " if(m.status===states[1])return 1\n if(m.status===states[2])return 0",
+          " if(series(m.format)&&m.status===states[0]){const a=seasonStats174(m);if(a.t)return a.n/a.t}\n if(m.status===states[1])return 1\n if(m.status===states[2])return 0"
+        ],
+        [
+          "const pr=progress(m),active=",
+          "const pr=series(m.format)?seasonStats174(m):progress(m),active="
+        ],
+        [
+          " if(!m.review){const link=button(jacket",
+          " if(series(m.format))panel174(root,this,f,m,cached)\n if(!m.review){const link=button(jacket"
+        ],
+        [
+          " return writeDoc(meta,body)\n });",
+          " if(series(m.format))sync174(meta,entries)\n return writeDoc(meta,body)\n });"
+        ],
+        [
+          " if(m.total&&m.position>m.total)throw Error('Total menor",
+          " if(season)sync174(m,entries)\n if(m.total&&m.position>m.total)throw Error('Total menor"
+        ],
+        [
+          " const label12=formField(row('wide')",
+          " if(season&&this.target174&&!record){season.value=this.target174;season.oninput()}\n const label12=formField(row('wide')"
+        ],
+        [
+          "else {delete m.season;delete m.seasons}",
+          "else {for(const key of ['season','seasons','seasonPositions','tv174','episodeNames','imported174'])delete m[key]}"
+        ],
+        [
+          " let raw=writeDoc(m,next)",
+          " if(work&&series(m.format)&&!f){\n const data=await episodes174(m)\n apply174(m,data)\n if(m.status===states[1])m.position=m.total\n }\n let raw=writeDoc(m,next)"
+        ],
+        [
+          " if(total)total.parentElement.remove();total=null;const u=unit(format.value);",
+          " author.parentElement.firstElementChild.setText(format.value==='Anime'?'Estúdio de animação':'Autoria ou Canal')\n if(total)total.parentElement.remove();total=null;const u=unit(format.value);"
+        ],
+        [
+          " if(key==='tv'){\n const r=await api",
+          " if(key==='anime174'){\n const r=await api('https://api.jikan.moe/v4/anime?type=tv&limit=15&q='+q)\n return r.data.map(b=>{\n const author=[...new Set((b.studios||[]).map(s=>s.name).filter(Boolean))].join('; ')\n return {meta:{mal174:b.mal_id,title:b.title,release:b.aired?.from?.slice(0,10)||String(b.year||''),studio174:author,author,count174:Number.isSafeInteger(b.episodes)&&b.episodes>0?b.episodes:null},names:[b.title,b.title_english,b.title_japanese,...(b.titles||[]).map(x=>x.title)].filter(Boolean),url:b.images?.jpg?.large_image_url,name:b.title}\n })\n }\n if(key==='tv'){\n const r=await api"
+        ],
+        [
+          "meta:{title:b.name,release:b.premiered}",
+          "meta:{tv174:b.id,animation174:b.type==='Animation',anime174:b.type==='Animation'&&b.language==='Japanese',title:b.name,release:b.premiered}"
+        ],
+        [
+          "const coverNames={",
+          "const coverNames={anime174:'MyAnimeList · Jikan',"
+        ],
+        [
+          "const mediaSources1710={",
+          "const mediaSources1710={anime174:'Anime',"
+        ],
+        [
+          " if(series(format))return ['tv','shows','tvSeason']",
+          " if(format==='Anime')return ['anime174','tv','shows']\n if(series(format))return ['tv','shows','tvSeason']"
+        ],
+        [
+          " const cinema=!id&&(family=",
+          " if(!id&&fmt==='Anime')keys.unshift('anime174')\n const cinema=!id&&(family="
+        ],
+        [
+          " const format=fmt||mediaSources1710[key]",
+          " const format=fmt||(m.anime174?'Anime':mediaSources1710[key])\n if(format==='Anime'){\n if(key==='tv'&&!m.animation174)return\n m.author=m.studio174||''\n }"
+        ],
+        [
+          "const score=(exact?100:credit?65:10)",
+          "const score=(exact?100:credit?65:10)+(key==='anime174'?8:0)"
+        ],
+        [
+          "Object.assign(same,best,{original:best.original||extra.original,",
+          "Object.assign(same,best,{original:best.original||extra.original,mal174:best.mal174||extra.mal174,tv174:best.tv174||extra.tv174,studio174:best.studio174||extra.studio174,count174:best.count174||extra.count174,"
+        ],
+        [
+          "return {title,author:take('author'),publisher:take('publisher'),format,",
+          "return {title,...(series(format)?{mal174:hit.mal174,original:hit.original,tv174:hit.tv174,studio174:hit.studio174,count174:hit.count174}:{}),author:format==='Anime'?hit.studio174||seed.author||'':take('author'),publisher:take('publisher'),format,"
+        ],
+        [
+          "function add(m,provider,item={}){\n if(seq!==id||!m?.title)return",
+          "function add(m,provider,item={}){\n if(seq!==id||!m?.title)return\n if(info.format==='Anime')m={...m,format:'Anime',author:m.studio174||''}"
+        ],
+        [
+          "if(series(m.format)){x.season=1;x.seasons={1:x.total}}",
+          "if(series(m.format)){\n report('Buscando temporadas · '+m.title)\n const data=await episodes174(m)\n apply174(x,data)\n if(!data.seasons)new Notice('Sem temporadas confirmadas · '+m.title)\n }"
+        ],
+        [
+          " const u=unit(m.format);total.parentElement.firstElementChild.setText(u?",
+          " author174.parentElement.firstElementChild.setText(m.format==='Anime'?'Estúdio de animação':'Autoria')\n const u=unit(m.format);total.parentElement.firstElementChild.setText(u?"
+        ],
+        [
+          "field(fields,'title','Título');field(fields,'author','Autoria')",
+          "field(fields,'title','Título');const author174=field(fields,'author','Autoria')"
+        ],
+        [
+          "setText(u?'Total · '+u:'Total')",
+          "setText(series(m.format)?'Episódios · T1':u?'Total · '+u:'Total')"
+        ],
+        [
+          "const hint=small(area,'','var(--mint)')\n function update(){",
+          "const hint=small(area,'','var(--mint)')\n function update(){"
+        ],
+        [
+          " for(const n of [fmt,ac,collection])n.addEventListener",
+          " const original174=m.title\n fmt.addEventListener('change',()=>{if(m.format==='Anime'&&m.author&&!m.studio174)author174.value=m.author=''})\n for(const n of [fmt,ac,collection])n.addEventListener"
+        ],
+        [
+          " m.release=launch(m.release)\n const reason=check150(m)",
+          " if(m.title!==original174){delete m.tv174;delete m.mal174;delete m.original;delete m.count174;delete m.studio174}\n m.release=launch(m.release)\n const reason=check150(m)"
+        ],
+        [
+          "author.placeholder='Autor principal primeiro'",
+          "author.placeholder=format.value==='Anime'?'Estúdio de animação':'Autor principal primeiro'"
+        ],
+        [
+          "const studio=anime&&!m.studio174?catalog('anime174',m.title).then(a=>match174(a,m)).catch(()=>null):null",
+          "const studio=anime&&!m.studio174?(async()=>{\n for(const name of new Set([m.title,m.original].filter(Boolean))){\n const result=match174(await catalog('anime174',name),m)\n if(result)return result\n }\n })().catch(()=>null):null"
+        ],
+        [
+          "Documentação · v1.7.13",
+          "Documentação · v1.7.14"
+        ],
+        [
+          "Diagnóstico · 1.7.13",
+          "Diagnóstico · 1.7.14"
+        ],
+        [
+          "VERSION140='1.7.13",
+          "VERSION140='1.7.14"
+        ],
+        [
+          "## 1.7.13",
+          "## 1.7.14\\n\\n- Temporadas expansíveis, episódios, progresso global e avanço automático em séries, minisséries e animes. Autoria de anime por estúdio.\\n\\n## 1.7.13"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"fc15391c4a03d3f0c318ae5a88b424b8fe5accd2d661b76ef27de58e40948460\","
+        ],
+        [
+          "Busque edições por título, autor, ambos ou ISBN.",
+          "Busque edições por título, autor, ambos ou ISBN. Em séries, minisséries e animes, abra uma temporada na Visão Geral para registrar progresso. A importação consulta TVmaze e, para animes, Jikan. Use Buscar temporadas ou Atualizar episódios nas fichas existentes. O último episódio avança para a próxima temporada conhecida. Marque a série como concluída manualmente. Podcasts continuam por episódio."
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"a07da17346939d368a5b95432893dddf18910ec330e3c58f5a9cd8266ad08d06\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "8883bf44cfc6261f0e7f4e481ca9016667e81d2559941f0bd1b9d839d81723a3",
+      "after": "72c40dd76fdfac50ae50078e5264af64c49ae8727228681f0f82b549d6e0bd95",
+      "edits": [
+        [
+          "1.7.13",
+          "1.7.14"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.31",
+  "to": "1.7.32",
+  "files": [
+    {
+      "key": "core",
+      "before": "ecd8dafff330d9b34695413631e5b1a5d1beee77ba917b925698114aeaf05bf6",
+      "after": "0739e08f62034a10bc7104aed15e4f6391a78ee8b521af3a10a3d9cd04b9314a",
+      "edits": [
+        [
+          "function formField(row,",
+          "function labels32(format){\n const f=format124(format)\n if(platforms15.includes(f)||f==='Jogo')return ['Desenvolvedora','Publicadora']\n if(f==='Jogo de tabuleiro')return ['Designer','Editora']\n if(f==='Documentário')return ['Diretor','Produtora']\n if(f==='Anime')return ['Autor','Estúdio']\n switch(categoryOf(f)){\n case 'Literatura':case 'Quadrinhos':return ['Autor','Editora']\n case 'Cinema':return ['Diretor','Estúdio']\n case 'Séries':return ['Autor','Produtora']\n case 'Música':return ['Artista','Gravadora']\n case 'Vídeos':return ['Canal','Produtora']\n case 'Podcasts':return ['Criador','Produtora']\n default:return ['Autoria','Produção']\n }\n}\nfunction applyLabels32(format,author,publisher){\n const [a,p]=labels32(format)\n author.parentElement.firstElementChild.setText(a)\n if(publisher)publisher.parentElement.firstElementChild.setText(p)\n}\nfunction formField(row,"
+        ],
+        [
+          "author=formField(b,'Autoria ou Canal',",
+          "author=formField(b,labels32(format.value)[0],"
+        ],
+        [
+          "author.parentElement.firstElementChild.setText(format.value==='Anime'?'Autor':'Autoria ou Canal')",
+          "applyLabels32(format.value,author,publisher)\n author.placeholder=labels32(format.value)[0]"
+        ],
+        [
+          "\npublisher=formField(pub,'Editora ou Estúdio',m.publisher)",
+          "\npublisher=formField(pub,labels32(format.value)[1],m.publisher)"
+        ],
+        [
+          "author.placeholder=format.value==='Anime'?'Autor':'Autor principal primeiro'",
+          "author.title='Separe vários nomes com ponto e vírgula.'"
+        ],
+        [
+          "author=formField(meta,'Autoria ou Canal',",
+          "author=formField(meta,labels32(m.format||base.format)[0],"
+        ],
+        [
+          " publisher=formField(pub,'Editora ou Estúdio',m.publisher)",
+          " publisher=formField(pub,labels32(format.value||base.format)[1],m.publisher)\n format.onchange=()=>applyLabels32(format.value||base.format,author,publisher)"
+        ],
+        [
+          "fmt.onchange=()=>{platform.parentElement.hidden",
+          "fmt.onchange=()=>{applyLabels32(fmt.value,creator);platform.parentElement.hidden"
+        ],
+        [
+          "creator=formField(second,'Autoria',",
+          "creator=formField(second,labels32(fmt.value)[0],"
+        ],
+        [
+          " for(const [key,label] of Object.entries({title:'Título',format:'Formato',author:item.meta.original31?'Autor da obra original':'Autoria',release:'Lançamento',publisher:'Editora ou Estúdio',",
+          " const [credit32,company32]=labels32(info.fields.format?.value||info.format||item.meta.format)\n for(const [key,label] of Object.entries({title:'Título',format:'Formato',author:credit32,release:'Lançamento',publisher:company32,"
+        ],
+        [
+          "l.createEl('span',{text:label+' · '+value+(input?.value?",
+          "l.createEl('span',{text:label+' · '+value+(key==='author'&&item.meta.original31?' (obra original)':'')+(input?.value?"
+        ],
+        [
+          "author174=field(fields,'author','Autoria')",
+          "author174=field(fields,'author',labels32(m.format)[0])"
+        ],
+        [
+          ";field(a,'publisher','Editora ou Estúdio')",
+          ",publisher32=field(a,'publisher',labels32(m.format)[1])"
+        ],
+        [
+          "author174.parentElement.firstElementChild.setText(m.format==='Anime'?'Autor':'Autoria')",
+          "applyLabels32(m.format,author174,publisher32)"
+        ],
+        [
+          "Use o nome do autor no campo Autoria de uma obra.",
+          "Preencha o campo de autoria na ficha de uma obra."
+        ],
+        [
+          "Documentação · v1.7.31",
+          "Documentação · v1.7.32"
+        ],
+        [
+          "Diagnóstico · 1.7.31",
+          "Diagnóstico · 1.7.32"
+        ],
+        [
+          "VERSION140='1.7.31",
+          "VERSION140='1.7.32"
+        ],
+        [
+          "## 1.7.31",
+          "## 1.7.32\\n\\n- Rótulos de autoria e produção por formato no cadastro, edição, coleções e importação.\\n\\n## 1.7.31"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"fb62b9a05a1d426e852b9f5c1a19e53a8d6ff02e29a79ff95aa416354fea3613\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "74ea129fc9b677b347e4f34bfde9cfb768cd74a669efd0c23e99d7188336d034",
+      "after": "04b94c9a37c4e2c30ff0e2a503f892ac5f9dbb9455aa3d120a9ea45826568fac",
+      "edits": [
+        [
+          "1.7.31",
+          "1.7.32"
+        ]
+      ]
+    }
+  ]
+}

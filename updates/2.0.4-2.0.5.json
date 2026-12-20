@@ -1,0 +1,109 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.4",
+  "to": "2.0.5",
+  "files": [
+    {
+      "key": "core",
+      "before": "a39d7ce646934147711f671b402ffac27ca1bb27b726b27139a0204bb9def652",
+      "after": "a73eabdb11cfe41444cf6aeb0782ed5f1b742ede003c41d0cd421f0df49cd1c1",
+      "edits": [
+        [
+          "const VERSION140='2.0.4'",
+          "const VERSION140='2.0.5'"
+        ],
+        [
+          "Documentação · v2.0.4",
+          "Documentação · v2.0.5"
+        ],
+        [
+          "Diagnóstico · 2.0.4",
+          "Diagnóstico · 2.0.5"
+        ],
+        [
+          "function deceased35(m){",
+          "function deceased35(m){\n if(m?.organization)return false"
+        ],
+        [
+          "  node.style.setProperty('filter','none','important')",
+          "  if(!node.classList?.contains('wish160'))node.style.setProperty('filter','none','important')"
+        ],
+        [
+          " ['Abas de autoria',()=>",
+          " ['Encerramento de estúdio',()=>!deceased35({organization:true,died:'2001-03'})],\n ['Retratos de pessoas falecidas',()=>deceased35({died:'2001-03'})&&deceased35({organization:false,died:'21/03/2001'})&&!deceased35({})&&!deceased35({died:'31/02/2001'})&&!deceased35({died:'9999'})],\n ['Abas de autoria',()=>"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.4",
+          "# Histórico de Versões\\n\\n## 2.0.5 · 20/12/2026\\n\\n- Em **Autores**, pessoas falecidas aparecem em cinza na lista e na foto da ficha. O carregamento da imagem preserva o efeito.\\n- Empresas, estúdios e coletivos mantêm as cores da marca mesmo após o encerramento.\\n\\n## 2.0.4"
+        ],
+        [
+          "# Organização · 2.0.4",
+          "# Organização · 2.0.5"
+        ],
+        [
+          "# Guia de uso · 2.0.4",
+          "# Guia de uso · 2.0.5"
+        ],
+        [
+          "# Guia de estilo · 2.0.4",
+          "# Guia de estilo · 2.0.5"
+        ],
+        [
+          "# Testes e manutenção · 2.0.4",
+          "# Testes e manutenção · 2.0.5"
+        ],
+        [
+          "# Verificação · 2.0.4",
+          "# Verificação · 2.0.5"
+        ],
+        [
+          "## Roteiro rápido da 2.0.4",
+          "## Roteiro rápido da 2.0.5"
+        ],
+        [
+          "Em uma ficha de pessoa, verifique a foto e a posição da biografia.",
+          "Compare a lista e a ficha de uma pessoa falecida. Confira o cinza em repouso e as cores ao pressionar. Repita com uma pessoa viva e uma empresa encerrada. As duas devem manter as cores originais."
+        ],
+        [
+          "Ao recortar imagens de empresas e coletivos, o editor começa em Inteira.",
+          "Ao recortar imagens de empresas e coletivos, o editor começa em Inteira.\\n\\nEm Autores, aplique o cinza ao cartão e ao retrato de pessoas falecidas. Mantenha as cores originais de empresas, estúdios e coletivos, mesmo quando houver uma data de encerramento."
+        ],
+        [
+          "O ícone de grade mostra todos os autores.",
+          "O ícone de grade mostra todos os autores.\\n\\nPessoas falecidas aparecem em cinza na lista e na foto da ficha. Para ver as cores originais, pressione a imagem, passe o cursor ou use o foco do teclado. Empresas e coletivos conservam as cores da marca mesmo após o encerramento. As capas das obras seguem as regras de acervo e lançamento."
+        ],
+        [
+          "Anexos/Retratos recebe imagens.",
+          "Para empresas e coletivos, country, born e died indicam país, fundação e encerramento. A opção **Estúdio ou coletivo** mantém as cores da marca. Anexos/Retratos recebe imagens."
+        ],
+        [
+          "Na versão 2.0.3, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.4, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.4.",
+          "reabra para carregar a 2.0.5."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes205={\"Changelog\":\"2d906fcf61315f9b64e800eca54851c4dd97c2bfe1a62d740715cb1a6e896353\",\"Organização\":\"c5dd1ed58d3e87917fbc52a08d346be75dc4ffd24cf37541602cbaab9ee3a2f2\",\"Guia de uso\":\"691110dae3ed3aedf9ecae4ad8148e8439d01952d5a5f6f6c278f03208907695\",\"Guia de estilo\":\"3ff61659c9e51c355f31b10bcbea4f8c9d718f6532f68d58c68c81e2f1fe6224\",\"Testes e manutenção\":\"23428cb9a53358d516c074c96d00c7fdc1c48d14cd52785ba15ab840e77842e3\",\"Verificação\":\"df4fa648e8da41e5770c22da289edc94128fd743cb5094a8154d392882a5e9ed\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes204[name],",
+          "![hash,hashes205[name],hashes204[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "64b28e02ee449969c8c1fca726c3bcc12cacd4a4f730e6be3b4a9fa4fb9d60c5",
+      "after": "8beb06d760a05833a4ca94cc2fa6e8817be3a5a927e1d88fc81030477281db53",
+      "edits": [
+        [
+          "2.0.4",
+          "2.0.5"
+        ]
+      ]
+    }
+  ]
+}

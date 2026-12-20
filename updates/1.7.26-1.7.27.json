@@ -1,0 +1,53 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.26",
+  "to": "1.7.27",
+  "files": [
+    {
+      "key": "core",
+      "before": "3b3ca537a48fb0c4b8bd3dc1c63da901515ecf6fd0f9b3bc1349556f826a25e2",
+      "after": "d3bfacc9d8b219a83bcfd1183b360ebd6bf01bc6adb21a433faf64add68d61ef",
+      "edits": [
+        [
+          ".ph-home .launches25 .copy650 time{display:flex;",
+          ".ph-home .launches25 .copy650 time{display:flex;white-space:normal;"
+        ],
+        [
+          " when.createEl('span',{text:d===today?'Hoje · '+stamp(d):stamp(d)})\n go.setAttribute('aria-label',title(x)+' · '+stamp(d))",
+          " const days=d.length===10?(Date.parse(d)-Date.parse(today))/86400000:null\n const label=stamp(d)+(days===null?'':days===0?' · Hoje':days===1?' · Amanhã':' · em '+days+' dias')\n when.createEl('span',{text:label})\n go.setAttribute('aria-label',title(x)+' · '+label)"
+        ],
+        [
+          "Documentação · v1.7.26",
+          "Documentação · v1.7.27"
+        ],
+        [
+          "Diagnóstico · 1.7.26",
+          "Diagnóstico · 1.7.27"
+        ],
+        [
+          "VERSION140='1.7.26",
+          "VERSION140='1.7.27"
+        ],
+        [
+          "## 1.7.26",
+          "## 1.7.27\\n\\n- Lançamentos mostra quantos dias faltam quando a data está completa.\\n\\n## 1.7.26"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"ce4a0c726780b3cb0cfaedfd55f3e226430574f8dd38652edc9b63688d408575\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "a026965c4f0c7ac885074faf5d8d3b9813f04d662533bfae1854b3649e6fd34d",
+      "after": "b90f021c8d546ac19628fe83de30880adb3943c2d9f8bcaeedc576b307392049",
+      "edits": [
+        [
+          "1.7.26",
+          "1.7.27"
+        ]
+      ]
+    }
+  ]
+}

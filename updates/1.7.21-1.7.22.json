@@ -1,0 +1,193 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.21",
+  "to": "1.7.22",
+  "files": [
+    {
+      "key": "core",
+      "before": "3a34c919b495459437dbe88356ccad5fa0ef0e250db132e5d8ba8b7cca5bface",
+      "after": "27c2ac6b0f20b65edd265e322e53a97d9ffc108c59250693646573e6989fc002",
+      "edits": [
+        [
+          ".ph-home .p7-field>.p7-value:is(:has(>.ph-icon),:has(>.p7-arc))::after{content:\"\";flex:0 0 13px}",
+          ""
+        ],
+        [
+          "setIcon(edit,'pencil')",
+          "setIcon(edit,'settings')"
+        ],
+        [
+          "Use o lápis para editá-la",
+          "Use a engrenagem para editá-la"
+        ],
+        [
+          "width:15px;height:15px;stroke-width:1.8",
+          "width:13px!important;height:13px!important;stroke-width:1.8"
+        ],
+        [
+          ".rail19 button svg{display:block;width:16px;height:16px;",
+          ".rail19 button svg{display:block;width:18px!important;height:18px!important;"
+        ],
+        [
+          ";add.style.gridColumn='1';add.style.justifySelf='start'",
+          ""
+        ],
+        [
+          "update.addClass('sync18')",
+          "update.addClass('sync18');update.style.gridColumn='1';update.style.justifySelf='start'"
+        ],
+        [
+          ".ph-home button.sync18{width:32px!important;height:32px!important;min-width:32px!important;padding:0!important;display:grid;place-items:center;--ph-ink:#71bba8;color:#71bba8!important}\n.ph-home .sync18 svg{width:17px;height:17px}\n",
+          ".ph-home .ph-section button.pd-control.sync18{width:24px!important;height:24px!important;min-height:24px!important;min-width:24px!important;max-height:24px!important;padding:0!important;display:grid;place-items:center;border:0!important;box-shadow:none!important;position:relative;color:var(--text-muted)!important}\n.ph-home .ph-section button.sync18::after{content:\"\";position:absolute;inset:-5px}\n.ph-home .ph-section button.sync18 svg{width:14px!important;height:14px!important;stroke:currentColor}\n.ph-home .ph-section button.sync18:is(:hover,:focus-visible){color:#71bba8!important}\n"
+        ],
+        [
+          " form.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:10px 8px'",
+          " form.style.cssText='display:flex;flex-wrap:wrap;gap:12px 10px;align-items:end'"
+        ],
+        [
+          "el.parentElement.style.cssText='display:grid;gap:4px;min-width:0;font-size:12px;color:var(--text-muted)'",
+          "el.parentElement.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;font-size:12px;color:var(--text-muted);flex:1 0 max(min(100%,145px),calc(33.333% - 7px))'"
+        ],
+        [
+          "const section=add(form,'Aba',",
+          "const section=add(form,'Configurar aba',"
+        ],
+        [
+          "strip.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-block:3px'",
+          "strip.style.cssText='flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--background-modifier-border);padding-top:12px;margin-top:2px'"
+        ],
+        [
+          "b.style.flex='1 0 88px';b.style.minWidth='0'",
+          "b.style.flex='1 0 90px';b.style.minWidth='0';b.style.setProperty('padding-inline','3px','important');if(selected===name)b.style.setProperty('background','rgba(113,187,168,.09)','important')"
+        ],
+        [
+          "function editSeason20(core,f,id){",
+          "function toggle22(core,f,sn,ep,desired){\n await core.app.vault.process(f,raw=>{\n const {m,body}=splitDoc(raw),entries=history(body).sort(order)\n if(!series(m.format))throw Error('Confira o formato da obra.')\n if(entries.some(e=>e.data.n!=null))sync174(m,entries)\n const rows=seasonStats174(m).rows,r=rows.find(a=>a.id===sn)\n if(!r||ep<1||ep>(r.t||r.last))throw Error('A temporada mudou. Reabra a ficha.')\n const checks=new Set(r.checked||Array.from({length:r.n},(_,i)=>i+1))\n if(checks.has(ep)===desired)return raw\n if(desired)checks.add(ep);else checks.delete(ep)\n const checked22=[...checks].sort((a,b)=>a-b)\n const total=rows.reduce((a,b)=>a+(b.id===sn?checks.size:b.n),0)\n const finished=rows.every(b=>b.t&&(b.id===sn?checks.size:b.n)===b.t)\n const state=finished?states[1]:total?states[0]:states[2]\n const day=date(),time=clock()\n if(entries[0]&&(entries[0].date>day||entries[0].date===day&&entries[0].data.time>time))throw Error('Confira a data do último registro.')\n const data={season:sn,n:checks.size,total:r.t,u:'Episódios',time,checked22,heading:(desired?'Assistido':'Desmarcado')+' · T'+sn+' Ep. '+ep}\n if(m.status===states[1]||!entries.some(e=>e.data.n!=null))data.prior22=Object.fromEntries(rows.filter(a=>a.id!==sn&&a.n).map(a=>[a.id,a.n]))\n m.status=state;m.date=day;m.season=sn;delete m.completedBefore20;delete m.emptyHistory\n sync174(m,[{data},...entries])\n return raw.replace(/^(\\uFEFF?---\\r?\\n)[\\s\\S]*?(\\r?\\n---(?:\\r?\\n|$))/,(_,a,b)=>a+stringifyYaml(m).trimEnd()+b).trimEnd()+'\\n\\n'+block(day,state,'',data)\n })\n core.files1?.delete(f.path);core.refresh()\n}\nasync function editSeason20(core,f,id){"
+        ],
+        [
+          " return {id,t,n}\n",
+          " const checked=m.status!==states[1]?m.checked22?.[id]:null\n return {id,t,n,checked,last:checked?.[checked.length-1]||n}\n"
+        ],
+        [
+          " const pos={},map={...m.seasons}",
+          " const pos={},map={...m.seasons},sets={}"
+        ],
+        [
+          " if(e.n!=null&&!(i in pos))pos[i]=e.n",
+          " if(e.n!=null&&!(i in pos)){\n pos[i]=e.n\n if(Array.isArray(e.checked22)&&e.checked22.length===e.n)sets[i]=e.checked22\n }\n for(const [k,v] of Object.entries(e.prior22||{}))if(!(k in pos))pos[k]=v"
+        ],
+        [
+          " m.seasons=map;m.seasonPositions=pos",
+          " m.seasons=map;m.seasonPositions=pos;if(Object.keys(sets).length)m.checked22=sets;else delete m.checked22"
+        ],
+        [
+          "'seasonPositions','tv174'",
+          "'seasonPositions','checked22','tv174'"
+        ],
+        [
+          "Math.max(current?.n||0,+m.seasonPositions",
+          "Math.max(current?.last||0,+m.seasonPositions"
+        ],
+        [
+          " const {rows,n,t}=seasonStats174(x)",
+          " const {rows,n,t}=seasonStats174(x)\n const opened=core.open22?.get(f)\n const panels=new Map()"
+        ],
+        [
+          " const h=d.createEl('summary')",
+          " panels.set(r.id,d)\n const h=d.createEl('summary')"
+        ],
+        [
+          " if(active||rows.length===1)d.open=true",
+          " if(opened?opened.has(r.id):active||rows.length===1)d.open=true"
+        ],
+        [
+          " let j=1\n const more=button(list",
+          " let j=1,next=r.n+1\n const checked=r.checked?new Set(r.checked):null\n if(checked){next=1;while(checked.has(next))next++}\n const more=button(list"
+        ],
+        [
+          "Math.max(r.t||0,r.n),limit=Math.min(end,j+49)",
+          "Math.max(r.t||0,r.last),limit=Math.min(end,Math.max(j+49,opened?.get(r.id)||0))"
+        ],
+        [
+          "seen=j<=r.n",
+          "ep=j,seen=checked?checked.has(j):j<=r.n"
+        ],
+        [
+          " const row=list.createDiv({cls:'ep17 '+(seen?'seen':j===r.n+1?'next':'')})",
+          " const row=list.createDiv({cls:'ep17 '+(seen?'seen':j===next?'next':'')})"
+        ],
+        [
+          " row.createEl('span',{text:name||(seen?'Assistido':j===r.n+1?'Próximo episódio':'Pendente')})",
+          " row.createEl('span',{text:name||(seen?'Assistido':j===next?'Próximo episódio':'Pendente')})"
+        ],
+        [
+          " const mark=row.createEl('span')\n mark.setAttribute('aria-label',seen?'Assistido':'Pendente')\n",
+          " const mark=button(row,'',async event=>{\n event.stopPropagation()\n if(mark.disabled)return\n mark.disabled=true\n try{\n core.open22??=new WeakMap()\n core.open22.set(f,new Map([...panels].filter(([,panel])=>panel.open).map(([id])=>[id,id===r.id?j-1:50])))\n await toggle22(core,f,r.id,ep,!seen)\n }catch(err){mark.disabled=false;new Notice(err.message)}\n })\n mark.title=(seen?'Desmarcar':'Marcar como assistido')+' · T'+r.id+' Ep. '+ep\n mark.setAttribute('aria-label',mark.title);mark.setAttribute('aria-pressed',String(seen))\n"
+        ],
+        [
+          ".ph-home .ep17.seen>span:last-child{color:#71bba8}",
+          ".ph-home .seasons17 .ep17>button.pd-control{justify-self:center;display:grid;place-items:center;width:36px!important;height:36px!important;min-height:36px!important;margin:-9px 0!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;color:inherit!important;cursor:pointer}\n.ph-home .seasons17 .ep17.seen>button.pd-control{color:#71bba8!important}\n.ph-home .ep17 button:is(:hover,:focus-visible) svg{stroke:#71bba8}"
+        ],
+        [
+          "pin,n,total:tally,u});",
+          "pin,n,total:tally,u,...(season&&record?.data.n===n&&+record.data.season===+season.value?{checked22:record.data.checked22,prior22:record.data.prior22}:{})});"
+        ],
+        [
+          "track.createDiv().style.width=Math.max(0,Math.min(100,r.n/r.t*100))+'%'",
+          "if(r.checked&&r.t<=32){\n const fill=track.createDiv()\n fill.style.background=r.checked.length?'linear-gradient(to right,'+Array.from({length:r.t},(_,i)=>(r.checked.includes(i+1)?'var(--t)':'transparent')+' '+100*i/r.t+'% '+100*(i+1)/r.t+'%').join(',')+')':'transparent'\n }else track.createDiv().style.width=Math.max(0,Math.min(100,r.n/r.t*100))+'%'"
+        ],
+        [
+          "const savedId=record?.data.id||recordId121(),line=block",
+          "const kept22=season?(record?.data||history(doc.body).sort(order).find(e=>+(e.data.season||1)===+season.value&&e.data.n!=null)?.data):null\n const savedId=record?.data.id||recordId121(),line=block"
+        ],
+        [
+          "season&&record?.data.n===n&&+record.data.season===+season.value?{checked22:record.data.checked22,prior22:record.data.prior22}",
+          "season&&kept22?.checked22&&kept22.n===n&&+kept22.season===+season.value?{checked22:kept22.checked22,prior22:kept22.prior22}"
+        ],
+        [
+          "if(tally!=null&&(n??(!log?m.position:0))>tally)",
+          "if(series(fmt)&&tally!=null&&m.checked22?.[season?.value||m.season||1]?.some(ep=>ep>tally))return new Notice('O total excluiria episódios assistidos.')\n if(tally!=null&&(n??(!log?m.position:0))>tally)"
+        ],
+        [
+          "Documentação · v1.7.21",
+          "Documentação · v1.7.22"
+        ],
+        [
+          "Diagnóstico · 1.7.21",
+          "Diagnóstico · 1.7.22"
+        ],
+        [
+          "VERSION140='1.7.21",
+          "VERSION140='1.7.22"
+        ],
+        [
+          "## 1.7.21",
+          "## 1.7.22\\n\\n- Marcação individual de episódios, engrenagem de edição e botão de nova temporada à direita. Preferências reorganizadas e indicadores centralizados.\\n\\n## 1.7.21"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"856f2f0ba5faa16e93cc0c856a63ad37668c29bef39f3cb7689ab67987354f6b\","
+        ],
+        [
+          "O lápis de cada cartão",
+          "Toque no círculo de um episódio para marcar ou desmarcar apenas esse episódio. A engrenagem de cada cartão"
+        ],
+        [
+          "\"Guia de uso\":[",
+          "\"Guia de uso\":[\"a33de82f5683c4515a4b49992cb60b8fdefae2330c27f81dba90f821ac4d795e\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "4702bdec1f58ae4cd893c778cf1f28a700a5701d72d3182d3cc016bdadc44e22",
+      "after": "cef1d3743cab3f9b26beaa411706d844b46c0d9bb6aa5831d3a0e8dc51aa1194",
+      "edits": [
+        [
+          "1.7.21",
+          "1.7.22"
+        ]
+      ]
+    }
+  ]
+}

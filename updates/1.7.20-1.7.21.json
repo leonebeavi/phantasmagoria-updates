@@ -1,0 +1,73 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.20",
+  "to": "1.7.21",
+  "files": [
+    {
+      "key": "core",
+      "before": "be31112a1aee7a962655ade8653199f1223f2ed5aa63ac06f319d3e408f1726e",
+      "after": "3a34c919b495459437dbe88356ccad5fa0ef0e250db132e5d8ba8b7cca5bface",
+      "edits": [
+        [
+          " const edit=button(line,'',event=>{event.preventDefault();event.stopPropagation();return editSeason20(core,f,r.id)})\n edit.addClass('editSeason20');edit.title='Editar temporada '+r.id+' e episódios';edit.setAttribute('aria-label',edit.title);setIcon(edit,'pencil')\n",
+          ""
+        ],
+        [
+          " const arrow=rail.createEl('span',{cls:'arrow17'})\n setIcon(arrow,'chevron-down')\n",
+          " const edit=button(rail,'',event=>{event.preventDefault();event.stopPropagation();return editSeason20(core,f,r.id)})\n edit.addClass('editSeason20');edit.title='Editar temporada '+r.id+' e episódios';edit.setAttribute('aria-label',edit.title);setIcon(edit,'pencil')\n"
+        ],
+        [
+          ":has(:is(.rail19,.editSeason20):is",
+          ":has(.rail19:is"
+        ],
+        [
+          ".ph-home .seasons17 details.season17>summary .rail19 button.pd-control{\n color:#71bba8!important;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;margin:0!important;\n width:36px!important;height:32px!important;min-height:32px!important;max-height:32px!important;padding:0!important;display:grid!important;place-items:center\n}\n.ph-home .season17 .rail19 .arrow17{width:32px;height:32px;display:grid;place-items:center}\n.ph-home .season17 .rail19 button.pd-control:last-child{width:32px!important;color:var(--t)!important}\n",
+          ".ph-home .seasons17 details.season17>summary .rail19 button.pd-control{\n color:var(--t)!important;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;margin:0!important;\n width:32px!important;height:32px!important;min-height:32px!important;max-height:32px!important;padding:0!important;display:grid!important;place-items:center\n}\n.ph-home .seasons17 .season17 .rail19 button.editSeason20 svg{width:15px;height:15px;stroke-width:1.8}\n"
+        ],
+        [
+          ".ph-home .seasons17 details.season17>summary .line17 button.editSeason20{width:28px!important;height:28px!important;min-height:28px!important;display:grid;place-items:center;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--text-muted)!important}\n.ph-home .season17 .editSeason20 svg{width:14px;height:14px}\n.ph-home .season17 .editSeason20:is(:hover,:focus-visible) svg{color:var(--t)}\n",
+          ""
+        ],
+        [
+          ".ph-home .arrow17{display:flex;color:var(--t)}\n.ph-home .season17[open] .arrow17{transform:rotate(180deg)}\n",
+          ""
+        ],
+        [
+          ".ph-home .ep17 svg,.ph-home .arrow17 svg{",
+          ".ph-home .ep17 svg{"
+        ],
+        [
+          "Documentação · v1.7.20",
+          "Documentação · v1.7.21"
+        ],
+        [
+          "Diagnóstico · 1.7.20",
+          "Diagnóstico · 1.7.21"
+        ],
+        [
+          "VERSION140='1.7.20",
+          "VERSION140='1.7.21"
+        ],
+        [
+          "## 1.7.20",
+          "## 1.7.21\\n\\n- Lápis acima do + na lateral da temporada. Toque no cabeçalho para expandir ou recolher.\\n\\n## 1.7.20"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"af49a799d7d005a3e466603f85a4d21996a7f4f488f45bf69833f85ec87963c0\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "902c20da1ac11a2a2e8b129ea6fd62e16a83cd0183a8e730be918a5fac0b072b",
+      "after": "4702bdec1f58ae4cd893c778cf1f28a700a5701d72d3182d3cc016bdadc44e22",
+      "edits": [
+        [
+          "1.7.20",
+          "1.7.21"
+        ]
+      ]
+    }
+  ]
+}

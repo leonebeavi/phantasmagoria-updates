@@ -1,0 +1,57 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "1.7.34",
+  "to": "1.7.35",
+  "files": [
+    {
+      "key": "core",
+      "before": "318be28d24152e8abbbd6898587493dcda67afb2dfd1a3ee9f0a2b9bb228c945",
+      "after": "b7800e147e9eacc2964a7090c270816a150615e33ebca892271e0dcef79a608e",
+      "edits": [
+        [
+          "const gray25=m=>",
+          "function deceased35(m){\n const when=launch(m?.died)\n return !!when&&validLaunch(when)&&when<=date()\n}\nconst gray25=m=>"
+        ],
+        [
+          " card.onclick=fn;card.style.setProperty('--hue',G)",
+          " if(deceased35(a.m))card.classList.add('wish160')\n card.onclick=fn;card.style.setProperty('--hue',G)"
+        ],
+        [
+          " face160(info.createDiv({cls:'ph-art'}),a)",
+          " const portrait35=info.createDiv({cls:'ph-art'})\n if(deceased35(m)){\n portrait35.classList.add('wish160')\n portrait35.tabIndex=0\n }\n face160(portrait35,a)"
+        ],
+        [
+          "Documentação · v1.7.34",
+          "Documentação · v1.7.35"
+        ],
+        [
+          "Diagnóstico · 1.7.34",
+          "Diagnóstico · 1.7.35"
+        ],
+        [
+          "VERSION140='1.7.34",
+          "VERSION140='1.7.35"
+        ],
+        [
+          "## 1.7.34",
+          "## 1.7.35\\n\\n- Cartões e retratos de autores falecidos em cinza, com cor ao passar o cursor, focar pelo teclado ou pressionar.\\n\\n## 1.7.34"
+        ],
+        [
+          "\"Changelog\":[",
+          "\"Changelog\":[\"198e42d61ca16fc826a5490ab1cc55b8e3fa96c0673aa3939045c564e9573a04\","
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "4620ee9c940586e7e3a69345a84e56bcaa940f5f901a8af249d95a4fc0158247",
+      "after": "2e3ce4cad2c26242acecb8b8345238914c976fe098d16cce5fd6d0c4eb046afb",
+      "edits": [
+        [
+          "1.7.34",
+          "1.7.35"
+        ]
+      ]
+    }
+  ]
+}

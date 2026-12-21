@@ -1,15 +1,19 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.0.11** chega pelo instalador integrado da 2.0.10. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
+Canal de atualizações do painel para Obsidian. A versão **2.0.12** chega pelo instalador integrado da 2.0.11. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
 
 ## Atualizar pelo Obsidian
 
 1. Faça uma cópia do vault, incluindo a pasta oculta `.obsidian`. Aguarde a sincronização terminar e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações**. Confira a versão de destino e toque em **Instalar Atualização → Confirmar**.
 3. Mantenha o aplicativo aberto até a confirmação de instalação. Feche o Obsidian por completo e reabra.
-4. Confira **Sistema → Documentação · v2.0.11**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
+4. Confira **Sistema → Documentação · v2.0.12**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
 
 O arquivo ZIP que o próprio GitHub oferece em **Code** contém este repositório de distribuição. Para uma primeira instalação, use um vault com o painel e o atualizador já configurados.
+
+## Novidades da 2.0.12
+
+- Obras e coleções pendentes ficam mais coloridas, com 20% de cinza. As pausadas mantêm 50%. Wishlist, lançamentos futuros e itens abandonados continuam em cinza total.
 
 ## Novidades da 2.0.11
 

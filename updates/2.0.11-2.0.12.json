@@ -1,0 +1,125 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.11",
+  "to": "2.0.12",
+  "files": [
+    {
+      "key": "core",
+      "before": "f14f353611e5a845e4cc953c12e500d71a457bd4b15b1c47e3921ec88b99471e",
+      "after": "d1c0f21597eb9019f5e255a61644e0276c52966ef63d967ef593b2d1b22b5256",
+      "edits": [
+        [
+          "const VERSION140='2.0.11'",
+          "const VERSION140='2.0.12'"
+        ],
+        [
+          "Documentação · v2.0.11",
+          "Documentação · v2.0.12"
+        ],
+        [
+          "Diagnóstico · 2.0.11",
+          "Diagnóstico · 2.0.12"
+        ],
+        [
+          "function shade206(m,today=date()){\n const status=normalize(m.status)\n if(release25(m,today)>0||wish25(m)||status===states[4])return 1\n return status===states[0]||status===states[1]?0:.5\n}\n",
+          "function statusShade212(status,muted){\n if(muted||status===states[4])return 1\n if(status===states[2])return .2\n if(status===states[3])return .5\n return 0\n}\nfunction shade206(m,today=date()){\n return statusShade212(normalize(m.status),release25(m,today)>0||wish25(m))\n}\n"
+        ],
+        [
+          " const shade=release25(m,today)>0||status===states[4]||(size?muted===size:wish25(m))?1:\n  (status===states[2]||status===states[3]) ? .5 : 0\n",
+          " const shade=statusShade212(status,release25(m,today)>0||(size?muted===size:wish25(m)))\n"
+        ],
+        [
+          " card.classList.toggle('half206',level===.5)",
+          " const partial=level>0&&level<1\n card.classList.toggle('half206',partial)\n if(partial)card.style.setProperty('--ph-gray212',String(level))\n else card.style.removeProperty('--ph-gray212')"
+        ],
+        [
+          "filter:grayscale(.5)!important",
+          "filter:grayscale(var(--ph-gray212,.5))!important"
+        ],
+        [
+          "join()==='0,0,0.5,0.5,1'",
+          "join()==='0,0,0.2,0.5,1'"
+        ],
+        [
+          "collectionShade206({},vs)===.5&&collectionShade206({},vs.slice",
+          "collectionShade206({},vs)===.2&&collectionShade206({},vs.slice"
+        ],
+        [
+          "!a.ratio&&a.shade===.5&&a.status==='Pendente'",
+          "!a.ratio&&a.shade===.2&&a.status==='Pendente'"
+        ],
+        [
+          " ['Coleção · pausa e abandono',()=>",
+          " ['Coleção · cores de pendente e pausada',()=>{const vs=['Pendente','Pausado'].map((status,i)=>({m:{volume:i+1,status,owned:true,format:'Livro'}}));return collectionShade206({},vs)===.5&&collectionShade206({},vs.slice(0,1))===.2&&collectionShade206({release:'2099-01-01'},vs,'2026-12-21')===1}],\n ['Coleção · pausa e abandono',()=>"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.11",
+          "# Histórico de Versões\\n\\n## 2.0.12 · 21/12/2026\\n\\n- Obras e coleções pendentes ficam mais coloridas, com 20% de cinza. As pausadas mantêm 50%. Wishlist, lançamentos futuros e itens abandonados continuam em cinza total.\\n\\n## 2.0.11"
+        ],
+        [
+          "# Organização · 2.0.11",
+          "# Organização · 2.0.12"
+        ],
+        [
+          "# Guia de uso · 2.0.11",
+          "# Guia de uso · 2.0.12"
+        ],
+        [
+          "# Guia de estilo · 2.0.11",
+          "# Guia de estilo · 2.0.12"
+        ],
+        [
+          "# Testes e manutenção · 2.0.11",
+          "# Testes e manutenção · 2.0.12"
+        ],
+        [
+          "# Verificação · 2.0.11",
+          "# Verificação · 2.0.12"
+        ],
+        [
+          "## Roteiro rápido da 2.0.11",
+          "## Roteiro rápido da 2.0.12"
+        ],
+        [
+          "Na versão 2.0.10, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.11, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.11.",
+          "reabra para carregar a 2.0.12."
+        ],
+        [
+          "- **Pendente** e **Pausado** ficam com 50% de cinza.",
+          "- **Pendente** fica com 20% de cinza. **Pausado** mantém 50%."
+        ],
+        [
+          "Use 50% para pendentes e pausadas, 100% para abandonadas, Wishlist e lançamentos futuros.",
+          "Use 20% de cinza para obras e coleções pendentes, 50% para pausadas e 100% para abandonadas, Wishlist e lançamentos futuros."
+        ],
+        [
+          "Compare a capa da ficha com o cartão. Verifique a Wishlist e uma estreia futura.",
+          "Compare a capa na ficha, na Estante e em Autores. Alterne entre Pendente e Pausado para conferir o cinza de 20% e 50%. Repita em uma coleção e verifique se o filtro é aplicado uma única vez. Confira o cinza total na Wishlist, no abandono e em uma estreia futura."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes212={\"Changelog\":\"3144cbe7e6b31b64ca5363848090bb9329ceb9e3d2519709ee9e3d90a9e646af\",\"Organização\":\"a976ac3ebf57e4f2b981ffb28962331ae5e03f084d37d7ceadf73be4db6a2c87\",\"Guia de uso\":\"a9cd8234fb4c7c3641e7cd13e6761b1944340222b01a5b2ac68c9f1af7b0ef96\",\"Guia de estilo\":\"34514f18feca5c7b3e4a2229e33687f6dda36c2f258028154d5ae24e2922067f\",\"Testes e manutenção\":\"420ec2040de3c39e8ea25009e63fb2d55ce7b36bd3f0189a8b7a13e8ff06300c\",\"Verificação\":\"621b0906a546696f48422036c5adaa150d0f69a5084896a20e731d83b74a75bd\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes211[name],",
+          "![hash,hashes212[name],hashes211[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "6a5c1b0395f06818e201d66d26c52382ac821562d5e831534d1d8327b0622530",
+      "after": "ac1655309ccb718ed4f9da7adbb88c57a6634d8c45a0794572292e5f2e7aa41f",
+      "edits": [
+        [
+          "2.0.11",
+          "2.0.12"
+        ]
+      ]
+    }
+  ]
+}

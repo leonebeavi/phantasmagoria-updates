@@ -1,0 +1,457 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.1.0",
+  "to": "2.1.1",
+  "files": [
+    {
+      "key": "core",
+      "before": "2ee93635577919077a74ade051d3a0b38ceb0ad0f3cf8f04829b2db07b45535b",
+      "after": "f3870458d27fb9a3a8b4b343b63a0935348f732a1e3a4a9aad26781eb21f6942",
+      "edits": [
+        [
+          "const VERSION140='2.1.0'",
+          "const VERSION140='2.1.1'"
+        ],
+        [
+          "Documentação · v2.1.0",
+          "Documentação · v2.1.1"
+        ],
+        [
+          "Diagnóstico · 2.1.0",
+          "Diagnóstico · 2.1.1"
+        ],
+        [
+          "const values={...settings21(core.settings.filters630||{})}\n const form=root.createDiv()",
+          "const values={...settings21(core.settings.filters630||{})}\n const form=root.createDiv({cls:'prefs211'})"
+        ],
+        [
+          "flex:1 0 max(min(100%,145px),calc(33.333% - 7px))",
+          "flex:1 0 var(--basis211)"
+        ],
+        [
+          "options630(works,local,collections)[tab]\n if(key){",
+          "options630(works,local,collections)[tab]\n form.dataset.count=String(fields.length+(key?-1:1))\n form.classList.toggle('scoped211',!!key)\n if(key){"
+        ],
+        [
+          " .ph-home .profileTabs21>button{",
+          " .ph-home .prefs211{--basis211:calc((100% - 20px)/3 - .1px)}\n .ph-home .prefs211[data-count=\"4\"]{--basis211:calc((100% - 30px)/4 - .1px)}\n .ph-home .prefs211 select{min-width:0!important;max-width:100%;text-overflow:ellipsis}\n @container(max-width:593px){\n  .ph-home .prefs211[data-count=\"4\"]{--basis211:calc((100% - 10px)/2 - .1px)}\n }\n @container(max-width:450px){\n  .ph-home .prefs211{--basis211:calc((100% - 10px)/2 - .1px)}\n  .ph-home .prefs211:is([data-count=\"3\"],[data-count=\"5\"]):not(.scoped211)>label:first-child,\n  .ph-home .prefs211.scoped211:is([data-count=\"3\"],[data-count=\"5\"]) .profileTabs21+label{flex-basis:100%!important}\n }\n @container(max-width:285px){\n  .ph-home .prefs211 label{flex-basis:100%!important}\n }\n .ph-home .profileTabs21>button{"
+        ],
+        [
+          ".ph-util618 .tools200{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.ph-util618 .tools200{margin-block:10px;gap:8px}\n.ph-util618 .tools200>input,.ph-util618 .tools200>select{\n min-width:0;max-width:100%;flex:1 1 120px;border:1px solid var(--ph-line200);border-radius:var(--ph-radius200);box-sizing:border-box;padding:5px 9px;background:var(--background-primary);height:34px}\n",
+          " .ph-util618 .tools200{\n display:grid;grid-template-columns:minmax(0,1fr) clamp(106px,31%,166px);gap:6px;align-items:center;margin:8px 0}\n .ph-util618 .tools200>:is(input,select){\n margin:0!important;line-height:1.2!important;padding:3px 8px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;\n font:inherit;font-size:12px!important;color:var(--text-normal)!important;border:1px solid var(--ph-line200)!important;border-radius:6px!important;\n height:28px!important;min-height:28px!important;max-height:28px!important;background:transparent!important;box-shadow:none!important}\n .ph-util618 .tools200 input::placeholder{font-size:inherit!important;color:var(--text-muted);opacity:1}\n .ph-util618 .tools200 select{\n appearance:none!important;-webkit-appearance:none!important;padding-right:22px!important;color:var(--text-muted)!important;\n text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 46%,currentColor 48% 66%,transparent 68%),linear-gradient(-45deg,transparent 46%,currentColor 48% 66%,transparent 68%)!important;\n background-size:5px 5px!important;background-position:right 12px center,right 8px center!important;background-repeat:no-repeat!important}\n .ph-util618 .tools200 select:focus-visible{color:var(--text-normal)!important}\n @media(max-width:450px){\n  .ph-util618 .tools200>:is(input,select){height:30px!important;min-height:30px!important;max-height:30px!important}\n }\n"
+        ],
+        [
+          " .ph-util618 .tools200 :is(input,select){font-size:16px;height:38px}\n",
+          ""
+        ],
+        [
+          " save(){this.settings.recent=this.recent.slice(0,80);this.saveData(this.settings).catch(()=>new Notice('Falha ao guardar preferências.'))}",
+          " save(delays211){\n  this.settings.recent=this.recent.slice(0,80)\n  const write=async()=>{\n   try{\n    const snapshot=JSON.parse(JSON.stringify(this.settings))\n    if(delays211)snapshot.snoozed661=delays211()\n    await this.saveData(snapshot)\n    if(delays211)this.settings.snoozed661=snapshot.snoozed661\n    return true\n   }catch{new Notice(delays211?'Não foi possível salvar os avisos. Tente novamente.':'Falha ao guardar preferências.');return false}\n  }\n  const done=this.write211?this.write211.then(write,write):write()\n  this.write211=done\n  done.then(()=>{if(this.write211===done)this.write211=null})\n  return done\n }"
+        ],
+        [
+          "async function inspectVault(core,pickFocus,editProfile21){",
+          "async function inspectVault(core,pickFocus,editProfile21,view211={}){"
+        ],
+        [
+          " const refresh=()=>{box.close();return inspectVault(core,pickFocus,editProfile21)}",
+          " const refresh=()=>{\n  const view={q:filterText.value,mode:filterMode.value}\n  box.close();return inspectVault(core,pickFocus,editProfile21,view)\n }"
+        ],
+        [
+          " root.insertBefore(filterRow,batch)",
+          " filterText.value=view211.q||''\n if(view211.mode)filterMode.value=view211.mode\n root.insertBefore(filterRow,batch)"
+        ],
+        [
+          " function updateDelay(items,until){\n if(busy||!ready||!root.isConnected||!items.length)return\n const list=pending().filter(i=>!items.some(item=>same(i,item)))\n if(until)for(const item of items)list.push({...item,until})\n core.settings.snoozed661=list\n core.save()\n return refresh()\n }\n",
+          " async function updateDelay(items,until){\n if(busy||!ready||!root.isConnected||!items.length)return\n lock(true);solve.disabled=true\n try{\n  const ok=await core.save(()=>{\n   const list=pending().filter(i=>!items.some(item=>same(i,item)))\n   if(until)for(const item of items)list.push({...item,until})\n   return list\n  })\n  if(!root.isConnected)return\n  if(ok)return refresh()\n  stamp.setText('Avisos mantidos. Tente novamente.')\n }finally{if(root.isConnected)lock(false)}\n }\n"
+        ],
+        [
+          " stamp.setText(new Date().toLocaleString('pt-BR'))\n recount();ready=true;sync()",
+          " const sorted211=[...jobs].sort((a,b)=>collator214.compare(a.name,b.name))\n jobs.clear()\n for(const j of sorted211){jobs.add(j);alerts.append(j.row)}\n stamp.setText(new Date().toLocaleString('pt-BR'))\n recount();ready=true;sync()"
+        ],
+        [
+          "function historyIssues21(list){\n const issues=[]",
+          "function historyIssues21(list,body=''){\n const issues=[]\n if(body){\n  const starts=new Set(list.map(e=>e.index))\n  for(const x of body.matchAll(/^### \\d{4}[-/][^\\r\\n]* · [^\\r\\n]+\\r?\\n(?:[ \\t]*\\r?\\n)*[ \\t]*<!-- ph6 /gm)){\n   if(!starts.has(x.index)){issues.push('Conferir cabeçalho no histórico');break}\n  }\n }\n if(list.some(e=>/^<!-- ph6(?: |$)/.test(e.raw||'')&&!/^<!-- ph6 .+ -->/.test(e.raw)))issues.push('Dados incompletos no histórico')"
+        ],
+        [
+          "for(const issue of historyIssues21(list))warn(f,issue)",
+          "for(const issue of historyIssues21(list,disk33.body))warn(f,issue)"
+        ],
+        [
+          " if(core.settings.focus9&&!by.has(core.settings.focus9)",
+          " for(const {m,f} of documents){\n  if(!root.isConnected)return\n  if(by.has(f.path)||m.phExample161||!/^(?:Obras|Autores|Coleções|Diário)\\//.test(f.path))continue\n  try{\n   const raw=await v.cachedRead(f)\n   if(/^phExample161:\\s*true\\b/m.test(raw))continue\n   const head=raw.match(/^\\uFEFF?---\\r?\\n([\\s\\S]*?)(?:\\r?\\n---(?:\\r?\\n|$)|$)/)?.[1]||''\n   if(!/^type:[ \\t]*['\"]?(?:work|obra|ph-author|collection|thought|pensamento|idea|ideia|note|quote)['\"]?[ \\t]*\\r?$/m.test(head)&&\n      !/^### \\d{4}-\\d\\d-\\d\\d · [^\\r\\n]+\\r?\\n<!-- ph6 \\{/m.test(raw))continue\n   let data\n   try{data=splitDoc(raw).m}catch{}\n   if(data?.phExample161)continue\n   if(data&&Object.hasOwn(labelType,data.type))warn(f,'Ficha fora do índice · reverifique após a sincronização')\n   else warn(f,'Conferir propriedades e tipo da ficha')\n  }catch{warn(f,'Não foi possível ler a ficha · confira o arquivo')}\n }\n if(core.settings.focus9&&!by.has(core.settings.focus9)"
+        ],
+        [
+          " ['Abas de autoria',",
+          " ['Histórico · cabeçalho incompleto',()=>{const body='### 2026-2-01 · Pendente\\n<!-- ph6 {} -->';return historyIssues21(history(body),body).length===1}],\n ['Histórico · metadados incompletos',()=>{const body='### 2026-02-01 · Pendente\\n<!-- ph6 {';return historyIssues21(history(body),body).length===1}],\n ['Histórico · exemplo em texto livre',()=>{const body='### 2026-2-01 · Anotação\\nTexto';return !historyIssues21(history(body),body).length}],\n ['Histórico · blocos interrompidos',()=>{const b='~~~\\n'+'### 2026-12-01 · Pendente\\n<!-- ph6 {} -->'+'\\n~~~';return history(b).length===1}],\n ['Abas de autoria',"
+        ],
+        [
+          " if(printed21){\n  const candidate=isbnBR(h.isbn),parsed=volume150(h.title)",
+          " if(printed21||id&&type==='work'&&unit(m.format)==='Páginas'){\n  const candidate=isbnBR(h.isbn),parsed=volume150(h.title)\n  if(release25(h)>0)return false\n  const lang=folded(h.language).split(/[-_]/)[0]\n  if(m.language&&m.language!=='other'&&languages666[lang]&&lang!=='other'&&lang!==m.language)return false\n  if(!id&&brWords(parsed.collection||h.title)!==brWords(volume150(title).collection||title))return false"
+        ],
+        [
+          " const changed=()=>{throw Error('A ficha mudou. Reverifique o diagnóstico.')}\n if(!active()||(data.type==='obra'?'work':data.type)!==type||data.phExample161)changed()\n for(const key of [...Object.keys(patch),'creator','publisher','total','isbn','position','title','format','volume','collection','release','mal174','original']){\n const current=key==='title'?data.title||data.titulo:key==='format'?format124(data.format||data.midia):data[key]\n if(JSON.stringify(current??'')!==JSON.stringify(m[key]??''))changed()\n }\n",
+          " verifyRepair21(data)\n"
+        ],
+        [
+          " const volume=Number(m.volume||volume150(title).volume||0)\n const seed={title,isbn:m.isbn",
+          " const conflict21=Error('A ficha mudou. Reverifique o diagnóstico.')\n const verifyRepair21=data=>{\n const changed=()=>{throw conflict21}\n if(!active()||(data.type==='obra'?'work':data.type)!==type||data.phExample161)changed()\n for(const key of [...Object.keys(patch),'creator','publisher','total','isbn','position','title','format','volume','collection','release','mal174','original','cover','language']){\n const current=key==='title'?data.title||data.titulo:key==='format'?format124(data.format||data.midia):data[key]\n if(JSON.stringify(current??'')!==JSON.stringify(m[key]??''))changed()\n }\n }\n const volume=Number(m.volume||volume150(title).volume||0)\n const seed={title,isbn:m.isbn"
+        ],
+        [
+          " const file=await v.createBinary(path,await art.arrayBuffer())\n patch.cover='[['+file.path+']]'\n }\n }catch{}\n",
+          " const bytes=await art.arrayBuffer()\n if(!active())return\n verifyRepair21(splitDoc(await v.read(f)).m)\n const file=await v.createBinary(path,bytes)\n patch.cover='[['+file.path+']]'\n }\n }catch(e){if(e===conflict21)throw e}\n"
+        ],
+        [
+          "if(!ranges.some(([a,b])=>a<x.index&&x.index<b))if(knownState125(x[3])||/^\\s*<!-- ph6 /.test(body.slice(x.index+x[0].length,x.index+x[0].length+25)))",
+          "if(/^\\s*<!-- ph6 /.test(body.slice(x.index+x[0].length,x.index+x[0].length+25))||knownState125(x[3])&&!ranges.some(([a,b])=>a<x.index&&x.index<b))"
+        ],
+        [
+          " const savedId=record?.data.id||recordId121(),line=block",
+          " let logHeading=body.heading12.value.trim().replaceAll('-->','→')\n if(season&&record&&logHeading===record.data.heading&&Array.isArray(record.data.checked22)&&/^(Assistido|Desmarcado) · T\\d+ Ep\\. \\d+$/.test(logHeading)&&(record.data.n!==n||+record.data.season!==+season.value)){\n  logHeading=n&&logHeading.startsWith('Assistido')?'Assistido · T'+season.value+' Ep. '+n:''\n }\n const savedId=record?.data.id||recordId121(),line=block"
+        ],
+        [
+          "heading:body.heading12.value.trim().replaceAll('-->','→'),id:savedId",
+          "heading:logHeading,id:savedId"
+        ],
+        [
+          "u,...(season&&kept22?.checked22&&kept22.n===n&&+kept22.season===+season.value?{checked22:kept22.checked22,prior22:kept22.prior22}:{})",
+          "u,...(season&&record?.data.prior22?{prior22:record.data.prior22}:{}),...(season&&kept22?.checked22&&kept22.n===n&&+kept22.season===+season.value?{checked22:kept22.checked22}:{})"
+        ],
+        [
+          " if(!d||((work||k==='collection')&&!clean(t))||(!work&&!log&&!t&&!b))",
+          " if(day&&d&&(d.length!==10||!validLaunch(d)))return new Notice('Confira a data e use quatro dígitos para o ano.')\n if(!d||((work||k==='collection')&&!clean(t))||(!work&&!log&&!t&&!b))"
+        ],
+        [
+          "if(first&&(!last||first>last))return new Notice('Confira a ordem das datas.');",
+          "if([first,last].some(d=>d&&(d.length!==10||!validLaunch(d))))return new Notice('Confira as datas e use quatro dígitos para o ano.');if(first&&(!last||first>last))return new Notice('Confira a ordem das datas.');"
+        ],
+        [
+          " const clear=()=>{done=true;try{store?.removeItem(key())}catch{fail()}};",
+          " let revision21,conflict21=false\n const current21=()=>store.getItem(key())===revision21\n modal.moved21=(before,after)=>{if(revision21===before)revision21=after}\n const clear=()=>{done=true;try{if(store&&current21())store.removeItem(key())}catch{fail()}};"
+        ],
+        [
+          " try{const s=read();if(s===initial)store.removeItem(key());else store.setItem(key(),JSON.stringify({...JSON.parse(s),at:Date.now(),base:modal.base}))}",
+          " try{\n  const s=read()\n  if(!current21()){\n   if(!conflict21&&s!==initial){conflict21=true;new Notice('O rascunho mudou em outra janela. Copie suas alterações antes de fechar.')}\n   return\n  }\n  if(s===initial){store.removeItem(key());revision21=null}\n  else{\n   const value=JSON.stringify({...JSON.parse(s),at:Date.now(),base:modal.base})\n   store.setItem(key(),value);revision21=value\n  }\n }"
+        ],
+        [
+          " const saved=JSON.parse(store?.getItem(key())||'null');",
+          " const prior21=store?.getItem(key())??null\n const saved=JSON.parse(prior21||'null')\n if(!saved||saved.values?.length===fields.length)revision21=prior21"
+        ],
+        [
+          " const item=JSON.parse(store.getItem(key))\n if(item.more?.group)",
+          " const from21=store.getItem(key),item=JSON.parse(from21)\n if(item.more?.group)"
+        ],
+        [
+          " store.setItem(dest,JSON.stringify(item));if(dest!==key)store.removeItem(key)\n for(const modal of openDrafts)if(modal.liveKey===key)modal.liveKey=dest",
+          " const to21=JSON.stringify(item)\n store.setItem(dest,to21);if(dest!==key)store.removeItem(key)\n for(const modal of openDrafts)if(modal.liveKey===key){modal.liveKey=dest;modal.moved21?.(from21,to21)}"
+        ],
+        [
+          " ev.data.id=recordId121();\n await v.process(source,s=>{",
+          " const newId21=recordId121()\n await v.process(source,s=>{"
+        ],
+        [
+          "JSON.stringify(ev.data)+' -->\\n\\n'+ev.text+'\\n\\n'+s.slice(base+ev.end)\n })\n }\n m.eventId=ev?.data.id||null",
+          "JSON.stringify({...ev.data,id:newId21})+' -->\\n\\n'+ev.text+'\\n\\n'+s.slice(base+ev.end)\n })\n ev.data.id=newId21\n this.persist?.()\n }\n if(ev&&!history(splitDoc(await v.read(source)).body).some(e=>e.data.id===ev.data.id))throw Error('O registro mudou. Reabra a anotação.')\n m.eventId=ev?.data.id||null"
+        ],
+        [
+          "const authors=()=>{\n const groups207Cached21=grouped207(this.settings)?groups207(works,lookup):null\n const visible=works.filter(x=>matchesShelf21(x.m,p)&&matchStatus209(x.m,p.status,groups207Cached21))",
+          "const authors=visible=>{"
+        ],
+        [
+          " const matched207=works.filter(x=>matchesShelf21(x.m,p)&&\n   (!p.favShelf160||favorite(x)||(index207?.has(x.m.collection)&&favorite(index207.get(x.m.collection).group)))&&\n   (!p.author126||people.get(idx177.key(p.author126))?.books.includes(x))&&fits(x,p.query9)&&\n   matchStatus209(x.m,p.status,index207)&&(!p.finished||x.m.status==='Concluído'&&String(x.m.date).startsWith(p.finished)))",
+          " const matched207=matchedShelf21(index207)"
+        ],
+        [
+          " const bar21=bar();bar21.addClass('shelfTools21')",
+          " const matchedShelf21=index207=>works.filter(x=>matchesShelf21(x.m,p)&&\n   (!p.favShelf160||favorite(x)||(index207?.has(x.m.collection)&&favorite(index207.get(x.m.collection).group)))&&\n   (!p.author126||people.get(idx177.key(p.author126))?.books.includes(x))&&fits(x,p.query9)&&\n   matchStatus209(x.m,p.status,index207)&&(!p.finished||x.m.status==='Concluído'&&String(x.m.date).startsWith(p.finished)))\n const bar21=bar();bar21.addClass('shelfTools21')"
+        ],
+        [
+          " if(!p.author126)return authors()",
+          " if(!p.author126)return authors(matchedShelf21(groupOn207?indexed207:null))"
+        ],
+        [
+          "  if(animeGroup215(group,group.format?[]:volumes177(core.rows(),parent)))entry.seed1516={...entry.seed1516,format:'Anime'}",
+          "  const vs=volumes177(core.rows(),parent),first=vs[0]?.m||{},plan=inventory(group,vs)\n  const format=group.format||first.format||'Livro',order=plan.blank[0]||(!group.total&&plan.end<10000?plan.end+1:'')\n  const isAnime=animeGroup215(group,vs)\n  entry.seed1516={format,volume:String(order),creator:creator173||group.creator||'',publisher:group.publisher||'',\n   ...(format==='Jogo'?{platform:first.platform||'Outra'}:{}),\n   ...(isAnime&&screen21(format)?{anime174:true,animeAuto21:true}:{})}"
+        ],
+        [
+          "const creator=formField(second,labels32(fmt.value)[0],vs[0]?.m.creator||''),ac=",
+          "const creator=formField(second,labels32(fmt.value)[0],x.m.creator||vs[0]?.m.creator||''),ac="
+        ],
+        [
+          " if(game(fmt.value))m.platform=platform.value",
+          " if(game(fmt.value))m.platform=platform.value\n if(x.m.publisher&&(x.m.format===fmt.value||anime&&screen21(fmt.value)))m.publisher=x.m.publisher\n if(anime&&screen21(fmt.value))screenSave21(m,'',true)"
+        ],
+        [
+          " return m.format==='Anime'||(!m.format&&vs.length>0&&vs.every(v=>animeScreen203(v.m)))",
+          " return m.format==='Anime'||((!m.format||screen21(m.format))&&vs.length>0&&vs.every(v=>animeScreen203(v.m)))"
+        ],
+        [
+          "const anime=volumes.every(v=>v.m.format==='Anime')",
+          "const anime=volumes.every(v=>animeScreen203(v.m))"
+        ],
+        [
+          " const info=read()\n  row.style.setProperty('display',screen21",
+          " const info=read()\n  field.auto21=!!info.animeAuto21\n  field.updateOrder21?.(animeScreen203({...info,anime174:field.value?field.value==='Anime':field.auto21||undefined}))\n  row.style.setProperty('display',screen21"
+        ],
+        [
+          " const groups=core.rows().filter(x=>x.m.type==='collection').map(x=>[x.f.path,x.m.title||x.f.basename]);",
+          " const groupRows21=core.rows().filter(x=>x.m.type==='collection'),groups=groupRows21.map(x=>[x.f.path,x.m.title||x.f.basename]);"
+        ],
+        [
+          "publisher:publisher.value,animeAuto21:!!auto21.value}))",
+          "publisher:publisher.value,animeAuto21:!!auto21.value||groupRows21.some(x=>x.f.path===group.value&&x.m.format==='Anime')}))\npicker21.updateOrder21=anime=>volume.parentElement.firstElementChild.setText(anime?'Ordem':'Volume')\ngroup.addEventListener('change',picker21.refresh21)\npicker21.refresh21()"
+        ],
+        [
+          "screenSave21(m,picker21.value,!!auto21.value)",
+          "picker21.refresh21();screenSave21(m,picker21.value,picker21.auto21)"
+        ],
+        [
+          "groupTotal=get('volumes','total de volumes','collectiontotal')",
+          "groupTotal=get('volumes','total de volumes','titulos','total de titulos','collectiontotal')"
+        ],
+        [
+          "total:get('paginas','total','n de paginas','number of pages','pages','total de paginas')",
+          "total:get('paginas','total','n de paginas','number of pages','pages','total de paginas','episodios','total de episodios','eps da temporada')"
+        ],
+        [
+          " order215.parentElement.firstElementChild.setText(m.format==='Anime'?'Ordem':'Volume')",
+          " screenSave21(m,picker21.value,auto21)\n order215.parentElement.firstElementChild.setText(animeScreen203(m)?'Ordem':'Volume')"
+        ],
+        [
+          " if(size215)size215.parentElement.firstElementChild.setText(m.format==='Anime'?'Total de Títulos':'Total de Volumes')",
+          " if(size215)size215.parentElement.firstElementChild.setText(animeScreen203(m)?'Total de Títulos':'Total de Volumes')"
+        ],
+        [
+          " screenSave21(m,picker21.value,auto21)\n picker21.refresh21()\n hint.setText(",
+          " picker21.refresh21()\n hint.setText("
+        ],
+        [
+          " for(const x of matches.slice(0,limit))gray160(tile(out,title(x),[display674(authorsOf(x.m.creator)[0]),x.m.format,x.m.volume&&x.m.format!=='Anime'?'Vol. '+x.m.volume:''].filter(Boolean).join(' · '),...(mediaIcons[x.m.category]||kinds.work).slice(0,2),()=>{p.focus=this.settings.focus9=x.f.path;this.save();dlg.close();redraw()}),x);",
+          " for(const x of matches.slice(0,limit))gray160(tile(out,title(x),[display674(authorsOf(x.m.creator)[0]),x.m.format,x.m.volume&&!animeScreen203(x.m)?'Vol. '+x.m.volume:''].filter(Boolean).join(' · '),...(mediaIcons[x.m.category]||kinds.work).slice(0,2),()=>{p.focus=this.settings.focus9=x.f.path;this.save();dlg.close();redraw()}),x);"
+        ],
+        [
+          " const q=isbn||[m.title,m.volume&&m.format!=='Anime'&&!volume150(m.title).volume?'Vol. '+m.volume:'',m.creator,m.publisher,m.platform].filter(Boolean).join(' ')",
+          " const q=isbn||[m.title,m.volume&&!animeScreen203(m)&&!volume150(m.title).volume?'Vol. '+m.volume:'',m.creator,m.publisher,m.platform].filter(Boolean).join(' ')"
+        ],
+        [
+          "credits.createEl('span',{text:[m.format,m.platform,!parent&&m.volume&&m.format!=='Anime'?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})",
+          "credits.createEl('span',{text:[m.format,m.platform,!parent&&m.volume&&!animeScreen203(m)?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})"
+        ],
+        [
+          " byline.createEl('span',{text:[display674(authorsOf(m.creator)[0]),present(m.format),m.platform,m.volume&&m.format!=='Anime'?'Vol. '+m.volume:''].filter(Boolean).join(' · ')});",
+          " byline.createEl('span',{text:[display674(authorsOf(m.creator)[0]),present(m.format),m.platform,m.volume&&!animeScreen203(m)?'Vol. '+m.volume:''].filter(Boolean).join(' · ')});"
+        ],
+        [
+          " const hint=pr?mark(pr.n,pr.t,pr.u,pr.season):m.volume&&m.format!=='Anime'?'Vol. '+m.volume:m.date?stamp(m.date):''",
+          " const hint=pr?mark(pr.n,pr.t,pr.u,pr.season):m.volume&&!animeScreen203(m)?'Vol. '+m.volume:m.date?stamp(m.date):''"
+        ],
+        [
+          " if(m.collection)small(detail,[m.collection,m.volume?(m.format==='Anime'?'Ordem ':'Vol. ')+m.volume:'',m.groupTotal?'de '+m.groupTotal:''].filter(Boolean).join(' · '),'var(--mint)')",
+          " if(m.collection)small(detail,[m.collection,m.volume?(animeScreen203(m)?'Ordem ':'Vol. ')+m.volume:'',m.groupTotal?'de '+m.groupTotal:''].filter(Boolean).join(' · '),'var(--mint)')"
+        ],
+        [
+          "    if(m.collection)small(info,[m.collection,m.volume&&(m.format==='Anime'?'Ordem ':'Vol. ')+m.volume].filter(Boolean).join(' · '))",
+          "    if(m.collection)small(info,[m.collection,m.volume&&(animeScreen203(m)?'Ordem ':'Vol. ')+m.volume].filter(Boolean).join(' · '))"
+        ],
+        [
+          "get('autoria','autor','author','authors','autores','creator','autor a')",
+          "get('autoria','autor','author','authors','autores','creator','autor a','diretor','direcao','desenvolvedora','designer','director','developer')"
+        ],
+        [
+          "get('publisher','editora','estudio','studio')",
+          "get('publisher','editora','estudio','studio','publicadora','produtora')"
+        ],
+        [
+          " const title=hit.title||seed.title||'',volume=Object.values(mediaSources1710).includes(hit.format)||series(hit.format)||categoryOf(hit.format)==='Cinema'?{}:volume150(title)",
+          " const title=hit.title||seed.title||''"
+        ],
+        [
+          " const steamId=format==='Jogo'&&steamId202(take('steamAppId'))",
+          " const volume=shelf(format)==='Biblioteca'?volume150(title):{}\n const steamId=format==='Jogo'&&steamId202(take('steamAppId'))"
+        ],
+        [
+          " const n=Number(m.volume||volume150(m.title).volume)",
+          " const n=Number(m.volume||(shelf(m.format)==='Biblioteca'?volume150(m.title).volume:0))"
+        ],
+        [
+          " if(group?.m?.total&&works.filter(x=>x.collection===group.f.path).length>=+group.m.total)",
+          " if(group?.m?.total&&n173>+group.m.total)throw Error('A posição ultrapassa o total da coleção · '+m.collection)\n if(group?.m?.total&&works.filter(x=>x.collection===group.f.path).length>=+group.m.total)"
+        ],
+        [
+          " if(g?.m.total&&others.length>=g.m.total&&m.collection!==group.value)",
+          " if(g?.m.total&&+volume.value>+g.m.total&&(!f||String(m.volume)!==volume.value||m.collection!==group.value))throw Error('A posição ultrapassa o total da coleção.')\n if(g?.m.total&&others.length>=g.m.total&&m.collection!==group.value)"
+        ],
+        [
+          "async function plan140(d){\n const ad=d.app.vault.adapter,allowed=allowed140(d),dir=core140(d)\n for(const file of await backups140(d)){\n const entries=JSON.parse(await ad.read(file))\n if(!Array.isArray(entries)||!entries.length)continue\n const manifest=entries.find(e=>e.path===dir+'manifest.json')?.before\n if(!manifest)continue\n const m=JSON.parse(manifest)\n if(!version140(m.version)||m.id!=='phantasmagoria-core')throw Error('Manifesto inválido no backup.')\n const seen=new Set(),changes=[]\n for(const {path,before} of entries){\n if(!allowed.has(path)||seen.has(path)||!(before===null||typeof before==='string'&&before.length))throw Error('Backup incompatível.')\n seen.add(path)\n if(path.startsWith('Sistema/')||before===null)continue\n const current=await file140(ad,path)\n if(current!==before)changes.push({path,current,before})\n }\n if(changes.length)return {file,version:m.version,changes}\n }\n throw Error('Nenhuma versão anterior disponível.')\n}",
+          "function skippedBackups21(skipped){\n if(!skipped?.length)return ''\n const first=skipped[0].file.split('/').pop()\n return (skipped.length===1?'Backup ignorado por JSON inválido. ':'Foram ignorados '+skipped.length+' backups com JSON inválido. O mais recente foi ')+first+'.\\n'\n}\nasync function plan140(d){\n const ad=d.app.vault.adapter,allowed=allowed140(d),dir=core140(d),skipped=[]\n for(const file of await backups140(d)){\n const raw=await ad.read(file)\n if(typeof raw!=='string')throw Error('Não foi possível ler o backup.')\n let entries\n try{entries=JSON.parse(raw)}\n catch(e){\n  if(!(e instanceof SyntaxError))throw e\n  skipped.push({file,hash:hash141(raw)})\n  continue\n }\n if(!Array.isArray(entries))throw Error('Backup incompatível.')\n const seen=new Set(),changes=[]\n for(const item of entries){\n  if(!item||!allowed.has(item.path)||seen.has(item.path)||!(item.before===null||typeof item.before==='string'&&item.before.length))throw Error('Backup incompatível.')\n  seen.add(item.path)\n }\n const manifest=entries.find(e=>e.path===dir+'manifest.json')?.before\n if(!manifest)continue\n const m=JSON.parse(manifest)\n if(!version140(m?.version)||m.id!=='phantasmagoria-core')throw Error('Manifesto inválido no backup.')\n for(const {path,before} of entries){\n if(path.startsWith('Sistema/')||before===null)continue\n const current=await file140(ad,path)\n if(current!==before)changes.push({path,current,before})\n }\n if(changes.length)return {file,version:m.version,changes,...(skipped.length?{skipped}:{})}\n }\n if(skipped.length)throw Error(skippedBackups21(skipped)+'Nenhuma outra versão válida disponível para restaurar.')\n throw Error('Nenhuma versão anterior disponível.')\n}"
+        ],
+        [
+          "confirm('Restaurar Versão '+plan.version+'?',plan.file+",
+          "confirm('Restaurar Versão '+plan.version+'?',skippedBackups21(plan.skipped)+plan.file+"
+        ],
+        [
+          " const update=()=>el.setAttribute('data-default633',String(el.value===String(base)))",
+          " const initial=Array.from(el.options).some(o=>o.value===String(base))?String(base):el.options[0]?.value\n const update=()=>el.setAttribute('data-default633',String(el.value===initial))"
+        ],
+        [
+          ".ph-home.ph-home .ph-bar>select[data-ph-field=\"Ordenar Autores\"]{",
+          ".ph-home.ph-home .ph-bar select[data-ph-field][data-default633=\"true\"]{color:var(--dim,var(--text-muted,#938f8e))!important;-webkit-text-fill-color:currentColor!important}\n.ph-home.ph-home .ph-bar select[data-ph-field][data-default633=\"false\"]{color:#ddd!important;-webkit-text-fill-color:currentColor!important}\n.ph-home.ph-home .ph-bar>select[data-ph-field=\"Ordenar Autores\"]{"
+        ],
+        [
+          " const clear175=host=>action(host,'rotate-ccw','Limpar Filtros',()=>{\n Object.assign(p,preset630(tab,works,tab==='Autores'?{authorShelf1712:p.authorShelf1712}:{}),{limit:this.size})\n if(tab==='Estatísticas'){delete p.since;delete p.until;delete p.annual}\n redraw()\n })",
+          " const filterBase211=()=>{\n  const key=scope18(tab),saved={...this.settings.filters630}\n  if(key)saved[key]=p[key]\n  const base=preset630(tab,works,saved,undefined,groups)\n  if(tab==='Estante'&&!grouped207(this.settings)&&base.status===current209)base.status=''\n  return base\n }\n const clear175=(host,base=filterBase211())=>{\n const reset=action(host,'rotate-ccw','Restaurar Filtros',()=>{\n  Object.assign(p,filterBase211(),{limit:this.size})\n  if(tab==='Estatísticas'){delete p.since;delete p.until;delete p.annual}\n  redraw()\n })\n const sync=()=>{reset.disabled=Object.keys(base).every(key=>(p[key]??'')===base[key])}\n sync()\n host.addEventListener('input',sync)\n host.addEventListener('change',sync)\n }"
+        ],
+        [
+          " const change=(name,clear=false)=>{\n const saved=clear?{}:this.settings.filters630||{}",
+          " const change=name=>{\n const saved=this.settings.filters630||{}"
+        ],
+        [
+          " const shelfBase633=preset630('Estante',works,{...this.settings.filters630,shelf:chosen})",
+          " const shelfBase633=filterBase211()"
+        ],
+        [
+          "const reset=action(bar21,'rotate-ccw','Limpar Filtros',()=>{change(chosen,true)});reset.disabled=!(p.favShelf160||p.query9||p.status||p.finished||p.platform15||p.format8||p.author126||p.sort8&&p.sort8!=='fav'||p.category&&p.category!=='Tudo'||p.collection&&p.collection!=='Todos');",
+          " clear175(bar21,shelfBase633)"
+        ],
+        [
+          "q.oninput=()=>{p.query9=q.value;p.limit=this.size;reset.disabled=false;paint()}",
+          "q.oninput=()=>{p.query9=q.value;p.limit=this.size;paint()}"
+        ],
+        [
+          " const save=()=>{core.settings.filters630={...values};core.save()}",
+          " const save=()=>{\n  core.settings.filters630={...values};core.save()\n  for(const other of core.panels||[])if(other.tab===section.value&&!other.path)core.queue24(other)\n }"
+        ],
+        [
+          " const filterBase211=()=>{\n  const key=scope18(tab),saved={...this.settings.filters630}\n  if(key)saved[key]=p[key]\n  const base=preset630(tab,works,saved,undefined,groups)\n  if(tab==='Estante'&&!grouped207(this.settings)&&base.status===current209)base.status=''\n  return base\n }",
+          " const filterBase211=()=>restored211(tab,p,this.settings,works,groups)"
+        ],
+        [
+          "function tint633(el,base){",
+          "function restored211(tab,p,settings,works,groups){\n const key=scope18(tab),saved={...settings.filters630}\n if(key)saved[key]=p[key]\n const base=preset630(tab,works,saved,undefined,groups)\n if(tab==='Estante'&&!grouped207(settings)&&base.status===current209)base.status=''\n return base\n}\nfunction tint633(el,base){"
+        ],
+        [
+          " ['Abas de autoria',",
+          " ['Restaurar · todas as ordens',()=>shelfSort214('Favoritos').every(([sort8])=>restored211('Estante',{shelf:'Quadrinhos'},{filters630:{shelf:'Jogos',mediaTabs21:true,profiles18:{Estante:{Quadrinhos:{sort8}}}}},[],[]).sort8===sort8)],\n ['Restaurar · perfil e busca',()=>{const p={shelf:'Livros',query9:'Texto',author126:'Ana',finished:'2026-01'},saved={shelf:'Jogos',mediaTabs21:true,profiles18:{Estante:{Livros:{status:'Pausado',collection:'Wishlist',favShelf160:true}}}},r=restored211('Estante',p,{filters630:saved},[],[]);return r.shelf==='Livros'&&!r.query9&&!r.author126&&!r.finished&&r.collection==='Wishlist'&&r.status==='Pausado'&&r.favShelf160&&saved.shelf==='Jogos'}],\n ['Restaurar · alterações no perfil',()=>{const cfg={filters630:{mediaTabs21:true,profiles18:{Estante:{Jogos:{platform15:'Steam'}}}}},read=()=>restored211('Estante',{shelf:'Jogos'},cfg,[],[]).platform15;if(read()!=='Steam')return false;cfg.filters630.profiles18.Estante.Jogos.platform15='';return read()===''}],\n ['Restaurar · coleções separadas',()=>{const cfg={groupShelf207:false,filters630:{mediaTabs21:true,profiles18:{Estante:{Anime:{status:current209}}}}},read=()=>restored211('Estante',{shelf:'Anime'},cfg,[],[]).status;if(read()!=='')return false;cfg.groupShelf207=true;return read()===current209}],\n ['Restaurar · autoria por aba',()=>{const saved={authorShelf1712:'Filmes',profiles18:{Autores:{Livros:{order160:'Mais Obras',favAuthors160:true}}}},r=restored211('Autores',{authorShelf1712:'Livros',authorQ160:'B'}, {filters630:saved},[],[]);return r.authorShelf1712==='Livros'&&!r.authorQ160&&r.favAuthors160&&r.order160==='Mais Obras'}],\n ['Abas de autoria',"
+        ],
+        [
+          "warn(f,(m.format==='Anime'?'Posição repetida · ':'Volume repetido · ')",
+          "warn(f,(animeScreen203(m)?'Posição repetida · ':'Volume repetido · ')"
+        ],
+        [
+          " button(custom,'Adiar',()=>apply(+new Date(input.value+'T00:00:00')),true)",
+          " button(custom,'Adiar',()=>{\n  if(input.value.length!==10||!validLaunch(input.value))return new Notice('Confira a data e use quatro dígitos para o ano.')\n  apply(+new Date(input.value+'T00:00:00'))\n },true)"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.1.0",
+          "# Histórico de Versões\\n\\n## 2.1.1 · 21/12/2026\\n\\n- A seta circular limpa a busca e restaura a ordem e os filtros salvos para a aba atual. Os seletores ficam cinza sempre que o valor coincide com a preferência. Só as alterações temporárias ganham destaque.\\n- Em Preferências, quatro campos dividem a mesma linha no iPad e formam duas duplas quando a janela fica estreita. A busca do Diagnóstico voltou ao tamanho dos controles do painel.\\n- O seletor de autoria da Estante acompanha a busca, os favoritos, a situação e o agrupamento de coleções. Também considera os resultados das páginas seguintes.\\n- O Diagnóstico preserva a busca ao reverificar, adiar e reativar. Se a gravação falhar, o aviso mantém o estado anterior. As verificações incluem problemas no cabeçalho e nos dados de registros do histórico.\\n- O botão + de uma coleção aproveita os dados dela e sugere a primeira posição livre. A importação reconhece mais nomes de colunas e distingue números no título de jogos da numeração de volumes.\\n- A edição de episódios preserva o progresso anterior e atualiza os títulos automáticos. Um editor antigo preserva o rascunho mais recente. A recuperação identifica cópias com JSON danificado e informa quando existe outra versão disponível.\\n\\n## 2.1.0"
+        ],
+        [
+          "# Organização · 2.1.0",
+          "# Organização · 2.1.1"
+        ],
+        [
+          "# Guia de uso · 2.1.0",
+          "# Guia de uso · 2.1.1"
+        ],
+        [
+          "# Guia de estilo · 2.1.0",
+          "# Guia de estilo · 2.1.1"
+        ],
+        [
+          "# Testes e manutenção · 2.1.0",
+          "# Testes e manutenção · 2.1.1"
+        ],
+        [
+          "# Verificação · 2.1.0",
+          "# Verificação · 2.1.1"
+        ],
+        [
+          "## Roteiro rápido da 2.1.0",
+          "## Roteiro rápido da 2.1.1"
+        ],
+        [
+          "Na versão 2.0.15, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.1.0, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.1.0.",
+          "reabra para carregar a 2.1.1."
+        ],
+        [
+          "**Limpar filtros** na Estante vale para a consulta atual e preserva as preferências.",
+          "A seta circular **Restaurar Filtros** limpa a pesquisa e reaplica as preferências da mídia aberta."
+        ],
+        [
+          "**Limpar Filtros** limpa a busca e restaura os filtros e a ordem da aba atual. As preferências salvas voltam ao reabrir a aba.",
+          "**Restaurar Filtros** consulta as preferências no momento do toque. Mantém a aba aberta, limpa as buscas temporárias e recupera sua ordem e seus filtros, inclusive a escolha de favoritos. Um seletor cinza indica que o valor coincide com o padrão salvo, em qualquer posição do menu. Se você alterar um valor só para aquela consulta, o texto fica mais claro e a seta fica disponível."
+        ],
+        [
+          "Limpar Filtros afeta somente a visualização atual.",
+          "Para conferir as configurações salvas durante uma busca, toque na seta circular."
+        ],
+        [
+          "Reabra o mesmo editor no mesmo aparelho.",
+          "Reabra o mesmo editor no mesmo aparelho. Se outra janela tiver gravado um rascunho mais recente, copie seu texto antes de fechar a janela antiga."
+        ],
+        [
+          "Na coleção, **Próximo**",
+          "Na ficha da coleção, toque em **+** para cadastrar uma obra. Confira o formato, a autoria e a primeira posição livre sugerida. Em uma coleção de anime, escolha Filme para um longa e confira a posição em **Ordem**.\\n\\nNa coleção, **Próximo**"
+        ],
+        [
+          "## Leitura no iPad",
+          "## Controles de consulta\\n\\nUm seletor no padrão salvo usa o cinza do texto secundário. Compare o valor com a preferência da aba, mesmo quando a opção salva está no fim do menu. Em Preferências, quatro campos usam larguras iguais ou duas linhas de dois. No Diagnóstico, use texto de 12 px e campos de 28 px no iPad e 30 px nas telas menores.\\n\\n## Leitura no iPad"
+        ],
+        [
+          "## Dados da versão 2",
+          "## Importar dados\\n\\nO CSV aceita **Episódios** ou **Total de episódios** para a temporada e **Total de títulos** para a coleção. Use **Diretor** ou **Desenvolvedora** para autoria e **Estúdio** ou **Publicadora** para produção. Em jogos e filmes, informe a sequência numa coluna própria de **Ordem**. O número que faz parte do título é preservado.\\n\\n## Dados da versão 2"
+        ],
+        [
+          "Adiar preserva a ficha.",
+          "Adiar preserva a ficha. Se ocorrer uma falha ao salvar o adiamento ou a reativação, o aviso mantém o estado anterior. Tente novamente depois de conferir o espaço e a sincronização do aparelho."
+        ],
+        [
+          "**Reverificar** atualiza a lista após edição ou sincronização.",
+          "**Reverificar** atualiza a lista após edição ou sincronização. A busca e o filtro continuam ativos enquanto o painel permanece aberto, inclusive após adiar ou reativar. Para ver todos os avisos, apague o texto da busca e selecione **Tudo**.\\n\\nSe uma ficha estiver fora do índice, aguarde a sincronização e reverifique. Para um cabeçalho incorreto, use **Abrir Markdown** e confira se a data do registro contém ano, mês e dia em quatro, dois e dois dígitos. Antes de editar as propriedades ou os dados internos de um registro, faça uma cópia do arquivo. Se faltarem trechos, recupere a nota pelo histórico de arquivos disponível no seu dispositivo."
+        ],
+        [
+          "os 84 testes locais",
+          "os 93 testes locais"
+        ],
+        [
+          "## Conferir a atualização",
+          "## Conferir as preferências\\n\\n1. Salve escolhas diferentes em duas abas da Estante. Inclua a última ordem disponível em uma delas. Faça uma busca temporária, altere um filtro e toque na seta circular. A busca deve ficar vazia e os seletores devem voltar aos valores salvos em cinza.\\n2. Mude a preferência, troque de aba e repita. Verifique também Autores, Coleções, Diário, Cronologia e Estatísticas.\\n3. Abra um aviso pelo Diagnóstico, adie e reative. Confira se a pesquisa continua aplicada e se a ficha permaneceu intacta.\\n\\n## Conferir a atualização"
+        ],
+        [
+          "Troque de mídia, limpe os filtros e reabra a Estante.",
+          "Troque de mídia, restaure os filtros e reabra a Estante."
+        ],
+        [
+          "## Instalar e recuperar",
+          "## Instalar e recuperar\\n\\nSe a cópia mais recente estiver com JSON incompleto, confira o nome do arquivo ignorado e a versão da outra cópia antes de restaurar. A restauração verifica de novo os arquivos antes da gravação. O backup do sistema cobre os componentes do painel. Guarde também uma cópia completa do seu vault, incluindo as fichas e os anexos."
+        ],
+        [
+          "A primeira abertura guarda as versões anteriores das notas que precisar ajustar",
+          "Na migração de versões anteriores à 2.1.0, a primeira abertura guarda as versões anteriores das notas que precisar ajustar"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes2101={\"Changelog\":\"bcf95388c055765073bc0cfc225a020182252f641a57aa0f1130f642d97f35ea\",\"Organização\":\"edf3951125f678fc83ad31f1eb76754d7c86d3f7ae3780961d0f88f0fd466dd2\",\"Guia de uso\":\"a48079b126f0381da8d4e4258fa619e00cd6da242781b890c55fcf2a259ea056\",\"Guia de estilo\":\"58e6800b3f1fbd88a9514cac62906819a1d4ab63b731502d65eb2e945f746b55\",\"Testes e manutenção\":\"b31f5fe340891a3e6225d1ced91038acdc76c1b10c119723564510381a96dc4f\",\"Verificação\":\"14e8336cbed4e61d024d77099baa6d5cbd2eb59e650519a621860c447d0b73ae\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes2100[name],",
+          "![hash,hashes2101[name],hashes2100[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "e09c2bbe439ea8d6045bff524475f8d06c734b34a3e07d32f1ba3139ce817584",
+      "after": "f38c322b578d3844844f4aac64a1bb73b9f6c510cb4ee923377ee910d61c6b0e",
+      "edits": [
+        [
+          "2.1.0",
+          "2.1.1"
+        ]
+      ]
+    }
+  ]
+}

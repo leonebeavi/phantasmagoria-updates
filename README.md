@@ -1,15 +1,24 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.1.0** chega pelo instalador integrado da 2.0.15. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
+Canal de atualizações do painel para Obsidian. A versão **2.1.1** chega pelo instalador integrado da 2.1.0. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
 
 ## Atualizar pelo Obsidian
 
 1. Faça uma cópia do vault, incluindo a pasta oculta `.obsidian`. Aguarde a sincronização terminar e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações**. Confira a versão de destino e toque em **Instalar Atualização → Confirmar**.
 3. Mantenha o aplicativo aberto até a confirmação de instalação. Feche o Obsidian por completo e reabra.
-4. Confira **Sistema → Documentação · v2.1.0**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
+4. Confira **Sistema → Documentação · v2.1.1**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
 
 O arquivo ZIP que o próprio GitHub oferece em **Code** contém este repositório de distribuição. Para uma primeira instalação, use um vault com o painel e o atualizador já configurados.
+
+## Novidades da 2.1.1
+
+- A seta circular limpa a busca e restaura a ordem e os filtros salvos para a aba atual. Os seletores ficam cinza sempre que o valor coincide com a preferência. Só as alterações temporárias ganham destaque.
+- Em Preferências, quatro campos dividem a mesma linha no iPad e formam duas duplas quando a janela fica estreita. A busca do Diagnóstico voltou ao tamanho dos controles do painel.
+- O seletor de autoria da Estante acompanha a busca, os favoritos, a situação e o agrupamento de coleções. Também considera os resultados das páginas seguintes.
+- O Diagnóstico preserva a busca ao reverificar, adiar e reativar. Se a gravação falhar, o aviso mantém o estado anterior. As verificações incluem problemas no cabeçalho e nos dados de registros do histórico.
+- O botão + de uma coleção aproveita os dados dela e sugere a primeira posição livre. A importação reconhece mais nomes de colunas e distingue números no título de jogos da numeração de volumes.
+- A edição de episódios preserva o progresso anterior e atualiza os títulos automáticos. Um editor antigo preserva o rascunho mais recente. A recuperação identifica cópias com JSON danificado e informa quando existe outra versão disponível.
 
 ## Novidades da 2.1.0
 

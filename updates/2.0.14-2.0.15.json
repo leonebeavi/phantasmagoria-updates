@@ -1,0 +1,293 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.14",
+  "to": "2.0.15",
+  "files": [
+    {
+      "key": "core",
+      "before": "17b02f11ccd33d1485b5f23db05d5e7b0f528d54b659defff7f719fc0839f886",
+      "after": "df0f81b0744669a99b5a9c74521bc26fe32d97ae8081f8d76002a223fe8ee7dc",
+      "edits": [
+        [
+          "const VERSION140='2.0.14'",
+          "const VERSION140='2.0.15'"
+        ],
+        [
+          "Documentação · v2.0.14",
+          "Documentação · v2.0.15"
+        ],
+        [
+          "Diagnóstico · 2.0.14",
+          "Diagnóstico · 2.0.15"
+        ],
+        [
+          "function average624(volumes){",
+          "function animeGroup215(m,vs=[]){\n return m.format==='Anime'||(!m.format&&vs.length>0&&vs.every(v=>animeScreen203(v.m)))\n}\nfunction count215(n,anime){\n return n+(anime?(+n===1?' título':' títulos'):(+n===1?' volume':' volumes'))\n}\nfunction animeCard215(full,series){\n const prefix=String(series||'').trim(),name=String(full||'').trim()\n if(!prefix||name.slice(0,prefix.length).toLowerCase()!==prefix.toLowerCase())return full\n const rest=name.slice(prefix.length)\n if(!/^[\\s:：·–—-]/.test(rest))return full\n const suffix=rest.replace(/^[\\s:：·–—-]+/,'')\n return suffix&&!/^\\d+$/.test(suffix)?suffix:full\n}\nfunction average624(volumes){"
+        ],
+        [
+          "const posters1517=(results,inCollection=false)=>{",
+          "const posters1517=(results,inCollection=false,animeTitle='')=>{"
+        ],
+        [
+          "copy.createEl('strong',{text:inCollection&&m.volume&&!volume150(label).volume?label+' · Vol. '+m.volume:label})",
+          "const heading=animeTitle?animeCard215(label,animeTitle):inCollection&&m.volume&&!volume150(label).volume?label+' · Vol. '+m.volume:label\n copy.createEl('strong',{text:heading})"
+        ],
+        [
+          " const info209=collection209(m,volumes),chosen=focus625(volumes),",
+          " const anime215=animeGroup215(m,volumes)\n const info209=collection209(m,volumes),chosen=focus625(volumes),"
+        ],
+        [
+          "m.total?m.total+(+m.total===1?' volume':' volumes'):''",
+          "m.total?count215(m.total,anime215):''"
+        ],
+        [
+          " list('Volumes',volumes,null,p.limit,posters1517(root,true));return",
+          " list(anime215?'Ordem para assistir':'Volumes',volumes,null,p.limit,posters1517(root,true,anime215?title(x):''));return"
+        ],
+        [
+          " const position=volume?'Volume '+volume+",
+          " const position=volume?(animeGroup215(parent.m,[{m}])?'Ordem ':'Volume ')+volume+"
+        ],
+        [
+          "((n)=>n+(n===1?' volume':' volumes'))(works.filter(w=>w.m.collection===x.f.path).length)",
+          "((vs)=>count215(vs.length,animeGroup215(m,vs)))(works.filter(w=>w.m.collection===x.f.path))"
+        ],
+        [
+          "const plan=inventory(x.m,vs),h=host.createDiv({cls:'echo-plan'})",
+          "const plan=inventory(x.m,vs),h=host.createDiv({cls:'echo-plan'}),anime=animeGroup215(x.m,vs)"
+        ],
+        [
+          "go.createEl('span',{text:'Próximo · '+(plan.next.m.volume||title(plan.next))})",
+          "go.createEl('span',{text:anime?'Próximo':'Próximo · '+(plan.next.m.volume||title(plan.next))});if(anime)quiet657(go,'Próximo · '+title(plan.next))"
+        ],
+        [
+          ":'Sem lacunas'):'Sem Volumes'",
+          ":'Sem lacunas'):anime?'Sem Títulos':'Sem Volumes'"
+        ],
+        [
+          " if(m.type==='collection')action(tools,'plus','Novo Volume',()=>create('obra',f));",
+          ""
+        ],
+        [
+          " const info209=collection209(m,volumes),chosen=focus625(volumes),",
+          " action(tools,'plus',anime215?'Novo Título':'Novo Volume',()=>create('obra',f))\n const info209=collection209(m,volumes),chosen=focus625(volumes),"
+        ],
+        [
+          "count624.setText(summary209.total+' vol.')",
+          "count624.setText(animeGroup215(x.m)?count215(summary209.total,true):summary209.total+' vol.')"
+        ],
+        [
+          "if(!vs.length)info.createDiv({text:'Adicionar Primeiro Volume'})",
+          "if(!vs.length)info.createDiv({text:animeGroup215(x.m)?'Adicionar Primeiro Título':'Adicionar Primeiro Volume'})"
+        ],
+        [
+          "search9(tools,'Buscar Coleção ou Volume',p.cg9)",
+          "search9(tools,'Buscar Coleção ou Obra',p.cg9)"
+        ],
+        [
+          "if(!values.length)return null\n const value=values.reduce",
+          "if(!values.length)return null\n const anime=volumes.every(v=>v.m.format==='Anime')\n const value=values.reduce"
+        ],
+        [
+          "values.length+(values.length===1?' volume avaliado':' volumes avaliados')",
+          "count215(values.length,anime)+(values.length===1?' avaliado':' avaliados')"
+        ],
+        [
+          "x.m.format,x.m.volume?'Vol. '+x.m.volume:''",
+          "x.m.format,x.m.volume&&x.m.format!=='Anime'?'Vol. '+x.m.volume:''"
+        ],
+        [
+          "!parent&&m.volume?'Vol. '+m.volume:''",
+          "!parent&&m.volume&&m.format!=='Anime'?'Vol. '+m.volume:''"
+        ],
+        [
+          "present(m.format),m.platform,m.volume?'Vol. '+m.volume:''",
+          "present(m.format),m.platform,m.volume&&m.format!=='Anime'?'Vol. '+m.volume:''"
+        ],
+        [
+          "pr.season):m.volume?'Vol. '+m.volume:m.date?",
+          "pr.season):m.volume&&m.format!=='Anime'?'Vol. '+m.volume:m.date?"
+        ],
+        [
+          "m.title,m.volume&&!volume150(m.title).volume?'Vol. '",
+          "m.title,m.volume&&m.format!=='Anime'&&!volume150(m.title).volume?'Vol. '"
+        ],
+        [
+          " if(creator173)entry.seed1516={creator:creator173}",
+          " if(creator173)entry.seed1516={creator:creator173}\n if(k==='obra'&&parent){\n  const group=core.meta(parent)||{}\n  if(animeGroup215(group,group.format?[]:volumes177(core.rows(),parent)))entry.seed1516={...entry.seed1516,format:'Anime'}\n }"
+        ],
+        [
+          " author.placeholder=labels32(format.value)[0]",
+          " volume.parentElement.firstElementChild.setText(format.value==='Anime'?'Ordem':'Volume')\n author.placeholder=labels32(format.value)[0]"
+        ],
+        [
+          " format.onchange=()=>applyLabels32(format.value||base.format,author,publisher)",
+          " format.onchange=()=>{\n  applyLabels32(format.value||base.format,author,publisher)\n  total.parentElement.firstElementChild.setText((format.value||base.format)==='Anime'?'Títulos':'Volumes')\n }\n format.onchange()"
+        ],
+        [
+          "info().collection658?'Automática · Volumes'",
+          "info().collection658?(info().format==='Anime'?'Automática · Títulos':'Automática · Volumes')"
+        ],
+        [
+          "' Os volumes serão desvinculados e continuarão na Estante.'",
+          "' As obras continuarão na Estante, sem vínculo com a coleção.'"
+        ],
+        [
+          "'Já há mais volumes cadastrados.'",
+          "'O total é menor que a quantidade de obras cadastradas.'"
+        ],
+        [
+          "'Coleção cheia. Aumente o total de volumes na coleção antes de incluir outro.'",
+          "'Coleção cheia. Aumente o total antes de incluir outra obra.'"
+        ],
+        [
+          "ask(this.app,'Volume já cadastrado','Manter também esta edição?')",
+          "ask(this.app,format.value==='Anime'?'Posição já usada':'Volume já cadastrado',format.value==='Anime'?'Manter também este título?':'Manter também esta edição?')"
+        ],
+        [
+          "dialog('Adicionar Volumes · '+title(x))",
+          "dialog((anime?'Adicionar Títulos · ':'Adicionar Volumes · ')+title(x))"
+        ],
+        [
+          "fmt.onchange=()=>{applyLabels32(fmt.value,creator);platform.parentElement.hidden",
+          "fmt.onchange=()=>{applyLabels32(fmt.value,creator);numbers.parentElement.firstElementChild.setText(anime||fmt.value==='Anime'?'Posições na Coleção':'Volumes a Cadastrar');platform.parentElement.hidden"
+        ],
+        [
+          "'Confira o total e os volumes existentes.'",
+          "'Confira o total e as obras existentes.'"
+        ],
+        [
+          "'Volumes já cadastrados.'",
+          "'Essas posições já estão preenchidas.'"
+        ],
+        [
+          "'Aumente o total da coleção antes de incluir esses volumes.'",
+          "'Aumente o total da coleção antes de incluir essas obras.'"
+        ],
+        [
+          "ask(this.app,'Cadastrar em '+ac.value+'?',title(x)+' · '+ranges(todo))",
+          "ask(this.app,collect(fmt.value)?'Cadastrar em '+ac.value+'?':'Adicionar à coleção?',title(x)+' · '+ranges(todo))"
+        ],
+        [
+          "d.close();new Notice(count+' volumes adicionados.')",
+          "d.close();new Notice(count215(count,anime||fmt.value==='Anime')+(count===1?' adicionado.':' adicionados.'))"
+        ],
+        [
+          "g.title+' · Vol. '+slot173(item)",
+          "g.title+(item.format==='Anime'?' · Ordem ':' · Vol. ')+slot173(item)"
+        ],
+        [
+          "button(foot,'Pular Volume',()=>box.close())",
+          "button(foot,item.format==='Anime'?'Pular Título':'Pular Volume',()=>box.close())"
+        ],
+        [
+          "m.collection,m.volume?'Vol. '+m.volume:''",
+          "m.collection,m.volume?(m.format==='Anime'?'Ordem ':'Vol. ')+m.volume:''"
+        ],
+        [
+          "m.collection,m.volume&&'Vol. '+m.volume",
+          "m.collection,m.volume&&(m.format==='Anime'?'Ordem ':'Vol. ')+m.volume"
+        ],
+        [
+          "total=field(r,'total','Total');field(r,'volume','Volume')",
+          "total=field(r,'total','Total'),order215=field(r,'volume','Volume')"
+        ],
+        [
+          " if(seriesMode||m.groupTotal)field(row(area,'1fr'),'groupTotal','Total de Volumes').inputMode='numeric'",
+          " const size215=seriesMode||m.groupTotal?field(row(area,'1fr'),'groupTotal','Total de Volumes'):null\n if(size215)size215.inputMode='numeric'"
+        ],
+        [
+          " applyLabels32(m.format,author174,publisher32)",
+          " order215.parentElement.firstElementChild.setText(m.format==='Anime'?'Ordem':'Volume')\n if(size215)size215.parentElement.firstElementChild.setText(m.format==='Anime'?'Total de Títulos':'Total de Volumes')\n applyLabels32(m.format,author174,publisher32)"
+        ],
+        [
+          "'Informe a coleção e o volume'",
+          "'Informe a coleção e a posição da obra'"
+        ],
+        [
+          "return 'Confira o total de volumes'",
+          "return 'Confira o total da coleção'"
+        ],
+        [
+          "warn(f,'Volume repetido · '+numbered170.get(key))",
+          "warn(f,(m.format==='Anime'?'Posição repetida · ':'Volume repetido · ')+numbered170.get(key))"
+        ],
+        [
+          " ['Por Autoria · nomes e títulos',()=>",
+          " ['Anime · subtítulos na coleção',()=>animeCard215('Aurora Kai','Aurora')==='Kai'&&animeCard215('Aurora: Noite','Aurora')==='Noite'&&animeCard215('Aurora','Aurora')==='Aurora'&&animeCard215('Auroras','Aurora')==='Auroras'&&animeCard215('Aurora 2','Aurora')==='Aurora 2'],\n ['Anime · títulos e volumes',()=>count215(1,true)==='1 título'&&count215(8,true)==='8 títulos'&&count215(2,false)==='2 volumes'&&animeGroup215({},[{m:{format:'Anime'}}])&&!animeGroup215({format:'Mangá'})],\n ['Por Autoria · nomes e títulos',()=>"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.14",
+          "# Histórico de Versões\\n\\n## 2.0.15 · 21/12/2026\\n\\n- Nas coleções de anime, o cabeçalho conta títulos e a seção **Ordem para assistir** reúne as obras na sequência cadastrada. Os cartões mostram o subtítulo quando o nome da coleção se repete, sem acrescentar números.\\n- As fichas individuais, a busca e a Estante preservam os títulos completos. O campo **Ordem** define a posição na coleção, independentemente dos episódios e das temporadas.\\n\\n## 2.0.14"
+        ],
+        [
+          "# Organização · 2.0.14",
+          "# Organização · 2.0.15"
+        ],
+        [
+          "# Guia de uso · 2.0.14",
+          "# Guia de uso · 2.0.15"
+        ],
+        [
+          "# Guia de estilo · 2.0.14",
+          "# Guia de estilo · 2.0.15"
+        ],
+        [
+          "# Testes e manutenção · 2.0.14",
+          "# Testes e manutenção · 2.0.15"
+        ],
+        [
+          "# Verificação · 2.0.14",
+          "# Verificação · 2.0.15"
+        ],
+        [
+          "## Roteiro rápido da 2.0.14",
+          "## Roteiro rápido da 2.0.15"
+        ],
+        [
+          "Na versão 2.0.13, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.14, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.14.",
+          "reabra para carregar a 2.0.15."
+        ],
+        [
+          "## Acompanhar uma coleção\\n\\nNa Estante",
+          "## Acompanhar uma coleção\\n\\nNas coleções de anime, **Ordem para assistir** reúne os títulos na sequência que você cadastrou. Se o título começa pelo nome da coleção, o cartão mostra apenas o subtítulo. O título original aparece na ficha individual, na Estante e nas buscas. Para mudar a sequência, edite o campo **Ordem** de cada anime. A posição na coleção independe da temporada e do número de episódios.\\n\\nNa Estante"
+        ],
+        [
+          "**Coleção** reúne volumes.",
+          "**Coleção** reúne obras relacionadas."
+        ],
+        [
+          "O cartão mostra o progresso da coleção inteira, mesmo quando a busca encontra um só volume.",
+          "O cartão mostra o progresso da coleção inteira, mesmo quando a busca encontra uma só obra."
+        ],
+        [
+          "Repita com uma busca ativa e depois de tocar em **Ver Mais**.",
+          "Repita com uma busca ativa e depois de tocar em **Ver Mais**. Em uma coleção de anime, confira o total de títulos e a sequência em **Ordem para assistir**. Abra um subtítulo e confirme o nome completo na ficha. Verifique se a coleção de mangá continua mostrando volumes."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes215={\"Changelog\":\"1cbf843928b138ca2c424b949483ed280091e4114d1d65852b90736053fcde5a\",\"Organização\":\"3bcafebf8ed08150f720ac7b2883b99a27dc960bdeb7825ac3a587d908657f10\",\"Guia de uso\":\"8b09c94093d84a16d0538d638fecaa2e169a54a4069a5173c1d174271dacc580\",\"Guia de estilo\":\"15c3d130cf16c681282bdb082e2001336fd2925c6d4ea4a7d2c46e290cafd78a\",\"Testes e manutenção\":\"89c72fac0131c85cf49e2bf078311b945146a4d8f7135563cd176a0cb93c2912\",\"Verificação\":\"e0e97b046545cc45e3b07388a15fae17ae5859ec5fe522fe6b0f892389ad47f1\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes214[name],",
+          "![hash,hashes215[name],hashes214[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "c416c776248ea4ffa5a5981e192a960315f9f7939cb717e7d9a0f68f623c52f9",
+      "after": "e13691efd43ac660f4255b38c9b379ef9e0155a4e3caa648798dea8033005832",
+      "edits": [
+        [
+          "2.0.14",
+          "2.0.15"
+        ]
+      ]
+    }
+  ]
+}

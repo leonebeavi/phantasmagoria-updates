@@ -1,0 +1,109 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.2.0",
+  "to": "2.2.1",
+  "files": [
+    {
+      "key": "core",
+      "before": "b44db5a557536edd3da21196ccb2c9a47fc39896bdb64e9483cc9d64a7207789",
+      "after": "5110d5431ee81e90f7c3383dfb4e4ba120e777d07f1ed9c9e41a4d16621e6305",
+      "edits": [
+        [
+          " const preference30=music30?",
+          " const rankMusic221=music30&&['Música','Álbum','EP'].includes(fmt)\n const preference30=rankMusic221?"
+        ],
+        [
+          " const audioScore22=music30&&exact&&year&&m.author?",
+          " const audioScore22=rankMusic221&&exact&&year&&m.author?"
+        ],
+        [
+          "const format=key==='ani31'&&m.movie34?(fmt==='Curta'?'Curta':'Filme'):fmt||(m.anime174?'Anime':mediaSources1710[key])",
+          "const format=key==='ani31'&&m.movie34?(fmt==='Curta'?'Curta':'Filme'):(fmt==='Outro'?'':fmt)||(m.anime174?'Anime':mediaSources1710[key])"
+        ],
+        [
+          "small(details22,[screenLabel21(m),m.publisher,m.release]",
+          "small(details22,[m.format==='Outro'?screenLabel21({...m,format:hit.format||type150(hit)||(hit.isbn?'Livro':'Outro')}):screenLabel21(m),m.publisher,m.release]"
+        ],
+        [
+          " return hits.sort((a,b)=>b.score-a.score)",
+          " if(!id&&(!fmt||fmt==='Outro')){\n  const signals=new Map()\n  const group=h=>[h.format||type150(h)||(h.isbn?'Livro':''),brWords(h.title),brWords(h.author)].join('|')\n  for(const h of hits){\n   if(!h.exact||!h.author||!h.source)continue\n   const tag=group(h)\n   if(!signals.has(tag))signals.set(tag,new Set())\n   signals.get(tag).add(h.source)\n  }\n  for(const h of hits){\n   const count=signals.get(group(h))?.size||0\n   if(h.exact&&count>1)h.score+=Math.min(24,(count-1)*8)\n  }\n }\n return hits.sort((a,b)=>b.score-a.score)"
+        ],
+        [
+          " return hits.sort((a,b)=>b.score-a.score)",
+          " if(!id&&!seed.release&&!seed.publisher){\n  const today=date(),edition=h=>[brWords(h.title),brWords(h.author),h.format||'Livro'].join('|')\n  const published=new Set(hits.filter(h=>h.exact&&h.author&&isbnBR(h.isbn)&&launch(h.release)&&validLaunch(launch(h.release))&&release25(h,today)<=0).map(edition))\n  for(const h of hits)if(h.exact&&isbnBR(h.isbn)&&release25(h,today)>0&&published.has(edition(h)))h.score-=12\n }\n return hits.sort((a,b)=>b.score-a.score)"
+        ],
+        [
+          "const VERSION140='2.2.0'",
+          "const VERSION140='2.2.1'"
+        ],
+        [
+          "Documentação · v2.2.0",
+          "Documentação · v2.2.1"
+        ],
+        [
+          "Diagnóstico · 2.2.0",
+          "Diagnóstico · 2.2.1"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.2.0",
+          "# Histórico de Versões\\n\\n## 2.2.1 · 21/12/2026\\n\\n- A prioridade de músicas e álbuns fica restrita às buscas desses formatos. Nas buscas gerais, resultados com título e autoria coincidentes em catálogos independentes ganham destaque. Entre edições equivalentes, a busca por título prioriza as já lançadas. Em **Outro**, confira o formato de origem no cartão antes de escolher.\\n\\n## 2.2.0"
+        ],
+        [
+          "# Organização · 2.2.0",
+          "# Organização · 2.2.1"
+        ],
+        [
+          "# Guia de uso · 2.2.0",
+          "# Guia de uso · 2.2.1"
+        ],
+        [
+          "# Guia de estilo · 2.2.0",
+          "# Guia de estilo · 2.2.1"
+        ],
+        [
+          "# Testes e manutenção · 2.2.0",
+          "# Testes e manutenção · 2.2.1"
+        ],
+        [
+          "# Verificação · 2.2.0",
+          "# Verificação · 2.2.1"
+        ],
+        [
+          "## Roteiro rápido da 2.2.0",
+          "## Roteiro rápido da 2.2.1"
+        ],
+        [
+          "Na versão 2.1.1, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.1.1 ou 2.2.0, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.2.0.",
+          "reabra para carregar a 2.2.1."
+        ],
+        [
+          "## Adicionar pelo Início",
+          "## Buscar um título com adaptações\\n\\nEscolha o formato antes de buscar quando quiser uma mídia específica. Na pesquisa geral, compare a autoria e o ano. Na opção **Outro**, os cartões mostram o formato encontrado e o cadastro preserva a categoria que você escolheu.\\n\\n## Adicionar pelo Início"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes221={\"Changelog\":\"fa9fffd1574f6c47d7463d9fd6059711ac551e56b566bfdcf4a99ffb27a47c64\",\"Organização\":\"2be82576b8cfad564d2fd611e4f0932454df43b7d85c83503d9a64cda1f12561\",\"Guia de uso\":\"aa8fcd62ca5212b5fecf568e16a68a8a4d9d786b23b4601792b5ec986eb247e6\",\"Guia de estilo\":\"781e58518bec682346811175baf4ec26beaff25c00d751822a72d9af3b644576\",\"Testes e manutenção\":\"6856f0cf597687146fdceeaf12c9644ab807dc28549977413803f6600aae2dac\",\"Verificação\":\"b7db9efd79f960ef368e93754cfb186525a862fbd65e02108aa24f204689b97b\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes220[name],",
+          "![hash,hashes221[name],hashes220[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "56c2688158d9d69c07af66716341a18c2f8477a89dcb1ca42fab611249a65a05",
+      "after": "ddbd1c81a4db00ca9a850e57cb4b3c3b07002e8999a709cc751628e3d3e65878",
+      "edits": [
+        [
+          "2.2.0",
+          "2.2.1"
+        ]
+      ]
+    }
+  ]
+}

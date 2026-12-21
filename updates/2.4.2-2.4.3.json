@@ -1,0 +1,77 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.4.2",
+  "to": "2.4.3",
+  "files": [
+    {
+      "key": "core",
+      "before": "22b776d8c5abb06f856e6d6bfdaa1e4a3689f34fdaabd9219684f616b9576bd7",
+      "after": "c14607fe420cb4ec83f0427d3f506a68b03ff93b0445040ecaeb3e37656aed10",
+      "edits": [
+        [
+          ".ph-home .corner161>.partner-mark240 svg{width:13px!important;height:13px!important}",
+          ".ph-home .journal611 .ph-note-card>.corner161>.partner-mark240 svg{width:13px!important;height:13px!important}\n.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group)){\n --ph-corner-edge:-7px;--ph-corner-y:-10px;--ph-corner-w:24px}\n.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group)):has(>button.shop634){\n --ph-corner-edge:-1px;--ph-corner-y:-13px;--ph-corner-w:18px}\n.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>:is(.partner-mark240,button.echo-star){\n bottom:var(--ph-corner-y)!important;width:var(--ph-corner-w)!important;height:24px!important;box-sizing:border-box}\n.ph-home .corner161:has(>button:is(.poster158,.p9-group))>.partner-mark240{left:var(--ph-corner-edge)}\n.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>button.echo-star{right:var(--ph-corner-edge)!important}\n.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>:is(.partner-mark240,button.echo-star,button.shop634) svg{\n position:absolute!important;inset:0!important;margin:auto!important;display:block!important;width:16px!important;height:16px!important;pointer-events:none}\n.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>button.echo-star>.ph-icon{display:contents!important}"
+        ],
+        [
+          "const VERSION140='2.4.2'",
+          "const VERSION140='2.4.3'"
+        ],
+        [
+          "Documentação · v2.4.2",
+          "Documentação · v2.4.3"
+        ],
+        [
+          "Diagnóstico · 2.4.2",
+          "Diagnóstico · 2.4.3"
+        ],
+        [
+          "# Histórico de versões\\n\\n## 2.4.2 · 21/12/2026",
+          "# Histórico de versões\\n\\n## 2.4.3 · 21/12/2026\\n\\n- O coração rosa acompanha o tamanho e o alinhamento da estrela nos cartões, com ou sem a sacola.\\n\\n## 2.4.2 · 21/12/2026"
+        ],
+        [
+          "# Organização · 2.4.2",
+          "# Organização · 2.4.3"
+        ],
+        [
+          "# Guia de uso · 2.4.2",
+          "# Guia de uso · 2.4.3"
+        ],
+        [
+          "# Guia de estilo · 2.4.2",
+          "# Guia de estilo · 2.4.3"
+        ],
+        [
+          "O coração rosa junto à estrela identifica a ficha dela.",
+          "O coração rosa no canto inferior esquerdo identifica a ficha dela."
+        ],
+        [
+          "# Testes e manutenção · 2.4.2",
+          "# Testes e manutenção · 2.4.3"
+        ],
+        [
+          "# Verificação · 2.4.2",
+          "# Verificação · 2.4.3"
+        ],
+        [
+          " const hashes240={",
+          " const hashes242={\"Changelog\":\"9d5c4b3781658fc743ca2d96c4bef8949e2148d9d8ede5b3114ea11ebbe65266\",\"Organização\":\"af63b58c1853733c7bb491e631ff230f52866261a8dad8c23e28f904f38e9b2f\",\"Guia de uso\":\"b33d6fe129b67a98a8c99b0bc292336b2c25b0a3061cccd8a07924e1e74c3f77\",\"Guia de estilo\":\"ac8aea3ed3706997edd77dedb43b62a25101b68f6ab9ac589455e511fa4674e4\",\"Testes e manutenção\":\"a58d03882ccf4178cab5f8a3f08e14382fbc6fcf3c6857bdd77c6ba6cdc86375\",\"Verificação\":\"f398028f2ba2d067b82767e933c9deb964b322680dd01d6bf44a0ba68b3dfa23\"}\n const hashes240={"
+        ],
+        [
+          "![hash,hashes240[name],",
+          "![hash,hashes242[name],hashes240[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "54908f383d357fe4d46282a61e6babd7d8949cf278c0242db098ff4def615c95",
+      "after": "e8308560bbb3b8bf754b2122b576a8e8659fea1874103f500cf94ee371df5eb9",
+      "edits": [
+        [
+          "2.4.2",
+          "2.4.3"
+        ]
+      ]
+    }
+  ]
+}

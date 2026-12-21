@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.7.3** chega pelo instalador da 2.7.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.7.4** chega pelo instalador da 2.7.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Registro Rápido e ChatGPT
 
@@ -13,6 +13,8 @@ Obras podem trazer progresso, datas, registros, avaliação, favorito e foco. O 
 Uma obra abandonada conta como concluída para a situação e o progresso da coleção, sem mudar a situação ou o histórico individual. As obras abandonadas não ocupam segmentos da barra: seu preenchimento e porcentagem consideram somente os demais títulos. Uma coleção encerrada com todas as obras resolvidas fica Concluída; se todas estiverem abandonadas ou a coleção for abandonada manualmente, mantém Abandonada. Em dia exige que as obras disponíveis estejam concluídas, sem lacunas conhecidas de cadastro ou consumo. Pré-vendas e títulos futuros não impedem Em dia; a data de lançamento, quando definida, prevalece.
 
 No Diagnóstico, autoria sem vínculo oferece a lixeira com confirmação e nova verificação das referências.
+
+Sem publicação definida, uma coleção fica Concluída quando todas as obras conhecidas estão resolvidas, sem lacunas de cadastro ou total final pendente. Em dia é exclusivo de coleções em publicação: todos os títulos disponíveis devem estar resolvidos; pré-vendas não impedem Em dia. Em coleções sem publicação definida ou encerradas, um título futuro conhecido ainda não resolvido mantém a pendência. Abandonos resolvem a situação, mas são excluídos do numerador e do denominador do progresso visual, inclusive do contador dentro da ficha. Publicação, acervo, cadastro e histórico individual mantêm seus totais. O indicador Concluídos da janela de publicação contabiliza apenas obras realmente concluídas.
 
 ## Capas e retratos
 
@@ -42,7 +44,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.7.3** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.7.4** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

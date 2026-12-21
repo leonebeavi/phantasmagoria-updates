@@ -1,0 +1,173 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.5",
+  "to": "2.0.6",
+  "files": [
+    {
+      "key": "core",
+      "before": "a73eabdb11cfe41444cf6aeb0782ed5f1b742ede003c41d0cd421f0df49cd1c1",
+      "after": "a7a93e82bd7e0c7c0886c662b1c321355e752cdfa12bda30046c2ac2d33c3c17",
+      "edits": [
+        [
+          "const VERSION140='2.0.5'",
+          "const VERSION140='2.0.6'"
+        ],
+        [
+          "Documentação · v2.0.5",
+          "Documentação · v2.0.6"
+        ],
+        [
+          "Diagnóstico · 2.0.5",
+          "Diagnóstico · 2.0.6"
+        ],
+        [
+          "icon(caption,'user',G)",
+          "icon(caption,m.organization?'building-2':'user',G)"
+        ],
+        [
+          "const filling620=new WeakSet()",
+          "// Selecione a mídia depois de resolver a sequência da coleção inteira.\nconst oracleTypes206={\n Livros:media620.Literatura,Quadrinhos:media620.Quadrinhos,Filmes:media620.Cinema,\n Séries:media620.Séries,Anime:['clapperboard',media620.Séries[1]],Jogos:media620.Jogos,\n Música:media620.Música,Podcasts:media620.Podcasts,Vídeos:media620.Vídeos,Outros:['shapes','#b4a7c9']\n}\nconst oracleAll206=['layout-grid','#e6c37e']\nfunction oracleType206(m){\n const category=categoryOf(m.format)\n if(animeScreen203(m))return 'Anime'\n if(category==='Literatura')return 'Livros'\n if(category==='Cinema')return 'Filmes'\n return Object.hasOwn(oracleTypes206,category)?category:'Outros'\n}\nfunction oracleSelection206(saved){\n return Array.isArray(saved)?[...new Set(saved.filter(k=>typeof k==='string'&&Object.hasOwn(oracleTypes206,k)))]:[]\n}\nfunction oracleBag206(works,focus,chosen,today=date()){\n const available=oracle201(works,today).filter(w=>w.f.path!==focus&&(!chosen.length||chosen.includes(oracleType206(w.m))))\n const pending=available.filter(w=>w.m.status===states[2])\n return pending.length?pending:available\n}\nfunction oracleMark206(chosen,m){\n if(!chosen.length)return oracleAll206\n const current=oracleType206(m)\n return oracleTypes206[chosen.includes(current)?current:chosen[chosen.length-1]]\n}\nfunction oracleDialog206(core,works,focus,commit){\n const d=new Modal(core.app),c=d.contentEl\n utility618(d)\n d.modalEl.addClass('oracleModal206');c.addClass('oracleBody206')\n d.titleEl.setText('Mídias do Oráculo')\n const selected=new Set(oracleSelection206(core.settings.oracleMedia206))\n const present=new Set(works.filter(x=>!x.m.phExample161).map(x=>oracleType206(x.m)))\n const options=Object.keys(oracleTypes206).filter(k=>present.has(k)||selected.has(k))\n c.createEl('style',{text:`\n .modal.oracleModal206{width:min(424px,calc(100vw - 24px))!important;max-height:calc(100dvh - 28px);overflow-y:auto}\n .oracleBody206{container-type:inline-size}\n .oracleBody206 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}\n .oracleBody206 .oracleOptions206{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-block:12px}\n .oracleBody206.ph-util618 .oracleOptions206 button.pd-control{display:grid!important;grid-template-columns:18px minmax(0,1fr) auto;gap:7px;text-align:left;min-height:42px!important;padding:8px 10px!important;width:100%;font-size:13px!important}\n .oracleOptions206 button:first-child{grid-column:1/-1}\n .oracleOptions206 button svg{width:16px;height:16px;display:block;color:var(--tone618);stroke-width:1.65}\n .oracleOptions206 button[aria-pressed=true] span{color:var(--tone618)}\n .oracleOptions206 button .mark206{visibility:hidden}\n .oracleOptions206 button[aria-pressed=true] .mark206{visibility:visible}\n .oracleBody206 .oracleFoot206{display:flex;align-items:center;justify-content:space-between;gap:10px}\n .oracleBody206 .oracleFoot206 button.pd-control{--tone618:#71bba8;min-height:36px!important;min-width:85px!important}\n .oracleBody206 .oracleHint206,.oracleBody206 .oracleFoot206 small{color:var(--text-muted);font-size:12px}\n @container(max-width:304px){.oracleBody206.ph-util618 .oracleOptions206 button.pd-control{padding-inline:5px!important;gap:3px;font-size:12px!important;grid-template-columns:16px minmax(0,1fr) 15px}}\n @container(max-width:246px){.oracleBody206 .oracleOptions206{grid-template-columns:1fr}}\n `})\n c.createDiv({cls:'oracleHint206',text:'Escolha uma ou mais mídias para o sorteio.'})\n const grid=c.createDiv({cls:'oracleOptions206'}),controls=[]\n grid.setAttribute('role','group');grid.setAttribute('aria-label','Mídias do Oráculo')\n for(const name of ['',...options]){\n  const [key,tone]=name?oracleTypes206[name]:oracleAll206\n  const b=button(grid,'',()=>{\n   if(!name)selected.clear()\n   else if(selected.has(name))selected.delete(name)\n   else selected.add(name)\n   paint()\n  })\n  b.style.setProperty('--tone618',tone)\n  setIcon(b.createEl('span'),key)\n  b.createEl('span',{text:name||'Todas as Mídias'})\n  setIcon(b.createEl('span',{cls:'mark206'}),'check')\n  controls.push([name,b])\n }\n const foot=c.createDiv({cls:'oracleFoot206'}),hint=foot.createEl('small')\n hint.setAttribute('role','status')\n const paint=()=>{\n  for(const [k,b] of controls){\n   const on=k?selected.has(k):!selected.size\n   b.classList.toggle('ph-selected',on)\n   b.setAttribute('aria-pressed',String(on))\n  }\n  const count=oracleBag206(works,focus.f.path,[...selected]).length\n  hint.setText(count===0?'Nenhuma outra obra disponível.':count===1?'1 opção para sortear':count+' opções para sortear')\n }\n const apply=button(foot,'Aplicar',()=>{d.close();commit([...selected])})\n apply.addClass('ph-selected')\n paint();d.open()\n}\nconst shadeRoots206=new WeakSet()\nfunction watchPress206(root){\n if(shadeRoots206.has(root))return\n shadeRoots206.add(root)\n // Na tela de toque, :active pode não acompanhar a duração do contato.\n const passive={passive:true,capture:true}\n let held=null,pointer\n const clear=()=>{\n  held?.classList.remove('press206')\n  held=null\n }\n root.addEventListener('pointerdown',e=>{\n  if(e.pointerType==='mouse'||!e.isPrimary)return\n  clear()\n  held=e.target.closest?.('.wish160,.half206,.mutedFocus206')\n  pointer=e.pointerId\n  held?.classList.add('press206','touchShade206')\n },passive)\n // Alguns navegadores conservam :hover após o toque. Volte a usá-lo com o mouse.\n root.addEventListener('pointerover',e=>{\n  if(e.pointerType==='mouse')e.target.closest?.('.touchShade206')?.classList.remove('touchShade206')\n },passive)\n const end=e=>{if(e.pointerId===pointer)clear()}\n for(const t of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(t,end,passive)\n}\nconst filling620=new WeakSet()"
+        ],
+        [
+          " this.watch24(p)\n",
+          " this.watch24(p)\n watchPress206(p.el)\n"
+        ],
+        [
+          " action(row,'orbit','Oráculo · Sortear Obra em Foco',()=>{\n const eligible=oracle201(works).filter(w=>w.f.path!==focus.f.path)\n let bag=eligible.filter(w=>w.m.status===states[2])\n if(!bag.length)bag=eligible.filter(w=>[states[0],states[3]].includes(w.m.status))\n if(!bag.length)return new Notice('Nenhuma outra obra disponível para começar ou retomar.')\n const fresh=bag.filter(w=>w.f.path!==p.lastOracle)\n if(fresh.length)bag=fresh\n const selected=bag[Math.floor(Math.random()*bag.length)]\n p.lastOracle=focus.f.path;p.focus=this.settings.focus9=selected.f.path;this.save();redraw()\n }).addClass('oracle121')\n",
+          " const chosen206=oracleSelection206(this.settings.oracleMedia206)\n const [glyph206,tint206]=oracleMark206(chosen206,m)\n const label206=chosen206.join(', ')||'Todas as Mídias'\n const picker206=button(row,'',()=>oracleDialog206(this,works,focus,choice=>{\n  this.settings.oracleMedia206=choice\n  this.save()\n  for(const other of this.panels||[])if(other!==p&&other.tab==='Início')this.queue24(other)\n  if(p.tab==='Início'&&!p.path){\n   redraw()\n   root.querySelector('.oraclePicker206')?.focus({preventScroll:true})\n  }\n }))\n picker206.classList.add('ph-action','oracle121','oraclePicker206')\n picker206.title='Mídias do Oráculo · '+label206\n picker206.setAttribute('aria-label',picker206.title)\n picker206.setAttribute('aria-haspopup','dialog')\n picker206.style.setProperty('--picker206',tint206)\n icon(picker206,glyph206,'currentColor')\n if(chosen206.length>1)picker206.addClass('multiple206')\n const roll206=action(row,'orbit','Oráculo · Sortear Obra em Foco',()=>{\n const filter=oracleSelection206(this.settings.oracleMedia206)\n let bag=oracleBag206(works,focus.f.path,filter)\n if(!bag.length)return new Notice(filter.length?'Nenhuma outra obra disponível em '+filter.join(', ')+'.':'Nenhuma outra obra disponível para começar ou retomar.')\n const fresh=bag.filter(w=>w.f.path!==p.lastOracle)\n if(fresh.length)bag=fresh\n const selected=bag[Math.floor(Math.random()*bag.length)]\n p.lastOracle=focus.f.path;p.focus=this.settings.focus9=selected.f.path;this.save();redraw()\n })\n roll206.classList.add('oracle121','oracleRoll206')\n"
+        ],
+        [
+          "const gray25=m=>release25(m)>0||collect(m.format)&&!m.owned",
+          "function shade206(m,today=date()){\n const status=normalize(m.status)\n if(release25(m,today)>0||wish25(m)||status===states[4])return 1\n return status===states[0]||status===states[1]?0:.5\n}\nfunction collectionShade206(m,vs,today=date()){\n if(release25(m,today)>0)return 1\n if(!vs.length)return .5\n let level=1\n for(const v of vs){\n  level=Math.min(level,shade206(v.m,today))\n  if(!level)break\n }\n return level\n}\nfunction applyShade206(card,level){\n card.classList.toggle('wish160',level===1)\n card.classList.toggle('half206',level===.5)\n if(level){\n  card.style.removeProperty('filter')\n  if(card.classList.contains('ph-art'))card.tabIndex=0\n }\n return card\n}"
+        ],
+        [
+          "if(!node.classList?.contains('wish160'))node.style.setProperty",
+          "if(!node.classList?.contains('wish160')&&!node.classList?.contains('half206'))node.style.setProperty"
+        ],
+        [
+          "const gray160=(card,x)=>{\n if(x?.m.type==='work'&&gray25(x.m)){\n card.classList.add('wish160')\n card.style.removeProperty('filter')\n }\n return card\n}",
+          "const gray160=(card,x)=>{\n if(x?.m.type==='work')return applyShade206(card,shade206(x.m))\n if(x?.m.type==='collection')return applyShade206(card,collectionShade206(x.m,works.filter(w=>w.m.collection===x.f.path)))\n return card\n}"
+        ],
+        [
+          ".ph-home.ph-home .wish160:is(:hover,:focus-visible,:active){filter:none!important}\n.ph-home.ph-home .wish160{transition:filter .22s ease}\n.ph-home.ph-home .wish160:not(:hover):not(:focus-visible):not(:active){filter:grayscale(1)!important}",
+          ".ph-home.ph-home :is(.wish160,.half206):is(:hover,:focus-visible,:active,.press206,:has(:focus-visible)){filter:none!important}\n.ph-home.ph-home :is(.wish160,.half206){transition:filter .22s ease}\n.ph-home.ph-home .wish160:not(:hover:not(.touchShade206),:focus-visible,:active,.press206,:has(:focus-visible)){filter:grayscale(1)!important}\n.ph-home.ph-home .half206:not(:hover:not(.touchShade206),:focus-visible,:active,.press206,:has(:focus-visible)){filter:grayscale(.5)!important}"
+        ],
+        [
+          "cover(book,focus);gray160(row,focus);",
+          "cover(book,focus)\n const level206=shade206(focus.m)\n if(level206){\n  row.addClass('mutedFocus206')\n  row.style.setProperty('--focus-gray206',String(level206))\n  book.style.removeProperty('filter')\n }"
+        ],
+        [
+          "card.classList.toggle('wish160',release25(group.m)>0||vs.every(w=>gray25(w.m)))",
+          "applyShade206(card,collectionShade206(group.m,vs))"
+        ],
+        [
+          "if(release25(x.m)>0||vs.length&&vs.every(w=>gray25(w.m)))card.classList.add('wish160')",
+          "applyShade206(card,collectionShade206(x.m,vs))"
+        ],
+        [
+          "cover(art,collectionArt1715(x,volumes,chosen))",
+          "applyShade206(art,collectionShade206(m,volumes))\n cover(art,collectionArt1715(x,volumes,chosen))"
+        ],
+        [
+          " const row=out.createDiv()\n row.style.setProperty('--ink650',col)",
+          " const row=gray160(out.createDiv(),x)\n row.style.setProperty('--ink650',col)"
+        ],
+        [
+          " gray160(art,work)",
+          " if(!e.rec&&!e.review)gray160(art,work)"
+        ],
+        [
+          " ['Oráculo sem Wishlist',",
+          " ['Cores por situação',()=>states.map(status=>shade206({format:'Filme',status})).join()==='0,0,0.5,0.5,1'],\n ['Cinza de compra e lançamento',()=>shade206({format:'Jogo',wishlist:true,status:states[2]})===1&&shade206({format:'Filme',release:'2099-01-01'},'2026-12-21')===1],\n ['Cores de coleções',()=>{const vs=[{m:{format:'Livro',wishlist:true}},{m:{format:'Livro',status:states[2],owned:true}}];return collectionShade206({},vs)===.5&&collectionShade206({},vs.slice(0,1))===1&&collectionShade206({},vs.concat({m:{format:'Livro',status:states[0]}}))===0}],\n ['Oráculo sem Wishlist',"
+        ],
+        [
+          ".ph-home .p11-feature{--ph-ink:var(--hue)}",
+          ".ph-home.ph-home .p11-feature button.ph-action.oracle121{\n width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;\n min-height:32px!important;max-height:32px!important;right:2px!important;\n display:grid!important;place-items:center!important;background:transparent!important;overflow:visible!important}\n.ph-home.ph-home .p11-feature button.oracle121:after{inset:-4px 0;pointer-events:auto}\n.ph-home.ph-home .p11-feature button.oracle121 .ph-icon{\n width:20px;height:20px;display:grid;place-items:center;background:var(--background-primary,#101010);border-radius:5px;position:relative}\n.ph-home.ph-home .p11-feature button.oracle121:is(:hover,:focus-visible,:active) .ph-icon{background:var(--background-secondary,#202020)}\n.ph-home.ph-home .p11-feature button.oracle121:focus-visible .ph-icon{outline:1px solid currentColor;outline-offset:1px}\n.ph-home.ph-home .p11-feature button.oracle121.oraclePicker206{right:34px!important;color:var(--picker206)!important;--ph-ink:var(--picker206)}\n.ph-home.ph-home .p11-feature button.oracle121.multiple206 .ph-icon:before{content:\"\";position:absolute;width:4px;height:4px;right:0;top:0;border-radius:50%;background:currentColor;box-shadow:0 0 0 1px var(--background-primary,#101010)}\n.ph-home.ph-home .p11-feature.mutedFocus206:not(:hover:not(.touchShade206),:has(:focus-visible),:active,.press206)>:is(.p9-book,.p11-sky),\n.ph-home.ph-home .p11-feature.mutedFocus206:not(:hover:not(.touchShade206),:has(:focus-visible),:active,.press206)>.p11-info>*,\n.ph-home.ph-home .p11-feature.mutedFocus206:not(:hover:not(.touchShade206),:has(:focus-visible),:active,.press206):before{filter:grayscale(var(--focus-gray206,1))!important}\n@container (max-width:270px){.ph-home.ph-home .p11-feature .p11-info .p11-actions{left:3px!important}}\n.ph-home .p11-feature{--ph-ink:var(--hue)}"
+        ],
+        [
+          " ['Oráculo sem Wishlist',",
+          " ['Oráculo por mídia',()=>{const w=['Livro','Filme','Jogo'].map(format=>({m:{type:'work',format,owned:true,status:states[2]},f:{path:format}}));return oracleBag206(w,'Livro',['Livros','Jogos']).map(x=>x.f.path).join()==='Jogo'&&!oracleBag206(w,'Jogo',['Jogos']).length}],\n ['Anime no Oráculo',()=>oracleType206({format:'Filme',anime174:true})==='Anime'&&oracleType206({format:'Filme',anime174:false})==='Filmes'&&oracleType206({format:'Minissérie'})==='Séries'],\n ['Oráculo respeita a coleção',()=>!oracleBag206(['Livro','Mangá'].map((format,i)=>({m:{type:'work',format,owned:true,status:states[2],collection:'C',volume:i+1},f:{path:format}})),'',['Quadrinhos']).length],\n ['Oráculo sem Wishlist',"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.5",
+          "# Histórico de Versões\\n\\n## 2.0.6 · 21/12/2026\\n\\n- O seletor à esquerda do Oráculo guarda as mídias escolhidas. Use a órbita para sortear entre elas. A opção **Todas as Mídias** restaura o sorteio geral.\\n- Fichas de estúdios, empresas e coletivos exibem um prédio. Fichas pessoais mantêm a silhueta.\\n- Obras pendentes e pausadas ficam com 50% de cinza. Obras abandonadas, na Wishlist ou com lançamento futuro ficam em cinza total. Obras em andamento e concluídas mantêm suas cores.\\n\\n## 2.0.5"
+        ],
+        [
+          "# Organização · 2.0.5",
+          "# Organização · 2.0.6"
+        ],
+        [
+          "# Guia de uso · 2.0.5",
+          "# Guia de uso · 2.0.6"
+        ],
+        [
+          "# Guia de estilo · 2.0.5",
+          "# Guia de estilo · 2.0.6"
+        ],
+        [
+          "# Testes e manutenção · 2.0.5",
+          "# Testes e manutenção · 2.0.6"
+        ],
+        [
+          "# Verificação · 2.0.5",
+          "# Verificação · 2.0.6"
+        ],
+        [
+          "## Roteiro rápido da 2.0.5",
+          "## Roteiro rápido da 2.0.6"
+        ],
+        [
+          "4. Confira as avaliações, os links internos dos relatórios e a resolução na galeria de imagens.",
+          "4. No Início, selecione uma mídia, confirme e sorteie. Combine duas mídias, reabra o painel e confirme a seleção. Feche o seletor sem aplicar para testar o cancelamento. Restaure **Todas as Mídias**.\\n5. Confira o prédio na ficha de um estúdio e a silhueta na de uma pessoa. Confira as avaliações, os links internos dos relatórios e a resolução na galeria de imagens."
+        ],
+        [
+          "\\n\\n## Conferir o painel",
+          "\\n6. Na Estante, confira as cinco situações e compare a capa da ficha com o cartão. Verifique a Wishlist e uma estreia futura. No destaque, confira se as cores dos botões do Oráculo se mantêm.\\n\\n## Conferir o painel"
+        ],
+        [
+          "Na versão 2.0.4, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.5, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.5.",
+          "reabra para carregar a 2.0.6."
+        ],
+        [
+          "## Acompanhar o progresso",
+          "## Escolher as mídias do Oráculo\\n\\nNa **Obra em Foco**, toque no ícone à esquerda da órbita. Marque uma ou mais mídias e toque em **Aplicar**. A escolha fica salva. Toque na órbita para sortear outra obra. A grade indica **Todas as Mídias** e um ponto no ícone indica uma seleção múltipla.\\n\\nA caixa mostra as mídias cadastradas. **Quadrinhos** inclui mangás. **Anime** inclui filmes de anime. **Séries** inclui minisséries. Se não houver outra obra disponível, a obra em foco permanece a mesma. O Oráculo dá prioridade às pendentes e depois considera as que você pode retomar.\\n\\n## Cores das obras\\n\\n- **Em andamento** e **Concluído** mantêm as cores originais.\\n- **Pendente** e **Pausado** ficam com 50% de cinza.\\n- **Abandonado**, **Wishlist** e lançamentos futuros ficam em cinza total. A lista **Quero assistir** segue a situação da obra.\\n\\nPressione a imagem ou passe o cursor para ver a cor original. A coleção acompanha o volume com mais cor e cada volume mantém sua própria situação.\\n\\n## Acompanhar o progresso"
+        ],
+        [
+          "Oráculo e atualização dos Ecos ocupam o canto inferior direito dos respectivos cartões.",
+          "O seletor de mídia fica à esquerda da órbita, no canto inferior direito do cartão. Ambos usam ícones de 14 px com áreas de toque separadas. A seleção mantém sua cor mesmo quando a capa está em cinza. A atualização dos Ecos permanece no canto inferior direito do cartão de Ecos."
+        ],
+        [
+          "## Texto editorial",
+          "Nas obras, aplique o cinza uma única vez. Use 50% para pendentes e pausadas, 100% para abandonadas, Wishlist e lançamentos futuros. Preserve as cores de obras em andamento ou concluídas.\\n\\n## Texto editorial"
+        ],
+        [
+          "A opção **Estúdio ou coletivo** mantém as cores da marca.",
+          "A opção **Estúdio ou coletivo** mantém as cores da marca e identifica a ficha com o ícone de prédio."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes206={\"Changelog\":\"f21da69829b5269d29f3943ce77f18d5bd3f8a23398930f9f7f5e1dc24df5199\",\"Organização\":\"6ffb1ff1d2050fe00adb882ad5f5584ed6bca1e0dd29dbc7c12094eb391eb04c\",\"Guia de uso\":\"452b54ca5239e48868abea7a5df3d9b97934b78e1e2f883e43c5098ccdc0c4c8\",\"Guia de estilo\":\"5a0edc1851238fef4f812c10a04eb8823fbc8dbefb38c10168b058e91d2e8ccc\",\"Testes e manutenção\":\"24d0a0641f70ceee6b395bbedcd5bb3bcbc663a9ab7a9ffbbad76140d44199d6\",\"Verificação\":\"e902358eb5eea6f3661c7cfad69c7d078fd759ffd4833f2308fa71eedcc25e58\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes205[name],",
+          "![hash,hashes206[name],hashes205[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "8beb06d760a05833a4ca94cc2fa6e8817be3a5a927e1d88fc81030477281db53",
+      "after": "5e9eb18081828f97c699d3c106822601a666440c8e6a03d7a817e5959541db5a",
+      "edits": [
+        [
+          "2.0.5",
+          "2.0.6"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.5.0",
+  "to": "2.5.1",
+  "files": [
+    {
+      "key": "core",
+      "before": "1ce60ec68fdf3bf0eee1aac5ecc3335ee245d0132603c077230d16f23533a474",
+      "after": "aed4f64a6f5bb43946ae95ceff7bf0aefa63421292bfe33b1008263e53f98c40",
+      "edits": [
+        [
+          "  const outside=physical22.filter(w=>!w.m.owned)\n  const wish=outside.filter(w=>wish25(w.m)).length\n  const notes=[]\n  if(wish)notes.push(wish+' na Wishlist')\n  if(outside.length>wish)notes.push((outside.length-wish)+' fora do acervo')",
+          "  const outside=physical22.filter(w=>!w.m.owned&&!wish25(w.m)).length\n  const notes=[]\n  if(outside)notes.push(outside+' fora do acervo')"
+        ],
+        [
+          " const row=gray160(out.createDiv(),x)",
+          " // Em Início → Lançamentos, inclusive na Wishlist, o cartão mantém as cores.\n const row=out.createDiv()"
+        ],
+        [
+          "['Cinza de compra e lançamento',",
+          "['Estante · cinza de compra e lançamento',"
+        ],
+        [
+          "const VERSION140='2.5.0'",
+          "const VERSION140='2.5.1'"
+        ],
+        [
+          "Documentação · v2.5.0",
+          "Documentação · v2.5.1"
+        ],
+        [
+          "Diagnóstico · 2.5.0",
+          "Diagnóstico · 2.5.1"
+        ],
+        [
+          "# Histórico de versões\\n\\n## 2.5.0 · 21/12/2026",
+          "# Histórico de versões\\n\\n## 2.5.1 · 21/12/2026\\n\\n- Em **Início → Lançamentos**, todos os cartões ficam em cores, inclusive os da Wishlist.\\n- O cabeçalho das coleções mostra a contagem do acervo sem a linha da Wishlist. A sacola continua nos cartões dos volumes.\\n\\n## 2.5.0 · 21/12/2026"
+        ],
+        [
+          "# Organização · 2.5.0",
+          "# Organização · 2.5.1"
+        ],
+        [
+          "# Guia de uso · 2.5.0",
+          "# Guia de uso · 2.5.1"
+        ],
+        [
+          "# Guia de estilo · 2.5.0",
+          "# Guia de estilo · 2.5.1"
+        ],
+        [
+          "Wishlist, lançamentos futuros e obras abandonadas aparecem em cinza.",
+          "Na Estante, itens da Wishlist, lançamentos futuros e obras abandonadas aparecem em cinza. Em **Início → Lançamentos**, todos os cartões preservam as cores da capa, do coração e da mídia."
+        ],
+        [
+          "# Testes e manutenção · 2.5.0",
+          "# Testes e manutenção · 2.5.1"
+        ],
+        [
+          "# Verificação · 2.5.0",
+          "# Verificação · 2.5.1"
+        ],
+        [
+          " const hashes243={",
+          " const hashes250={\"Changelog\":\"55bd35120ca305af360c18e856b133c15f06e6bac1ed311fb2231c48327641ee\",\"Organização\":\"508a68f94e1b72ec01b797eb7c53836bf48361e26dd0f289b2e9fc66a64d6b50\",\"Guia de uso\":\"8c6bc0a04b6b419109fff74bbd61d137875fa7830d5f43b4e20e62fb494dbbbd\",\"Guia de estilo\":\"e865bcc22198700a7f50ec88e8e99c56206a5e4d7a1271009f0494abac35e0e5\",\"Testes e manutenção\":\"e7e9c126f6bd11a6b82a14b467e945f077d2d86dba97386b1c088e8be9dc9231\",\"Verificação\":\"f1d3c72a51e4fe2b730bce5dcf11c3237d8beaef5556cd4a73186d275d2144a4\"}\n const hashes243={"
+        ],
+        [
+          "![hash,hashes243[name],",
+          "![hash,hashes250[name],hashes243[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "cf45b3927d31343de74648be49736ae635667bb22ca8ceee66523a84fb1d1d68",
+      "after": "1b374af1e1d948d0b28aea9c8a81c8840c401fe7cedb197905e8130ab4bcda84",
+      "edits": [
+        [
+          "2.5.0",
+          "2.5.1"
+        ]
+      ]
+    }
+  ]
+}

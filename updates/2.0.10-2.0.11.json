@@ -1,0 +1,197 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.10",
+  "to": "2.0.11",
+  "files": [
+    {
+      "key": "core",
+      "before": "d7f7dd2d5ba83c863b807e56e550a547a399da72b718fde60f6f2763fc8441db",
+      "after": "f14f353611e5a845e4cc953c12e500d71a457bd4b15b1c47e3921ec88b99471e",
+      "edits": [
+        [
+          "const VERSION140='2.0.10'",
+          "const VERSION140='2.0.11'"
+        ],
+        [
+          "Documentação · v2.0.10",
+          "Documentação · v2.0.11"
+        ],
+        [
+          "Diagnóstico · 2.0.10",
+          "Diagnóstico · 2.0.11"
+        ],
+        [
+          "inset:6% 7% auto;width:86%!important;transform-origin:50% 54%",
+          "inset:3% 3% auto;width:94%!important;transform-origin:50% 50%"
+        ],
+        [
+          "z-index:3;transform:translate(-4%,1%) rotate(-7deg)",
+          "z-index:3;transform:translate(-2.65%,.35%) rotate(-5deg)"
+        ],
+        [
+          "z-index:2;transform:translate(5%,-1%) rotate(8deg)",
+          "z-index:2;transform:translate(2.65%,0) rotate(5deg)"
+        ],
+        [
+          "z-index:1;transform:translate(-1%,-3%) rotate(-11deg)",
+          "z-index:1;transform:translate(-.3%,0) rotate(-5.5deg)"
+        ],
+        [
+          ".pile164>.ph-art{width:86%;margin:0 auto;",
+          ".pile164>.ph-art{width:94%;margin:0 auto;"
+        ],
+        [
+          "return {score,label:'Média de '",
+          "return {value,score,label:'Média de '"
+        ],
+        [
+          "function averageView624(host,volumes){",
+          "function collectionStars211(host,volumes){\n const avg=average624(volumes)\n if(!avg)return\n stars(host,avg.value)\n const row=host.querySelector('.ph-stars')\n row.removeAttribute('aria-label')\n row.setAttribute('aria-hidden','true')\n return avg\n}\nfunction averageView624(host,volumes){"
+        ],
+        [
+          " if(rating170(m.rating))stars(lift,m.rating)",
+          " if(target===x&&rating170(m.rating))stars(lift,m.rating)"
+        ],
+        [
+          "const cards207=(results,grid,index)=>{",
+          "const stock211=(host,owned,total)=>{\n const stock=host.createEl('span',{cls:'stock211'})\n icon(stock,'bookmark','currentColor')\n stock.createEl('span',{text:owned+'/'+total})\n}\nconst cards207=(results,grid,index)=>{"
+        ],
+        [
+          " const {status,shade,ratio}=info",
+          " const {status,shade,ratio,hasShelf,owned,total}=info"
+        ],
+        [
+          " card.querySelector('.ph-stars')?.remove()\n if(group.m.cover)",
+          " if(group.m.cover)"
+        ],
+        [
+          " card.querySelector('strong').setText(title(group))",
+          " const avg=collectionStars211(art.parentElement,vs)\n card.querySelector('strong').setText(title(group))"
+        ],
+        [
+          " const avg=averageView624(by,vs)",
+          " if(hasShelf)stock211(by,owned,total)"
+        ],
+        [
+          "credit,status,percent,avg?.textContent",
+          "credit,hasShelf?'Acervo '+owned+' de '+total:'',status,percent,avg?.label"
+        ],
+        [
+          ".ph-home .groupCard209 .meta209 .language668,.ph-home .groupCard209 .meta209 .avg624{flex:none}\n.ph-home .groupCard209 .meta209 .avg624{font-size:10.5px!important;line-height:14px!important}\n.ph-home .groupCard209 .meta209:has(.names210) .avg624{margin-inline-start:2px}\n",
+          ".ph-home .groupCard209 .meta209 .language668{flex:none}\n.ph-home .poster158.groupCard209 .copy158{container-type:inline-size}\n.ph-home .poster158.groupCard209 .copy158 .meta209:has(.stock211){margin-inline:-5px}\n.ph-home .stock211{display:inline-flex;flex:none;align-items:center;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}\n.ph-home .stock211 .ph-icon svg{height:11px!important;width:11px!important}\n.ph-home .groupCard209 .stock211{font-size:10.5px;margin-inline-start:2px}\n.ph-home .poster158 .lift1512.stack162>.ph-stars{z-index:5}\n@container(max-width:133px){\n .ph-home .poster158.groupCard209 .copy158 .meta209:has(.stock211){font-size:clamp(10px,8.25cqi,11px);gap:2px;letter-spacing:-.012em}\n .ph-home .groupCard209 .stock211{font-size:9.5px;margin-inline-start:1px}\n}\n"
+        ],
+        [
+          " if(ordered.length>1)stack164(pile,ordered)",
+          " if(ordered.length>1)stack164(pile,ordered)\n const avg=collectionStars211(pile,vs)\n if(avg)card.setAttribute('aria-description',avg.label)"
+        ],
+        [
+          " const avg209=averageView624(count624,vs)\n if(avg209&&avg209.previousElementSibling)avg209.style.marginInlineStart='5px'\n",
+          ""
+        ],
+        [
+          " gauge.createEl('span',{text:value})",
+          " if(key==='Acervo')stock211(gauge,owned,total)\n else gauge.createEl('span',{text:value})"
+        ],
+        [
+          ".p9-groups .stats209>div span:first-child{",
+          ".p9-groups .stats209>div>span:first-child{"
+        ],
+        [
+          ".p9-groups .stats209>div span:last-child{",
+          ".p9-groups .stats209>div>span:last-child{"
+        ],
+        [
+          ".ph-home .p9-groups .p11-grouphead small .avg624{font-size:10.5px!important;line-height:13px!important}",
+          ".ph-home .p9-groups .pile164>.ph-stars{position:absolute;top:-5px;left:50%;transform:translate(-50%,-50%);z-index:5;flex-wrap:nowrap;width:max-content;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}\n.ph-home .p9-groups .pile164>.ph-stars span{font-size:11px}\n.ph-home .p9-groups .stats209 .stock211{color:#83bbae;justify-content:flex-end}"
+        ],
+        [
+          " ['Coleção · acervo e leitura',()=>",
+          " ['Coleção · média das estrelas',()=>{const a=average624([5,4,4,0,null].map(rating=>({m:{rating}})));return a?.value===13/3&&a.score==='4,3'&&!average624([{m:{}}])}],\n ['Coleção · acervo e leitura',()=>"
+        ],
+        [
+          ".ph-home .p9-group .creator673{min-width:0;",
+          ".ph-home .p9-group .credits676{container-type:inline-size}\n.ph-home .p9-group .creator673:not(:only-child){flex-shrink:0;max-width:78%}\n@container(max-width:150px){\n .ph-home .p9-group .credits676 .creator673{font-size:10.25px}\n}\n.ph-home .p9-group .creator673{min-width:0;"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.10",
+          "# Histórico de Versões\\n\\n## 2.0.11 · 21/12/2026\\n\\n- As capas das coleções ocupam mais espaço no mesmo cartão. Os volumes de trás mantêm uma leve inclinação.\\n- O marcador ao lado da autoria mostra quantos volumes você tem. A barra continua indicando o progresso em porcentagem.\\n- As estrelas acima da capa mostram a média dos volumes avaliados. Abra a ficha para ver a nota em números.\\n\\n## 2.0.10"
+        ],
+        [
+          "# Organização · 2.0.10",
+          "# Organização · 2.0.11"
+        ],
+        [
+          "# Guia de uso · 2.0.10",
+          "# Guia de uso · 2.0.11"
+        ],
+        [
+          "# Guia de estilo · 2.0.10",
+          "# Guia de estilo · 2.0.11"
+        ],
+        [
+          "# Testes e manutenção · 2.0.10",
+          "# Testes e manutenção · 2.0.11"
+        ],
+        [
+          "# Verificação · 2.0.10",
+          "# Verificação · 2.0.11"
+        ],
+        [
+          "## Roteiro rápido da 2.0.10",
+          "## Roteiro rápido da 2.0.11"
+        ],
+        [
+          "Na versão 2.0.9, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.10, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.10.",
+          "reabra para carregar a 2.0.11."
+        ],
+        [
+          "A estrela desse cartão pertence à coleção.",
+          "A estrela no canto inferior do cartão favorita a coleção."
+        ],
+        [
+          "Se o campo estiver vazio, o painel reúne os nomes dos volumes.",
+          "Se o campo estiver vazio, o painel reúne os nomes dos volumes. Quando a coleção tem controle de acervo, o marcador ao lado da autoria mostra quantos volumes você tem. Por exemplo, **3/3** indica que os três volumes estão no acervo. As estrelas acima da capa mostram a média apenas dos volumes avaliados. A ficha mostra o valor numérico."
+        ],
+        [
+          "Nos cartões verticais, centralize a autoria sob o título e preserve o idioma e a média.",
+          "Nos cartões verticais, centralize a autoria sob o título. Preserve o idioma e mostre o acervo com o marcador e a fração na mesma linha. Mantenha as estrelas da média acima da capa, como nas obras avulsas."
+        ],
+        [
+          "Deixe a contagem do acervo na ficha e na aba Coleções.",
+          "A capa da frente ocupa 94% da largura disponível. Incline levemente as capas de trás, sem mudar o tamanho do cartão."
+        ],
+        [
+          "Na Estante e em Autores, confira a autoria e compare o alinhamento de Pendente com o de uma obra avulsa.",
+          "Na Estante e em Autores, confira a autoria, o marcador com 2/2 e o alinhamento de Pendente com o das obras avulsas. Compare a altura dos cartões. Confira se as capas de trás deixam o título e as estrelas livres."
+        ],
+        [
+          "A ficha deve indicar um volume concluído em dois.",
+          "A ficha deve indicar um volume concluído em dois. Dê nota 5 ao primeiro e confira as cinco estrelas sobre a pilha. Dê nota 4 ao segundo e confira quatro estrelas e meia na Estante, em Autores e em Coleções."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes211={\"Changelog\":\"f8565ed9d0c8c72df365512fb60180796b9daf1dfffa593e2a68c30b2ea29d7f\",\"Organização\":\"8ef8f01bc8123541134b4fa53c57f6c9d3830b51765acf954aa5757a1be93717\",\"Guia de uso\":\"402367e2d2d320af8d18d037f84c47c84fb03011a52271fb6521be8000ebcc8a\",\"Guia de estilo\":\"d17aed69d1a795f4cdb8173b78e5490c1de8bd890bf6f181917db5b2225dc0ee\",\"Testes e manutenção\":\"00838e66a79bc4ee18e5176a30fa12b4628b18692cc995b5e9e16f72df053ecf\",\"Verificação\":\"54577be213c873bb75ceb2a9ad6f9382ffdd9ccc30e575160bb1e27b6159af1f\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes210[name],",
+          "![hash,hashes211[name],hashes210[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "8d67a6362e47f9be84509d5aea4a75f4b1b282cda9cf02618b7420d8ad681743",
+      "after": "6a5c1b0395f06818e201d66d26c52382ac821562d5e831534d1d8327b0622530",
+      "edits": [
+        [
+          "2.0.10",
+          "2.0.11"
+        ]
+      ]
+    }
+  ]
+}

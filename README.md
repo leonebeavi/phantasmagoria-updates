@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.7.2** chega pelo instalador da 2.7.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.7.3** chega pelo instalador da 2.7.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Registro Rápido e ChatGPT
 
@@ -10,11 +10,13 @@ Obras podem trazer progresso, datas, registros, avaliação, favorito e foco. O 
 
 ## Situação das coleções
 
-O abandono não conta como conclusão: quando todos os títulos disponíveis já estão concluídos ou abandonados, e há um abandono sem pendência real, a coleção fica Abandonada, preservando o progresso. Em dia exige que as obras disponíveis estejam concluídas, sem lacunas conhecidas de cadastro ou consumo. Pré-vendas e títulos futuros não impedem Em dia; a data de lançamento, quando definida, prevalece.
+Uma obra abandonada conta como concluída para a situação e o progresso da coleção, sem mudar a situação ou o histórico individual. As obras abandonadas não ocupam segmentos da barra: seu preenchimento e porcentagem consideram somente os demais títulos. Uma coleção encerrada com todas as obras resolvidas fica Concluída; se todas estiverem abandonadas ou a coleção for abandonada manualmente, mantém Abandonada. Em dia exige que as obras disponíveis estejam concluídas, sem lacunas conhecidas de cadastro ou consumo. Pré-vendas e títulos futuros não impedem Em dia; a data de lançamento, quando definida, prevalece.
 
 No Diagnóstico, autoria sem vínculo oferece a lixeira com confirmação e nova verificação das referências.
 
 ## Capas e retratos
+
+Na edição da coleção, o ícone de imagens permite escolher a capa de uma obra vinculada; acompanha mudanças na capa original, sem duplicar arquivos. Se a obra deixar a coleção, volta à apresentação automática.
 
 A proporção retangular padrão é 5:7 (800 × 1120); a opção quadrada é 1:1 (800 × 800). Cada formato oferece Preencher ou Fundo Desfocado. A escolha é salva na ficha. As capas antigas são enquadradas automaticamente sem alterar os anexos. Os SVGs padrão das nove mídias têm composições próprias para 5:7 e 1:1, escolhidas automaticamente.
 
@@ -40,7 +42,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.7.2** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.7.3** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

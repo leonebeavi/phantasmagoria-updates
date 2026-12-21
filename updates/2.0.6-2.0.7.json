@@ -1,0 +1,129 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.6",
+  "to": "2.0.7",
+  "files": [
+    {
+      "key": "core",
+      "before": "a7a93e82bd7e0c7c0886c662b1c321355e752cdfa12bda30046c2ac2d33c3c17",
+      "after": "ea2e87257c37c69032ceb9b74dee4be751f18296e2349b5af9761bc32ecbcff2",
+      "edits": [
+        [
+          "const VERSION140='2.0.6'",
+          "const VERSION140='2.0.7'"
+        ],
+        [
+          "Documentação · v2.0.6",
+          "Documentação · v2.0.7"
+        ],
+        [
+          "Diagnóstico · 2.0.6",
+          "Diagnóstico · 2.0.7"
+        ],
+        [
+          "function options630(works,d={},collections){",
+          "// Só vínculos com fichas de coleção válidas podem substituir o volume.\nconst grouped207=settings=>settings?.groupShelf207!==false\nfunction groups207(works,lookup){\n const index=new Map()\n for(const work of works){\n  const path=work.m.collection\n  if(!path)continue\n  if(!index.has(path)){\n   const group=lookup(path)\n   if(group?.m.type!=='collection')continue\n   index.set(path,{group,vs:[]})\n  }\n  index.get(path).vs.push(work)\n }\n for(const {vs} of index.values())vs.sort((a,b)=>(+a.m.volume||Infinity)-(+b.m.volume||Infinity))\n return index\n}\nfunction shelfRows207(matches,index,sort,favorite,title){\n // A busca e os filtros atuam sobre os volumes. A paginação conta os cartões.\n if(sort==='old')matches.sort((a,b)=>String(a.m.date||'9999').localeCompare(String(b.m.date||'9999')))\n const seen=new Set(),saved=new Set(),rows=[]\n for(const work of matches){\n  const item=index?.get(work.m.collection)?.group||work\n  if((!sort||sort==='fav')&&(favorite(work)||item!==work&&favorite(item)))saved.add(item)\n  if(seen.has(item))continue\n  seen.add(item);rows.push(item)\n }\n if(!sort||sort==='fav')rows.sort((a,b)=>Number(saved.has(b))-Number(saved.has(a)))\n const az=(a,b)=>title(a).localeCompare(title(b),'pt-BR',{numeric:true})\n if(sort==='az')rows.sort(az)\n if(sort==='score'||sort==='high'||sort==='low'){\n  const ranks=new Map()\n  for(const x of rows){\n   const vs=index?.get(x.f.path)?.vs\n   if(!vs){ranks.set(x,sort==='score'?rating170(x.m.rating):[progressGroup665(x.m),ratio126(x.m)]);continue}\n   if(sort==='score'){\n    const ratings=vs.map(v=>rating170(v.m.rating)).filter(Boolean)\n    ranks.set(x,ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0)\n   }else{\n    const total=Math.max(vs.length,Number(x.m.total)||0)\n    const ratio=vs.reduce((n,v)=>n+(ratio126(v.m)||0),0)/total\n    const done=vs.length===total&&vs.every(v=>v.m.status===states[1])\n    ranks.set(x,[done?1:vs.every(v=>v.m.status===states[4])?2:0,ratio])\n   }\n  }\n  if(sort==='score')rows.sort((a,b)=>ranks.get(b)-ranks.get(a))\n  else rows.sort((a,b)=>{\n   const [ga,ra]=ranks.get(a),[gb,rb]=ranks.get(b)\n   return (sort==='high'&&ga-gb)||ratioOrder126(ra,rb,sort==='low')||az(a,b)\n  })\n }\n return rows\n}\nfunction options630(works,d={},collections){"
+        ],
+        [
+          ".ph-home .ph-bar.v-filters.filter160{grid-template-columns:minmax(138px",
+          ".ph-home .ph-bar.p9-shelves .shelfSearch207{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:5px;min-width:0}\n.ph-home .ph-bar.p9-shelves .shelfSearch207 input.p9-search{grid-column:2!important;min-width:0;width:100%}\n.ph-home .ph-bar.p9-shelves button.group207[aria-pressed=true]{--ph-ink:#71bba8;color:#71bba8!important;border-color:#71bba8!important}\n@container(max-width:590px){\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves>.shelfSearch207{grid-column:1/-1!important}\n}\n@container(max-width:425px){\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves{grid-template-columns:26px repeat(2,minmax(0,1fr))!important}\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves>button{grid-area:auto!important}\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves>button:nth-of-type(2){grid-area:2/1!important}\n}\n@media(max-width:600px){\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves>.shelfSearch207{grid-column:1/-1!important}\n}\n@container(max-width:553px){\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160{grid-template-columns:repeat(2,minmax(0,1fr)) var(--mini207,24px)!important;gap:5px!important}\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>select{grid-area:auto!important}\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160:has(>select:last-of-type:nth-of-type(odd))>select:first-of-type{grid-column:span 2!important}\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>button:first-of-type{grid-area:1/3!important}\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>button:last-of-type{grid-area:2/3!important}\n}\n.ph-home .ph-bar.v-filters.filter160{grid-template-columns:minmax(138px"
+        ],
+        [
+          ".ph-home.ph-home .ph-bar.p9-shelves>:is(input,.p9-search)",
+          ".ph-home.ph-home.ph-home.ph-home .ph-bar.p9-shelves{grid-template-columns:36px repeat(2,minmax(0,1fr))!important}\n.ph-home.ph-home .ph-bar.v-filters.filter160{--mini207:36px}\n.ph-home.ph-home.ph-home .ph-bar.p9-shelves .shelfSearch207{grid-template-columns:36px minmax(0,1fr)}\n.ph-home.ph-home.ph-home .ph-bar.p9-shelves .shelfSearch207 button.group207{width:100%!important;min-width:0!important;max-width:none!important;height:36px!important;min-height:36px!important;max-height:none!important}\n.ph-home.ph-home.ph-home .ph-bar.p9-shelves .shelfSearch207 input.p9-search{min-height:36px!important}\n.ph-home.ph-home .ph-bar.p9-shelves>:is(input,.p9-search)"
+        ],
+        [
+          " const poster=posters1517(root),grid=root.createDiv({cls:'ph-grid'}),seen=new Set()\n const target162=w=>{const g=lookup(w.m.collection);return g?.m.type==='collection'?g:w}\n for(const book of [...a.books].sort((a,b)=>favOrder162(target162(a),target162(b)))){\n const group=lookup(book.m.collection)\n if(group?.m.type!=='collection'){poster(grid,book);continue}\n if(seen.has(group))continue\n seen.add(group)\n const vs=works.filter(x=>x.m.collection===group.f.path).sort((x,y)=>(+x.m.volume||Infinity)-(+y.m.volume||Infinity))\n const first=vs[0],has25=group25(group.m,vs),owned=vs.filter(x=>has25?collect(x.m.format)&&x.m.owned:x.m.status===states[1]).length\n const card=poster(grid,first,group)\n applyShade206(card,collectionShade206(group.m,vs))\n card.onclick=()=>open(group)\n const art=card.querySelector('.ph-art')\n card.querySelector('.ph-stars')?.remove()\n if(group.m.cover){art.empty();cover(art,group)}\n if(vs.length>1)stack164(art.parentElement,vs)\n card.querySelector('strong').setText(title(group))\n const copy=card.querySelector('.copy158')\n ;(copy.querySelector('.by158')||copy.createDiv({cls:'by158'})).setText('Coleção · '+vs.length+(vs.length===1?' volume':' volumes'))\n languageMark668(copy.querySelector('.by158'),group666(group.m,vs))\n const foot=card.querySelector('.foot158'),total=+group.m.total||vs.length\n foot.empty()\n const track=foot.createDiv({cls:'track158'})\n if(owned)track.createDiv().style.cssText='background:#b294ed;width:'+Math.min(100,100*owned/total)+'%'\n const count624=foot.createDiv({cls:'line158'})\n count624.createEl('span',{text:(has25?'Acervo':'Concluídos')+' · '+owned+' / '+total})\n if(averageView624(count624,vs))count624.style.cssText='display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 5px'\n }\n",
+          " const books207=groups207(works,lookup),grid=root.createDiv({cls:'ph-grid'})\n const render207=cards207(root,grid,books207)\n const seen=new Set()\n const target162=w=>books207.get(w.m.collection)?.group||w\n for(const book of [...a.books].sort((a,b)=>favOrder162(target162(a),target162(b)))){\n  const item=target162(book)\n  if(seen.has(item))continue\n  seen.add(item)\n  render207(item)\n }\n"
+        ],
+        [
+          "const authorView160=(a,native)=>{",
+          "const cards207=(results,grid,index)=>{\n const poster=posters1517(results)\n return item=>{\n const entry=index?.get(item.f.path)\n if(!entry)return poster(grid,item)\n const {group,vs}=entry\n const first=vs[0],has25=group25(group.m,vs),owned=vs.filter(x=>has25?collect(x.m.format)&&x.m.owned:x.m.status===states[1]).length\n const card=poster(grid,first,group)\n applyShade206(card,collectionShade206(group.m,vs))\n card.onclick=()=>open(group)\n const art=card.querySelector('.ph-art')\n card.querySelector('.ph-stars')?.remove()\n if(group.m.cover){art.empty();cover(art,group)}\n if(vs.length>1)stack164(art.parentElement,vs)\n card.querySelector('strong').setText(title(group))\n const copy=card.querySelector('.copy158')\n ;(copy.querySelector('.by158')||copy.createDiv({cls:'by158'})).setText('Coleção · '+vs.length+(vs.length===1?' volume':' volumes'))\n languageMark668(copy.querySelector('.by158'),group666(group.m,vs))\n const foot=card.querySelector('.foot158'),total=+group.m.total||vs.length\n foot.empty()\n const track=foot.createDiv({cls:'track158'})\n if(owned)track.createDiv().style.cssText='background:#b294ed;width:'+Math.min(100,100*owned/total)+'%'\n const count624=foot.createDiv({cls:'line158'})\n count624.createEl('span',{text:(has25?'Acervo':'Concluídos')+' · '+owned+' / '+total})\n if(averageView624(count624,vs))count624.style.cssText='display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 5px'\n }\n}\nconst authorView160=(a,native)=>{"
+        ],
+        [
+          " const q=search9(b,'Buscar Obra',p.query9),filters=bar();filters.addClass('p9-filters');\n",
+          " const indexed207=groups207(works,lookup)\n const search207=b.createDiv({cls:'shelfSearch207'})\n let groupOn207=grouped207(this.settings)\n const groupButton207=action(search207,'library','Agrupar Coleções',()=>{\n  groupOn207=!groupOn207\n  this.settings.groupShelf207=groupOn207\n  this.save()\n  p.limit=this.size\n  sync207()\n  paint()\n  for(const other of this.panels||[])if(other!==p&&other.tab==='Estante')this.queue24(other)\n })\n groupButton207.addClass('group207')\n groupButton207.title='Agrupar Coleções'\n const sync207=()=>{\n  groupButton207.classList.toggle('ph-selected',groupOn207)\n  groupButton207.setAttribute('aria-pressed',String(groupOn207))\n }\n sync207()\n const q=search9(search207,'Buscar Obra',p.query9),filters=bar();filters.addClass('p9-filters');\n"
+        ],
+        [
+          " const show=works.filter(x=>(!p.favShelf160||favorite(x))&&",
+          " const index207=groupOn207?indexed207:null\n const matched207=works.filter(x=>(!p.favShelf160||favorite(x)||(index207?.has(x.m.collection)&&favorite(index207.get(x.m.collection).group)))&&"
+        ],
+        [
+          " if(!p.sort8||p.sort8==='fav')show.sort(favOrder162)\n if(p.sort8==='old')show.sort((a,b)=>String(a.m.date||'9999').localeCompare(String(b.m.date||'9999')))\n if(['high','low'].includes(p.sort8))show.sort((a,b)=>(p.sort8==='high'&&progressGroup665(a.m)-progressGroup665(b.m))||ratioOrder126(ratio126(a.m),ratio126(b.m),p.sort8==='low')||title(a).localeCompare(title(b),'pt-BR',{numeric:true}))\n if(p.sort8==='az')show.sort((a,b)=>title(a).localeCompare(title(b),'pt',{numeric:true}));\n if(p.sort8==='score')show.sort((a,b)=>rating170(b.m.rating)-rating170(a.m.rating));\n const poster158=posters1517(results)\n const host=results.createDiv({cls:'ph-grid'})\n const append24=start=>{for(const x of show.slice(start,p.limit))poster158(host,x)}\n",
+          " const show=shelfRows207(matched207,index207,p.sort8,favorite,title)\n const host=results.createDiv({cls:'ph-grid'}),render207=cards207(results,host,index207)\n const append24=start=>{for(const x of show.slice(start,p.limit))render207(x)}\n"
+        ],
+        [
+          " ['Abas de autoria',()=>",
+          " ['Agrupar coleções por padrão',()=>grouped207({})&&!grouped207({groupShelf207:false})],\n ['Coleção e avulso na Estante',()=>{\n  const group={f:{path:'C'},m:{type:'collection'}},works=['C','C','sem ficha'].map((collection,i)=>({m:{type:'work',collection,volume:2-i},f:{path:'v'+i}}))\n  const groups=groups207(works,k=>k==='C'?group:null)\n  const list=(xs,index)=>shelfRows207(xs,index,'recent',()=>false,x=>x.f.path).map(x=>x.f.path).join()\n  return list(works,groups)==='C,v2'&&list(works,null)==='v0,v1,v2'&&list([works[0]],groups)==='C'&&groups.get('C').vs[0]===works[1]\n }],\n ['Abas de autoria',()=>"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.6",
+          "# Histórico de Versões\\n\\n## 2.0.7 · 21/12/2026\\n\\n- A **Estante** agrupa os volumes de cada coleção no mesmo cartão usado em **Autores**. Toque no ícone de livros à esquerda de **Buscar Obra** para alternar entre coleções e volumes. A escolha fica salva.\\n- A busca e os filtros continuam encontrando volumes individuais. O botão **Ver Mais** conta cada coleção uma vez.\\n\\n## 2.0.6"
+        ],
+        [
+          "# Organização · 2.0.6",
+          "# Organização · 2.0.7"
+        ],
+        [
+          "# Guia de uso · 2.0.6",
+          "# Guia de uso · 2.0.7"
+        ],
+        [
+          "# Guia de estilo · 2.0.6",
+          "# Guia de estilo · 2.0.7"
+        ],
+        [
+          "# Testes e manutenção · 2.0.6",
+          "# Testes e manutenção · 2.0.7"
+        ],
+        [
+          "# Verificação · 2.0.6",
+          "# Verificação · 2.0.7"
+        ],
+        [
+          "## Roteiro rápido da 2.0.6",
+          "## Roteiro rápido da 2.0.7"
+        ],
+        [
+          "\\n\\n## Conferir o painel",
+          "\\n7. Na Estante, busque um volume e alterne **Agrupar Coleções**. Confira as capas, os favoritos, os filtros e a abertura da ficha correta. Toque em **Ver Mais** e confirme que a coleção aparece uma só vez. Reabra o painel para conferir a preferência salva.\\n\\n## Conferir o painel"
+        ],
+        [
+          "Na versão 2.0.5, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.6, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.6.",
+          "reabra para carregar a 2.0.7."
+        ],
+        [
+          "## Escolher as mídias do Oráculo",
+          "## Agrupar coleções na Estante\\n\\nO ícone de livros à esquerda de **Buscar Obra** começa selecionado. Cada coleção ocupa um cartão, como em **Autores**. Toque no cartão para abrir a coleção. Desative **Agrupar Coleções** para abrir os volumes diretamente na Estante. A escolha vale para todas as estantes e fica salva.\\n\\nA busca e os filtros encontram os volumes correspondentes. O cartão mostra os totais da coleção inteira. A estrela desse cartão pertence à coleção. Para favoritar um volume específico, abra a coleção ou desative o agrupamento.\\n\\n## Escolher as mídias do Oráculo"
+        ],
+        [
+          "Os seletores de ordenação acompanham os outros filtros",
+          "Na Estante, mantenha o ícone de livros à esquerda da busca, no tamanho do botão de autoria. O verde-água indica o agrupamento ativo. As capas empilhadas seguem o cartão da ficha de autoria.\\n\\nOs seletores de ordenação acompanham os outros filtros"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes207={\"Changelog\":\"cd708306499d45eac331c89d51dbeb5837db0dacc40c177273f0f5f7b4d781b4\",\"Organização\":\"58b5d5c556e88016b462aff2cc9781a584a4da635ff295cf46819f931958adea\",\"Guia de uso\":\"278daa6abf572f72e851b80ec0a9ca57a1568a00120f5bd3a54e59ebea03c27a\",\"Guia de estilo\":\"c9a13935d18ccfcc4a0754e780c72ed27f0c531d024566642545fe46b398a7b4\",\"Testes e manutenção\":\"e344f5d30f2061fe4f460f1b01bd9cf4ec5bb67eaa2d6cae7087bcb3d8926dbd\",\"Verificação\":\"099df81fd9c34016bc5b7e1fbe7af14c9b4ecc58d23591399d0288133a181ef7\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes206[name],",
+          "![hash,hashes207[name],hashes206[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "5e9eb18081828f97c699d3c106822601a666440c8e6a03d7a817e5959541db5a",
+      "after": "70750e33f4e041bf36ba99be7a0e7a9a3429d5b5e09cb05f6da7d6d3f86b3e25",
+      "edits": [
+        [
+          "2.0.6",
+          "2.0.7"
+        ]
+      ]
+    }
+  ]
+}

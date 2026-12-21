@@ -1,0 +1,817 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.15",
+  "to": "2.1.0",
+  "files": [
+    {
+      "key": "core",
+      "before": "df0f81b0744669a99b5a9c74521bc26fe32d97ae8081f8d76002a223fe8ee7dc",
+      "after": "2ee93635577919077a74ade051d3a0b38ceb0ad0f3cf8f04829b2db07b45535b",
+      "edits": [
+        [
+          "const VERSION140='2.0.15'",
+          "const VERSION140='2.1.0'"
+        ],
+        [
+          "Documentação · v2.0.15",
+          "Documentação · v2.1.0"
+        ],
+        [
+          "Diagnóstico · 2.0.15",
+          "Diagnóstico · 2.1.0"
+        ],
+        [
+          "const sectionNames203=tab=>tab==='Autores'?authorSections203:shelves\nfunction section203(tab,name){\n if(tab==='Autores'&&name==='Mangás')return 'Quadrinhos'\n if(tab==='Autores'&&shelves.includes(name)){\n  return ({Biblioteca:'Livros',Cinemateca:'Filmes',Ludoteca:'Jogos',Fonoteca:'Outros'})[name]\n }\n return sectionNames203(tab).includes(name)?name:'Todas'\n}\n",
+          "const sectionNames203=()=>authorSections203\nfunction section203(tab,name){\n if(name==='Mangás')return 'Quadrinhos'\n if(shelves.includes(name))return ({Biblioteca:'Livros',Cinemateca:'Filmes',Ludoteca:'Jogos',Fonoteca:'Outros'})[name]\n return authorSections203.includes(name)?name:'Todas'\n}\n"
+        ],
+        [
+          "const shelf25=name=>['Todas','Biblioteca','Ludoteca'].includes(name)",
+          "const shelf25=name=>['Todas','Livros','Quadrinhos','Jogos'].includes(name)"
+        ],
+        [
+          "const show25=(m,filter)=>!collect(m.format)||filter==='Tenho'&&m.owned||filter==='Wishlist'&&m.wishlist||!['Tenho','Wishlist'].includes(filter)",
+          "const show25=(m,filter)=>filter==='Tenho'?collect(m.format)&&!!m.owned&&!m.wishlist:filter==='Wishlist'?wish25(m):true"
+        ],
+        [
+          "function options630(works,d={},collections){",
+          "// As duas telas usam os mesmos perfis e a mesma regra para escolher a aba.\nfunction legacySection21(name,d={}){\n if(shelves.includes(name)){\n  const f=d.format8\n  if(f&&shelf(f)===name)return authorSection203({format:f})\n  if(name==='Biblioteca'&&d.category==='Quadrinhos')return 'Quadrinhos'\n  if(name==='Cinemateca'&&d.category==='Vídeos')return 'Outros'\n }\n return section203('Estante',name)\n}\nfunction settings21(src={}){\n if(src.mediaTabs21)return src\n const filters={...src},prior=src.profiles18?.Estante||{}\n const home=src.shelf\n filters.shelf=legacySection21(home,{...src,...prior[home]})\n const profiles={}\n for(const name of ['Todas',...authorSections203]){\n  const key=legacyGroup203[name]\n  let old=prior[name]??prior[key]\n  if(!old&&name==='Livros'&&prior.Fonoteca?.format8==='Audiolivro')old=prior.Fonoteca\n  if(!old&&name==='Outros'&&prior.Cinemateca?.format8==='Vídeo')old=prior.Cinemateca\n  const d={...src,...old},profile={}\n  for(const k of ['collection','format8','platform15','sort8','status','favShelf160'])if(d[k]!=null)profile[k]=d[k]\n  if(platforms15.includes(d.format8)){\n   profile.platform15=d.format8;profile.format8='Jogo'\n  }\n  if(d.status==='watch201')profile.status=''\n  else if(knownState125(d.status))profile.status=knownState125(d.status)\n  profiles[name]=profile\n }\n filters.profiles18={...src.profiles18,Estante:profiles}\n for(const k of ['collection','format8','platform15','sort8','status','favShelf160','category'])delete filters[k]\n const oldStats={Literatura:'Livros',Cinema:'Filmes','Séries':'Filmes','Música':'Outros','Podcasts':'Outros','Vídeos':'Outros'}\n filters.cat7=Object.hasOwn(oldStats,src.cat7)?oldStats[src.cat7]:section203('Estatísticas',src.cat7)\n filters.mediaTabs21=true\n return filters\n}\nfunction shelfFields21(works,d,grouped=true){\n const name=section203('Estante',d.shelf)\n const formats=new Set(media.filter(f=>name==='Todas'||authorSection203({format:f})===name))\n const platforms=new Set(platforms15)\n for(const {m} of works){\n  if(!m.format||name!=='Todas'&&authorSection203(m)!==name)continue\n  formats.add(name==='Todas'?screenLabel21(m):m.format)\n  if(m.format==='Jogo'&&m.platform)platforms.add(m.platform)\n }\n if(name==='Anime')formats.add('Filme')\n if(name==='Todas')formats.add('Filme de anime')\n const fmt=formats.has(d.format8)?d.format8:''\n const fields=[['shelf','Aba inicial',['Todas',...authorSections203]],['sort8','Ordem',shelfSort214('Favoritos Primeiro')]]\n if(shelf25(name)&&(!fmt||collect(fmt)))fields.push(['collection','Acervo',['Todos','Tenho','Wishlist']])\n if(formats.size>1||name!=='Jogos')\n  fields.push(['format8','Formato',[['','Todos'],...[...formats].sort(collator214.compare).map(f=>[f,present(f)])]])\n if(name==='Jogos'&&fmt!=='Jogo de tabuleiro'||name==='Todas'&&fmt==='Jogo')fields.push(['platform15','Plataforma',[['','Todas'],...[...platforms]]])\n fields.push(['status','Situação',[['','Todas'],...(grouped?collectionStates209():stateOrder125)]])\n fields.push(['favShelf160','Favoritos',[[false,'Todos'],[true,'Só favoritos']]])\n return fields\n}\nfunction matchesShelf21(m,p){\n return (p.shelf==='Todas'||authorSection203(m)===p.shelf)&&\n  (!p.format8||(p.shelf==='Todas'?screenLabel21(m):m.format)===p.format8)&&\n  (!p.platform15||m.format==='Jogo'&&m.platform===p.platform15)&&show25(m,p.collection)\n}\nfunction shelfValues21(works,d,grouped){\n const out={collection:'Todos',platform15:'',format8:'',category:'Tudo'}\n const fields=shelfFields21(works,d,grouped)\n for(const [k,,opts] of fields){\n  const values=opts.map(o=>pair630(o)[0])\n  out[k]=values.includes(d[k])?d[k]:values[0]\n }\n return {fields,out}\n}\nfunction options630(works,d={},collections){"
+        ],
+        [
+          " authorFilters204(settings.filters630)",
+          " authorFilters204(settings.filters630)\n settings.filters630=settings21(settings.filters630||{})"
+        ],
+        [
+          " const values={...core.settings.filters630}",
+          " const values={...settings21(core.settings.filters630||{})}"
+        ],
+        [
+          " const selected=section203(tab,name),profiles=saved.profiles18?.[tab]",
+          " if(tab==='Estante'){\n  const old=name\n  name=legacySection21(old,{...saved,...saved.profiles18?.Estante?.[old]})\n  saved=settings21(saved)\n }\n const selected=section203(tab,name),profiles=saved.profiles18?.[tab]"
+        ],
+        [
+          "const formats=[...new Set(works.map(x=>x.m.format).filter(Boolean))]",
+          "const formats=[...new Set(works.map(x=>screenLabel21(x.m)).filter(Boolean))]"
+        ],
+        [
+          " const chosen=shelves.includes(d.shelf)?d.shelf:'Todas'\n const available=media.filter(f=>chosen==='Todas'||shelf(f)===chosen)\n const cats=Object.keys(categories).filter(c=>available.some(f=>categoryOf(f)===c))\n const shelfFields=[\n ['shelf','Estante inicial',['Todas',...shelves]],\n ...(shelf25(chosen)?[['collection','Acervo',['Todos','Tenho','Wishlist']]]:[]),\n ['sort8','Ordem',shelfSort214(all)],\n ['status','Situação',[['','Todas'],...collectionStates209().map(s=>[s,s]),...(chosen==='Cinemateca'?[['watch201','Quero assistir']]:[])]]]\n if(chosen==='Ludoteca')shelfFields.push(['platform15','Plataforma',[['','Todas'],...platforms15]])\n else {\n if(cats.length>1)shelfFields.push(['category','Categoria',[['Tudo','Todas'],...cats.map(c=>[c,chosen==='Fonoteca'&&c==='Literatura'?'Audiolivros':c])]])\n const cat=cats.includes(d.category)?d.category:'Tudo'\n const list=available.filter(f=>cat==='Tudo'||categoryOf(f)===cat).flatMap(f=>f==='Jogo'?platforms15:[f])\n shelfFields.push(['format8','Formato',[['','Todos'],...list]])\n }\n return {\n Estante:[...shelfFields,fav('favShelf160')],\n",
+          " return {\n Estante:shelfFields21(works,d),\n"
+        ],
+        [
+          "['cat7','Categoria',['Todas',...shelves,...Object.keys(categories)]]",
+          "['cat7','Tipo',['Todas',...authorSections203]]"
+        ],
+        [
+          " saved=scoped18(tab,saved,saved[scope18(tab)])",
+          " if(tab==='Estatísticas')saved=settings21(saved)\n saved=scoped18(tab,saved,saved[scope18(tab)])\n if(tab==='Estante')return {...shelfValues21(works,saved,true).out,author126:'',query9:'',finished:''}"
+        ],
+        [
+          " if(tab==='Estante')return {collection:'Todos',platform15:'',format8:'',category:'Tudo',author126:'',query9:'',finished:'',...defaults}\n",
+          ""
+        ],
+        [
+          "tab==='Autores'?'Aba inicial':'Estante inicial'",
+          "'Aba inicial'"
+        ],
+        [
+          "const fields=options630(works,local,collections)[tab]",
+          "const fields=tab==='Estante'?shelfFields21(works,local,grouped207(core.settings)):options630(works,local,collections)[tab]"
+        ],
+        [
+          " if(k==='category')paint()",
+          " if(k==='format8')paint()"
+        ],
+        [
+          " const valid=preset630(tab,works,{...local,profiles18:undefined})",
+          " const valid=tab==='Estante'?shelfValues21(works,local,grouped207(core.settings)).out:preset630(tab,works,{...local,profiles18:undefined})"
+        ],
+        [
+          "['creator','Por Autoria'],['score','Nota']",
+          "['creator','Por Autoria'],['type','Por Tipo'],['score','Nota']"
+        ],
+        [
+          " if(sort==='score'||sort==='high'||sort==='low'){",
+          " if(sort==='type'){\n  const keys=new Map()\n  for(const x of rows){\n   const source=x.m.type==='collection'?matches.find(w=>w.m.collection===x.f.path)?.m||x.m:x.m\n   keys.set(x,[authorSections203.indexOf(authorSection203(source)),screenLabel21(source)||''])\n  }\n  rows.sort((a,b)=>keys.get(a)[0]-keys.get(b)[0]||collator214.compare(keys.get(a)[1],keys.get(b)[1])||az(a,b))\n }\n if(sort==='score'||sort==='high'||sort==='low'){"
+        ],
+        [
+          " for(const name of shelves){\n const list=formats.filter(f=>shelf(f)===name)",
+          " for(const name of authorSections203){\n const list=formats.filter(f=>authorSection203({format:f})===name)"
+        ],
+        [
+          " if(platforms&&name==='Ludoteca'){",
+          " if(platforms&&name==='Jogos'){"
+        ],
+        [
+          " const go=(t,path,ongoing=false)=>{delete p.person160;",
+          " const go=(t,path,ongoing=false,override)=>{delete p.person160;"
+        ],
+        [
+          " const defaults=preset630(t,works,this.settings.filters630,undefined,groups)",
+          " const defaults=preset630(t,works,override||this.settings.filters630,undefined,groups)"
+        ],
+        [
+          " cal.onclick=()=>{Object.assign(p,{mode9:'Dia',date9:today,kind9:'Todos',timelineFormat:'',timelineOrder:false,timelineQ:''});go('Cronologia')};",
+          " cal.onclick=()=>go('Cronologia',null,false,{span630:'Hoje'});"
+        ],
+        [
+          "const format=x=>(x.m.type==='work'?x:lookup(x.m.work))?.m.format||''",
+          "const format=x=>screenLabel21((x.m.type==='work'?x:lookup(x.m.work))?.m||{})||''"
+        ],
+        [
+          " sort.removeAttribute('title');if(key==='timeline'&&sort.value===modes[2])sort.title='Por formato em cada dia'",
+          " sort.removeAttribute('title')"
+        ],
+        [
+          "quietField657(catSel,'Categoria')",
+          "quietField657(catSel,'Tipo')"
+        ],
+        [
+          "['Todas',...shelves,...Object.keys(categories).filter(c=>true)]",
+          "['Todas',...authorSections203]"
+        ],
+        [
+          "(shelves.includes(p.cat7)?shelf(x.m.format)!==p.cat7:(x.m.category||categoryOf(x.m.format))!==p.cat7)",
+          "authorSection203(x.m)!==p.cat7"
+        ],
+        [
+          "plot('Obras com Registro',['Literatura','Quadrinhos','Cinema','Séries','Jogos','Música','Podcasts','Vídeos','Outros'].map(cat=>[cat,[...seen].filter(w=>(w.m.category||categoryOf(w.m.format))===cat).length,mediaIcons[cat]?.[1]||P]).filter(r=>r[1]));\n",
+          "plot('Obras com Registro',authorSections203.map(name=>[name,[...seen].filter(w=>authorSection203(w.m)===name).length,oracleTypes206[name]?.[1]||P]).filter(r=>r[1]));\n"
+        ],
+        [
+          "function groupFormats1713(works,collections){\n const paths=collections&&new Set(collections.map(c=>c.f.path))\n return [...new Set([...(collections||[]),...works.filter(w=>w.m.collection&&(!paths||paths.has(w.m.collection)))].map(w=>w.m.format).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'))\n}\n",
+          "function groupKinds21(m,vs){\n const labels=[...new Set(vs.map(x=>screenLabel21(x.m)).filter(Boolean))]\n if(m.format&&!vs.some(x=>x.m.format===m.format))labels.unshift(screenLabel21(m))\n return labels\n}\nfunction groupFormats1713(works,collections){\n const by=new Map()\n for(const x of works)if(x.m.collection){\n  if(!by.has(x.m.collection))by.set(x.m.collection,[])\n  by.get(x.m.collection).push(x)\n }\n const labels=collections?collections.flatMap(x=>groupKinds21(x.m,by.get(x.f.path)||[])):[...by.values()].flatMap(vs=>groupKinds21({},vs))\n return [...new Set(labels)].sort(collator214.compare)\n}\n"
+        ],
+        [
+          "x.m.format===kind.value||vs.some(w=>w.m.format===kind.value)",
+          "groupKinds21(x.m,vs).includes(kind.value)"
+        ],
+        [
+          "(a.x.m.format||a.vs[0]?.m.format||'').localeCompare(b.x.m.format||b.vs[0]?.m.format||'','pt-BR')",
+          "collator214.compare(groupKinds21(a.x.m,a.vs)[0]||'',groupKinds21(b.x.m,b.vs)[0]||'')"
+        ],
+        [
+          "preset630('Estante',[],{shelf:'Cinemateca'}).shelf==='Cinemateca'",
+          "preset630('Estante',[],{shelf:'Cinemateca'}).shelf==='Filmes'"
+        ],
+        [
+          "function watchMatch201(m){\n return m.watchlist===true&&!m.phExample161&&shelf(m.format)==='Cinemateca'&&![states[1],states[4]].includes(m.status)\n}\n",
+          ""
+        ],
+        [
+          "function watch200(core,host,f,m){\n let checked=!!m.watchlist\n const toggle=button(host,checked?'Na lista · Quero assistir':'Quero assistir',async()=>{\n  if(toggle.disabled)return\n  toggle.disabled=true\n  try{\n   await core.app.fileManager.processFrontMatter(f,d=>{\n    if(!['work','obra'].includes(d.type)||d.phExample161||format124(d.format||d.midia)!==m.format||(d.title||d.titulo)!==m.title||!!d.watchlist!==checked)throw Error('A ficha mudou. Reabra para conferir.')\n    d.watchlist=!checked\n   })\n   checked=!checked\n   toggle.setText(checked?'Na lista · Quero assistir':'Quero assistir')\n   toggle.setAttribute('aria-pressed',String(checked));core.refresh()\n  }catch(e){new Notice(e.message)}finally{toggle.disabled=false}\n })\n toggle.addClass('watch200');toggle.setAttribute('aria-pressed',String(!!m.watchlist))\n}\n",
+          ""
+        ],
+        [
+          ".ph-home button.watch200{margin:8px 0 0!important}\n.ph-home button.watch200[aria-pressed=true]{\n color:var(--ph-action200)!important;background:color-mix(in srgb,var(--ph-action200) 9%,transparent)!important;border-color:color-mix(in srgb,var(--ph-action200) 40%,transparent)!important}\n",
+          ""
+        ],
+        [
+          ".ph-home button.watch200,.ph-form-modal button.brief200{\n",
+          ".ph-form-modal button.brief200{\n"
+        ],
+        [
+          ",.ph-home button.watch200:focus-visible{",
+          "{"
+        ],
+        [
+          ",.ph-home button.watch200,.ph-form-modal button.brief200{",
+          ",.ph-form-modal button.brief200{"
+        ],
+        [
+          ".ph-home .ph-hero button.watch200{vertical-align:middle}\n",
+          ""
+        ],
+        [
+          " if(status==='watch201')return watchMatch201(m)\n",
+          ""
+        ],
+        [
+          " if(!m.phExample161&&shelf(m.format)==='Cinemateca'&&(m.status!==states[1]||m.watchlist))watch200(this,info,f,m)\n",
+          ""
+        ],
+        [
+          " if(m.editionNote200)info.createDiv({cls:'edition200',text:m.editionNote200})\n",
+          ""
+        ],
+        [
+          " ['Quero assistir exclui conclusões',()=>watchMatch201({watchlist:true,format:'Filme',status:'Pendente'})&&!watchMatch201({watchlist:true,format:'Filme',status:'Concluído'})],\n",
+          ""
+        ],
+        [
+          "if(!(Number(m.total)>0)&&!m.editionPending200)missing.push('total de páginas')",
+          "if(!(Number(m.total)>0))missing.push('total de páginas')"
+        ],
+        [
+          " ['Abas de autoria',",
+          " ['Estante · anime por metadados',()=>matchesShelf21({format:'Filme',anime174:true},{shelf:'Anime',format8:'Filme'})&&!matchesShelf21({format:'Filme',anime174:true},{shelf:'Filmes'})&&matchesShelf21({format:'Série'},{shelf:'Filmes'})],\n ['Estante · filtros independentes',()=>{const src=settings21({shelf:'Biblioteca',collection:'Tenho',sort8:'creator',profiles18:{Estante:{Cinemateca:{format8:'Anime',status:'watch201'}}}});return preset630('Estante',[],src).shelf==='Livros'&&preset630('Estante',[],{...src,shelf:'Quadrinhos'}).collection==='Tenho'&&preset630('Estante',[],{...src,shelf:'Filmes'}).format8===''&&preset630('Estante',[],{...src,shelf:'Anime'}).status===''}],\n ['Estante · acervo',()=>!show25({format:'Filme'},'Wishlist')&&show25({format:'Jogo',wishlist:true},'Wishlist')&&!show25({format:'Livro',wishlist:true},'Tenho')],\n ['Estante · plataforma e formato',()=>{const p=preset630('Estante',[],{shelf:'Ludoteca',platform15:'Steam',format8:'Livro'});return p.shelf==='Jogos'&&p.platform15==='Steam'&&!p.format8&&matchesShelf21({format:'Jogo',platform:'Steam'},p)}],\n ['Abas de autoria',"
+        ],
+        [
+          "function animeCard215(full,series){\n const prefix=String(series||'').trim(),name=String(full||'').trim()\n if(!prefix||name.slice(0,prefix.length).toLowerCase()!==prefix.toLowerCase())return full\n const rest=name.slice(prefix.length)\n if(!/^[\\s:：·–—-]/.test(rest))return full\n const suffix=rest.replace(/^[\\s:：·–—-]+/,'')\n return suffix&&!/^\\d+$/.test(suffix)?suffix:full\n}\n",
+          "function posterTitle21(label,volume,anime){\n return !anime&&volume&&!volume150(label).volume?label+' · Vol. '+volume:label\n}\n"
+        ],
+        [
+          "const posters1517=(results,inCollection=false,animeTitle='')=>{",
+          "const posters1517=(results,inCollection=false,anime=false)=>{"
+        ],
+        [
+          "posters1517(root,true,anime215?title(x):'')",
+          "posters1517(root,true,anime215)"
+        ],
+        [
+          " const label=title(x)\n const heading=animeTitle?animeCard215(label,animeTitle):inCollection&&m.volume&&!volume150(label).volume?label+' · Vol. '+m.volume:label\n copy.createEl('strong',{text:heading})\n",
+          " if(anime)copy.addClass('anime21')\n copy.createEl('strong',{text:posterTitle21(title(x),inCollection&&m.volume,anime)})\n"
+        ],
+        [
+          " .ph-home .poster158 .foot158{margin:auto",
+          " .ph-home .poster158 .copy158.anime21{padding:5px 1px 4px;gap:1px}\n .ph-home .poster158 .copy158.anime21 strong{-webkit-line-clamp:3;font-size:12px;line-height:13.5px}\n .ph-home .poster158 .foot158{margin:auto"
+        ],
+        [
+          " ['Anime · subtítulos na coleção',()=>animeCard215('Aurora Kai','Aurora')==='Kai'&&animeCard215('Aurora: Noite','Aurora')==='Noite'&&animeCard215('Aurora','Aurora')==='Aurora'&&animeCard215('Auroras','Aurora')==='Auroras'&&animeCard215('Aurora 2','Aurora')==='Aurora 2'],\n",
+          " ['Anime · títulos completos na coleção',()=>posterTitle21('Aurora Kai',3,true)==='Aurora Kai'&&posterTitle21('Aurora: Noite',2,true)==='Aurora: Noite'&&posterTitle21('Aurora',1,false)==='Aurora · Vol. 1'&&posterTitle21('Aurora Vol. 2',2,false)==='Aurora Vol. 2'],\n"
+        ],
+        [
+          " const b=bar();b.addClass('p9-shelves');const chosen=p.shelf||'Todas';",
+          " const b=bar();b.addClass('authorShelves1713');b.addClass('shelfTabs21')\n b.setAttribute('role','group');quietField657(b,'Estante por tipo')\n let groupOn207=grouped207(this.settings)\n const current21=shelfValues21(works,p,groupOn207)\n Object.assign(p,current21.out)\n const chosen=p.shelf"
+        ],
+        [
+          "const picker126=action(b,'users',",
+          " allKey.setAttribute('aria-pressed',String(chosen==='Todas'))\n for(const name of authorSections203)button(b,name,()=>change(name),chosen===name).setAttribute('aria-pressed',String(chosen===name))\n const bar21=bar();bar21.addClass('shelfTools21')\nconst picker126=action(bar21,'users',"
+        ],
+        [
+          " for(const name of shelves)button(b,name,()=>change(name),chosen===name);\n",
+          ""
+        ],
+        [
+          " const search207=b.createDiv({cls:'shelfSearch207'})\n let groupOn207=grouped207(this.settings)",
+          " const search207=bar21.createDiv({cls:'shelfSearch207'})"
+        ],
+        [
+          " const dropdown=(label,options,value,fn)=>{\n const sel=filters.createEl('select');quietField657(sel,label);sel.addClass('p8-'+label);\n if(label==='Formato'){sel.createEl('option',{value:'',text:label});formatOptions14(sel,options.slice(1).map(o=>o[0]),true)}else for(const [v,text] of options)sel.createEl('option',{value:v,text});sel.value=value;sel.onchange=()=>fn(sel.value)\n tint633(sel,shelfBase633[{'Ordem':'sort8','Acervo':'collection','Formato':'format8','Situação':'status','Categoria':'category','Plataforma':'platform15'}[label]])\n };\ndropdown('Ordem',shelfSort214(first162),p.sort8||'fav',v=>{p.sort8=v;redraw()});\n if(shelf25(chosen))dropdown('Acervo',[['Todos','Acervo'],['Tenho','Tenho'],['Wishlist','Wishlist']],p.collection||'Todos',v=>{p.collection=v;redraw()});if(chosen!=='Ludoteca')dropdown('Formato',[['','Formato'],...media.filter(fmt=>(chosen==='Todas'||shelf(fmt)===chosen)&&(!p.category||p.category==='Tudo'||categoryOf(fmt)===p.category)).map(fmt=>[fmt,present(fmt)])],p.format8||'',v=>{p.format8=v;redraw()});\n if(!groupOn207&&p.status===current209)p.status=''\n const options=(groupOn207?collectionStates209():stateOrder125).map(s=>[s,s]);\n if(chosen==='Cinemateca')options.push(['watch201','Quero assistir'])\n dropdown('Situação',[['','Situação'],...options],p.status||'',v=>{p.status=v;p.finished='';redraw()});\n const cats=Object.keys(categories).filter(c=>chosen==='Todas'||categories[c].some(fmt=>shelf(fmt)===chosen));\n if(cats.length>1)dropdown('Categoria',[['Tudo','Categoria'],...cats.map(c=>[c,c==='Literatura'&&chosen==='Fonoteca'?'Audiolivros':c])],p.category||'Tudo',v=>{p.category=v;if(v!=='Tudo'&&p.format8&&categoryOf(platforms15.includes(p.format8)?'Jogo':p.format8)!==v)p.format8='';redraw()});\nelse dropdown('Plataforma',[['','Plataforma'],...platforms15.map(v=>[v,v])],p.platform15||'',v=>{p.platform15=v;redraw()});\nfilters.addClass('v-filters');filters.addClass('filter160');toggle160(filters,'favShelf160')\n",
+          " filters.addClass('shelfFields21')\n for(const [key,label,choices] of current21.fields){\n  if(key==='shelf'||key==='favShelf160')continue\n  const sel=filters.createEl('select');quietField657(sel,label);sel.addClass('p8-'+label)\n  for(const [i,choice] of choices.entries()){\n   const [value,text]=pair630(choice)\n   sel.createEl('option',{value,text:!i&&key!=='sort8'?label:text})\n  }\n  sel.value=p[key]\n  sel.onchange=()=>{\n   p[key]=sel.value;p.limit=this.size\n   if(key==='status')p.finished=''\n   redraw()\n  }\n  tint633(sel,shelfBase633[key])\n }\n filters.style.setProperty('--fields21',String(filters.childElementCount))\n toggle160(bar21,'favShelf160')\n"
+        ],
+        [
+          "const reset=action(filters,'rotate-ccw','Limpar Filtros'",
+          "const reset=action(bar21,'rotate-ccw','Limpar Filtros'"
+        ],
+        [
+          " const matched207=works.filter(x=>(!p.favShelf160||favorite(x)||(index207?.has(x.m.collection)&&favorite(index207.get(x.m.collection).group)))&&(!p.author126||people.get(idx177.key(p.author126))?.books.includes(x))&&fits(x,p.query9)&&(chosen!=='Ludoteca'||!p.platform15||p.platform15===x.m.platform)&&(!p.format8||x.m.format===p.format8||game(x.m.format)&&x.m.platform===p.format8)&&(chosen==='Todas'||shelf(x.m.format)===chosen)&&(matchStatus209(x.m,p.status,index207))&&(!p.finished||x.m.status==='Concluído'&&String(x.m.date).startsWith(p.finished))&&(!p.category||p.category==='Tudo'||p.category===x.m.category)&&show25(x.m,p.collection));\n",
+          " const matched207=works.filter(x=>matchesShelf21(x.m,p)&&\n   (!p.favShelf160||favorite(x)||(index207?.has(x.m.collection)&&favorite(index207.get(x.m.collection).group)))&&\n   (!p.author126||people.get(idx177.key(p.author126))?.books.includes(x))&&fits(x,p.query9)&&\n   matchStatus209(x.m,p.status,index207)&&(!p.finished||x.m.status==='Concluído'&&String(x.m.date).startsWith(p.finished)))\n"
+        ],
+        [
+          "const authors=()=>{\n const d=dialog('Autores e Criadores')",
+          "const authors=()=>{\n const groups207Cached21=grouped207(this.settings)?groups207(works,lookup):null\n const visible=works.filter(x=>matchesShelf21(x.m,p)&&matchStatus209(x.m,p.status,groups207Cached21))\n const inShelf=new Set(visible)\n const d=dialog('Autores e Criadores')"
+        ],
+        [
+          "for(const {name,books} of [...people.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt')))if(matchesText",
+          "for(const {name,books,m} of [...people.values()].map(a=>({...a,books:a.books.filter(x=>inShelf.has(x))})).filter(a=>a.books.length).sort((a,b)=>a.name.localeCompare(b.name,'pt')))if(matchesText"
+        ],
+        [
+          "books.length+' obras','user-round',P,()=>{d.close();p.author126=name;",
+          "books.length+' obras',m?.organization?'building-2':'user-round',P,()=>{d.close();p.author126=name;"
+        ],
+        [
+          ".ph-home .ph-bar.p9-shelves .shelfSearch207{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:5px;min-width:0}\n.ph-home .ph-bar.p9-shelves .shelfSearch207 input.p9-search{grid-column:2!important;min-width:0;width:100%}\n.ph-home .ph-bar.p9-shelves button.group207[aria-pressed=true]{--ph-ink:#71bba8;color:#71bba8!important;border-color:#71bba8!important}\n@container(max-width:590px){\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves>.shelfSearch207{grid-column:1/-1!important}\n}\n@container(max-width:425px){\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves{grid-template-columns:26px repeat(2,minmax(0,1fr))!important}\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves>button{grid-area:auto!important}\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves>button:nth-of-type(2){grid-area:2/1!important}\n}\n@media(max-width:600px){\n .ph-home.ph-home.ph-home .ph-bar.p9-shelves>.shelfSearch207{grid-column:1/-1!important}\n}\n@container(max-width:553px){\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160{grid-template-columns:repeat(2,minmax(0,1fr)) var(--mini207,24px)!important;gap:5px!important}\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>select{grid-area:auto!important}\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160:has(>select:last-of-type:nth-of-type(odd))>select:first-of-type{grid-column:span 2!important}\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>button:first-of-type{grid-area:1/3!important}\n .ph-home.ph-home.ph-home .ph-bar.v-filters.filter160>button:last-of-type{grid-area:2/3!important}\n}\n.ph-home .ph-bar.v-filters.filter160{grid-template-columns:minmax(138px,1.52fr) repeat(4,minmax(0,1fr)) 24px 24px!important}\n.ph-home.ph-home .ph-bar.ph-bar select[data-default633=\"true\"]{color:var(--text-muted)!important}\n.ph-home.ph-home .ph-bar.ph-bar select[data-default633=\"false\"]{color:var(--text-normal)!important}\n.ph-home .ph-bar.v-filters.filter160>button{grid-column:auto!important}\n@container(max-width:553px){.ph-home .ph-bar.v-filters.filter160{grid-template-columns:repeat(3,minmax(0,1fr)) 24px!important}.ph-home .ph-bar.v-filters.filter160>select:nth-child(5){grid-column:span 2}}\n.ph-home .ph-bar.v-filters.filter160:has(>button:nth-child(5)){\n grid-template-columns:minmax(138px,1.52fr) repeat(3,minmax(0,1fr)) 24px 24px!important;\n align-items:center\n}\n.ph-home .ph-bar.v-filters.filter160:has(>button:nth-child(5))>select{\n grid-column:auto!important;width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box\n}\n@container(max-width:553px){\n .ph-home .ph-bar.v-filters.filter160:has(>button:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr)) 24px!important}\n .ph-home .ph-bar.v-filters.filter160>button:nth-child(5){grid-area:1/3!important}\n .ph-home .ph-bar.v-filters.filter160>button:nth-child(5)+button{grid-area:2/3!important}\n}\n",
+          ".ph-home .ph-bar.shelfTabs21{margin-block:10px 5px}\n.ph-home.ph-home .ph-bar.shelfTools21,.ph-home.ph-home .ph-bar.shelfFields21{\n display:grid!important;gap:5px!important;min-width:0;align-items:center;margin-block:5px!important;--tool21:26px}\n.ph-home.ph-home .ph-bar.shelfTools21{grid-template-columns:var(--tool21) minmax(0,1fr) repeat(2,var(--tool21))!important}\n.ph-home .shelfTools21 .shelfSearch207{display:grid;grid-template-columns:var(--tool21) minmax(0,1fr);align-items:center;gap:5px;min-width:0}\n.ph-home.ph-home .shelfTools21 button.ph-action{width:var(--tool21)!important;min-width:0!important;height:var(--tool21)!important;max-height:none!important;max-width:none!important;margin:0!important;padding:0!important}\n.ph-home .shelfTools21 button[aria-pressed=true]:not(.echo-star){--ph-ink:#71bba8;color:#71bba8!important;border-color:#71bba8!important}\n.ph-home .shelfTools21 input.p9-search{grid-column:2!important;min-width:0;width:100%!important;height:var(--tool21)!important;box-sizing:border-box}\n.ph-home .shelfTools21 input.byAuthor128::placeholder{color:#71bba8!important}\n.ph-home.ph-home .ph-bar.shelfFields21{grid-template-columns:minmax(0,1.24fr) repeat(calc(var(--fields21) - 1),minmax(0,1fr))!important;margin-block-end:18px!important}\n.ph-home.ph-home .ph-bar.shelfFields21>select{grid-area:auto!important;min-width:0!important;max-width:none!important;width:100%!important;height:var(--tool21)!important;box-sizing:border-box;text-overflow:ellipsis;padding-inline:8px 20px!important}\n@container(max-width:550px){\n .ph-home.ph-home .ph-bar.shelfFields21{grid-template-columns:repeat(2,minmax(0,1fr))!important}\n .ph-home.ph-home .ph-bar.shelfFields21>select:first-child:nth-last-child(odd){grid-column:1/-1!important}\n}\n@media(max-width:600px){\n .ph-home.ph-home .ph-bar.shelfTools21,.ph-home.ph-home .ph-bar.shelfFields21{--tool21:36px}\n}\n"
+        ],
+        [
+          " const pending200=rows.filter(({m})=>m.editionPending200||m.portraitUnknown200)\n if(pending200.length){\n const reminder=root.createEl('details',{cls:'later661'})\n reminder.createEl('summary',{text:'A confirmar · '+pending200.length})\n for(const {m,f} of pending200){\n const row=reminder.createDiv(),info=row.createDiv()\n info.createEl('strong',{text:m.title||f.basename})\n info.createEl('small',{text:m.editionNote200||'Aguardando confirmação'})\n button(row,'Abrir',()=>{box.close();core.openNative(f)})\n }\n }\n",
+          ""
+        ],
+        [
+          "const same=(a,b)=>a.path===b.path&&a.reason===b.reason",
+          "const same=(a,b)=>a.path===b.path&&a.reason===b.reason&&(!a.fields||!b.fields||a.fields===b.fields)"
+        ],
+        [
+          " const paused=pending().find(i=>same(i,issue))",
+          " if(person)issue.fields=text\n const paused=pending().find(i=>same(i,issue))"
+        ],
+        [
+          "text:issue.reason+' · até '",
+          "text:(issue.fields||issue.reason)+' · até '"
+        ],
+        [
+          " if(text!=='Sem sinopse'&&!person){\n const pause=button(actions,'',()=>chooseDelay([issue]))",
+          " const pause=button(actions,'',()=>chooseDelay([issue]))"
+        ],
+        [
+          "quiet657(pause,'Adiar aviso · '+name)\n }",
+          "quiet657(pause,'Adiar aviso · '+name)"
+        ],
+        [
+          " check.remove();run.remove()\n actionPreview177(",
+          " check.remove();run.remove();pause.remove()\n actionPreview177("
+        ],
+        [
+          " solve.title=manual33?manual33+' para revisão manual. Selecione para adiar.':''",
+          " if(manual33)solve.setAttribute('aria-description',manual33+' para revisão manual. Selecione para adiar.')\n else solve.removeAttribute('aria-description')"
+        ],
+        [
+          " const safe=h=>{\n if(id)return isbnBR(h.isbn)===id",
+          " const printed21=type==='work'&&unit(m.format)==='Páginas'&&(missing.includes('total de páginas')||missing.includes('capa'))\n if(printed21&&m.isbn&&!id)throw Error('Confira o ISBN na ficha antes de buscar a edição.')\n const safe=h=>{\n if(printed21){\n  const candidate=isbnBR(h.isbn),parsed=volume150(h.title)\n  if(!candidate||id&&candidate!==id)return false\n  if(!id&&(!folded(m.publisher)||!folded(h.publisher)))return false\n  if(m.publisher&&h.publisher&&signature30(case178(m.publisher,'publisher'))!==signature30(case178(h.publisher,'publisher')))return false\n  if(h.volume&&Number(h.volume)!==volume||parsed.volume&&Number(parsed.volume)!==volume)return false\n  if(m.title&&h.title&&!related171(parsed.collection||h.title,volume150(title).collection||title))return false\n  if(m.total&&h.total&&Number(m.total)!==Number(h.total))return false\n  if(h.format&&unit(h.format)!==unit(m.format))return false\n  if(authors.length&&h.author&&!authors.every(a=>authorsOf(h.author).some(b=>norm(a)===norm(b))))return false\n  const a=launch(m.release),b=launch(h.release)\n  if(a&&b&&!a.startsWith(b)&&!b.startsWith(a))return false\n }\n if(id)return isbnBR(h.isbn)===id"
+        ],
+        [
+          " const data=ids.size?hits.filter(h=>isbnBR(h.isbn)):hits",
+          " if(printed21&&ids.size&&rows.some(x=>x.f!==f&&x.m.type==='work'&&ids.has(isbnBR(x.m.isbn))))throw Error('ISBN já usado por outra obra. Confira a edição na ficha.')\n const data=ids.size?hits.filter(h=>isbnBR(h.isbn)):hits"
+        ],
+        [
+          "else{mark.remove();detail.setText('Falta preencher · '+left.join(', '));core.refresh()}",
+          "else{mark.remove();issue.fields='Falta preencher · '+left.join(', ');detail.setText(issue.fields);core.refresh()}"
+        ],
+        [
+          " const filled=(report.before||[]).filter(label=>!left.includes(label))",
+          " if(!by.get(f?.path)?.m.organization)issue.fields='Falta preencher · '+left.join(', ')\n const filled=(report.before||[]).filter(label=>!left.includes(label))"
+        ],
+        [
+          "function labels32(format){",
+          "const screen21=f=>['Filme','Curta','Série','Minissérie'].includes(f)\nconst screenChoice21=m=>m.anime174===false?'Filmes':m.anime174===true&&!m.animeAuto21?'Anime':''\nconst screenEvidence21=m=>m.anime174===true||Number(m.mal174)>0||animeScreen203({format:'Filme',tags:m.tags,genre:m.genre,genres:m.genres,category:m.category})\nfunction screenSave21(m,choice,auto){\n delete m.anime174\n delete m.animeAuto21\n if(!screen21(m.format))return\n if(choice==='Anime'||choice==='Filmes')m.anime174=choice==='Anime'\n else if(auto){m.anime174=true;m.animeAuto21=true}\n}\nfunction screenPicker21(row,m,read){\n const field=formField(row,'Aba na Estante',screenChoice21(m),[['','Automática'],['Anime','Anime'],['Filmes','Filmes']])\n const refresh=()=>{\n  const info=read()\n  row.style.setProperty('display',screen21(info.format)?'grid':'none','important')\n  if(screen21(info.format))field.options[0].textContent='Auto · '+authorSection203({...info,anime174:info.animeAuto21?true:undefined})\n }\n field.addEventListener('change',refresh)\n field.refresh21=refresh\n refresh()\n return field\n}\nfunction screenLabel21(m){\n return screen21(m.format)&&animeScreen203(m)?m.format+' de anime':m.format\n}\nfunction labels32(format){"
+        ],
+        [
+          " let gameTitle202=previous671",
+          " let picker21,auto21={value:m.animeAuto21?'1':''}\n const selectedScreen21=item=>{\n  if(!picker21||!screen21(format.value)||!item.title||![item.title,item.original,...(item.names33||[])].some(t=>t&&words1710(t)===words1710(title.value)))return\n  if(screenEvidence21(item))auto21.value='1'\n  else if(words1710(item.title)!==words1710(previous671||''))auto21.value=''\n  picker21.refresh21()\n }\n let gameTitle202=previous671"
+        ],
+        [
+          "format.onchange=()=>{config();checkAcervo()};checkAcervo();addPlatform();",
+          "format.onchange=()=>{config();checkAcervo();picker21?.refresh21()};checkAcervo();addPlatform();"
+        ],
+        [
+          "const details121=()=>({selectedGame202,",
+          "const pickerRow21=row('wide')\npicker21=screenPicker21(pickerRow21,m,()=>({...m,title:title.value,format:format.value,release:launch(release.value),publisher:publisher.value,animeAuto21:!!auto21.value}))\nfor(const el of [title,release,publisher])el.addEventListener('input',picker21.refresh21)\nconst details121=()=>({selectedGame202,"
+        ],
+        [
+          "const details121=()=>({selectedGame202,",
+          "const details121=()=>({selectedGame202,selectedScreen21,"
+        ],
+        [
+          "   selectedGame202(item)",
+          "   selectedGame202(item)\n   selectedScreen21(item)"
+        ],
+        [
+          "   cover.set('');this.persist?.()",
+          "   picker21.refresh21();cover.set('');this.persist?.()"
+        ],
+        [
+          " edition154.append(pub,isbn.parentElement.parentElement,",
+          " edition154.append(pub,pickerRow21,isbn.parentElement.parentElement,"
+        ],
+        [
+          "const inputs=()=>({diaryType176,collectionMode209,format,",
+          "const inputs=()=>({diaryType176,collectionMode209,picker21,auto21:picker21&&auto21,format,"
+        ],
+        [
+          " locked=!!t.locked;repeat=t.repeat;",
+          " picker21?.refresh21()\n locked=!!t.locked;repeat=t.repeat;"
+        ],
+        [
+          " delete m.url;if(!f){if(m.collection",
+          " screenSave21(m,picker21.value,!!auto21.value)\n delete m.url;if(!f){if(m.collection"
+        ],
+        [
+          " const format=fmt||(m.anime174?'Anime':mediaSources1710[key])",
+          " if(key==='ani31'&&['Filme','Curta'].includes(fmt)&&!m.movie34)return\n const format=key==='ani31'&&m.movie34?(fmt==='Curta'?'Curta':'Filme'):fmt||(m.anime174?'Anime':mediaSources1710[key])"
+        ],
+        [
+          " if(key==='tv'&&!m.animation174)return",
+          " if(!['ani31','anime174'].includes(key)&&!m.anime174)return"
+        ],
+        [
+          "if(!id&&fmt==='Anime')keys.unshift('ani31','anime174')",
+          "if(!id&&fmt==='Anime')keys.unshift('ani31','anime174')\n else if(!id&&(['Filme','Curta'].includes(fmt)||!fmt&&(interactive||cross)))keys.unshift('ani31')"
+        ],
+        [
+          " Object.assign(same,best,{original:best.original||extra.original,",
+          " Object.assign(same,best,{anime174:best.anime174||extra.anime174,movie34:best.movie34||extra.movie34,original:best.original||extra.original,"
+        ],
+        [
+          " if(info.format==='Anime')m={...m,format:'Anime',publisher:m.studio174||m.publisher||''}",
+          " if(info.format==='Anime'&&m.movie34)return\n if(info.format==='Anime')m={...m,format:'Anime',publisher:m.studio174||m.publisher||''}"
+        ],
+        [
+          " if(use.some(e=>e.key==='title'))info.selectedGame202?.(item.meta)",
+          " if(use.some(e=>e.key!=='art'))info.selectedScreen21?.(item.meta)\n if(use.some(e=>e.key==='title'))info.selectedGame202?.(item.meta)"
+        ],
+        [
+          " const values={title:read(o.titulo??o.title)",
+          " const details21=seed150(o)\n if(details21.format)meta.format=details21.format\n if(details21.genre)meta.genre=details21.genre\n if(details21.anime174!=null)meta.anime174=details21.anime174\n const values={title:read(o.titulo??o.title)"
+        ],
+        [
+          "publisher:read(o.editora??o.publisher),release:launch(read(",
+          "publisher:read(o.editora??o.publisher??o.estudio??o['estúdio']),release:launch(read("
+        ],
+        [
+          " const format=get('formato','format','tipo','type','media')",
+          " const raw21=get('formato','format','tipo','type','media')\n const film21=({'filme de anime':'Filme','filme anime':'Filme','anime movie':'Filme','anime film':'Filme','curta de anime':'Curta'})[brWords(raw21)]\n const format=film21||raw21,mark21=brWords(get('aba','anime','anime174'))\n const anime174=['filmes','false','nao','0'].includes(mark21)?false:film21||['anime','true','sim','1'].includes(mark21)?true:undefined"
+        ],
+        [
+          "return {title,isbn,author,format,collection,groupTotal,volume:get('volume','vol'),publisher:case178(get('publisher','editora','estudio'),'publisher'),",
+          "return {title,isbn,author,format,...(anime174!=null?{anime174}:{}),collection,groupTotal,volume:get('volume','vol','ordem'),publisher:case178(get('publisher','editora','estudio','studio'),'publisher'),"
+        ],
+        [
+          "genre:get('genero','genre','categoria','category'),acervo:",
+          "genre:get('genero','genre','categoria','category','tags'),acervo:"
+        ],
+        [
+          " const format=media.find(f=>brWords(f)===brWords(seed.format||''))||type150(hit)||type150(seed)||'Livro'",
+          " const format=hit.movie34&&brWords(seed.format||'')==='anime'?'Filme':media.find(f=>brWords(f)===brWords(seed.format||''))||type150(hit)||type150(seed)||'Livro'"
+        ],
+        [
+          " const filmAnime=['Filme','Curta'].includes(format)&&(hit.anime174===true||seed.anime174===true||Number(take('mal174'))>0||animeScreen203({format,genre:take('genre')}))\n ",
+          " const screenMeta21={format}\n screenSave21(screenMeta21,screenChoice21(seed),screenEvidence21(seed)||screenEvidence21(hit))\n "
+        ],
+        [
+          "...(filmAnime?{anime174:true}:{}),",
+          "...screenMeta21,"
+        ],
+        [
+          " if(['Filme','Curta'].includes(m.format)&&m.anime174===true)x.anime174=true",
+          " screenSave21(x,screenChoice21(m),m.animeAuto21)"
+        ],
+        [
+          " const b=row(area,'1fr 1fr');field(b,'isbn','ISBN');",
+          " const auto21=!!m.animeAuto21\n const picker21=screenPicker21(row(area,'1fr'),m,()=>({...m,release:launch(m.release),animeAuto21:auto21}))\n master(picker21,'select')\n const b=row(area,'1fr 1fr');field(b,'isbn','ISBN');"
+        ],
+        [
+          " hint.setText(categoryOf(m.format)+' · '+m.format+",
+          " screenSave21(m,picker21.value,auto21)\n picker21.refresh21()\n hint.setText(authorSection203(m)+' · '+m.format+"
+        ],
+        [
+          " field(fields,'title','Título');const author174=field(fields,'author',",
+          " const title21=field(fields,'title','Título');const author174=field(fields,'author',"
+        ],
+        [
+          " for(const n of [fmt,ac,collection])n.addEventListener('change',update)",
+          " for(const n of [fmt,ac,collection,picker21,publisher32,title21])n.addEventListener('change',update)"
+        ],
+        [
+          " if(m.title!==original174){delete m.anime174;delete m.tv174;",
+          " if(m.title!==original174){if(!picker21.value&&words1710(m.title)!==words1710(original174))screenSave21(m,'',false);delete m.tv174;"
+        ],
+        [
+          "small(card,[m.format,m.publisher,m.release].filter(Boolean)",
+          "small(card,[screenLabel21(m),m.publisher,m.release].filter(Boolean)"
+        ],
+        [
+          "small(detail,[m.format,m.publisher,collect(m.format)",
+          "small(detail,[screenLabel21(m),m.publisher,collect(m.format)"
+        ],
+        [
+          "small(info,[m.format,m.publisher,m.release?.split",
+          "small(info,[screenLabel21(m),m.publisher,m.release?.split"
+        ],
+        [
+          " ['Filme de anime',()=>",
+          " ['Importar um novo filme de anime',()=>{const m=draft150(seed150({titulo:'A Caverna Azul',formato:'Filme de anime'}));return m.format==='Filme'&&authorSection203(m)==='Anime'&&!unit(m.format)}],\n ['Escolha de aba preservada',()=>{const m=draft150(seed150({titulo:'Viajantes',formato:'Filme',aba:'Filmes'}),{anime174:true});return m.anime174===false&&authorSection203(m)==='Filmes'}],\n ['Filme na busca de anime',()=>{const m=draft150({format:'Anime'},{title:'A Nave',format:'Filme',movie34:true,anime174:true});return m.format==='Filme'&&m.animeAuto21&&authorSection203(m)==='Anime'}],\n ['Filme de anime',()=>"
+        ],
+        [
+          "strip.style.cssText='flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;",
+          "strip.addClass('profileTabs21');strip.style.cssText='flex:1 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;"
+        ],
+        [
+          ".ph-home .ph-bar.shelfTabs21{margin-block:",
+          " .ph-home .profileTabs21>button{width:100%!important;max-width:none!important;font-size:11.5px!important;white-space:nowrap!important}\n @container(max-width:586px){\n  .ph-home .profileTabs21{grid-template-columns:52px repeat(3,minmax(0,1fr))!important}\n  .ph-home .profileTabs21>button:first-child{grid-area:1/1/3/2;height:100%!important;max-height:none!important}\n }\n @container(max-width:335px){\n  .ph-home .profileTabs21{grid-template-columns:52px repeat(2,minmax(0,1fr))!important}\n  .ph-home .profileTabs21>button:first-child{grid-area:1/1/4/2}\n }\n.ph-home .ph-bar.shelfTabs21{margin-block:"
+        ],
+        [
+          ".ph-home.ph-home .ph-bar.shelfFields21{--tool21:36px}",
+          ".ph-home.ph-home .ph-bar.shelfFields21{--tool21:36px}\n .ph-home.ph-home .ph-bar.shelfFields21>select{min-height:36px!important}"
+        ],
+        [
+          "function seed150(o){",
+          "function platform21(value){\n const t=brWords(value)\n if(!t)return ''\n const known=platforms15.find(p=>brWords(p)===t)\n if(known)return known\n if(/^(?:ps[1-5]|playstation [1-5]|psp|ps vita)$/.test(t))return 'PlayStation'\n if(/^(?:switch(?: 2)?|nintendo switch(?: 2)?|3ds|wii(?: u)?|nes|snes)$/.test(t))return 'Nintendo'\n if(/^xbox /.test(t))return 'Xbox'\n if(/^(?:android|ios|ipad)$/.test(t))return 'Mobile'\n return t==='pc'?'PC':''\n}\nfunction seed150(o){"
+        ],
+        [
+          " const format=film21||raw21,mark21=",
+          " const platform=platform21(get('plataforma','platform'))||platform21(raw21)\n const format=film21||(platform21(raw21)||!raw21&&platform?'Jogo':raw21),mark21="
+        ],
+        [
+          "return {title,isbn,author,format,...(anime174!=null?",
+          "return {title,isbn,author,format,...(platform?{platform}:{}),...(anime174!=null?"
+        ],
+        [
+          "...screenMeta21,...(series(format)?",
+          "...screenMeta21,...(format==='Jogo'?{platform:platform21(take('platform'))||'Outra'}:{}),...(series(format)?"
+        ],
+        [
+          " if(game(m.format))x.platform='Outra'",
+          " if(game(m.format))x.platform=platform21(m.platform)||'Outra'"
+        ],
+        [
+          " if(isbnBR(a.isbn)&&isbnBR(b.isbn))return isbnBR(a.isbn)===isbnBR(b.isbn)",
+          " if(a.format==='Jogo'&&b.format==='Jogo'&&a.platform&&b.platform&&a.platform!==b.platform&&![a.platform,b.platform].includes('Outra'))return false\n if(isbnBR(a.isbn)&&isbnBR(b.isbn))return isbnBR(a.isbn)===isbnBR(b.isbn)"
+        ],
+        [
+          " const auto21=!!m.animeAuto21",
+          " const linePlatform21=row(area,'1fr')\n const platformInput21=field(linePlatform21,'platform','Plataforma',[...platforms15,...(m.platform==='PC'?['PC']:[])])\n platformInput21.value=platform21(m.platform)||'Outra'\n const auto21=!!m.animeAuto21"
+        ],
+        [
+          " screenSave21(m,picker21.value,auto21)",
+          " linePlatform21.style.setProperty('display',m.format==='Jogo'?'grid':'none','important')\n if(m.format==='Jogo')m.platform=platformInput21.value\n else delete m.platform\n screenSave21(m,picker21.value,auto21)"
+        ],
+        [
+          " let saved=0,missing=0,ignored=0,linked173=0;",
+          " let saved=0,missing=0,ignored=0,linked173=0,noSeasons21=0;"
+        ],
+        [
+          " if(!data.seasons)new Notice('Sem temporadas confirmadas · '+m.title)",
+          " if(!data.seasons){if(items.length>1)noSeasons21++;else new Notice('Sem temporadas confirmadas · '+m.title)}"
+        ],
+        [
+          "+(missing?' · '+missing+' sem capa por falha no download':'')",
+          "+(missing?' · '+missing+' sem capa por falha no download':'')+(noSeasons21?' · '+noSeasons21+' sem dados de temporadas':'')"
+        ],
+        [
+          " ['Importar um novo filme de anime',",
+          " ['Plataforma na importação',()=>draft150(seed150({titulo:'Horizontes',formato:'Jogo',plataforma:'PS5'})).platform==='PlayStation'&&draft150(seed150({titulo:'Castelo',formato:'Steam'})).platform==='Steam'],\n ['Plataformas independentes',()=>{const a={title:'Aventura',format:'Jogo',platform:'Steam'};return duplicate150(a,a)&&!duplicate150(a,{...a,platform:'Nintendo'})}],\n ['Importar um novo filme de anime',"
+        ],
+        [
+          " if(!(Number(m.total)>0))missing.push('total de páginas')\n",
+          " if(!(Number(m.total)>0))missing.push('total de páginas')\n if(m.collection&&m.volume&&['Livro','Quadrinho','Mangá','Graphic novel'].includes(m.format)){\n  if(!m.release)missing.push('lançamento')\n  if(!folded(m.isbn))missing.push('ISBN')\n }\n"
+        ],
+        [
+          "unit(m.format)==='Páginas'&&(missing.includes('total de páginas')||missing.includes('capa'))",
+          "unit(m.format)==='Páginas'&&['total de páginas','capa','lançamento','ISBN'].some(k=>missing.includes(k))"
+        ],
+        [
+          " if(missing.includes('total de páginas')&&Number.isSafeInteger(total)",
+          " if(printed21&&!shared34&&ids.size===1){\n  if(missing.includes('ISBN')&&!m.isbn)patch.isbn=[...ids][0]\n  const d=launch(unique('release'))\n  if(missing.includes('lançamento')&&!m.release&&d.length===10&&validLaunch(d)&&d<=date())patch.release=d\n }\n if(missing.includes('total de páginas')&&Number.isSafeInteger(total)"
+        ],
+        [
+          "  if(m.owned&&wish25(m))out.push(",
+          "  if(m.position!=null&&m.position!==''&&(!Number.isFinite(+m.position)||+m.position<0))out.push('Progresso inválido')\n  if(m.total!=null&&m.total!==''&&(!Number.isFinite(+m.total)||+m.total<0))out.push('Total inválido')\n  if(m.rating!=null&&m.rating!==''&&(!Number.isFinite(+m.rating)||+m.rating<0||+m.rating>5))out.push('Avaliação fora da escala')\n  if(m.owned&&wish25(m))out.push("
+        ],
+        [
+          " const ids=list.map(e=>e.data.id).filter(Boolean)",
+          " if(list.some(e=>!e.date||e.date.length!==10||!validLaunch(e.date)))warn(f,'Conferir data no histórico')\n const ids=list.map(e=>e.data.id).filter(Boolean)"
+        ],
+        [
+          " ['Abas de autoria',",
+          " ['Diagnóstico · progresso e avaliação',()=>fieldWarnings200({type:'work',position:-1,rating:8},new Map(),'').length===2],\n ['Abas de autoria',"
+        ],
+        [
+          "  if(n===8)return '> Em **Continuar**, toque em ✓ para confirmar o próximo episódio. Use **Registrar Progresso** para incluir um comentário. Na **Estante**, escolha **Cinemateca → Situação → Quero assistir** para ver as obras marcadas.'",
+          "  if(n===8)return '> Em **Continuar**, toque em ✓ para confirmar o próximo episódio. Use **Registrar Progresso** para incluir um comentário.'"
+        ],
+        [
+          "async function inspectVault(core,pickFocus){",
+          "async function inspectVault(core,pickFocus,editProfile21){"
+        ],
+        [
+          "return inspectVault(core,pickFocus)}",
+          "return inspectVault(core,pickFocus,editProfile21)}"
+        ],
+        [
+          "()=>inspectVault(this,pickFocus)",
+          "()=>inspectVault(this,pickFocus,f=>{\n const a=[...people.values()].find(x=>x.f?.path===f.path)\n if(!a)return this.openNative(f)\n return editAuthor160(a,true)\n})"
+        ],
+        [
+          "const editAuthor160=async a=>{\n const m=a?.m||{},f=a?.f,v=vault160,d=new Modal(this.app),c=d.contentEl\n const original=f?await v.read(f):''",
+          "const editAuthor160=async (a,fromDiag21=false)=>{\n const f=a?.f,v=vault160,d=new Modal(this.app),c=d.contentEl\n const original=f?await v.read(f):''\n const m=fromDiag21&&f?splitDoc(original).m:a?.m||{}\n if(fromDiag21&&(m.type!=='ph-author'||m.title!==a.name||m.phExample161))return new Notice('A ficha mudou. Reabra o diagnóstico.')"
+        ],
+        [
+          " const automatic33=person||text===",
+          " const profile21=by.get(f?.path)?.m\n const manualProfile21=person&&profile21&&(profile21.organization||profile21.portrait&&!imageFile(v.getAbstractFileByPath(profile21.portrait))&&text==='Falta preencher · retrato')\n const automatic33=person&&!manualProfile21||text==="
+        ],
+        [
+          " if((type==='work'||type==='collection')&&(text.startsWith('Falta preencher · ')",
+          " if(manualProfile21){\n  if(editProfile21)button(actions,'Editar ficha',()=>editProfile21(f),true)\n  else button(actions,'Abrir ficha',()=>{box.close();core.openNative(f)},true)\n  return\n }\n if((type==='work'||type==='collection')&&(text.startsWith('Falta preencher · ')"
+        ],
+        [
+          "function fieldWarnings200(m,ids,name){",
+          "function validRating21(value){\n return value==null||value===''||value===0||value==='0'||rating170(value)>0\n}\nfunction historyIssues21(list){\n const issues=[]\n if(list.some(e=>!e.date||e.date.length!==10||!validLaunch(e.date)))issues.push('Conferir data no histórico')\n if(list.some(e=>e.data.n!=null&&(!Number.isFinite(+e.data.n)||+e.data.n<0||+e.data.total>0&&+e.data.n>+e.data.total)))issues.push('Conferir progresso no histórico')\n return issues\n}\nfunction fieldWarnings200(m,ids,name){"
+        ],
+        [
+          "if(m.rating!=null&&m.rating!==''&&(!Number.isFinite(+m.rating)||+m.rating<0||+m.rating>5))",
+          "if(!validRating21(m.rating))"
+        ],
+        [
+          "  if([m.born,m.died].some(d=>d&&!validLaunch(launch(d))))",
+          "  if(!validRating21(m.hearts))out.push('Avaliação fora da escala')\n  if([m.born,m.died].some(d=>d&&!validLaunch(launch(d))))"
+        ],
+        [
+          " const list=history(disk33.body).sort(order),last=list[0]\n logs.set(f.path,list)\n if(list.some(e=>!e.date||e.date.length!==10||!validLaunch(e.date)))warn(f,'Conferir data no histórico')",
+          " let list\n try{list=history(disk33.body).sort(order)}catch{warn(f,'Dados inválidos no histórico');continue}\n const last=list[0]\n logs.set(f.path,list)\n for(const issue of historyIssues21(list))warn(f,issue)"
+        ],
+        [
+          "if(text.startsWith('Identificador repetido')||!labelType[type]){",
+          "if(text.endsWith(' no histórico')||text.startsWith('Identificador repetido')||!labelType[type]){"
+        ],
+        [
+          "for(const {f,m} of rows)if(m.eventId&&!by.get(m.work)?.m.phExample161&&!logs.get(m.work)?.some",
+          "for(const {f,m} of rows)if(m.eventId&&!by.get(m.work)?.m.phExample161&&(logs.has(m.work)||!by.has(m.work))&&!logs.get(m.work)?.some"
+        ],
+        [
+          " check.remove();run.remove();pause.remove()",
+          " check.remove();run.remove()"
+        ],
+        [
+          "alerts.inert=on;later.inert=on;recheck.disabled=on",
+          "alerts.inert=on;later.inert=on;previews.inert=on;recheck.disabled=on"
+        ],
+        [
+          " ['Abas de autoria',",
+          " ['Diagnóstico · nota decimal',()=>validRating21('4,5')&&!validRating21('5,5')&&validRating21('')&&!validRating21(-1)],\n ['Diagnóstico · perfil',()=>fieldWarnings200({type:'ph-author',organization:true,hearts:7},new Map(),'').includes('Avaliação fora da escala')],\n ['Diagnóstico · data do registro',()=>historyIssues21([{date:'2026-02-29',data:{}}]).length===1&&historyIssues21([{date:'2024-02-29',data:{}}]).length===0],\n ['Diagnóstico · limites do registro',()=>historyIssues21([{date:'2026-12-01',data:{n:11,total:10}}]).length===1&&historyIssues21([{date:'2026-12-02',data:{n:10,total:10}}]).length===0],\n ['Abas de autoria',"
+        ],
+        [
+          "  country.parentElement.firstElementChild.setText(org200.checked?",
+          "  if(org200.checked)lookup.style.setProperty('display','none','important')\n  else lookup.style.removeProperty('display')\n  path.role21(org200.checked)\n  country.parentElement.firstElementChild.setText(org200.checked?"
+        ],
+        [
+          " lookup.setText('');setIcon(lookup,'wand-sparkles');lookup.createEl('span',{text:'Completar'})",
+          " lookup.setText('');setIcon(lookup,'wand-sparkles');lookup.createEl('span',{text:'Completar'})\n org200.onchange()"
+        ],
+        [
+          " web.addClass('v-web');web.createEl('span',{text:portrait?'Buscar Retrato':'Buscar Online'})",
+          " web.addClass('v-web');const webLabel21=web.createEl('span',{text:portrait?'Buscar Retrato':'Buscar Online'})\n if(portrait)state.role21=org=>{\n  q.parentElement.firstElementChild.setText(org?'Logotipo':'Retrato')\n  const label=org?'Buscar Logotipo':'Buscar Retrato'\n  webLabel21.setText(label)\n  web.querySelector('[hidden]')?.setText(label)\n }\n"
+        ],
+        [
+          "status.setText('Retrato selecionado · Salve a ficha para confirmar.')",
+          "status.setText('Imagem selecionada · Salve a ficha para aplicar.')"
+        ],
+        [
+          "box.titleEl.setText(info.portrait?'Ajustar Retrato'",
+          "box.titleEl.setText(info.logo202?'Ajustar Logotipo':info.portrait?'Ajustar Retrato'"
+        ],
+        [
+          "button(bar,info.portrait?'Usar Retrato'",
+          "button(bar,info.logo202?'Usar Logotipo':info.portrait?'Usar Retrato'"
+        ],
+        [
+          "box.titleEl.setText(portrait?'Buscar Retrato'",
+          "box.titleEl.setText(info.logo202?'Buscar Logotipo':portrait?'Buscar Retrato'"
+        ],
+        [
+          "query.placeholder=portrait?'Nome do autor ou URL da foto'",
+          "query.placeholder=info.logo202?'Nome da empresa ou URL da imagem':portrait?'Nome do autor ou URL da foto'"
+        ],
+        [
+          "const more=button(root,portrait?'Mais Retratos'",
+          "const more=button(root,info.logo202?'Mais Logotipos':portrait?'Mais Retratos'"
+        ],
+        [
+          "msg.setText(portrait?'Procurando mais retratos…'",
+          "msg.setText(info.logo202?'Procurando mais logotipos…':portrait?'Procurando mais retratos…'"
+        ],
+        [
+          "msg.setText(portrait?'Confira a pessoa e toque para recortar.'",
+          "msg.setText(info.logo202?'Confira o logotipo e toque para ajustar.':portrait?'Confira a pessoa e toque para recortar.'"
+        ],
+        [
+          "const plan=portrait&&!/^https?:/i.test(term)?['preset',",
+          "const plan=portrait&&!/^https?:/i.test(term)?info.logo202?['wikipt','wikien']:['preset',"
+        ],
+        [
+          "throw Error('Confira o caminho do retrato.')",
+          "throw Error('Confira o caminho da imagem.')"
+        ],
+        [
+          " const tip201=v.getAbstractFileByPath('Sistema/Quero assistir.md')\n if(tip201){\n  const raw=await v.read(tip201)\n  if(hash141(raw.replace(/\\r\\n/g,'\\n'))===\"00dcaef27a41ffdfb3b7d3688c4ca5584dd64c058bc9858c81474c79105c87c4\"){\n   const nl=raw.includes('\\r\\n')?'\\r\\n':'\\n'\n   const t=raw.split(nl+nl)\n   if(t[2]?.startsWith('> [!tip]')){\n    t[2]=\"> [!tip] Seleção atual\\n> Em **Estante → Cinemateca**, escolha **Quero assistir** no filtro **Situação**. Esta nota conserva a seleção e a ordem da data acima.\".replace(/\\n/g,nl)\n    await v.process(tip201,s=>s===raw?t.join(nl+nl):s)\n   }\n  }\n }\n",
+          ""
+        ],
+        [
+          " await alignLogos203(v)\n}",
+          " await alignLogos203(v)\n await migrateData210(core)\n}"
+        ],
+        [
+          "async function updateDocs666(core){",
+          "// Mudanças de propriedades limitadas ao cabeçalho, sem reescrever histórico ou comentários.\nfunction cardData210(raw,path,rules,stock){\n const header=raw.match(/^(\\uFEFF?---\\r?\\n)([\\s\\S]*?\\r?\\n)(---(?:\\r?\\n|$))/)\n if(!header)return raw\n let m\n try{m=parseYaml(header[2])}catch{return raw}\n if(!m||m.phExample161||!['work','ph-author'].includes(m.type))return raw\n const fields=new Set(),rule=rules.cards[hash141(path)]\n if(m.type==='work'&&typeof m.watchlist==='boolean')fields.add('watchlist')\n if(rule&&hash141(String(m.title))===rule[0]){\n  for(const [key,id] of Object.entries(rule[1])){\n   if(!Object.hasOwn(m,key)||hash141(String(m[key]))!==id)continue\n   if(key==='cover'&&!stock(m.cover.slice(2,-2)))continue\n   if(key==='release'&&m.editionPending200!==true)continue\n   fields.add(key)\n  }\n }\n if(!fields.size)return raw\n const expected={...m}\n const edited=header[2].replace(/^([A-Za-z0-9]+):([^\\r\\n]*)(\\r?\\n)/gm,(line,key,val,nl)=>{\n  if(!fields.has(key)||/\\s+#|^\\s*[|>]/.test(val))return line\n  if(key==='cover'||key==='release'){expected[key]='';return key+\": ''\"+nl}\n  delete expected[key]\n  return ''\n })\n try{if(JSON.stringify(parseYaml(edited))!==JSON.stringify(expected))return raw}catch{return raw}\n return header[1]+edited+raw.slice(header[1].length+header[2].length)\n}\nfunction auditData210(raw,ops){\n const lines=raw.split(/\\r?\\n/)\n for(const [n,search,replacement] of ops){\n  if(search===undefined)lines[n-1]=null\n  else if(!search)lines[n-1]=replacement\n  else if(search===' Na **Estante**')lines[n-1]=lines[n-1].split(search)[0]\n  else lines[n-1]=lines[n-1].replace(search,replacement)\n }\n return lines.filter(s=>s!==null).join(raw.includes('\\r\\n')?'\\r\\n':'\\n')\n}\nasync function migrateData210(core){\n const v=core.app.vault,ad=v.adapter\n if(!ad?.exists||!v.getFiles||!v.configDir)return\n const marker=v.configDir+'/phantasmagoria-2.1.0.json'\n if(await ad.exists(marker))return\n const rules={\"cards\":{\"c7e20c5d5173a46c77271558eef3fc245b9d5e58851aa34c3032e562cc9fd13f\":[\"64324792b8beb7661135d8fee1ef9cc077454b0e19835df0ec392657bddb06b7\",{\"editionPending200\":\"b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b\",\"editionNote200\":\"80c07b3ae9778cc33faba5f7f07b42a8f5ae4d35b345aade75a6eb5a706e0d6f\",\"coverLabel200\":\"bdd380015a28a99b6aaebdb358a8a8dc74ec3141872f77b5b7189da17eae07c3\",\"release\":\"197313eb4a6bbaeab5bcfa1d971afb2aa0628216ef15cdb8b142fcf0dc993197\"}],\"7d8fe0c7f9011bed757c25ec294939b7547d852ae3e50a17634e3e4cccc667f9\":[\"60cc17194f39abec59b138f8785a3b3bed7dfd85ae7be37098242dd7720d9ec2\",{\"editionPending200\":\"b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b\",\"editionNote200\":\"a2b0623dd69868a8ee33f2bcfdd38f4ed3fee482b9f5f172a7bd7bed07bb64a2\",\"coverLabel200\":\"b7a5a05493aa35fe4d2e75f79d06f0df625ecb57330670b8f2b36240b5077ee2\",\"cover\":\"2d22c0c8270fa76f3aa60587b31a4fa246052565ed1538c2ce7d9e83739f69e7\"}],\"a66d31f4482893f70510074b6f03f181d1acd4379b48b821b109c91c2ae84c39\":[\"600363ca9b91dd9034c55fc726eb871ad73f81255941e8cf06847e5434adc600\",{\"editionPending200\":\"b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b\",\"editionNote200\":\"6d579caf0ec402531bfa5c1b7db3702cd9ba9d4158c766625d7524754c47bb22\",\"coverLabel200\":\"b7a5a05493aa35fe4d2e75f79d06f0df625ecb57330670b8f2b36240b5077ee2\",\"cover\":\"1c357e73dbaddca2388315625956dacc311c2fc9e150e342f862a10e9bd7174d\"}],\"a317792b2092be9080ad8db8381872a420be136cb3cc1ea56a1717d58162f5a2\":[\"e50487c638b18c2ae645e82ac75cd76502ab59d63ac71671cde6979414d7b6c0\",{\"editionPending200\":\"b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b\",\"editionNote200\":\"621b2f22d8cceec54b2e9790d084199c322b27d4dc006ca53ddfd9038f6149bf\",\"coverLabel200\":\"b7a5a05493aa35fe4d2e75f79d06f0df625ecb57330670b8f2b36240b5077ee2\",\"cover\":\"58d3c43b4a24ad7f48679bed82066b4f5408d4f8887cc781e7c50d86ffc53572\"}],\"9e7dd4592f6f5a00ff34542f7465df3d8b9647e36a8339c41ec3e8afff0cc34b\":[\"b66496ce28150b19be7b1b2dc8832cb0b5dd0b1ea488e3a75c4e3e108acb3195\",{\"editionPending200\":\"b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b\",\"editionNote200\":\"f50f0c87e3d040fb6ccc066b2b491f9d7ab1b19544161c46e92010055e262845\",\"coverLabel200\":\"b7a5a05493aa35fe4d2e75f79d06f0df625ecb57330670b8f2b36240b5077ee2\",\"cover\":\"548a5d532b374f816df3490cf0cf6f6167592fb6d74dd738678904d584a87d3a\"}],\"a30df2612a97977899501346df23ab7a5e35b6c6fb65189e84045245a0a41598\":[\"6faf6846e022caa55345ecded4d3a3e8caf1623be06074372ced289a1fcbcc23\",{\"editionPending200\":\"b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b\",\"editionNote200\":\"f50f0c87e3d040fb6ccc066b2b491f9d7ab1b19544161c46e92010055e262845\",\"coverLabel200\":\"b7a5a05493aa35fe4d2e75f79d06f0df625ecb57330670b8f2b36240b5077ee2\",\"cover\":\"d8827e774e435a41d8a080d62a2eac49ab5caa0ee81daed3f171ef1adbefd10a\"}],\"9accb4ebe8ac55508495a4aa084cbd08b0086f6337f92c2ce19f70e5946dd7eb\":[\"74e127a0b07318c6c63ce06c5d963d9f9deab279ae4e740db97eb7928cf4bb30\",{\"portraitUnknown200\":\"b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b\",\"photoLabel\":\"e8723c3e15acd97220c94804314e3f1a413fc45027183e922516bb316291ab5a\"}]},\"assets\":{\"c5da01e9ccc432bc9924e1f8bea167dda84d932004afe85af7d81247a32d6368\":\"a447b5b48397892cdcb681bd177614a4e6d9b32668fc85fed211bd010dc87971\",\"87e947785efb5c0e9f689cba46750f69dcf923cf4d82e3c8f0dd48444c28f5a7\":\"f494f637b88f5334acef94a2828717d989aea5de7058996f105fac26385bd1d5\",\"e0c50aad707a9653fd8de33af9c4f9315cc5fb5dc4917b92816fd56d36e552d8\":\"c00a704f7b9f229e70c7dc1881be56f5d2136b3a8b11f1027d9eb7843228f65d\",\"e128619d74519cac85d00e4b0def8fb157dd269adaa2c80d7f225469acd39d25\":\"b2ec39bd413eb0e930401b809a59e0f8060b7cc23e9c40145240377453a8694b\",\"73087bbcc8c85ae85c8dea73212865cc8a0a1210e2db44edb1817c1160335a63\":\"391338c2ab15d62cb13ad030bfa4a3a6b0bacdc37b2c775850af36a8a996705d\"},\"audit\":{\"a0ddda8a241e15d5ea1ca8900fb923542e383f400b6f6f0a2459e1b1ed70b5ca\":[[5,\" e capa local.\",\".\"],[8,\" Na **Estante**\",\"\"],[43],[44],[45],[46],[47],[48],[49],[50],[51,\"**Também mantive incertezas documentadas.**\",\"**Alcance da revisão.**\"],[68,\"inclusão e remoção de Quero assistir, \",\"\"],[68,\", filtragem de alertas e abertura das pendências\",\" e filtragem de alertas\"]],\"7bb8723879d2d84e3bc03f0724a762ec1a2eb8c5b2ea6bac68daf9caa805adc9\":[[61]],\"d48984e9e62892f63af3fbacf632104380986cc450fd38f57fa75e82f0828378\":[[40],[41],[44],[45]],\"05b58d82a2fc696503b799b073ace3f239da4ab73516fae8a58353aabe8d3761\":[[119,\"| Pendente |\",\"| — |\"],[120,\"| Pendente |\",\"| — |\"],[121,\"| Pendente |\",\"| — |\"],[127,\"| Pendente |\",\"| — |\"],[128,\"| Pendente |\",\"| — |\"]],\"1912b53cb8608ffc62249216505d21033987ce5f4aee5e7833255cef6e0ca3eb\":[[9,\"\",\"- Os ISBNs das edições individuais e do box passaram na validação do dígito verificador.\"],[17]],\"5cd5d8a0f66a5c9190a708ec44be39fa32355d5049f7c92576665efbd9b9f56d\":[[22],[23],[24],[25],[26],[27],[28],[29],[30]],\"bbcd9766e66752e0711d1fc84b97c119eeea97c677261a1b37eca9c9db70d66b\":[[126,\", identificação da capa, nota de edição, edição pendente\",\"\"],[127,\", identificação da capa, nota de edição, edição pendente\",\"\"],[128,\", identificação da capa, nota de edição, edição pendente\",\"\"],[129,\", identificação da capa, nota de edição, edição pendente\",\"\"],[136,\", identificação da capa, nota de edição, edição pendente\",\"\"],[137,\", identificação da capa, nota de edição, edição pendente\",\"\"],[127,\", capa |\",\" |\"],[128,\", capa |\",\" |\"],[129,\", capa |\",\" |\"],[136,\", capa |\",\" |\"],[137,\", capa |\",\" |\"],[126,\", lançamento, ISBN,\",\", ISBN,\"]]},\"tips\":[\"00dcaef27a41ffdfb3b7d3688c4ca5584dd64c058bc9858c81474c79105c87c4\",\"4d83751153797764653eee629ef6d518d27629d8d7567d0c7009674e4d3634cb\"]}\n const dir=v.configDir+'/arquivo-2.1',files=v.getFiles(),changes=[],stock=new Set(),images=[]\n const normalize=s=>s.normalize('NFC').toLowerCase()\n const digest=async f=>hash141(new Uint8Array(await v.readBinary(f)))\n const note='Sistema/Quero assistir.md'\n for(const f of files){\n  if(!f.path.startsWith('Anexos/Capas/'))continue\n  const id=rules.assets[hash141(f.path)]\n  if(id&&await digest(f)===id){\n   stock.add(f.path)\n   images.push({f,path:f.path,id,stem:normalize(f.path.split('/').pop().replace(/\\.[^.]+$/,''))})\n  }\n }\n const texts=files.filter(f=>/\\.(?:md|canvas|base|json|txt|html|css|csv)$/i.test(f.path)&&!f.path.startsWith('.'))\n const readBatch=async(list,job)=>{\n  for(let i=0;i<list.length;i+=8)await Promise.all(list.slice(i,i+8).map(job))\n }\n await readBatch(texts.filter(f=>/^(?:Obras|Autores)\\/[^/]+\\.md$/.test(f.path)||f.path.startsWith('Sistema/Auditoria')||f.path===note),async file=>{\n  const path=file.path,before=await v.read(file)\n  let next=before\n  if(path.startsWith('Sistema/')){\n   const hash=hash141(before.replace(/\\r\\n/g,'\\n'))\n   if(path===note&&rules.tips.includes(hash))next=null\n   else if(rules.audit[hash])next=auditData210(before,rules.audit[hash])\n  }else{\n   if(!/^(?:watchlist|editionPending200|editionNote200|coverLabel200|portraitUnknown200|photoLabel):/m.test(before))return\n   next=cardData210(before,path,rules,p=>stock.has(p)||!v.getAbstractFileByPath(p))\n  }\n  if(before!==next)changes.push({file,path,before,next})\n })\n const folder=async path=>{if(!await ad.exists(path))await ad.mkdir(path)}\n if(changes.length||images.length)await folder(dir)\n if(changes.length){\n  const backup=dir+'/notas-'+Date.now()+'.json'\n  if(await ad.exists(backup))throw Error('Já há uma cópia das notas neste instante.')\n  await verified140(ad,backup,JSON.stringify(changes.map(({path,before})=>({path,before}))))\n }\n let concurrent=false\n for(const {file,path,before,next} of changes){\n  if(file.path!==path){concurrent=true;continue}\n  if(next===null){\n   if(await v.read(file)===before&&file.path===path)await v.trash(file,false)\n   else concurrent=true\n  }else await v.process(file,current=>{\n   if(current!==before||file.path!==path){concurrent=true;return current}\n   return next\n  })\n }\n if(concurrent)return\n let moved=0\n if(images.length){\n  // Relê os arquivos após a gravação. O índice pode ainda apontar para uma capa retirada.\n  const linked=new Set(),live=v.getFiles().filter(f=>/\\.(?:md|canvas|base|json|txt|html|css|csv)$/i.test(f.path)&&!f.path.startsWith('.'))\n  await readBatch(live,async file=>{\n   const s=await v.read(file)\n   let decoded=s\n   try{decoded=decodeURIComponent(s.replace(/%(?![\\da-f]{2})/ig,'%25'))}catch{}\n   const text=normalize(decoded)\n   for(const img of images)if(text.includes(img.stem))linked.add(img.path)\n  })\n  for(const {path,f,id} of images){\n   if(linked.has(path)||f.path!==path||!await ad.exists(path))continue\n   const target=dir+'/Capas/'+path.split('/').pop()\n   if(await ad.exists(target))continue\n   await folder(dir+'/Capas')\n   if(await digest(f)!==id||f.path!==path)continue\n   await ad.rename(path,target)\n   if(hash141(new Uint8Array(await ad.readBinary(target)))!==id)throw Error('Confira a cópia da capa arquivada.')\n   moved++\n  }\n }\n await verified140(ad,marker,JSON.stringify({version:'2.1.0',notes:changes.length,images:moved}))\n}\nasync function updateDocs666(core){"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.15",
+          "# Histórico de Versões\\n\\n## 2.1.0 · 21/12/2026\\n\\n- A Estante e Autores usam as mesmas seis abas. Os filmes de anime ficam em Anime. As séries e minisséries das demais produções ficam em Filmes. A classificação vale também para novos cadastros.\\n- A Estante ganhou ordem por tipo, filtros que acompanham o formato e preferências independentes por aba. As fichas de anime mostram títulos completos sem acrescentar números de volume.\\n- O Diagnóstico mostra problemas que permitem correção. Os dados desconhecidos ficam em branco. O relógio adia avisos de obras e autores. A lua do Início abre a Cronologia de hoje.\\n- A situação da obra basta para acompanhar o que assistir. Saíram o botão e o filtro da lista adicional. A Wishlist de compras e os favoritos continuam independentes.\\n\\n## 2.0.15"
+        ],
+        [
+          "# Organização · 2.0.15",
+          "# Organização · 2.1.0"
+        ],
+        [
+          "# Guia de uso · 2.0.15",
+          "# Guia de uso · 2.1.0"
+        ],
+        [
+          "# Guia de estilo · 2.0.15",
+          "# Guia de estilo · 2.1.0"
+        ],
+        [
+          "# Testes e manutenção · 2.0.15",
+          "# Testes e manutenção · 2.1.0"
+        ],
+        [
+          "# Verificação · 2.0.15",
+          "# Verificação · 2.1.0"
+        ],
+        [
+          "## Roteiro rápido da 2.0.15",
+          "## Roteiro rápido da 2.1.0"
+        ],
+        [
+          "Na versão 2.0.14, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.15, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.15.",
+          "reabra para carregar a 2.1.0."
+        ],
+        [
+          "- Removidos Minha Fila, o comando da paleta e a etapa Outros Registros.",
+          "- Os atalhos de registro passaram para o menu de criação."
+        ],
+        [
+          "- O filtro Quero assistir fica na Cinemateca. As marcações existentes continuam válidas.",
+          "- Ajustes nos filtros de situação das obras."
+        ],
+        [
+          "- Minha Fila reúne obras em andamento, pausadas e disponíveis para começar. A seção Assistir acompanha a lista pessoal e permite confirmar o próximo episódio.",
+          "- Acompanhamento de episódios e obras em andamento."
+        ],
+        [
+          "- Nas coleções de anime, o cabeçalho conta títulos e a seção **Ordem para assistir** reúne as obras na sequência cadastrada. Os cartões mostram o subtítulo quando o nome da coleção se repete, sem acrescentar números.",
+          "- Nas coleções de anime, o cabeçalho conta títulos e a seção **Ordem para assistir** reúne as obras na sequência cadastrada."
+        ],
+        [
+          "## Agrupar coleções na Estante",
+          "## Usar a Estante\\n\\nA grade abre todas as obras. A Estante e Autores usam as mesmas abas, na mesma ordem. Toque em uma aba para ver os formatos disponíveis. **Por Tipo** organiza por mídia e **Por Autoria** usa o nome exibido. O filtro **Acervo** aparece quando há controle de posse. Em **Jogos**, escolha também a plataforma.\\n\\nEm **Sistema → Preferências → Configurar aba → Estante**, defina a **Aba inicial**. Selecione cada aba para ajustar sua ordem e seus filtros iniciais. **Limpar filtros** na Estante vale para a consulta atual e preserva as preferências. O agrupamento de coleções vale para todas as abas.\\n\\nOs cadastros novos seguem o formato e os dados disponíveis. Em filmes, curtas, séries e minisséries, confira **Aba na Estante**. A opção automática mostra a aba prevista. Para corrigir uma classificação, escolha **Anime** ou **Filmes** e salve. O formato e o progresso permanecem iguais. Ao importar um longa de anime, use o formato **Filme de anime** ou o formato **Filme** com a coluna **aba** preenchida com **Anime**.\\n\\n## Agrupar coleções na Estante"
+        ],
+        [
+          "Nas coleções de anime, **Ordem para assistir** reúne os títulos na sequência que você cadastrou. Se o título começa pelo nome da coleção, o cartão mostra apenas o subtítulo. O título original aparece na ficha individual, na Estante e nas buscas. Para mudar a sequência, edite o campo **Ordem** de cada anime. A posição na coleção independe da temporada e do número de episódios.",
+          "Nas coleções de anime, **Ordem para assistir** mantém o título completo de cada obra no cartão, sem acrescentar volume ou número. Edite **Ordem** para mudar a sequência. A posição independe da temporada e do número de episódios."
+        ],
+        [
+          " A lista **Quero assistir** segue a situação da obra.",
+          ""
+        ],
+        [
+          "Em **Estante → Cinemateca → Situação → Quero assistir**, consulte os filmes e séries marcados que ainda estão pendentes, em andamento ou pausados. Para incluir ou retirar uma obra, toque em **Quero assistir** na ficha. Para consultar obras pausadas de qualquer mídia, escolha **Pausado** na situação da estante.",
+          "Para localizar obras que ainda vai começar, escolha **Situação → Pendente** na Estante. Para retomar uma obra, escolha **Em andamento** ou **Pausado**."
+        ],
+        [
+          "### Autores por formato",
+          "### Abas da Estante e de Autores"
+        ],
+        [
+          "Se necessário, use a tag anime na nota do filme.",
+          "Para ajustar o resultado, edite **Aba na Estante** na ficha."
+        ],
+        [
+          "Na Ludoteca, o objetivo",
+          "Em **Jogos**, o objetivo"
+        ],
+        [
+          "Em **Sistema → Diagnóstico**, filtre as pendências por tipo ou procure uma ficha. **Resolver visíveis** age sobre o recorte atual. A seleção de alertas tem prioridade. [[Verificação|Ver instruções de revisão]].",
+          "Em **Sistema → Diagnóstico**, pesquise uma ficha ou filtre os avisos. O relógio permite adiar um aviso. Para trabalhar em lote, selecione apenas as fichas desejadas. Depois de editar, toque em **Reverificar**. [[Verificação|Como revisar os avisos]]."
+        ],
+        [
+          "- `organization` identifica coletivos e empresas. `logo200` controla o fundo de marcas. `portraitUnknown200` permite usar iniciais quando não há imagem identificada com segurança. A foto manual substitui essa preferência.\\n- `watchlist` controla Quero assistir. `completionPercent` registra a porcentagem independente de troféu. `estimatedDate` e `estimated` sinalizam datas de consumo aproximadas na ficha e no registro.\\n- O campo editionPending200 indica edição ainda sem dados definitivos. O campo editionNote200 contextualiza a edição. As avaliações e os comentários são sempre pessoais.\\n\\n| Estante | Formatos de cadastro |\\n| --- | --- |\\n| Biblioteca | Conto, Livro, Mangá, Outro, Poesia, Quadrinho, Webtoon |\\n| Cinemateca | Anime, Curta, Documentário, Filme, Minissérie, Série, Vídeo |\\n| Ludoteca | Nintendo, PlayStation, Xbox, Steam, Mobile, Outra |\\n| Fonoteca | Álbum, Audiolivro, Música, Podcast |\\n\\nEscolha a plataforma diretamente em Formato → Ludoteca. A ficha armazena Jogo e a plataforma separadamente para preservar o histórico e os filtros. Formatos descontinuados e PC podem ser lidos em fichas antigas. Audiolivro pertence à Fonoteca e usa a cor de Literatura. Categoria define a arte automática.\\n",
+          "- `organization` identifica coletivos e empresas. `logo200` controla o fundo de marcas. Na falta de um retrato, deixe o campo vazio.\\n- `completionPercent` registra a porcentagem independente de troféu. `estimatedDate` e `estimated` sinalizam datas de consumo aproximadas na ficha e no registro.\\n- A situação acompanha o consumo. A Wishlist acompanha compras. Avaliações e comentários são pessoais.\\n\\n| Aba | Formatos |\\n| --- | --- |\\n| Livros | Livro, conto, poesia e audiolivro |\\n| Quadrinhos | Quadrinho, mangá, graphic novel e webtoon |\\n| Filmes | Cinema e TV, incluindo documentários, séries e minisséries |\\n| Anime | Anime, inclusive filmes de anime |\\n| Jogos | Videogames por plataforma e jogos de tabuleiro |\\n| Outros | Álbuns, músicas, podcasts, vídeos e demais formatos |\\n\\nCada obra aparece em uma aba. Quem assina obras de mídias diferentes aparece nas abas correspondentes. Em **Jogos**, o formato e a plataforma são armazenados separadamente. Os formatos antigos permanecem legíveis.\\n"
+        ],
+        [
+          "Abra um subtítulo e confirme o nome completo na ficha.",
+          "Confira o nome completo nos dois lugares, sem numeração de volume no cartão."
+        ],
+        [
+          "Em Cinemateca, filtre por Quero assistir e confira as marcações.",
+          "Crie uma série, um filme de anime e um jogo. Confira as abas em Estante e Autores. O filme deve abrir sem campo de episódios."
+        ],
+        [
+          "Em Testar Funções, confira o total aprovado.",
+          "Adie um aviso de retrato, reabra o painel e reative o aviso. Corrija um dos campos, reverifique e confira se restam apenas os campos vazios. Em **Testar Funções**, confira os 84 testes locais."
+        ],
+        [
+          "## Conferir o painel",
+          "## Conferir a atualização\\n\\nDepois de reabrir, confira a ordem e os filtros de cada aba em **Sistema → Preferências**. Troque de mídia, limpe os filtros e reabra a Estante. Teste um cadastro novo e uma importação em lote com títulos inéditos. Confira o histórico após registrar progresso e ao corrigir um episódio. A lua do Início deve abrir o dia de hoje na Cronologia.\\n\\nA primeira abertura guarda as versões anteriores das notas que precisar ajustar em `.obsidian/arquivo-2.1`. As capas retiradas e sem vínculos ficam na mesma pasta. As cópias são locais. Mantenha uma cópia completa do vault antes de atualizar.\\n\\n## Conferir o painel"
+        ],
+        [
+          "O diagnóstico confere ISBN inválido ou repetido, categoria incompatível, acervo contraditório, episódios duplicados ou acima do total, inversões grandes de exibição, autoria idêntica ao estúdio e fichas sem obra. Confira edições diferentes antes de resolver. Uma data parcial é válida. Volumes com edição pendente não recebem páginas inventadas. Um retrato sem identificação segura pode ficar em iniciais.",
+          "O diagnóstico confere ISBN inválido ou repetido, categoria incompatível, acervo contraditório, episódios duplicados ou acima do total, datas de registro inválidas, progresso, avaliações fora da escala, autoria igual ao estúdio e perfis sem obra. Uma data parcial de lançamento é válida quando o mês ou o ano são conhecidos."
+        ],
+        [
+          "Abra **A confirmar** para ver edições provisórias e perfis sem retrato confirmado. Ao salvar uma edição com ISBN válido, total e data completa de lançamento já alcançada, ela sai dessa lista. Uma capa de referência continua identificada até ser substituída.",
+          "## Quando falta informação\\n\\nDeixe o campo vazio. Em volumes numerados de livros e quadrinhos, a revisão também confere lançamento e ISBN. O aviso **Falta preencher** reúne os campos em uma única linha por ficha. Toque na seta para editar e salvar o que já sabe. Depois de **Reverificar**, só ficam os campos que faltam.\\n\\nUse o relógio da linha para **Adiar** por 1, 7, 15 ou 30 dias ou escolha uma data. Para adiar vários, marque os avisos e toque em **Adiar**. O prazo vale para aqueles problemas. Uma nova pendência pode aparecer antes da data. Em **Avisos adiados**, use **Reativar** para antecipar a revisão. Adiar preserva a ficha."
+        ],
+        [
+          "- **Resolver** busca automaticamente os dados da edição e salva os campos ausentes que conseguir identificar. Se houver várias edições possíveis, confira o ISBN pela seta. Pendências restantes continuam visíveis.",
+          "- **Resolver** tenta completar os campos vazios. Em volumes numerados, confira o ISBN, a editora e o número do volume. Se a busca for ambígua, informe os dados diretamente na ficha. A busca pode depender de internet. A verificação local funciona sem consulta externa. Para empresas e estúdios, use **Editar ficha**. Quando houver um registro com dados malformados, **Abrir Markdown** leva ao arquivo original."
+        ],
+        [
+          "## Leitura no iPad",
+          "## Abas e cartões\\n\\nUse os mesmos nomes e a mesma ordem em Estante, Autores e Preferências. Preserve a largura dos cartões e o espaço da autoria. No anime, mantenha o nome completo e a sequência dos cartões. A numeração dos volumes pertence às edições impressas. Identifique controles de ícone para leitores de tela sem dicas flutuantes repetitivas.\\n\\n## Leitura no iPad"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes2100={\"Changelog\":\"d4e06f6e10e8db00cd03fe868639a29ecedbecd547c51fd325c011e3ff98be80\",\"Organização\":\"a52b1ae63faa95cbd0cf8e09b18825f3375d873ad7535ffbd53d67893656844e\",\"Guia de uso\":\"8c5b770eb48b55fab93febcf3e9467484054bab84c578ed4e9401eb8f528264e\",\"Guia de estilo\":\"7085a3ba680e1e5fe27503f411ab79478d38619a73e80ec4bc326ae768261fa6\",\"Testes e manutenção\":\"a2d2b463e3c67da2aa2f8dc5895fdebd2f2c1a53f717e827679c1ffa7d440220\",\"Verificação\":\"71ccd915f6178fafd3b432460d3eaa311d0d6aa9def1e7c06b34f445b9f0d0ae\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes215[name],",
+          "![hash,hashes2100[name],hashes215[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "e13691efd43ac660f4255b38c9b379ef9e0155a4e3caa648798dea8033005832",
+      "after": "e09c2bbe439ea8d6045bff524475f8d06c734b34a3e07d32f1ba3139ce817584",
+      "edits": [
+        [
+          "2.0.15",
+          "2.1.0"
+        ]
+      ]
+    }
+  ]
+}

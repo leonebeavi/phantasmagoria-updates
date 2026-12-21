@@ -1,19 +1,26 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.0.15** chega pelo instalador integrado da 2.0.14. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
+Canal de atualizações do painel para Obsidian. A versão **2.1.0** chega pelo instalador integrado da 2.0.15. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
 
 ## Atualizar pelo Obsidian
 
 1. Faça uma cópia do vault, incluindo a pasta oculta `.obsidian`. Aguarde a sincronização terminar e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações**. Confira a versão de destino e toque em **Instalar Atualização → Confirmar**.
 3. Mantenha o aplicativo aberto até a confirmação de instalação. Feche o Obsidian por completo e reabra.
-4. Confira **Sistema → Documentação · v2.0.15**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
+4. Confira **Sistema → Documentação · v2.1.0**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
 
 O arquivo ZIP que o próprio GitHub oferece em **Code** contém este repositório de distribuição. Para uma primeira instalação, use um vault com o painel e o atualizador já configurados.
 
+## Novidades da 2.1.0
+
+- A Estante e Autores usam as mesmas seis abas. Os filmes de anime ficam em Anime. As séries e minisséries das demais produções ficam em Filmes. A classificação vale também para novos cadastros.
+- A Estante ganhou ordem por tipo, filtros que acompanham o formato e preferências independentes por aba. As fichas de anime mostram títulos completos sem acrescentar números de volume.
+- O Diagnóstico mostra problemas que permitem correção. Os dados desconhecidos ficam em branco. O relógio adia avisos de obras e autores. A lua do Início abre a Cronologia de hoje.
+- A situação da obra basta para acompanhar o que assistir. Saíram o botão e o filtro da lista adicional. A Wishlist de compras e os favoritos continuam independentes.
+
 ## Novidades da 2.0.15
 
-- Nas coleções de anime, o cabeçalho conta títulos e a seção **Ordem para assistir** reúne as obras na sequência cadastrada. Os cartões mostram o subtítulo quando o nome da coleção se repete, sem acrescentar números.
+- Nas coleções de anime, o cabeçalho conta títulos e a seção **Ordem para assistir** reúne as obras na sequência cadastrada.
 - As fichas individuais, a busca e a Estante preservam os títulos completos. O campo **Ordem** define a posição na coleção, independentemente dos episódios e das temporadas.
 
 ## Novidades da 2.0.14
@@ -93,12 +100,11 @@ Ao abrir a sacola ou editar links de um jogo sem identificação para PC, o pain
 - No **Início**, toque em **+** para escolher Obra, Registro Rápido, Coleção, Autor, Pensamento ou Ideia. O menu Adicionar mantém os cartões do painel. Estante, Autores, Coleções, Diário e Cronologia conservam os atalhos de cada área.
 - O ✓ em **Continuar**, na **Obra em Foco** e na ficha de uma série pede confirmação do próximo episódio. A gravação verifica se o progresso mudou. O ícone de lista continua disponível para registros com data e comentário.
 - O botão **Próximo** da coleção, o atalho de progresso e o **Oráculo** respeitam a sequência dos volumes. Uma edição futura ou uma lacuna interrompe a sugestão de leitura.
-- As marcações de **Quero assistir** ficam em **Estante → Cinemateca → Situação**. A atualização remove a tela Minha Fila e o caminho Outros Registros.
 
 ## Outros recursos da versão 2
 
 - **Sinopses** automáticas têm até 320 caracteres. O editor permite encurtar, desfazer e manter uma versão manual mais longa.
-- **Diagnóstico** filtra por obra, autoria, imagem ou histórico, separa revisão manual e ação automática e restringe os lotes à seleção visível. **A confirmar** mostra dados ainda provisórios.
+- **Diagnóstico** filtra por obra, autoria, imagem ou histórico, separa revisão manual e ação automática e restringe os lotes à seleção visível.
 - **Autoria** distingue criação, adaptação, estúdio e coletivo. As atualizações de episódios preservam títulos já preenchidos.
 - **Histórico** dá visibilidade a estimativas e distingue o progresso de um jogo da platina. O atalho para troca de foco passa a ⌘ ⇧ L no iPad e no Mac.
 - **Guias** acompanham a atualização. O instalador preserva edições personalizadas que não reconhece. A limpeza local dos campos automáticos só ocorre em vaults com a auditoria 2.0. Antes dessa etapa, o painel grava uma cópia das fichas afetadas na pasta de configuração.

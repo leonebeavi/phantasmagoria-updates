@@ -1,0 +1,141 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.13",
+  "to": "2.0.14",
+  "files": [
+    {
+      "key": "core",
+      "before": "c0e6d8d2607c15447f846ae1151fd1641f275a6a977490f51b84a6ce080c956e",
+      "after": "17b02f11ccd33d1485b5f23db05d5e7b0f528d54b659defff7f719fc0839f886",
+      "edits": [
+        [
+          "const VERSION140='2.0.13'",
+          "const VERSION140='2.0.14'"
+        ],
+        [
+          "Documentação · v2.0.13",
+          "Documentação · v2.0.14"
+        ],
+        [
+          "Diagnóstico · 2.0.13",
+          "Diagnóstico · 2.0.14"
+        ],
+        [
+          "[['fav',all],['recent','Recentes'],['old','Antigos'],['az','A – Z'],['score','Nota'],['high','Maior Progresso'],['low','Menor Progresso']]",
+          "shelfSort214(all)"
+        ],
+        [
+          "[['fav',first162],['recent','Recentes'],['old','Antigos'],['az','A – Z'],['score','Nota'],['high','Maior Progresso'],['low','Menor Progresso']]",
+          "shelfSort214(first162)"
+        ],
+        [
+          "[all,'A – Z','Recentes','Antigos','Por Tipo','Mais Completas','Menos Completas','Maior Progresso','Menor Progresso']",
+          "groupSort214(all)"
+        ],
+        [
+          "[first162,'A – Z','Recentes','Antigos','Por Tipo','Mais Completas','Menos Completas','Maior Progresso','Menor Progresso']",
+          "groupSort214(first162)"
+        ],
+        [
+          "function options630(works,d={},collections){",
+          "const shelfSort214=all=>[['fav',all],['recent','Recentes'],['old','Antigos'],['az','A – Z'],['creator','Por Autoria'],['score','Nota'],['high','Maior Progresso'],['low','Menor Progresso']]\nconst groupSort214=all=>[all,'A – Z','Por Autoria','Recentes','Antigos','Por Tipo','Mais Completas','Menos Completas','Maior Progresso','Menor Progresso']\nfunction options630(works,d={},collections){"
+        ],
+        [
+          " const primary=authorsOf(m.creator)\n const names=new Map()\n for(const name of primary.length?primary:vs.flatMap(v=>authorsOf(v.m.creator))){",
+          " const names=new Map()\n for(const name of credits214(m,vs)){"
+        ],
+        [
+          "function shelfRows207(matches,index,sort,favorite,title){",
+          "function credits214(m,vs){\n const primary=authorsOf(m.creator)\n if(primary.length||!vs?.length)return primary\n // Mesma autoria na Estante e em Coleções, mesmo quando a busca mostra apenas um volume.\n return vs.slice().sort((a,b)=>(+a.m.volume||Infinity)-(+b.m.volume||Infinity)).flatMap(v=>authorsOf(v.m.creator))\n}\nconst collator214=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'})\nfunction creatorKey214(x,vs,title,display,collection){\n const first=credits214(x.m,vs)[0]\n const name=first?String(display(first)||first).trim():''\n const book=title(x)\n return {name,series:collection?title(collection):book,number:+x.m.volume||0,book,path:x.f.path}\n}\nfunction compareCreator214(a,b){\n const cmp=collator214.compare\n return Number(!a.name)-Number(!b.name)||cmp(a.name,b.name)||cmp(a.series,b.series)||\n  a.number-b.number||cmp(a.book,b.book)||cmp(a.path,b.path)\n}\nfunction shelfRows207(matches,index,sort,favorite,title,display=name=>name,allGroups=index){"
+        ],
+        [
+          " if(sort==='score'||sort==='high'||sort==='low'){",
+          " if(sort==='creator'){\n  const keys=new Map()\n  for(const x of rows){\n   const group=allGroups?.get(x.m.collection)?.group\n   keys.set(x,creatorKey214(x,index?.get(x.f.path)?.vs,title,display,group))\n  }\n  rows.sort((a,b)=>compareCreator214(keys.get(a),keys.get(b)))\n }\n if(sort==='score'||sort==='high'||sort==='low'){"
+        ],
+        [
+          "const show=shelfRows207(matched207,index207,p.sort8,favorite,title)",
+          "const show=shelfRows207(matched207,index207,p.sort8,favorite,title,display674,indexed207)"
+        ],
+        [
+          " return {x,vs,info,d:String(last?.m.date||x.m.date||''),owned:",
+          " const creator=sort.value==='Por Autoria'?creatorKey214(x,vs,title,display674):null\n return {x,vs,info,creator,d:String(last?.m.date||x.m.date||''),owned:"
+        ],
+        [
+          ".sort((a,b)=>(sort.value===first162&&favOrder162(a.x,b.x))||",
+          ".sort((a,b)=>\n (sort.value==='Por Autoria'&&compareCreator214(a.creator,b.creator))||\n (sort.value===first162&&favOrder162(a.x,b.x))||"
+        ],
+        [
+          " ['Abas de autoria',()=>",
+          " ['Por Autoria · nomes e títulos',()=>{\n  const rows=[['A',''],['Z','Bia'],['Livro 10','Ágata'],['Livro 2','agata; Bia']].map(([title,creator])=>({m:{title,creator},f:{path:title}}))\n  return shelfRows207(rows,null,'creator',()=>false,x=>x.m.title).map(x=>x.m.title).join()==='Livro 2,Livro 10,Z,A'\n }],\n ['Por Autoria · coleções e volumes',()=>{\n  const group={f:{path:'C'},m:{type:'collection',title:'Série'}},title=x=>x.m.title\n  const vs=[10,2].map(volume=>({m:{collection:'C',volume,title:volume===2?'Z':'A',creator:'Lia'},f:{path:String(volume)}}))\n  const index=groups207(vs,()=>group)\n  return creatorKey214(group,vs,title,n=>n).name==='Lia'&&shelfRows207(vs,null,'creator',()=>false,title,n=>n,index)[0]===vs[1]\n }],\n ['Por Autoria · preferências',()=>preset630('Estante',[],{sort8:'creator'}).sort8==='creator'&&preset630('Coleções',[],{co9:'Por Autoria'}).co9==='Por Autoria'],\n ['Abas de autoria',()=>"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.13",
+          "# Histórico de Versões\\n\\n## 2.0.14 · 21/12/2026\\n\\n- A opção **Por Autoria** na Estante e em Coleções ordena pelo primeiro nome exibido no cartão, depois pelo título. Ao separar os volumes de uma mesma autoria, a Estante respeita a numeração da coleção.\\n- Para abrir uma aba nessa ordem, escolha **Por Autoria** em **Sistema → Preferências**. As escolhas já salvas continuam valendo.\\n\\n## 2.0.13"
+        ],
+        [
+          "# Organização · 2.0.13",
+          "# Organização · 2.0.14"
+        ],
+        [
+          "# Guia de uso · 2.0.13",
+          "# Guia de uso · 2.0.14"
+        ],
+        [
+          "# Guia de estilo · 2.0.13",
+          "# Guia de estilo · 2.0.14"
+        ],
+        [
+          "# Testes e manutenção · 2.0.13",
+          "# Testes e manutenção · 2.0.14"
+        ],
+        [
+          "# Verificação · 2.0.13",
+          "# Verificação · 2.0.14"
+        ],
+        [
+          "## Roteiro rápido da 2.0.13",
+          "## Roteiro rápido da 2.0.14"
+        ],
+        [
+          "Na versão 2.0.12, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.13, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.13.",
+          "reabra para carregar a 2.0.14."
+        ],
+        [
+          "## Acompanhar uma coleção\\n\\nNa Estante e nas fichas de autores,",
+          "## Ordenar por autoria\\n\\nNa Estante e em Coleções, abra o menu de ordem e escolha **Por Autoria**. Os cartões seguem a ordem alfabética do nome exibido, inclusive para estúdios. Em coautorias, vale o primeiro nome. As fichas sem autoria ficam no fim.\\n\\nDentro de cada autoria, as obras ficam em ordem de título. Com os volumes separados, a Estante usa o título da coleção e a sequência dos volumes. Quando falta autoria na ficha da coleção, vale a primeira autoria encontrada nos volumes em ordem de número.\\n\\nPara manter essa ordem ao reabrir a aba, escolha **Sistema → Preferências**, selecione a aba e defina **Ordem → Por Autoria**. Na Estante, você pode salvar uma ordem diferente para cada mídia.\\n\\n## Acompanhar uma coleção\\n\\nNa Estante e nas fichas de autores,"
+        ],
+        [
+          "Ao abrir a aba Estante, você vê todas as estantes em Recentes, sem filtros.",
+          "A Estante abre com a ordem e os filtros definidos nas preferências."
+        ],
+        [
+          "Reabra o painel para conferir a preferência salva.",
+          "Reabra o painel para conferir a preferência salva. Teste **Por Autoria** na Estante e em Coleções. Confira nomes com acento, coautorias, fichas sem autoria e os volumes 2 e 10. Repita com uma busca ativa e depois de tocar em **Ver Mais**. Salve a ordem em Preferências e reabra a aba."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes214={\"Changelog\":\"e96e9600ada23d9f2463c6a7c5fa0de7e76c7abf3b2e31ed06bc84ad16c934e0\",\"Organização\":\"4c533330681b45bb6e74dd57e942c983f633373aac5c4e0cb97e51ea56bb268f\",\"Guia de uso\":\"c363d071a6f3178151b2b8bb9679d6869e3a35f3a34f1e7077784cb5faa5845a\",\"Guia de estilo\":\"aa4925731121fc66bc5c8b5b89854f92b21a588d0a8517763aad9181c8c721f9\",\"Testes e manutenção\":\"ec787ffdbb093bb5a3b05203271cf40a480b1b0816c402bb320b281cc925fbd1\",\"Verificação\":\"e5466ff8dc5e2593a64e1946a773c11cbba4759d2abf31327c6020dab60c9178\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes213[name],",
+          "![hash,hashes214[name],hashes213[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "bbc9d23eac7c405d87ba12bb8aa495b9b9f0d0a33fa4adbd6de35fa066f4775f",
+      "after": "c416c776248ea4ffa5a5981e192a960315f9f7939cb717e7d9a0f68f623c52f9",
+      "edits": [
+        [
+          "2.0.13",
+          "2.0.14"
+        ]
+      ]
+    }
+  ]
+}

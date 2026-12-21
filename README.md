@@ -1,12 +1,18 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.7.1** chega pelo instalador da 2.7.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.7.2** chega pelo instalador da 2.7.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Registro Rápido e ChatGPT
 
 Em **+ → Registro Rápido**, cole o pacote ou escolha **Abrir JSON**. Confira a prévia e confirme. A seta permite desfazer o último pacote. Para pedir correções, use **Diagnóstico → Exportar → Copiar Pedido**. O botão mostra o pedido com IDs na prévia. **Copiar Relatório** e **Salvar TXT** geram o relatório descritivo. Para substituir um campo já preenchido, use **Registro Rápido → Corrigir Fichas**. Você pode escolher obras ou uma coleção inteira e trocar apenas as capas. Veja o [formato e a validação](IMPORTAR.md). O painel mantém a busca por título para registrar conclusões.
 
 Obras podem trazer progresso, datas, registros, avaliação, favorito e foco. O consumo é salvo no Histórico da obra. Você pode dizer “li este ano” ou “parei na metade”. Confira a posição e as datas estimadas na prévia. Para corrigir um registro, abra o Histórico. Anunciados inclui publicados e pré-vendas. Toque na quantidade publicada na coleção para ver os detalhes de publicação e consumo, com Total Final nas coleções encerradas. Edite os dados editoriais nas configurações da coleção. O painel prioriza a imagem frontal. Na prévia, deixe desmarcada uma capa com aviso para decidir depois.
+
+## Situação das coleções
+
+O abandono não conta como conclusão: quando todos os títulos disponíveis já estão concluídos ou abandonados, e há um abandono sem pendência real, a coleção fica Abandonada, preservando o progresso. Em dia exige que as obras disponíveis estejam concluídas, sem lacunas conhecidas de cadastro ou consumo. Pré-vendas e títulos futuros não impedem Em dia; a data de lançamento, quando definida, prevalece.
+
+No Diagnóstico, autoria sem vínculo oferece a lixeira com confirmação e nova verificação das referências.
 
 ## Capas e retratos
 
@@ -34,7 +40,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.7.1** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.7.2** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

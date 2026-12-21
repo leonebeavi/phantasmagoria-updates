@@ -1,0 +1,149 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.9",
+  "to": "2.0.10",
+  "files": [
+    {
+      "key": "core",
+      "before": "29c169168d3fec5de118d045a272468b8d310a0229432df8ea870aaf34ebf8ee",
+      "after": "d7f7dd2d5ba83c863b807e56e550a547a399da72b718fde60f6f2763fc8441db",
+      "edits": [
+        [
+          "const VERSION140='2.0.9'",
+          "const VERSION140='2.0.10'"
+        ],
+        [
+          "Documentação · v2.0.9",
+          "Documentação · v2.0.10"
+        ],
+        [
+          "Diagnóstico · 2.0.9",
+          "Diagnóstico · 2.0.10"
+        ],
+        [
+          "function collectionShade206(m,vs,today=date())",
+          "function collectionNames210(m,vs,index,display){\n const primary=authorsOf(m.creator)\n const names=new Map()\n for(const name of primary.length?primary:vs.flatMap(v=>authorsOf(v.m.creator))){\n  const key=index.key(name)\n  if(!names.has(key))names.set(key,display(name))\n }\n return [...names.values()].join(' · ')\n}\nfunction collectionPercent210(ratio){\n const pct=Math.round(ratio*100)\n if(pct===0&&ratio>0)return '<1%'\n if(pct===100&&ratio<1)return '>99%'\n return pct+'%'\n}\nfunction collectionShade206(m,vs,today=date())"
+        ],
+        [
+          " const names673=new Map()\n const explicit673=authorsOf(x.m.creator)\n for(const name of explicit673.length?explicit673:vs.flatMap(v=>authorsOf(v.m.creator))){\n const id=idx177.key(name)\n if(!names673.has(id))names673.set(id,display674(name))\n }\n",
+          " const names673=collectionNames210(x.m,vs,idx177,display674)\n"
+        ],
+        [
+          "if(names673.size||publisher676){",
+          "if(names673||publisher676){"
+        ],
+        [
+          "if(names673.size)\n credits676.createEl('span',{cls:'creator673',text:[...names673.values()].join(' · ')})",
+          "if(names673)\n credits676.createEl('span',{cls:'creator673',text:names673})"
+        ],
+        [
+          " const {status,shade,total,done,owned,ratio,hasShelf}=info",
+          " const {status,shade,ratio}=info"
+        ],
+        [
+          " const sub=by.createEl('span',{cls:'stock209'})\n if(hasShelf){\n  sub.createEl('span',{cls:'full209',text:'Acervo · '})\n  icon(sub,'bookmark','currentColor')\n  sub.createEl('span',{text:owned+'/'+total})\n }else sub.createEl('span',{text:total+(total===1?' volume':' volumes')})\n languageMark668(sub,group666(group.m,vs))\n const avg=averageView624(by,vs)\n if(avg)by.addClass('scored209')\n",
+          " const names=collectionNames210(group.m,vs,idx177,display674)\n if(names)by.createEl('span',{cls:'names210',text:names})\n languageMark668(by,group666(group.m,vs))\n const credit=by.textContent\n const avg=averageView624(by,vs)\n if(!by.childElementCount)by.remove()\n"
+        ],
+        [
+          " const count=foot.createDiv({cls:'line158'})\n const state=count.createEl('span',{cls:'p7-state',text:status})\n state.style.setProperty('--tone',tone(status))\n count.createEl('span',{cls:'pct158',text:done+'/'+total})\n if(String(total).length>=3)card.addClass('long209')\n const avgText=avg?' · '+avg.textContent:''\n quiet657(card,[title(group),'Coleção',hasShelf?'Acervo '+owned+' de '+total:'',sub.querySelector('.language668')?.textContent.replace('·','').trim(),status,done+' de '+total+' concluídos',Math.round(100*ratio)+'%'+avgText].filter(Boolean).join(' · '))\n",
+          " const count=foot.createDiv({cls:'line158'})\n const percent=ratio>0?collectionPercent210(ratio):''\n if(status===states[2])flag(count,{status})\n else{\n  const state=count.createEl('span',{cls:'p7-state',text:status})\n  state.style.setProperty('--tone',tone(status))\n  if(percent)count.createEl('span',{cls:'pct158',text:percent})\n }\n quiet657(card,[title(group),'Coleção',credit,status,percent,avg?.textContent].filter(Boolean).join(' · '))\n"
+        ],
+        [
+          ".ph-home .ph-grid button.groupCard209 .copy158,.ph-home .ph-grid button.groupCard209 .foot158{min-width:0;container-type:inline-size}\n.ph-home .poster158.groupCard209 .copy158 .meta209{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:14px;height:14px;overflow:visible}\n.ph-home .groupCard209 .meta209 .stock209{display:inline-flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}\n.ph-home .groupCard209 .meta209 .full209{white-space:pre}\n.ph-home .groupCard209 .stock209 .ph-icon{display:none}\n.ph-home .groupCard209 .stock209 .ph-icon svg{width:11px!important;height:11px!important}\n.ph-home .groupCard209 .stock209 .language668{margin-left:2px}\n.ph-home .groupCard209 .meta209 .avg624{font-size:10.5px!important;line-height:14px!important}\n.ph-home .poster158.groupCard209 .copy158 .meta209.scored209{justify-content:space-between}\n.ph-home .ph-grid .groupCard209 .foot158 .line158{white-space:nowrap;flex-wrap:nowrap;gap:2px;padding-right:4px;line-height:15px;min-height:15px}\n.ph-home .groupCard209.long209 .meta209.scored209 .full209{display:none}\n.ph-home .groupCard209.long209 .meta209.scored209 .ph-icon{display:inline-flex;margin-right:3px}\n@container(max-width:140px){\n .ph-home .groupCard209 .meta209.scored209 .full209{display:none}\n .ph-home .groupCard209 .meta209.scored209 .ph-icon{display:inline-flex;margin-right:3px}\n .ph-home .ph-grid .groupCard209 .foot158 .line158{font-size:clamp(10px,8.45cqi,11px)}\n .ph-home .ph-grid .groupCard209.long209 .foot158 .line158{font-size:clamp(9.5px,8.1cqi,11px)}\n .ph-home .groupCard209.long209 .foot158 .pct158{font-size:9.5px}\n}\n",
+          ".ph-home .poster158.groupCard209 .copy158{min-width:0;grid-template-columns:minmax(0,1fr)}\n.ph-home .poster158.groupCard209 .copy158 .meta209{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;white-space:nowrap;height:14px;line-height:14px}\n.ph-home .groupCard209 .meta209 .names210{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ph-home .groupCard209 .meta209 .language668,.ph-home .groupCard209 .meta209 .avg624{flex:none}\n.ph-home .groupCard209 .meta209 .avg624{font-size:10.5px!important;line-height:14px!important}\n.ph-home .groupCard209 .meta209:has(.names210) .avg624{margin-inline-start:2px}\n.ph-home .ph-grid button.groupCard209 .foot158{min-width:0;container-type:inline-size}\n.ph-home .ph-grid .groupCard209 .foot158 .line158:has(>.pct158){flex-wrap:nowrap;white-space:nowrap;gap:2px;padding-right:3px}\n@container(max-width:140px){\n .ph-home .ph-grid .groupCard209 .foot158 .line158:has(>.pct158){font-size:clamp(10px,8.45cqi,11px)}\n}\n"
+        ],
+        [
+          "const {total,status,done,units,owned,hasShelf}=summary209",
+          "const {total,status,ratio,owned,hasShelf}=summary209"
+        ],
+        [
+          "else for(const [key,n,part,c] of [['Acervo',owned,owned,B],[status,done,units,tone(status)]]){",
+          "else for(const [key,value,part,c] of [['Acervo',owned+'/'+total,owned/total,B],[status,collectionPercent210(ratio),ratio,tone(status)]]){"
+        ],
+        [
+          "gauge.createEl('span',{text:n+'/'+total})\n const fill=track.createDiv();fill.style.width=Math.min(100,100*part/total)+'%'",
+          "gauge.createEl('span',{text:value})\n const fill=track.createDiv();fill.style.width=Math.min(100,100*part)+'%'"
+        ],
+        [
+          " ['Coleção · acervo e leitura',()=>",
+          " ['Coleção · autoria da ficha e dos volumes',()=>{const vs=['Ana','Ana','Bia'].map(creator=>({m:{creator}})),names=m=>collectionNames210(m,vs,authors177([]),x=>x);return names({creator:'Lia'})==='Lia'&&names({})==='Ana · Bia'}],\n ['Coleção · porcentagem geral',()=>{const vs=[{m:{status:'Concluído',volume:1}},{m:{format:'Livro',volume:2,status:'Em andamento',position:40,total:80}}];return collectionPercent210(collection209({total:6},vs).ratio)==='25%'&&collectionPercent210(1)==='100%'&&collectionPercent210(.999)==='>99%'}],\n ['Coleção · acervo e leitura',()=>"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.9",
+          "# Histórico de Versões\\n\\n## 2.0.10 · 21/12/2026\\n\\n- Na Estante e nas fichas de autores, os cartões de coleção mostram a autoria abaixo do título. Pendente fica centralizado, como nas obras avulsas.\\n- As barras de progresso mostram a porcentagem da coleção, incluindo volumes parcialmente lidos. A ficha preserva as contagens exatas. O acervo continua disponível na ficha e na aba Coleções.\\n\\n## 2.0.9"
+        ],
+        [
+          "# Organização · 2.0.9",
+          "# Organização · 2.0.10"
+        ],
+        [
+          "# Guia de uso · 2.0.9",
+          "# Guia de uso · 2.0.10"
+        ],
+        [
+          "# Guia de estilo · 2.0.9",
+          "# Guia de estilo · 2.0.10"
+        ],
+        [
+          "# Testes e manutenção · 2.0.9",
+          "# Testes e manutenção · 2.0.10"
+        ],
+        [
+          "# Verificação · 2.0.9",
+          "# Verificação · 2.0.10"
+        ],
+        [
+          "## Roteiro rápido da 2.0.9",
+          "## Roteiro rápido da 2.0.10"
+        ],
+        [
+          "Na versão 2.0.8, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.9, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.9.",
+          "reabra para carregar a 2.0.10."
+        ],
+        [
+          "Na Estante e nas fichas de autores, o subtítulo informa o **Acervo**. O marcador de livro substitui a palavra quando falta espaço ao lado da avaliação. O rodapé mostra a situação e quantos volumes você concluiu.",
+          "Na Estante e nas fichas de autores, a autoria aparece sob o título da coleção. Se o campo estiver vazio, o painel reúne os nomes dos volumes. **Pendente** fica centralizado, como nas obras avulsas. Quando há progresso, a porcentagem aparece ao lado da situação."
+        ],
+        [
+          "O contador continua em 1/6.",
+          "A ficha da coleção mostra a contagem exata de volumes concluídos e, quando há controle de posse, o tamanho do acervo."
+        ],
+        [
+          "Compare a primeira barra, de acervo, com a segunda, de progresso.",
+          "A primeira barra informa quantos volumes você tem. A segunda mostra a porcentagem geral de progresso."
+        ],
+        [
+          "A linha do acervo comporta idioma e média. Reserve o rodapé para a barra, a situação e a contagem de volumes concluídos.",
+          "Nos cartões verticais, centralize a autoria sob o título e preserve o idioma e a média. Use o mesmo Pendente centralizado das obras avulsas. Quando houver progresso, exiba a porcentagem ao lado da situação. Deixe a contagem do acervo na ficha e na aba Coleções."
+        ],
+        [
+          "Antes da leitura, confira Pendente e 0/2. Conclua o primeiro e registre metade do segundo. A barra deve marcar 75% e o contador, 1/2. Confira a Estante, a ficha de autoria e Coleções.",
+          "Na Estante e em Autores, confira a autoria e compare o alinhamento de Pendente com o de uma obra avulsa. Conclua o primeiro volume e registre metade do segundo. Os cartões devem mostrar 75%. Na aba Coleções, confira o acervo 2/2 e o progresso de 75%. A ficha deve indicar um volume concluído em dois."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes210={\"Changelog\":\"ef5379bf130fbe3d48ae3599c4fcd90297fdd3b94068a7fa0d64a51fb4af2bea\",\"Organização\":\"f86733bec4c18b26c34686b0d1a968f5103d53d2cabcf855020ee82f6a202229\",\"Guia de uso\":\"73204a3e7c59b891201ed4e44fcdfc4c3e2306180fa19773296b91b1ce817718\",\"Guia de estilo\":\"0f6ec13a5608bdf62d363c59677ee80b08853b2a96e0d388bf00dd7cf81cda47\",\"Testes e manutenção\":\"0c89464c3859a070315694b637ef11989f4b1efce93bbe66c4c1aa09967eee30\",\"Verificação\":\"c10b4093d25a7c9353dde1af74dbe1f75853277a906c0ab6d47573f2f3205dfc\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes209[name],",
+          "![hash,hashes210[name],hashes209[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "e172dc97344ea70a0aa945c04db71cb00411a71187da4d45625d9649300ac7b2",
+      "after": "8d67a6362e47f9be84509d5aea4a75f4b1b282cda9cf02618b7420d8ad681743",
+      "edits": [
+        [
+          "2.0.9",
+          "2.0.10"
+        ]
+      ]
+    }
+  ]
+}

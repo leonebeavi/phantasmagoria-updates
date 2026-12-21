@@ -1,0 +1,85 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.5.2",
+  "to": "2.5.3",
+  "files": [
+    {
+      "key": "core",
+      "before": "dd5f2d70cd4c1ca1c3db9f584eb582452b85135b91fa0260efd9bcf9884376dc",
+      "after": "e0f4b0a5ea195ef83eab9ef04f8ebc53dd8aa95ed79baf83f198fad7760c9459",
+      "edits": [
+        [
+          " 'Início':[]\n }\n}\nconst pair630",
+          " 'Início':[['showEchoes253','Ecos',[[true,'Mostrar'],[false,'Ocultar']]]]\n }\n}\nconst pair630"
+        ],
+        [
+          "\nmagic()\nsection3(root,'Continuar')",
+          "\nif(this.settings.filters630?.showEchoes253!==false)magic()\nsection3(root,'Continuar')"
+        ],
+        [
+          " ['Coleções · restaurar a aba atual',",
+          " ['Início · mostrar ou ocultar Ecos',()=>{\n  const saved=settings21({showEchoes253:false})\n  return preset630('Início',[]).showEchoes253===true&&preset630('Início',[],saved).showEchoes253===false&&\n   preset630('Início',[],{...saved,showEchoes253:true}).showEchoes253===true&&!Object.hasOwn(preset630('Estante',[],saved),'showEchoes253')\n }],\n ['Coleções · restaurar a aba atual',"
+        ],
+        [
+          "const VERSION140='2.5.2'",
+          "const VERSION140='2.5.3'"
+        ],
+        [
+          "Documentação · v2.5.2",
+          "Documentação · v2.5.3"
+        ],
+        [
+          "Diagnóstico · 2.5.2",
+          "Diagnóstico · 2.5.3"
+        ],
+        [
+          "# Histórico de versões\\n\\n## 2.5.2 · 21/12/2026",
+          "# Histórico de versões\\n\\n## 2.5.3 · 21/12/2026\\n\\n- Em **Preferências**, selecione **Início** e escolha se quer mostrar ou ocultar **Ecos**.\\n\\n## 2.5.2 · 21/12/2026"
+        ],
+        [
+          "# Organização · 2.5.2",
+          "# Organização · 2.5.3"
+        ],
+        [
+          "# Guia de uso · 2.5.2",
+          "# Guia de uso · 2.5.3"
+        ],
+        [
+          "## Cadastrar e encontrar",
+          "## Ecos no Início\\n\\nEm **Sistema → Preferências**, escolha **Início** em **Configurar Aba**. Em **Ecos**, selecione **Ocultar** para retirar a seção ou **Mostrar** para trazê-la de volta. A escolha fica salva e os textos continuam disponíveis no Diário.\\n\\n## Cadastrar e encontrar"
+        ],
+        [
+          "# Guia de estilo · 2.5.2",
+          "# Guia de estilo · 2.5.3"
+        ],
+        [
+          "# Testes e manutenção · 2.5.2",
+          "# Testes e manutenção · 2.5.3"
+        ],
+        [
+          "# Verificação · 2.5.2",
+          "# Verificação · 2.5.3"
+        ],
+        [
+          " const hashes251={",
+          " const hashes252={\"Changelog\":\"bdc980b82e8d645427eb45c99ed1bf380404d1e398cbfff6acbd045568f75f0f\",\"Organização\":\"0d8f821f65f132a5a2d246e404b50e80dc9168d7915940f596326251c4104d4f\",\"Guia de uso\":\"ce418d45e4130ae81bf3a5a2b8f92e1c105719236e8948d501611e16e2871bb6\",\"Guia de estilo\":\"e2063e16cfbf78a9849122f5e13469639685a7582f9eb359c6f395db9ed92f50\",\"Testes e manutenção\":\"7a24ea7b99b79eb161ca14a0b5bf2fc7be23ad87211f473199162ec8bdd336e5\",\"Verificação\":\"2fbbcaa4ff756c3b31b34d9dd37b2a2bf60633866cf7e1c744b82917e69ebac2\"}\n const hashes251={"
+        ],
+        [
+          "![hash,hashes251[name],",
+          "![hash,hashes252[name],hashes251[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "d9a6a0dd3b41c48bb3e12f0aad9390c9282993004fa92ab38f7ab7dfb5a22341",
+      "after": "45684ae60111651e4a59536974278da3210e42139310d0e3b8c14cb5712bb395",
+      "edits": [
+        [
+          "2.5.2",
+          "2.5.3"
+        ]
+      ]
+    }
+  ]
+}

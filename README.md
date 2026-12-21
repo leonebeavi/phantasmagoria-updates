@@ -1,12 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.6.4** chega pelo instalador da 2.6.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.6.5** chega pelo instalador da 2.6.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Registro Rápido e ChatGPT
 
 Em **+ → Registro Rápido**, cole o pacote ou escolha **Abrir JSON**. Confira a prévia e confirme. A seta permite desfazer o último pacote. Para pedir correções, use **Diagnóstico → Exportar → Copiar Pedido**. O botão mostra o pedido com IDs na prévia. **Copiar Relatório** e **Salvar TXT** geram o relatório descritivo. Para substituir um campo já preenchido, use **Registro Rápido → Corrigir Fichas**. Você pode escolher obras ou uma coleção inteira e trocar apenas as capas. Veja o [formato e a validação](IMPORTAR.md). O painel mantém a busca por título para registrar conclusões.
 
-Obras podem trazer progresso, datas, registros, avaliação, favorito e foco. O consumo é salvo no Histórico da obra. Você pode dizer “li este ano” ou “parei na metade”. Confira a posição e as datas estimadas na prévia. Para corrigir um registro, abra o Histórico. Anunciados inclui publicados e pré-vendas. Toque na quantidade publicada na coleção para ver os detalhes. O painel prioriza a imagem frontal. Na prévia, deixe desmarcada uma capa com aviso para decidir depois.
+Obras podem trazer progresso, datas, registros, avaliação, favorito e foco. O consumo é salvo no Histórico da obra. Você pode dizer “li este ano” ou “parei na metade”. Confira a posição e as datas estimadas na prévia. Para corrigir um registro, abra o Histórico. Anunciados inclui publicados e pré-vendas. Toque na quantidade publicada na coleção para ver os detalhes de publicação e consumo, organizados em duas linhas. Edite os dados editoriais nas configurações da coleção. O painel prioriza a imagem frontal. Na prévia, deixe desmarcada uma capa com aviso para decidir depois.
 
 ## Sinopses
 
@@ -30,7 +30,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.6.4** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.6.5** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

@@ -1,15 +1,23 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.1.1** chega pelo instalador integrado da 2.1.0. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
+Canal de atualizações do painel para Obsidian. A versão **2.2.0** chega pelo instalador integrado da 2.1.1. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
 
 ## Atualizar pelo Obsidian
 
 1. Faça uma cópia do vault, incluindo a pasta oculta `.obsidian`. Aguarde a sincronização terminar e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações**. Confira a versão de destino e toque em **Instalar Atualização → Confirmar**.
 3. Mantenha o aplicativo aberto até a confirmação de instalação. Feche o Obsidian por completo e reabra.
-4. Confira **Sistema → Documentação · v2.1.1**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
+4. Confira **Sistema → Documentação · v2.2.0**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
 
 O arquivo ZIP que o próprio GitHub oferece em **Code** contém este repositório de distribuição. Para uma primeira instalação, use um vault com o painel e o atualizador já configurados.
+
+## Novidades da 2.2.0
+
+- Em uma coleção, use **Adicionar da Estante** para buscar e selecionar várias obras existentes. A mesma ficha pode participar de coleções diferentes e manter um histórico único.
+- **Organizar** permite mudar a ordem e retirar obras. O **+** da ficha também oferece cadastro individual e em lote.
+- As coleções aceitam mídias diferentes. A Estante agrupa as obras nas abas correspondentes e calcula a porcentagem da seleção por mídia. A ficha mantém a visão completa.
+- **Completar Wishlist** usa a coleção aberta. Uma adaptação em outro formato deixa de concorrer à vaga de um volume. Quando houver dúvida entre edições compatíveis, você pode vincular a existente, criar outra ficha ou pular.
+- O cadastro e o Diagnóstico conferem melhor autoria, formato, edição, ano e plataforma. O lote distingue resultados completos e parciais e atualiza a contagem de avisos. A busca de sinopses prioriza a premissa e preserva texto pessoal.
 
 ## Novidades da 2.1.1
 

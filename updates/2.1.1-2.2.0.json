@@ -1,0 +1,1077 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.1.1",
+  "to": "2.2.0",
+  "files": [
+    {
+      "key": "core",
+      "before": "f3870458d27fb9a3a8b4b343b63a0935348f732a1e3a4a9aad26781eb21f6942",
+      "after": "b44db5a557536edd3da21196ccb2c9a47fc39896bdb64e9483cc9d64a7207789",
+      "edits": [
+        [
+          "(info,'ISBN '+m.isbn)\n    if(m.collection)small(info,[m.collection,m.volume&&(animeScreen203(m)?'Ordem ':'Vol. ')+m.volume].filter(Boolean).join(' · '))\n\n    info.appendChild(",
+          "(info,'ISBN '+m.isbn)\n    if(m.collection)small(info,[m.collection,m.volume&&(!volumes22(m,[])?'Ordem ':'Vol. ')+m.volume].filter(Boolean).join(' · '))\n\n    info.appendChild("
+        ],
+        [
+          "\n   if(!hits.length){\n    msg.setText('Não encontrei uma correspondência. Tente outro título ou complete os dados manualmente.')\n    button(foot,'Cadas",
+          "\n   if(!hits.length){\n    msg.setText(emptySearch22(report22,'Não encontrei uma correspondência. Tente outro título ou complete os dados manualmente.'))\n    button(foot,'Cadas"
+        ],
+        [
+          ":text}\n   let hits=[]\n   try{hits=await search150(seed,false,alive,true)}catch{}\n   if(!alive())return\n",
+          ":text}\n   let hits=[]\n   const report22={}\n   try{hits=await search150(seed,false,alive,true,false,null,report22)}catch(e){searchFailure22(report22,e)}\n   if(!alive())return\n"
+        ],
+        [
+          " commit([m],again)\n }\n fmt.addEventListener('change',()=>{if(total.disabled)m.total=total.value=''})\n if(!x)button(foot,'Sa",
+          " commit([m],again)\n }\n let previousUnit22=unit(m.format)\n fmt.addEventListener('change',()=>{\n  const next=unit(m.format)\n  if(total.disabled||next!==previousUnit22)m.total=total.value=''\n  previousUnit22=next\n })\n if(!x)button(foot,'Sa"
+        ],
+        [
+          "ão ao salvar':''))\n }\n const original174=m.t",
+          "ão ao salvar':''))\n }\n if(!x&&!batch&&!seriesMode)warmImport22(m)\n const original174=m.t"
+        ],
+        [
+          "icker21.value,auto21)\n order215.parentElement.firstElementChild.setText(animeScreen203(m)?'Ordem':'Volume')\n if(size215)size215.parentElement.firstElementChild.setText(animeScreen203(m)?'Total de Títulos':'Total de Volumes')\n applyLabels32(m.forma",
+          "icker21.value,auto21)\n order215.parentElement.firstElementChild.setText(!volumes22(m,[])?'Ordem':'Volume')\n if(size215)size215.parentElement.firstElementChild.setText(!volumes22(m,[])?'Total de Títulos':'Total de Volumes')\n applyLabels32(m.forma"
+        ],
+        [
+          "rflow-wrap:anywhere')\n if(m.collection)small(detail,[m.collection,m.volume?(animeScreen203(m)?'Ordem ':'Vol. ')+m.volume:'',m.groupTotal?'de '+m.groupTotal:''].filter(Boolean).join(' · '),'var(--mint)')\n small(detail,[screenL",
+          "rflow-wrap:anywhere')\n if(m.collection)small(detail,[m.collection,m.volume?(!volumes22(m,[])?'Ordem ':'Vol. ')+m.volume:'',m.groupTotal?'de '+m.groupTotal:''].filter(Boolean).join(' · '),'var(--mint)')\n small(detail,[screenL"
+        ],
+        [
+          "n\n if(!alive())return\n const items=plan.blank.map(n=>({title:g.name+' Vol. '+n,volume:String(n),collection:g.name,groupTotal:String(size),format:prior?.format||g.format,author:prior?.creator||g.author,publisher:prior?.publisher||g.publisher,acervo:'Wishlist',status:states[2],isbn:'',url:'',total:'',...(g.kod?kod634(n):{})}))\n await enrich634(items",
+          "n\n if(!alive())return\n const items=plan.blank.map(n=>({title:g.name+' Vol. '+n,volume:String(n),collection:g.name,target22:existing?.f.path,groupTotal:String(size),format:prior?.format||g.format,author:prior?.creator||g.author,publisher:prior?.publisher||g.publisher,acervo:'Wishlist',status:states[2],isbn:'',url:'',total:'',...(g.kod?kod634(n):{})}))\n await enrich634(items"
+        ],
+        [
+          "lumes já têm ficha.')\n const prior=vs.find(x=>x.m.owned)?.m||vs[0]?.m\n if(g.kod&&vs.some(x=>",
+          "lumes já têm ficha.')\n const prior=vs.find(x=>x.m.owned&&x.m.format===g.format)?.m||vs.find(x=>x.m.format===g.format)?.m\n if(g.kod&&vs.some(x=>"
+        ],
+        [
+          "ções com esse nome.')\n const linked=()=>existing?core.rows().filter(x=>x.m.type==='work'&&x.m.collection===existing.f.path):[]\n const vs=linked(),pla",
+          "ções com esse nome.')\n const linked=()=>existing?members22(core.rows(),existing.f.path):[]\n const vs=linked(),pla"
+        ],
+        [
+          "' · '),'var(--mint)')\n const match=()=>core.rows().filter(x=>x.m.type==='collection'&&brWords(x.m.title||x.f.basename)===brWords(g.name))\n const existing=match(",
+          "' · '),'var(--mint)')\n const match=()=>groupsByTitle22(core.rows(),g.name,g.format)\n const existing=match("
+        ],
+        [
+          ":groups634(seed,hits)\n msg.setText(found.length?'':'Nenhuma coleção identificada. Confira o título ou o ISBN.')\n for(const g of found)",
+          ":groups634(seed,hits)\n msg.setText(found.length?'':emptySearch22(report22,'Nenhuma coleção identificada. Confira o título ou o ISBN.'))\n for(const g of found)"
+        ],
+        [
+          "===isbnBR(seed.isbn))\n const hits=kod?[]:await search150(seed,more,alive)\n if(!kod&&alive()&&!hi",
+          "===isbnBR(seed.isbn))\n const report22={},hits=kod?[]:await search150(seed,more,alive,false,false,null,report22)\n if(!kod&&alive()&&!hi"
+        ],
+        [
+          "ry(core,'collection')\n entry.seed1516={title:name,total:size};entry.other1517=other;entry.open()\n }\n async function ser",
+          "ry(core,'collection')\n entry.seed1516={title:name,total:size,...(filter?{format:filter}:{})};entry.other1517=other;entry.open()\n }\n async function ser"
+        ],
+        [
+          ".style.borderColor=''\n preview(card,m,86).style.margin='0 auto 8px'\n el(card,'strong',m.title,'font-size:14px;color:var(--ink)')\n if(hit.original)small(card,hit.original)\n small(card,m.author,'var(--mint)');small(card,[screenLabel21(m),m.publisher,m.release].filter(Boolean).join(' · '))\n if(m.isbn)small(card,m.isbn,'#b492e6')\n card.onclick=()=>{seq",
+          ".style.borderColor=''\n const key22=JSON.stringify([m.url,m.alt])\n if(card.dataset.cover22!==key22){\n  card.empty();card.dataset.cover22=key22\n  preview(card,m,86).style.margin='0 auto 8px'\n  card.createDiv()\n }\n const details22=card.lastElementChild\n details22.empty()\n el(details22,'strong',m.title,'font-size:14px;color:var(--ink)')\n if(hit.original)small(details22,hit.original)\n small(details22,m.author,'var(--mint)');small(details22,[screenLabel21(m),m.publisher,m.release].filter(Boolean).join(' · '))\n if(m.isbn)small(details22,m.isbn,'#b492e6')\n card.onclick=()=>{seq"
+        ],
+        [
+          "p(draft150(seed,hit))\n const card=grid.createEl('div');card.tabIndex=0;card.setAttribute('role','button')\n card.style.cssText='b",
+          "p(draft150(seed,hit))\n const card=cards22.get(hit)||grid.createEl('div');card.tabIndex=0;card.setAttribute('role','button')\n cards22.set(hit,card)\n if(grid.children[index]!==card)grid.insertBefore(card,grid.children[index]||null)\n card.style.cssText='b"
+        ],
+        [
+          "{\n if(!alive())return\n out.empty()\n msg.setText(pending?'Buscando em mais catálogos…':hits.length?'Selecione a obra para revisar os dados.':'Nenhuma obra encontrada. Tente outro título, criador ou ISBN.')\n const grid=out.createDiv();grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin-bottom:10px'\n for(const hit of hits){\n const m=resolveGroup(",
+          "{\n if(!alive())return\n msg.setText(pending?'Buscando em mais catálogos…':hits.length?'Selecione a obra para revisar os dados.':emptySearch22(report22,'Nenhuma obra encontrada. Tente outro título, criador ou ISBN.'))\n for(const [hit,card] of cards22)if(!hits.includes(hit)){card.remove();cards22.delete(hit)}\n for(const [index,hit] of hits.entries()){\n const m=resolveGroup("
+        ],
+        [
+          "xt('Buscando obras…')\n const hits=await search150(seed,more,alive,false,true,partial=>render1711(partial,true))\n if(!alive())return\n r",
+          "xt('Buscando obras…')\n const report22={},cards22=new Map(),grid=out.createDiv()\n grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin-bottom:10px'\n const hits=await search150(seed,more,alive,false,true,partial=>render1711(partial,true),report22)\n if(!alive())return\n r"
+        ],
+        [
+          "r)m.author=creator173\n if(!m.collection&&m.suggest)m.collection=groups.find(g=>brWords(g)===brWords(m.suggest))||''\n if(m.total)m.total=St",
+          "r)m.author=creator173\n if(!m.collection&&m.suggest){\n  const found=groupsByTitle22(rows,m.suggest,m.format)\n  if(found.length===1)m.collection=found[0].m.title\n }\n if(m.total)m.total=St"
+        ],
+        [
+          "ttribute('src')\n try{\n const blob=await image150(m)\n if(!closed&&token===s",
+          "ttribute('src')\n try{\n const blob=await image150(m,()=>!closed&&token===seq&&img.isConnected)\n if(!closed&&token===s"
+        ],
+        [
+          "al,u:unit(x.format)})\n await create('Obras',stem,writeDoc(x,body))\n works.push(x);saved++",
+          "al,u:unit(x.format)})\n if(m.language)x.language=m.language\n if(typeof m.summary==='string'&&m.summary.trim())x.summary=m.summary\n if(pending22){\n  const result=await Promise.race([pending22,new Promise(r=>setTimeout(r,batch?0:120))])\n  if(result?.text)x.summary=result.text\n }\n const path22=await create('Obras',stem,writeDoc(x,body))\n if(!batch&&pending22&&!x.summary)finishImport22(d,path22,q22,pending22)\n\n works.push(x);saved++"
+        ],
+        [
+          "linked173++;continue}\n let art=m.art,cover='",
+          "linked173++;continue}\n const language22=m.language||edition666(m)||group?.m?.language\n const q22=group?.m?.phExample161?null:importQuery22(m,language22)\n const pending22=q22&&(!batch||active22.size<2)?find625(q22).catch(()=>null):null\n if(batch&&pending22){active22.add(pending22);pending22.finally(()=>active22.delete(pending22))}\n let art=m.art,cover='"
+        ],
+        [
+          ".collection&&!group){\n const meta={title:m.collection,type:'collection',date:date()};if(m.groupTotal)meta.total=+m.groupTotal\n group={m:meta,f:{path:await create('Coleções',m.collection,writeDoc(meta,''))}};groups.push(group)\n }\n if(found173){await",
+          ".collection&&!group){\n const meta={title:m.collection,type:'collection',date:date(),format:m.format};if(m.groupTotal)meta.total=+m.groupTotal\n group={m:meta,f:{path:await create('Coleções',m.collection,writeDoc(meta,''))}};groups.push(group);createdGroups22.set(brWords(m.collection),group)\n }\n if(found173){await"
+        ],
+        [
+          "==m.collection)):null\n if(found173===false||!found173&&works.some(x=>duplicate150(m,x))){ignored++;continue}\n if(m.collection&&!gro",
+          "==m.collection)):null\n if(found173===false||!found173&&works.some(x=>duplicate150(m,x)&&!(m.separate22&&!x.collection))){ignored++;continue}\n if(m.collection&&!gro"
+        ],
+        [
+          "ção · '+m.collection)\n if(group?.m?.total&&works.filter(x=>x.collection===group.f.path).length>=+group.m.total)throw Error('Coleção cheia · '+m.collection)\n if(group&&n173&&works.some(x=>x.collection===group.f.path&&slot173(x)===n173)){ignored++;continue}\n const found173=m.coll",
+          "ção · '+m.collection)\n if(group?.m?.total&&works.filter(x=>x.collection===group.f.path||extra22(x).some(a=>a.path===group.f.path)).length>=+group.m.total)throw Error('Coleção cheia · '+m.collection)\n if(group&&n173&&works.some(x=>x.collection===group.f.path&&slot173(x)===n173||extra22(x).some(a=>a.path===group.f.path&&+a.volume===+n173))){ignored++;continue}\n const found173=m.coll"
+        ],
+        [
+          "length+' · '+m.title)\n let group=m.collection?groups.find(x=>brWords(x.m.title)===brWords(m.collection)):null\n if(group?.m?.total&&n",
+          "length+' · '+m.title)\n let group=candidates22[0]\n if(group?.m?.total&&n"
+        ],
+        [
+          "){ignored++;continue}\n if(m.collection&&groups.filter(g=>brWords(g.m.title)===brWords(m.collection)).length>1)throw Error('Há mais de uma coleção com esse nome.')\n report('Salvando '+(s",
+          "){ignored++;continue}\n const joint22=!m.target22&&m.collection&&createdGroups22.get(brWords(m.collection))\n const candidates22=joint22?[joint22]:m.collection?groups.filter(g=>brWords(g.m.title||g.f.basename)===brWords(m.collection)&&(m.target22?m.target22===g.f.path:groupAccepts22(g,m.format,works))):[]\n if(m.target22&&!candidates22.length)throw Error('A coleção mudou. Reabra a ficha.')\n if(candidates22.length>1)throw Error('Há mais de uma coleção desse formato com esse nome. Abra a coleção desejada.')\n report('Salvando '+(s"
+        ],
+        [
+          ".type==='collection')\n async function create",
+          ".type==='collection')\n const createdGroups22=new Map()\n async function create"
+        ],
+        [
+          "ng('pt-BR'),files:[]}\n let saved=0,missing=0",
+          "ng('pt-BR'),files:[]}\n const active22=new Set()\n let saved=0,missing=0"
+        ],
+        [
+          "ly{d.lock150=false}\n}\nasync function commit1",
+          "ly{d.lock150=false}\n}\n// O painel de revisão e a gravação usam a mesma chave da ficha. Uma edição da identidade\n// durante a consulta descarta o resultado anterior, mesmo quando a resposta chega depois.\nfunction importQuery22(m,language){\n if(!m||String(m.summary||'').trim()||m.phExample161||!String(m.title||'').trim()||!m.format)return\n return query625('work',{...m,creator:m.author,release:launch(m.release),language:language||m.language})\n}\nfunction warmImport22(m,language){\n const q=importQuery22(m,language)\n if(!q)return\n return find625(q).catch(()=>null)\n}\nfunction finishImport22(core,path,q,pending){\n const v=core.app.vault,f=v.getAbstractFileByPath(path)\n if(!f)return\n const task=pending.then(async result=>{\n  if(!result?.text||core.unloaded||core._unloaded||core._loaded===false||v.getAbstractFileByPath(path)!==f)return\n  if([...openDrafts].some(x=>x.file===f))return\n  // saveSummary177 revalida identidade, idioma e o campo vazio dentro da escrita.\n  await auto179(core,f,q,result)\n  core.files1?.delete(path);core.refresh()\n }).catch(()=>{}) // Um campo vazio continua acessível pelo Diagnóstico.\n const tasks=core.pendingSummaries22??=new Set()\n tasks.add(task);task.finally(()=>tasks.delete(task))\n}\nasync function commit1"
+        ],
+        [
+          "a capa'}\n return ''\n}\nasync function image150(m){\n for(const link of [m.url,m.alt])if(link)try{return await fetchCoverURL(link)}catch{}\n throw Error('Capa ind",
+          "a capa'}\n return ''\n}\nconst covers22=new Map(),pending22=[]\nlet loading22=0\nfunction pumpCovers22(){\n while(loading22<4&&pending22.length){\n  const job=pending22.shift()\n  if(!job.users.some(active=>active())){\n   covers22.delete(job.link);job.done(null);continue\n  }\n  loading22++\n  job.users=null\n  fetchCoverURL(job.link).catch(()=>null).then(blob=>{\n   loading22--\n   job.done(blob)\n   if(!blob||blob.size>1500000)covers22.delete(job.link)\n   else{\n    job.ready=true\n    const saved=[...covers22.values()].filter(x=>x.ready)\n    if(saved.length>12){clearTimeout(saved[0].timer);covers22.delete(saved[0].link)}\n    job.timer=setTimeout(()=>{if(covers22.get(job.link)===job)covers22.delete(job.link)},30000)\n   }\n   pumpCovers22()\n  })\n }\n}\nfunction coverDownload22(link,active){\n const prior=covers22.get(link)\n if(prior){\n  if(prior.users){\n   prior.users.push(active||(()=>true))\n   if(!active){pending22.splice(pending22.indexOf(prior),1);pending22.unshift(prior)}\n  }\n  return prior.promise\n }\n const job={link,users:[active||(()=>true)]}\n job.promise=new Promise(done=>{job.done=done})\n covers22.set(link,job)\n if(active)pending22.push(job)\n else pending22.unshift(job)\n pumpCovers22()\n return job.promise\n}\nasync function image150(m,active){\n for(const link of new Set([m.url,m.alt])){\n  if(active&&!active())break\n  if(link){const blob=await coverDownload22(link,active);if(blob)return blob}\n }\n throw Error('Capa ind"
+        ],
+        [
+          "'Outra'))return false\n if(isbnBR(a.isbn)&&is",
+          "'Outra'))return false\n if(a.format&&b.format&&format124(a.format)!==format124(b.format))return false\n if(isbnBR(a.isbn)&&is"
+        ],
+        [
+          "tion adopt173(d,f,m){\n if(m.phExample161||!brWords(m.title))return\n const rows=d.rows(),n",
+          "tion adopt173(d,f,m){\n if(m.phExample161||!brWords(m.title)||!m.format)return\n const rows=d.rows(),n"
+        ],
+        [
+          "coleção e o volume.')\n if(d.rows().some(r=>r.m.type==='work'&&r.m.collection===path&&slot173(r.m)===n))throw Error('Esse volume já está vinculado.')\n const prior={path:x.f",
+          "coleção e o volume.')\n if(members22(d.rows(),path).some(r=>slot173(r.m)===n))throw Error('Esse volume já está vinculado.')\n const prior={path:x.f"
+        ],
+        [
+          "eDiv({cls:'ph-foot'})\n button(foot,item.format==='Anime'?'Pular Título':'Pular Volume',()=>box.close())\n const yes=button(foot",
+          "eDiv({cls:'ph-foot'})\n button(foot,!volumes22(item,[])?'Pular Título':'Pular Volume',()=>box.close())\n if(item.title||item.manual22)button(foot,'Criar nova ficha',()=>{item.separate22=true;resolve(null);box.close()})\n const yes=button(foot"
+        ],
+        [
+          "incular Obra Avulsa')\n c.createEl('p',{text:[g.title+(item.format==='Anime'?' · Ordem ':' · Vol. ')+slot173(item),item.author||g.creator,item.publisher||g.publisher,item.isbn].filter(Boolean).join(' · ')})\n const pick=formField(",
+          "incular Obra Avulsa')\n c.createEl('p',{text:[g.title+(!volumes22(item,[])?' · Ordem ':' · Vol. ')+slot173(item),item.author||g.creator,item.publisher||g.publisher,item.isbn].filter(Boolean).join(' · ')})\n const pick=formField("
+        ],
+        [
+          "tem.format||g.format)\n const safe=exact?(!num||num===n):!conflict&&num===n&&!!author&&author===writer\n found.push({x,safe,ex",
+          "tem.format||g.format)\n const safe=exact?(!num||num===n):!conflict&&num===n&&!!author&&author===writer&&volumes22({format:wanted22},[])\n found.push({x,safe,ex"
+        ],
+        [
+          "phExample161)continue\n const other=isbnBR(b.",
+          "phExample161)continue\n const wanted22=format124(item.format||g.format||'')\n if(wanted22&&format124(b.format)!==wanted22)continue\n if(!wanted22&&!id)continue\n if(item.platform&&b.platform&&item.platform!=='Outra'&&b.platform!=='Outra'&&item.platform!==b.platform)continue\n if(item.anime174!=null&&screen21(item.format)&&animeScreen203(b)!==animeScreen203(item))continue\n const other=isbnBR(b."
+        ],
+        [
+          "creenEvidence21(hit))\n return {title,...(steamId?{steamAppId:steamId}:{}),...screenMeta21,...(format==='Jogo'?{platform:platform21(take('platform'))||'Outra'}:{}),...(series(format)?{mal174:hit.mal174,original:hit.original,tv174:hit.tv174,studio174:hit.studio174,count174:hit.count174}:{}),author:take('author'),publisher:format==='Anime'?seed.publisher||hit.studio174||hit.publisher||'':take('publisher'),format,volume:take('volume')||volume.volume||'',collection:take('collection'),groupTotal:seed.groupTotal||'',suggest:volume.collection||'',release:launch(take('release')),total:String(take('total')),isbn:take('isbn'),url:take('url'),alt:seed.url?'':hit.alt,acervo:seed.acervo||'Tenho',status:states[2]}\n}\n\nfunction slot173(m)",
+          "creenEvidence21(hit))\n return {title,...(own22?{summary:own22}:{}),...(seed.language?{language:seed.language}:{}),...(steamId?{steamAppId:steamId}:{}),...screenMeta21,...(format==='Jogo'?{platform:platform21(take('platform'))||(steamId?'Steam':'Outra')}:{}),...(series(format)?{mal174:hit.mal174,original:hit.original,tv174:hit.tv174,studio174:hit.studio174,count174:hit.count174}:{}),author:take('author'),publisher:format==='Anime'?seed.publisher||hit.studio174||hit.publisher||'':take('publisher'),format,volume:take('volume')||volume.volume||'',collection:take('collection'),groupTotal:seed.groupTotal||'',suggest:volume.collection||'',release:launch(take('release')),total:String(total22),isbn:take('isbn'),url:take('url'),alt:seed.url?'':hit.alt,acervo:seed.acervo||'Tenho',status:states[2]}\n}\n\nfunction slot173(m)"
+        ],
+        [
+          "ype150(seed)||'Livro'\n const volume=shelf(format)==='Biblioteca'?volume150(title):{}\n const steamId=format=",
+          "ype150(seed)||'Livro'\n const volume=unit(format)==='Páginas'?volume220(title):{}\n const matchedUnit22=unit(format)==='Páginas'||(unit(format)&&unit(format)===unit(hit.format)&&format!=='Outro')\n const total22=seed.total||(matchedUnit22?hit.total:'')||''\n const steamId=format="
+        ],
+        [
+          "=>seed[k]||hit[k]||''\n const title=hit.title||seed.title||''\n const format=hit.movi",
+          "=>seed[k]||hit[k]||''\n const own22=typeof seed.summary==='string'&&seed.summary.trim()?seed.summary:''\n const title=seed.title&&seed.isbn?seed.title:hit.title||seed.title||''\n const format=hit.movi"
+        ],
+        [
+          "timer);open=false}\n }\n return hits.sort((a,b",
+          "timer);open=false}\n }\n if(guard220&&alive())await comparePages220(hits.find(h=>h.isbn===guard220.isbn),guard220.job,750)\n if(id&&excluded30.has(id))report22.excluded=true\n return hits.sort((a,b"
+        ],
+        [
+          ",key)\n }catch{}\n }\n }\n let timer\n try{await Promise.race([Promise.all(Array.from({length:cinema&&interactive?8:more?5:4},worker)),new Promise(r=>timer=setTimeout(r,more?18000:cinema?12000:7500))])}finally{clearTimeout(timer);open=false}\n }\n if(guard220&&alive",
+          ",key)\n }catch{}\n }\n }\n try{await waitSearch22(Array.from({length:cinema&&interactive?8:more||id?5:4},worker),alive,report22)}\n finally{open=false}\n }\n if(guard220&&alive"
+        ],
+        [
+          "nst x of a)add(x,key)\n }catch{}\n }\n }\n try{await waitS",
+          "nst x of a)add(x,key)\n }catch(e){if(open&&alive())searchFailure22(report22,e)}\n }\n }\n try{await waitS"
+        ],
+        [
+          " x of rows)add(x,key)\n if(cinema&&progress&&hits.length>before)progress(sorted())\n if(cinema&&interactiv",
+          " x of rows)add(x,key)\n if(progress&&hits.length>before)progress(sorted())\n if(cinema&&interactiv"
+        ],
+        [
+          "st before=hits.length\n const rows=await catalog(key,t)\n if(!open||!alive())re",
+          "st before=hits.length\n const rows=await avLookup22(key,t,seed)\n if(!open||!alive())return\n await avDetails22(rows,key,t,seed,tasksAV22)\n if(!open||!alive())re"
+        ],
+        [
+          "pi/isbn/v1/'+id,true)\n a=b.isbn&&isbnBR(b.isbn)!==id?[]:[{br:true,source:'BrasilAPI',url:b.cover_url,meta:{title:b.title,author:b.authors?.join('; '),isbn:id,publisher:b.publisher,total:b.page_count,release:String(b.year||''),categories:b.subjects}}]\n }else if(mediaSources",
+          "pi/isbn/v1/'+id,true)\n a=isbnBR(b.isbn)!==id?[]:[{br:true,source:'BrasilAPI',url:b.cover_url,meta:brasil220(b,id)}]\n }else if(mediaSources"
+        ],
+        [
+          "es:b.categories}}\n })\n }else if(key==='isbnB",
+          "es:b.categories}}\n })\n }else if(key==='olEdition'){\n a=await isbnLibrary220(id)\n }else if(key==='isbnB"
+        ],
+        [
+          "true\n let pivot=false\n const sorted=()=>hits.slice().sort((a,b)=>b.score-a.score)\n async function worker",
+          "true\n let pivot=false\n const sorted=()=>hits.filter(h=>h.names33).sort((a,b)=>b.score-a.score)\n async function worker"
+        ],
+        [
+          "gth,...new Set(keys))\n if(more&&books)keys.p",
+          "gth,...new Set(keys))\n if(!id&&fmt==='Mangá'&&volume220(q).volume&&!keys.includes('jbc'))keys.unshift('jbc')\n if(more&&books)keys.p"
+        ],
+        [
+          "='Cinema'?'Filme':fmt\n const keys=id?['isbnBrasil','google','mart']:fmt&&!books?Object.keys(sources150).filter(k=>sources150[k]===family):[...(!fmt?interactive?['localFilm','jwBR','movie','wpBR','adoroBR','wdFilm','imdbFilm']:['movie','wdFilm']:[]),'google','mart','pn','dark','books','ebook','manga',...(!fmt?['film','tv','game','album','podcast','song','shows']:[])]\n if(!id&&fmt==='Anime')keys.unshift('ani31','anime174')\n else if(!id&&(['Filme",
+          "='Cinema'?'Filme':fmt\n const keys=id?['isbnBrasil','mart','cur','google','olEdition','cia']:fmt&&!books?Object.keys(sources150).filter(k=>sources150[k]===family):[...(!fmt?interactive?['localFilm','jwBR','movie','wpBR','adoroBR','wdFilm','imdbFilm']:['movie','wdFilm']:[]),'mart','ebook','google','dark','books','manga','pn',...(!fmt?['film','tv','game','album','podcast','song','shows']:[])]\n if(!id&&(fmt==='Anime'||seed.anime174&&series(fmt)))keys.unshift('ani31','anime174')\n else if(!id&&(['Filme"
+        ],
+        [
+          "brWords(seed.author))\n hits.push({...m,url:x.url,alt:x.alt,source:x.source||coverNames[key],score:edition30(fmt,m.title,q)/10+(/^978(65|85)/.test(isbnBR(m.isbn))?6:0)+(m.publisher?2:0)+(exact?100:credit?45:0)+(author?20:0)+(m.isbn?8:0)+(x.br?3:0)+(fmt&&fmt===m.format?10:0),exact:!!exact&&author})\n }\n const books=!fmt||",
+          "brWords(seed.author))\n hits.push({...m,url:x.url,alt:x.alt,source:x.source||coverNames[key],score:(!id&&!seed.volume?firstVolume22(q,m.title):0)+edition30(fmt,m.title,q)/10+(/^978(65|85)/.test(isbnBR(m.isbn))?6:0)+(m.publisher?2:0)+(exact?100:credit?45:0)+(author?20:0)+(m.isbn?8:0)+(x.br?3:0)+(fmt&&fmt===m.format?10:0),exact:!!exact&&author})\n if(id30)printSources220.set(hits.at(-1),bucket)\n }\n const books=!fmt||"
+        ],
+        [
+          "=m.author\n if(saved){\n for(const k of ['author','total','publisher','release'])if(!saved[k]&&m[k])saved[k]=m[k]\n if(saved.isbn&&precise29(saved.release,m.release))saved.release=m.release\n if(!saved.url)saved.u",
+          "=m.author\n if(saved){\n Object.assign(saved,bookData220)\n if(!saved.url)saved.u"
+        ],
+        [
+          "bn)===isbnBR(m.isbn))\n if(saved&&brHosts[key]&&!['mart','cur'].includes(key)&&m.author&&(!saved.author||brWords(m.author).split(' ').sort().join(' ')===brWords(saved.author).split(' ').sort().join(' ')))saved.author=m.author\n if(saved){\n Object.as",
+          "bn)===isbnBR(m.isbn))\n if(saved){\n Object.as"
+        ],
+        [
+          "ed30.has(id30))return\n const requested=q.match(/(?:\\bvol(?:ume)?\\.?|#)\\s*0*(\\d+)\\b/i)?.[1]\n if(!id&&requested&&requested!==(volume150(m.title).volume||m.title.match(/(?:\\bvol(?:ume)?\\.?|#)\\s*0*(\\d+)\\b/i)?.[1]))return\n if(!id&&volume150(q).volume&&volume150(q).volume!==volume150(m.title).volume)return\n const tag=isbnBR(m.is",
+          "ed30.has(id30))return\n const requested=Number(seed.volume||(!id&&volume220(q).volume)||0)\n const found=Number(volume220(m.title).volume||m.volume||0)\n if(requested&&(found&&requested!==found||!id&&!found))return\n if(!guard220&&!id&&id30&&m.total&&brWords(q)===brWords(m.title))guard220={isbn:id30,job:checkPages220(id30)}\n const bucket=id30?print220.get(id30)||[]:[]\n if(id30)print220.set(id30,bucket)\n const bookData220=reconcile220(bucket,bookCandidate220(m,x.source||coverNames[key]),{...seed,format:fmt})\n if(!bookData220){\n  if(id30){\n   excluded30.add(id30)\n   const index=hits.findIndex(h=>isbnBR(h.isbn)===id30)\n   if(index>=0)hits.splice(index,1)\n  }\n  return\n }\n Object.assign(m,bookData220)\n const tag=isbnBR(m.is"
+        ],
+        [
+          "t id30=isbnBR(m.isbn)\n if(!id&&edition30(fmt,m.title,q)<0){\n if(id30){\n excluded30",
+          "t id30=isbnBR(m.isbn)\n if(proseMismatch220(fmt,m)||!id&&edition30(fmt,m.title,q)<0){\n if(id30){\n excluded30"
+        ],
+        [
+          "xtra.alt||extra.url})\n }\n return\n }\n const c",
+          "xtra.alt||extra.url})\n if(avFormat22(format))avMerge22(same,best,extra)\n }\n return\n }\n const c"
+        ],
+        [
+          "hits.push(hit)\n else{\n const [best,extra]=score>same.score?[hit,{...same}]:[same,hit]\n Object.assign(same,be",
+          "hits.push(hit)\n else{\n const [best,extra]=score>same.score?[hit,{...same}]:[{...same},hit]\n Object.assign(same,be"
+        ],
+        [
+          "=words1710(m.title))}\n const same=hits.find(h=>h.format===format&&year&&String(h.release).slice(0,4)===year&&names.some(n=>aliases.get(h)?.has(words1710(n)))&&(!m.author||!h.author||words1710(m.author)===words1710(h.author)))\n aliases.set(same||hit",
+          "=words1710(m.title))}\n const same=hit.audioId22?hits.find(h=>h.audioId22===hit.audioId22&&h.format===format&&avTitle22(h,hit)&&h.release===hit.release&&avCredits22(h.author,hit.author)):avFormat22(format)?hits.find(h=>avSame22(h,hit)):hits.find(h=>h.format===format&&year&&String(h.release).slice(0,4)===year&&names.some(n=>aliases.get(h)?.has(words1710(n)))&&(!m.author||!h.author||words1710(m.author)===words1710(h.author)))\n aliases.set(same||hit"
+        ],
+        [
+          "x.pop30)||0)/45000):0\n const score=preference30+(ep30?25:0)+(exact?100:credit?65:10)+(m.original31&&m.author?35:key==='anime174'?8:0)+(year?4:0)+(key==='localFilm'?1:0)+(by?20:0)+(x.br?5:0)+(m.author?3:0)+(x.url?2:0)\n const hit={...m,names",
+          "x.pop30)||0)/45000):0\n const avScore22=avFormat22(format)?(m.imdb22||m.tv174||m.steamAppId||m.mal174?6:0)+(m.author&&key!=='wpBR'?10:0)+(m.short22&&fmt==='Curta'?12:0)+(key==='tv'&&m.tv174?3:0)+(key==='game'&&m.steamAppId?4:0):0\n const audioScore22=music30&&exact&&year&&m.author?(avYear22(seed)===year?35:18):0\n const score=audioScore22+avScore22+preference30+(ep30?25:0)+(exact?100:credit?65:10)+(m.original31&&m.author?35:key==='anime174'?8:0)+(year?4:0)+(key==='localFilm'?1:0)+(by?20:0)+(x.br?5:0)+(m.author?3:0)+(x.url?2:0)\n const hit={...m,names"
+        ],
+        [
+          "ediaSources1710[key])\n if(format==='Anime'){\n if(!['ani31','anime174'].includes(key)&&!m.anime174)return\n if(!m.original31){\n c",
+          "ediaSources1710[key])\n if(avFormat22(format)){\n  const wanted=avYear22(seed)\n  if(wanted&&year&&year!==wanted)return\n  if(seed.anime174===false&&m.anime174)return\n  if(fmt==='Curta'&&m.short22===false||fmt==='Documentário'&&m.short22===true)return\n  if(format==='Jogo'&&key==='wdGame'&&steamId202(m.steamAppId)&&!x.url)x.url='https://cdn.cloudflare.steamstatic.com/steam/apps/'+m.steamAppId+'/library_600x900.jpg'\n  if(format==='Jogo'&&seed.steamAppId&&m.steamAppId&&steamId202(seed.steamAppId)!==steamId202(m.steamAppId))return\n }\n const anime22=format==='Anime'||screen21(format)&&(m.anime174||seed.anime174||animeScreen203({...m,format}))\n if(anime22){\n if(format==='Anime'&&!['ani31','anime174'].includes(key)&&!m.anime174&&!m.originalAuthor22)return\n if(key==='wdSeries'&&m.originalAuthor22){m.author=m.originalAuthor22;m.original31=true}\n if(!m.original31){\n c"
+        ],
+        [
+          "t)&&!m.movie34)return\n const format=key==='a",
+          "t)&&!m.movie34)return\n if(key==='ani31'&&m.movie34&&['Série','Minissérie'].includes(fmt))return\n if(x.invalid22||x.fromId22)return\n // O artista de uma temporada pode ser o canal, não o criador da série.\n if(key==='tvSeason')m.author=''\n if(key==='game'&&/\\b(?:official soundtrack|original soundtrack|soundtrack|ost|demo|trilha sonora|artbook|dlc)\\b/i.test(m.title)&&!literal)return\n const format=key==='a"
+        ],
+        [
+          "))===words1710(term))\n const exact=matches(t",
+          "))===words1710(term))\n if(ep30)names.push(term)\n const exact=matches(t"
+        ],
+        [
+          "18|19|20)\\d{2})\\)?$/)\n const plain=dated?dat",
+          "18|19|20)\\d{2})\\)?$/)\n const tasksAV22=new Map()\n const plain=dated?dat"
+        ],
+        [
+          ":/i.test(q))return []\n const fmt=type150(seed),hits=[],seen=new Set(),aliases=new Map(),excluded30=new Set()\n const dated=q.match(/",
+          ":/i.test(q))return []\n let guard220\n const fmt=type150(seed),hits=[],seen=new Set(),aliases=new Map(),excluded30=new Set(),print220=new Map()\n const dated=q.match(/"
+        ],
+        [
+          "Livro',books:'Livro'}\nasync function search150(seed,more,alive,cross=false,interactive=false,progress=null){\n const id=isbnBR(seed.",
+          "Livro',books:'Livro'}\nasync function search150(seed,more,alive,cross=false,interactive=false,progress=null,report22={}){\n const id=isbnBR(seed."
+        ],
+        [
+          "nst credits=new Map()\n try{for(const e of await entities([...new Set(rows.flatMap(x=>x.creators))].slice(0,50),'labels'))credits.set(e.id,labels(e)[0])}catch{}\n for(const r of rows)r.meta.author=r.creators.map(id=>credits.get(id)).filter(Boolean).join('; ')\n return rows\n}\n\nconst ",
+          "nst credits=new Map()\n try{for(const e of await entities([...new Set(rows.flatMap(x=>x.creators.concat(x.originals22||[])))].slice(0,50),'labels'))credits.set(e.id,labels(e)[0])}catch{}\n for(const r of rows){\n  const names=ids=>ids?.length&&ids.every(id=>credits.has(id))?ids.map(id=>credits.get(id)).join('; '):''\n  r.meta.author=names(r.creators)\n  if(r.originals22)r.meta.originalAuthor22=names(r.originals22)\n }\n return rows\n}\n\nconst "
+        ],
+        [
+          "ginals.get(id)||[]))]\n if(authors.length){r.creators=authors;r.meta.original31=true}\n }\n }catch{}\n }\n const",
+          "ginals.get(id)||[]))]\n if(authors.length)r.originals22=authors\n }\n }catch{}\n }\n const"
+        ],
+        [
+          "3627'].includes(id)))\n rows.push({names,creators,based31:tv?ids(e,'P144'):[],meta:{title:names[0],release:year,...(appIds.length===1?{steamAppId:appIds[0]}:{}),...(pc?{pc202:true}:{})},url:imdb&&!videogame?'https://images.metahub.space/poster/medium/'+imdb+'/img':undefined})\n }\n if(rows.length)bre",
+          "3627'].includes(id)))\n rows.push({names,creators,based31:tv?ids(e,'P144'):[],meta:{title:names[0],wdId22:e.id,imdb22:imdb,release:year,...(appIds.length===1?{steamAppId:appIds[0]}:{}),...(pc?{pc202:true}:{})},url:imdb&&!videogame?'https://images.metahub.space/poster/medium/'+imdb+'/img':undefined})\n }\n if(rows.length)bre"
+        ],
+        [
+          "names.length)continue\n const creators=videogame?ids(e,'P178'):tv&&ids(e,'P170').length?ids(e,'P170'):ids(e,'P57')\n const year=vals(e,'P577').map(x=>x.time?.match(/^\\+(\\d{4})-/)?.[1]).filter(Boolean).sort()[0]\n const appIds=videogam",
+          "names.length)continue\n const creators=videogame?ids(e,'P178'):tv?ids(e,'P170'):ids(e,'P57')\n const year=(tv&&vals(e,'P580').length?vals(e,'P580'):vals(e,'P577')).map(x=>x.time?.match(/^\\+(\\d{4})-/)?.[1]).filter(Boolean).sort()[0]\n const appIds=videogam"
+        ],
+        [
+          "eogame:film))continue\n const names=[...new Set([...labels(e),...vals(e,'P1476').map(v=>v.text),...Object.values(e.aliases||{}).flat().map(a=>a.value)].filter(Boolean))]\n if(!names.length)cont",
+          "eogame:film))continue\n // Subtítulos de sequências podem estar nos qualificadores, fora do título principal.\n const fullTitles22=(e.claims?.P1476||[]).filter(c=>c.rank!=='deprecated').map(c=>{\n  const t=c.mainsnak?.datavalue?.value\n  const sub=c.qualifiers?.P1680?.map(x=>x.datavalue?.value).find(x=>x?.text&&x.language===t?.language)\n  return sub&&t?.text?t.text+': '+sub.text:t?.text\n })\n const label22=data.search?.find(x=>x.id===e.id)?.label\n const names=[...new Set([...labels(e),label22,...fullTitles22,...Object.values(e.aliases||{}).flat().map(a=>a.value)].filter(Boolean))]\n if(!names.length)cont"
+        ],
+        [
+          "OString().slice(0,10)\n return {title,isbn,author,format,...(platform?{platform}:{}),...(anime174!=null?{anime174}:{}),collection,groupTotal,volume:get('volume','vol','ordem'),publisher:case178(get('publisher','editora','estudio','studio','publicadora','produtora'),'publisher'),release:launch(release),total:get('paginas','total','n de paginas','number of pages','pages','total de paginas','episodios','total de episodios','eps da temporada'),url:get('capa','cover','url da capa','cover url'),genre:get('genero','genre','categoria','category','tags'),acervo:/wishlist|desejo|to-read/i.test(get('acervo','exclusive shelf','estante'))?'Wishlist':get('acervo')==='Tenho'?'Tenho':''}\n}\nconst mediaSources17",
+          "OString().slice(0,10)\n return {title,isbn,author,format,...(platform?{platform}:{}),...(anime174!=null?{anime174}:{}),collection,groupTotal,volume:get('volume','vol','ordem'),publisher:case178(get('publisher','editora','estudio','studio','publicadora','produtora'),'publisher'),release:launch(release),total:brWords(format)==='outro'?get('total','partes','total de partes'):get('paginas','total','n de paginas','number of pages','pages','total de paginas','episodios','total de episodios','eps da temporada'),url:get('capa','cover','url da capa','cover url'),genre:get('genero','genre','categoria','category','tags'),acervo:/wishlist|desejo|to-read/i.test(get('acervo','exclusive shelf','estante'))?'Wishlist':get('acervo')==='Tenho'?'Tenho':''}\n}\nconst mediaSources17"
+        ],
+        [
+          "tion)===folded(name))\n const position=volume?(animeGroup215(parent.m,[{m}])?'Ordem ':'Volume ')+volume+(Number.isInteger(total)&&total>0&&Number(volume)>0&&Number(volume)<=total?' de '+total:''):''\n const row=info.create",
+          "tion)===folded(name))\n const position=volume?(volumes22(parent.m,[{m}])?'Volume ':'Ordem ')+volume+(Number.isInteger(total)&&total>0&&Number(volume)>0&&Number(volume)<=total?' de '+total:''):''\n const row=info.create"
+        ],
+        [
+          ".padStart(2,'0')+'/')\n    put(meta(s,'title').replace(/ - Mangás JBC.*/i,''),meta(s,'image'),s.match(/ISBN:<\\/strong>\\s*<span>([^<]+)/)?.[1])\n   }\n  }else if(k==='p",
+          ".padStart(2,'0')+'/')\n    put(meta(s,'title').replace(/ - Mangás JBC.*/i,''),meta(s,'image'),s.match(/ISBN:<\\/strong>\\s*<span>([^<]+)/)?.[1],jbcCredit220(s),label,null,null,null,0,{format:'Mangá'})\n   }\n  }else if(k==='p"
+        ],
+        [
+          "e(/ LV$/,''):x.brand,\n    field('Lançamento')||field('Ano de publicação')||field('Publicação')||field('Número da edição')?.match(/\\d{4}/)?.[0],field('Páginas')||field('Número de páginas'))\n  }\n }else if(kind==='",
+          "e(/ LV$/,''):x.brand,\n    field('Lançamento')||field('Ano de publicação')||field('Publicação')||field('Número da edição')?.match(/\\d{4}/)?.[0],field('Páginas')||field('Número de páginas')||field('Número de Páginas'),null,0,{subtitle:field('Subtítulo'),categories:x.categories})\n  }\n }else if(kind==='"
+        ],
+        [
+          " item')||''))continue\n   put(x.productName,sku?.images?.[0]?.imageUrl,id,field('Autor 1')||(k==='mart'?credit30(field('Autor')):'')||field('Autor para link')||field('Autor'),\n    k==='dark'?label:k",
+          " item')||''))continue\n   put(x.productName,sku?.images?.[0]?.imageUrl,id,bookstoreCredit220(x,k),\n    k==='dark'?label:k"
+        ],
+        [
+          ").replace(/\\./g,'/'))\n  const meta={title,isbn,author:brText(author),publisher:case178(brText(publisher||(!multi?label:'')),'publisher'),release:release&&validLaunch(release)?release:'',total:/^[1-9]\\d{0,4}$/.test(total)?Number(total):undefined}\n  items.push({meta,br:",
+          ").replace(/\\./g,'/'))\n  const meta={title,isbn,...detail220,author:credit220(author,publisher||(!multi?label:'')),publisher:case178(brText(publisher||(!multi?label:'')),'publisher'),release:release&&validLaunch(release)?release:'',total:/^[1-9]\\d{0,4}$/.test(total)?Number(total):undefined}\n  items.push({meta,br:"
+        ],
+        [
+          "erURL(base+path,mode)\n function put(title,url,id,author,publisher,year,total,alt,verifiedMatch=0){\n  title=brText(title).",
+          "erURL(base+path,mode)\n function put(title,url,id,author,publisher,year,total,alt,verifiedMatch=0,detail220={}){\n  title=brText(title)."
+        ],
+        [
+          "nction credit30(raw){\n return brText(raw).split(';').map(a=>{\n const m=a.trim().matc",
+          "nction credit30(raw){\n return brText(raw).split(/[;|]/).map(a=>{\n const m=a.trim().matc"
+        ],
+        [
+          "por)$/.test(w))?4:0\n}\nfunction credit30(raw)",
+          "por)$/.test(w))?4:0\n}\n\n// Compara edições e créditos apenas durante a consulta. Nenhum dado auxiliar vai para a ficha.\nfunction volume220(raw){\n const title=String(raw||'').replace(/\\s*\\((?:manwha|manhwa|webtoon|mangá)\\)\\s*/gi,' ').trim()\n const v=volume150(title)\n if(v.volume)return v\n const a=title.match(/^(.+?)\\s*(?:[–—,:-]\\s*)?(?:\\bvol(?:ume)?\\.?\\s*|#|\\s+)(\\d{1,3})\\s*[–—,:-]\\s*(.+)$/i)\n if(!a||!+a[2])return {}\n const suffix=a[3].replace(/\\s*[:–—-]\\s*edição brasileira$/i,'').trim()\n return {collection:a[1].trim()+(/^edição brasileira$/i.test(suffix)?'':' - '+suffix),volume:String(+a[2])}\n}\nfunction imprint220(value){\n const key=signature30(case178(String(value||'').replace(/\\s*\\*+$/,'').trim(),'publisher').replace(/^editora\\s+|\\s+editora$/gi,''))\n return ({japoramaeditoraecomunicacao:'jbc',jbcdobrasil:'jbc',paninicomics:'panini',quadrinhosnacia:'companhiadasletras'})[key]||key\n}\nfunction credit220(value,publisher,flat=false){\n const pieces=authorsOf(value).flatMap(n=>n.split(/\\s*[|]\\s*/))\n const names=[]\n for(let piece of pieces){\n  piece=brText(piece).replace(/\\s*(?:[–—-]|,|\\/)\\s*(?:tradução|tradutor(?:a|es)?|ilustraç(?:ão|ões)|ilustrador(?:a|es)?|prefácio)\\s*(?:de\\s+|:\\s*).+$/i,'').replace(/^(?:autor(?:es|a)?|writer)\\s*:\\s*/i,'').trim()\n  if(!piece||!/[\\p{L}]/u.test(piece))continue\n  if(/\\b(traducao|tradutores?|tradutoras?|tradutor|translator|translated by|ilustrador(?:a|es)?|ilustracao|ilustracoes|revisao|revisor|diagramacao|preparacao|adaptacao|organizador(?:a|es)?|prefacio|editora|editorial|publisher|ltda|varios autores|diversos|autores diversos)\\b/.test(folded(piece))||/\\b(?:trad|ilust|org|ed)\\.(?:\\s|\\)|$)/i.test(piece))continue\n  if(imprint220(piece)===imprint220(publisher)||brands30.has(signature30(piece)))continue\n  const n=case178(piece,'author')\n  if(!names.some(o=>signature30(o)===signature30(n)))names.push(n)\n }\n // Uma lista agregada de colaboradores não discrimina quem escreveu a obra.\n return flat&&pieces.length>1?'':names.join('; ')\n}\nfunction brasil220(b,id){\n return {title:b.title,isbn:id,publisher:b.publisher,author:credit220(b.authors,b.publisher,true),release:String(b.year||''),total:b.page_count,categories:b.subjects}\n}\nfunction bookstoreCredit220(x,shop){\n const values=v=>[v].flat().filter(t=>typeof t==='string').join('; ')\n const names=values(x['Autor 1'])||values(x.Autor)||values(x['Autor para link'])\n const identity=t=>brWords(t).split(' ').sort().join(' ')\n const translators=new Set(authorsOf(credit30(values(x.Tradutor)||values(x['Tradutor para link']))).map(identity))\n return authorsOf(shop==='mart'?credit30(names):names).filter(n=>!translators.has(identity(n))).join('; ')\n}\nasync function isbnLibrary220(id){\n const b=await fetchCoverURL('https://openlibrary.org/isbn/'+id+'.json',true)\n if(!b?.title||![b.isbn_13,b.isbn_10].flat().some(x=>isbnBR(x)===id))return []\n const total=Number(b.number_of_pages)\n if(!Number.isSafeInteger(total)||total<1||total>99999)return []\n return [{source:'Open Library',meta:{title:b.title,isbn:id,publisher:b.publishers?.[0],total}}]\n}\nfunction checkPages220(id){\n // A edição descoberta pelo título pode reunir reimpressões com paginações diferentes.\n return isbnLibrary220(id).then(rows=>rows[0]?.meta).catch(()=>null)\n}\nasync function comparePages220(m,job,limit){\n let timer\n try{\n  const b=await Promise.race([job,new Promise(r=>timer=setTimeout(r,limit))])\n  if(b&&m&&isbnBR(m.isbn)===b.isbn&&samePrint220(b.title,m.title)&&Number(m.total)!==b.total)m.total=undefined\n }finally{clearTimeout(timer)}\n}\nfunction proseMismatch220(fmt,m){\n return ['Livro','Poesia','Conto'].includes(fmt)&&(/\\b(em quadrinhos|graphic novels?|adaptacao em manga|em manga|comic books?|manhwa|manwha)\\b/.test(brWords(m.title))||/\\b(quadrinhos?|graphic novels?|mangas?|manhwa|manwha|webtoon|comics?)\\b/.test(brWords([m.subtitle,m.categories].flat().join(' ')))||['Quadrinho','Graphic novel','Mangá','Webtoon'].includes(m.format))\n}\nfunction samePrint220(a,b){\n const x=volume220(a),y=volume220(b)\n if(x.volume&&y.volume&&x.volume!==y.volume)return false\n return related171(x.collection||a,y.collection||b)\n}\nfunction validPrint220(seed,m){\n const fmt=seed.format\n if(proseMismatch220(fmt,m))return false\n const expected=Number(seed.volume||volume220(seed.title).volume),found=Number(m.volume||volume220(m.title).volume)\n if(expected&&found&&expected!==found)return false\n if(seed.isbn&&seed.title&&!samePrint220(seed.title,m.title))return false\n if(seed.publisher&&m.publisher&&imprint220(seed.publisher)!==imprint220(m.publisher))return false\n return true\n}\nfunction bookCandidate220(m,source){\n const flat=['BrasilAPI','Google Books','Open Library'].includes(source)\n const weight=flat?0:source==='Livrarias Curitiba'?1:source==='Martins Fontes Paulista'?2:3\n const author=credit220(m.author,m.publisher,flat)\n const total=/^[1-9]\\d{0,4}$/.test(m.total)?+m.total:undefined\n const title=String(m.title||'').replace(/\\s+[–—-]\\s+(?:tradução|ilustrações|prefácio)\\s+(?:de|por)\\s+.+$/i,'').trim()\n return {...m,title,author,total,source,weight}\n}\nfunction reconcile220(bucket,candidate,seed){\n // Cada origem contribui uma vez, ainda que sua resposta esteja também em cache.\n if(!bucket.some(x=>x.source===candidate.source&&['title','publisher','author','total','release'].every(k=>x[k]===candidate[k])))bucket.push(candidate)\n const ordered=bucket.slice().sort((x,y)=>y.weight-x.weight||Number(!!y.author)-Number(!!x.author)||String(x.source).localeCompare(String(y.source)))\n const best=ordered[0]\n if(ordered.some(x=>proseMismatch220(seed.format,x)))return null\n const numbered=new Set(ordered.map(x=>Number(x.volume||volume220(x.title).volume)).filter(Boolean))\n if(numbered.size>1||!validPrint220(seed,best))return null\n const sources=ordered.filter(x=>x.weight>0)\n if(sources.some(x=>!samePrint220(x.title,best.title)))return null\n const publishers=new Set(sources.map(x=>imprint220(x.publisher)).filter(Boolean))\n if(publishers.size>1)return null\n const publisher=ordered.find(x=>x.publisher)?.publisher||''\n const candidates=ordered.map(x=>({...x,author:credit220(x.author,publisher)})).filter(x=>x.author)\n const key=n=>brWords(n).split(' ').filter(v=>!['da','de','do','dos','das'].includes(v)).sort().join(' ')\n let author=candidates[0]?.author||''\n const by=new Set(authorsOf(author).map(key))\n if(candidates.some(x=>x.weight===candidates[0].weight&&authorsOf(x.author).some(n=>!by.has(key(n)))))author=''\n // Recupera partículas do nome por extenso só se os demais componentes coincidirem.\n if(author&&by.size===1){\n  const full=ordered.map(x=>x.title?.split(/\\s+[–—-]\\s+/).at(-1)).find(x=>x&&by.has(key(x))&&x.length>author.length&&/\\b(das?|dos?|de)\\b/i.test(x))\n  if(full)author=full\n }\n const counts=new Map()\n for(const x of ordered)if(x.total){\n  if(!counts.has(x.total))counts.set(x.total,new Set())\n  counts.get(x.total).add(x.source)\n }\n const agreed=[...counts].filter(([,set])=>set.size>=2)\n const total=counts.size===1?[...counts.keys()][0]:agreed.length===1&&ordered.filter(x=>x.total&&x.total!==agreed[0][0]).every(x=>!x.weight)?agreed[0][0]:undefined\n const dates=ordered.map(x=>x.release).filter(x=>x&&validLaunch(x)).sort((a,b)=>b.length-a.length)\n const release=dates.every(x=>dates[0].startsWith(x))?dates[0]||'':''\n return {title:best.title,author,publisher,total,release}\n}\n\n\nconst printSources220=new WeakMap()\nfunction jbcCredit220(html){\n const list=html.match(/<strong>\\s*Autoria:\\s*<\\/strong>\\s*<span>([\\s\\S]*?)<\\/span>/i)?.[1]||''\n const authors=[]\n const rest=list.replace(/<a\\b[^>]*href=\"(?:https:\\/\\/editorajbc\\.com\\.br)?\\/perfil\\/[^\"]+\"[^>]*>([^<]+)<\\/a>/gi,(_,name)=>{\n  authors.push(brText(name))\n  return ''\n })\n if(!authors.length||brText(rest).replace(/\\be\\b|[\\s,;&]/gi,''))return ''\n return credit220(authors,'JBC')\n}\n// Na ausência da edição, a autoria é o único dado compartilhável.\nfunction sharedPrintCredit220(m,results){\n if(!m.title||m.isbn||m.creator&&authorsOf(m.creator).length||m.type!=='work')return ''\n const v=volume220(m.title),base=brWords(v.collection||m.title),n=Number(m.volume||v.volume||0)\n if(base.length<5||!/[a-z]/.test(base)||v.volume&&+v.volume!==n)return ''\n const exact=results.filter(h=>{\n  const w=volume220(h.title)\n  return brWords(w.collection||h.title)===base&&Number(w.volume||h.volume||0)===n&&\n   (!w.volume||!h.volume||Number(h.volume)===+w.volume)&&!proseMismatch220(m.format,h)&&release25(h)<=0\n })\n const signature=name=>authorsOf(name).map(a=>folded(a).split(/\\s+/).filter(p=>!['de','das','dos','da','do'].includes(p)).join(' ')).sort().join(';')\n const print=exact.filter(h=>isbnBR(h.isbn)&&h.publisher&&h.author&&h.source&&credit220(h.author,h.publisher)===h.author)\n if(m.format==='Mangá'&&imprint220(m.publisher)==='jbc'){\n  const publisher=exact.filter(h=>h.source==='JBC'&&imprint220(h.publisher)==='jbc'&&h.format==='Mangá'&&h.author)\n  return publisher.length&&[...publisher,...print].every(h=>signature(h.author)===signature(publisher[0].author))?publisher[0].author:''\n }\n if(!['Poesia','Conto','Livro'].includes(m.format)||n)return ''\n if(print.some(h=>h.format&&h.format!=='Livro'&&h.format!==m.format||authorsOf(h.author).length!==1||/[&|]/.test(h.author)||!signature(h.author)))return ''\n const origins=print.flatMap(h=>printSources220.get(h)?.filter(x=>x.author&&signature(x.author)===signature(h.author)&&x.source).map(x=>x.source)||[h.source])\n if(new Set(print.map(h=>isbnBR(h.isbn))).size<3||new Set(print.map(h=>imprint220(h.publisher))).size<3||new Set(origins).size<2)return ''\n if(new Set(print.map(h=>signature(h.author))).size!==1)return ''\n const votes=new Map()\n for(const h of print)votes.set(h.author,(votes.get(h.author)||0)+1)\n return [...votes].sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length)[0][0]\n}\n\nfunction credit30(raw)"
+        ],
+        [
+          "eq===id&&!seen.size){\n if(!book&&!code)return msg.setText('Nenhum resultado disponível. Tente o título original ou inclua o ano.')\n const failed=results.filter(x=>x.status==='rejected')\n msg.setText(failed.length?(failed.some(x=>String(x.reason).includes('429'))?'Limite temporário de consultas. ':'Alguns catálogos não responderam. ')+'Tente novamente mais tarde ou informe o ISBN.':booksOnly?'Nenhuma edição com ISBN encontrado. Tente outro título.':'Nenhuma edição encontrada. Tente outro título ou ISBN.')\n }\n }\n d.open();search",
+          "eq===id&&!seen.size){\n if(code&&excluded30.has(code))report22.excluded=true\n const empty=!book&&!code?'Nenhum resultado disponível. Tente o título original ou inclua o ano.':booksOnly?'Nenhuma edição com ISBN encontrado. Tente outro título.':'Nenhuma edição encontrada. Tente outro título ou ISBN.'\n msg.setText(emptySearch22(report22,empty))\n }\n }\n d.open();search"
+        ],
+        [
+          "a,coverNames[k],e))))\n const results=await Promise.allSettled(jobs)\n if(seq===id&&!seen.si",
+          "a,coverNames[k],e))))\n await waitSearch22(jobs.map(p=>p.catch(e=>{if(active22())searchFailure22(report22,e)})),active22,report22,20000)\n waiting22=false\n if(seq===id&&!seen.si"
+        ],
+        [
+          "hit,rank:hit.score}))\n jobs.push(search150({title:term,format:info.format,author:info.fields.author?.value.trim()},false,()=>seq===id,false,true,collect).then(collect))\n }else if(!booksOnly&&",
+          "hit,rank:hit.score}))\n jobs.push(search150({title:term,format:info.format,anime174:info.anime174,release:words1710(term)===words1710(info.fields.title?.value)?info.fields.release?.value:'',author:info.fields.author?.value.trim()},false,active22,false,true,collect,report22).then(collect))\n }else if(!booksOnly&&"
+        ],
+        [
+          "or(const w of extra){\n if(seq!==id||seen.size>=12)return\n const data=await fetc",
+          "or(const w of extra){\n if(!active22()||seen.size>=12)return\n const data=await fetc"
+        ],
+        [
+          "ray.isArray(v)?v[0]:v\n add({title:e.title||w.title,author:w.author_name?.join('; '),isbn:ids.includes(code)?code:isbn,publisher:one(e.publishers||e.publisher),release:String(one(e.publish_date)||'').match(/\\b\\d{4}\\b/)?.[0],total:e.number_of_pages||e.number_of_pages_median},'Open Library')\n }\n jobs.push(fetchCov",
+          "ray.isArray(v)?v[0]:v\n add({title:e.title||w.title,author:w.author_name?.join('; '),isbn:ids.includes(code)?code:isbn,publisher:one(e.publishers||e.publisher),release:String(one(e.publish_date)||'').match(/\\b\\d{4}\\b/)?.[0],total:e.number_of_pages},'Open Library')\n }\n jobs.push(fetchCov"
+        ],
+        [
+          "ks')\n if(book||code){\n jobs.push(lookupBR(term,info.format,()=>seq===id,item=>add(item.meta,item.source,item)).then(n=>{if(!n)throw Error('Catálogos indisponíveis')}))\n const query=encodeURI",
+          "ks')\n if(book||code){\n if(code)jobs.push(isbnLibrary220(code).then(rows=>rows.forEach(x=>add(x.meta,x.source,x))))\n jobs.push(lookupBR(term,info.format,active22,item=>add(item.meta,item.source,item)).then(n=>{if(!n)throw Error('Catálogos indisponíveis')}))\n const query=encodeURI"
+        ],
+        [
+          ".')\n }\n const jobs=[]\n if(/^\\d{13}$/.test(code))jobs.push(fetchCoverURL('https://brasilapi.com.br/api/isbn/v1/'+code,true).then(b=>(!b.isbn||isbnBR(b.isbn)===code)&&add({title:b.title,author:b.authors?.join('; '),publisher:b.publisher,total:b.page_count,release:String(b.year||''),isbn:code},'BrasilAPI',{url:b.cover_url})))\n const book=booksOnly|",
+          ".')\n }\n const jobs=[]\n if(/^\\d{13}$/.test(code))jobs.push(fetchCoverURL('https://brasilapi.com.br/api/isbn/v1/'+code,true).then(b=>isbnBR(b.isbn)===code&&add(brasil220(b,code),'BrasilAPI',{url:b.cover_url})))\n const book=booksOnly|"
+        ],
+        [
+          "ta,rank,provider}:old\n row.links=all\n seen.s",
+          "ta,rank,provider}:old\n if(bookData220)Object.assign(row.meta,bookData220)\n row.links=all\n seen.s"
+        ],
+        [
+          "rWords(term)?300:0):0\n const rank=match30+(item.rank||Math.min(5,brMatch(m.title,term)||1)*100+(/^978(65|85)/.test(isbn)?10:0))+(book&&author&&credit179('',m.author,author)?120:0)+(book&&publisher&&m.publisher&&folded(case178(publisher,'publisher'))===folded(m.publisher)?30:0)+(book&&found&&+requested===+found?100:0)\n const better=!old||ra",
+          "rWords(term)?300:0):0\n const rank=match30+(book&&!code&&!requested?firstVolume22(term,m.title)*5:0)+(item.rank||Math.min(5,brMatch(m.title,term)||1)*100+(/^978(65|85)/.test(isbn)?10:0))+(book&&author&&credit179('',m.author,author)?120:0)+(book&&publisher&&m.publisher&&folded(case178(publisher,'publisher'))===folded(m.publisher)?30:0)+(book&&found&&+requested===+found?100:0)\n const better=!old||ra"
+        ],
+        [
+          "0.has(isbn))return\n }\n const old=seen.get(ke",
+          "0.has(isbn))return\n }\n let bookData220\n if(book||code){\n  if(isbn&&excluded30.has(isbn))return\n  const list=isbn?print220.get(isbn)||[]:[]\n  if(isbn)print220.set(isbn,list)\n  bookData220=reconcile220(list,bookCandidate220(m,provider),{format:info.format,volume:requested})\n  if(!bookData220){\n   if(isbn)excluded30.add(isbn)\n   seen.get(key)?.b.remove();seen.delete(key);return\n  }\n  Object.assign(m,bookData220)\n }\n const old=seen.get(ke"
+        ],
+        [
+          "m.author,term))return\n const requested=volume150(term).volume||info.volume\n const found=volume150(m.title).volume\n if(book&&!code&&+requested&&found&&+requested!==+found)return\n const key=isbn||item.",
+          "m.author,term))return\n const requested=volume220(term).volume||info.volume\n const found=volume220(m.title).volume\n if(book&&+requested&&found&&+requested!==+found)return\n const key=isbn||item."
+        ],
+        [
+          "(m,provider,item={}){\n if(seq!==id||!m?.title)return\n if(info.format==='Ani",
+          "(m,provider,item={}){\n if(!active22()||!m?.title)return\n if(info.format==='Ani"
+        ],
+        [
+          "conferir os campos.')\n assist(app,info,{meta",
+          "conferir os campos.')\n if(!seen.has(key))return msg.setText('A edição diverge entre os catálogos. Confira o ISBN.')\n assist(app,info,{meta"
+        ],
+        [
+          "RL(url)}\n }catch{}\n }\n if(seq!==id)return\n c",
+          "RL(url)}\n }catch{}\n }\n if(verifying220)await comparePages220(seen.get(key)?.meta,verifying220,4500)\n if(seq!==id)return\n c"
+        ],
+        [
+          "n.get(key),m=row.meta\n let blob\n if(row.link",
+          "n.get(key),m=row.meta\n const verifying220=!code&&m.isbn&&m.total?checkPages220(m.isbn):null\n let blob\n if(row.link"
+        ],
+        [
+          "e 10 ou 13 dígitos.')\n const seen=new Map(),excluded30=new Set()\n let choosing=false\n a",
+          "e 10 ou 13 dígitos.')\n const print220=new Map()\n const seen=new Map(),excluded30=new Set(),report22={}\n let waiting22=true\n const active22=()=>waiting22&&seq===id\n let choosing=false\n a"
+        ],
+        [
+          "3137',release:'2025'}\nfunction metadata121(a",
+          "3137',release:'2025'}\nasync function waitSearch22(jobs,alive,report,ms=18000){\n let deadline,poll\n try{\n  await Promise.race([\n   Promise.all(jobs),\n   new Promise(done=>{\n    deadline=setTimeout(()=>{report.timeout=true;done()},ms)\n    poll=setInterval(()=>{if(!alive()){report.cancelled=true;done()}},150)\n   })\n  ])\n }finally{clearTimeout(deadline);clearInterval(poll)}\n}\nfunction searchFailure22(report,error){\n report.failed=true\n if(/429|em pausa/i.test(String(error)))report.limited=true\n}\nfunction emptySearch22(report,normal){\n if(report.excluded)return 'Confira o ISBN e o formato. Os dados da edição não conferem.'\n if(report.timeout)return 'Alguns catálogos demoraram demais. Tente novamente.'\n if(report.limited)return 'Limite temporário de consultas. Tente novamente em instantes.'\n if(report.failed)return 'Alguns catálogos estão indisponíveis. Tente novamente mais tarde.'\n return normal\n}\nfunction firstVolume22(term,title){\n const parse=typeof volume220==='function'?volume220:volume150\n if(!term||parse(term).volume)return 0\n const v=parse(title)\n if(!v.volume||brWords(v.collection)!==brWords(term))return 0\n return +v.volume===1?32:1/(+v.volume||1)\n}\nfunction metadata121(a"
+        ],
+        [
+          "Screen21?.(item.meta)\n if(use.some(e=>e.key==='title'))info.selectedGame202?.(item.meta)\n info.persist();d.clos",
+          "Screen21?.(item.meta)\n if(use.some(e=>e.key!=='art'))info.selectedGame202?.(item.meta)\n info.persist();d.clos"
+        ],
+        [
+          "=>e.key==='format')){\n const prev=info.fields.currentTotal?.value\n info.fields.format.on",
+          "=>e.key==='format')){\n const prev=unit(info.format)===unit(info.fields.format.value)?info.fields.currentTotal?.value:null\n info.fields.format.on"
+        ],
+        [
+          "atter(file,current=>{\n if(!active()||current.type!=='ph-author'||current.phExample161||current.title!==m.title||personId202(current)!==personId202(m)||folded(current.creatorKey||current.title)!==key)throw Error('A ficha mudou. Reverifique.')\n if(!personId202(curre",
+          "atter(file,current=>{\n if(!active()||current.type!=='ph-author'||current.organization||current.phExample161||current.title!==m.title||current.born!==m.born||current.died!==m.died||personId202(current)!==personId202(m)||folded(current.creatorKey||current.title)!==key)throw Error('A ficha mudou. Reverifique.')\n if(!personId202(curre"
+        ],
+        [
+          ")return report.before\n const data=await lookup666(m.title||name,m,report)\n if(data.born&&(!valid",
+          ")return report.before\n const data=await lookup666(m.title||name,m,report,()=>v.getMarkdownFiles().map(f=>core.meta(f)).filter(w=>w?.type==='work'&&!w.phExample161&&authorsOf(w.creator).some(a=>[key,folded(m.title)].includes(folded(a)))).map(w=>w.title).filter(Boolean))\n if(data.born&&(!valid"
+        ],
+        [
+          "ract)\n }catch{}\n }\n }\n }catch(error){report.failed=true}\n if(!data.summary&&(!known||data.source)&&!String(m.summary||'').trim())data.summary=(await find625(query625('author',{title:name}),true))?.text\n return data\n}\nasync function compl",
+          "ract)\n }catch{}\n }\n }\n return false\n}\nasync function lookup666(name,m,report={},works=()=>[]){\n if(m.organization)return {}\n const preset=presets160.get(name177(name)==='maruo suehiro'?'suehiro maruo':folded(name))\n const known=personId202(m)\n if(preset&&(!m.source&&!m.personId202||personId202(preset)===known))return {...preset,presetPhoto:true}\n try{\n const deadline=Date.now()+19300\n const optional=async job=>{\n let timer\n try{return await Promise.race([job,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),Math.max(0,deadline-Date.now()))})])}\n catch{return null}finally{clearTimeout(timer)}\n }\n const rows=await authors22(name,true,known)\n if(!rows||rows.length>1){report.ambiguous=true;return {}}\n if(!rows.length)return {}\n const {e,page}=rows[0]\n const born=date22(claim22(e,'P569')),died=date22(claim22(e,'P570'))\n if(!datesMatch22(m.born,born)||!datesMatch22(m.died,died)){report.ambiguous=true;return {}}\n if(!known){\n const description=folded([e.descriptions?.pt?.value,e.descriptions?.en?.value].join(' '))\n if(!/writer|author|manga|comic|artist|illustrator|novelist|director|poet|musician|singer|composer|escritor|autor|ilustrador|roteirista|cineasta|quadrinista|desenhista|romancista|jornalista|diretor|cantor|musico|artista|compositor|animador/.test(description))return {}\n }\n const pic=claim22(e,'P18')\n const [ok,labels,summary,blob]=await Promise.all([\n page?optional(corroborate22(e,m,works())):true,\n m.country?{}:optional(countries22(rows)),\n String(m.summary||'').trim()?null:optional(bio22(e,page)),\n m.portrait||m.portraitUnknown200?null:optional(portrait22(pic,page))\n ])\n if(!ok){if(ok===null)report.failed=true;else report.ambiguous=true;return {}}\n return {source:wiki22+'/wiki/'+e.id,born,died,country:labels?.[claim22(e,'P27')?.id],summary,blob}\n }catch{report.failed=true;return {}}\n}\nasync function compl"
+        ],
+        [
+          "i/'+file\n }\n }catch{}\n const page=e.sitelinks?.ptwiki?.title\n if(page&&!String(m.summary||'').trim())try{\n const wiki=await fetchCoverURL('https://pt.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=extracts%7Cpageprops&exintro=1&explaintext=1&titles='+enc(page),true)\n const p=wiki.query.pages[0]\n if(p.pageprops?.wikibase_item===e.id)data.summary=clean625(p.extract)\n }catch{}\n }\n }\n retur",
+          "i/'+file\n }\n }catch{}\n try{return await image('https://commons.wikimedia.org/wiki/Special:FilePath/'+slug22(pic)+'?width=600')}catch{}\n if(coverPause.get('commons.wikimedia.org')>Date.now())return\n const info=await fetchCoverURL('https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=600&titles='+encodeURIComponent('File:'+pic),true)\n const link=Object.values(info.query.pages)[0]?.imageinfo?.[0]?.thumburl\n if(link&&['upload.wikimedia.org','thumb.wikimedia.org'].includes(new URL(link).hostname))return image(link)\n}\n// A single result from a direct article may have namesakes. Require a known id,\n// a matching full birth date or independent evidence from a linked work.\nasync function corroborate22(e,m,works){\n const born=date22(claim22(e,'P569'))\n if(m.born&&born===String(m.born)&&born.length===10)return true\n const titles=new Set(works.map(t=>folded(t).replaceAll('_',' ')).filter(t=>t.length>=6))\n if(!titles.size)return false\n for(const lang of ['en','pt']){\n const name=e.sitelinks?.[lang+'wiki']?.title\n if(!name)continue\n const html=await fetchCoverURL('https://'+lang+'.wikipedia.org/wiki/'+slug22(name),'html').catch(()=>'')\n // Read links in the introduction only, without rendering external HTML.\n const intro=html.split(/<h2\\s+id/i)[0].slice(0,320000)\n const paragraphs=intro.match(/<p(?:\\s[^>]*)?>[\\s\\S]*?<\\/p>/gi)||[]\n for(const text of paragraphs.slice(0,7))for(const link of text.matchAll(/href=\"(?:\\.\\/|(?:https:\\/\\/(?:en|pt)\\.wikipedia\\.org)?\\/wiki\\/)([^\"#?]{1,320})\"/gi)){\n try{\n const key=folded(decodeURIComponent(link[1]).replaceAll('_',' ')).replace(/\\s+\\([^()]*\\)$/,'')\n if(titles.has(key))return true\n }catch{}\n }\n }\n retur"
+        ],
+        [
+          "f(ids.length)break\n }\n if(ids.length){\n const people=Object.values(await get(ids,'claims|labels|descriptions|sitelinks')).filter(e=>val(e,'P31')?.id==='Q5')\n if(people.length>1){report.ambiguous=true;return {}}\n const e=people[0]\n if(e&&(known||/writer|author|manga|comic|artist|illustrator|novelist|director|poet|musician|singer|composer|escritor|autor|ilustrador|roteirista|cineasta|quadrinista|desenhista|romancista|jornalista|diretor/.test(folded([e.descriptions?.pt?.value,e.descriptions?.en?.value].join(' '))))){\n data.source='https://www.wikidata.org/wiki/'+e.id\n data.born=date(val(e,'P569'));data.died=date(val(e,'P570'))\n const id=val(e,'P27')?.id\n if(id&&!m.country){\n const labels=(await get([id],'labels').catch(()=>({})))[id]?.labels\n data.country=labels?.pt?.value||labels?.en?.value\n }\n const pic=val(e,'P18')\n if(pic&&!m.portrait&&!m.portraitUnknown200)try{\n const file=enc('File:'+pic)\n const info=await fetchCoverURL('https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=600&titles='+file,true)\n const link=Object.values(info.query.pages)[0].imageinfo[0].thumburl\n if(new URL(link).hostname==='upload.wikimedia.org'){\n data.blob=await fetchCoverURL(link)\n data.credit='https://commons.wikimedia.org/wiki/'+file\n }\n }catch{}\n try{return ",
+          "f(ids.length)break\n }\n // Wikipedia's first image can be a signature, an unrelated portrait or a book cover.\n if(page?.thumbnail?.source)try{\n const u=new URL(page.thumbnail.source)\n const parts=u.pathname.split('/')\n if(['upload.wikimedia.org','thumb.wikimedia.org'].includes(u.hostname)&&u.pathname.startsWith('/wikipedia/commons/thumb/')&&decodeURIComponent(parts.at(-2)).replaceAll('_',' ')===pic.replaceAll('_',' '))return await image(u.href)\n }catch{}\n try{return "
+        ],
+        [
+          "=personId202(m)\n try{\n let ids=known?[known]:[]\n if(!known)for(const lang of ['pt','en']){\n const hits=(await api('action=wbsearchentities&language='+lang+'&limit=10&search='+enc(name))).search\n ids=hits.filter(x=>[x.label,x.match?.text,...(x.aliases||[])].some(s=>s&&folded(s)===folded(name))).map(x=>x.id)\n if(ids.length)break\n }\n // Wikipedia's fir",
+          "=personId202(m)\n try{\n page=page||await article22(name)\n if(page?.wikibase_item===e.id)return clean625(page.extract)\n }catch{}\n if(coverPause.get('pt.wikipedia.org')>Date.now())return ''\n const info=await fetchCoverURL('https://pt.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=extracts%7Cpageprops&exintro=1&explaintext=1&titles='+encodeURIComponent(name),true)\n const p=info?.query?.pages?.[0]\n return p?.pageprops?.wikibase_item===e.id&&p.pageprops.disambiguation==null?clean625(p.extract):''\n}\nasync function portrait22(pic,page){\n if(!pic||typeof pic!=='string'||!/[.](?:jpe?g|png|webp)$/i.test(pic))return\n const image=async link=>{\n const blob=await fetchCoverURL(link)\n if(!['image/jpeg','image/png','image/webp'].includes(blob.type)||!blob.size||blob.size>20971520)throw Error('Retrato inválido.')\n return blob\n }\n // Wikipedia's fir"
+        ],
+        [
+          "alidLaunch(d)?d:''\n }\n const known=personId202(m)\n try{\n page=page||awai",
+          "alidLaunch(d)?d:''\n }\n }catch{failed=true}\n if(multiple)return null\n // Only offer a fallback from a matching article, never a disambiguation or a logo.\n if(known){\n const e=await profile22(known)\n return e?[{e}]:[]\n }\n let page\n try{page=await article22(term)}catch(err){if(failed)throw err;return []}\n if(!page||name177(page.title)!==name177(term))return []\n const e=await profile22(page.wikibase_item)\n if(!e||!nameMatch22(e,term)||e.sitelinks?.ptwiki?.title!==page.title)return []\n return [{e,page}]\n}\nasync function countries22(rows){\n const labels={Q17:'Japão',Q30:'Estados Unidos',Q145:'Reino Unido',Q189:'Islândia',Q155:'Brasil',Q142:'França',Q183:'Alemanha',Q16:'Canadá',Q38:'Itália',Q29:'Espanha',Q45:'Portugal',Q414:'Argentina',Q96:'México',Q884:'Coreia do Sul'}\n const ids=[...new Set(rows.map(({e})=>claim22(e,'P27')?.id).filter(id=>qid22(id)&&!labels[id]))]\n if(ids.length){\n const others=await items22(ids,'labels').catch(()=>({}))\n for(const id of ids)labels[id]=label22(others[id])\n }\n return labels\n}\nasync function bio22(e,page,display=''){\n const name=e.sitelinks?.ptwiki?.title||label22(e)||display\n if(!name)return ''\n try{\n page=page||awai"
+        ],
+        [
+          "o')\n return missing\n}\nasync function lookup666(name,m,report={}){\n const preset=presets160.get(name177(name)==='maruo suehiro'?'suehiro maruo':folded(name))\n if(preset&&(!m.source&&!m.personId202||personId202(preset)===personId202(m)))return {...preset,presetPhoto:true}\n const data={},enc=encodeURIComponent\n const api=args=>fetchCoverURL('https://www.wikidata.org/w/api.php?format=json&origin=*&'+args,true)\n const get=async(ids,props)=>(await api('action=wbgetentities&languages=pt%7Cen&props='+enc(props)+'&ids='+enc(ids.join('|')))).entities\n const val=(e,k)=>e?.claims?.[k]?.find(c=>c.rank!=='deprecated'&&c.mainsnak?.datavalue)?.mainsnak.datavalue.value\n const date=t=>{\n const d=t?.time?.startsWith('+')&&t.precision>=9?t.time.slice(1,t.precision>=11?11:t.precision===10?8:5):''\n return validLaunch(d)?d:''\n }\n }catch{failed=true",
+          "o')\n return missing\n}\n// Keep each field tied to a single human Wikidata item. A page hit alone is not proof of identity.\nconst datesMatch22=(saved,date)=>!saved||!date||date.startsWith(saved)||String(saved).startsWith(date)\nconst human22=e=>e?.claims?.P31?.some(c=>c.rank!=='deprecated'&&c.mainsnak?.datavalue?.value?.id==='Q5')\nconst claim22=(e,k)=>{\n const live=(e?.claims?.[k]||[]).filter(c=>c.rank!=='deprecated'&&c.mainsnak?.datavalue)\n return (live.find(c=>c.rank==='preferred')||live[0])?.mainsnak.datavalue.value\n}\nconst label22=e=>e?.labels?.pt?.value||e?.labels?.en?.value||e?.labels?.mul?.value||''\nconst qid22=s=>/^Q[1-9]\\d*$/.test(s)\nconst slug22=s=>encodeURIComponent(s.trim().replace(/ /g,'_'))\nconst wiki22='https://www.wikidata.org'\nconst api22=args=>{\n if(coverPause.get('www.wikidata.org')>Date.now())throw Error('Consulta de autoria em pausa.')\n return fetchCoverURL(wiki22+'/w/api.php?format=json&origin=*&'+args,true)\n}\nasync function items22(ids,props){\n const out=await api22('action=wbgetentities&languages=pt%7Cen&props='+encodeURIComponent(props)+'&ids='+encodeURIComponent(ids.join('|')))\n if(!out?.entities)throw Error('A consulta de autoria falhou.')\n return out.entities\n}\nfunction date22(t){\n const s=t?.time?.startsWith('+')&&t.precision>=9?t.time.slice(1,t.precision>=11?11:t.precision===10?8:5):''\n return validLaunch(s)?s:''\n}\nasync function article22(name){\n const p=await fetchCoverURL('https://pt.wikipedia.org/api/rest_v1/page/summary/'+slug22(name),true)\n if(p?.type==='standard'&&qid22(p.wikibase_item)&&p.namespace?.id===0)return p\n}\nasync function profile22(id){\n if(!qid22(id))return\n const data=await fetchCoverURL(wiki22+'/wiki/Special:EntityData/'+id+'.json',true)\n const e=data?.entities?.[id]\n if(e?.id===id&&human22(e))return e\n}\nfunction nameMatch22(e,name){\n return name177(e.sitelinks?.ptwiki?.title)===name177(name)&&!!String(name||'').trim()||['pt','en','mul'].some(k=>[e.labels?.[k],...(e.aliases?.[k]||[])].some(a=>a?.value&&name177(a.value)===name177(name)))\n}\nasync function authors22(term,auto=false,known=''){\n let failed=false,multiple=false\n try{\n const search=async lang=>(await api22('action=wbsearchentities&language='+lang+(auto?'&limit=10':'&uselang=pt&limit=8')+'&search='+encodeURIComponent(term))).search\n let hits=known?[{id:known}]:await search('pt')\n const exact=h=>[h.label,h.match?.text,...h.aliases||[]].some(s=>s&&name177(s)===name177(term))\n if(auto&&!known)hits=hits.filter(exact)\n if(!hits.length&&!known){hits=await search('en');if(auto)hits=hits.filter(exact)}\n const ids=[...new Set(hits.map(h=>h.id).filter(qid22))]\n if(ids.length){\n multiple=auto&&ids.length>1\n const data=await items22(ids,auto?'claims|labels|descriptions|sitelinks':'claims|labels|descriptions')\n const people=ids.map(id=>data[id]).filter(e=>e&&ids.includes(e.id)&&human22(e))\n if(people.length||auto&&!known)return people.map(e=>({e,display:hits.find(h=>h.id===e.id)?.label}))\n if(ids.every(id=>data[id]?.claims?.P31))return []\n }\n }catch{failed=true"
+        ],
+        [
+          "est(p.title))continue\n const year=intro.match(/\\b(?:18|19|20)\\d\\d\\b/)?.[0]\n if(!year)continue\n co",
+          "est(p.title))continue\n // Um ano citado no verbete pode se referir à produção, à biografia ou à trilha sonora.\n const year=intro.match(/(?:^|\\s)é um(?:a)? (?:filme|longa-metragem|curta-metragem|documentário)\\b[^.;]{0,90}?\\bde ((?:18|19|20)\\d{2})\\b/i)?.[1]\n if(!year)continue\n co"
+        ],
+        [
+          "letter+'/'+q+'.json')\n return (r.d||[]).filter(x=>/^tt\\d+$/.test(x.id)&&/^(movie|feature|short|tvMovie|tv movie|video)$/i.test(x.qid||x.q)).map(x=>row(x.l,x.aka,x.y,'',x.i?.imageUrl))\n }\n if(key==='adoroBR'",
+          "letter+'/'+q+'.json')\n return (r.d||[]).filter(x=>/^tt\\d+$/.test(x.id)&&/^(movie|feature|short|tvMovie|tv movie|video)$/i.test(x.qid||x.q)).map(x=>row(x.l,x.aka,x.y,'',x.i?.imageUrl,x.id,(x.qid||x.q)==='short'))\n }\n if(key==='adoroBR'"
+        ],
+        [
+          "mponent(value.trim())\n const row=(title,original,release,author,url)=>({br:key!=='imdbFilm',names:[title,original].filter(Boolean),meta:{title,release:String(release||''),author:author||''},url:/^https:\\/\\//i.test(url)?url:undefined})\n if(key==='localFilm')return filmIndex1711.map(([t,o,y,d,id])=>row(t,o,y,d,'https://images.metahub.space/poster/medium/'+id+'/img'))\n if(key==='jwBR'){\n co",
+          "mponent(value.trim())\n const row=(title,original,release,author,url,imdb22,short22)=>({br:key!=='imdbFilm',names:[title,original].filter(Boolean),meta:{title,release:String(release||''),author:author||'',imdb22,short22},url:/^https:\\/\\//i.test(url)?url:undefined})\n if(key==='localFilm')return filmIndex1711.map(([t,o,y,d,id])=>row(t,o,y,d,'https://images.metahub.space/poster/medium/'+id+'/img',id))\n if(key==='jwBR'){\n co"
+        ],
+        [
+          "='+key))+'&limit=20')\n return res.results.filter(b=>b.artworkUrl100||mediaSources1710[key]).map((b,i)=>({order30:i,br:key!=='audioUS',meta:{title:b.trackName||b.collectionName,author:b.artistName,release:key==='podcast'?'':b.releaseDate?.slice(0,10)},name:label(b.trackName||b.collectionName,b.artistName),url:b.artworkUrl100?.replace('100x100','600x600'),alt:b.artworkUrl600||b.artworkUrl100}))\n}\nconst filmProviders1",
+          "='+key))+'&limit=20')\n return res.results.filter(b=>b.artworkUrl100||mediaSources1710[key]).map((b,i)=>({order30:i,br:key!=='audioUS',meta:{...(['audioUS','audiobook','podcast'].includes(key)&&b.collectionId?{audioId22:'apple:'+b.collectionId}:{}),title:b.trackName||b.collectionName,author:b.artistName,release:key==='podcast'?'':b.releaseDate?.slice(0,10)},name:label(b.trackName||b.collectionName,b.artistName),url:b.artworkUrl100?.replace('100x100','600x600'),alt:b.artworkUrl600||b.artworkUrl100}))\n}\nconst filmProviders1"
+        ],
+        [
+          "]+'?q='+q+'&limit=6')\n return r.data.map((b,i)=>({order30:i,pop30:b.rank,meta:{title:b.title,author:b.artist?.name,release:key==='dzpod'?'':b.release_date},name:label(b.title,b.artist?.name),url:b.cover_xl||b.album?.cover_xl||b.picture_xl,alt:b.cover_big||b.album?.cover_big||b.picture_big}))\n }\n if(key.startsWith(",
+          "]+'?q='+q+'&limit=6')\n return r.data.map((b,i)=>({order30:i,pop30:b.rank,meta:{...(key==='dzpod'?{podcastNote22:String(b.description||'').slice(0,1200),audioId22:'deezer:'+b.id}:{}),title:b.title,author:b.artist?.name,release:key==='dzpod'?'':b.release_date},name:label(b.title,b.artist?.name),url:b.cover_xl||b.album?.cover_xl||b.picture_xl,alt:b.cover_big||b.album?.cover_big||b.picture_big}))\n }\n if(key.startsWith("
+        ],
+        [
+          "p/search='+q+'.json')\n return r.metas.map(b=>({meta:{title:b.name,author:[b.director].flat().filter(Boolean).join(\"; \"),release:String(b.released||b.releaseInfo||\"\").slice(0,10)},name:label(b.name,b.releaseInfo),url:b.poster?.replace('/small/','/medium/'),alt:b.poster}))\n }\n if(key==='manga'){",
+          "p/search='+q+'.json')\n return r.metas.map(b=>({meta:{title:b.name,imdb22:b.imdb_id||b.id,author:key==='film'?[b.director].flat().filter(Boolean).join('; '):'',release:String(b.releaseInfo||b.released||'').slice(0,4)},name:label(b.name,b.releaseInfo),url:b.poster?.replace('/small/','/medium/'),alt:b.poster}))\n }\n if(key==='manga'){"
+        ],
+        [
+          "m/search/shows?q='+q)\n return r.map(({show:b})=>({meta:{tv174:b.id,animation174:b.type==='Animation',anime174:b.type==='Animation'&&b.language==='Japanese',title:b.name,release:b.premiered},name:label(b.name,b.premiered?.slice(0,4)),url:b.image?.original,alt:b.image?.medium}))\n }\n if(key==='film'||k",
+          "m/search/shows?q='+q)\n return r.map(({show:b})=>({meta:{tv174:b.id,imdb22:b.externals?.imdb,animation174:b.type==='Animation',anime174:b.type==='Animation'&&b.language==='Japanese',title:b.name,release:b.premiered},name:label(b.name,b.premiered?.slice(0,4)),url:b.image?.original,alt:b.image?.medium}))\n }\n if(key==='film'||k"
+        ],
+        [
+          "ormat=json&title='+q)\n return (r.books||[]).map(b=>({br:b.language==='Portuguese',name:b.title,meta:{title:b.title,author:(b.authors||[]).map(a=>[a.first_name,a.last_name].filter(Boolean).join(' ')).join('; '),publisher:'LibriVox',release:b.catalog_date?.slice(0,10)},url:b.coverart_jpg}))\n }\n if(key==='game'){\n",
+          "ormat=json&title='+q)\n return (r.books||[]).map(b=>({br:b.language==='Portuguese',name:b.title,meta:{audioId22:'libri:'+b.id,title:b.title,author:(b.authors||[]).map(a=>[a.first_name,a.last_name].filter(Boolean).join(' ')).join('; '),publisher:'LibriVox',release:b.catalog_date?.slice(0,10)},url:b.coverart_jpg}))\n }\n if(key==='game'){\n"
+        ],
+        [
+          "umes?q=isbn%3A'+code)\n return (r.items||[]).map(x=>x.volumeInfo).filter(b=>b?.imageLinks?.thumbnail&&b.industryIdentifiers?.some(i=>isbnBR(i.identifier)===code)).map(b=>({name:[b.title,b.publisher,code].filter(Boolean).join(' · '),rank:620,source:'Google Books',url:b.imageLinks.thumbnail.replace(/^http:/,'https:'),meta:{title:b.title,isbn:code,publisher:b.publisher,author:b.authors?.join('; '),total:b.pageCount,release:b.publishedDate}}))\n }\n if(key==='books'){",
+          "umes?q=isbn%3A'+code)\n return (r.items||[]).map(x=>x.volumeInfo).filter(b=>b?.imageLinks?.thumbnail&&b.industryIdentifiers?.some(i=>isbnBR(i.identifier)===code)).map(b=>({name:[b.title,b.publisher,code].filter(Boolean).join(' · '),rank:620,source:'Google Books',url:b.imageLinks.thumbnail.replace(/^http:/,'https:'),meta:{title:b.title,isbn:code,publisher:b.publisher,author:credit220(b.authors,b.publisher,true),total:b.pageCount,release:b.publishedDate}}))\n }\n if(key==='books'){"
+        ],
+        [
+          "r/api/isbn/v1/'+code)\n if(!b.cover_url||b.isbn&&isbnBR(b.isbn)!==code)return []\n return [{source:'BrasilAPI',rank:660,name:[b.title,b.publisher,code].filter(Boolean).join(' · '),url:b.cover_url,meta:{title:b.title,isbn:code,publisher:b.publisher,author:b.authors?.join('; '),total:b.page_count,release:String(b.year||'')}}]\n }\n const r=await api(",
+          "r/api/isbn/v1/'+code)\n if(!b.cover_url||isbnBR(b.isbn)!==code)return []\n return [{source:'BrasilAPI',rank:660,name:[b.title,b.publisher,code].filter(Boolean).join(' · '),url:b.cover_url,meta:brasil220(b,code)}]\n }\n const r=await api("
+        ],
+        [
+          "=animeKey34(title)))}\nasync function catalog",
+          "=animeKey34(title)))}\n// A mesma obra pode aparecer traduzida, com campos complementares em catálogos diferentes.\nconst avFormat22=f=>['Filme','Curta','Documentário','Anime','Série','Minissérie','Jogo'].includes(f)\nconst avNames22=h=>[h.title,h.original,...[h.names33,h.aliases].flatMap(a=>Array.isArray(a)?a:[])].filter(t=>typeof t==='string'&&t.trim())\nconst avName22=(t,game)=>game?gameKey202(t):words1710(animeTerm34(t))\nconst avYear22=h=>launch(h.release).match(/^(?:18|19|20)\\d{2}\\b/)?.[0]||String(h.title||'').match(/\\(((?:18|19|20)\\d{2})\\)\\s*$/)?.[1]||''\nfunction avIds22(h){\n return [steamId202(h.steamAppId),/^tt[0-9]+$/.test(h.imdb22)?h.imdb22:'',+h.tv174||0,+h.mal174||0,h.wdId22||'']\n}\nfunction avTitle22(a,b){\n const game=a.format==='Jogo',names=new Set(avNames22(a).map(n=>avName22(n,game)).filter(Boolean))\n return avNames22(b).some(n=>names.has(avName22(n,game)))\n}\nfunction avRelation22(a,b){\n const other=avIds22(b),y=avYear22(a),z=avYear22(b)\n if(y&&z&&y!==z)return -1\n let id=false\n for(const [i,k] of avIds22(a).entries())if(k&&other[i]){\n  if(k!==other[i])return -1\n  id=true\n }\n if(id)return 2\n if(!avTitle22(a,b))return -1\n return y&&z?1:0\n}\nfunction avCredits22(a,b,existing=false){\n const norm=x=>authorsOf(x).map(n=>words1710(n).split(' ').sort().join(' ')).filter(Boolean)\n const A=norm(a),B=norm(b)\n return A.every(n=>B.includes(n))||!existing&&B.every(n=>A.includes(n))\n}\nfunction avSame22(a,b){\n if(a.format!==b.format||avRelation22(a,b)<1)return false\n if(a.short22!=null&&b.short22!=null&&a.short22!==b.short22)return false\n if(a.anime174&&b.anime174===false||b.anime174&&a.anime174===false)return false\n // Para uma adaptação de anime, o crédito da obra original prevalece sobre o da direção.\n return !!(a.original31!==b.original31&&(a.anime174||b.anime174))||avCredits22(a.author,b.author)\n}\nfunction avMerge22(out,a,b){\n for(const k of ['imdb22','steamAppId','wdId22','short22','tv174','mal174'])out[k]=a[k]??b[k]\n out.names33=[...new Set([...avNames22(a),...avNames22(b)])]\n if(!a.release&&b.release)out.release=b.release\n const anime=out.anime174||out.format==='Anime'\n const source=[a,b].filter(x=>x.author&&(!anime||x.original31)).sort((x,y)=>authorsOf(y.author).length-authorsOf(x.author).length)[0]\n out.author=source?.author||''\n if(anime)out.original31=!!source\n // Uma capa alternativa só é útil se for diferente da principal.\n out.alt=[a.alt,b.url,b.alt].find(x=>x&&x!==out.url)\n}\nfunction audioHits22(m,rows,authors){\n const audio=m.format==='Audiolivro'\n const name=words1710(m.title),authorKey=v=>authorsOf(v).map(words1710).sort().join(';')\n const mine=authorKey(authors),title=t=>words1710(audio?String(t||'').replace(/\\s*\\((?:unabridged|integral)\\)$/i,''):t)\n const exact=rows.filter(h=>h.format===m.format&&title(h.title)===name)\n const credits=exact.filter(h=>{\n  const a=authorKey(h.author)\n  return a&&a!==name&&!['various artists','vários artistas','varios artistas','unknown','desconhecido'].includes(a)&&(!mine||mine===a)\n })\n if(!name||!credits.length)return []\n if(!audio){\n  // Um homônimo sem autoria não basta. Confirmar o mesmo crédito em outro catálogo.\n  const candidates=credits.filter(h=>{\n   if(mine)return true\n   const a=authorKey(h.author)\n   return a.length>=6&&a.includes(' ')&&exact.some(other=>other.source!==h.source&&\n    (authorKey(other.author)===a||(' '+words1710(other.podcastNote22)+' ').includes(' '+a+' ')))\n  })\n  if(candidates.length===1)return candidates\n  return []\n }\n const date=launch(m.release)\n if(date&&!validLaunch(date))return []\n const editions=credits.filter(h=>!date||h.release===date||h.release?.startsWith(date+'-'))\n const sameCredit=items=>new Set(items.map(h=>authorKey(h.author))).size===1\n if(date&&editions.length===1)return editions\n if(!editions.length)return []\n const shared=editions\n if(!sameCredit(shared))return []\n // Edições distintas podem confirmar a autoria, nunca a capa de outra gravação.\n if(!date&&new Set(shared.map(h=>h.source)).size<2&&new Set(shared.map(h=>h.audioId22).filter(Boolean)).size<2)return []\n if(mine)throw Error('Confira a gravação em Completar para selecionar a capa.')\n return [{title:m.title,format:m.format,author:shared[0].author}]\n}\nfunction avSafe22(m,h,authors=authorsOf(m.creator)){\n if(m.format!==h.format||!avTitle22(m,h))return false\n if(m.format==='Jogo'&&steamId202(m.steamAppId)&&!steamId202(h.steamAppId))return false\n const y=avYear22(m),tag=String(m.title||'').match(/\\(((?:18|19|20)\\d{2})\\)\\s*$/)?.[1]\n if(y&&tag&&tag!==y)return false\n const rel=avRelation22(m,h)\n if(rel<0||m.anime174===false&&h.anime174===true)return false\n if(animeScreen203(m)&&!h.anime174&&!h.original31)return false\n if(authors.length&&h.author&&!avCredits22(authors,h.author,true))return false\n if(rel>0)return true\n return !!(authors.length&&h.author||h.original31&&avYear22(h)&&animeKey34(m.title).length>3)\n}\nasync function avLookup22(key,t,seed){\n const app=steamId202(seed.steamAppId)\n if(key==='game'&&app&&seed.format==='Jogo'){\n  return [{fromId22:true,meta:{title:t,steamAppId:app},url:'https://cdn.cloudflare.steamstatic.com/steam/apps/'+app+'/library_600x900.jpg'}]\n }\n if(key==='ani31'&&Number.isSafeInteger(+seed.mal174)&&+seed.mal174>0){\n  const rows=await catalog(key,t,+seed.mal174)\n  return rows.filter(x=>x.meta.mal174===+seed.mal174)\n }\n return catalog(key,t)\n}\nfunction steamDate22(date){\n const p=String(date||'').replace(/,/g,'').split(/\\s+/)\n if(p.length!==3)return ''\n const month=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']\n const n=month.indexOf(p[0])+1||month.indexOf(p[1])+1\n const value=[p[2],String(n).padStart(2,'0'),String(month.includes(p[0])?p[1]:p[0]).padStart(2,'0')].join('-')\n return validLaunch(value)?value:''\n}\nasync function avDetails22(rows,key,term,seed,cache){\n if(!['tv','game','film','imdbFilm'].includes(key))return\n const names=[term,seed.original].filter(Boolean).map(t=>avName22(t,key==='game'))\n const y=avYear22(seed)\n const wanted=rows.filter(x=>{\n  const h=x.meta\n  if(!h||y&&avYear22(h)&&y!==avYear22(h))return false\n  if(key==='tv'&&(h.anime174||seed.format==='Anime'||seed.anime174))return false\n  if(key==='imdbFilm'&&seed.format==='Curta'&&!h.short22)return false\n  return [h.title,...(x.names||[])].some(n=>names.includes(avName22(n,key==='game')))\n }).slice(0,2)\n const get=url=>{\n  if(!cache.has(url))cache.set(url,fetchCoverURL(url,true))\n  return cache.get(url)\n }\n const join=names=>[...new Set(names.filter(s=>typeof s==='string'&&s.trim()).map(s=>s.trim()))].join('; ')\n await Promise.allSettled(wanted.map(async x=>{\n  const h=x.meta,id=steamId202(h.steamAppId)\n  if(key==='game'&&id){\n   if(seed.steamAppId&&steamId202(seed.steamAppId)!==id)return\n   const data=await get('https://store.steampowered.com/api/appdetails?appids='+id+'&l=english&cc=BR')\n   const game=data?.[id]?.data\n   if(!game||steamId202(game.steam_appid)!==id)return\n   if(game.type!=='game'||!names.includes(gameKey202(game.name))){x.invalid22=true;return}\n   x.fromId22=false\n   h.author=join(game.developers||[])\n   h.release=steamDate22(game.release_date?.date)\n  }else if(key==='tv'&&Number.isSafeInteger(h.tv174)&&h.tv174>0){\n   const crew=await get('https://api.tvmaze.com/shows/'+h.tv174+'/crew')\n   h.author=join(crew.filter(c=>c.type==='Creator').map(c=>c.person?.name))\n  }else if((key==='film'||key==='imdbFilm')&&/^tt\\d+$/.test(h.imdb22)){\n   const {meta}=await get('https://v3-cinemeta.strem.io/meta/movie/'+h.imdb22+'.json')\n   const year=String(meta?.releaseInfo||meta?.year||'').slice(0,4)\n   if(meta?.id!==h.imdb22||meta.type!=='movie'||avYear22(h)&&avYear22(h)!==year)return\n   if(!h.release&&year&&validLaunch(year))h.release=year\n   h.author=join([meta.director].flat())\n   if(meta.name)x.names=[...new Set([...(x.names||[]),h.title,meta.name])]\n  }\n }))\n}\n\nasync function catalog"
+        ],
+        [
+          "blico.')\n let timeout\n const res=await Promise.race([requestUrl({url:u.href,throw:false}),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('A busca demorou a responder. Tente novamente.')),11000)})]).finally(()=>clearTimeout(timeout))\n if(res.status>=400){\n",
+          "blico.')\n let timeout\n const res=await Promise.race([requestUrl({url:u.href,throw:false}),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('A busca demorou a responder. Tente novamente.')),asJSON?15000:11000)})]).finally(()=>clearTimeout(timeout))\n if(res.status>=400){\n"
+        ],
+        [
+          "160==='Mais Obras'}],\n ['Abas de autoria',()",
+          "160==='Mais Obras'}],\n ['Obras homônimas em mídias diferentes',()=>{\n  const book={title:'Rio Vol. 1',format:'Mangá',volume:'1',author:'Lia'},anime={type:'work',title:'Rio',format:'Anime',creator:'Lia'}\n  return !candidates173([{m:anime}],{title:'Rio'},book).length&&!duplicate150(book,anime)\n }],\n ['Coleções homônimas',()=>{\n  const rows=['Anime','Mangá'].map(format=>({m:{type:'collection',title:'Rio',format},f:{path:format}}))\n  const selected=groupsByTitle22(rows,'rio','Mangá')\n  return selected.length===1&&selected[0]===rows[1]\n }],\n ['Uma obra em duas coleções',()=>{\n  const m={type:'work',collection:'A',volume:'2',status:'Pausado'},row={m,f:{path:'obra'}}\n  changeLink22(m,'B',1)\n  const saved=members22([row],'A')[0]?.m.volume==='2'&&members22([row],'B')[0]?.m.volume==='1'\n  changeLink22(m,'B',null)\n  return saved&&m.collection==='A'&&m.volume==='2'&&!extra22(m).length&&m.status==='Pausado'\n }],\n ['Abas de autoria',()"
+        ],
+        [
+          "alerts.append(j.row)}\n stamp.setText(new Date().toLocaleString('pt-BR'))\n recount();ready=true;",
+          "alerts.append(j.row)}\n if(view211.details22)for(const j of jobs){\n  const old=view211.details22.get(JSON.stringify([j.issue.path,j.issue.reason]))\n  if(old&&old.startsWith(j.detail.textContent+' · '))j.detail.setText(old)\n }\n stamp.setText(view211.batch22||new Date().toLocaleString('pt-BR'))\n recount();ready=true;"
+        ],
+        [
+          "arn(f,'Capa ausente')\n if(m.type==='collection'&&m.total&&rows.filter(r=>r.m.collection===f.path).length>m.total)warn(f,'Volumes acima do total')\n if(m.type!=='work')co",
+          "arn(f,'Capa ausente')\n if(m.type==='collection'&&m.total&&members22(rows,f.path).length>m.total)warn(f,'Volumes acima do total')\n if(m.type!=='work')co"
+        ],
+        [
+          ",'Sem sinopse')\n }\n }\n for(const key of ['wo",
+          ",'Sem sinopse')\n }\n }\n for(const a of extra22(m)){\n  if(by.get(a.path)?.m.type!=='collection')warn(f,'Conferir vínculo · '+a.path)\n  else if(+a.volume>0){\n   const key=JSON.stringify([a.path,Number(a.volume)])\n   if(numbered170.has(key))warn(f,'Posição repetida · '+numbered170.get(key))\n   else numbered170.set(key,f.basename)\n  }\n }\n for(const key of ['wo"
+        ],
+        [
+          "numbered170=new Map()\n const credited682=new Set(rows.filter(({m})=>m.type==='work'&&m.collection&&creators682(m).length).map(({m})=>m.collection))\n function missing170(m",
+          "numbered170=new Map()\n const credited682=new Set(expand22(rows).filter(({m})=>m.type==='work'&&m.collection&&creators682(m).length).map(({m})=>m.collection))\n function missing170(m"
+        ],
+        [
+          "left.includes(label))\n const reason=bulk&&st",
+          "left.includes(label))\n if(filled.length){job.partial22=true;dirty33=true}\n const reason=bulk&&st"
+        ],
+        [
+          "me)\n if(left.length){\n const fresh=warn(f,'F",
+          "me)\n if(left.length){\n job.partial22=true\n const fresh=warn(f,'F"
+        ],
+        [
+          "title=unique('title')\n if(missing.includes('autoria')&&authorsOf(unique('author')||'').length)patch.creator=unique('author')\n if(missing.includes('",
+          "title=unique('title')\n if(missing.includes('autoria')&&authorsOf(unique('author')||'').length&&(!av22||!animeScreen203(m)||data[0].original31))patch.creator=unique('author')\n if(missing.includes('"
+        ],
+        [
+          "active())return false\n if(!raw33.length)raw33=verified?[local]:await lookup33(search150(seed,true,active,false,true),19500)\n const hits=shared34?raw33:raw33.filter(safe)\n if(media33&&new Set(h",
+          "active())return false\n if(!av22&&!raw33.length)raw33=verified?[local]:await lookup33(search150(seed,true,active,false,true),19500)\n const audio22=type==='work'&&media33&&['Audiolivro','Podcast'].includes(m.format)\n let hits=audio22?audioHits22({...m,title},raw33,authors):shared34?raw33:raw33.filter(safe)\n if(!shared34&&!id&&missing.includes('autoria')&&type==='work'&&unit(m.format)==='Páginas'&&(!hits.length||new Set(hits.map(h=>isbnBR(h.isbn)).filter(Boolean)).size>1)){\n  const author=sharedPrintCredit220(m,raw33)\n  if(author){hits=[{author}];shared34=true}\n }\n if(av22&&hits.length>1){\n  const first=hits[0]\n  for(const h of hits.slice(1)){\n   if(!avSame22(first,h))throw Error('Resultados divergentes. Confira o ano e a versão em Completar.')\n   if(!first.url)first.url=h.url\n   avMerge22(first,{...first},h)\n  }\n  hits.length=1\n }\n if(media33&&new Set(h"
+        ],
+        [
+          "ocalCredit200(m,rows)\n if(local200&&!known34(title).length){\n raw33=[{format:m.form",
+          "ocalCredit200(m,rows)\n if(av22){\n  raw33=await lookup33(search150(seed,true,active,false,true),19500)\n  if(active()&&!raw33.some(safe)&&m.original&&typeof m.original==='string'&&words1710(m.original)!==words1710(title)){\n   raw33=await lookup33(search150({...seed,title:m.original},true,active,false,true),19500)\n  }\n  if(!active())return false\n  if(animeScreen203(m)&&missing.includes('autoria')&&!raw33.some(h=>safe(h)&&h.original31&&h.author)){\n   const author=originalCredit200({...m,title})\n   if(author)raw33.push({title,format:m.format,release:m.release,author,original31:true,anime174:true,mal174:m.mal174})\n  }\n }else if(local200&&!known34(title).length){\n raw33=[{format:m.form"
+        ],
+        [
+          "n isbnBR(h.isbn)===id\n if(media33){\n if(h.fo",
+          "n isbnBR(h.isbn)===id\n if(av22)return avSafe22({...m,title},h,authors)\n if(media33){\n if(h.fo"
+        ],
+        [
+          "sWith(a))return false\n }\n if(id)return isbnB",
+          "sWith(a))return false\n  return true\n }\n if(id)return isbnB"
+        ],
+        [
+          "lisher)))return false\n  if(m.publisher&&h.publisher&&signature30(case178(m.publisher,'publisher'))!==signature30(case178(h.publisher,'publisher')))return false\n  if(h.volume&&Number(h.volume)!==volume||parsed.volume&&Number(parsed.volume)!==volume)return false\n  if(m.title&&h.title&&!related171(parsed.collection||h.title,volume150(title).collection||title))return false\n  if(m.total&&h.total&",
+          "lisher)))return false\n  if(volume&&!(h.volume||parsed.volume)||h.volume&&Number(h.volume)!==volume||parsed.volume&&Number(parsed.volume)!==volume)return false\n  if(m.title&&h.title&&!samePrint220(h.title,title))return false\n  if(m.total&&h.total&"
+        ],
+        [
+          "language)return false\n  if(!id&&brWords(parsed.collection||h.title)!==brWords(volume150(title).collection||title))return false\n  if(!candidate||id&&c",
+          "language)return false\n  if(!id&&brWords(parsed.collection||h.title)!==brWords(volume220(title).collection||title))return false\n  if(!candidate||id&&c"
+        ],
+        [
+          "format)==='Páginas'){\n  const candidate=isbnBR(h.isbn),parsed=volume150(h.title)\n  if(release25(h)>0)re",
+          "format)==='Páginas'){\n  const candidate=isbnBR(h.isbn),parsed=volume220(h.title)\n  if(!validPrint220(m,h))return false\n  if(release25(h)>0)re"
+        ],
+        [
+          "includes('volumes')){\n const members=v.getMarkdownFiles().map(g=>core.meta(g)).filter(g=>g.collection===f.path&&g.type==='work')\n patch.total=Math.max(",
+          "includes('volumes')){\n const members=members22(core.rows(),f.path).map(w=>w.m)\n patch.total=Math.max("
+        ],
+        [
+          "unitMedia33(m.format)\n if(media33)seed.isbn=",
+          "unitMedia33(m.format)\n const av22=type==='work'&&media33&&avFormat22(m.format)\n if(av22)Object.assign(seed,{release:m.release,mal174:m.mal174,tv174:m.tv174,steamAppId:m.steamAppId,original:m.original,anime174:animeScreen203(m)||m.anime174})\n if(media33)seed.isbn="
+        ],
+        [
+          "??''))changed()\n }\n }\n const volume=Number(m.volume||volume150(title).volume||0)\n const seed={title,isb",
+          "??''))changed()\n }\n }\n const volume=Number(m.volume||(unit(m.format)==='Páginas'?volume220(title):volume150(title)).volume||0)\n const seed={title,isb"
+        ],
+        [
+          "hExample161)changed()\n for(const key of [...Object.keys(patch),'creator','publisher','total','isbn','position','title','format','volume','collection','release','mal174','original','cover','language']){\n const current=key==='",
+          "hExample161)changed()\n for(const key of [...Object.keys(patch),'creator','publisher','total','isbn','position','title','format','volume','collection','release','mal174','tv174','anime174','steamAppId','original','cover','language']){\n const current=key==='"
+        ],
+        [
+          "=>setTimeout(r,0))\n }\n stamp.setText((stopped?'Interrompido · ':'')+saved+' de '+list.length+' resolvidos · '+(list.length-saved)+' pendentes'+(manual?' · '+manual+' manuais':''))\n }finally{solve.disabl",
+          "=>setTimeout(r,0))\n }\n const summary=(stopped?'Interrompido · ':'')+saved+' de '+list.length+' resolvidos'+(partial22?' · '+partial22+(partial22===1?' parcial':' parciais'):'')+(limited22?' · '+limited22+(limited22===1?' consulta limitada':' consultas limitadas'):'')+(manual?' · '+manual+(manual===1?' manual':' manuais'):'')\n if(!stopped&&root.isConnected&&(saved||dirty33)){\n  stamp.setText('Atualizando diagnóstico…')\n  await Promise.race([Promise.resolve(core.authorTask666).catch(()=>{}),new Promise(r=>setTimeout(r,1250))])\n  if(root.isConnected&&!stopped){\n   const details22=new Map([...jobs].map(j=>[JSON.stringify([j.issue.path,j.issue.reason]),j.detail.textContent]))\n   const view={q:filterText.value,mode:filterMode.value,batch22:summary,details22}\n   box.close()\n   return inspectVault(core,pickFocus,editProfile21,view)\n  }\n }\n stamp.setText(summary)\n }finally{solve.disabl"
+        ],
+        [
+          "j)){saved++;continue}\n try{if(await j.resolve(true))saved++}catch(e){j.detail.setText(e.message)}\n await new Promise(r=>",
+          "j)){saved++;continue}\n try{\n  j.partial22=false\n  if(await j.resolve(true))saved++\n  else if(j.partial22)partial22++\n  else if(/demorou|temporário|limite de consulta|429|tempo esgotado/i.test(j.detail.textContent))limited22++\n }catch(e){j.detail.setText(e.message)}\n await new Promise(r=>"
+        ],
+        [
+          ");solve.disabled=true\n let saved=0,attempted=0\n try{\n if(!await ask(c",
+          ");solve.disabled=true\n let saved=0,attempted=0,partial22=0,limited22=0\n try{\n if(!await ask(c"
+        ],
+        [
+          "inked=lookup(m.work);\n const hay=norm9([title(x),linked?.m.creator,lookup(m.collection)?.m.title,m.platform,m.volume,e.review?\"Resenha\":r?.text?\"Comentário\":\"\",m.creator,m.format,m.category,kinds[m.type]?.[2],linked&&title(linked),e.d,stamp(e.d),e.time,e.body,r?.data.heading,r?.text,r?.repeat?'Revisita':'',r&&statusText({...m,status:r.status}),r&&mark(r.data.n,r.data.total,r.data.u,r.data.season)].join(' '));\n return words.every(w=",
+          "inked=lookup(m.work);\n const hay=norm9([title(x),linked?.m.creator,lookup(m.collection)?.m.title,...extra22(m).map(a=>lookup(a.path)?.m.title),m.platform,m.volume,e.review?\"Resenha\":r?.text?\"Comentário\":\"\",m.creator,m.format,m.category,kinds[m.type]?.[2],linked&&title(linked),e.d,stamp(e.d),e.time,e.body,r?.data.heading,r?.text,r?.repeat?'Revisita':'',r&&statusText({...m,status:r.status}),r&&mark(r.data.n,r.data.total,r.data.u,r.data.season)].join(' '));\n return words.every(w="
+        ],
+        [
+          "inds[x.m.type][2]))&&\n matchesText(q.value,title(x),x.m.creator,x.m.format,x.m.category,x.m.volume,x.m.platform,lookup(x.m.work)?.m.title,lookup(x.m.work)?.m.creator,lookup(x.m.collection)?.m.title,d,stamp(d),time,review?'Resenha':rec?'Comentário':kinds[x.m.type][2],review?x.m.review:rec?rec.text:body,rec?.data.heading,rec&&mark(rec.data.n,rec.data.total,rec.data.u,rec.data.season)));\n out.addClass('journal",
+          "inds[x.m.type][2]))&&\n matchesText(q.value,title(x),x.m.creator,x.m.format,x.m.category,x.m.volume,x.m.platform,lookup(x.m.work)?.m.title,lookup(x.m.work)?.m.creator,lookup(x.m.collection)?.m.title,...extra22(x.m).map(a=>lookup(a.path)?.m.title),d,stamp(d),time,review?'Resenha':rec?'Comentário':kinds[x.m.type][2],review?x.m.review:rec?rec.text:body,rec?.data.heading,rec&&mark(rec.data.n,rec.data.total,rec.data.u,rec.data.season)));\n out.addClass('journal"
+        ],
+        [
+          "tus,ratio}=summary209\n if(!vs.length)info.createDiv({text:animeGroup215(x.m)?'Adicionar Primeiro Título':'Adicionar Primeiro Volume'})\n else{\n  const gauge=i",
+          "tus,ratio}=summary209\n if(!vs.length)info.createDiv({text:'Adicionar da Estante'})\n else{\n  const gauge=i"
+        ],
+        [
+          "ead.createEl('small')\n if(!vs.length&&summary209.total)count624.setText(animeGroup215(x.m)?count215(summary209.total,true):summary209.total+' vol.')\n languageMark668(count",
+          "ead.createEl('small')\n if(!vs.length&&summary209.total)count624.setText(!volumes22(x.m,vs)?count215(summary209.total,true):summary209.total+' vol.')\n languageMark668(count"
+        ],
+        [
+          "favorite(x)).map(x=>{\n const vs=works.filter(w=>w.m.collection===x.f.path).sort((a,b)=>String(a.m.volume||'').localeCompare(String(b.m.volume||''),'pt',{numeric:true}));\n const last=works.find(w=>w.m.collection===x.f.path);\n const info=collection",
+          "favorite(x)).map(x=>{\n const vs=members22(works,x.f.path)\n const last=works.find(w=>w.m.collection===x.f.path||extra22(w.m).some(a=>a.path===x.f.path))\n const info=collection"
+        ],
+        [
+          "dClass('ph-selected')\n const indexed207=groups207(works,lookup)\n const search207=bar21",
+          "dClass('ph-selected')\n const indexed207=sectionGroups22(groups207(works,lookup),p)\n const search207=bar21"
+        ],
+        [
+          "ollection).group)))&&\n   (!p.author126||people.get(idx177.key(p.author126))?.books.includes(x))&&fits(x,p.query9)&&\n   matchStatus209(x.m,",
+          "ollection).group)))&&\n   (!p.author126||people.get(idx177.key(p.author126))?.books.includes(x.source22||x))&&fits(x,p.query9,!index207)&&\n   matchStatus209(x.m,"
+        ],
+        [
+          "tring(chosen===name))\n const matchedShelf21=index207=>works.filter(x=>matchesShelf21(x.m,p)&&\n   (!p.favShelf160||fa",
+          "tring(chosen===name))\n const groupedWorks22=expand22(works,lookup)\n const matchedShelf21=index207=>(index207?groupedWorks22:works).filter(x=>matchesShelf21(x.m,p)&&\n   (!p.favShelf160||fa"
+        ],
+        [
+          "ong',{text:title(x)})\n const hint=pr?mark(pr.n,pr.t,pr.u,pr.season):m.volume&&!animeScreen203(m)?'Vol. '+m.volume:m.date?stamp(m.date):''\n const pct=pr?.t>0?Mat",
+          "ong',{text:title(x)})\n const hint=pr?mark(pr.n,pr.t,pr.u,pr.season):m.volume&&volumes22(m,[])?'Vol. '+m.volume:m.date?stamp(m.date):''\n const pct=pr?.t>0?Mat"
+        ],
+        [
+          "v({cls:'p11-author'})\n byline.createEl('span',{text:[display674(authorsOf(m.creator)[0]),present(m.format),m.platform,m.volume&&!animeScreen203(m)?'Vol. '+m.volume:''].filter(Boolean).join(' · ')});\n release123(byline,m)\n",
+          "v({cls:'p11-author'})\n byline.createEl('span',{text:[display674(authorsOf(m.creator)[0]),present(m.format),m.platform,m.volume&&volumes22(m,[])?'Vol. '+m.volume:''].filter(Boolean).join(' · ')});\n release123(byline,m)\n"
+        ],
+        [
+          "le(parent),open,icon)\n\n\n\n\n\n\n\n\n if(series(m.f",
+          "le(parent),open,icon)\n for(const ref of extra22(m)){\n  const group=lookup(ref.path)\n  if(group?.m.type==='collection')collectionLink622(info,{...m,volume:ref.volume},title(x),group,title(group),open,icon)\n }\n\n\n\n\n\n\n\n\n if(series(m.f"
+        ],
+        [
+          "ateDiv({cls:'p7-by'})\ncredits.createEl('span',{text:[m.format,m.platform,!parent&&m.volume&&!animeScreen203(m)?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})\nrelease123(credits,m)\n",
+          "ateDiv({cls:'p7-by'})\ncredits.createEl('span',{text:[m.format,m.platform,!parent&&m.volume&&volumes22(m,[])?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})\nrelease123(credits,m)\n"
+        ],
+        [
+          "ion',m,f,all),this,f)\n list(anime215?'Ordem para assistir':'Volumes',volumes,null,p.limit,posters1517(root,true,anime215));return\n }\n if(parent&&m.event",
+          "ion',m,f,all),this,f)\n list(heading22(m,volumes),volumes,null,p.limit,posters1517(root,true,!print22));return\n }\n if(parent&&m.event"
+        ],
+        [
+          "st,'Sem avaliações')}\n smart(panel,x,volumes)\n if(m.summary)show625(",
+          "st,'Sem avaliações')}\n batch22=smart(panel,x,volumes)\n if(m.summary)show625("
+        ],
+        [
+          "sShelf,units}=info209\n if(!hasShelf)details.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important')\n if(hasShelf)arc(field(details,'Acervo',owned+(total?' / '+total:''),P),owned,total,P)\n const reading209=fiel",
+          "sShelf,units}=info209\n const physical22=volumes.filter(w=>collect(w.m.format))\n if(!hasShelf||!volumes.length)details.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important')\n if(hasShelf&&volumes.length){\n  const capacity=physical22.length===volumes.length?total:physical22.length,have=physical22.filter(w=>w.m.owned).length\n  arc(field(details,'Acervo',have+' / '+capacity,P),have,capacity,P)\n }\n const reading209=fiel"
+        ],
+        [
+          ",display674(creator))\n const detail=[m.format||chosen?.m.format,m.publisher||chosen?.m.publisher,stamp(m.release),m.total?count215(m.total,anime215):''].filter(Boolean)\n const code668=group66",
+          ",display674(creator))\n const types22=[...new Set(volumes.map(w=>w.m.format).filter(Boolean))]\n const print22=volumes22(m,volumes)\n const publishers22=new Set(volumes.map(w=>w.m.publisher).filter(Boolean))\n const detail=[types22.length>1?(types22.length<4?types22.join(' · '):types22.length+' formatos'):types22[0]||m.format,m.publisher||(publishers22.size===1?[...publishers22][0]:''),stamp(m.release),m.total||volumes.length?count215(info209.total,!print22):''].filter(Boolean)\n const code668=group66"
+        ],
+        [
+          "meGroup215(m,volumes)\n action(tools,'plus',anime215?'Novo Título':'Novo Volume',()=>create('obra',f))\n const info209=collect",
+          "meGroup215(m,volumes)\n let batch22\n action(tools,'plus','Adicionar à Coleção',()=>{\n  const menu=new Modal(this.app);menu.titleEl.setText('Adicionar à Coleção')\n  const body=menu.contentEl.createDiv({cls:'ph-tiles ph-two add201'})\n  const option=(name,detail,ic,color,fn)=>tile(body,name,detail,ic,color,()=>{menu.close();fn()})\n  option('Da Estante','Selecionar obras','library-big',G,()=>manage22(this,x))\n  option('Nova Obra','Cadastrar nesta coleção','book-open',P,()=>create('obra',f))\n  option('Em Lote','Cadastrar por intervalo','list-plus',L,()=>batch22.click())\n  if(volumes.length)option('Organizar','Ordenar ou retirar','list-ordered',Y,()=>manage22(this,x,true))\n  menu.open()\n })\n const info209=collect"
+        ],
+        [
+          "type==='collection'){\n const volumes=works.filter(w=>w.m.collection===f.path).sort((a,b)=>String(a.m.volume||'').localeCompare(String(b.m.volume||''),'pt',{numeric:true}));\n const anime215=animeG",
+          "type==='collection'){\n const volumes=members22(works,f.path)\n const anime215=animeG"
+        ],
+        [
+          "collection)?.group||w\n for(const book of [...a.books].sort((a,b)=>favOrder162(target162(a),target162(b)))){\n  const item=target162",
+          "collection)?.group||w\n for(const book of expand22(a.books,lookup).sort((a,b)=>favOrder162(target162(a),target162(b)))){\n  const item=target162"
+        ],
+        [
+          "(x=>fits(x,q.value));\n for(const x of matches.slice(0,limit))gray160(tile(out,title(x),[display674(authorsOf(x.m.creator)[0]),x.m.format,x.m.volume&&!animeScreen203(x.m)?'Vol. '+x.m.volume:''].filter(Boolean).join(' · '),...(mediaIcons[x.m.category]||kinds.work).slice(0,2),()=>{p.focus=this.settings.focus9=x.f.path;this.save();dlg.close();redraw()}),x);\n if(matches.length>lim",
+          "(x=>fits(x,q.value));\n for(const x of matches.slice(0,limit))gray160(tile(out,title(x),[display674(authorsOf(x.m.creator)[0]),x.m.format,x.m.volume&&volumes22(x.m,[])?'Vol. '+x.m.volume:''].filter(Boolean).join(' · '),...(mediaIcons[x.m.category]||kinds.work).slice(0,2),()=>{p.focus=this.settings.focus9=x.f.path;this.save();dlg.close();redraw()}),x);\n if(matches.length>lim"
+        ],
+        [
+          "okup(m.collection)?.m\n if(!languageGroups668.has(m.collection))languageGroups668.set(m.collection,group666(group||{},works.filter(w=>w.m.collection===m.collection)))\n code=group?.language|",
+          "okup(m.collection)?.m\n if(!languageGroups668.has(m.collection))languageGroups668.set(m.collection,group666(group||{},members22(works,m.collection)))\n code=group?.language|"
+        ],
+        [
+          "'Adicionar em Lote'})\n\n\n\n}\nconst magic=()=>{",
+          "'Adicionar em Lote'})\n return batchButton\n\n\n\n}\nconst magic=()=>{"
+        ],
+        [
+          "\n queue666(this,m)\n }\n d.close();new Notice(count215(count,anime||fmt.value==='Anime')+(count===1?' adicionado.':' adicionados.'))\n }catch(e){report.setT",
+          "\n queue666(this,m)\n }\n d.close();new Notice(count215(count,!numbered||!volumes22({format:fmt.value},[]))+(count===1?' adicionado.':' adicionados.'))\n }catch(e){report.setT"
+        ],
+        [
+          ",n);count++;continue}\n const name=title(x)+' '+n,path='Obras/'+(clean(title(x)).slice(0,75)||'Volume')+' - '+n+'.md'\n if(await v.adapter.exists(path))throw Error('Arquivo já existe · '+path)\n const m={...(x.m.phEx",
+          ",n);count++;continue}\n const name=title(x)+' '+n,stem22='Obras/'+(clean(title(x)).slice(0,75)||'Obra')+' - '+n\n let path=stem22+'.md',number22=1\n while(await v.adapter.exists(path))path=stem22+' ('+(++number22)+').md'\n const m={...(x.m.phEx"
+        ],
+        [
+          "for(const n of todo){\n const found173=await choose173(this,pool173,x.m,{volume:n,author:creator.value.trim(),format:fmt.value})\n if(found173===false)c",
+          "for(const n of todo){\n const found173=await choose173(this,pool173,x.m,{manual22:true,volume:n,author:creator.value.trim(),format:fmt.value})\n if(found173===false)c"
+        ],
+        [
+          "lue),v=this.app.vault\n const used=new Set([...vs,...this.rows().filter(w=>w.m.collection===x.f.path)].map(w=>+w.m.volume))\n const todo=nums.filte",
+          "lue),v=this.app.vault\n const used=new Set([...vs,...members22(this.rows(),x.f.path)].map(w=>+w.m.volume))\n const todo=nums.filte"
+        ],
+        [
+          "m','Mobile','Outra'])\n fmt.onchange=()=>{applyLabels32(fmt.value,creator);numbers.parentElement.firstElementChild.setText(anime||fmt.value==='Anime'?'Posições na Coleção':'Volumes a Cadastrar');platform.parentElement.hidden=!game(fmt.value);ac.parentElement.hidden=!collect(fmt.value);second.style.gridTemplateColumns=collect(fmt.value)?'1fr 1fr':'1fr'}\n const creator=formFie",
+          "m','Mobile','Outra'])\n fmt.onchange=()=>{applyLabels32(fmt.value,creator);numbers.parentElement.firstElementChild.setText(!numbered||!volumes22({format:fmt.value},[])?'Posições na Coleção':'Volumes a Cadastrar');platform.parentElement.hidden=!game(fmt.value);ac.parentElement.hidden=!collect(fmt.value);second.style.gridTemplateColumns=collect(fmt.value)?'1fr 1fr':'1fr'}\n const creator=formFie"
+        ],
+        [
+          "ton=button(h,'',()=>{\n const d=dialog((anime?'Adicionar Títulos · ':'Adicionar Volumes · ')+title(x)),box=d.contentEl\n d.modalEl.addClass('p",
+          "ton=button(h,'',()=>{\n const d=dialog((!numbered?'Adicionar Títulos · ':'Adicionar Volumes · ')+title(x)),box=d.contentEl\n d.modalEl.addClass('p"
+        ],
+        [
+          "onfira a numeração'})\n const batchButton=but",
+          "onfira a numeração'})\n }\n const batchButton=but"
+        ],
+        [
+          " smart=(host,x,vs)=>{\n const plan=inventory(x.m,vs),h=host.createDiv({cls:'echo-plan'}),anime=animeGroup215(x.m,vs)\n if(plan.next){const go=button(h,'',()=>open(plan.next));icon(go,'bookmark',G);go.createEl('span',{text:anime?'Próximo':'Próximo · '+(plan.next.m.volume||title(plan.next))});if(anime)quiet657(go,'Próximo · '+title(plan.next))}\n const gaps=h.createDi",
+          " smart=(host,x,vs)=>{\n const plan=inventory(x.m,vs),h=host.createDiv({cls:'echo-plan'}),anime=animeGroup215(x.m,vs),numbered=volumes22(x.m,vs)\n h.style.flexWrap='wrap'\n const manage=button(h,'',()=>manage22(this,x));manage.addClass('manage22');icon(manage,'library-big',G);manage.createEl('span',{text:'Adicionar da Estante'})\n if(vs.length){\n  const edit=button(h,'',()=>manage22(this,x,true));edit.addClass('manage22');icon(edit,'list-ordered',P);edit.createEl('span',{text:'Organizar'})\n }\n if(plan.next){const go=button(h,'',()=>open(plan.next));icon(go,'bookmark',G);go.createEl('span',{text:!numbered?'Próximo':'Próximo · '+(plan.next.m.volume||title(plan.next))});if(anime)quiet657(go,'Próximo · '+title(plan.next))}\n if(vs.length&&numbered&&(plan.gaps.length||plan.conflict)){\n const gaps=h.createDi"
+        ],
+        [
+          "st authors=visible=>{\n const inShelf=new Set(visible)\n const d=dialog('Autor",
+          "st authors=visible=>{\n const inShelf=new Set(visible.map(x=>x.source22||x))\n const d=dialog('Autor"
+        ],
+        [
+          "atual':'Usar imagem')\n }catch{if(!closed)area.setText('Retrato indisponível.')}\n }\n if(smart){out.styl",
+          "atual':'Usar imagem')\n }\n if(smart){out.styl"
+        ],
+        [
+          "url\n if(closed)return\n if(new URL(link).hostname!=='upload.wikimedia.org')throw Error()\n photo=await fetchCoverURL(link)\n if(closed)return\n area.empty();const img=area.createEl('img')\n img.src=preview=URL.c",
+          "url\n if(closed)return\n apply22.disabled=false\n area.empty()\n if(bio)option(area,field,'Biografia',bio)\n if(!picture){if(item.pic)area.createEl('small',{text:'Retrato indisponível.'});return}\n photo=picture\n const img=area.createEl('img')\n img.src=preview=URL.c"
+        ],
+        [
+          "()\n })\n dialog.open()\n if(!item.pic)return\n area.createEl('small',{text:'Buscando retrato…'})\n try{\n const info=await fetchCoverURL('https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=600&titles='+encodeURIComponent(file),true)\n const link=Object.values(info.query.pages)[0].imageinfo[0].thumburl\n if(closed)return\n app",
+          "()\n })\n dialog.open()\n apply22.disabled=true\n area.createEl('small',{text:'Buscando retrato e biografia…'})\n const [bio,picture]=await Promise.all([\n field.value.trim()?null:bio22(item.e,item.page,item.title).catch(()=>null),\n portrait22(item.pic,item.page).catch(()=>null)\n ])\n if(closed)return\n app"
+        ],
+        [
+          " for(const x of use){\n if(x.input){x.input.value=x.value;if(x.input===born)born.oninput()}\n else{path.set('');sho",
+          " for(const x of use){\n if(x.input){x.input.value=x.value;if(x.input===born)born.oninput();if(x.input===field)field.dispatchEvent(new Event('input',{bubbles:true}))}\n else{path.set('');sho"
+        ],
+        [
+          "elo menos um campo.')\n for(const x of use){\n",
+          "elo menos um campo.')\n if(!use.some(x=>x.input===name)&&name177(item.title)!==name177(name.value)&&!nameMatch22(item.e,name.value)&&personId202({source})!==item.id)return new Notice('Confira o nome antes de usar os dados de outra pessoa.')\n if(personId202({source})&&personId202({source})!==item.id)return new Notice('Confira o autor. A ficha já está vinculada a outra pessoa.')\n if([[born,item.birth],[died,item.death]].some(([input,value])=>value&&input.value.trim()&&!datesMatch22(launch(input.value),launch(value))&&!use.some(x=>x.input===input)))return new Notice('Há datas diferentes na ficha. Confira a pessoa selecionada.')\n for(const x of use){\n"
+        ],
+        [
+          "file='File:'+item.pic\n button(body,'Aplicar Seleção',()=>{\n const use=choices.fil",
+          "file='File:'+item.pic\n const apply22=button(body,'Aplicar Seleção',()=>{\n const use=choices.fil"
+        ],
+        [
+          ".value=item.death||''\n field.value=bio||'';source='https://www.wikidata.org/wiki/'+item.id\n box.close();d.open()\n",
+          ".value=item.death||''\n field.value=bio||'';field.dispatchEvent(new Event('input',{bubbles:true}));source='https://www.wikidata.org/wiki/'+item.id\n box.close();d.open()\n"
+        ],
+        [
+          "ent('File:'+item.pic)\n const biography=async()=>{\n if(!item.page)return ''\n const wiki=await fetchCoverURL('https://pt.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=extracts%7Cpageprops&exintro=1&explaintext=1&titles='+encodeURIComponent(item.page),true)\n const p=wiki.query.pages[0]\n return p.pageprops?.wikibase_item===item.id?clean625(p.extract):''\n }\n const portrait=async()=>{\n if(!item.pic)return\n const info=await fetchCoverURL('https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=600&titles='+file,true)\n const link=Object.values(info.query.pages)[0].imageinfo[0].thumburl\n if(id!==seq||new URL(link).hostname!=='upload.wikimedia.org')return\n const pic=await fetchCoverURL(link)\n if(['image/jpeg','image/png','image/webp'].includes(pic.type)&&pic.size<=20971520)return pic\n }\n const [bio,photo]=await Promise.all([biography().catch(()=>''),portrait().catch(()=>null)])\n if(id!==seq)return\n n",
+          "ent('File:'+item.pic)\n const [bio,photo]=await Promise.all([bio22(item.e,item.page,item.title).catch(()=>''),portrait22(item.pic,item.page).catch(()=>null)])\n if(id!==seq)return\n n"
+        ],
+        [
+          "cimento em '+death:''\n const desc=e.descriptions?.pt?.value||(!place&&!years&&(hit.description||e.descriptions?.en?.value))\n const b=button(out,'',()=>(smart?select176:review)({title,place,birth,death,pic:val(data,'P18'),id:hit.id,page:e.sitelinks?.ptwiki?.title}))\n b.createEl('strong',{",
+          "cimento em '+death:''\n const desc=e.descriptions?.pt?.value||e.descriptions?.en?.value\n const b=button(out,'',()=>(smart?select176:review)({title,place,birth,death,pic:claim22(e,'P18'),id:e.id,e,page}))\n b.createEl('strong',{"
+        ],
+        [
+          "a revisar os dados.')\n for(const hit of people){\n const e=rows[hit.id],data=e.claims,title=case178(label(e)||hit.label,'author')||term\n const place=label(countries[val(data,'P27')?.id]),birth=when(val(data,'P569')),death=when(val(data,'P570'))\n const years=birth?[bi",
+          "a revisar os dados.')\n for(const {e,page,display} of people){\n const title=case178(label22(e)||display,'author')||term\n const place=countries[claim22(e,'P27')?.id],birth=stamp(date22(claim22(e,'P569'))),death=stamp(date22(claim22(e,'P570')))\n const years=birth?[bi"
+        ],
+        [
+          "tra grafia.');return}\n const nations=[...new Set(people.map(x=>val(rows[x.id].claims,'P27')?.id).filter(Boolean))]\n const countries=nations.length?await entities(nations,'labels').catch(()=>({})):{}\n if(id!==seq)return\n m",
+          "tra grafia.');return}\n const countries=await countries22(people)\n if(id!==seq)return\n m"
+        ],
+        [
+          ")\n if(id!==seq)return\n if(!hits.length)hits=await query('en')\n if(id!==seq)return\n const rows=hits.length?await entities(hits.map(x=>x.id),smart?'claims|labels|descriptions|sitelinks':'claims|labels|descriptions'):{}\n if(id!==seq)return\n const people=hits.filter(x=>{\n const types=rows[x.id]?.claims?.P31\n return rows[x.id]&&(!types?.length||types.some(t=>t.mainsnak?.datavalue?.value?.id==='Q5'))\n })\n if(!people.length){ms",
+          ")\n if(id!==seq)return\n if(!people.length){ms"
+        ],
+        [
+          "ando autores…')\n try{\n const query=async lang=>(await api('action=wbsearchentities&language='+lang+'&uselang=pt&limit=8&search='+encodeURIComponent(term))).search\n let hits=await query('pt')\n if(id!==seq)return\n i",
+          "ando autores…')\n try{\n const people=await authors22(term)\n if(id!==seq)return\n i"
+        ],
+        [
+          "eDiv({cls:'ph-foot'})\n const api=args=>fetchCoverURL('https://www.wikidata.org/w/api.php?format=json&origin=*&'+args,true)\n const entities=async(ids,props)=>(await api('action=wbgetentities&languages=pt%7Cen&props='+encodeURIComponent(props)+'&ids='+encodeURIComponent(ids.join('|')))).entities\n const val=(obj,key)=>obj?.[key]?.[0]?.mainsnak?.datavalue?.value\n const when=t=>t?.time?.startsWith('+')&&t.precision>=9?stamp(t.time.slice(1,t.precision>=11?11:t.precision===10?8:5)):''\n const label=e=>e?.labels?.pt?.value||e?.labels?.en?.value||''\n const searchAuthor176",
+          "eDiv({cls:'ph-foot'})\n const searchAuthor176"
+        ],
+        [
+          "laceholder='Opcional'\n editor625(field,name,()=>query625('author',{...m,title:name.value}))\n\n let blob=null,origin",
+          "laceholder='Opcional'\n editor625(field,name,()=>query625('author',{...m,title:name.value}),[],()=>searchAuthor176())\n\n let blob=null,origin"
+        ],
+        [
+          "6(card,shade206(x.m))\n if(x?.m.type==='collection')return applyShade206(card,collectionShade206(x.m,works.filter(w=>w.m.collection===x.f.path)))\n return card\n}\nconst t",
+          "6(card,shade206(x.m))\n if(x?.m.type==='collection')return applyShade206(card,collectionShade206(x.m,members22(works,x.f.path)))\n return card\n}\nconst t"
+        ],
+        [
+          "toLowerCase().trim();\n const fits=(x,q)=>matchesText(q,title(x),x.m.creator,authorsOf(x.m.creator).map(display674).join(' '),x.m.format,x.m.platform,x.m.volume,x.m.isbn,x.m.publisher,x.m.release,x.m.aliases,x.m.original,lookup(x.m.collection)?.m.title);\n const search9=(host,n",
+          "toLowerCase().trim();\n const fits=(x,q,extras=false)=>matchesText(q,title(x),x.m.creator,authorsOf(x.m.creator).map(display674).join(' '),x.m.format,x.m.platform,x.m.volume,x.m.isbn,x.m.publisher,x.m.release,x.m.aliases,x.m.original,lookup(x.m.collection)?.m.title,...(extras?extra22(x.m).map(a=>lookup(a.path)?.m.title):[]));\n const search9=(host,n"
+        ],
+        [
+          "e,null,null,'',true))\n  option('Coleção','Agrupar volumes','library',L,()=>create('collection'))\n  option('Autor','Cria",
+          "e,null,null,'',true))\n  option('Coleção','Reunir obras','library',L,()=>create('collection'))\n  option('Autor','Cria"
+        ],
+        [
+          "t:detail});return b};\n const item=(host,x)=>{const m=x.m,[key,color]=m.type===\"collection\"?emblem10(x):mediaIcons[m.category]||kinds[m.type];gray160(tile(host,title(x),m.type==='work'?[present(m.format),progress(m)?mark(progress(m).n,m.total,unit(m.format),m.season):statusText(m)].join(' · '):m.type==='collection'?((vs)=>count215(vs.length,animeGroup215(m,vs)))(works.filter(w=>w.m.collection===x.f.path)):kinds[m.type][2]+' · '+stamp(m.date),key,color,()=>open(x)),x)};\n const bar=()=>root.cr",
+          "t:detail});return b};\n const item=(host,x)=>{const m=x.m,[key,color]=m.type===\"collection\"?emblem10(x):mediaIcons[m.category]||kinds[m.type];gray160(tile(host,title(x),m.type==='work'?[present(m.format),progress(m)?mark(progress(m).n,m.total,unit(m.format),m.season):statusText(m)].join(' · '):m.type==='collection'?((vs)=>count215(vs.length,animeGroup215(m,vs)))(members22(works,x.f.path)):kinds[m.type][2]+' · '+stamp(m.date),key,color,()=>open(x)),x)};\n const bar=()=>root.cr"
+        ],
+        [
+          ".reverse().join('/');\n const emblem10=(group,vs=works.filter(w=>w.m.collection===group.f.path).sort((a,b)=>String(a.m.volume||'').localeCompare(String(b.m.volume||''),'pt',{numeric:true})))=>{\n const [key,c]=mediaIc",
+          ".reverse().join('/');\n const emblem10=(group,vs=members22(works,group.f.path))=>{\n const [key,c]=mediaIc"
+        ],
+        [
+          "'[['+map(art)+']]'});\n  if(map(m.collection)",
+          "'[['+map(art)+']]'});\n if(extra22(m).some(a=>map(a.path)!==a.path))await this.app.fileManager.processFrontMatter(f,a=>{\n  if(Array.isArray(a.additionalCollections22))for(const link of a.additionalCollections22)if(link?.path)link.path=map(link.path)\n })\n  if(map(m.collection)"
+        ],
+        [
+          " path=stem+'.md',n=2;\n if((work||k==='collection')&&core.rows().some(x=>x.m.type===m.type&&x.m.title===t&&(!work||x.m.format===m.format&&(!game(m.format)||(x.m.platform||\"\")===(m.platform||\"\"))&&String(x.m.volume||'')===m.volume&&String(x.m.collection||'')===m.collection)))throw Error('Essa ficha já existe.');\n while(v.getAbstractFi",
+          " path=stem+'.md',n=2;\n if((work||k==='collection')&&core.rows().some(x=>x.m.type===m.type&&x.m.title===t&&(!work&&groupAccepts22(x,m.format,core.rows())||work&&x.m.format===m.format&&(!game(m.format)||(x.m.platform||\"\")===(m.platform||\"\"))&&String(x.m.volume||'')===m.volume&&String(x.m.collection||'')===m.collection)))throw Error('Essa ficha já existe.');\n while(v.getAbstractFi"
+        ],
+        [
+          "f(work&&group.value){\n const rows=core.rows(),g=rows.find(x=>x.f.path===group.value),others=rows.filter(x=>x.m.type==='work'&&x.m.collection===group.value&&x.f.path!==f?.path);\n if(g?.m.total&&+volum",
+          "f(work&&group.value){\n const rows=core.rows(),g=rows.find(x=>x.f.path===group.value),others=members22(rows,group.value).filter(x=>x.f.path!==f?.path)\n if(extra22(m).some(a=>a.path===group.value))throw Error('Essa obra já está nessa coleção. Edite a ordem em Organizar.')\n if(!volume.value.trim()&&m.collection!==group.value){\n  const plan=inventory(g?.m||{},others)\n  volume.value=String(plan.blank[0]||plan.end+1)\n }\n if(g?.m.total&&+volum"
+        ],
+        [
+          "eva um comentário.');\n if(k==='collection'&&f&&tally&&core.rows().filter(x=>x.m.collection===f.path).length>tally)return new Notice('O total é menor que a quantidade de obras cadastradas.');\n\n\n submit.disabled=tru",
+          "eva um comentário.');\n if(k==='collection'&&f&&tally&&members22(core.rows(),f.path).length>tally)return new Notice('O total é menor que a quantidade de obras cadastradas.');\n\n\n submit.disabled=tru"
+        ],
+        [
+          "bmit.disabled)return;\nif(release&&!validLaun",
+          "bmit.disabled)return;\nsummary?.verify22?.()\nif(release&&!validLaun"
+        ],
+        [
+          "rontMatter(child,a=>{\n if(a[key]!==path)thro",
+          "rontMatter(child,a=>{\n if(key==='collection'){\n  if(stamp22(row.m)!==stamp22(a))throw Error('Vínculo alterado. Reabra o editor.')\n  const prior=snapshot22(a)\n  changeLink22(a,path,null)\n  const after=stamp22(a)\n  undo.push(()=>this.app.fileManager.processFrontMatter(child,b=>{\n   if(stamp22(b)!==after)throw Error('Vínculo alterado.')\n   restore22(b,prior)\n  }))\n  return\n }\n if(a[key]!==path)thro"
+        ],
+        [
+          "n':null,undo=[]\n try{\n if(key)for(const row of core.rows().filter(r=>r.m[key]===path&&r.f!==f)){\n const child=row.f\n aw",
+          "n':null,undo=[]\n try{\n if(key)for(const row of core.rows().filter(r=>r.f!==f&&(r.m[key]===path||key==='collection'&&extra22(r.m).some(a=>a.path===path)))){\n const child=row.f\n aw"
+        ],
+        [
+          "ot,linkField,linked);\n if(summary&&title)editor625(summary,title,()=>k==='collection'?query625('collection',{...m,language:language.value,title:title.value,creator:author.value,format:format.value,publisher:publisher.value},f?core.rows().filter(w=>w.m.type==='work'&&w.m.collection===f.path):[]):query625('work',{...m,language:work666({language:language.value,collection:group.value,title:title.value,publisher:publisher.value,isbn:isbn.value},core.rows().filter(x=>x.f.path!==f?.path)),title:title.value,format:format.value,creator:author?.value,publisher:publisher?.value,isbn:isbn?.value,volume:volume?.value}),[author,format?.element??format,isbn,volume,publisher,language,group])\n \n if(!edit&&!parent&&",
+          "ot,linkField,linked);\n if(summary&&title)editor625(summary,title,()=>k==='collection'?query625('collection',{...m,language:language.value,title:title.value,creator:author.value,format:format.value,publisher:publisher.value},f?members22(core.rows(),f.path):[]):query625('work',{...m,language:work666({language:language.value,collection:group.value,title:title.value,publisher:publisher.value,isbn:isbn.value},core.rows().filter(x=>x.f.path!==f?.path)),title:title.value,format:format.value,creator:author?.value,publisher:publisher?.value,isbn:isbn?.value,volume:volume?.value,release:launch(release?.value),steamAppId:appFor202(title.value)}),[author,format?.element??format,isbn,volume,publisher,language,group,release])\n \n if(!edit&&!parent&&"
+        ],
+        [
+          "onst rows=core.rows()\n return work?work666({title:title.value,collection:group.value,publisher:publisher.value,isbn:isbn.value},rows.filter(x=>x.f.path!==f?.path)):group666({title:title.value,publisher:publisher.value},f?rows.filter(x=>x.m.type==='work'&&x.m.collection===f.path):[])}\n language=formField(ar",
+          "onst rows=core.rows()\n return work?work666({title:title.value,collection:group.value,publisher:publisher.value,isbn:isbn.value},rows.filter(x=>x.f.path!==f?.path)):group666({title:title.value,publisher:publisher.value},f?members22(rows,f.path):[])}\n language=formField(ar"
+        ],
+        [
+          "mat,author,publisher)\n  total.parentElement.firstElementChild.setText((format.value||base.format)==='Anime'?'Títulos':'Volumes')\n }\n format.onchange()\n",
+          "mat,author,publisher)\n  total.parentElement.firstElementChild.setText(!volumes22({format:format.value||base.format},[])?'Títulos':'Volumes')\n }\n format.onchange()\n"
+        ],
+        [
+          "v({cls:'ph-side154'})\n const base=f?focus625(core.rows().filter(w=>w.m.type==='work'&&w.m.collection===f.path).sort((a,b)=>+a.m.volume-+b.m.volume))?.m||{}:{}\n const meta=main658.cr",
+          "v({cls:'ph-side154'})\n const base=f?focus625(members22(core.rows(),f.path))?.m||{}:{}\n const meta=main658.cr"
+        ],
+        [
+          "value=item.volume||''\n   group.value=groups.find(([,name])=>item.collection&&brWords(name)===brWords(item.collection))?.[0]||''\n   if(total)total.valu",
+          "value=item.volume||''\n   const compatible22=groupsByTitle22(core.rows(),item.collection,item.format);group.value=compatible22.length===1?compatible22[0].f.path:''\n   if(total)total.valu"
+        ],
+        [
+          "selectedGame202(item)\n   selectedScreen21(it",
+          "selectedGame202(item)\n   if(format.value==='Jogo'&&platforms15.includes(item.platform))platform15.value=item.platform\n   selectedScreen21(it"
+        ],
+        [
+          "',picker21.refresh21)\nconst details121=()=>({selectedGame202,selectedScreen21,name:title.value,volume:volume.value,hasCover:!!cover.value,setCover:f=>{if(f)cover.set('[['+f.path+']]')},fields:{title,format,author,publisher,isbn,release,get currentTotal(){return total},total:unit(format.value)==='Páginas'?total:null},format:format.value,persist:()=>this.persist?.()})\n this.titleEl.addClass",
+          "',picker21.refresh21)\nconst details121=()=>({selectedGame202,selectedScreen21,anime174:picker21?.value?picker21.value==='Anime':picker21?.auto21||undefined,name:title.value,volume:volume.value,hasCover:!!cover.value,setCover:f=>{if(f)cover.set('[['+f.path+']]')},fields:{title,format,author,publisher,isbn,release,get currentTotal(){return total},total:unit(format.value)==='Páginas'?total:null},format:format.value,persist:()=>this.persist?.()})\n this.titleEl.addClass"
+        ],
+        [
+          ".format==='Anime')}))\npicker21.updateOrder21=anime=>volume.parentElement.firstElementChild.setText(anime?'Ordem':'Volume')\ngroup.addEventListener",
+          ".format==='Anime')}))\npicker21.updateOrder21=anime=>volume.parentElement.firstElementChild.setText(anime||!volumes22({format:format.value},[])?'Ordem':'Volume')\ngroup.addEventListener"
+        ],
+        [
+          "lue,author,publisher)\n volume.parentElement.firstElementChild.setText(format.value==='Anime'?'Ordem':'Volume')\n author.placeholder=la",
+          "lue,author,publisher)\n volume.parentElement.firstElementChild.setText(!volumes22({format:format.value},[])?'Ordem':'Volume')\n author.placeholder=la"
+        ],
+        [
+          "creator).join('; '));\n const groupRows21=core.rows().filter(x=>x.m.type==='collection'),groups=groupRows21.map(x=>[x.f.path,x.m.title||x.f.basename]);\n if(m.collection&&!gro",
+          "creator).join('; '));\n const options22=core.rows(),groupRows21=options22.filter(x=>x.m.type==='collection'),groups=groupRows21.map(x=>{\n  const label=x.m.title||x.f.basename\n  if(!groupRows21.some(y=>x!==y&&brWords(y.m.title||y.f.basename)===brWords(label)))return [x.f.path,label]\n  const kind=x.m.format||[...new Set(members22(options22,x.f.path).map(v=>v.m.format).filter(Boolean))].join(' / ')\n  return [x.f.path,label+' · '+(kind||x.f.basename)]\n });\n if(m.collection&&!gro"
+        ],
+        [
+          "d202(item.steamAppId)\n }\n const addPlatform=",
+          "d202(item.steamAppId)\n  if(platform15&&!platform15.value&&!m.platform)platform15.value='Steam'\n }\n const addPlatform="
+        ],
+        [
+          "on.setText(idle)}\n })\n fill.title='Completar Wishlist · '+ranges(plan.blank.slice(0,50))\n fill.setAttribute('aria-label',fill.title)\n fill.addClass('comple",
+          "on.setText(idle)}\n })\n quiet657(fill,'Completar Wishlist · '+ranges(plan.blank.slice(0,50)))\n fill.addClass('comple"
+        ],
+        [
+          "setText('Buscando…'))\n if(!alive()||!valid()||core.rows().filter(g=>g.m.type==='collection'&&brWords(title(g))===brWords(title(x))).some(g=>g.f.path!==x.f.path)||brWords(core.meta(x.f).title)!==brWords(title(x)))throw Error('A coleção mudou. Reabra a ficha.')\n const result=await co",
+          "setText('Buscando…'))\n if(!alive()||!valid()||brWords(core.meta(x.f).title)!==brWords(title(x)))throw Error('A coleção mudou. Reabra a ficha.')\n const result=await co"
+        ],
+        [
+          "o_Mari_0'+n+'.jpg':''\n return {title:title(x)+' Vol. '+n,volume:String(n),collection:title(x),format:mari?'Mangá':seed.format,author:mari?'Shuzo Oshimi':seed.creator||'',publisher:mari?'NewPOP':seed.publisher||'',isbn:isbn||'',url,total:isbn?'192':'',acervo:'Wishlist',status:states[2]}\n })\n const alive=()=>f",
+          "o_Mari_0'+n+'.jpg':''\n return {title:title(x)+' Vol. '+n,volume:String(n),target22:path,collection:title(x),format:mari?'Mangá':seed.format,author:mari?'Shuzo Oshimi':seed.creator||'',publisher:mari?'NewPOP':seed.publisher||'',isbn:isbn||'',url,total:isbn?'192':'',acervo:'Wishlist',status:states[2]}\n })\n const alive=()=>f"
+        ],
+        [
+          "ão mantidas.'))return\n if(!valid()||groups.filter(g=>brWords(title(g))===brWords(title(x))).length!==1||!vault160.getAbstractFileByPath(x.f.path))throw Error('Confira o nome da coleção.')\n const items=missing.m",
+          "ão mantidas.'))return\n if(!valid()||!vault160.getAbstractFileByPath(x.f.path))throw Error('Confira o nome da coleção.')\n const items=missing.m"
+        ],
+        [
+          "m.owned)?.m||vs[0].m)\n const mari=['o intimo",
+          "m.owned)?.m||vs[0].m)\n if(!seed.format||vs.some(w=>w.m.format&&w.m.format!==seed.format))throw Error('Confira o formato dos volumes antes de completar a Wishlist.')\n const mari=['o intimo"
+        ],
+        [
+          "{display:none}\n } `})\n const x={f,m},groups=core.rows().filter(r=>r.m.type==='collection')\n const path=f.path,sig",
+          "{display:none}\n } `})\n const x={f,m}\n const path=f.path,sig"
+        ],
+        [
+          ",plan=inventory(m,vs)\n if(!group25(m,vs)||!f||!plan.blank.length||!m.total||plan.conflict||!vs.length)return\n h.addClass('wishHeade",
+          ",plan=inventory(m,vs)\n if(new Set([m.format,...vs.map(x=>x.m.format)].filter(Boolean)).size>1||!volumes22(m,vs)||!group25(m,vs)||!f||!plan.blank.length||!m.total||plan.conflict||!vs.length)return\n h.addClass('wishHeade"
+        ],
+        [
+          "m.title||x.f.basename\n const rows=()=>core.rows().filter(w=>w.m.type==='work'&&w.m.collection===f?.path).sort((a,b)=>String(a.m.volume||'').localeCompare(String(b.m.volume||''),'pt',{numeric:true}))\n const vs=f?rows():[],",
+          "m.title||x.f.basename\n const rows=()=>members22(core.rows(),f?.path)\n const vs=f?rows():[],"
+        ],
+        [
+          "ol=volume150(b.title)\n return vol.volume===m.volume&&brWords(vol.collection)===brWords(m.collection)&&isbnBR(b.isbn)&&\n (!m.publisher||norm(m",
+          "ol=volume150(b.title)\n return (!b.format||format124(b.format)===format124(m.format))&&vol.volume===m.volume&&brWords(vol.collection)===brWords(m.collection)&&isbnBR(b.isbn)&&\n (!m.publisher||norm(m"
+        ],
+        [
+          "for(const h of hits){\n const v=volume150(h.title),name=h.collection||v.collection||h.title,key=brWords(name)\n if(!key||!['Livro','M",
+          "for(const h of hits){\n const v=volume150(h.title),name=h.collection||v.collection||h.title\n const key=brWords(name)&&brWords(name)+'|'+format124(h.format||seed.format||'Livro')\n if(seed.format&&h.format&&format124(seed.format)!==format124(h.format))continue\n if(!key||!['Livro','M"
+        ],
+        [
+          "',{text:'Comprar'})\n}\nfunction groups634(see",
+          "',{text:'Comprar'})\n}\nfunction groupAccepts22(group,format,works){\n if(!format)return true\n if(group.m.format)return format124(group.m.format)===format124(format)\n const kinds=new Set()\n for(const x of works){\n  const m=x.m||x\n  if(m.type==='work'&&m.format&&(m.collection===group.f.path||extra22(m).some(a=>a.path===group.f.path)))kinds.add(format124(m.format))\n }\n return !kinds.size||kinds.size===1&&kinds.has(format124(format))\n}\nfunction groupsByTitle22(rows,title,fmt){\n const key=brWords(title)\n return key?rows.filter(x=>x.m.type==='collection'&&brWords(x.m.title||x.f.basename)===key&&groupAccepts22(x,fmt,rows)):[]\n}\nfunction groups634(see"
+        ],
+        [
+          "ase+(d===10?'X':d)\n }\n const q=isbn||[m.title,m.volume&&!animeScreen203(m)&&!volume150(m.title).volume?'Vol. '+m.volume:'',m.creator,m.publisher,m.platform].filter(Boolean).join(' ')\n const amazon='https:/",
+          "ase+(d===10?'X':d)\n }\n const q=isbn||[m.title,m.volume&&volumes22(m,[])&&!volume150(m.title).volume?'Vol. '+m.volume:'',m.creator,m.publisher,m.platform].filter(Boolean).join(' ')\n const amazon='https:/"
+        ],
+        [
+          "e primeiro.');return}\n if(!retry&&inserted&&",
+          "e primeiro.');return}\n if(choosePerson22){if(retry)choosePerson22();return}\n if(!retry&&inserted&&"
+        ],
+        [
+          "t',{bubbles:true}))}}\n async function search",
+          "t',{bubbles:true}))}}\n input.verify22=()=>{if(inserted&&origin!==JSON.stringify(get()))reset()}\n async function search"
+        ],
+        [
+          "Div({text:r.text})\n\n}\nfunction editor625(input,main,get,extra=[]){\n for(const [key,value]",
+          "Div({text:r.text})\n\n}\nfunction editor625(input,main,get,extra=[],choosePerson22=null){\n for(const [key,value]"
+        ],
+        [
+          "n volumes177(rows,f){\n return rows.filter(x=>x.m.type==='work'&&x.m.collection===f.path).sort((a,b)=>String(a.m.volume||'').localeCompare(String(b.m.volume||''),'pt',{numeric:true}))\n}\nfunction preview625(",
+          "n volumes177(rows,f){\n return members22(rows,f.path)\n}\nfunction preview625("
+        ],
+        [
+          "+300000,pending:true}\n record.job=sources625(q).catch(()=>null).then(r=>r||english666(q)).catch(()=>null).then(r=>r||shared672(q,retry)).catch(()=>null).then(r=>{if(r?.text)r={...r,text:concise200(r.text)};record.pending=false;record.until=Date.now()+(r?3600000:90000);return r})\n summaries625.set(key,",
+          "+300000,pending:true}\n record.job=Promise.resolve().then(async()=>{\n  if(q.language==='en'&&q.kind!=='author'){\n   const en=await english666(q).catch(()=>null)||await synWiki22(q,async url=>{try{return await fetchCoverURL(url,true)}catch{return null}},'en')\n   if(en)return en\n  }\n  return sources625(q)\n }).catch(()=>null).then(r=>r||shared672(q,retry)).catch(()=>null).then(r=>{if(r?.text)r={...r,text:concise200(r.text)};record.pending=false;record.until=Date.now()+(r?3600000:90000);return r})\n summaries625.set(key,"
+        ],
+        [
+          "extract).slice(0,650)\n if(author){if(!/escritor|autor|romancista|mangaka|quadrinista|artista|ilustrador|diretor|cineasta|poeta|roteirista|musico|cantor|compositor|jornalista|dramaturg|desenhista|produtor/.test(text))continue}\n else {\n const pattern=({Filme:/filme/,Livro:/livro|romance|literar|conto|novela|poesia/,Mangá:/manga/,Quadrinho:/quadrinh|banda desenhada|manga/,Jogo:/jogo/,Série:/serie|televisao/,Anime:/anime/})[q.format]\n if(pattern&&!pattern.test(text))continue\n const surname=key(q.author).split(' ').pop()\n if(surname?.length>2&&!key(text).includes(surname)&&book)continue\n if(series&&!/serie|colecao|trilogia|saga|franquia|manga|volumes/.test(text))continue\n }\n const result=hit(page",
+          "extract).slice(0,650)\n if(!/escritor|autor|romancista|mangaka|quadrinista|artista|ilustrador|diretor|cineasta|poeta|roteirista|musico|cantor|compositor|jornalista|dramaturg|desenhista|produtor/.test(text))continue\n const result=hit(page"
+        ],
+        [
+          "turn result\n }\n })())\n if(author||series||!q.volume)jobs.push((async()=>{\n const hint=author?'':",
+          "turn result\n }\n })())\n if(!author)jobs.push(synWiki22(q,read))\n if(author)jobs.push((async()=>{\n const hint=author?'':"
+        ],
+        [
+          "t=>key(t)===key(name)\n const hit=(raw,source,rank=1)=>{const text=clean625(raw);return text?{text,source,rank}:null}\n const book=!author&&(",
+          "t=>key(t)===key(name)\n const hit=(raw,source,rank=1)=>{const text=clean625(raw,author?'bio':'book');return text?{text,source,rank}:null}\n const book=!author&&("
+        ],
+        [
+          "ent,read=async url=>{\n if(coverPause.get(new URL(url).hostname)>Date.now())return null\n try{return await fetchCoverURL(url,true)}catch{return null}\n }\n const author=q.kin",
+          "ent,read=async url=>{\n try{\n  if(coverPause.get(new URL(url).hostname)>Date.now())throw Error()\n  return await fetchCoverURL(url,true)\n }catch{\n  const entry=summaries625.get(JSON.stringify(q))\n  if(entry)entry.failed22=true\n  return null\n }\n }\n const author=q.kin"
+        ],
+        [
+          "672(q,vs)\n return q\n}\nfunction clean625(raw){\n let text=brText(String(raw||'').slice(0,12000).replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,' ').replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g,'$1'))\n .replace(/[<>\\[\\]`*_#|]/g,' ').replace(/https?:\\/\\/\\S+/ig,'').replace(/\\s+/g,' ').trim()\n if(text.length<55||/pode referir-se|desambigua[cç][aã]o|may refer to/i.test(text))return ''\n return concise200(text)\n}\nasync function sourc",
+          "672(q,vs)\n return q\n}\n// Limpeza aplicada exclusivamente aos resultados automáticos. Nunca reformata um texto pessoal.\nfunction text22(raw){\n let s=String(raw??'').slice(0,16000).normalize('NFC')\n s=s.replace(/<(script|style)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi,' ').replace(/<br\\s*\\/?>|<\\/(?:p|div|li)>/gi,'\\n')\n  .replace(/(?:^|\\n)\\s*(?:fontes?|source|cr[eé]ditos?|refer[eê]ncias?|mais informa[cç][oõ]es|saiba mais|links? externos?|compre (?:j[aá]|agora)|amazon|isbn)\\s*[:·–—-].*$/gim,' ')\n  .replace(/\\[([^\\]]{1,240})\\]\\([^)]*\\)/g,'$1').replace(/\\[\\d+(?:[-, ]+\\d+)*\\]/g,' ')\n s=brText(s).replace(/(?:\\s*\\b(?:fonte|source|cr[eé]ditos?)\\s*[:·–—-]\\s*)?(?:https?:\\/\\/|www\\.)\\S+/ig,' ')\n  .replace(/\\s*(?:fonte(?:s| da (?:imagem|sinopse|capa|biografia))?|source|cr[eé]ditos?)\\s*[:·–—-].*$/i,'')\n  .replace(/\\s*\\([^()]{0,500}\\)/g,' ').replace(/\\s*\\([^()]{0,600}\\)/g,' ')\n  .replace(/\\s*\\[[^\\]]{0,250}\\]/g,' ').replace(/\\s*\\/[^/]{0,100}[ˈˌəɪɔɛʃʊ][^/]{0,100}\\//g,' ')\n  .replace(/[<>[\\]`*_#|]/g,' ').replace(/^\\s*(sinopse|resumo|descrição|synopsis|summary)\\s*[:·–—-]\\s*/i,'')\n  .replace(/\\s+([,.!?;:])/g,'$1').replace(/\\s+/g,' ').trim()\n return s\n}\nfunction clean625(raw,mode='bio'){\n const s=text22(raw)\n if(s.length<38||/pode referir-se|desambigua[cç][aã]o|may refer to/i.test(s))return ''\n const promo=/\\b(?:frete|compr[ae] (?:o|a|ja|agora|aqui)|pre-venda|carrinho|estoque|site oficial|adquira|aproveite|desconto|acesse|saiba mais|principais livrarias|clique|isbn|best[ -]?seller|imperdivel|vencedor[ae]?s?|premiad[ao]|aclamad[ao]|sucesso de vendas|milhoes de (?:copias|exemplares)|classico moderno|resenha|editora apresenta|a venda|cadastre|assine|confira|saiba|nao perca|amazon|goodreads|new york times|buy now|shop now|free shipping|order now|critically acclaimed|award-winning|copyright|wikipedia|pronuncia|pronunciation|ipa)\\b|R\\$|@[a-z0-9_]+|(?:[a-z0-9-]+\\.)+(?:com|net|org)\\b/\n const parts=s.replace(/\\b(Dr|Sr|Sra|Srta|Mr|Mrs|Prof|Vol|Jr|St|Dra|[A-Z])\\.\\s/g,'$1\\uE022 ').split(/(?<=[.!?])\\s+(?=[“\"'‘\\p{Lu}\\d])/u).map(t=>t.replaceAll('\\uE022','.').trim())\n const ok=t=>t&&!promo.test(folded(t))&&!/^(?:sobre (?:o|a) autor|leia tambem|ficha tecnica|o autor|o tradutor)\\b/.test(folded(t))&&!/^[a-záéíóúç]/.test(t)\n const premise=t=>/\\b(?:historia|narra|acompanha|retrata|relata|segue|conta|dramatiza|aventuras|se passa|vive|viaja|tenta|precisa|deve|descobre|encontra|desaparece|conhece|investiga|resolve|muda|busca|luta|passa a|leva|explora|controla|se ve|acorda|perde|recebe|parte para|decide|retorna|volta|chega|acaba|sofre|transforma|surge|torna|segue|tells|follows|discovers|finds|must|becomes|lives|story)\\b/.test(folded(t))\n const fact=t=>/\\b(?:publicad[ao]|escrit[ao] (?:por|em)|dirigid[ao]|lancad[ao]|elenco|desenvolvid[ao]|edicao|estreou|distribuid[ao]|producao|critica|edicoes|autoria|criticos|traduzid[ao]|vendeu|vendido|vendas|copias|sequencia chamada|plataformas|originalmente|reimpressa|plataformas|release|originally published|published by)\\b/.test(folded(t))\n const chosen=t=>ok(t)&&premise(t)&&!fact(t)&&!/^((?:ele|ela|a obra|o livro|o filme|a trama) (?:foi|e)|apos|depois de|por fim|no final|finalmente)\\b/.test(folded(t))\n const limit=mode==='bio'?230:255\n let i=mode==='intro'||mode==='book'?parts.slice(0,mode==='intro'?7:4).findIndex(chosen):-1\n if(i<0)i=parts.slice(0,4).findIndex(t=>ok(t)&&(mode!=='book'||!fact(t)))\n if(i<0)return ''\n let a=parts[i]\n // Se a moldura introdutória ocupar toda a frase, conservar a oração que apresenta a trama.\n if(a.length>limit&&mode!=='bio'){\n  const main=a.match(/,\\s+((?:a (?:história|trama|narrativa)|o enredo|the story|the plot)\\b.+[.!?])$/i)?.[1]\n  if(main&&main.length<=limit)a=main[0].toUpperCase()+main.slice(1)\n }\n if(i>0&&/^(?:Ele|Ela) (?:conta|narra) a história/.test(a))a=a.replace(/^(Ele|Ela)/,'A trama')\n if(mode==='bio')a=a.replace(/^(.{1,110}?),\\s*(?:nascid[ao]|nasc\\.) [^,]{1,80},\\s*(é|foi) /i,'$1 $2 ')\n const b=parts[i+1]\n if(b&&ok(b)&&!fact(b)&&a.length+b.length+1<=limit&&!/^(?:em \\d|no final|no fim|por fim|finalmente|desde entao|apos o lancamento|ja o|por sua vez)\\b/.test(folded(b)))a+=' '+b\n a=concise200(a,limit)\n return a.length>=36?a:''\n}\nfunction wikiSynopsis22(page,q){\n const full=String(page.extract||''),intro=full.split(/\\n={2,}/,1)[0]\n if(full.length<45||page.pageprops?.disambiguation!=null)return ''\n const fmt=q.format||'',first=folded(intro.slice(0,450)),lead=folded(intro.slice(0,180))\n const book=['Livro','Conto','Poesia','Audiolivro','Mangá','Quadrinho','Graphic novel','Webtoon'].includes(fmt)\n const printed=/livro|romance|conto|literari|novela|obra escrita|book|novel|short story/\n const comics=/quadrinh|banda desenhada|comic|manga|webtoon|manhwa|graphic novel/\n const pattern=({Filme:/\\b(?:filme|longa-metragem|film|movie)\\b/,Curta:/curta-metragem|curta de|curta brasileiro|short film/,Documentário:/documentari|documentary/,Série:/serie|televisao|television/,Minissérie:/minis+erie|serie limitada|limited series/,Anime:/anime|animacao japonesa/,Livro:printed,Audiolivro:printed,Conto:printed,Poesia:/poema|poesia|poetry|poems?/,Mangá:/manga|manha?wa/,Quadrinho:comics,'Graphic novel':comics,Webtoon:comics,Jogo:/jogo (?:eletronico|digital|de video|indie)|videogame|video game|jogo de (?:aventura|plataforma|acao|rpg|terror)/,'Jogo de tabuleiro':/jogo de tabuleiro|board game/,Álbum:/album/,EP:/\\bep\\b|extended play/,Música:/cancao|musica|single|song/,Vídeo:/videoclipe|video musical|music video|video do youtube/,Podcast:/podcast/})[fmt]\n if(!pattern&&!q.author)return ''\n if(pattern&&!pattern.test(first)&&!(fmt==='Anime'&&page.section22&&/anime/.test(folded(full.slice(0,3600)))))return ''\n if((book||fmt==='Filme')&&/\\b(?:trilha sonora|soundtrack|album de|banda musical|cancao de|video game)\\b/.test(lead))return ''\n if(fmt==='Filme'&&/curta-metragem|short film/.test(lead))return ''\n if(fmt==='Anime'&&/\\bmanga\\b/.test(lead)&&!page.section22&&!/\\banime\\b/.test(lead))return ''\n if(q.kind==='collection'&&!/serie|colecao|trilogia|saga|franquia|manga|volumes|series/.test(first))return ''\n const by=brWords(q.author).split(' ').filter(w=>w.length>=3&&!['dos','das','the','and'].includes(w))\n if(by.length&&(book||!pattern||['Música','Álbum','Vídeo','EP'].includes(fmt))&&!by.some(n=>(' '+brWords(full.slice(0,1600))+' ').includes(' '+n+' ')))return ''\n if(q.year22&&['Filme','Série','Minissérie','Curta','Documentário','Jogo'].includes(fmt)){\n const years=first.match(/\\b(?:19|20)\\d{2}\\b/g)\n if(years&&!years.some(y=>Math.abs(+y-q.year22)<=1))return ''\n }\n const plot=full.match(/^={2,4}\\s*(?:Enredo|Sinopse|Premissa|Argumento|Trama|Plot|Synopsis|Premise)\\s*={2,4}\\s*([\\s\\S]*?)(?=\\n={2,}|$)/im)\n const text=plot&&clean625(plot[1].slice(0,1400),'plot')\n return text||clean625(intro.slice(0,3500),'intro')\n}\nasync function synWiki22(q,read,lang='pt'){\n const parsed=volume150(q.title),title=Number(q.volume)===1?parsed.collection||q.title:q.title\n if(q.volume&&Number(q.volume)!==1)return null\n const row=({Série:['série de televisão','TV series'],Minissérie:['minissérie','miniseries'],Curta:['curta-metragem','short film'],Filme:['filme','film'],Documentário:['filme','film'],Livro:['livro','novel'],Conto:['conto','short story'],Poesia:['livro','book'],Mangá:['mangá','manga'],Quadrinho:['quadrinhos','comics'],Anime:['anime','anime'],Jogo:['jogo eletrônico','video game'],Vídeo:['videoclipe','music video'],Álbum:['álbum','album'],EP:['EP','EP'],Música:['canção','song'],Podcast:['podcast','podcast']})[q.format]\n const suffix=row?.[lang==='en'?1:0]\n const alt=suffix?title+' ('+suffix+')':''\n const firstAlt=['Álbum','Vídeo','Curta','Minissérie','Poesia'].includes(q.format)||/^\\d{4}$/.test(title)\n for(const name of [...new Set((firstAlt?[alt,title]:[title,alt]).filter(Boolean))]){\n  const data=await read('https://'+lang+'.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=extracts%7Cpageprops&explaintext=1&redirects=1&titles='+encodeURIComponent(name))\n  if(!data?.query)break\n  const page=data.query.pages?.[0]\n  if(!page?.extract)continue\n  const redirect=data.query.redirects?.find(t=>brWords(t.to)===brWords(page.title))\n  if(brWords(page.title)!==brWords(name)&&!redirect)continue\n  if(redirect?.tofragment&&(q.format!=='Anime'||brWords(redirect.tofragment)!==brWords(q.title)))continue\n  const text=wikiSynopsis22({...page,section22:redirect?.tofragment},q)\n  if(text)return {text,source:'Wikipédia · '+page.title,rank:q.volume?5:4}\n }\n return null\n}\nasync function sourc"
+        ],
+        [
+          "ionData658(m,first):m\n const q={kind,language:kind===\"collection\"?group666(m,vs):kind===\"work\"?edition666(m):\"\",title:String(m.title||'').trim(),author:authorsOf(data.creator)[0]||'',publisher:data.publisher||'',format:data.format||'',isbn:kind==='work'?isbnBR(m.isbn):'',volume:kind==='work'?String(m.volume||volume150(m.title).volume||''):'',demo:!!m.phExample161}\n if(kind==='collection",
+          "ionData658(m,first):m\n const q={kind,year22:String(data.release||'').match(/^(?:19|20)\\d{2}/)?.[0]||'',steam22:game(data.format)?steamId202(data.steamAppId):'',language:kind===\"collection\"?group666(m,vs):kind===\"work\"?edition666(m):\"\",title:String(m.title||'').trim(),author:authorsOf(data.creator)[0]||'',publisher:data.publisher||'',format:data.format||'',isbn:kind==='work'?isbnBR(m.isbn):'',volume:kind==='work'?String(m.volume||volume150(m.title).volume||''):'',demo:!!m.phExample161}\n if(kind==='collection"
+        ],
+        [
+          "est(text))return null\n return {text,source:'Sinopse comum aos volumes '+pair.map(e=>e.work.volume).join(' e ')}\n}\nfunction query625(ki",
+          "est(text))return null\n const safe=clean625(text,'book')\n return safe?{text:safe,source:'Sinopse comum aos volumes '+pair.map(e=>e.work.volume).join(' e ')}:null\n}\nfunction query625(ki"
+        ],
+        [
+          "m(q.author)))continue\n const text=clean625(a.description?.en)\n if(text)return {text,",
+          "m(q.author)))continue\n const text=clean625(a.description?.en,'plot')\n if(text)return {text,"
+        ],
+        [
+          "m(q.author)))continue\n const text=clean625(b.description)\n if(text)return {text,",
+          "m(q.author)))continue\n const text=clean625(b.description,'book')\n if(text)return {text,"
+        ],
+        [
+          "tion noSummary666(q){\n return 'Nenhum resumo",
+          "tion noSummary666(q){\n if(summaries625.get(JSON.stringify(q))?.failed22)return 'Parte da consulta ficou indisponível. Tente novamente mais tarde.'\n return 'Nenhum resumo"
+        ],
+        [
+          ".type==='collection')\n return parent?.m.language||edition666(m)||group666(parent?.m||{},rows.filter(x=>x.m.type==='work'&&x.m.collection===m.collection))\n}\nfunction noSummary66",
+          ".type==='collection')\n return parent?.m.language||edition666(m)||group666(parent?.m||{},members22(rows,m.collection))\n}\nfunction noSummary66"
+        ],
+        [
+          "5(x.m))||works[0])?.f\n const vs=works.filter(x=>x.m.collection===f.path).sort((a,b)=>String(a.m.volume||a.m.title).localeCompare(String(b.m.volume||b.m.title),'pt',{numeric:true}))\n return dropped209(cor",
+          "5(x.m))||works[0])?.f\n const vs=members22(works,f.path)\n return dropped209(cor"
+        ],
+        [
+          "const index=new Map()\n for(const work of works){\n  const path=work.m.co",
+          "const index=new Map()\n for(const work of expand22(works,lookup)){\n  const path=work.m.co"
+        ],
+        [
+          "{\n const by=new Map()\n for(const x of works)if(x.m.collection){\n  if(!by.has(x.m.colle",
+          "{\n const by=new Map()\n for(const x of expand22(works))if(x.m.collection){\n  if(!by.has(x.m.colle"
+        ],
+        [
+          "m)).filter(Boolean))]\n if(m.format&&!vs.some(x=>x.m.format===m.format))labels.unshift(screenLabel21(m))\n return labels\n}\nfunct",
+          "m)).filter(Boolean))]\n if(!vs.length&&m.format)labels.unshift(screenLabel21(m))\n return labels\n}\nfunct"
+        ],
+        [
+          "lass('author626')\n \n}\nfunction groupKinds21(",
+          "lass('author626')\n \n}\n// Associação principal compatível com as fichas existentes. Referências extras nunca duplicam a obra.\nfunction extra22(m){\n const seen=new Set([m.collection])\n return (Array.isArray(m.additionalCollections22)?m.additionalCollections22:[]).filter(a=>{\n  if(!a||typeof a.path!=='string'||!a.path||seen.has(a.path))return false\n  seen.add(a.path);return true\n })\n}\nfunction project22(x,ref){\n return {...x,m:{...x.m,collection:ref.path,volume:ref.volume},source22:x}\n}\nfunction expand22(works,lookup){\n return works.flatMap(x=>{\n  const links=extra22(x.m).filter(a=>!lookup||lookup(a.path)?.m.type==='collection')\n  if(!links.length)return [x]\n  const projected=links.map(a=>project22(x,a))\n  return x.m.collection&&(!lookup||lookup(x.m.collection)?.m.type==='collection')?[x,...projected]:projected\n })\n}\nfunction members22(rows,path){\n if(!path)return []\n const result=[]\n for(const x of rows){\n  if(x.m.type!=='work')continue\n  if(x.m.collection===path)result.push(x)\n  else{\n   const a=extra22(x.m).find(v=>v.path===path)\n   if(a)result.push(project22(x,a))\n  }\n }\n return result.sort((a,b)=>(+a.m.volume||Infinity)-(+b.m.volume||Infinity)||collator214.compare(String(a.m.volume||''),String(b.m.volume||'')))\n}\nfunction volumes22(m,vs){\n const printed=f=>['Livro','Quadrinho','Graphic novel','Mangá','Webtoon','Conto','Poesia','Audiolivro'].includes(f)\n return vs.length?vs.every(v=>printed(v.m.format)):!m.format||printed(m.format)\n}\nfunction heading22(m,vs){\n if(volumes22(m,vs))return 'Volumes'\n const sections=new Set((vs.length?vs.map(v=>v.m):[m]).map(authorSection203))\n if([...sections].every(s=>s==='Filmes'||s==='Anime'))return 'Ordem para assistir'\n return sections.size===1&&sections.has('Jogos')?'Ordem para jogar':'Obras'\n}\nfunction sectionGroups22(index,p){\n if((!p.shelf||p.shelf==='Todas')&&!p.format8)return index\n const out=new Map(index)\n for(const [key,entry] of index){\n  const {group,vs}=entry\n  const selected=vs.filter(({m})=>(!p.shelf||p.shelf==='Todas'||authorSection203(m)===p.shelf)&&(!p.format8||(p.shelf==='Todas'?screenLabel21(m):m.format)===p.format8))\n  if(!selected.length||selected.length===vs.length)continue\n  const partial={...group,m:{...group.m,creator:'',publisher:'',format:'',cover:'',language:'',release:'',total:selected.length}}\n  const local=selected.map((v,i)=>({...v,m:{...v.m,volume:String(i+1)}}))\n  out.set(key,{group:partial,vs:selected,info209:collection209(partial.m,local)})\n }\n return out\n}\nconst keys22=['collection','volume','additionalCollections22','priorVolume22']\nfunction snapshot22(m){\n return Object.fromEntries(keys22.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]))\n}\nfunction changeLink22(m,path,order){\n const extras=extra22(m).filter(a=>a.path!==path)\n if(order!=null){\n  if(!m.collection||m.collection===path){\n   if(!m.collection&&m.volume!=null&&String(m.volume)!=='')m.priorVolume22=m.volume\n   m.collection=path;m.volume=String(order)\n  }else extras.push({path,volume:String(order)})\n }else if(m.collection===path){\n  const next=extras.shift()\n  if(next){m.collection=next.path;m.volume=String(next.volume||'')}\n  else{\n   delete m.collection\n   if(m.priorVolume22!=null)m.volume=m.priorVolume22\n   else delete m.volume\n   delete m.priorVolume22\n  }\n }\n if(extras.length)m.additionalCollections22=extras\n else delete m.additionalCollections22\n}\nfunction stamp22(m){return JSON.stringify(snapshot22(m))}\nfunction restore22(m,prior){for(const k of keys22)if(k in prior)m[k]=prior[k];else delete m[k]}\nasync function writeLinks22(core,group,original,ordered){\n const {vault:v,fileManager:fm}=core.app,path=group.f.path\n if(core.writing22)throw Error('Aguarde a gravação anterior.')\n core.writing22=true\n const before=new Map(original.map(x=>[x.f.path,x])),after=new Map(ordered.map(a=>[a.x.f.path,a]))\n const changed=[],undo=[]\n const conflict=()=>Error('Os vínculos mudaram. Feche e reabra a seleção.')\n const read=async f=>splitDoc(await v.read(f)).m\n try{\n  if(after.size!==ordered.length||v.getAbstractFileByPath(path)!==group.f)throw conflict()\n  const now=await read(group.f)\n  if(now.type!=='collection'||String(now.total||'')!==String(group.m.total||''))throw conflict()\n  const actual=members22(core.rows(),path)\n  if(actual.length!==before.size||actual.some(x=>!before.has(x.f.path)||String(before.get(x.f.path).m.volume||'')!==String(x.m.volume||'')))throw conflict()\n  const positions=new Set()\n  for(const a of ordered){\n   const n=String(a.volume||'').trim()\n   if(!n)continue\n   const id=/^\\d+$/.test(n)?String(Number(n)):folded(n)\n   if(positions.has(id))throw Error('Há posições repetidas. Ajuste a ordem antes de salvar.')\n   positions.add(id)\n  }\n  if(+now.total>0&&(ordered.length>+now.total||ordered.some(a=>+a.volume>+now.total)))throw Error('O total da coleção foi atingido. Edite o total ou deixe-o vazio.')\n  for(const key of new Set([...before.keys(),...after.keys()])){\n   const previous=before.get(key),next=after.get(key)\n   const x=next?.x||previous.source22||previous\n   const old=await read(x.f),prior=snapshot22(old)\n   if(v.getAbstractFileByPath(key)!==x.f||!['work','obra'].includes(old.type)||!!old.phExample161!==!!now.phExample161||stamp22(old)!==stamp22(x.m))throw conflict()\n   if(previous&&next&&String(previous.m.volume||'')===String(next.volume||''))continue\n   const updated={...old}\n   changeLink22(updated,path,next?.volume)\n   changed.push({x,key,prior,result:snapshot22(updated)})\n  }\n  for(const {x,key,prior,result} of changed){\n   if(v.getAbstractFileByPath(key)!==x.f||v.getAbstractFileByPath(path)!==group.f)throw conflict()\n   await fm.processFrontMatter(x.f,m=>{\n    if(stamp22(m)!==JSON.stringify(prior)||!['work','obra'].includes(m.type))throw conflict()\n    restore22(m,result)\n   })\n   undo.push(async()=>fm.processFrontMatter(x.f,m=>{\n    if(stamp22(m)!==JSON.stringify(result))throw conflict()\n    restore22(m,prior)\n   }))\n  }\n  return changed.length\n }catch(e){\n  let failed=false\n  for(const revert of undo.reverse())try{await revert()}catch{failed=true}\n  if(failed)throw Error('A gravação foi interrompida. Reabra a coleção e confira os vínculos alterados.')\n  throw e\n }finally{core.writing22=false;core.refresh()}\n}\nfunction manage22(core,group,arrange=false){\n const d=new Modal(core.app),c=d.contentEl,path=group.f.path\n d.modalEl.addClass('picker22')\n utility618(d)\n d.titleEl.setText(group.m.title||group.f.basename)\n const rows=core.rows(),all=rows.filter(x=>x.m.type==='work'&&!!group.m.phExample161===!!x.m.phExample161)\n const getTitle=x=>String(x.m.title||x.f.basename)\n const original=members22(all,path)\n const selected=original.map(v=>({x:v.source22||v,volume:String(v.m.volume||'')}))\n const ordered=[...all].sort((a,b)=>collator214.compare(getTitle(a),getTitle(b))||collator214.compare(String(a.m.release||''),String(b.m.release||'')))\n const titleByPath=new Map(rows.filter(r=>r.m.type==='collection').map(x=>[x.f.path,getTitle(x)]))\n const line=c.createDiv({cls:'sections22'}),tab1=button(line,'Estante',()=>mode(false)),tab2=button(line,'Na coleção',()=>mode(true))\n const fields=c.createDiv({cls:'search22'}),q=fields.createEl('input'),filter=fields.createEl('select')\n q.type='search';q.placeholder='Buscar obra ou autoria';quietField657(q,q.placeholder)\n quietField657(filter,'Formato')\n filter.createEl('option',{text:'Todos os formatos',value:''})\n for(const text of [...new Set(all.map(x=>x.m.format).filter(Boolean))].sort(collator214.compare))filter.createEl('option',{text,value:text})\n const list=c.createDiv({cls:'rows22'}),error=c.createEl('small',{cls:'error22'})\n error.setAttribute('role','alert')\n const foot=c.createDiv({cls:'ph-foot'}),count=foot.createEl('small')\n let busy=false,limit=50\n const cancel=button(foot,'Cancelar',()=>d.close())\n const save=button(foot,'Salvar',async()=>{\n  if(busy)return\n  busy=true;c.inert=true\n  try{\n   const total=await writeLinks22(core,group,original,selected)\n   d.close()\n   if(total)new Notice('Coleção atualizada.')\n  }catch(e){error.setText(e.message)}finally{busy=false;c.inert=false}\n },true)\n const sync=()=>{\n  const edited=original.length!==selected.length||selected.some((s,i)=>original[i]?.f.path!==s.x.f.path||String(original[i].m.volume||'')!==s.volume)\n  const total=+group.m.total||0\n  count.setText(selected.length+(total?' / '+total:'')+(selected.length===1?' obra':' obras'))\n  save.disabled=!edited||busy\n  error.setText(total&&selected.length>total?'Aumente o total na ficha da coleção ou retire uma obra.':'')\n }\n function mode(value){\n  arrange=value\n  tab1.setAttribute('aria-pressed',String(!value));tab2.setAttribute('aria-pressed',String(value))\n  fields.style.display=value?'none':'grid'\n  limit=50;list.scrollTop=0;render()\n }\n function add(x){\n  const used=new Set(selected.map(a=>+a.volume))\n  let n=1\n  const originalNumber=original.find(v=>v.f.path===x.f.path)?.m.volume\n  const preferred=originalNumber||(!x.m.collection&&volumes22(group.m,selected.map(a=>a.x).concat(x))&&(x.m.volume||/(?:\\bvol(?:ume)?\\.?|#)\\s*\\d+/i.test(getTitle(x))&&volume150(getTitle(x)).volume))\n  if(+preferred>0&&!used.has(+preferred))n=+preferred\n  else while(used.has(n))n++\n  selected.push({x,volume:String(n)})\n  selected.sort((a,b)=>(+a.volume||Infinity)-(+b.volume||Infinity))\n }\n function remove(i){\n  const compact=selected.every((a,j)=>+a.volume===j+1)&&!volumes22(group.m,selected.map(a=>a.x))\n  selected.splice(i,1)\n  if(compact)selected.forEach((a,j)=>a.volume=String(j+1))\n }\n function move(i,by){\n  const j=i+by\n  if(j<0||j>=selected.length)return\n  const a=selected[i],b=selected[j]\n  ;[a.volume,b.volume]=[b.volume,a.volume]\n  ;[selected[i],selected[j]]=[b,a]\n  render()\n  const el=list.children[j]\n  el?.scrollIntoView?.({block:'nearest'})\n  el?.querySelector(by<0?'.up22':'.down22')?.focus({preventScroll:true})\n }\n function control(host,key,label,cls,fn){\n  const b=button(host,'',fn);b.addClass(cls);setIcon(b,key);quiet657(b,label);return b\n }\n function drawItem(x,i){\n  const title=getTitle(x),m=x.m\n  const row=arrange?list.createDiv({cls:'member22'}):button(list,'',()=>{})\n  const [sym,color]=media620[m.category]||media620[categoryOf(m.format)]||['book-open','#b58af9']\n  const badge=row.createEl('span',{cls:'badge22'})\n  if(arrange)badge.setText(String(selected[i].volume||'·'))\n  else setIcon(badge,sym)\n  badge.style.color=color\n  const copy=row.createDiv({cls:'copy22'})\n  copy.createEl('strong',{text:title})\n  const other=m.collection&&m.collection!==path?titleByPath.get(m.collection):''\n  const label=[m.format,animeScreen203(m)&&m.format!=='Anime'?'Anime':'',String(m.release||'').slice(0,4),m.creator,other].filter(Boolean).join(' · ')\n  copy.createEl('small',{text:label})\n  if(arrange){\n   control(row,'chevron-up','Subir · '+title,'up22',()=>move(i,-1)).disabled=i===0\n   control(row,'chevron-down','Descer · '+title,'down22',()=>move(i,1)).disabled=i===selected.length-1\n   control(row,'x','Retirar da coleção · '+title,'remove22',()=>{remove(i);render()})\n  }else{\n   row.addClass('pick22')\n   const check=row.createEl('span')\n   const set=on=>{row.setAttribute('aria-pressed',String(on));setIcon(check,on?'check':'plus')}\n   set(selected.some(a=>a.x===x))\n   row.onclick=()=>{\n    const i=selected.findIndex(a=>a.x===x)\n    if(i===-1)add(x);else remove(i)\n    set(i===-1);sync()\n   }\n  }\n }\n function render(){\n  const top=list.scrollTop\n  list.empty()\n  if(arrange)selected.forEach((a,i)=>drawItem(a.x,i))\n  else{\n   const matches=ordered.filter(x=>(!filter.value||x.m.format===filter.value)&&matchesText(q.value,getTitle(x),x.m.creator,x.m.aliases,x.m.original,x.m.format,x.m.publisher,x.m.isbn,x.m.platform))\n   matches.slice(0,limit).forEach(drawItem)\n   if(matches.length>limit)button(list,'Ver mais',()=>{limit+=50;render()})\n  }\n  if(!list.childElementCount)list.createEl('small',{text:arrange?'Escolha as obras na Estante.':'Nenhuma obra encontrada.'})\n  list.scrollTop=top;sync()\n }\n q.oninput=filter.onchange=()=>{list.scrollTop=0;limit=50;render()}\n c.createEl('style',{text:`\n .modal.picker22{width:min(550px,94vw)!important;max-height:90dvh!important;overflow:auto}\n .picker22 .modal-title{padding-right:32px;overflow-wrap:anywhere;font-size:15px}\n .picker22 .sections22,.picker22 .search22{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}\n .picker22 .search22{grid-template-columns:1.6fr 1fr}\n .picker22 .search22>*{box-sizing:border-box!important;width:100%!important;min-width:0!important;font-size:12px!important;height:31px!important;padding:0 7px!important;color:var(--text-muted);background-color:transparent!important;border:1px solid var(--background-modifier-border)!important;border-radius:6px!important}\n .picker22 .rows22{max-height:min(45vh,410px);overflow-y:auto;overscroll-behavior:contain;padding:2px 0;margin:6px 0}\n .picker22 .rows22 button.pick22,.picker22 .member22{display:flex!important;gap:8px!important;align-items:center;justify-content:flex-start!important;width:100%!important;padding:7px 9px!important;margin:0 0 4px!important;border:1px solid var(--background-modifier-border)!important;border-radius:6px!important;background:transparent!important;font-size:12px!important;white-space:normal!important;text-align:left!important}\n .picker22 .badge22,.picker22 .pick22>span{flex:none;width:16px;display:flex;align-items:center;justify-content:center}\n .picker22 .rows22 svg{width:15px;height:15px}\n .picker22 .copy22{display:grid;flex:1;min-width:0;gap:1px}\n .picker22 .copy22>*{font-size:12px;line-height:1.34;text-align:left;white-space:normal;overflow-wrap:anywhere}\n .picker22 .copy22 small{color:var(--text-muted);font-size:11px}\n .picker22 .member22 button{flex:none;width:30px!important;height:32px!important;padding:0!important}\n .picker22 .sections22 button[aria-pressed=true],.picker22 .rows22 button.pick22[aria-pressed=true]{color:#71bba8!important;border-color:#71bba8aa!important;background:#71bba80e!important}\n .picker22 :is(.member22,.ph-foot) button:disabled{opacity:.4!important}\n .picker22 .ph-foot small{margin-right:auto}\n .picker22 .error22{color:#e1b767;display:block}\n @media(max-width:360px){.modal.picker22 .search22{grid-template-columns:1fr}}\n @media(max-width:480px){.picker22 .member22{gap:4px!important;padding-inline:4px!important}.picker22 .search22{grid-template-columns:1.28fr 1fr}}\n `})\n mode(arrange);d.open()\n}\n\nfunction groupKinds21("
+        ],
+        [
+          "const VERSION140='2.1.1'",
+          "const VERSION140='2.2.0'"
+        ],
+        [
+          "Documentação · v2.1.1",
+          "Documentação · v2.2.0"
+        ],
+        [
+          "Diagnóstico · 2.1.1",
+          "Diagnóstico · 2.2.0"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.1.1",
+          "# Histórico de Versões\\n\\n## 2.2.0 · 21/12/2026\\n\\n- Em uma coleção, use **Adicionar da Estante** para buscar e selecionar várias obras existentes. A mesma ficha pode participar de coleções diferentes e manter um histórico único.\\n- **Organizar** permite mudar a ordem e retirar obras. O **+** da ficha também oferece cadastro individual e em lote.\\n- As coleções aceitam mídias diferentes. A Estante agrupa as obras nas abas correspondentes e calcula a porcentagem da seleção por mídia. A ficha mantém a visão completa.\\n- **Completar Wishlist** usa a coleção aberta. Uma adaptação em outro formato deixa de concorrer à vaga de um volume. Quando houver dúvida entre edições compatíveis, você pode vincular a existente, criar outra ficha ou pular.\\n- O cadastro e o Diagnóstico conferem melhor autoria, formato, edição, ano e plataforma. O lote distingue resultados completos e parciais e atualiza a contagem de avisos. A busca de sinopses prioriza a premissa e preserva texto pessoal.\\n\\n## 2.1.1"
+        ],
+        [
+          "# Organização · 2.1.1",
+          "# Organização · 2.2.0"
+        ],
+        [
+          "# Guia de uso · 2.1.1",
+          "# Guia de uso · 2.2.0"
+        ],
+        [
+          "# Guia de estilo · 2.1.1",
+          "# Guia de estilo · 2.2.0"
+        ],
+        [
+          "# Testes e manutenção · 2.1.1",
+          "# Testes e manutenção · 2.2.0"
+        ],
+        [
+          "# Verificação · 2.1.1",
+          "# Verificação · 2.2.0"
+        ],
+        [
+          "## Roteiro rápido da 2.1.1",
+          "## Roteiro rápido da 2.2.0"
+        ],
+        [
+          "Na versão 2.1.0, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.1.1, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.1.1.",
+          "reabra para carregar a 2.2.0."
+        ],
+        [
+          "## Agrupar coleções na Estante",
+          "## Reunir obras já cadastradas\\n\\nAbra a coleção e toque em **Adicionar da Estante**. Busque pelo título ou pela autoria e marque as obras. Para misturar série, filmes e jogos, deixe **Todos os formatos** selecionado ou alterne o filtro. As marcações permanecem ao trocar a busca. Revise **Na coleção** e toque em **Salvar**.\\n\\nEm **Organizar**, use as setas para ordenar e o × para retirar. **Cancelar** descarta as mudanças. Retirar uma obra conserva a ficha, as anotações, o histórico, a avaliação e os demais vínculos. Uma obra pode ter uma posição diferente em cada coleção.\\n\\nPara começar do zero, use **+ → Coleção → Cadastro Manual**. Deixe o total em branco se a coleção puder crescer. Salve e escolha as obras na ficha que se abre. O **+** dessa ficha também permite cadastrar uma **Nova Obra** ou criar um intervalo **Em Lote**.\\n\\n## Mesmo título em mídias diferentes\\n\\nPara uma coleção de leitura, indique o formato da edição antes de importar. **Completar Wishlist** preenche as lacunas da coleção aberta. Um anime de mesmo nome fica fora das sugestões de mangá. Se houver uma edição compatível que você queira manter separada, escolha **Criar nova ficha**. **Pular Volume** mantém a lacuna.\\n\\nSe uma associação antiga estiver errada, abra **Organizar**, retire apenas a obra incorreta e salve. Confira o formato e o total antes de completar o intervalo. Para reaproveitar uma ficha existente de qualquer mídia, escolha **Adicionar da Estante**.\\n\\n## Agrupar coleções na Estante"
+        ],
+        [
+          "O cartão mostra o progresso da coleção inteira, mesmo quando a busca encontra uma só obra.",
+          "Na aba **Todas**, sem filtro de formato, o cartão usa o conjunto completo. Nas abas de mídia e ao escolher um formato, o cartão usa as obras correspondentes. Buscar um título dentro desse conjunto mantém a porcentagem do conjunto. Abra o cartão para ver a coleção inteira."
+        ],
+        [
+          "Coleções guarda grupos. collection aponta para o caminho do grupo. Na coleção, total indica o número final de volumes.",
+          "Coleções guarda grupos. Na obra, `collection` e `volume` identificam o vínculo principal e sua posição. `additionalCollections22` guarda os demais caminhos e posições. Ao retirar o vínculo principal, o próximo assume essa função. `priorVolume22` permite recuperar a numeração avulsa ao retirar o último vínculo criado pelo seletor. Na coleção, `total` indica o número final de obras."
+        ],
+        [
+          "## Conferir a situação da coleção",
+          "## Depois de resolver em lote\\n\\nA linha de resultado resume os avisos processados. O contador acima inclui também as fichas de autoria encontradas durante o preenchimento. Uma correção parcial mantém um aviso com os campos restantes. Uma consulta externa pode demorar ou atingir o limite de uso. Nesse caso, tente depois ou abra **Editar ficha**.\\n\\nConfira o ISBN da sua edição quando houver várias opções ou divergência na paginação. Em uma obra audiovisual, confira o título e o ano. Se ainda faltar informação, deixe o campo vazio e use o relógio do aviso para adiar. Confira o aviso novamente após editar.\\n\\nSe duas coleções tiverem o mesmo nome, confira o formato no seletor. Para combinar mídias de propósito, abra a coleção desejada e escolha as fichas na Estante.\\n\\n## Conferir a situação da coleção"
+        ],
+        [
+          "## Abas e cartões",
+          "## Seleção de obras\\n\\nUse os ícones e as cores de cada mídia. Marque a seleção em verde com um sinal de confirmação. Mostre a posição e os controles de ordem na aba **Na coleção**. Mantenha a busca compacta e empilhe os campos nas telas mais estreitas. O agrupamento usa a mesma altura dos cartões avulsos.\\n\\n## Abas e cartões"
+        ],
+        [
+          "## Roteiro rápido da 2.2.0",
+          "## Coleções e preenchimento\\n\\n1. Em uma cópia de teste, crie um anime avulso e uma coleção de mangá de mesmo nome. Cadastre o segundo volume e complete o primeiro pela Wishlist. Confira o arquivo do anime e o vínculo do mangá.\\n2. Crie outra coleção com esse nome para o anime. Selecione a série e dois filmes da Estante. Troque o filtro durante a seleção, ordene, salve e reabra. Confira os títulos completos, a ordem e a ausência de volumes na parte audiovisual.\\n3. Inclua uma obra em duas coleções. Confira os cartões nas abas de mídia, busque o segundo grupo com o agrupamento desligado e verifique que a obra tem um só histórico. Remova um vínculo e verifique o outro.\\n4. Confira o preenchimento por ISBN, por título e ano e por plataforma. Compare os papéis de autoria na edição. Teste uma resposta lenta, uma ambígua e uma com dados parciais. Confira o resumo do lote e a contagem após **Reverificar**.\\n\\n## Roteiro rápido da 2.2.0"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes220={\"Changelog\":\"9ad3bb8610f49191c006cbbba25946d11a0f789eaa425ff2aa30a5fd2b426818\",\"Organização\":\"e30f62aa9bfe9bdb4f3ac3647856058ad931914648fa12f975c46444bcf21756\",\"Guia de uso\":\"810681fbf2c2e1648b2a16b1c25c9ac0ce9c2072d4ccaf0e5e19ea5b6ef70f7d\",\"Guia de estilo\":\"57396bf79eb87b0b912a93b4fe66cf6807a53ada211a513a9be80058690e5d0f\",\"Testes e manutenção\":\"8c416bd2f583abe119d67c21b905bcf51e8f936fece5f6c83c17a836ab4525b5\",\"Verificação\":\"27c878462e025336e89b2b345e9bcc314f8ddff19f846aae35793b6be1c7d78d\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes2101[name],",
+          "![hash,hashes220[name],hashes2101[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "f38c322b578d3844844f4aac64a1bb73b9f6c510cb4ee923377ee910d61c6b0e",
+      "after": "56c2688158d9d69c07af66716341a18c2f8477a89dcb1ca42fab611249a65a05",
+      "edits": [
+        [
+          "2.1.1",
+          "2.2.0"
+        ]
+      ]
+    }
+  ]
+}

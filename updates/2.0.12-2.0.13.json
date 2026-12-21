@@ -1,0 +1,137 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.12",
+  "to": "2.0.13",
+  "files": [
+    {
+      "key": "core",
+      "before": "d1c0f21597eb9019f5e255a61644e0276c52966ef63d967ef593b2d1b22b5256",
+      "after": "c0e6d8d2607c15447f846ae1151fd1641f275a6a977490f51b84a6ce080c956e",
+      "edits": [
+        [
+          "const VERSION140='2.0.12'",
+          "const VERSION140='2.0.13'"
+        ],
+        [
+          "Documentação · v2.0.12",
+          "Documentação · v2.0.13"
+        ],
+        [
+          "Diagnóstico · 2.0.12",
+          "Diagnóstico · 2.0.13"
+        ],
+        [
+          "const stock211=(host,owned,total)=>{\n const stock=host.createEl('span',{cls:'stock211'})\n icon(stock,'bookmark','currentColor')\n stock.createEl('span',{text:owned+'/'+total})\n}\n",
+          ""
+        ],
+        [
+          " const {status,shade,ratio,hasShelf,owned,total}=info",
+          " const {status,shade,ratio}=info"
+        ],
+        [
+          " if(hasShelf)stock211(by,owned,total)\n",
+          ""
+        ],
+        [
+          "credit,hasShelf?'Acervo '+owned+' de '+total:'',status,percent,avg?.label",
+          "credit,status,percent,avg?.label"
+        ],
+        [
+          ".ph-home .poster158.groupCard209 .copy158{container-type:inline-size}\n.ph-home .poster158.groupCard209 .copy158 .meta209:has(.stock211){margin-inline:-5px}\n.ph-home .stock211{display:inline-flex;flex:none;align-items:center;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}\n.ph-home .stock211 .ph-icon svg{height:11px!important;width:11px!important}\n.ph-home .groupCard209 .stock211{font-size:10.5px;margin-inline-start:2px}\n.ph-home .poster158 .lift1512.stack162>.ph-stars{z-index:5}\n@container(max-width:133px){\n .ph-home .poster158.groupCard209 .copy158 .meta209:has(.stock211){font-size:clamp(10px,8.25cqi,11px);gap:2px;letter-spacing:-.012em}\n .ph-home .groupCard209 .stock211{font-size:9.5px;margin-inline-start:1px}\n}\n",
+          ".ph-home .poster158 .lift1512.stack162>.ph-stars{z-index:5}\n"
+        ],
+        [
+          ".ph-home .p9-groups .stats209 .stock211{color:#83bbae;justify-content:flex-end}\n",
+          ""
+        ],
+        [
+          "@supports(grid-template-columns:subgrid){\n .ph-home .p9-groups button.p9-group .p11-pair.stats209:has(.p9-track){grid-template-columns:max-content minmax(12px,1fr) max-content;column-gap:5px}\n .ph-home .p9-groups button.p9-group .p11-pair.stats209>div:has(.p9-track){grid-column:1/-1;grid-template-columns:subgrid;column-gap:inherit}\n .ph-home .p9-groups .stats209>div>span:last-child{text-align:end}\n}\n",
+          ""
+        ],
+        [
+          " const {total,status,ratio,owned,hasShelf}=summary209\n if(!vs.length)info.createDiv({text:'Adicionar Primeiro Volume'})\n else for(const [key,value,part,c] of [['Acervo',owned+'/'+total,owned/total,B],[status,collectionPercent210(ratio),ratio,tone(status)]]){\n if(key==='Acervo'&&!hasShelf)continue\n const gauge=info.createDiv(),label=gauge.createEl('span',{text:key})\n if(key!=='Acervo')label.style.color=c\n const track=gauge.createDiv({cls:'p9-track'});if(total>1&&total<=12)track.style.setProperty('--step12',100/total+'%')\n if(key==='Acervo')stock211(gauge,owned,total)\n else gauge.createEl('span',{text:value})\n const fill=track.createDiv();fill.style.width=Math.min(100,100*part)+'%';fill.style.backgroundColor=c\n }\n",
+          " const {total,status,ratio}=summary209\n if(!vs.length)info.createDiv({text:'Adicionar Primeiro Volume'})\n else{\n  const gauge=info.createDiv(),color=tone(status)\n  gauge.createEl('span',{text:status}).style.color=color\n  const track=gauge.createDiv({cls:'p9-track'})\n  if(total>1&&total<=12)track.style.setProperty('--step12',100/total+'%')\n  gauge.createEl('span',{text:collectionPercent210(ratio)})\n  const fill=track.createDiv()\n  fill.style.width=Math.min(100,100*ratio)+'%'\n  fill.style.backgroundColor=color\n }\n"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.12",
+          "# Histórico de Versões\\n\\n## 2.0.13 · 21/12/2026\\n\\n- Os cartões de coleção mostram a autoria centralizada sob o título na Estante e em Autores. O marcador e a contagem do acervo saíram dos cartões.\\n- Na aba Coleções, cada cartão tem uma única barra de progresso. Para ver os volumes que você tem e os que faltam, abra a ficha da coleção.\\n\\n## 2.0.12"
+        ],
+        [
+          "# Organização · 2.0.12",
+          "# Organização · 2.0.13"
+        ],
+        [
+          "# Guia de uso · 2.0.12",
+          "# Guia de uso · 2.0.13"
+        ],
+        [
+          "# Guia de estilo · 2.0.12",
+          "# Guia de estilo · 2.0.13"
+        ],
+        [
+          "# Testes e manutenção · 2.0.12",
+          "# Testes e manutenção · 2.0.13"
+        ],
+        [
+          "# Verificação · 2.0.12",
+          "# Verificação · 2.0.13"
+        ],
+        [
+          "## Roteiro rápido da 2.0.12",
+          "## Roteiro rápido da 2.0.13"
+        ],
+        [
+          "Na versão 2.0.11, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.12, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.12.",
+          "reabra para carregar a 2.0.13."
+        ],
+        [
+          "O cartão sempre exibe os totais da coleção.",
+          "O cartão mostra o progresso da coleção inteira, mesmo quando a busca encontra um só volume."
+        ],
+        [
+          "Quando a coleção tem controle de acervo, o marcador ao lado da autoria mostra quantos volumes você tem. Por exemplo, **3/3** indica que os três volumes estão no acervo. ",
+          ""
+        ],
+        [
+          "A primeira barra informa quantos volumes você tem. A segunda mostra a porcentagem geral de progresso. Mídias sem controle de posse mostram só o progresso.",
+          "A barra mostra o progresso da coleção. Para conferir o acervo, abra a ficha da coleção."
+        ],
+        [
+          "Preserve o idioma e mostre o acervo com o marcador e a fração na mesma linha.",
+          "Preserve o idioma e deixe a contagem do acervo na ficha da coleção."
+        ],
+        [
+          "confira a autoria, o marcador com 2/2 e o alinhamento de Pendente com o das obras avulsas.",
+          "confira se a autoria aparece centralizada, sem marcador ou contagem de acervo. Compare o alinhamento de Pendente com o das obras avulsas."
+        ],
+        [
+          "Na aba Coleções, confira o acervo 2/2 e o progresso de 75%. A ficha deve indicar um volume concluído em dois.",
+          "Na aba Coleções, confira se o cartão mostra apenas uma barra com 75%. Abra a ficha e confira se os dois volumes estão no acervo e um deles está concluído."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes213={\"Changelog\":\"ae3ddd4eab1f5bdad259a2de4aa602935d2cba690003b6c499efcb5e135533e5\",\"Organização\":\"dcc5c04dec2559c44882eb7913f5af6ad4bd6da4dc99b11cf5e484eca0e07196\",\"Guia de uso\":\"f41f146f6c4c342afb5cc3dbf99e5f333419dc6d1ef0f15c5a36b26cf1cf04ef\",\"Guia de estilo\":\"369edd534d17a6a23b6b95f903ac5e8425a8d37e517496306c74c9adadfdbf74\",\"Testes e manutenção\":\"83efcb0a9ff4fac3aae5d9899de8db87070f2b363a05eb452d6f71f5642ed5d8\",\"Verificação\":\"93068739b8094797f5adc46ab05850994d1cc6b6fbefdf394e460e3c30ee923f\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes212[name],",
+          "![hash,hashes213[name],hashes212[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "ac1655309ccb718ed4f9da7adbb88c57a6634d8c45a0794572292e5f2e7aa41f",
+      "after": "bbc9d23eac7c405d87ba12bb8aa495b9b9f0d0a33fa4adbd6de35fa066f4775f",
+      "edits": [
+        [
+          "2.0.12",
+          "2.0.13"
+        ]
+      ]
+    }
+  ]
+}

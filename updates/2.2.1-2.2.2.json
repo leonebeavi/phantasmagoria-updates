@@ -1,0 +1,837 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.2.1",
+  "to": "2.2.2",
+  "files": [
+    {
+      "key": "core",
+      "before": "5110d5431ee81e90f7c3383dfb4e4ba120e777d07f1ed9c9e41a4d16621e6305",
+      "after": "b4df312e709ee51d794d7ea6d2269d635def2beb7fcadfcdd0545a17ac026a83",
+      "edits": [
+        [
+          "async function inspectVault(core,pickFocus,editProfile21,view211={}){",
+          "// Relatório local. Os textos livres do diagnóstico e os caminhos nunca são serializados.\nfunction data222(value){\n const raw=Array.isArray(value)?value.filter(x=>typeof x==='string').join('; '):typeof value==='string'||typeof value==='number'?String(value):''\n const s=raw.replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028-\\u202e\\u2066-\\u2069]/g,' ').replace(/\\s+/g,' ').trim()\n return /(?:\\\\|(?:^|\\s)\\.{0,2}\\/(?=\\S)|\\b(?:[a-z0-9-]+\\.)+[a-z]{2,}\\/|[a-z][\\w+.-]*:\\/\\/|www\\.|\\S+@\\S+\\.|[\\\\/][^\\s]+[\\\\/]|\\b(?:Obras|Coleções|Autores|Diário|Anexos|Sistema)\\/|\\.obsidian\\b|(?:\\.md|\\.jpe?g|\\.png|\\.webp|\\.(?:pdf|txt|ogg|mp3|mp4|zip|svg|gif|json|csv))\\b|\\[\\[|\\b(?:gh[pousr]_|github_pat_|sk-|bearer\\s|token\\b|api[_-]?key\\b)|<[^>]+>)/i.test(s)?'':s.slice(0,160)\n}\nconst reasons222=new Set(['Autor sem ficha','Autoria sem obra vinculada','Sem sinopse','Capa ausente','Capa sem vínculo','Volumes acima do total','Conferir propriedades e tipo da ficha','Dados inválidos no histórico','Identificador repetido no histórico','Conferir data, situação e progresso','Registro vinculado ausente','Conferir cabeçalho no histórico','Dados incompletos no histórico','Conferir data no histórico','Conferir progresso no histórico','ISBN inválido','Progresso inválido','Total inválido','Avaliação fora da escala','Formato e categoria divergentes','Lançamento inválido','Data biográfica inválida','Datas biográficas invertidas','Foco ausente. Selecione uma obra pela lupa.','Acervo · Tenho e Wishlist marcados','Autoria igual ao estúdio · conferir crédito original','Ficha fora do índice · reverifique após a sincronização','Não foi possível ler a ficha · confira o arquivo','Idioma ausente','Idioma não identificado'])\nconst fields222=new Set('título|autoria|autor|formato|capa|editora|total de páginas|lançamento|ISBN|idioma|biografia|nacionalidade|nascimento|retrato|fundação|país|logotipo|sinopse'.split('|'))\nfunction reason222(issue){\n const s=String(issue.fields||issue.reason||'')\n if(reasons222.has(s))return s\n const [code,more='']=s.split(' · ')\n if(code==='Falta preencher'){\n  const keys=more.split(', ').filter(k=>fields222.has(k))\n  if(keys.length)return code+' · '+keys.join(', ')\n }\n if(['Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code\n if(['Conferir exibição','Episódios inconsistentes'].includes(code))return code+(/^T\\d+(?: Ep\\. \\d+)?$/.test(more)?' · '+more:'')\n return 'Revisão manual da ficha'\n}\nfunction item222(j,names){\n const {kind,meta222:m={},issue}=j\n const label=new Map([['collection','Coleção'],['work','Obra'],['ph-author',m.organization?'Organização':'Autoria'],['image','Imagem'],['idea','Diário'],['note','Diário'],['thought','Diário'],['quote','Diário']]).get(kind)||'Sistema'\n const tags=[label]\n if(['collection','work'].includes(kind)&&Object.values(categories).flat().includes(m.format))tags.push(m.format)\n if(names&&['work','collection','ph-author'].includes(kind)){\n  const title=data222(m.title||j.name)\n  if(title)tags.push(title)\n  if(kind!=='ph-author'){\n   for(const field of ['creator','publisher','platform'])if(data222(m[field]))tags.push(data222(m[field]))\n   if(/^\\d{1,5}$/.test(m.volume))tags.push('nº '+m.volume)\n   if(/^\\d{4}(?:-\\d\\d){0,2}$/.test(m.release))tags.push(m.release)\n   if(/^[\\d -]{9,18}[\\dX]$/i.test(m.isbn))tags.push('ISBN '+m.isbn)\n   if(Object.hasOwn(languages666,m.language))tags.push(languages666[m.language])\n  }\n }\n const how=j.until?'Adiado até '+new Date(j.until).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):j.resolve?'Automático':'Manual'\n // Resumir o desfecho da tentativa sem copiar conteúdo de avisos ou exceções.\n const detail=j.detail?.textContent||''\n const result=/limite de consulta|demorou|429|temporário|indisponível/i.test(detail)?'Consulta indisponível':/interrompida/i.test(detail)?'Consulta interrompida':/não confirmado|sem dados seguros|ambígu|mais de uma edição/i.test(detail)?'Sem correspondência segura':''\n return tags.join(' · ')+'\\n   '+how+' — '+reason222(issue)+(result?' · '+result:'')\n}\nfunction export222(app,{rows,active,visible,checked,delayed,available}){\n const dialog=new Modal(app),host=dialog.contentEl,v=app.vault\n utility618(dialog);dialog.titleEl.setText('Exportar diagnóstico')\n const tests=selfCheck(),failed=tests.filter(t=>!t[1]),now=new Date(),p=require('obsidian').Platform\n const device=p?.isIosApp?(p.isTablet?'iPadOS':'iOS'):p?.isAndroidApp?'Android':p?.isMobile?'Celular ou tablet':p?.isDesktop?'Desktop':'Obsidian'\n const counts=new Map()\n for(const {m} of rows){\n  const label=m.type==='work'?'Obras':m.type==='collection'?'Coleções':m.type==='ph-author'?'Autores':'Diário'\n  counts.set(label,(counts.get(label)||0)+1)\n }\n const bar=host.createDiv()\n bar.style.cssText='display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:9px'\n const scopes=new Map([['all',['Completo',active,delayed]]])\n if(visible.length!==active.length)scopes.set('visible',['Visíveis',visible,[]])\n if(checked.length)scopes.set('selected',['Selecionados',checked,[]])\n const scope=bar.createEl('select',{cls:'scope222'})\n for(const [id,[label,items,later]] of scopes)scope.createEl('option',{text:label+' · '+(items.length+later.length),value:id})\n master(scope,'select');quietField657(scope,'Avisos no relatório')\n scope.style.setProperty('width','auto','important');scope.style.maxWidth='100%'\n scope.value=checked.length?'selected':'all'\n const label=bar.createEl('label')\n label.style.cssText='display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px'\n const names=label.createEl('input',{cls:'names222'});names.type='checkbox';names.checked=true;names.style.cssText='accent-color:#71bba8;width:16px;height:16px;margin:0'\n label.createEl('span',{text:'Títulos e dados de edição'})\n const preview=host.createEl('textarea')\n preview.readOnly=true;preview.spellcheck=false\n preview.style.cssText='display:block;width:100%;min-width:0;height:min(42vh,340px);min-height:92px;color:var(--text-normal);font:13px/1.55 var(--font-interface, sans-serif);resize:vertical;white-space:pre-wrap;user-select:text;-webkit-user-select:text'\n quietField657(preview,'Prévia do relatório')\n const info=host.createEl('small')\n info.style.cssText='display:block;margin:8px 0;overflow-wrap:anywhere';info.setAttribute('aria-live','polite')\n function render(){\n  const [title,items,paused]=scopes.get(scope.value)\n  const direct=items.filter(j=>!j.langReview222),languages=items.filter(j=>j.langReview222)\n  const lines=['Phantasmagoria · Diagnóstico '+VERSION140,device+' · '+now.toLocaleString('pt-BR'),'',\n   rows.length+' fichas · '+[...counts].map(([k,n])=>k+' '+n).join(' · '),\n   'Testes locais · '+(tests.length-failed.length)+' de '+tests.length+' passaram',...failed.map(([name])=>'Falhou · '+name),\n   'Relatório · '+title+(names.checked?'':' · sem títulos nem autoria'),\n   'Avisos ativos · '+direct.length+' · Automáticos '+direct.filter(x=>x.resolve).length+' · Manuais '+direct.filter(x=>!x.resolve).length]\n  if(languages.length)lines.push('Idiomas a conferir · '+languages.length+' · Automáticos '+languages.filter(x=>x.resolve).length+' · Manuais '+languages.filter(x=>!x.resolve).length)\n  if(scope.value==='all')lines.push('Adiados · '+paused.length,'Prévias disponíveis · '+available)\n  for(const [heading,list] of [['Avisos',direct],['Idiomas a conferir',languages],['Adiados',paused]]){\n   if(!list.length)continue\n   lines.push('',heading.toUpperCase())\n   list.forEach((j,i)=>lines.push((i+1)+'. '+item222(j,names.checked)))\n  }\n  if(!items.length&&!paused.length)lines.push('',scope.value==='all'?'Nenhum aviso neste diagnóstico.':'Nenhum aviso neste filtro.')\n  preview.value=lines.join('\\n')+'\\n'\n  preview.scrollTop=0\n  info.setText('Sem anotações, resenhas ou histórico pessoal. Nenhum envio automático.')\n }\n names.onchange=scope.onchange=render;render()\n const foot=host.createDiv({cls:'ph-foot'})\n foot.style.cssText='display:flex;justify-content:flex-end;padding-top:10px'\n const save=button(foot,'Salvar TXT',async()=>{\n  if(save.disabled)return\n  save.disabled=names.disabled=scope.disabled=true\n  const dir='Sistema/Diagnósticos',exists=async path=>!!v.getAbstractFileByPath(path)||!!await v.adapter?.exists?.(path)\n  try{\n   for(const folder of ['Sistema',dir])if(!await exists(folder)){\n    try{await v.createFolder(folder)}catch(e){if(!await exists(folder))throw e}\n   }\n   const pad=x=>String(x).padStart(2,'0')\n   const base=dir+'/Diagnóstico '+now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+[now.getHours(),now.getMinutes(),now.getSeconds()].map(pad).join('-')\n   let path=base+'.txt',n=1\n   while(await exists(path))path=base+' ('+(++n)+').txt'\n   await v.create(path,preview.value)\n   info.setText('Salvo em '+path)\n  }catch{info.setText('Não foi possível salvar o TXT. Use Copiar ou selecione o texto da prévia.')}\n  finally{save.disabled=names.disabled=scope.disabled=false}\n })\n button(foot,'Copiar',async()=>{\n  try{\n   await navigator.clipboard.writeText(preview.value)\n   info.setText('Diagnóstico copiado. Cole na conversa e descreva o que aconteceu.')\n  }catch{\n   preview.focus();preview.select();preview.setSelectionRange(0,preview.value.length)\n   info.setText('Use Copiar no texto selecionado ou salve o TXT.')\n  }\n },true)\n dialog.open()\n}\nasync function inspectVault(core,pickFocus,editProfile21,view211={}){"
+        ],
+        [
+          " const recheck=button(tools,'Reverificar',refresh)",
+          " const delayed222=[]\n const exportButton=button(tools,'Exportar',()=>{\n  if(ready&&!busy)export222(core.app,{rows,active:[...jobs],visible:visibleJobs(),checked:selected(),delayed:delayed222,available:available177.size})\n })\n exportButton.addClass('export222');exportButton.disabled=true\n const recheck=button(tools,'Reverificar',refresh)"
+        ],
+        [
+          " if(paused){\n later.hidden=false",
+          " const dataForReport={kind:person?'ph-author':img?'image':by.get(f?.path)?.m.type,meta222:by.get(f?.path)?.m}\n if(paused){\n delayed222.push({...dataForReport,issue,name,until:paused.until})\n later.hidden=false"
+        ],
+        [
+          " const job={check,name,issue,detail,row,kind:person?'ph-author':img?'image':by.get(f?.path)?.m.type}",
+          " const job={check,name,issue,detail,row,...dataForReport}"
+        ],
+        [
+          " filterRow.hidden=!ready||!jobs.size;filterText.disabled=filterMode.disabled=busy",
+          " exportButton.disabled=busy||!ready\n filterRow.hidden=!ready||!jobs.size;filterText.disabled=filterMode.disabled=busy"
+        ],
+        [
+          " ].map(([name,test])=>{try{return [name,test()]}catch(e){return [name+' · '+e.message,false]}})",
+          " ].map(([name,test])=>{try{return [name,test()]}catch(e){return [root?name+' · '+e.message:name,false]}})\n if(!root)return cases"
+        ],
+        [
+          " ['Resumo em duas frases',()=>",
+          " ['Relatório sem caminhos',()=>reason222({reason:'Conferir vínculo · pasta/ficha.md'})==='Conferir vínculo'&&!data222('https://example.com/privado')],\n ['Relatório sem nomes',()=>!item222({name:'Sigilo',kind:'work',meta222:{title:'Sigilo',creator:'Sigilo'},issue:{reason:'Sem sinopse'}},false).includes('Sigilo')],\n ['Resumo em duas frases',()=>"
+        ],
+        [
+          " .ph-util618 .diag-tools{display:flex;align-items:stretch;gap:6px;margin-left:auto;max-width:100%}",
+          " .ph-util618 .diag-tools{display:flex;align-items:stretch;gap:6px;margin-left:auto;max-width:100%}\n .ph-util618 .diag-tools:has(.export222){flex-wrap:wrap;justify-content:flex-end}\n @media(max-width:490px){.ph-util618 .diag-tools:has(.export222) button.pd-control{padding-inline:6px!important;font-size:11px!important}}"
+        ],
+        [
+          " .ph-home .panel625 .echo-plan{display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 12px!important;border-top:0!important;border-bottom:1px solid var(--background-modifier-border);margin:0!important;padding:4px 0!important;min-height:0!important;width:100%;box-sizing:border-box}\n .ph-home .panel625 .echo-plan>*{max-width:100%;min-width:0;font-size:12px!important;padding:2px!important;box-sizing:border-box}\n .ph-home .panel625 .echo-plan>*>span:not(.ph-icon){white-space:normal;overflow-wrap:anywhere}\n",
+          " .ph-home .panel625 .echo-plan{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);gap:6px;margin:8px 0 0;container-type:inline-size}\n .ph-home .panel625 .echo-plan button.pd-control{justify-content:center;gap:5px;width:100%!important;min-width:0;min-height:30px!important;padding:3px 1px!important;border:1px solid var(--background-modifier-border)!important;border-radius:6px!important;color:var(--text-normal)!important;white-space:nowrap;font-size:12px!important;line-height:16px!important}\n .ph-home .panel625 .echo-plan button.pd-control:is(:hover,:focus-visible){border-color:var(--text-muted)!important}\n .ph-home .panel625 .echo-plan .ph-icon{width:14px;height:14px;flex:none}\n .ph-home .panel625 .inventory222{display:flex;justify-content:center;flex-wrap:wrap;gap:1px 8px;line-height:14px;color:var(--text-muted);font-size:11px;overflow-wrap:anywhere}\n .ph-home .panel625 .metrics624 button.next222{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 2px!important;height:auto!important;min-height:18px!important;border:0!important;background:transparent!important;color:#71bba8!important;font:inherit;font-size:11px!important;line-height:14px!important;white-space:normal}\n .ph-home .panel625 .metrics624 .next222 :is(.ph-icon,svg){width:12px!important;height:12px!important;flex:none}\n @container(max-width:320px){.ph-home .panel625 .echo-plan button.pd-control{font-size:11px!important;gap:3px}}\n @container(max-width:265px){.ph-home .panel625 .echo-plan button.pd-control .ph-icon{display:none}}\n"
+        ],
+        [
+          "const smart=(host,x,vs)=>{\n const plan=inventory(x.m,vs),h=host.createDiv({cls:'echo-plan'}),anime=animeGroup215(x.m,vs),numbered=volumes22(x.m,vs)\n h.style.flexWrap='wrap'\n const manage=button(h,'',()=>manage22(this,x));manage.addClass('manage22');icon(manage,'library-big',G);manage.createEl('span',{text:'Adicionar da Estante'})\n if(vs.length){\n  const edit=button(h,'',()=>manage22(this,x,true));edit.addClass('manage22');icon(edit,'list-ordered',P);edit.createEl('span',{text:'Organizar'})\n }\n if(plan.next){const go=button(h,'',()=>open(plan.next));icon(go,'bookmark',G);go.createEl('span',{text:!numbered?'Próximo':'Próximo · '+(plan.next.m.volume||title(plan.next))});if(anime)quiet657(go,'Próximo · '+title(plan.next))}\n if(vs.length&&numbered&&(plan.gaps.length||plan.conflict)){\n const gaps=h.createDiv();icon(gaps,'library',P)\n gaps.createEl('span',{text:plan.gaps.length?'Faltam · '+ranges(plan.gaps):plan.end?(x.m.total&&group25(x.m,vs)?'Acervo Completo':'Sem lacunas'):anime?'Sem Títulos':'Sem Volumes'})\n if(plan.conflict)gaps.createEl('small',{text:'Confira a numeração'})\n }\n",
+          "const smart=(host,x,vs,plan)=>{\n const h=host.createDiv({cls:'echo-plan'}),anime=animeGroup215(x.m,vs),numbered=volumes22(x.m,vs)\n const manage=button(h,'',()=>manage22(this,x));manage.addClass('manage22');icon(manage,'library-big',G);manage.createEl('span',{text:'Da Estante'});quiet657(manage,'Adicionar da Estante')\n if(vs.length){\n  const edit=button(h,'',()=>manage22(this,x,true));edit.addClass('manage22');icon(edit,'list-ordered',P);edit.createEl('span',{text:'Organizar'})\n }\n"
+        ],
+        [
+          "});icon(batchButton,'list-plus',G);batchButton.createEl('span',{text:'Adicionar em Lote'})",
+          "});icon(batchButton,'list-plus',L);batchButton.createEl('span',{text:'Em Lote'});quiet657(batchButton,'Adicionar em Lote')"
+        ],
+        [
+          " const physical22=volumes.filter(w=>collect(w.m.format))",
+          " const plan222=inventory(m,volumes)\n const physical22=volumes.filter(w=>collect(w.m.format))"
+        ],
+        [
+          " if(!hasShelf||!volumes.length)details.style.setProperty",
+          " const showShelf222=hasShelf&&(volumes.length||print22&&total>0)\n if(!showShelf222)details.style.setProperty"
+        ],
+        [
+          " if(hasShelf&&volumes.length){\n  const capacity=physical22",
+          " if(showShelf222){\n  const capacity=physical22"
+        ],
+        [
+          "  arc(field(details,'Acervo',have+' / '+capacity,P),have,capacity,P)",
+          "  const shelf=field(details,'Acervo',have+' / '+capacity,P)\n  arc(shelf,have,capacity,P)\n  const outside=physical22.filter(w=>!w.m.owned)\n  const wish=outside.filter(w=>wish25(w.m)).length\n  const notes=[]\n  if(wish)notes.push(wish+' na Wishlist')\n  if(outside.length>wish)notes.push((outside.length-wish)+' fora do acervo')\n  if(print22){\n   if(plan222.conflict)notes.push('Rever numeração')\n   else if(plan222.blank.length){\n    const list=ranges(plan222.blank).replaceAll('-','–')\n    notes.push(list.length<=10?'Vol. '+list+' sem ficha':plan222.blank.length+' sem ficha')\n   }\n  }\n  if(notes.length){\n   const note=shelf.parentElement.createDiv({cls:'inventory222'})\n   for(const text of notes)note.createEl('span',{text})\n  }"
+        ],
+        [
+          " batch22=smart(panel,x,volumes)",
+          " if(plan222.next){\n  const next=plan222.next,go=button(reading209.parentElement,'',()=>open(next))\n  go.addClass('next222');icon(go,'bookmark',G)\n  go.createEl('span',{text:print22&&next.m.volume?'Próximo · '+next.m.volume:'Próximo'})\n  quiet657(go,'Próximo · '+title(next))\n }\n batch22=smart(panel,x,volumes,plan222)"
+        ],
+        [
+          "function expand22(works,lookup){",
+          "function expand22(works,lookup,primary=false){"
+        ],
+        [
+          "  const projected=links.map(a=>project22(x,a))",
+          "  if(primary)return x.m.collection&&(!lookup||lookup(x.m.collection)?.m.type==='collection')?[x]:[project22(x,links[0])]\n  const projected=links.map(a=>project22(x,a))"
+        ],
+        [
+          "for(const work of expand22(works,lookup))",
+          "for(const work of expand22(works,lookup,true))"
+        ],
+        [
+          "const groupedWorks22=expand22(works,lookup)",
+          "const groupedWorks22=expand22(works,lookup,true)"
+        ],
+        [
+          "for(const book of expand22(a.books,lookup).sort",
+          "for(const book of expand22(a.books,lookup,true).sort"
+        ],
+        [
+          "function changeLink22(m,path,order){\n const extras=extra22(m).filter(a=>a.path!==path)\n if(order!=null){\n  if(!m.collection||m.collection===path){\n   if(!m.collection&&m.volume!=null&&String(m.volume)!=='')m.priorVolume22=m.volume\n   m.collection=path;m.volume=String(order)\n  }else extras.push({path,volume:String(order)})\n",
+          "function paths222(m){return [m.collection,...extra22(m).map(a=>a.path)].filter(Boolean)}\nfunction moveText222(rows,m,path){\n const label=p=>{\n  if(!p)return 'Avulso'\n  const x=rows.find(y=>y.f.path===p)\n  if(!x)return p.split('/').pop().replace(/\\.md$/,'')\n  const t=x.m.title||x.f.basename\n  const same=rows.filter(y=>y.m.type==='collection'&&(y.m.title||y.f.basename)===t)\n  return same.length<2?t:t+' · '+(x.m.format&&same.filter(y=>y.m.format===x.m.format).length===1?x.m.format:x.f.basename)\n }\n return [m.title,m.format].filter(Boolean).join(' · ')+'\\n'+paths222(m).map(label).join(', ')+' → '+label(path)\n}\nasync function checkGroups222(core,rows,paths){\n const v=core.app.vault\n for(const p of new Set(paths.filter(Boolean))){\n  const x=rows.find(y=>y.f.path===p),f=v.getAbstractFileByPath(p)\n  if(!x&&!f)continue\n  if(!x||x.f!==f)throw Error('A coleção mudou. Reabra a ficha.')\n  const m=splitDoc(await v.read(f)).m\n  if(m.type!=='collection'||String(m.title||m.titulo||f.basename)!==String(x.m.title||f.basename)||String(format124(m.format||m.midia)||'')!==String(x.m.format||'')||String(m.total||'')!==String(x.m.total||'')||!!m.phExample161!==!!x.m.phExample161)throw Error('A coleção mudou. Reabra a ficha.')\n }\n}\nfunction changeLink22(m,path,order,exclusive=false){\n const from=extra22(m),extras=from.filter(a=>a.path!==path)\n if(order!=null){\n  if(!exclusive&&from.some(a=>a.path===path)){\n   m.additionalCollections22=from.map(a=>a.path===path?{...a,volume:String(order)}:a)\n   return\n  }\n  if(!m.collection&&!from.length&&m.volume!=null&&String(m.volume)!=='')m.priorVolume22=m.volume\n  if(exclusive||m.collection!==path)extras.length=0\n  m.collection=path;m.volume=String(order)\n"
+        ],
+        [
+          "box.titleEl.setText(title);box.contentEl.createEl('p',{text})",
+          "box.titleEl.setText(title);const msg=box.contentEl.createEl('p',{text})\n if(title.startsWith('Transferir')||title==='Retirar da coleção?')Object.assign(msg.style,{whiteSpace:'pre-line',overflowWrap:'anywhere',maxHeight:'45vh',overflowY:'auto'})"
+        ],
+        [
+          "async function writeLinks22(core,group,original,ordered){",
+          "async function writeLinks22(core,group,original,ordered,rows=core.rows(),active=()=>true){"
+        ],
+        [
+          "  if(after.size!==ordered.length",
+          "  const moves=ordered.filter(a=>a.only222||!before.has(a.x.f.path)&&paths222(a.x.m).some(p=>p!==path))\n  if(moves.length&&!await ask(core.app,'Transferir obras?',moves.map(a=>moveText222(rows,a.x.m,path)).join('\\n\\n')))return null\n  await checkGroups222(core,rows,[path,...moves.flatMap(a=>paths222(a.x.m))])\n  if(!active())throw conflict()\n  if(after.size!==ordered.length"
+        ],
+        [
+          "   if(previous&&next&&String(previous.m.volume",
+          "   if(String(old.title||old.titulo||x.f.basename)!==String(x.m.title||x.f.basename)||String(format124(old.format||old.midia)||'')!==String(x.m.format||''))throw conflict()\n   if(previous&&next&&!next.only222&&String(previous.m.volume"
+        ],
+        [
+          "changeLink22(updated,path,next?.volume)",
+          "changeLink22(updated,path,next?.volume,next?.only222)"
+        ],
+        [
+          "   if(v.getAbstractFileByPath(key)!==x.f||v.getAbstractFileByPath(path)!==group.f)",
+          "   if(!active()||v.getAbstractFileByPath(key)!==x.f||v.getAbstractFileByPath(path)!==group.f)"
+        ],
+        [
+          "   const total=await writeLinks22(core,group,original,selected)",
+          "   if(group.f.path!==path)throw Error('A coleção mudou. Reabra a seleção.')\n   const total=await writeLinks22(core,group,original,selected,rows,()=>d.modalEl.isConnected&&group.f.path===path)\n   if(total===null){\n    selected.splice(0,selected.length,...original.map(v=>({x:v.source22||v,volume:String(v.m.volume||'')})))\n    render();return\n   }"
+        ],
+        [
+          "selected.some((s,i)=>original[i]?.f.path",
+          "selected.some((s,i)=>s.only222||original[i]?.f.path"
+        ],
+        [
+          "!x.m.collection&&volumes22(group.m,selected.map(a=>a.x).concat(x))",
+          "volumes22(x.m,[])"
+        ],
+        [
+          "selected.every((a,j)=>+a.volume===j+1)&&!volumes22(group.m,selected.map(a=>a.x))",
+          "selected.every((a,j)=>+a.volume===j+1&&!volumes22(a.x.m,[]))"
+        ],
+        [
+          "  const other=m.collection&&m.collection!==path?titleByPath.get(m.collection):''",
+          "  const other=paths222(m).filter(p=>p!==path).map(p=>titleByPath.get(p)||p).join(', ')"
+        ],
+        [
+          "  if(arrange){\n   control(row,'chevron-up'",
+          "  if(arrange){\n   if(extra22(m).length&&paths222(m).includes(path)){\n    const keep=control(row,'check-check','Manter só aqui · '+title,'keep222',()=>{selected[i].only222=!selected[i].only222;render()})\n    keep.setAttribute('aria-pressed',String(!!selected[i].only222))\n   }\n   control(row,'chevron-up'"
+        ],
+        [
+          ".picker22 .sections22 button[aria-pressed=true]",
+          ".picker22 .keep222[aria-pressed=true],.picker22 .sections22 button[aria-pressed=true]"
+        ],
+        [
+          "b.collection||b.phExample161||g.phExample161",
+          "b.collection||extra22(b).length||b.phExample161||g.phExample161"
+        ],
+        [
+          "b.collection||b.phExample161||['title'",
+          "b.collection||extra22(b).length||b.phExample161||['title'"
+        ],
+        [
+          "let picker21,auto21={value:m.animeAuto21",
+          "let only222=false,reset222,options222\n let picker21,auto21={value:m.animeAuto21"
+        ],
+        [
+          " volume=formField(b,'Volume',m.volume);",
+          " volume=formField(b,'Volume',m.volume);\n options222=options22\n const prior222=m.collection||'',order222=m.volume||''\n let keep222\n if(f&&extra22(m).length&&prior222){\n  const heading222=group.parentElement.firstElementChild\n  heading222.empty()\n  heading222.createEl('span',{text:'Coleção'})\n  keep222=button(heading222,'Manter só aqui',e=>{\n   e.preventDefault();only222=!only222\n   keep222.setAttribute('aria-pressed',String(only222));keep222.classList.toggle('ph-selected',only222)\n  })\n  keep222.addClass('keep222')\n  keep222.style.cssText='margin-left:4px!important;padding:1px 4px!important;height:auto!important;min-height:0!important;font-size:11px!important;white-space:normal!important'\n  keep222.setAttribute('aria-pressed','false')\n }\n const pick222=()=>{\n  only222=false\n  if(keep222){\n   keep222.style.setProperty('display',group.value===prior222?'inline-flex':'none','important')\n   keep222.classList.remove('ph-selected')\n   keep222.setAttribute('aria-pressed','false')\n  }\n  if(!f)return\n  const ref=extra22(m).find(a=>a.path===group.value)\n  volume.value=group.value===prior222?order222:ref?ref.volume||'':!group.value?m.priorVolume22||'':volumes22({format:format.value},[])?order222:''\n  if(group.value&&group.value!==prior222&&!ref&&volume.value&&members22(options222,group.value).some(x=>String(x.m.volume||'')===volume.value))volume.value=''\n }\n group.addEventListener('change',pick222)\n reset222=()=>{group.value=prior222;group.dispatchEvent(new Event('change',{bubbles:true}));this.persist?.()}"
+        ],
+        [
+          " submit.disabled=true;\n try{\n if(this.conflict",
+          " submit.disabled=true;\n const initial222=snapshot22(m)\n try{\n if(this.conflict"
+        ],
+        [
+          " if(work&&group.value){\n const rows=core.rows(),g=",
+          " const link222=work&&(only222||group.value!==(m.collection||'')||!f&&group.value)\n const transfer222=link222&&f&&paths222(m).length\n if(transfer222){\n  const target222=group.value\n  if(!await ask(this.app,target222?'Transferir obra?':'Retirar da coleção?',moveText222(options222,m,target222))){reset222();return}\n  if(group.value!==target222)throw Error('A seleção mudou. Revise antes de confirmar.')\n }\n if(link222){\n  if(!c.isConnected||f&&(v.getAbstractFileByPath(f.path)!==f||await v.read(f)!==src))throw Error('A obra mudou. Reabra a ficha.')\n  await checkGroups222(core,options222,[...paths222(m),group.value])\n }\n if(work&&group.value){\n const rows=core.rows(),g="
+        ],
+        [
+          " if(extra22(m).some(a=>a.path===group.value))throw Error('Essa obra já está nessa coleção. Edite a ordem em Organizar.')",
+          " if(link222&&(!g||g.m.type!=='collection'||f&&!!g.m.phExample161!==!!m.phExample161))throw Error('Confira a coleção de destino.')"
+        ],
+        [
+          " picker21.refresh21();screenSave21(m,picker21.value,picker21.auto21)",
+          " if(link222){\n  if(!initial222.collection&&initial222.volume!=null&&String(initial222.volume)!=='')m.priorVolume22=initial222.volume\n  delete m.additionalCollections22\n  if(!group.value)delete m.priorVolume22\n }\n picker21.refresh21();screenSave21(m,picker21.value,picker21.auto21)"
+        ],
+        [
+          " }catch(e){submit.disabled=false;new Notice(e.message)}finally{submit.disabled=false}",
+          " }catch(e){if(work)restore22(m,initial222);submit.disabled=false;new Notice(e.message)}finally{submit.disabled=false}"
+        ],
+        [
+          "['Uma obra em duas coleções',()=>{",
+          "['Transferência de coleção',()=>{"
+        ],
+        [
+          "  const saved=members22([row],'A')[0]?.m.volume==='2'&&members22([row],'B')[0]?.m.volume==='1'\n  changeLink22(m,'B',null)\n  return saved&&m.collection==='A'&&m.volume==='2'&&!extra22(m).length&&m.status==='Pausado'\n",
+          "  return !members22([row],'A').length&&members22([row],'B')[0]?.m.volume==='1'&&!extra22(m).length&&m.status==='Pausado'\n }],\n ['Estante · vínculo principal',()=>{\n  const x={m:{type:'work',collection:'A',volume:'1',additionalCollections22:[{path:'B',volume:'3'}]}}\n  const shelf=expand22([x],()=>({m:{type:'collection'}}),true)\n  return shelf.length===1&&shelf[0]===x&&members22([x],'B')[0]?.m.volume==='3'\n }],\n ['Coleções · escolha de vínculo anterior',()=>{\n  const m={collection:'A',volume:'1',additionalCollections22:[{path:'B',volume:'3'}],priorVolume22:'7'}\n  changeLink22(m,'B',4)\n  if(m.collection!=='A'||extra22(m)[0]?.volume!=='4')return false\n  changeLink22(m,'B',4,true)\n  if(m.collection!=='B'||m.volume!=='4'||extra22(m).length)return false\n  changeLink22(m,'B',null)\n  return !m.collection&&m.volume==='7'&&!m.priorVolume22\n"
+        ],
+        [
+          "const languages666={pt:'Português',en:'Inglês',es:'Espanhol',ja:'Japonês',fr:'Francês',de:'Alemão',it:'Italiano',ko:'Coreano',zh:'Chinês',other:'Outro'}\n",
+          "const languages666={\n pt:'Português',en:'Inglês',es:'Espanhol',ja:'Japonês',fr:'Francês',de:'Alemão',it:'Italiano',ko:'Coreano',zh:'Chinês',\n ar:'Árabe',bn:'Bengali',bg:'Búlgaro',ca:'Catalão',hr:'Croata',da:'Dinamarquês',sk:'Eslovaco',sl:'Esloveno',fi:'Finlandês',el:'Grego',he:'Hebraico',hi:'Hindi',hu:'Húngaro',id:'Indonésio',ga:'Irlandês',is:'Islandês',la:'Latim',ms:'Malaio',nl:'Neerlandês',no:'Norueguês',fa:'Persa',pl:'Polonês',ro:'Romeno',ru:'Russo',sr:'Sérvio',sv:'Sueco',th:'Tailandês',ta:'Tâmil',cs:'Tcheco',tr:'Turco',uk:'Ucraniano',ur:'Urdu',vi:'Vietnamita',other:'Outro'\n}\nconst aliases222=new Map()\nfor(const [code,label] of Object.entries(languages666)){\n aliases222.set(code,code)\n aliases222.set(label.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase(),code)\n}\nfor(const words of [\n 'pt por portuguese ptbr','en eng english','es spa spanish castelhano castilian','ja jpn japanese 日本語','fr fra fre french','de deu ger german deutsch','it ita italian',\n 'ko kor korean 한국어','zh zho chi cmn chinese mandarin mandarim 中文','ar ara arabic','bn ben bengali','bg bul bulgarian','ca cat catalan','hr hrv croatian',\n 'da dan danish','sk slk slo slovak','sl slv slovenian','fi fin finnish','el ell gre greek','he heb hebrew','hi hin hindi','hu hun hungarian','id ind indonesian',\n 'ga gle irish','is isl ice icelandic','la lat latin','ms msa may malay','nl nld dut dutch holandes','no nor nob nno nb nn norwegian','fa fas per persian farsi',\n 'pl pol polish','ro ron rum romanian','ru rus russian русский','sr srp serbian','sv swe swedish','th tha thai','ta tam tamil','cs ces cze czech checo','tr tur turkish',\n 'uk ukr ukrainian','ur urd urdu','vi vie vietnamese'\n]){\n const [code,...aliases]=words.split(' ')\n for(const a of aliases)aliases222.set(a,code)\n}\nfunction langCode222(raw){\n if(Array.isArray(raw)){\n  const codes=new Set(raw.map(langCode222))\n  return codes.size===1?[...codes][0]:''\n }\n if(raw&&typeof raw==='object')return langCode222(raw.iso_639_1||raw.iso_639_2||raw.code||raw.name)\n const text=folded(raw).normalize('NFC').replaceAll('_','-').replace(/\\s+/g,' ')\n if(!text)return ''\n if(aliases222.has(text))return aliases222.get(text)\n if(/^[a-z]{2,3}(?:-[a-z]{4})?(?:-[a-z]{2}|-\\d{3})?$/.test(text))return aliases222.get(text.split('-')[0])||''\n if(/^(?:portugues|portuguese) (?:brasileiro|do brasil|de portugal|\\((?:brasil|brazil|portugal)\\))$|^brazilian portuguese$/.test(text))return 'pt'\n if(/^(?:english|ingles) \\((?:us|uk|eua|united states|united kingdom)\\)$/.test(text))return 'en'\n return ''\n}\nfunction marked222(m){return !!m?.language&&m.languageAuto222===m.language}\nfunction print222(format){return ['Literatura','Quadrinhos'].includes(categoryOf(format))}\nfunction candidate222(raw){const code=langCode222(raw);return code==='other'?'':code}\nfunction detected222(m,hint){\n if(m.languageAmbiguous222||hint?.languageAmbiguous222)return ''\n const hit=hint&&typeof hint==='object'&&!Array.isArray(hint)?hint.language:hint\n if(hit)return candidate222(hit)\n const print=print222(m.format)||!m.format&&!!(m.isbn||m.publisher)\n if(m.idioma)return candidate222(m.idioma)\n if(!print&&(m.originalLanguage||m.original_language))return candidate222(m.originalLanguage||m.original_language)\n const given=print?m.editionLanguage||m.languageCode:m.languageCode\n if(given)return candidate222(given)\n if(m.format==='Audiolivro'||['Música','Vídeos','Podcasts'].includes(categoryOf(m.format))){\n  if(m.audioLanguage||m.narrationLanguage)return candidate222(m.audioLanguage||m.narrationLanguage)\n }\n // Neither platform, subtitles nor supported language lists identify the original audio.\n if(!print)return ''\n if(m.textLanguage||m.bookLanguage)return candidate222(m.textLanguage||m.bookLanguage)\n const id=isbnBR(m.isbn)\n if(id&&gleipnir634.some(([isbn])=>isbn===id))return 'en'\n if(!id&&brWords(volume150(m.title||'').collection||m.title)==='gleipnir'&&/kodansha/i.test(m.publisher||''))return 'en'\n // A registration group alone identifies the ISBN agency, not the edition's language.\n const pub=brWords(m.publisher).replace(/^editora /,'')\n if(/^978(?:65|85)/.test(id)&&/^(?:jbc|panini(?: brasil)?|newpop|darkside(?: books)?|pipoca (?:e )?nanquim|intrinseca|aleph|grupo record|record|antofagica|companhia das letras|companhia das letrinhas|todavia|tabula|sextante|rocco|suma|suma de letras|devir brasil|globo livros|l pm|harpercollins brasil)$/.test(pub))return 'pt'\n if(/^(?:978[01]|9798)/.test(id)&&/^(?:viz(?: media)?|kodansha (?:usa|comics)|yen press|seven seas(?: entertainment)?|dark horse(?: comics)?|vertical comics|square enix manga books)$/.test(pub))return 'en'\n return ''\n}\nfunction edition666(m={}){\n if(m.language)return langCode222(m.language)\n return detected222(m)\n}\nfunction group666(m={},vs=[]){\n if(m.language&&!marked222(m))return langCode222(m.language)\n if(m.languageAmbiguous222||vs.some(x=>x.m.languageAmbiguous222))return ''\n const families=new Set([m,...vs.map(x=>x.m)].map(x=>x.format).filter(Boolean).map(f=>print222(f)&&f!=='Audiolivro'?'print':f==='Audiolivro'?'audio':'other'))\n if(families.size>1)return ''\n const codes=new Set(vs.map(x=>edition666(x.m)).filter(Boolean))\n if(codes.has('other'))return ''\n const own=detected222(m)\n if(own)codes.add(own)\n if(codes.size!==1)return codes.size||vs.length?'':langCode222(m.language)\n return [...codes][0]\n}\nfunction inherited222(rows,path,cache){\n if(cache?.has(path))return cache.get(path)\n const parent=rows.find(x=>x.f?.path===path&&x.m.type==='collection')?.m\n const members=members22(rows,path),items=[parent,...members.map(x=>x.m)].filter(Boolean)\n const publishers=new Set(items.map(x=>brWords(x.publisher)).filter(Boolean))\n const codes=new Set(items.map(x=>edition666(x)).filter(Boolean))\n const incompatible=items.some(x=>x.languageAmbiguous222||x.format&&(!print222(x.format)||x.format==='Audiolivro'))\n const info={code:!incompatible&&codes.size===1&&publishers.size<=1?[...codes][0]:'',publishers}\n cache?.set(path,info)\n return info\n}\nfunction language222(m={},rows=[],path='',hint=null,cache=null){\n if(m.language&&!marked222(m))return langCode222(m.language)\n if(m.languageAmbiguous222||hint?.languageAmbiguous222)return ''\n const direct=detected222(m,hint)\n if(m.type==='collection'){\n  const base=direct?{...m,language:direct,languageAuto222:direct,editionLanguage:direct}:m\n  return group666(base,members22(rows,path))\n }\n const cached=marked222(m)?langCode222(m.language):''\n if(direct||cached)return cached||direct\n // Only editions of written works share a default. An adaptation can have different audio.\n if(!m.collection||m.format&&!print222(m.format)||m.format==='Audiolivro')return ''\n const shared=inherited222(rows,m.collection,cache),pub=brWords(m.publisher)\n if(pub&&shared.publishers.size&&!shared.publishers.has(pub))return ''\n return candidate222(shared.code)\n}\nfunction work666(m,rows){return language222(m,rows)}\nfunction saveLanguage222(m,selected,code,ambiguous=false){\n if(selected){m.language=selected;delete m.languageAuto222;delete m.languageAmbiguous222;return}\n if(ambiguous)m.languageAmbiguous222=true\n else delete m.languageAmbiguous222\n const auto=ambiguous?'':candidate222(code)\n if(auto)m.language=m.languageAuto222=auto\n else {delete m.language;delete m.languageAuto222}\n}\nfunction languageSelect222(area,m){\n const selected=marked222(m)?'':String(m.language||'')\n const options=[['','Automático'],...Object.entries(languages666)]\n if(selected&&!Object.hasOwn(languages666,selected))options.push([selected,languages666[langCode222(selected)]||selected])\n return formField(area,'Idioma',selected,options)\n}\nfunction languageEditor222(area,seed,read,rows,path=''){\n const field=languageSelect222(area,seed)\n const stamp=()=>{\n  const a=read(),id=isbnBR(a.isbn)\n  return JSON.stringify([a.title,a.format,id||a.isbn,print222(a.format)&&!id?a.publisher:''].map(folded))\n }\n let evidence={key:stamp(),code:marked222(seed)?candidate222(seed.language):'',mixed:!!seed.languageAmbiguous222}\n field.hint222=()=>evidence.key===stamp()?evidence:null\n field.auto222=()=>{\n  const hint=field.hint222()\n  const m={...read(),language:'',languageAuto222:'',languageAmbiguous222:!!hint?.mixed}\n  return language222(m,rows(),path,hint?.code)\n }\n field.refresh222=()=>{\n  const code=field.auto222()\n  field.options[0].textContent=code?'Auto · '+languages666[code]:'Automático'\n }\n field.apply222=(raw,mixed=false)=>{\n  if(!field.value)evidence={key:stamp(),code:candidate222(raw),mixed:!!mixed}\n  field.refresh222()\n }\n field.restore222=h=>{\n  if(h&&typeof h==='object'&&h.key===stamp())evidence=h\n  field.refresh222()\n }\n field.save222=target=>saveLanguage222(target,field.value,field.auto222(),!!field.hint222()?.mixed)\n return field\n}\nfunction importLanguage222(m,rows,group){\n const target=group?.f.path||m.target22||''\n return language222({...m,type:'work',collection:target},group&&!rows.includes(group)?[...rows,group]:rows)\n}\n"
+        ],
+        [
+          "function edition666(m){\n if(m.language)return m.language\n const id=isbnBR(m.isbn)\n if(id&&gleipnir634.some(([isbn])=>isbn===id))return 'en'\n if(!id&&brWords(volume150(m.title).collection||m.title)==='gleipnir'&&/kodansha/i.test(m.publisher||''))return 'en'\n return ''\n}\nfunction group666(m,vs){\n if(m.language)return m.language\n const codes=new Set(vs.map(x=>edition666(x.m)).filter(Boolean))\n return codes.size===1?[...codes][0]:codes.size?'':edition666(m)\n}\nfunction work666(m,rows){\n if(m.language||!m.collection)return edition666(m)\n const parent=rows.find(x=>x.f.path===m.collection&&x.m.type==='collection')\n return parent?.m.language||edition666(m)||group666(parent?.m||{},members22(rows,m.collection))\n}\n",
+          ""
+        ],
+        [
+          "const lang=String(code||'').trim().toLowerCase().split(/[-_]/)[0]",
+          "const lang=langCode222(code)"
+        ],
+        [
+          "const languageGroups668=new Map()\nconst workMark668=(host,m)=>{\n let code=m.language\n if(!code&&m.collection){\n const group=lookup(m.collection)?.m\n if(!languageGroups668.has(m.collection))languageGroups668.set(m.collection,group666(group||{},members22(works,m.collection)))\n code=group?.language||edition666(m)||languageGroups668.get(m.collection)\n }\n languageMark668(host,code||edition666(m))\n}\n",
+          "const languageGroups668=new Map()\nconst workMark668=(host,m)=>languageMark668(host,language222(m,all,'',null,languageGroups668))\n"
+        ],
+        [
+          "if(q.language==='en'&&q.kind!=='author'){",
+          "if(q.language==='en'&&q.kind!=='author'&&print222(q.format)){"
+        ],
+        [
+          "(q.language==='en'?'português ou inglês':'português')",
+          "(q.language==='en'&&print222(q.format)?'português ou inglês':'português')"
+        ],
+        [
+          "fields:{title,format,author,publisher,isbn,release,get currentTotal()",
+          "fields:{title,format,author,publisher,isbn,release,language,get currentTotal()"
+        ],
+        [
+          "fields:{title,format,author,release,publisher,isbn,get currentTotal()",
+          "fields:{title,format,author,release,publisher,isbn,language,get currentTotal()"
+        ],
+        [
+          "   picker21.refresh21();cover.set('');this.persist?.()",
+          "   language?.apply222(item.language,item.languageAmbiguous222)\n   picker21.refresh21();cover.set('');this.persist?.()"
+        ],
+        [
+          " const inherited=()=>{const rows=core.rows()\n return work?work666({title:title.value,collection:group.value,publisher:publisher.value,isbn:isbn.value},rows.filter(x=>x.f.path!==f?.path)):group666({title:title.value,publisher:publisher.value},f?members22(rows,f.path):[])}\n language=formField(area,'Idioma',m.language||'',[['','Automático'],...Object.entries(languages666)])\n",
+          " const current222=()=>({...m,type:work?'work':'collection',title:title.value,format:format.value,creator:author.value,publisher:publisher.value,isbn:isbn?.value,release:launch(release?.value),collection:group?.value})\n const rows222=()=>core.rows().filter(x=>x.f.path!==f?.path)\n language=languageEditor222(area,m,current222,rows222,f?.path)\n"
+        ],
+        [
+          " const label=()=>{const code=inherited();language.children[0].textContent=code?'Auto · '+languages666[code]:'Automático'}\n for(const el of [group,isbn,title,publisher,language].filter(Boolean))el.addEventListener('change',label)\n label()\n",
+          " for(const el of [group,isbn,title,author,format?.element??format,publisher,release,language].filter(Boolean)){\n  el.addEventListener('change',language.refresh222)\n  el.addEventListener('input',language.refresh222)\n }\n language.refresh222()\n"
+        ],
+        [
+          "repeat,pin,owned,wish,art:cover?.value",
+          "repeat,pin,owned,wish,languageHint222:language?.hint222(),art:cover?.value"
+        ],
+        [
+          " picker21?.refresh21()\n locked=!!t.locked;",
+          " picker21?.refresh21()\n language?.restore222(t.languageHint222)\n locked=!!t.locked;"
+        ],
+        [
+          "language:language.value,title:title.value,creator:author.value",
+          "language:language.value||language.auto222(),languageAuto222:'',title:title.value,creator:author.value"
+        ],
+        [
+          "language:work666({language:language.value,collection:group.value,title:title.value,publisher:publisher.value,isbn:isbn.value},core.rows().filter(x=>x.f.path!==f?.path))",
+          "language:language.value||language.auto222(),languageAuto222:''"
+        ],
+        [
+          " if(language){if(language.value)m.language=language.value;else delete m.language}",
+          " if(language)language.save222(m)"
+        ],
+        [
+          " return {title,isbn,author,format,...(platform?{platform}:{}),",
+          " const language=langCode222(get('idioma','idioma da edicao','lingua','language','language code','languagecode','idioma original','original language'))\n return {title,isbn,author,format,...(language?{language}:{}),...(platform?{platform}:{}),"
+        ],
+        [
+          " group={m:meta,f:{path:await create('Coleções',m.collection,writeDoc(meta,''))}};",
+          " const members222=items.filter(i=>brWords(i.collection)===brWords(m.collection)).map(i=>({m:i}))\n const code222=group666(meta,members222)\n if(code222&&members222.every(x=>edition666(x.m)===code222))saveLanguage222(meta,'',code222)\n group={m:meta,f:{path:await create('Coleções',m.collection,writeDoc(meta,''))}};"
+        ],
+        [
+          " const language22=m.language||edition666(m)||group?.m?.language",
+          " const language22=importLanguage222(m,rows,group)"
+        ],
+        [
+          " if(m.language)x.language=m.language",
+          " saveLanguage222(x,marked222(m)?'':m.language,language22,m.languageAmbiguous222)"
+        ],
+        [
+          " const b=row(area,'1fr 1fr');field(b,'isbn','ISBN');m.release=",
+          " const b=row(area,'1fr 1fr');const isbn222=field(b,'isbn','ISBN');m.release="
+        ],
+        [
+          " const hint=small(area,'','var(--mint)')\n function update(){\n screenSave21",
+          " const read222=()=>{\n  const found=m.collection?groupsByTitle22(rows,m.collection,m.format):[]\n  return {...m,type:'work',collection:m.target22||(found.length===1?found[0].f.path:'')}\n }\n const language222field=languageEditor222(row(area,'1fr'),m,read222,()=>rows)\n master(language222field,'select')\n for(const field of [title21,author174,publisher32,isbn222,fmt,collection,language222field])for(const event of ['input','change'])field.addEventListener(event,language222field.refresh222)\n const hint=small(area,'','var(--mint)')\n function update(){\n language222field.refresh222()\n screenSave21"
+        ],
+        [
+          " if(!x&&!batch&&!seriesMode)warmImport22(m)",
+          " if(!x&&!batch&&!seriesMode)warmImport22(m,language222field.value||language222field.auto222())"
+        ],
+        [
+          " async function save(again){\n if(gameKey202",
+          " async function save(again){\n language222field.save222(m)\n if(gameKey202"
+        ],
+        [
+          "function avMerge22(out,a,b){",
+          "function sourceLanguage222(value){\n const raw=[value].flat(Infinity).filter(v=>v!=null&&(typeof v!=='string'||v.trim()))\n if(!raw.length)return {}\n const codes=new Set(raw.map(v=>langCode222(typeof v?.key==='string'?v.key.replace(/^\\/languages\\//,''):v)))\n const language=[...codes][0]\n return codes.size===1&&language&&language!=='other'?{language}:{language:'',languageAmbiguous222:true}\n}\nfunction mergeLanguage222(rows){\n if(rows.some(x=>x?.languageAmbiguous222))return {language:'',languageAmbiguous222:true}\n return sourceLanguage222(rows.map(x=>x?.language))\n}\nfunction wikiLanguage222(e){\n // P364 se refere ao idioma original. Um valor ausente declarado também pode\n // indicar uma obra sem falas. Nesse caso, não assumir o idioma de outro catálogo.\n const claims=(e.claims?.P364||[]).filter(c=>c.rank!=='deprecated')\n const iso={Q5146:'pt',Q750553:'pt',Q1860:'en',Q1321:'es',Q5287:'ja',Q150:'fr',Q188:'de',Q652:'it',Q9176:'ko',Q7850:'zh',Q9192:'zh',Q727694:'zh',\n  Q13955:'ar',Q9610:'bn',Q7918:'bg',Q7026:'ca',Q6654:'hr',Q9035:'da',Q9058:'sk',Q9063:'sl',Q1412:'fi',Q9129:'el',Q9288:'he',Q1568:'hi',Q9067:'hu',\n  Q9240:'id',Q9142:'ga',Q294:'is',Q397:'la',Q9237:'ms',Q7411:'nl',Q9043:'no',Q25167:'no',Q25164:'no',Q9168:'fa',Q809:'pl',Q9110:'ro',Q7737:'ru',\n  Q9299:'sr',Q9027:'sv',Q9217:'th',Q5885:'ta',Q9056:'cs',Q256:'tr',Q8798:'uk',Q1617:'ur',Q9199:'vi'}\n return sourceLanguage222(claims.map(c=>iso[c.mainsnak?.datavalue?.value?.id]||'und'))\n}\nfunction avMerge22(out,a,b){\n Object.assign(out,mergeLanguage222([a,b]))"
+        ],
+        [
+          "   h.author=join([meta.director].flat())",
+          "   Object.assign(h,mergeLanguage222([h,sourceLanguage222(meta.language)]))\n   h.author=join([meta.director].flat())"
+        ],
+        [
+          "meta:{title:names[0],wdId22:e.id",
+          "meta:{...(videogame?{}:wikiLanguage222(e)),title:names[0],wdId22:e.id"
+        ],
+        [
+          "meta:{title:b.title,isbn:code,publisher:b.publisher",
+          "meta:{title:b.title,isbn:code,publisher:b.publisher,...sourceLanguage222(b.language)"
+        ],
+        [
+          "meta:{audioId22:'libri:'+b.id",
+          "meta:{audioId22:'libri:'+b.id,...sourceLanguage222(b.language)"
+        ],
+        [
+          "meta:{tv174:b.id,imdb22:b.externals?.imdb",
+          "meta:{tv174:b.id,imdb22:b.externals?.imdb,...sourceLanguage222(b.language)"
+        ],
+        [
+          "meta:{title:b.name,imdb22:b.imdb_id||b.id",
+          "meta:{title:b.name,imdb22:b.imdb_id||b.id,...sourceLanguage222(b.language)"
+        ],
+        [
+          "add({title:b.title,author:b.authors?.join('; '),isbn,publisher:b.publisher",
+          "add({title:b.title,author:b.authors?.join('; '),isbn,publisher:b.publisher,...sourceLanguage222(b.language)"
+        ],
+        [
+          "meta:{title:b.title,author:b.authors?.join('; '),isbn,publisher:b.publisher",
+          "meta:{title:b.title,author:b.authors?.join('; '),isbn,publisher:b.publisher,...sourceLanguage222(b.language)"
+        ],
+        [
+          "meta:{title:id===ed?.cover_i?ed.title:b.title,author:b.author_name",
+          "meta:{...(id===ed?.cover_i?sourceLanguage222(ed.language):{}),title:id===ed?.cover_i?ed.title:b.title,author:b.author_name"
+        ],
+        [
+          "add({title:e.title||w.title,author:w.author_name",
+          "add({...sourceLanguage222(e.languages??e.language),title:e.title||w.title,author:w.author_name"
+        ],
+        [
+          "return {title:b.title,isbn:id,publisher:b.publisher,author:credit220",
+          "return {...sourceLanguage222([b.language,b.idioma]),title:b.title,isbn:id,publisher:b.publisher,author:credit220"
+        ],
+        [
+          "{subtitle:field('Subtítulo'),categories:x.categories}",
+          "{subtitle:field('Subtítulo'),categories:x.categories,...sourceLanguage222([x.Idioma,x['Idioma da edição'],x['Idioma do livro']])}"
+        ],
+        [
+          "field('Data de publicação'),field('Quantidade de páginas'))",
+          "field('Data de publicação'),field('Quantidade de páginas'),null,0,sourceLanguage222(x.attributes?.filter(a=>/^idioma(?: da edição| do livro)?$/i.test(a.name)).flatMap(a=>a.terms?.map(t=>t.name)||[])))"
+        ],
+        [
+          " const total=Number(b.number_of_pages)\n if(!Number.isSafeInteger(total)||total<1||total>99999)return []\n return [{source:'Open Library',meta:{title:b.title,isbn:id,publisher:b.publishers?.[0],total}}]",
+          " const pages=Number(b.number_of_pages),total=Number.isSafeInteger(pages)&&pages>0&&pages<=99999?pages:undefined\n const lang=sourceLanguage222(b.languages??b.language)\n if(!total&&!lang.language&&!lang.languageAmbiguous222)return []\n return [{source:'Open Library',meta:{title:b.title,isbn:id,publisher:b.publishers?.[0],total,...lang}}]"
+        ],
+        [
+          "  if(b&&m&&isbnBR(m.isbn)===b.isbn&&samePrint220(b.title,m.title)&&Number(m.total)!==b.total)m.total=undefined",
+          "  if(b&&m&&isbnBR(m.isbn)===b.isbn&&samePrint220(b.title,m.title)){\n   if(b.total&&Number(m.total)!==b.total)m.total=undefined\n   Object.assign(m,mergeLanguage222([m,b]))\n  }"
+        ],
+        [
+          "const verifying220=!code&&m.isbn&&m.total?checkPages220(m.isbn):null",
+          "const verifying220=!code&&m.isbn&&(m.total||!m.language&&!m.languageAmbiguous222)?checkPages220(m.isbn):null"
+        ],
+        [
+          "!guard220&&!id&&id30&&m.total&&brWords(q)",
+          "!guard220&&!id&&id30&&(m.total||!m.language&&!m.languageAmbiguous222)&&brWords(q)"
+        ],
+        [
+          "['title','publisher','author','total','release'].every(k=>x[k]===candidate[k])",
+          "['title','publisher','author','total','release','language','languageAmbiguous222'].every(k=>x[k]===candidate[k])"
+        ],
+        [
+          "return {title:best.title,author,publisher,total,release}",
+          "return {title:best.title,author,publisher,total,release,...mergeLanguage222(ordered.filter(x=>x===best||samePrint220(x.title,best.title)))}"
+        ],
+        [
+          " for(const k of Object.keys(merge))if(!base[k]&&merge[k])base[k]=merge[k]",
+          " Object.assign(base,mergeLanguage222([base,merge]))\n for(const k of Object.keys(merge))if(k!=='language'&&!base[k]&&merge[k])base[k]=merge[k]"
+        ],
+        [
+          " if(avFormat22(format))avMerge22(same,best,extra)",
+          " if(avFormat22(format))avMerge22(same,best,extra)\n else if(best.audioId22&&best.audioId22===extra.audioId22)Object.assign(same,mergeLanguage222([best,extra]))"
+        ],
+        [
+          "row.meta.author,row.meta.publisher,row.meta.release,+row.meta.total",
+          "row.meta.author,row.meta.publisher,languages666[row.meta.language],row.meta.release,+row.meta.total"
+        ],
+        [
+          "...(seed.language?{language:seed.language}:{}),...(steamId?",
+          "...(seed.language?{language:seed.language}:hit.languageAmbiguous222?{languageAmbiguous222:true}:hit.language&&(!seed.isbn||isbnBR(seed.isbn)===isbnBR(hit.isbn))?{language:hit.language,languageAuto222:hit.language}:{}),...(steamId?"
+        ],
+        [
+          "publisher:company32,isbn:'ISBN',total:'Páginas',art:'Capa'",
+          "publisher:company32,isbn:'ISBN',language:'Idioma',total:'Páginas',art:'Capa'"
+        ],
+        [
+          " if(key==='total'&&unit(info.format)!=='Páginas')continue",
+          " if(key==='total'&&unit(info.format)!=='Páginas')continue\n if(key==='language'&&(!input||input.value||!languages666[value]||item.meta.languageAmbiguous222))continue"
+        ],
+        [
+          "text:label+' · '+value+(key==='author'&&item.meta.original31",
+          "text:label+' · '+(key==='language'?languages666[value]:value)+(key==='author'&&item.meta.original31"
+        ],
+        [
+          " const apply=f=>{for(const e of use)if(e.input)e.input.value=e.key==='release'?",
+          " const lang=use.find(e=>e.key==='language')\n const oldISBN=info.fields.isbn?.value?.trim()\n if(lang&&oldISBN&&!use.some(e=>e.key==='isbn')&&(!isbnBR(oldISBN)||isbnBR(oldISBN)!==isbnBR(item.meta.isbn)))return new Notice('O idioma pertence a outra edição. Confira o ISBN ou desmarque o idioma.')\n const apply=f=>{for(const e of use)if(e.input&&e.key!=='language')e.input.value=e.key==='release'?"
+        ],
+        [
+          " if(use.some(e=>e.key!=='art'))info.selectedGame202?.(item.meta)\n info.persist();d.close();done(f)}",
+          " if(use.some(e=>e.key!=='art'))info.selectedGame202?.(item.meta)\n const input=info.fields.language\n if(!input?.value){\n  if(lang)input?.apply222?.(lang.value)\n  else if(item.meta.languageAmbiguous222&&use.some(e=>e.key!=='art'))input?.apply222?.('',true)\n }\n info.persist();d.close();done(f)}"
+        ],
+        [
+          " return missing\n }\n const idx=authors177(rows.filter",
+          " if(!String(m.language??'').trim())missing.push('idioma')\n return missing\n }\n const idx=authors177(rows.filter"
+        ],
+        [
+          " const recount=()=>info.setText(rows.length+(rows.length===1?' ficha':' fichas')+' · '+errors+(errors===1?' alerta':' alertas'))",
+          " const recount=()=>{\n  const n=errors-[...jobs].filter(j=>j.langReview222).length\n  info.setText(rows.length+(rows.length===1?' ficha':' fichas')+' · '+n+(n===1?' alerta':' alertas'))\n }"
+        ],
+        [
+          " filterText.value=view211.q||''",
+          " const languageFilter222=filterMode.createEl('option',{value:'Idiomas',text:'Idiomas'})\n const review222=button(summary,'Idiomas',()=>{\n  if(busy||!ready)return\n  filterText.value='';filterMode.value='Idiomas';filterMode.onchange()\n })\n review222.style.cssText='margin-top:4px;font-size:12px'\n review222.style.setProperty('display','none','important')\n filterText.value=view211.q||''"
+        ],
+        [
+          "  switch(filterMode.value){\n   case 'Automáticos'",
+          "  if(filterMode.value==='Idiomas')return !!j.lang222\n  if(j.langReview222)return false\n  switch(filterMode.value){\n   case 'Automáticos'"
+        ],
+        [
+          " filterRow.hidden=!ready||!jobs.size;filterText.disabled=filterMode.disabled=busy",
+          " const langs222=[...jobs].filter(j=>j.lang222).length,reviews222=[...jobs].filter(j=>j.langReview222).length\n const base222=jobs.size-reviews222\n languageFilter222.textContent='Idiomas'+(langs222?' · '+langs222:'')\n review222.setText('Idiomas a conferir · '+langs222);review222.disabled=busy\n review222.style.setProperty('display',ready&&reviews222&&filterMode.value!=='Idiomas'?'inline-flex':'none','important')\n filterRow.hidden=!ready||!jobs.size;filterText.disabled=filterMode.disabled=busy"
+        ],
+        [
+          " batch.style.display=ready&&jobs.size?'flex':'none'",
+          " batch.style.display=ready&&jobs.size&&(base222||filterMode.value==='Idiomas')?'flex':'none'"
+        ],
+        [
+          " count.setText(!total?'Sem resultados':n+' / '+total+(total!==jobs.size?' visíveis':''))\n solve.setText(busy?'Parar':n?'Resolver seleção':total!==jobs.size?'Resolver visíveis':'Resolver tudo')",
+          " const subset222=filterMode.value==='Idiomas'||total!==base222\n count.setText(!total?'Sem resultados':n+' / '+total+(subset222?' visíveis':''))\n solve.setText(busy?'Parar':n?'Resolver seleção':subset222?'Resolver visíveis':'Resolver tudo')"
+        ],
+        [
+          " jobs.add(job)\n const profile21=by.get(f?.path)?.m",
+          " jobs.add(job)\n const profile21=by.get(f?.path)?.m\n if(!img&&!person&&['work','collection'].includes(job.kind)&&text.startsWith('Falta preencher · ')&&text.split(' · ')[1].split(', ').includes('idioma')){\n  job.lang222=true\n  job.langOnly222=text==='Falta preencher · idioma'\n  job.langReview222=job.langOnly222&&!language222(profile21,rows,f.path)\n  if(job.langReview222&&filterMode.value!=='Idiomas')row.hidden=true\n }"
+        ],
+        [
+          " Object.assign(job,{run:toggle,resolve:repair33})\n async function repair33(bulk){",
+          " Object.assign(job,{run:toggle,resolve:repair33})\n if(job.lang222){\n  const m=entry170.m\n  const online=type==='work'&&!m.languageAmbiguous222&&(\n   avFormat22(m.format)&&m.format!=='Jogo'&&(avYear22(m)||avIds22(m).some(Boolean))||\n   m.format==='Audiolivro'&&m.release||unit(m.format)==='Páginas'&&!!(isbnBR(m.isbn)||m.publisher&&m.creator)\n  )\n  if(job.langReview222&&!online){\n   toggle.remove();delete job.run;delete job.resolve\n   detail.setText(text+' · Revisão manual')\n  }\n  button(actions,'Idioma',()=>{\n   if(busy||!ready||!jobs.has(job))return\n   const dlg=new Modal(core.app),host=dlg.contentEl\n   utility618(dlg);dlg.titleEl.setText(name)\n   const select=formField(host,'Idioma','',[['','Selecione'],...Object.entries(languages666)])\n   select.style.cssText='display:block;width:100%;margin-top:6px'\n   const foot=host.createDiv({cls:'ph-foot'})\n   button(foot,'Cancelar',()=>dlg.close())\n   const save=button(foot,'Salvar idioma',async()=>{\n    if(busy||!root.isConnected||!jobs.has(job)||!Object.hasOwn(languages666,select.value))return\n    const manual=select.value\n    dlg.close();stopped=false;lock(true);solve.disabled=true\n    try{await repair33(false,manual)}finally{lock(false);core.refresh()}\n   },true)\n   select.onchange=()=>save.disabled=!select.value;select.onchange();dlg.open()\n  })\n }\n async function repair33(bulk,manual222=''){"
+        ],
+        [
+          " const patch={},title=m.title||f.basename,id=isbnBR(m.isbn),authors=creators682(m)",
+          " const patch={},title=m.title||f.basename,id=isbnBR(m.isbn),authors=creators682(m)\n const languageDue222=job.lang222&&!String(m.language??'').trim()\n const local222=languageDue222&&!manual222?language222(m,rows,path170):''\n let hint222='',conflicting222=false,partialReason222=''\n const offer222=()=>{\n  if(!languageDue222||manual222||conflicting222)return\n  const code=language222({...m,...patch,language:''},rows,path170,hint222)\n  if(hint222&&(local222&&hint222!==local222||code!==hint222))return\n  if(code&&code!=='other'&&Object.hasOwn(languages666,code))patch.language=patch.languageAuto222=code\n }"
+        ],
+        [
+          "'original','cover','language']){",
+          "'original','cover','language','languageAuto222','languageAmbiguous222','idioma','editionLanguage','originalLanguage','original_language','languageCode','textLanguage','bookLanguage','narrationLanguage','audioLanguage','additionalCollections22']){"
+        ],
+        [
+          " if(missing.includes('volumes')){",
+          " if(manual222){\n  if(!languageDue222||!Object.hasOwn(languages666,manual222))throw conflict21\n  patch.language=manual222\n }else if(job.langOnly222&&local222){\n  offer222()\n }else if(missing.includes('volumes')){"
+        ],
+        [
+          " const norm=x=>brWords(x).split(' ').sort().join(' ')||folded(x)\n const printed21=",
+          " try{\n const norm=x=>brWords(x).split(' ').sort().join(' ')||folded(x)\n const printed21="
+        ],
+        [
+          "&&['total de páginas','capa','lançamento','ISBN'].some(k=>missing.includes(k))",
+          "&&(job.langOnly222||['total de páginas','capa','lançamento','ISBN'].some(k=>missing.includes(k)))"
+        ],
+        [
+          " if(av22&&hits.length>1){",
+          " const langs222=new Set(hits.filter(h=>!av22||avRelation22({...m,title},h)>0).map(h=>langCode222(h.language)).filter(c=>c&&c!=='other'))\n if(av22&&hits.length>1){"
+        ],
+        [
+          " if(missing.includes('título')&&clean(unique('title')||''))patch.title=unique('title')",
+          " if(languageDue222&&!shared34&&type==='work'&&((printed21||id)&&ids.size===1||av22&&m.format!=='Jogo'||m.format==='Audiolivro')){\n  conflicting222=langs222.size>1||hits.some(h=>h.languageAmbiguous222)\n  if(langs222.size===1)hint222=[...langs222][0]\n }\n if(missing.includes('título')&&clean(unique('title')||''))patch.title=unique('title')"
+        ],
+        [
+          " }catch(e){if(e===conflict21)throw e}\n }\n }\n if(!active())return\n if(!Object.keys(patch).length)throw Error('Sem dados seguros para preencher. Confira a ficha pela seta.')",
+          " }catch(e){if(e===conflict21)throw e}\n }\n }catch(e){\n  if(e===conflict21||!active()||!local222)throw e\n  // Guardar o idioma local mesmo se os demais dados exigirem revisão.\n  partialReason222=e.message\n  for(const k of Object.keys(patch))delete patch[k]\n }\n offer222()\n }\n if(!active())return\n if(!Object.keys(patch).length)throw Error(job.langOnly222?'Não foi possível confirmar o idioma.':'Sem dados seguros para preencher. Confira a ficha pela seta.')"
+        ],
+        [
+          " verifyRepair21(data)\n if(patch.format)data.category=categoryOf(patch.format)",
+          " verifyRepair21(data)\n if(patch.language&&!manual222&&(m.collection||type==='collection')){\n  const current222=core.rows().filter(x=>!x.m.phExample161)\n  const candidate222={...m,...patch,language:'',languageAuto222:''}\n  if(language222(candidate222,current222,path170,hint222)!==patch.language)throw conflict21\n }\n if(patch.language)saveLanguage222(data,manual222,patch.language)\n if(patch.format)data.category=categoryOf(patch.format)"
+        ],
+        [
+          " const next={...m,...patch}\n entry170.m=next",
+          " const next={...m,...patch}\n if(patch.language)saveLanguage222(next,manual222,patch.language)\n entry170.m=next"
+        ],
+        [
+          " if(fresh)stamp.setText('Salvo · '+name+' · falta '+left.join(', '))",
+          " if(fresh){\n  if(partialReason222){\n   const pending222=[...jobs].find(j=>j.row===fresh)\n   if(pending222)pending222.detail.setText(pending222.issue.reason+' · '+partialReason222)\n  }\n  stamp.setText('Salvo · '+name+' · falta '+left.join(', '))\n }"
+        ],
+        [
+          "  if(active()&&!raw33.some(safe)&&m.original&&typeof m.original==='string'&&words1710(m.original)!==words1710(title)){\n   raw33=await lookup33(search150({...seed,title:m.original},true,active,false,true),19500)\n  }",
+          "  const alt222=[m.original,...(Array.isArray(m.aliases)?m.aliases:[])].find(t=>typeof t==='string'&&t.trim()&&words1710(t)!==words1710(title))\n  if(active()&&alt222&&(!raw33.some(safe)||job.langOnly222&&!raw33.some(h=>safe(h)&&avRelation22({...m,title},h)>0&&langCode222(h.language)))){\n   const extra222=await lookup33(search150({...seed,title:alt222},true,active,false,true),19500)\n   raw33=raw33.some(safe)?[...raw33,...extra222]:extra222\n  }"
+        ],
+        [
+          "'steamAppId','original','cover','language','languageAuto222'",
+          "'steamAppId','original','aliases','imdb22','wdId22','cover','language','languageAuto222'"
+        ],
+        [
+          " const same=(a,b)=>a.path===b.path&&a.reason===b.reason&&(!a.fields||!b.fields||a.fields===b.fields)",
+          " const reasonKey222=i=>String(i.reason||'').replace(/^(Falta preencher · .+), idioma$/,'$1')\n const same=(a,b)=>a.path===b.path&&reasonKey222(a)===reasonKey222(b)&&(!a.fields||!b.fields||a.fields===b.fields)"
+        ],
+        [
+          "count634:b.attributes.status==='completed'?b.attributes.lastVolume:'',",
+          "publication222:b.attributes.status==='ongoing'?'ongoing':b.attributes.status==='completed'?'ended':'',count634:b.attributes.status==='completed'?countPub222(b.attributes.lastVolume):0,latest222:countPub222(cover?.volume),"
+        ],
+        [
+          "function groups634(seed,hits){",
+          "function countPub222(value){\n const n=String(value??'').trim()\n return /^\\d{1,5}$/.test(n)&&+n>0&&+n<=10000?+n:0\n}\nfunction groups634(seed,hits){"
+        ],
+        [
+          " const v=volume150(h.title),name=h.collection||v.collection||h.title",
+          " const v=volume220(h.title),name=h.collection||v.collection||h.title"
+        ],
+        [
+          " g.hits.push(h);g.max=Math.max(g.max,+v.volume||0)\n const count=h.count634||h.title.match(/\\(de (\\d+)\\)$/i)?.[1]\n if(+count>0)g.count=+count",
+          " g.hits.push(h)\n g.max=Math.max(g.max,countPub222(v.volume),countPub222(h.volume),countPub222(h.latest222))"
+        ],
+        [
+          " const first=k=>g.hits.find(h=>h[k])?.[k]||''\n return {...g,author:first('author')",
+          " const first=k=>g.hits.find(h=>h[k])?.[k]||''\n const ongoing=g.hits.some(h=>h.publication222==='ongoing')\n const ended=g.hits.some(h=>h.publication222==='ended')\n const finals=new Set(g.hits.filter(h=>h.publication222==='ended').map(h=>countPub222(h.count634)).filter(Boolean))\n const final=!ongoing&&finals.size===1?[...finals][0]:0\n return {...g,publication222:ongoing&&ended?'':ongoing?'ongoing':ended?'ended':'',count:final>=g.max?final:0,author:first('author')"
+        ],
+        [
+          " if(!kod&&alive()&&!hits.some(h=>h.count634)){",
+          " if(!kod&&alive()&&!hits.some(h=>h.publication222)){"
+        ],
+        [
+          " const name=seed.isbn?volume150(hits[0]?.title).collection:seed.title",
+          " const name=seed.isbn?volume220(hits[0]?.title).collection:volume220(seed.title).collection||seed.title"
+        ],
+        [
+          " for(const x of extra)if(x.meta?.count634&&brMatch(x.meta.title,name))hits.push(import178({...x.meta,url:x.url,format:'Mangá'}))",
+          " for(const x of extra)if(x.meta?.publication222&&brWords(x.meta.title)===brWords(name))hits.push(import178({...x.meta,url:x.url,format:'Mangá'}))"
+        ],
+        [
+          " const total=formField(fields,'Volumes',String(existing?.m.total||groupSize||g.count||g.max||''))\n total.inputMode='numeric';total.disabled=!!existing?.m.total||!!g.kod\n if(g.kod)total.value='14'",
+          " const manual222=brWords(groupName)===brWords(g.name)?countPub222(groupSize):0\n const final222=existing?countPub222(existing.m.total)||g.kod&&g.count||0:g.kod?g.count:manual222||g.count||0\n const statePub222=existing&&!g.kod?existing.m.publication222:final222?'ended':g.publication222\n const prior222=existing?inventory(existing.m,members22(core.rows(),existing.f.path)).end:0\n const total=formField(fields,'Importar até',String(final222||Math.max(g.max||0,prior222)||''))\n total.inputMode='numeric'"
+        ],
+        [
+          " const size=+total.value\n if(!Number.isInteger(size)||size<1||size>10000)return new Notice('Confira o total de volumes.')",
+          " const size=countPub222(total.value)\n if(!size)return new Notice('Informe até qual volume importar.')\n if(g.kod&&size>gleipnir634.length)return new Notice('Confira a edição de Gleipnir.')\n if(final222&&size>final222)return new Notice('O último volume da coleção é o '+final222+'.')"
+        ],
+        [
+          " const vs=linked(),plan=inventory({total:size},vs)\n if(plan.conflict||existing?.m.total&&+existing.m.total!==size)return new Notice('Confira a numeração da coleção existente.')\n if(!plan.blank.length)return new Notice('Todos os volumes já têm ficha.')",
+          " const vs=linked(),plan=inventory({total:Math.max(size,prior222)},vs)\n if(plan.conflict)return new Notice('Confira a numeração da coleção existente.')\n const missing222=plan.blank.filter(n=>n<=size)\n if(!missing222.length)return new Notice('Todos os volumes até o '+size+' já têm ficha.')"
+        ],
+        [
+          "const stamp=()=>JSON.stringify([match().map(x=>[x.f.path,x.m.total])",
+          "const stamp=()=>JSON.stringify([match().map(x=>[x.f.path,x.m.total,x.m.publication222,x.m.through222])"
+        ],
+        [
+          " 'Adicionar à Wishlist os volumes '+ranges(plan.blank)+(g.publisher?",
+          " 'Adicionar à Wishlist os volumes '+ranges(missing222)+(g.publisher?"
+        ],
+        [
+          "const items=plan.blank.map(n=>({title:g.name+' Vol. '+n,volume:String(n),collection:g.name,target22:existing?.f.path,groupTotal:String(size),",
+          "const items=missing222.map(n=>({title:g.name+' Vol. '+n,volume:String(n),collection:g.name,target22:existing?.f.path,groupTotal:final222?String(final222):'',...(statePub222?{publication222:statePub222}:{}),"
+        ],
+        [
+          " if(!g.count&&!existing?.m.total&&!groupSize)small(info,g.max?'Maior volume encontrado. Confira o total.':'Informe o total de volumes.')",
+          " small(info,statePub222==='ended'?'Encerrada'+(final222?' · '+final222+(final222===1?' volume':' volumes'):''):statePub222==='ongoing'?'Em publicação':final222?'Total informado · '+final222:'Sem total final definido')"
+        ],
+        [
+          "const meta={title:m.collection,type:'collection',date:date(),format:m.format};if(m.groupTotal)meta.total=+m.groupTotal",
+          "const meta={title:m.collection,type:'collection',date:date(),format:m.format}\n const setPub222=items.filter(i=>brWords(i.collection)===brWords(m.collection))\n const totalsPub222=new Set(setPub222.map(i=>countPub222(i.groupTotal)).filter(Boolean))\n const ongoingPub222=setPub222.some(i=>i.publication222==='ongoing')\n const endedPub222=totalsPub222.size||setPub222.some(i=>i.publication222==='ended')\n if(totalsPub222.size>1||ongoingPub222&&endedPub222)throw Error('Confira os dados de publicação de '+m.collection+'.')\n if(ongoingPub222)meta.publication222='ongoing'\n if(endedPub222)meta.publication222='ended'\n if(totalsPub222.size){\n  meta.total=[...totalsPub222][0]\n  if(setPub222.some(i=>slot173(i)>meta.total))throw Error('Há uma posição acima do total final de '+m.collection+'.')\n }"
+        ],
+        [
+          "||!plan.blank.length||!m.total||plan.conflict||!vs.length)return",
+          "||!plan.blank.length||plan.conflict||!vs.length)return"
+        ],
+        [
+          "&&+total.value===+m.total&&baseline===signature()",
+          "&&+(total?.value||0)===(+m.total||+m.through222||0)&&baseline===signature()"
+        ],
+        [
+          "if(!alive()||!valid()||brWords(core.meta(x.f).title)!==brWords(title(x)))throw Error('A coleção mudou. Reabra a ficha.')",
+          "if(!alive()||!valid()||await vault160.read(f)!==src||brWords(core.meta(x.f).title)!==brWords(title(x)))throw Error('A coleção mudou. Reabra a ficha.')"
+        ],
+        [
+          "groupTotal=get('volumes','total de volumes','titulos','total de titulos','collectiontotal')",
+          "pub222=brWords(get('publicacao','publication','publication222'))\n const publication222=['ongoing','em publicacao'].includes(pub222)?'ongoing':['ended','encerrada','encerrado','completed'].includes(pub222)?'ended':'',groupTotal=publication222==='ongoing'?'':get('total final','total final de volumes','total final de titulos','total de volumes','total de titulos','collectiontotal','grouptotal')"
+        ],
+        [
+          "collection,groupTotal,volume:get('volume','vol','ordem')",
+          "collection,groupTotal,...(publication222?{publication222}:{}),volume:get('volume','vol','ordem')"
+        ],
+        [
+          "groupTotal:seed.groupTotal||'',suggest:volume.collection",
+          "groupTotal:seed.groupTotal||'',...(!seed.groupTotal&&seed.publication222?{publication222:seed.publication222}:{}),suggest:volume.collection"
+        ],
+        [
+          "size=formField(top,'Total de Volumes',groupSize)",
+          "size=formField(top,'Total final',groupSize)"
+        ],
+        [
+          "field(row(area,'1fr'),'groupTotal','Total de Volumes')",
+          "field(row(area,'1fr'),'groupTotal','Total final')"
+        ],
+        [
+          "if(size215)size215.parentElement.firstElementChild.setText(!volumes22(m,[])?'Total de Títulos':'Total de Volumes')",
+          "if(size215){size215.placeholder='Opcional';if(m.groupTotal)delete m.publication222}"
+        ],
+        [
+          "Capa (HTTPS) e Acervo. Em JSON, use",
+          "Capa (HTTPS), Acervo, Publicação (Em publicação) e Total final. Em JSON, use"
+        ],
+        [
+          "const current209='Em dia'",
+          "const current209='Em dia'\nconst publicationNames222={ongoing:'Em publicação',ended:'Encerrada'}\nfunction latest222(m){\n return m.publication222==='ongoing'&&Number.isSafeInteger(+m.through222)&&+m.through222>0&&+m.through222<=10000?+m.through222:0\n}\nfunction savePublication222(m,state,n){\n delete m.total;delete m.through222;delete m.publication222\n if(Object.hasOwn(publicationNames222,state))m.publication222=state\n if(n)m[state==='ongoing'?'through222':'total']=n\n}\nfunction collectionLimit222(members){\n return members.reduce((n,w)=>Number.isSafeInteger(+w.m.volume)?Math.max(n,+w.m.volume):n,members.length)\n}"
+        ],
+        [
+          " const size=slots.size,total=Math.max(size,max,declared)",
+          " const size=slots.size,total=Math.max(size,max,declared,latest222(m))"
+        ],
+        [
+          " const declared=Number.isSafeInteger(+m.total)&&+m.total>0?+m.total:0",
+          " const declared=m.publication222!=='ongoing'&&Number.isSafeInteger(+m.total)&&+m.total>0?+m.total:0"
+        ],
+        [
+          "release:'',total:selected.length",
+          "release:'',through222:0,total:group.m.total?selected.length:0"
+        ],
+        [
+          "Math.min(10000,Math.max(+m.total||0,0,...map.keys()))",
+          "Math.min(10000,Math.max(+m.total||0,latest222(m),...map.keys()))"
+        ],
+        [
+          "m.total||volumes.length?count215(info209.total,!print22):''",
+          "info209.total?count215(info209.total,!print22):'',Object.hasOwn(publicationNames222,m.publication222)?publicationNames222[m.publication222]:''"
+        ],
+        [
+          " let diaryType176,collectionMode209,language,",
+          " let publication222,diaryType176,collectionMode209,language,"
+        ],
+        [
+          "a.addClass('p11-collection');total=numeric(a,'Volumes',m.total,1);",
+          "a.addClass('p11-collection');a.addClass('pubRow222')\n a.createEl('style',{text:`\n .ph-form .ph-line.p11-collection.pubRow222{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(135px,30%) minmax(86px,20%)!important;align-items:end}\n .ph-form .pubRow222>label{min-width:0}\n @container(max-width:480px){\n .ph-form .ph-line.p11-collection.pubRow222{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}\n .ph-form .pubRow222>label:first-of-type{grid-column:1/-1}}\n `})\n publication222=formField(a,'Publicação',m.publication222||'',[['','—'],...Object.entries(publicationNames222)])\n publication222.addClass('publication222')\n const existing222=f?members22(core.rows(),f.path):[]\n total=numeric(a,'Total final',m.total||latest222(m)||'',1)\n total.max=10000\n publication222.onchange=()=>{\n  const open=publication222.value==='ongoing',print=volumes22({format:format?.value||m.format},existing222)\n  total.parentElement.firstElementChild.setText(open?(print?'Até o volume':'Até o título'):'Total final')\n  total.placeholder=String(open&&collectionLimit222(existing222)||'—')\n }\n publication222.onchange()"
+        ],
+        [
+          "  total.parentElement.firstElementChild.setText(!volumes22({format:format.value||base.format},[])?'Títulos':'Volumes')",
+          "  publication222.onchange()"
+        ],
+        [
+          "const inputs=()=>({diaryType176,collectionMode209,",
+          "const inputs=()=>({publication222,diaryType176,collectionMode209,"
+        ],
+        [
+          " language?.restore222(t.languageHint222)",
+          " publication222?.onchange()\n language?.restore222(t.languageHint222)"
+        ],
+        [
+          " if(k==='collection'&&f&&tally&&members22(core.rows(),f.path).length>tally)return new Notice('O total é menor que a quantidade de obras cadastradas.');",
+          " if(k==='collection'&&f&&tally&&collectionLimit222(members22(core.rows(),f.path))>tally&&publication222.value!=='ongoing')return new Notice('O total final é menor que a última posição cadastrada.')"
+        ],
+        [
+          " m.total=tally;m.summary=summary.value.trim()",
+          " savePublication222(m,publication222.value,publication222.value==='ongoing'&&tally&&f?Math.max(tally,collectionLimit222(members22(core.rows(),f.path))):tally)\n m.summary=summary.value.trim()"
+        ],
+        [
+          " const automatic33=person&&!manualProfile21||text==='Sem sinopse'||f&&['work','collection'].includes(by.get(f.path)?.m.type)&&(text.startsWith('Falta preencher · ')||text==='Capa ausente'||text==='Volumes acima do total')",
+          " const automatic33=person&&!manualProfile21||text==='Sem sinopse'||f&&['work','collection'].includes(by.get(f.path)?.m.type)&&(text.startsWith('Falta preencher · ')||text==='Capa ausente')"
+        ],
+        [
+          " if((type==='work'||type==='collection')&&(text.startsWith('Falta preencher · ')||text==='Capa ausente'||text==='Volumes acima do total')){",
+          " if((type==='work'||type==='collection')&&(text.startsWith('Falta preencher · ')||text==='Capa ausente')){"
+        ],
+        [
+          " const missing=text==='Capa ausente'?['capa']:text==='Volumes acima do total'?['volumes']:text.split(' · ')[1].split(', ')",
+          " const missing=text==='Capa ausente'?['capa']:text.split(' · ')[1].split(', ')"
+        ],
+        [
+          " }else if(missing.includes('volumes')){\n const members=members22(core.rows(),f.path).map(w=>w.m)\n patch.total=Math.max(members.length,...members.map(g=>Number(g.volume)||0))\n if(!Number.isSafeInteger(patch.total)||patch.total<=+m.total)throw Error('Confira os volumes na ficha.')\n }else{",
+          " }else{"
+        ],
+        [
+          "if(m.type==='collection'&&m.total&&members22(rows,f.path).length>m.total)",
+          "if(m.type==='collection'&&m.total&&collectionLimit222(members22(rows,f.path))>m.total)"
+        ],
+        [
+          "Buscar dados ausentes, capas e sinopses, completar autores e ajustar totais de volumes inconsistentes.",
+          "Buscar dados ausentes, capas e sinopses e completar autores."
+        ],
+        [
+          "function detected222(m,hint){",
+          "function detected222(m,hint){\n if(game(m.format))return ''"
+        ],
+        [
+          " if(m.languageAmbiguous222||vs.some(x=>x.m.languageAmbiguous222))return ''",
+          " if(game(m.format)||m.languageAmbiguous222||vs.some(x=>x.m.languageAmbiguous222||game(x.m.format)))return ''"
+        ],
+        [
+          " if(!String(m.language??'').trim())missing.push('idioma')",
+          " if(!String(m.language??'').trim()&&!game(m.format)){\n  const items=m.type==='collection'?members22(rows,f.path):null\n  if(!items||items.length&&!items.some(w=>game(w.m.format))&&new Set(items.map(w=>edition666(w.m)).filter(Boolean)).size<=1)missing.push('idioma')\n }"
+        ],
+        [
+          " if(anime&&screen21(fmt.value))screenSave21(m,'',true)",
+          " if(anime&&screen21(fmt.value))screenSave21(m,'',true)\n const code222=language222(m,pool173)\n if(code222)saveLanguage222(m,'',code222)"
+        ],
+        [
+          " ['Relatório sem caminhos',()=>",
+          " ['Publicação e leitura independentes',()=>{\n  const m={total:2},vs=[1,2].map(volume=>({m:{volume,status:states[1]}}))\n  savePublication222(m,'ongoing',2)\n  if(m.total||collection209(m,vs).status!==current209||inventory(m,vs).conflict)return false\n  vs.push({m:{volume:3,status:states[2]}})\n  if(collection209(m,vs).status!==states[0]||inventory(m,vs).conflict)return false\n  savePublication222(m,'ended',3)\n  vs[2].m.status=states[1]\n  return collection209(m,vs).status===states[1]&&!m.through222\n }],\n ['Idioma original e edição',()=>language222({format:'Anime',originalLanguage:'jpn'})==='ja'&&language222({format:'Livro',language:'pt'},[],'','en')==='pt'&&!language222({format:'Jogo',originalLanguage:'en'},[],'','en')],\n ['Relatório sem caminhos',()=>"
+        ],
+        [
+          "title.value.trim(),false,series,total?.value)",
+          "title.value.trim(),false,series,publication222?.value==='ongoing'?'':total?.value)"
+        ],
+        [
+          " total=numeric(a,'Total final',m.total||latest222(m)||'',1)",
+          " total=numeric(a,'Total final',publicationCount222(m,existing222)||'',1)"
+        ],
+        [
+          "function collectionLimit222(members){",
+          "function publicationCount222(m,members){\n return m.publication222==='ongoing'?Math.max(latest222(m),collectionLimit222(members)):+m.total||0\n}\nfunction collectionLimit222(members){"
+        ],
+        [
+          "+(total?.value||0)===(+m.total||+m.through222||0)",
+          "+(total?.value||0)===publicationCount222(m,vs)"
+        ],
+        [
+          "field.options[0].textContent=code?'Auto · '+languages666[code]:'Automático'",
+          "field.options[0].textContent=game(read().format)?'—':code?'Auto · '+languages666[code]:'Automático'"
+        ],
+        [
+          "const VERSION140='2.2.1'",
+          "const VERSION140='2.2.2'"
+        ],
+        [
+          "Documentação · v2.2.1",
+          "Documentação · v2.2.2"
+        ],
+        [
+          "Diagnóstico · 2.2.1",
+          "Diagnóstico · 2.2.2"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.2.1",
+          "# Histórico de Versões\\n\\n## 2.2.2 · 21/12/2026\\n\\n- **Diagnóstico → Exportar** mostra uma prévia. Copie o texto ou salve um TXT no vault. Você pode limitar a lista aos avisos visíveis ou selecionados e omitir os títulos.\\n- Cada obra fica em uma coleção. Confira a origem e o destino antes de transferir. Na Estante, a obra aparece uma vez. Vínculos antigos ficam preservados até a sua escolha.\\n- Na ficha da coleção, **Da Estante**, **Organizar** e **Em Lote** dividem a mesma linha. O acervo distingue volumes na Wishlist de volumes sem ficha.\\n- **Publicação** separa o andamento editorial do seu progresso. **Importar até** define o intervalo a cadastrar. A coleção pode crescer até que você informe o total final ou ele seja confirmado.\\n- O idioma automático considera a edição para leitura e o idioma original para obras audiovisuais. **Diagnóstico → Idiomas** reúne as revisões. Jogos ficam fora dessa verificação.\\n\\n## 2.2.1"
+        ],
+        [
+          "# Organização · 2.2.1",
+          "# Organização · 2.2.2"
+        ],
+        [
+          "# Guia de uso · 2.2.1",
+          "# Guia de uso · 2.2.2"
+        ],
+        [
+          "# Guia de estilo · 2.2.1",
+          "# Guia de estilo · 2.2.2"
+        ],
+        [
+          "# Testes e manutenção · 2.2.1",
+          "# Testes e manutenção · 2.2.2"
+        ],
+        [
+          "# Verificação · 2.2.1",
+          "# Verificação · 2.2.2"
+        ],
+        [
+          "## Roteiro rápido da 2.2.1",
+          "## Roteiro rápido da 2.2.2"
+        ],
+        [
+          "Na versão 2.1.1 ou 2.2.0, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.2.1, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.2.1.",
+          "reabra para carregar a 2.2.2."
+        ],
+        [
+          "Abra a coleção e toque em **Adicionar da Estante**.",
+          "Abra a coleção e toque em **Da Estante**."
+        ],
+        [
+          "escolha **Adicionar da Estante**.",
+          "escolha **Da Estante**."
+        ],
+        [
+          "Retirar uma obra conserva a ficha, as anotações, o histórico, a avaliação e os demais vínculos. Uma obra pode ter uma posição diferente em cada coleção.",
+          "Retirar uma obra mantém a ficha, as anotações, o histórico e a avaliação.\\n\\nPara mudar de coleção, escolha a obra em **Da Estante** na coleção de destino ou edite o campo **Coleção** da obra. Ao salvar, confira os nomes e confirme a transferência. **Voltar** cancela a troca.\\n\\nNas obras com mais de um vínculo antigo, a Estante usa a coleção principal válida. Para escolher uma única coleção, abra a que deseja manter, toque em **Organizar** e marque o ícone de dois sinais de verificação junto à obra. Salve e confirme. Na edição da obra, **Manter só aqui** conserva a coleção principal."
+        ],
+        [
+          "## Mesmo título em mídias diferentes",
+          "## Publicação e leitura\\n\\nEm **Editar Coleção → Publicação**, escolha **Em publicação** se a série continua saindo. O campo **Até o volume** indica até onde acompanhar a numeração. Ao incluir o próximo volume, a contagem cresce. Quando você termina tudo o que já saiu, a leitura fica **Em dia**. O acervo conta os volumes que você tem.\\n\\nSe a série terminou, selecione **Encerrada** e informe o **Total final** conhecido. O progresso passa para **Concluído** quando você termina o último volume sem deixar lacunas. É possível ter uma publicação encerrada com leitura pendente e volumes ainda na Wishlist. Para grupos pessoais sem situação editorial, deixe **Publicação** em branco.\\n\\nNa importação, **Importar até** indica a última posição a cadastrar. Uma contagem parcial não fecha a coleção. Para corrigir uma importação antiga, troque a publicação para **Em publicação** e salve. As fichas permanecem na coleção.\\n\\n## Mesmo título em mídias diferentes"
+        ],
+        [
+          "Em **Editar Coleção**, escolha o idioma da edição para que os volumes em Automático o acompanhem. Se a coleção estiver em Automático, ela usa o idioma em comum dos volumes identificados. Em acervos mistos, escolha o idioma de cada edição em **Editar Obra**. Uma escolha explícita na obra tem prioridade.",
+          "Em **Automático**, o cadastro usa o idioma da edição identificada para leitura e o idioma original para filmes, séries e animes. O idioma das legendas não interfere. Em leitura, volumes compatíveis podem usar o idioma comum da coleção. Se houver edições diferentes, use o ISBN correspondente. A escolha em **Editar Obra → Idioma** tem prioridade.\\n\\nEm **Diagnóstico → Idiomas**, selecione as fichas e toque em **Resolver seleção**. Para indicar o idioma diretamente use **Idioma**. Sem dados seguros o campo permanece vazio. Jogos ficam fora do preenchimento e da revisão de idiomas."
+        ],
+        [
+          "**Buscar** tenta português primeiro. Para edições em inglês, tenta também inglês se a busca inicial falhar.",
+          "**Buscar** prioriza o idioma da edição em leituras em inglês. Para filmes, séries e animes, as sinopses continuam em português."
+        ],
+        [
+          "## Depois de resolver em lote",
+          "## Compartilhar um diagnóstico\\n\\nAbra **Sistema → Diagnóstico** e aguarde a conferência. Toque em **Exportar**. O relatório completo inclui os avisos adiados e os idiomas em separado. Quando houver um filtro ou uma seleção, escolha o alcance na prévia. Desmarque **Títulos e dados de edição** para omitir também autores, editoras, anos e ISBN.\\n\\nUse **Copiar** para colar o texto na conversa ou **Salvar TXT** para criar um arquivo em `Sistema/Diagnósticos`. Cada gravação cria outro arquivo. Se o dispositivo bloquear a cópia, copie o texto selecionado na prévia. O relatório inclui a versão e os testes locais. Anotações, resenhas e histórico de consumo ficam de fora.\\n\\nPara pedir uma correção, envie o texto na conversa com o passo que gerou o problema e o resultado esperado. O painel não publica o relatório. Se o vault sincroniza, o TXT acompanha os outros arquivos da pasta. Quando houver uma correção disponível no GitHub, use **Sistema → Verificar Atualizações**.\\n\\n## Depois de resolver em lote"
+        ],
+        [
+          "## Seleção de obras",
+          "## Ficha de coleção\\n\\nNa ficha, use três comandos com a mesma largura. Coloque a situação editorial na linha de formato e editora. Mostre os volumes sem ficha e os que estão na Wishlist junto do acervo. Reserve a coluna de progresso para a situação de leitura e a próxima obra. Preserve o tamanho dos cartões da Estante.\\n\\n## Seleção de obras"
+        ],
+        [
+          "Na obra, `collection` e `volume` identificam o vínculo principal e sua posição. `additionalCollections22` guarda os demais caminhos e posições. Ao retirar o vínculo principal, o próximo assume essa função.",
+          "Na obra, `collection` e `volume` identificam a coleção e a posição. `additionalCollections22` conserva vínculos antigos até a confirmação. Na coleção, `publication222` guarda `ongoing` ou `ended`. Para publicações abertas, `through222` guarda o intervalo acompanhado sem limitar novos cadastros."
+        ],
+        [
+          "O modo Automático calcula o idioma sem replicá-lo nas fichas. A escolha do volume tem precedência.",
+          "O modo Automático pode gravar o idioma confirmado junto com `languageAuto222`. A escolha manual no volume tem precedência. No CSV, a coluna **Idioma** identifica a edição. Em **Publicação** use **Em publicação** ou **Encerrada** e reserve **Total final** para quantidades definitivas."
+        ],
+        [
+          "3. Inclua uma obra em duas coleções. Confira os cartões nas abas de mídia, busque o segundo grupo com o agrupamento desligado e verifique que a obra tem um só histórico. Remova um vínculo e verifique o outro.",
+          "3. Selecione uma obra que já está em outra coleção. Cancele a transferência e confira a origem. Repita, confirme e confira a Estante com e sem agrupamento, o histórico e as anotações."
+        ],
+        [
+          "após **Reverificar**.\\n\\n## Roteiro rápido da 2.2.2",
+          "após **Reverificar**.\\n5. Cadastre uma coleção em publicação. Termine os volumes disponíveis e confirme **Em dia**. Inclua outra obra, termine a leitura e informe o total final ao encerrar. Confira **Concluído**.\\n6. Teste um livro traduzido e uma série legendada. Altere o idioma manualmente, salve e reabra. Verifique que um jogo sem idioma fica fora da revisão.\\n7. Exporte a seleção, os visíveis e o relatório completo. Confira a cópia com e sem títulos, um aviso adiado e duas gravações de TXT consecutivas.\\n\\n## Roteiro rápido da 2.2.2"
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes222={\"Changelog\":\"b47284ee92be2c49a8c9febbb1b876975f751a1825bb6a40bcb2adea566e0b60\",\"Organização\":\"6381f2631bf03f05e0fece36019a4dbb222f0326ebaa9ad600d3bfb8736341aa\",\"Guia de uso\":\"2e096552b986e1914078527454088e95c912b111ffd37583f686785ee3806779\",\"Guia de estilo\":\"50dc7754f49261192496686a7502577a4c6b8b92c07f4b3053039f1234046162\",\"Testes e manutenção\":\"850a8f9aef0d59fc91a7d0f57429def34acacee69c743fe9a5af810246982cba\",\"Verificação\":\"e6c1b369ed4bb28c3af4a6e01e54a5b010a9b0404e1b7d73f95525af03931b94\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes221[name],",
+          "![hash,hashes222[name],hashes221[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "ddbd1c81a4db00ca9a850e57cb4b3c3b07002e8999a709cc751628e3d3e65878",
+      "after": "9dfcc48b5e9a7e58c6c017f263b97d672643bb8ec8e55d9694d1f4d9a197e4c3",
+      "edits": [
+        [
+          "2.2.1",
+          "2.2.2"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.7.4** chega pelo instalador da 2.7.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.7.5** chega pelo instalador da 2.7.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Registro Rápido e ChatGPT
 
@@ -15,6 +15,8 @@ Uma obra abandonada conta como concluída para a situação e o progresso da col
 No Diagnóstico, autoria sem vínculo oferece a lixeira com confirmação e nova verificação das referências.
 
 Sem publicação definida, uma coleção fica Concluída quando todas as obras conhecidas estão resolvidas, sem lacunas de cadastro ou total final pendente. Em dia é exclusivo de coleções em publicação: todos os títulos disponíveis devem estar resolvidos; pré-vendas não impedem Em dia. Em coleções sem publicação definida ou encerradas, um título futuro conhecido ainda não resolvido mantém a pendência. Abandonos resolvem a situação, mas são excluídos do numerador e do denominador do progresso visual, inclusive do contador dentro da ficha. Publicação, acervo, cadastro e histórico individual mantêm seus totais. O indicador Concluídos da janela de publicação contabiliza apenas obras realmente concluídas.
+
+As fichas e os cartões de coleções exibem apenas indicadores de acervo, situação e progresso, sem recados redundantes de itens fora do acervo, lacunas de cadastro ou numeração. A conferência de propriedades e vínculos continua no Diagnóstico e na organização/cadastro. Acervo é independente da situação de consumo: uma obra comprada continua no acervo ao ser abandonada; os formatos sem acervo não são contados como adquiridos.
 
 ## Capas e retratos
 
@@ -44,7 +46,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.7.4** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.7.5** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

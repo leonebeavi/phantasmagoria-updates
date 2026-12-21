@@ -1,15 +1,24 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.2.2** chega pelo instalador integrado da 2.2.1. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
+Canal de atualizações do painel para Obsidian. A versão **2.3.0** chega pelo instalador integrado da 2.2.2. Este repositório contém o índice de versões, as atualizações incrementais e a referência do catálogo. As fichas, imagens e anotações pessoais ficam no vault de cada pessoa.
 
 ## Atualizar pelo Obsidian
 
 1. Faça uma cópia do vault, incluindo a pasta oculta `.obsidian`. Aguarde a sincronização terminar e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações**. Confira a versão de destino e toque em **Instalar Atualização → Confirmar**.
 3. Mantenha o aplicativo aberto até a confirmação de instalação. Feche o Obsidian por completo e reabra.
-4. Confira **Sistema → Documentação · v2.2.2**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
+4. Confira **Sistema → Documentação · v2.3.0**. Em **Diagnóstico → Testar Funções**, verifique o resultado. Em versões anteriores, repita o processo para cada etapa oferecida.
 
 O arquivo ZIP que o próprio GitHub oferece em **Code** contém este repositório de distribuição. Para uma primeira instalação, use um vault com o painel e o atualizador já configurados.
+
+## Novidades da 2.3.0
+
+- Toque nas estrelas acima de uma temporada para avaliá-la. A média da obra considera apenas as temporadas avaliadas, com o mesmo peso para cada uma. A nota antiga passa para as temporadas existentes.
+- A primeira abertura aplica correções às fichas compatíveis no próprio aparelho. Uma cópia local das propriedades permite desfazer as correções em **Sistema → Backup e Recuperação**.
+- O Diagnóstico usa dados locais de edição, idioma e sinopse antes da pesquisa online. O lote confere as obras antes das coleções, respeita os adiamentos e mantém as escolhas manuais.
+- O botão **Idiomas** fica na linha da busca. A seleção de idiomas mostra também as fichas com outros campos ausentes.
+
+Aguarde a conferência local antes de editar em outro aparelho. Para desfazer as alterações de metadados desta versão, use **Desfazer correções de fichas**. O comando preserva o corpo da nota e ignora fichas cujas propriedades mudaram depois. O backup de sistema e a recuperação de propriedades têm alcances diferentes. Guarde uma cópia completa do vault.
 
 ## Novidades da 2.2.2
 

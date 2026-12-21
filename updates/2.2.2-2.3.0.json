@@ -1,0 +1,357 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.2.2",
+  "to": "2.3.0",
+  "files": [
+    {
+      "key": "core",
+      "before": "b4df312e709ee51d794d7ea6d2269d635def2beb7fcadfcdd0545a17ac026a83",
+      "after": "3d8f3d76a9ef29119fc0fc7a3fa36665c157b1263d1dcfaf829df2291b0444c5",
+      "edits": [
+        [
+          "function detected222(m,hint){",
+          "// A chave de uma referência audiovisual reúne formato, título e autoria.\n// A tabela guarda somente identificadores bibliográficos e códigos de idioma.\nconst audio230={\"0070b8a50a9629eb6e12fa3a\":\"ja\",\"019a8dddd94f11ee37d7c97f\":\"ja\",\"038403a54eacbc3a90c7ce77\":\"ja\",\"050024e55c9e2b093c746ca0\":\"en\",\"05c51041798f810a15d4dbb6\":\"en\",\"0818404a7fc2aca80edd4439\":\"ja\",\"09940f8cb52f27a88693fc1a\":\"en\",\"0c28f7e3cdfdec3c31b497f4\":\"ja\",\"0ca1bd68cb69bd07551fd369\":\"ja\",\"0e92483b784216bb182dd481\":\"ja\",\"114edab81b185788e3b86a24\":\"en\",\"18eff76e4f8db7faa666a85d\":\"ja\",\"1bf98dc19caac42efbc6437e\":\"ja\",\"205b29c6c73987aa709d6fd5\":\"ja\",\"246fcad8b5c390b9b3e7edf0\":\"en\",\"25b5448060f1d6004d88bf04\":\"ja\",\"2ab9b8d8db404b0ac5e063c9\":\"ja\",\"2d6c970c4c0e441a89d0c9fa\":\"ja\",\"2e617e38773ed1d4c7be650c\":\"ja\",\"2f47bfd81c21652925f4147f\":\"en\",\"31395d56d36b50fe72577baf\":\"ja\",\"31a90a9b1a7e14c9bbc02845\":\"ja\",\"31bc672e9a08662a31d02cb4\":\"ja\",\"320825d5e205eef00541ef98\":\"ja\",\"365664adaab42651cab0a6ae\":\"ja\",\"370d061d48658a8becee1b5e\":\"ja\",\"3cd2838e1fa511ef92f25201\":\"ja\",\"3d5b4a08edb333bdc7c61624\":\"ja\",\"3e1715ca0365e16aa52445c4\":\"ja\",\"3e7b707a6515e29c6c1d03c3\":\"ja\",\"428cd1afdbbcb3e407e0b33f\":\"en\",\"428f28d5ec969217f79525f7\":\"ja\",\"42f9a330976f635c1ab95a97\":\"ja\",\"466681e39cbd7a153b4c58aa\":\"ja\",\"48a30d3642caea5e2708f1f6\":\"ja\",\"4c7c835e69518626603fe514\":\"en\",\"4d87800fbe8ea8f21cdb2914\":\"ja\",\"4fe5fb495fb28e2b0ac337e7\":\"ja\",\"503d40c9ca4de0688619677f\":\"en\",\"514479fb50021167b7607344\":\"en\",\"52362f9320852d6c54cd29b7\":\"es\",\"54855b74a2dc834fe2536931\":\"ja\",\"58270a0e314248d842b264f3\":\"en\",\"5869e73992c4b5b90eea0874\":\"ja\",\"58c0b567c29aa3afe236b338\":\"en\",\"5c069beb6a16d59f3426e596\":\"ja\",\"5d700e9357144073eb850dd5\":\"ja\",\"62945589037aeee5477d8a59\":\"ja\",\"667b4b6c1bdf999f500ee746\":\"en\",\"674eb41621af7511489bcd6a\":\"en\",\"696f5545d54dfe6bf7e94e71\":\"ja\",\"697da03ca136c09d3d5488c7\":\"ja\",\"69e3b1e54ec36867d7b45821\":\"ja\",\"69f11908c0fac0d359ee7e15\":\"ja\",\"6ab0bc059cfae4b8aa39c7dd\":\"ja\",\"6d32ec035531c4fb8b5fb1f2\":\"ja\",\"6e1ebc7fc16c42daf458aa1f\":\"en\",\"6e779ee0b899a8ae877231eb\":\"ja\",\"6edf3da32d130028e137af81\":\"ja\",\"72b1b80927d5f8a665e409c4\":\"ja\",\"757473628850a8498779eb8c\":\"ja\",\"79e3361ab43b37603f5079d7\":\"en\",\"7ccff7d9deb07ae4c028c9ad\":\"en\",\"7ce070ae3832cb9a68923235\":\"en\",\"7dbe5cdeb64b967510638a10\":\"en\",\"7f1f564b45ace4bb0beb2b81\":\"ja\",\"7f60d1199ff3142c3ac790f4\":\"en\",\"8139954997d2c015f9210c1a\":\"ja\",\"8315464fbf050b3c7bf515fe\":\"en\",\"83f66a9bc09c978a98bfa706\":\"ja\",\"85cd406ed322646f88ba9418\":\"ja\",\"878ff7b6165eea3663b0bdfb\":\"en\",\"8913bf3b4a06c6e68f66559f\":\"zxx\",\"8a0ce374c874b5bec8d357b3\":\"en\",\"8b58bc6111a05ec087a40c9d\":\"en\",\"8e122291e0f78ffc9e40b8fa\":\"ja\",\"8e9626f90ff8228f54fe47bf\":\"en\",\"8f86ce6f65dd5bf36ea21c2a\":\"en\",\"9020c1810df1068892e68822\":\"ja\",\"90a4990a585f00ab97f2ea7a\":\"ja\",\"90fa91111ff5f9f9ffe789fa\":\"ja\",\"93ec3a515000fc0329ba1579\":\"en\",\"94ef7637dd2a2f66a18e9913\":\"ja\",\"961ac0961ce8952973fb4a54\":\"ja\",\"9881d5f657f984dc1c434824\":\"ja\",\"98eaae6a7f32bdae9f044557\":\"ja\",\"9a1aa4fed2191194b3772980\":\"ja\",\"a44847d8d19d27a1e87c0902\":\"ja\",\"a55c4e1c99d75dc77f23c740\":\"en\",\"a64b0affd5bf010f9342cdec\":\"ja\",\"a71e9f5b2bf2be69c8db6ad8\":\"en\",\"a7ce514206823e6fa1790cd3\":\"ja\",\"a93acef00ae060815af86a88\":\"ja\",\"aa29d565080e6b648c401220\":\"fr\",\"aa4b4becf7b4d967ce201aa6\":\"ja\",\"ab0f8babb368fd7361363e72\":\"ja\",\"b0f7025bcf5808f453404165\":\"ja\",\"b11c576e7961787ca5ad88fb\":\"ja\",\"b2c9e9bca984d76bafe5e988\":\"ja\",\"b3255125c512358b0801002a\":\"en\",\"b3bf92ca6bfd101542e4446a\":\"en\",\"b456a8ffb60b5df3325223e7\":\"en\",\"b9278c7eb7c133a021912a36\":\"ja\",\"b9e1005553c4166a81b09b1f\":\"ja\",\"ba8f46fbc987c3f805d4eec1\":\"ja\",\"bbec561627b31940a1ba49e9\":\"en\",\"bf7662b1b6ed9751fd06a879\":\"en\",\"c3e972d9cd63b6fc9b60ac7e\":\"ja\",\"c6253abdddfde693941a348b\":\"en\",\"c67f73aafeb762d37a6f66f3\":\"ja\",\"c7c6391ff9fbe68b45cd7c39\":\"en\",\"c9425ce376cf9ca9649b3790\":\"ja\",\"ca6765be645cf0987353033b\":\"en\",\"cc6ecfe08a35fa889198995e\":\"es\",\"ccd122ca72e903d644328f07\":\"ja\",\"cd1de009b85fa1cbaf3b158e\":\"ja\",\"ce26c4b1714e39042588cd05\":\"en\",\"d66b5e8babf125c48efe8551\":\"en\",\"d6efaa46a5338300704b6e44\":\"ja\",\"d7592cadfef6cc5cfb77e9ee\":\"ja\",\"d8449d00d2fdd02878fa9d12\":\"en\",\"d8f5adc1a22fee2c6baf3149\":\"ja\",\"dd408e058ad90b8150ad342f\":\"ja\",\"dd41f1aaf4cd38378e780415\":\"ja\",\"de7d4a53141dec78346d271d\":\"en\",\"deb9b90426c4fcc56029571b\":\"en\",\"deeddeb39d88a51b36c2829f\":\"ja\",\"e0e0052fbc871d214ebc99ad\":\"ja\",\"e5b3eed3cc009829d42451d5\":\"ja\",\"e914768a487e428285e4f28c\":\"ja\",\"e940122fde60099d0ab6c710\":\"en\",\"ee3f64cbf77a7bbe6a25c560\":\"en\",\"ee7fbf97fad4ad6c0fb997fc\":\"ja\",\"efe3b36826985210ce30393c\":\"ja\",\"f0e8cba35a028eb74afe741f\":\"ja\",\"f1b589896e89bd5579e339cf\":\"ja\",\"f6531ef3d27104aabec6f7a6\":\"ja\",\"f699da234fe93a15b28bf9ec\":\"es\",\"f74123da55aa52ef6a9d7771\":\"en\",\"f75b1f6ab363ae5088d2f2a8\":\"ja\",\"fc13bd5ef749eea4aa8ad35a\":\"ja\",\"fe85ebf5d7e63d84f9a0678d\":\"ja\"}\nconst printed230={\"summary\":\"Riko desce ao Abismo à procura da mãe, acompanhada de um robô que perdeu a memória. A cada camada, a maldição que atinge quem tenta subir torna mais distante a possibilidade de voltar para casa.\",\"volumes\":[{\"volume\":1,\"isbn\":\"9788583622246\",\"release\":\"2018-07-06\",\"total\":168,\"summary\":\"Riko vive de catar relíquias na beira do Abismo e sonha em explorar o fundo da cratera como a mãe. Um dia, entre os achados, está um menino de metal sem memória.\"},{\"volume\":2,\"isbn\":\"9788583622253\",\"release\":\"2018-09-22\",\"total\":168,\"summary\":\"Riko e Reg fogem do orfanato rumo ao fundo do Abismo. Com os exploradores de Orth em seu encalço, precisam atravessar uma floresta que cresce de cabeça para baixo.\"},{\"volume\":3,\"isbn\":\"9788583622260\",\"release\":\"2018-11-15\",\"total\":168,\"summary\":\"Longe do abrigo de Ozen, Riko e Reg chegam à quarta camada. Entre as enormes plantas que acumulam água, espreita uma criatura capaz de antecipar cada movimento da dupla.\"},{\"volume\":4,\"isbn\":\"9788583622277\",\"release\":\"2019-07-12\",\"total\":168,\"summary\":\"Riko mal voltou a andar e já quer seguir viagem. Perto da quinta camada, os três viajantes encontram um jardim de flores brancas onde até chegar perto de outro explorador é perigoso.\"},{\"volume\":5,\"isbn\":\"9788583622284\",\"release\":\"2019-09-25\",\"total\":168,\"summary\":\"A única passagem para a sexta camada fica na base de Bondrewd. Enquanto Riko se aproxima de Prushka, filha do explorador, Nanachi tenta descobrir o que ele pretende fazer com Reg.\"},{\"volume\":6,\"isbn\":\"9788583622291\",\"release\":\"2019-11-27\",\"total\":168,\"summary\":\"Na sexta camada, o desaparecimento de uma relíquia leva o grupo a uma vila onde tudo tem um preço, até as partes do próprio corpo.\"},{\"volume\":7,\"isbn\":\"9788583622307\",\"release\":\"2020-02-22\",\"total\":168,\"summary\":\"Riko acorda sozinha e sai à procura dos amigos pelas ruas da vila. Para trazer Nanachi de volta, terá de decidir quanto de si mesma está disposta a entregar.\"},{\"volume\":8,\"isbn\":\"9786586799101\",\"release\":\"2020-10-07\",\"total\":168,\"summary\":\"Nas profundezas da vila, Riko encontra Veco acorrentada. A prisioneira conta como uma expedição em busca da Cidade Dourada chegou ali e o que aconteceu quando a água começou a faltar.\"},{\"volume\":9,\"isbn\":\"9786586799781\",\"release\":\"2022-01-11\",\"total\":160,\"summary\":\"Reg procura Faputa para negociar a liberdade de Nanachi. A princesa tem uma dívida antiga a cobrar dos moradores da vila e se lembra de uma promessa que Reg esqueceu.\"},{\"volume\":10,\"isbn\":\"9788583623106\",\"release\":\"2023-02-10\",\"total\":160,\"summary\":\"Enquanto Reg tenta conter a fúria de Faputa, as defesas da vila cedem. Pelas brechas entram as criaturas da sexta camada, atraídas por presas que até então estavam fora de alcance.\"},{\"volume\":11,\"isbn\":\"9788583624790\",\"release\":\"2024-09-06\",\"total\":148,\"summary\":\"De volta à trilha, o grupo segue rumo à última camada conhecida do Abismo. A descoberta do corpo de um explorador dá a Riko uma pista de quem passou por ali antes deles.\"},{\"volume\":12,\"isbn\":\"9788583627319\",\"release\":\"2026-03-10\",\"total\":144,\"summary\":\"Perto do fim da sexta camada, o grupo recebe um convite para o acampamento da Hail Hex. Srajo suspeita que Riko sirva à Sacerdotisa e exige uma prova de confiança.\"},{\"volume\":13,\"isbn\":\"9788583627302\",\"release\":\"2026-06-26\",\"total\":128,\"summary\":\"Riko e a Hail Hex entram juntos na sétima camada. Quando os sentidos dos exploradores começam a falhar, algo que ninguém consegue ver ataca a expedição.\"},{\"volume\":14,\"isbn\":\"9788583629306\",\"total\":128,\"summary\":\"Uma criatura gigantesca arrasta Nanachi para longe do grupo. Faputa e Yataramar partem em perseguição pelo terreno desconhecido da sétima camada.\"}]}\nfunction audioCode230(m){\n const credit=authorsOf(m.creator||m.author)[0]\n if(!credit||!m.title||!['Anime','Filme','Série','Minissérie','Curta'].includes(m.format))return ''\n const key=[m.format,m.title,credit].map(brWords).join('|')\n return audio230[hash141(key).slice(0,24)]||''\n}\nfunction book230(m){\n if(m.format!=='Mangá'||m.type==='collection'||m.kind==='collection')return null\n const parsed=volume150(m.title),n=+(parsed.volume||m.volume)\n if(!Number.isInteger(n)||n<1||n>printed230.volumes.length||parsed.volume&&m.volume&&+m.volume!==n)return null\n const book=printed230.volumes[n-1],publisher=brWords(m.publisher).replace(/^editora /,'').replace(/ editora$/,'').replace(/ /g,'')\n const title=brWords(parsed.collection||m.title)\n if(title!=='made in abyss'||publisher&&publisher!=='newpop')return null\n const name=brWords(authorsOf(m.creator||m.author)[0])\n if(name&&!['akihito tsukushi','tsukushi akihito'].includes(name))return null\n if(String(m.isbn??'').trim()?isbnBR(m.isbn)!==book.isbn:publisher!=='newpop'||!name)return null\n if(m.language&&langCode222(m.language)!=='pt')return null\n return book\n}\nconst screenGroups230=[\n ['berserk golden age arc',/^berserk (?:the )?golden age arc\\b/,'kentaro miura','Guts vive de vender sua espada até perder um duelo para Griffith. No Bando do Falcão, encontra um lugar entre os mercenários e começa a se perguntar quanto de sua vida está disposto a entregar ao sonho de outro homem.'],\n ['chainsaw man',/^chainsaw man\\b/,'tatsuki fujimoto','Para pagar as dívidas do pai, Denji caça demônios com Pochita, seu único amigo. Quando um pacto une os dois, Denji ganha um coração de motosserra e um emprego em que até seus desejos mais simples têm um preço.'],\n ['made in abyss',/^made in abyss\\b/,'akihito tsukushi','Riko recebe uma mensagem que pode ter vindo da mãe, uma exploradora desaparecida nas profundezas do Abismo. Ao lado de Reg, um menino mecânico sem memória, ela desce por um mundo em que o perigo maior é tentar voltar.']\n]\nfunction catalog230(m,rows=[],path=''){\n if(!m||m.phExample161||m.demo||game(m.format)||m.type&& !['work','obra','collection'].includes(m.type))return {}\n const group=m.type==='collection'||m.kind==='collection'\n if(!group){\n  const audio=audioCode230(m)\n  if(audio)return {language:audio}\n  const b=book230(m)\n  return b?{language:'pt',isbn:b.isbn,total:b.total,release:b.release||'',summary:b.summary}:{}\n }\n const vs=members22(rows,path).map(x=>x.m)\n if(!vs.length)return {}\n const name=brWords(m.title).replace(/ (?:anime(?: collection)?|collection)$/,'')\n if(name==='made in abyss'&&(!m.format||m.format==='Mangá')&&vs.every(x=>book230(x))){\n  return {language:'pt',summary:printed230.summary,publication222:'ongoing'}\n }\n if(vs.some(x=>!screen21(x.format)&&x.format!=='Anime'))return {}\n const entry=screenGroups230.find(([title,pattern,creator])=>name===title&&vs.every(x=>pattern.test(brWords(x.title))&&brWords(authorsOf(x.creator)[0])===creator))\n return entry?{summary:entry[3]}:{}\n}\nfunction fillEdition230(m){\n const b=book230(m)\n if(!b)return\n for(const key of ['isbn','total','release','summary'])if(b[key]&&!String(m[key]??'').trim())m[key]=b[key]\n if(!m.language&&!m.languageAmbiguous222)saveLanguage222(m,'','pt')\n}\nfunction detected222(m,hint){"
+        ],
+        [
+          "vi:'Vietnamita',other:'Outro'",
+          "vi:'Vietnamita',zxx:'Sem diálogos',other:'Outro'"
+        ],
+        [
+          "const tag=lang==='other'?'OUT':lang==='eng'?'EN':lang.toUpperCase()",
+          "const tag=lang==='zxx'?'Sem diálogos':lang==='other'?'OUT':lang==='eng'?'EN':lang.toUpperCase()"
+        ],
+        [
+          " if(!/^[A-Z]{2,3}$/.test(tag))return",
+          " if(lang!=='zxx'&&!/^[A-Z]{2,3}$/.test(tag))return"
+        ],
+        [
+          " if(!print)return ''\n if(m.textLanguage",
+          " if(!print)return m.type==='collection'?'':audioCode230(m)\n if(m.textLanguage"
+        ],
+        [
+          " const id=isbnBR(m.isbn)\n if(id&&gleipnir634",
+          " if(book230(m))return 'pt'\n const id=isbnBR(m.isbn)\n if(id&&gleipnir634"
+        ],
+        [
+          " const key=JSON.stringify(q),prior=summaries625.get(key)",
+          " const local=book230(q)\n if(local)return Promise.resolve({text:local.summary})\n const key=JSON.stringify(q),prior=summaries625.get(key)"
+        ],
+        [
+          " const code222=language222(m,pool173)",
+          " fillEdition230(m)\n const code222=language222(m,pool173)"
+        ],
+        [
+          " if(work&&series(m.format)&&!f&&!m.phExample161){",
+          " if(work&&!f&&!m.phExample161)fillEdition230(m)\n if(work&&series(m.format)&&!f&&!m.phExample161){"
+        ],
+        [
+          " for(const m of items){\n if(check150(m))",
+          " for(const item230 of items){\n const m={...item230};fillEdition230(m)\n if(check150(m))"
+        ],
+        [
+          " const members222=items.filter(i=>brWords(i.collection)===brWords(m.collection)).map(i=>({m:i}))",
+          " const members222=items.filter(i=>brWords(i.collection)===brWords(m.collection)).map(i=>({m:i}))\n if(brWords(meta.title)==='made in abyss'&&members222.length&&members222.every(x=>book230(x.m))){\n  if(!meta.publication222&&!meta.total)meta.publication222='ongoing'\n  meta.summary=printed230.summary\n }"
+        ],
+        [
+          " ['Idioma original e edição',()=>",
+          " ['Áudio de edições diferentes',()=>!group666({format:'Série'},[{m:{format:'Filme',language:'en'}},{m:{format:'Anime',language:'ja'}}])&&!group666({format:'Anime'},[{m:{format:'Anime',language:'ja'}},{m:{format:'Anime'}}])],\n ['Áudio sem diálogo e idioma manual',()=>language222({format:'Filme',originalLanguage:'zxx'})==='zxx'&&language222({format:'Filme',language:'fr',originalLanguage:'en'})==='fr'],\n ['Separação de edições e adaptações',()=>{\n  const m={format:'Mangá',title:'Made in Abyss Vol. 1',creator:'Akihito Tsukushi',publisher:'NewPOP'}\n  return !!book230(m)&&!book230({...m,format:'Anime'})&&!book230({...m,publisher:'Seven Seas'})&&!book230({...m,volume:2})&&!book230({...m,isbn:printed230.volumes[1].isbn})\n }],\n ['Idioma original e edição',()=>"
+        ],
+        [
+          "function animeGroup215(m,vs=[]){",
+          "// Notes are keyed by season number, independent of episode counts and position.\nfunction seasonScores230(m){\n const stored=m.seasonRatings230\n if(stored!=null)return typeof stored==='object'&&!Array.isArray(stored)?{...stored}:{}\n const old=rating170(m.rating)\n return old?Object.fromEntries(seasonStats174(m).rows.map(({id})=>[id,old])):{}\n}\nfunction seasonMean230(scores){\n const values=Object.entries(scores).filter(([id])=>/^[1-9]\\d*$/.test(id)).map(([,v])=>rating170(v)).filter(Boolean)\n return values.length?values.reduce((a,b)=>a+b,0)/values.length:null\n}\nfunction migrateRatings230(m){\n if(!m||m.type&&!['work','obra'].includes(m.type)||!series(m.format||m.midia))return false\n if(m.seasonRatings230==null){\n  if(!rating170(m.rating))return false\n  m.seasonRatings230=seasonScores230(m)\n  return true\n }\n if(typeof m.seasonRatings230!=='object'||Array.isArray(m.seasonRatings230))return false\n const mean=seasonMean230(m.seasonRatings230)\n if((rating170(m.rating)||null)===mean)return false\n m.rating=mean\n return true\n}\nfunction putRatings230(m,changes){\n if(m.seasonRatings230!=null&&(typeof m.seasonRatings230!=='object'||Array.isArray(m.seasonRatings230)))throw Error('Confira as avaliações de temporada na ficha.')\n const scores=seasonScores230(m)\n for(const [id,n] of changes){\n  if(n)scores[id]=n\n  else delete scores[id]\n }\n m.seasonRatings230=scores\n m.rating=seasonMean230(scores)\n m.ratedAt625=m.rating?Date.now():null\n}\nfunction seasonStars230(host,n){\n stars(host,n)\n const row=host.querySelector('.ph-stars')\n row.removeAttribute('aria-label')\n row.setAttribute('aria-hidden','true')\n}\nfunction rateSeasons230(core,f,m,only,keepOpen){\n const d=new Modal(core.app),box=d.contentEl,source=seasonScores230(m)\n const ids=only?[only]:seasonStats174(m).rows.map(r=>r.id)\n const fields=new Map()\n utility618(d);box.addClass('ph-form')\n d.titleEl.setText(only?'Avaliar temporada '+only:'Avaliar temporadas')\n const list=box.createDiv()\n list.style.cssText='display:grid;gap:10px;max-height:55vh;overflow:auto;padding:4px 0 14px;min-width:0'\n for(const id of ids){\n  const group=list.createDiv()\n  group.style.cssText='display:flex;align-items:center;justify-content:'+(only?'center':'space-between')+';gap:4px 9px;flex-wrap:wrap'\n  group.setAttribute('role','group')\n  const name='Temporada '+id+(m.seasonTitles20?.[id]?' · '+m.seasonTitles20[id]:'')\n  if(!only)group.createEl('span',{text:name}).style.cssText='font-size:12px;color:var(--text-muted);overflow-wrap:anywhere'\n  quiet657(group,name)\n  const read=stars(group,source[id],true,false,true)\n  fields.set(id,read)\n  const row=group.querySelector('.ph-stars')\n  row.style.justifyContent='center'\n  const clear=row.lastElementChild\n  clear.setAttribute('aria-live','polite')\n  quietField657(clear,'Limpar nota da temporada '+id)\n  for(const b of [...row.children].slice(0,5)){\n   const label=b.getAttribute('aria-label');b.removeAttribute('aria-label');quiet657(b,label)\n  }\n }\n const foot=box.createDiv({cls:'ph-foot'})\n button(foot,'Cancelar',()=>d.close())\n const save=button(foot,'Salvar',async()=>{\n  if(save.disabled)return\n  const changes=[]\n  for(const [id,read] of fields)if(read()!==(rating170(source[id])||null))changes.push([id,read()])\n  if(!changes.length){d.close();return}\n  save.disabled=true\n  try{\n   await core.app.vault.process(f,raw=>{\n    const {m:now,body}=splitDoc(raw)\n    const live=seasonScores230(now),ids=new Set(seasonStats174(now).rows.map(r=>r.id))\n    if(changes.some(([id])=>!ids.has(id))){\n     // Older files may keep season numbers only in progress entries.\n     for(const {data} of history(body))if(data.u==='Episódios'&&data.season)ids.add(+data.season)\n    }\n    if(!series(now.format)||now.format!==m.format||changes.some(([id])=>!ids.has(id)||rating170(live[id])!==rating170(source[id])))throw Error('A temporada ou a nota mudou. Reabra a ficha.')\n    putRatings230(now,changes)\n    return raw.replace(/^(\\uFEFF?---\\r?\\n)[\\s\\S]*?(\\r?\\n---(?:\\r?\\n|$))/,(_,a,b)=>a+stringifyYaml(now).trimEnd()+b)\n   })\n   keepOpen?.()\n   core.files1?.delete(f.path);d.close();core.refresh()\n  }catch(err){save.disabled=false;new Notice(err.message)}\n },true)\n d.open()\n}\nfunction animeGroup215(m,vs=[]){"
+        ],
+        [
+          "function apply174(m,data,refresh=false){",
+          "function apply174(m,data,refresh=false){\n migrateRatings230(m)"
+        ],
+        [
+          "function sync174(m,entries){",
+          "function sync174(m,entries){\n migrateRatings230(m)"
+        ],
+        [
+          " const entries=history(body).sort(order),view={...m}",
+          " migrateRatings230(m)\n const entries=history(body).sort(order),view={...m}"
+        ],
+        [
+          "originalCreator666=m.creator;this.original=src;this.base=signature(src);",
+          "originalCreator666=m.creator;this.original=src;this.base=signature(src);\n if(f&&(log||work))migrateRatings230(m)"
+        ],
+        [
+          " return {...a,type:({obra:'work'",
+          " const row230={...a,type:({obra:'work'"
+        ],
+        [
+          "date:a.date||a.data}}\n watch24(p){",
+          "date:a.date||a.data}\n if(row230.type==='work')migrateRatings230(row230)\n return row230}\n watch24(p){"
+        ],
+        [
+          "function panel174(root,core,f,m,cached){",
+          "function panel174(root,core,f,m,cached,aggregate230){"
+        ],
+        [
+          "if(series(m.format))panel174(root,this,f,m,cached)",
+          "if(series(m.format))panel174(root,this,f,m,cached,scoreHost.parentElement)"
+        ],
+        [
+          " const panels=new Map()",
+          " const panels=new Map()\n const keepOpen230=()=>{\n  core.open22??=new WeakMap()\n  core.open22.set(f,new Map([...panels].filter(([,panel])=>panel.open).map(([id,panel])=>[id,panel.querySelectorAll('.ep17').length])))\n }\n if(aggregate230)aggregate230.onclick=()=>rateSeasons230(core,f,x,null,keepOpen230)"
+        ],
+        [
+          " const d=box.createEl('details',{cls:'season17 '",
+          " const wrap=box.createDiv({cls:'seasonCard230'})\n const n230=rating170(scores230[r.id])\n const rate=button(wrap,'',()=>rateSeasons230(core,f,x,r.id,keepOpen230))\n rate.addClass('seasonRate230')\n rate.dataset.season=String(r.id)\n rate.setAttribute('aria-haspopup','dialog')\n if(!n230)rate.addClass('unrated230')\n seasonStars230(rate,n230)\n quiet657(rate,'Avaliar temporada '+r.id+(n230?' · '+String(n230).replace('.',',')+' de 5':''))\n const d=wrap.createEl('details',{cls:'season17 '"
+        ],
+        [
+          " const {rows,n,t}=seasonStats174(x)",
+          " const {rows,n,t}=seasonStats174(x)\n const scores230=seasonScores230(x)"
+        ],
+        [
+          ".ph-home .seasons17{display:grid;gap:8px;margin:0 0 18px}",
+          ".ph-home .seasons17{display:grid;gap:18px;margin:0 0 18px;padding-top:5px}\n.ph-home .seasons17 .seasonCard230{position:relative;min-width:0}\n.ph-home .seasons17 .seasonCard230 button.pd-control.seasonRate230{\n --ph-ink:#e1b767;display:grid!important;place-items:center;position:absolute;z-index:2;right:39px;top:0;transform:translateY(-50%);\n width:86px!important;min-width:0!important;height:30px!important;min-height:30px!important;max-height:30px!important;\n border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;background:transparent!important;cursor:pointer;touch-action:manipulation}\n.ph-home .seasonCard230 .seasonRate230 .ph-stars{flex-wrap:nowrap;gap:0!important;margin:0!important;padding:0 3px;background:var(--background-primary,#101010);line-height:1;border-radius:5px;pointer-events:none}\n.ph-home .seasonCard230 .seasonRate230 .ph-stars span{font-size:13px!important;filter:drop-shadow(0 1px 1px #0008)}\n.ph-home .seasonCard230 .seasonRate230.unrated230 .ph-stars span{filter:grayscale(1) brightness(1.25)}\n.ph-home .seasonCard230 .seasonRate230:is(:hover,:focus-visible) .ph-stars span{filter:brightness(1.3)}\n.ph-home .seasonCard230 .seasonRate230:focus-visible .ph-stars{outline:1px solid var(--ph-ink);outline-offset:2px}\n"
+        ],
+        [
+          " const scoreHost=field(ratingBox,'Avaliação',rating170(m.rating)?'':'Avaliar',Y,()=>rate625(this,f,m,false,null,title(x)));\n if(rating170(m.rating))stars(scoreHost,m.rating);",
+          " const multi230=series(m.format),scored230=rating170(m.rating)\n const scoreHost=field(ratingBox,multi230&&scored230?'Média':'Avaliação',scored230?'':'Avaliar',Y,()=>multi230?rateSeasons230(this,f,m):rate625(this,f,m,false,null,title(x)))\n if(multi230){\n  if(scored230)seasonStars230(scoreHost,scored230)\n  quiet657(scoreHost.parentElement,'Avaliar temporadas'+(scored230?' · Média '+String(+scored230.toFixed(2)).replace('.',',')+' de 5':''))\n }else if(scored230)stars(scoreHost,m.rating)"
+        ],
+        [
+          " const controls=row('rating'),rate=controls.createDiv();rate.createEl('span',{text:'Avaliação'});score=stars(rate,m.rating,true);",
+          " const controls=row('rating'),rate=controls.createDiv(),rateLabel230=rate.createEl('span')\n const sn230=+m.season||1\n const draftScores230={work:rating170(m.rating),season:series(m.format)?rating170(seasonScores230(m)[sn230]):rating170(m.rating)}\n let mode230=series(format.value)?'season':'work'\n score=stars(rate,draftScores230[mode230],true)\n const refreshScore230=()=>{\n  const next=series(format.value)?'season':'work'\n  if(next!==mode230){\n   draftScores230[mode230]=score()\n   mode230=next\n   score.set(draftScores230[next])\n  }\n  rateLabel230.setText(next==='season'?'Avaliação · Temporada '+sn230:'Avaliação')\n }"
+        ],
+        [
+          " const checkAcervo=()=>{lib.hidden=",
+          " const checkAcervo=()=>{refreshScore230();lib.hidden="
+        ],
+        [
+          " if(work&&score()!==(rating170(m.rating)||null))m.ratedAt625=score()?Date.now():null",
+          " if(work&&!series(format.value)&&score()!==(rating170(m.rating)||null))m.ratedAt625=score()?Date.now():null"
+        ],
+        [
+          "['season','seasons','seasonPositions','checked22'",
+          "['seasonRatings230','season','seasons','seasonPositions','checked22'"
+        ],
+        [
+          "volume:volume.value.trim(),rating:score(),",
+          "volume:volume.value.trim(),rating:series(format.value)?(m.rating??null):score(),"
+        ],
+        [
+          " if(link222){\n  if(!initial222.collection",
+          " if(series(m.format)){\n  const id=+m.season||1\n  if((rating170(seasonScores230(m)[id])||null)!==score())putRatings230(m,[[id,score()]])\n  else migrateRatings230(m)\n }\n if(link222){\n  if(!initial222.collection"
+        ],
+        [
+          "ratings.filter(r=>r===(i+1)/2).length",
+          "ratings.filter(r=>Math.max(1,Math.round(r*2))===i+1).length"
+        ],
+        [
+          "function stars(host,initial,edit=false,heart=false){",
+          "function stars(host,initial,edit=false,heart=false,quiet230=false){"
+        ],
+        [
+          " row.setAttribute('aria-label',rating?rating+' de 5':'Sem Avaliação');",
+          " if(!quiet230)row.setAttribute('aria-label',rating?rating+' de 5':'Sem Avaliação');"
+        ],
+        [
+          " ['Próximo episódio com lacuna',()=>",
+          " ['Temporadas · nota antiga e nova temporada',()=>{\n  const m={format:'Série',rating:4.5,seasons:{1:6,2:9}}\n  apply174(m,{seasons:{3:2}},true)\n  return m.seasonRatings230?.[1]===4.5&&m.seasonRatings230[2]===4.5&&!m.seasonRatings230[3]&&m.rating===4.5&&!migrateRatings230(m)\n }],\n ['Temporadas · média e remoção de nota',()=>{\n  const m={format:'Anime',seasons:{1:10,2:6,3:4}}\n  putRatings230(m,[[1,3],[3,4.5]])\n  if(m.rating!==3.75||m.seasonRatings230[2])return false\n  putRatings230(m,[[1,null]])\n  if(m.rating!==4.5)return false\n  putRatings230(m,[[3,null]])\n  return m.rating===null&&!migrateRatings230(m)&&!Object.keys(m.seasonRatings230).length\n }],\n ['Próximo episódio com lacuna',()=>"
+        ],
+        [
+          "  job.langReview222=job.langOnly222&&!language222(profile21,rows,f.path)",
+          "  job.langReview222=job.langOnly222\n  if(job.langOnly222)job.local230=!!language222(profile21,rows,f.path)"
+        ],
+        [
+          " const visibleJobs=()=>[...jobs].filter(visible200)",
+          " const visibleJobs=()=>[...jobs].filter(visible200)\n const all230=()=>filterMode.value==='Tudo'&&!filterText.value.trim()\n const extra230=()=>all230()?[...jobs].filter(j=>j.langReview222&&j.local230&&j.resolve):[]"
+        ],
+        [
+          " batch.style.display=ready&&jobs.size&&(base222||filterMode.value==='Idiomas')?'flex':'none'",
+          " const extra=n?0:extra230().length\n batch.style.display=ready&&jobs.size&&(base222||filterMode.value==='Idiomas'||extra)?'flex':'none'\n label.style.setProperty('display',total?'inline-flex':'none','important')"
+        ],
+        [
+          " if(!busy)solve.disabled=!total||manual33===(n||total)",
+          " if(!busy)solve.disabled=!extra&&(!total||manual33===(n||total))"
+        ],
+        [
+          " const subset222=filterMode.value==='Idiomas'||total!==base222\n count.setText(!total?'Sem resultados':n+' / '+total+(subset222?' visíveis':''))",
+          " const subset222=!all230()||total!==base222\n count.setText([total?n+' / '+total+(subset222?' visíveis':''):extra?'':'Sem resultados',extra?(extra===1?'1 idioma local':extra+' idiomas locais'):''].filter(Boolean).join(' + '))"
+        ],
+        [
+          " const targets=subset.length?subset:visibleJobs()\n const list=targets.filter(j=>j.resolve)",
+          " const localOnly230=subset.length?[]:extra230()\n const targets=subset.length?subset:[...visibleJobs(),...localOnly230]\n // As obras alimentam o idioma da coleção. A sinopse usa a edição já atualizada.\n const rank230=j=>(j.kind==='collection'?2:0)+(j.issue.reason==='Sem sinopse'?1:0)\n const list=targets.filter(j=>j.resolve).sort((a,b)=>rank230(a)-rank230(b))"
+        ],
+        [
+          "list.length+' alerta(s) com correção automática. Buscar dados ausentes, capas e sinopses e completar autores. Resultados ambíguos ficam pendentes.'",
+          "list.length+(list.length===1?' correção automática.':' correções automáticas.')+(localOnly230.length?' Inclui '+localOnly230.length+(localOnly230.length===1?' idioma disponível localmente.':' idiomas disponíveis localmente.'):'')+' Buscar apenas dados ausentes. Resultados ambíguos ficam pendentes.'"
+        ],
+        [
+          "  const online=type==='work'&&!m.languageAmbiguous222&&(\n   avFormat22(m.format)&&m.format!=='Jogo'&&(avYear22(m)||avIds22(m).some(Boolean))||\n   m.format==='Audiolivro'&&m.release||unit(m.format)==='Páginas'&&!!(isbnBR(m.isbn)||m.publisher&&m.creator)\n  )\n  if(job.langReview222&&!online){",
+          "  const eligible230=x=>x.type==='work'&&!x.languageAmbiguous222&&!game(x.format)&&(\n   avFormat22(x.format)&&(avYear22(x)||avIds22(x).some(Boolean))||\n   x.format==='Audiolivro'&&x.release||unit(x.format)==='Páginas'&&!!(isbnBR(x.isbn)||x.publisher&&x.creator)\n  )\n  const online=eligible230(m)||type==='collection'&&!m.languageAmbiguous222&&members22(rows,f.path).some(w=>!w.m.language&&eligible230(w.m))\n  if(job.langReview222&&!job.local230&&!online){"
+        ],
+        [
+          " const patch={},title=m.title||f.basename,id=isbnBR(m.isbn),authors=creators682(m)",
+          " const patch={},title=m.title||f.basename,authors=creators682(m)\n const known230={}\n if(!manual222&&type==='work'&&unit(m.format)==='Páginas'&&!job.langOnly222){\n  const entry=catalog230(m,rows,path170)||{},n=Number(entry.total),isbn=isbnBR(entry.isbn),d=launch(entry.release)\n  if((!m.isbn||isbnBR(m.isbn)&&(!isbn||isbnBR(m.isbn)===isbn))&&(!m.total||!n||+m.total===n)&&\n    (!m.release||!d||launch(m.release).startsWith(d)||d.startsWith(launch(m.release)))&&\n    (!m.language||!entry.language||langCode222(m.language)===langCode222(entry.language))){\n   if(missing.includes('total de páginas')&&Number.isSafeInteger(n)&&n>=Math.max(1,+m.position||0))known230.total=n\n   if(missing.includes('lançamento')&&d&&validLaunch(d)&&d<=date())known230.release=d\n   if(missing.includes('ISBN')&&isbn&&!rows.some(x=>x.f!==f&&x.m.type==='work'&&isbnBR(x.m.isbn)===isbn))known230.isbn=isbn\n  }\n }\n const id=isbnBR(m.isbn)||known230.isbn"
+        ],
+        [
+          " const seed={title,isbn:m.isbn,author:authors.join('; '),format:m.format}",
+          " const seed={title,isbn:m.isbn||known230.isbn,author:authors.join('; '),format:m.format}"
+        ],
+        [
+          " }else if(job.langOnly222&&local222){\n  offer222()\n }else{",
+          " }else if(missing.every(k=>k==='idioma'?!!local222:k==='total de páginas'?!!known230.total:k==='lançamento'?!!known230.release:k==='ISBN'?!!known230.isbn:false)){\n  Object.assign(patch,known230)\n  offer222()\n }else if(job.langOnly222&&(type==='collection'||job.local230)){\n  throw Error(type==='collection'?'Confira primeiro os idiomas das obras desta coleção.':'A ficha mudou. Reverifique o diagnóstico.')\n }else{"
+        ],
+        [
+          "  if(e===conflict21||!active()||!local222)throw e\n  // Guardar o idioma local mesmo se os demais dados exigirem revisão.\n  partialReason222=e.message\n  for(const k of Object.keys(patch))delete patch[k]\n }\n offer222()",
+          "  if(e===conflict21||!active()||!local222&&!Object.keys(known230).length)throw e\n  partialReason222=e.message\n  for(const k of Object.keys(patch))delete patch[k]\n }\n Object.assign(patch,known230)\n offer222()"
+        ],
+        [
+          " verifyRepair21(data)\n if(patch.language&&!manual222",
+          " verifyRepair21(data)\n if(known230.isbn&&core.rows().some(x=>x.f.path!==path170&&x.m.type==='work'&&isbnBR(x.m.isbn)===known230.isbn))throw conflict21\n if(patch.language&&!manual222"
+        ],
+        [
+          " const result=await lookup33(find625(current33,true),22000)",
+          " const local230=catalog230(by.get(f.path).m,rows,f.path)?.summary\n const result=local230?.trim()?{text:local230}:await lookup33(find625(current33,true),22000)"
+        ],
+        [
+          "function group666(m={},vs=[]){\n if(m.language&&!marked222(m))return langCode222(m.language)\n if(game(m.format)||m.languageAmbiguous222||vs.some(x=>x.m.languageAmbiguous222||game(x.m.format)))return ''\n const families=new Set([m,...vs.map(x=>x.m)].map(x=>x.format).filter(Boolean).map(f=>print222(f)&&f!=='Audiolivro'?'print':f==='Audiolivro'?'audio':'other'))\n if(families.size>1)return ''\n const codes=new Set(vs.map(x=>edition666(x.m)).filter(Boolean))\n if(codes.has('other'))return ''\n const own=detected222(m)\n if(own)codes.add(own)\n if(codes.size!==1)return codes.size||vs.length?'':langCode222(m.language)\n return [...codes][0]\n}",
+          "function audioGroup230(m,vs){\n if(game(m.format)||m.languageAmbiguous222||vs.some(x=>x.m.languageAmbiguous222||game(x.m.format)))return null\n const families=new Set([m,...vs.map(x=>x.m)].map(x=>x.format).filter(Boolean).map(f=>print222(f)&&f!=='Audiolivro'?'print':f==='Audiolivro'?'audio':'other'))\n if(families.size>1)return null\n const known=vs.map(x=>edition666(x.m))\n const codes=new Set(known.filter(Boolean)),own=detected222(m)\n if(own)codes.add(own)\n if(codes.has('other')||codes.size>1)return null\n return {code:codes.values().next().value||'',pending:!families.has('print')&&known.some(code=>!code)}\n}\nfunction group666(m={},vs=[]){\n if(m.language&&!marked222(m))return langCode222(m.language)\n const audio=audioGroup230(m,vs)\n if(!audio||audio.pending)return ''\n return audio.code||(vs.length?'':langCode222(m.language))\n}"
+        ],
+        [
+          "  if(!items||items.length&&!items.some(w=>game(w.m.format))&&new Set(items.map(w=>edition666(w.m)).filter(Boolean)).size<=1)missing.push('idioma')",
+          "  if(!items||items.length&&audioGroup230(m,items))missing.push('idioma')"
+        ],
+        [
+          " const languageDue222=job.lang222&&!String(m.language??'').trim()",
+          " if(type==='collection'&&job.langOnly222&&!manual222&&!missing170(m,f).includes('idioma')){\n  done('A coleção mantém o idioma de cada obra.');return true\n }\n const languageDue222=job.lang222&&!String(m.language??'').trim()"
+        ],
+        [
+          " const head=root.createDiv({cls:'diag-head'}),summary=head.createDiv()",
+          " root.addClass('diag230')\n const head=root.createDiv({cls:'diag-head diag-top230'}),summary=head.createDiv()\n root.createEl('style',{text:`\n .ph-util618.diag230{container-type:inline-size}\n .ph-util618 .diag-top230{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:6px 0 8px}\n .ph-util618 .diag-top230 small{display:block;line-height:1.35}\n .ph-util618 .diag-top230 .diag-tools{flex-wrap:nowrap;align-items:center;gap:5px}\n .ph-util618 .diag-top230 button.pd-control{white-space:nowrap!important;padding:4px 8px!important}\n .ph-util618 .diag-top230 button.pd-control svg{display:none;width:16px;height:16px}\n .ph-util618 .tools200.lang230{grid-template-columns:minmax(0,1fr) auto clamp(107px,26%,144px)}\n .ph-util618 .tools200 button.review230{white-space:nowrap!important;min-height:28px!important;height:28px!important;margin:0!important;gap:4px;padding:2px 9px!important;line-height:1.2!important;color:var(--text-muted)!important}\n .ph-util618 .tools200 button.review230 svg{display:none;width:15px;height:15px}\n .ph-util618 .tools200 button.review230:is(:focus-visible,:active,:hover){color:var(--tone618)!important}\n .ph-util618 .diag-batch230{flex-wrap:nowrap;gap:6px}\n .ph-util618 .diag-batch230 .diag-tools{flex:none;gap:4px}\n .ph-util618 .diag-batch230 .diag-tools button.pd-control{white-space:nowrap!important}\n .ph-util618 .diag-batch230>label{min-width:0;flex-wrap:wrap;row-gap:0!important}\n @container(max-width:460px){\n  .ph-util618 .diag-top230 .diag-tools button.pd-control{height:34px!important;width:34px!important;min-height:34px!important;min-width:34px!important;padding:0!important;position:relative}\n  .ph-util618 .diag-top230 button.pd-control svg{display:block}\n  .ph-util618 .diag-top230 button.pd-control span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}\n  .ph-util618 .tools200.lang230{grid-template-columns:minmax(0,1fr) auto clamp(90px,29%,112px)}\n  .ph-util618 .tools200 button.review230{padding-inline:6px!important}\n  .ph-util618 .diag-batch230>label{column-gap:5px!important}\n  .ph-util618 .diag-batch230 .diag-tools button.pd-control{padding-inline:6px!important;font-size:11px!important}\n  .ph-util618 .diag-batch230 .diag-tools button.pd-control>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}\n }\n @container(max-width:362px){\n  .ph-util618 .tools200 button.review230 svg{display:block}\n  .ph-util618 .tools200 button.review230 .words230{display:none}\n  .ph-util618 .diag-batch230>label>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}\n }\n @container(max-width:305px){\n  .ph-util618 .diag-top230>div:first-child,.ph-util618 .diag-top230 small{font-size:11px}\n  .ph-util618 .diag-top230 .diag-tools{gap:4px}\n  .ph-util618 .tools200.lang230{grid-template-columns:minmax(0,1fr) auto 84px}\n }\n @media(max-width:450px){\n  .ph-util618 .tools200 button.review230{height:30px!important;min-height:30px!important}\n }\n `})"
+        ],
+        [
+          " const batch=root.createDiv({cls:'diag-head'})",
+          " const batch=root.createDiv({cls:'diag-head diag-batch230'})"
+        ],
+        [
+          " count.setText([total?n+' / '+total+(subset222?' visíveis':''):extra?'':'Sem resultados',extra?(extra===1?'1 idioma local':extra+' idiomas locais'):''].filter(Boolean).join(' + '))",
+          " count.setText(total?n+' / '+total+(subset222?' visíveis':''):'Sem resultados')"
+        ],
+        [
+          "selfCheck(results);run.textContent='Testar Novamente';",
+          "selfCheck(results);run.querySelector('span').setText('Testar Novamente');"
+        ],
+        [
+          " const recheck=button(tools,'Reverificar',refresh)",
+          " const recheck=button(tools,'Reverificar',refresh)\n for(const [b,icon] of [[run,'list-checks'],[exportButton,'file-output'],[recheck,'refresh-cw']]){\n  const text=b.textContent\n  setIcon(b,icon)\n  b.createSpan({text})\n }"
+        ],
+        [
+          " const review222=button(summary,'Idiomas',()=>{",
+          " const review222=button(filterRow,'',()=>{"
+        ],
+        [
+          " review222.style.cssText='margin-top:4px;font-size:12px'",
+          " filterRow.insertBefore(review222,filterMode)\n review222.addClass('review230')\n setIcon(review222,'languages')\n review222.createSpan({cls:'words230',text:'Idiomas ·'})\n const languageCount230=review222.createSpan()\n quietField657(review222,'Idiomas a conferir')\n const languageName230=root.querySelector('#'+review222.getAttribute('aria-labelledby'))\n const narrow230=new ResizeObserver(entries=>{\n  const width=entries[0].contentRect.width\n  filterText.placeholder=width<158?'Buscar':'Buscar ficha ou aviso'\n })\n narrow230.observe(filterText)\n const close230=box.onClose\n box.onClose=()=>{narrow230.disconnect();close230?.call(box)}"
+        ],
+        [
+          " review222.setText('Idiomas a conferir · '+langs222);review222.disabled=busy\n review222.style.setProperty('display',ready&&reviews222&&filterMode.value!=='Idiomas'?'inline-flex':'none','important')",
+          " languageCount230.setText(String(langs222))\n languageName230.setText('Idiomas a conferir · '+langs222)\n review222.disabled=busy\n const accessible230=ready&&langs222&&filterMode.value!=='Idiomas'\n filterRow.classList.toggle('lang230',!!accessible230)\n review222.style.setProperty('display',accessible230?'inline-flex':'none','important')"
+        ],
+        [
+          "async function updateDocs666(core){",
+          "// Migração de metadados local. Nunca envia notas ou caminhos pela rede.\nconst blanks230=value=>value==null||typeof value==='string'&&!value.trim()\nconst validCard230=p=>typeof p==='string'&&/^(?:Coleções|Obras)\\/[^/\\\\]+\\.md$/u.test(p)\nconst header230=raw=>/^\\uFEFF?---\\r?\\n([\\s\\S]*?)\\r?\\n---(?=\\r?\\n|$)/.exec(raw)\nfunction cardPatch230(m,rows,path,body=''){\n const patch={}\n const group=m.type==='collection'\n if(game(m.format)||m.phExample161||!group&&!['work','obra'].includes(m.type))return patch\n const hit=catalog230(m,rows,path)\n const members=group?members22(rows,path):[]\n if(!group&&m.seasonRatings230==null&&series(m.format)&&rating170(m.rating)){\n  const prior={...m}\n  if(migrateRatings230(prior)&&Object.keys(prior.seasonRatings230).length){\n   const scores=prior.seasonRatings230\n   for(const id of [...Object.keys(m.seasonTitles20||{}),...Object.keys(m.episodeNames||{})]){\n    if(/^[1-9]\\d{0,3}$/.test(id))scores[id]=rating170(m.rating)\n   }\n   try{for(const e of history(body)){\n    const id=e.data?.season\n    if(e.data?.u==='Episódios'&&/^[1-9]\\d{0,3}$/.test(id))scores[id]=rating170(m.rating)\n   }}catch{}\n   patch.seasonRatings230=scores\n  }\n }\n const edition=hit.isbn\n if(edition){\n  if(blanks230(m.isbn)&&!rows.some(x=>x.f.path!==path&&x.m.type==='work'&&isbnBR(x.m.isbn)===edition))patch.isbn=edition\n  if((blanks230(m.total)||m.total===0)&&Number.isSafeInteger(hit.total)&&hit.total>=Math.max(1,+m.position||0))patch.total=hit.total\n  if(blanks230(m.release)&&hit.release&&validLaunch(hit.release)&&hit.release<=date())patch.release=hit.release\n }\n if(hit.summary&&blanks230(m.summary))patch.summary=hit.summary\n if(blanks230(m.language)&&!m.languageAmbiguous222){\n  // Uma coleção só herda o idioma se todos os itens concordarem.\n  const code=group?(members.length&&members.every(w=>!w.m.languageAmbiguous222&&w.m.language)&&group666(m,members)):hit.language&&detected222(m)\n  if(code&&code!=='other'&&langCode222(code))patch.language=patch.languageAuto222=code\n }\n if(group&&hit.publication222==='ongoing'&&blanks230(m.publication222)&&!m.through222&&+m.total===14&&members.length===14&&new Set(members.map(x=>book230(x.m)?.volume)).size===14){\n  patch.publication222='ongoing';patch.through222=14;patch.total=null\n }\n return patch\n}\n// Altera somente valores vazios reconhecidos. Texto, comentários, quebras de linha e campos externos permanecem intactos.\nfunction alterHead230(head,m,patch){\n if(!Object.keys(patch).length)return head\n const nl=head.includes('\\r\\n')?'\\r\\n':'\\n'\n const a=head.split(nl),end=a.pop()\n for(const [k,v] of Object.entries(patch)){\n  const value=JSON.stringify(v)\n  if(Object.hasOwn(m,k)){\n   const i=a.findIndex(line=>line.startsWith(k+':'))\n   if(i<0||/[#|>]/.test(a[i]))return head\n   if(k==='total'&&v===null)a.splice(i,1)\n   else a[i]=k+': '+value\n  }else a.push(k+': '+value)\n }\n const next=[...a,end].join(nl),expected={...m,...patch}\n if(patch.total===null)delete expected.total\n try{\n  const decoded=parseYaml(header230(next)[1])\n  if(JSON.stringify(decoded)!==JSON.stringify(expected))return head\n }catch{return head}\n return next\n}\nfunction storage230(d){\n const key=root140(d)+'/phantasmagoria-fichas-2.3.0'\n return {journal:key+'.json',marker:key+'.ok'}\n}\nasync function prepareCards230(d){\n const v=d.app.vault,rows=[],changes=[]\n const files=v.getMarkdownFiles().filter(f=>validCard230(f.path))\n const deferred=new Set((d.settings?.snoozed661||[]).filter(i=>i.until>Date.now()).map(i=>i.path))\n let skipped=0\n for(let i=0;i<files.length;i+=8)await Promise.all(files.slice(i,i+8).map(async f=>{\n  const path=f.path,raw=await v.read(f),header=header230(raw)\n  if(!header)return\n  let m\n  try{m=parseYaml(header[1])}catch{skipped++;return}\n  if(!m?.title||!['collection','work','obra'].includes(m.type)||m.phExample161)return\n  if(f.path!==path)throw Error('Uma ficha mudou de endereço.')\n  rows.push({f,m,head:header[0],body:raw.slice(header[0].length)})\n }))\n for(const group of [false,true])for(const row of rows){\n  const {f,m,head,body}=row,path=f.path\n  if((m.type==='collection')!==group||deferred.has(path)||!validCard230(path))continue\n  const patch=cardPatch230(m,rows,path,body)\n  if(!Object.keys(patch).length)continue\n  const after=alterHead230(head,m,patch)\n  if(after===head){skipped++;continue}\n  changes.push({path,before:head,after})\n  row.m=parseYaml(header230(after)[1])\n }\n return {changes,skipped}\n}\nfunction readJournal230(text){\n const store=JSON.parse(text)\n if(store.v!==1||typeof store.data!=='string'||hash141(store.data)!==store.sha)throw Error('Cópia local inválida.')\n const plan=JSON.parse(store.data)\n const seen=new Set()\n if(!Array.isArray(plan.changes)||plan.changes.some(({path,before,after})=>{\n  if(!validCard230(path)||seen.has(path)||[before,after].some(h=>typeof h!=='string'||!h||header230(h)?.[0]!==h))return true\n  seen.add(path)\n  const a=parseYaml(header230(before)[1]),b=parseYaml(header230(after)[1])\n  const keys=new Set([...Object.keys(a),...Object.keys(b)])\n  for(const k of keys)if(JSON.stringify(a[k])!==JSON.stringify(b[k])&&!['language','languageAuto222','summary','isbn','total','release','seasonRatings230','through222','publication222'].includes(k))return true\n  return false\n }))throw Error('Confira a cópia local das fichas.')\n return plan\n}\nasync function writeCards230(d,plan,undo=false){\n const v=d.app.vault,changed=[]\n let skipped=plan.skipped||0\n async function put(item,back){\n  const {path}=item,from=back?item.after:item.before,to=back?item.before:item.after\n  const f=v.getAbstractFileByPath(path)\n  if(!f||f.path!==path)return -1\n  const head=header230(await v.read(f))?.[0]\n  if(head===to)return 0\n  if(head!==from)return -1\n  let applied=false\n  await v.process(f,raw=>{\n   if(f.path!==path||header230(raw)?.[0]!==from)return raw\n   applied=true\n   return to+raw.slice(from.length)\n  })\n  if(!applied)return -1\n  if(header230(await v.read(f))?.[0]!==to)throw Error('Uma ficha mudou durante a gravação.')\n  d.files1?.delete(path)\n  return 1\n }\n let current\n try{\n  for(const item of plan.changes){\n   current=item\n   const result=await put(item,undo)\n   if(result>0)changed.push(item)\n   else if(result<0)skipped++\n   current=null\n  }\n }catch(e){\n  // Uma falha pode ocorrer depois da gravação. Só revertemos o que ainda coincide.\n  if(current)changed.push(current)\n  for(const item of changed.reverse())try{await put(item,!undo)}catch{}\n  throw e\n }\n return {changed:changed.length,skipped}\n}\nasync function migrateCards230(d){\n const v=d.app.vault,ad=v.adapter\n if(!v.configDir||!v.getMarkdownFiles||!v.process||!ad?.exists)return\n const {journal,marker}=storage230(d)\n if(await ad.exists(marker))return\n if(!await ad.exists(journal)){\n  const plan=await prepareCards230(d)\n  const data=JSON.stringify(plan)\n  if(await ad.exists(journal))return\n  await verified140(ad,journal,JSON.stringify({v:1,sha:hash141(data),data}))\n }\n const plan=readJournal230(await ad.read(journal))\n const result=await writeCards230(d,plan)\n await verified140(ad,marker,JSON.stringify({...result,version:'2.3.0'}))\n if(result.changed||result.skipped){\n  new Notice('Fichas atualizadas · '+result.changed+(result.skipped?' · Preservadas para revisão · '+result.skipped:''),8500)\n  d.refresh?.()\n }\n return result\n}\nasync function updateDocs666(core){"
+        ],
+        [
+          "this.app.workspace.onLayoutReady(()=>updateDocs666(this).catch(()=>new Notice('Não foi possível atualizar os guias do Sistema.')))",
+          "this.app.workspace.onLayoutReady(async()=>{\n  try{await updateDocs666(this)}catch{new Notice('Não foi possível atualizar os guias do Sistema.')}\n  this.cards230=migrateCards230(this)\n  try{await this.cards230}catch{new Notice('Atualização de fichas interrompida. Reabra o Obsidian para tentar novamente e confira o Diagnóstico.',12000)}\n  finally{this.cards230=null}\n })"
+        ],
+        [
+          " button(bar,'Restaurar Catálogo',()=>run(async()=>{",
+          " button(bar,'Desfazer correções de fichas',()=>run(async()=>{\n  const ad=d.app.vault.adapter,{journal,marker}=storage230(d)\n  if(d.cards230)throw Error('Aguarde o fim da atualização das fichas.')\n  if(!await ad.exists(journal)||!await ad.exists(marker)){set('Não há correções de fichas disponíveis para desfazer.');return}\n  const plan=readJournal230(await ad.read(journal))\n  if(!plan.changes.length){set('Nenhuma ficha alterada na atualização.');return}\n  confirm('Desfazer correções da 2.3.0?', 'As propriedades anteriores serão restauradas apenas nas fichas que não tiveram outras mudanças nesses campos. Anotações e histórico permanecem intactos.',async()=>{\n   const r=await writeCards230(d,plan,true)\n   set('Fichas restauradas · '+r.changed+' · Preservadas · '+r.skipped);d.refresh()\n  })\n }))\n button(bar,'Restaurar Catálogo',()=>run(async()=>{"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.2.2",
+          "# Histórico de Versões\\n\\n## 2.3.0 · 21/12/2026\\n\\n- Toque nas estrelas acima de uma temporada para avaliá-la. A média da obra considera apenas as temporadas avaliadas, com o mesmo peso para cada uma. A nota antiga passa para as temporadas existentes.\\n- A primeira abertura aplica correções às fichas compatíveis no próprio aparelho. Uma cópia local das propriedades permite desfazer as correções em **Sistema → Backup e Recuperação**.\\n- O Diagnóstico usa dados locais de edição, idioma e sinopse antes da pesquisa online. O lote confere as obras antes das coleções, respeita os adiamentos e mantém as escolhas manuais.\\n- O botão **Idiomas** fica na linha da busca. A seleção de idiomas mostra também as fichas com outros campos ausentes.\\n\\n## 2.2.2"
+        ],
+        [
+          "# Organização · 2.2.2",
+          "# Organização · 2.3.0"
+        ],
+        [
+          "# Guia de uso · 2.2.2",
+          "# Guia de uso · 2.3.0"
+        ],
+        [
+          "# Guia de estilo · 2.2.2",
+          "# Guia de estilo · 2.3.0"
+        ],
+        [
+          "# Testes e manutenção · 2.2.2",
+          "# Testes e manutenção · 2.3.0"
+        ],
+        [
+          "# Verificação · 2.2.2",
+          "# Verificação · 2.3.0"
+        ],
+        [
+          "### Temporadas e episódios",
+          "### Avaliar uma temporada\\n\\nToque nas estrelas no alto à direita do cartão. Escolha uma nota, inclusive meia estrela, e toque em **Salvar**. Para retirar uma avaliação, toque no valor da nota no seletor e salve. Toque em **Média** na ficha para editar várias temporadas de uma vez.\\n\\nCada temporada avaliada tem o mesmo peso. Se você der 5 à primeira e 3 à segunda, a média será 4 mesmo que a primeira tenha mais episódios. A terceira fica fora do cálculo enquanto estiver sem nota. Na atualização, a nota geral anterior vale para as temporadas já cadastradas. As que você adicionar depois começam sem avaliação.\\n\\n### Temporadas e episódios"
+        ],
+        [
+          "Deixe **Volumes** em branco enquanto o total final for desconhecido.",
+          "Quando o total for desconhecido, escolha **Em publicação** e preencha **Até o volume** apenas se souber até onde acompanhar a série."
+        ],
+        [
+          "## Compartilhar um diagnóstico",
+          "## Corrigir fichas pelo instalador\\n\\nEm **Sistema → Verificar Atualizações**, instale a versão oferecida e reabra o Obsidian. Aguarde a conferência das fichas antes de editar em outro aparelho. A instalação baixa o código. O painel lê as fichas e aplica as correções disponíveis localmente. O relatório e suas notas permanecem no vault.\\n\\nNa primeira abertura da 2.3.0, o painel salva as propriedades das fichas afetadas antes de corrigir os dados. Mantém notas de leitura, histórico e escolhas de idioma. Em **Sistema → Backup e Recuperação → Desfazer correções de fichas**, você recupera as propriedades antigas das fichas que mantêm as mesmas propriedades gravadas nessa atualização. Edições posteriores do texto e do histórico são preservadas. Guarde uma cópia completa do vault para recuperar outros arquivos.\\n\\n## Idiomas e avisos\\n\\nToque em **Idiomas** junto da busca. A contagem inclui tanto fichas que só precisam de idioma quanto aquelas com outros campos faltando. Para voltar à lista principal, selecione **Tudo**. O mesmo campo é corrigido apenas uma vez.\\n\\nSem busca, filtro ou seleção, **Resolver tudo** inclui os idiomas identificados localmente. Confira o alcance na confirmação. Na busca ou no filtro, a ação usa os itens visíveis. Com uma seleção, usa apenas os itens marcados. Volumes de edições diferentes e séries com áudios diferentes podem conservar os idiomas individuais. Use **Adiar** quando preferir preencher depois.\\n\\n## Compartilhar um diagnóstico"
+        ],
+        [
+          "## Importar dados",
+          "## Notas e correções locais\\n\\nNas obras por temporada, `seasonRatings230` associa o número da temporada à nota. O campo `rating` guarda a média das notas presentes. A ausência de nota difere da nota zero. Uma obra sem temporadas continua usando sua avaliação individual.\\n\\nAs correções de propriedades são locais. O arquivo `phantasmagoria-fichas-2.3.0.json` na pasta de configuração contém as propriedades anteriores e as aplicadas. O registro `phantasmagoria-fichas-2.3.0.ok` evita repetir a operação. Esses arquivos são pessoais. Mantenha-os fora do repositório de distribuição.\\n\\n## Importar dados"
+        ],
+        [
+          "## Ficha de coleção",
+          "## Avaliação de temporadas\\n\\nAlinhe as cinco estrelas à direita, sobre a borda superior do cartão de temporada. Conserve a altura do cartão, o acesso aos episódios e o alinhamento da coluna de ações. Na caixa de diagnóstico, deixe a data com a contagem e o acesso aos idiomas junto da busca.\\n\\n## Ficha de coleção"
+        ],
+        [
+          "## Roteiro rápido da 2.2.2",
+          "## Roteiro rápido da 2.3.0\\n\\n1. Use uma série com duas temporadas de durações diferentes e uma nota geral. Confira as notas herdadas, mude uma delas e verifique a média na Estante. Inclua uma terceira temporada e confirme que a média permanece igual.\\n2. Remova uma das notas, cancele outra alteração e confira os episódios e o histórico depois de reabrir a ficha.\\n3. No Diagnóstico, filtre por idioma junto da busca. Volte a **Tudo** e confira os itens selecionados, as edições e os adiamentos após reverificar.\\n4. Em uma cópia, confirme que uma segunda abertura conserva as alterações. Teste desfazer depois de editar uma das fichas. A ficha editada deve manter as propriedades mais recentes."
+        ],
+        [
+          "Na versão 2.2.1, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.2.2, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.2.2.",
+          "reabra para carregar a 2.3.0."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes230={\"Changelog\":\"f8c90f377ee94c84b3adf3bbf879ad7afdae9ad8129a7f3b97796bf02279ad99\",\"Organização\":\"c5eb7cc1bbdce4450896ddead71e8c38aa9616a7b4725467aef78f96e52eb22e\",\"Guia de uso\":\"ec4f4cb26505fec0fd3b3646b8351e8c738e625712109bc22106309c1ee415d2\",\"Guia de estilo\":\"dd6a31fa4d363a2d89f94e09e505d50d5cf0ead5a8ed714e27a2650b9feccd36\",\"Testes e manutenção\":\"bbf732f894aff4c436177c0a0a04e8691178bd62c98d43a4d381db7f4570e0ed\",\"Verificação\":\"484a9a304edfb11f68fb40cd9f44d0d20f8b35f3a917d36004db5cbbbd90f6cd\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes222[name],",
+          "![hash,hashes230[name],hashes222[name],"
+        ],
+        [
+          "const VERSION140='2.2.2'",
+          "const VERSION140='2.3.0'"
+        ],
+        [
+          "Documentação · v2.2.2",
+          "Documentação · v2.3.0"
+        ],
+        [
+          "Diagnóstico · 2.2.2",
+          "Diagnóstico · 2.3.0"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "9dfcc48b5e9a7e58c6c017f263b97d672643bb8ec8e55d9694d1f4d9a197e4c3",
+      "after": "0ad9914a3716b3ca0c715b35556e77fb7a36436682d523d6585c31fb8397e858",
+      "edits": [
+        [
+          "2.2.2",
+          "2.3.0"
+        ]
+      ]
+    }
+  ]
+}

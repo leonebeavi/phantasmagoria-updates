@@ -1,0 +1,597 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.5.1",
+  "to": "2.5.2",
+  "files": [
+    {
+      "key": "core",
+      "before": "aed4f64a6f5bb43946ae95ceff7bf0aefa63421292bfe33b1008263e53f98c40",
+      "after": "dd5f2d70cd4c1ca1c3db9f584eb582452b85135b91fa0260efd9bcf9884376dc",
+      "edits": [
+        [
+          ".ph-home.ph-home .workTabs17:not(.p7-docked)>button{min-height:34px!important;min-width:34px!important}",
+          ".ph-home.ph-home .workTabs17:not(.p7-docked)>:is(button,.partner-mark240){min-height:34px!important;min-width:34px!important}"
+        ],
+        [
+          ":is(.ph-home,.modal,.p7-tools) button.partner-btn240.partner-btn240{",
+          ".ph-bar.p7-tools>button.echo-star,\n:is(.ph-home,.modal,.p7-tools) button.partner-btn240.partner-btn240{"
+        ],
+        [
+          ".ph-home .ph-bar .echo-star[aria-pressed=true]{color:#efc24b!important}",
+          ".ph-bar.p7-tools>button.echo-star:is(:hover,:focus-visible,[aria-pressed=true]){\n color:var(--ph-ink)!important;border-color:color-mix(in srgb,var(--ph-ink) 69%,#191819)!important}\n.ph-bar.p7-tools>button.echo-star>.ph-icon{display:inline-flex;align-items:center}\n.ph-bar.p7-tools>button.echo-star svg{width:14px!important;height:14px!important;stroke-width:1.7!important;transition:fill .14s ease}\n.ph-bar.p7-tools>.partner-mark240{width:24px;height:24px;box-sizing:border-box;justify-content:center;\n border-radius:5px;border:1px solid color-mix(in srgb,#ef80ad 69%,#191819)}"
+        ],
+        [
+          "function posterTitle21(label,volume,anime){",
+          "// A apresentação é separada do título original usado em links, arquivos e editores.\nconst smallTitle252=new Set('a o as os de do da dos das e em no na nos nas ao aos à às por para com sem que ou um uma uns umas pelo pela pelos pelas the of and in to on for at by or an with from vs van von'.split(' '))\nfunction titleCase252(raw){\n if(typeof raw!=='string'||!raw)return raw\n const loud=!/\\p{Ll}/u.test(raw.replace(/\\bvol(?:ume)?\\.?(?=\\s*\\d)/gi,''))\n const cap=w=>w.charAt(0).toUpperCase()+w.slice(1)\n return raw.replace(/[\\p{L}\\p{M}\\d]+(?:['’][\\p{L}\\p{M}\\d]+)*/gu,(w,i)=>{\n  const lower=w.toLowerCase()\n  if(lower==='xxxholic')return 'xxxHolic'\n  const first=!i||/(?:^|[:;–—(\\[/&]|\\s-)\\s*$/u.test(raw.slice(0,i))\n  if(!first&&(smallTitle252.has(lower)||w==='ni'))return lower\n  if(/^(?:CLAMP|MADK|DRCL|GOTH|JBC|DC|HQ|HQS|HP|RPG|USA|BR|UK|BBC|DNA|ISBN|LGBTQIA|IT|DVD|TV|REC|[IVX]+|[A-Z]+\\d+[A-Z\\d]*)$/.test(w))return w\n  if(w!==lower&&!loud)return w\n  if(/^[dlo]['’]/.test(lower))return ((!first&&lower[0]==='d')?'d':lower[0].toUpperCase())+lower[1]+cap(lower.slice(2))\n  return cap(lower)\n })\n}\nfunction displayTitle252(x){\n const raw=x.m.title||x.f.basename\n return x.m.type==='work'||x.m.type==='collection'?titleCase252(raw):raw\n}\nfunction posterTitle21(label,volume,anime){"
+        ],
+        [
+          "lookup=path=>indexByPath.get(path),title=x=>x.m.title||x.f.basename;;",
+          "lookup=path=>indexByPath.get(path),title=displayTitle252;"
+        ],
+        [
+          "const name=title(x)+' '+n,stem22='Obras/'+(clean(title(x)).slice(0,75)||'Obra')+' - '+n",
+          "const rawTitle=x.m.title||x.f.basename,name=rawTitle+' '+n,stem22='Obras/'+(clean(rawTitle).slice(0,75)||'Obra')+' - '+n"
+        ],
+        [
+          "rate625(this,f,m,false,null,title(x))",
+          "rate625(this,f,m,false,null,x.m.title||x.f.basename)"
+        ],
+        [
+          "g.m.type==='collection'&&names.has(folded(title(g)))",
+          "g.m.type==='collection'&&names.has(folded(g.m.title||g.f.basename))"
+        ],
+        [
+          "d.titleEl.setText(group.m.title||group.f.basename)",
+          "d.titleEl.setText(displayTitle252(group))"
+        ],
+        [
+          "map(x=>[x.f.path,getTitle(x)])",
+          "map(x=>[x.f.path,displayTitle252(x)])"
+        ],
+        [
+          "const title=getTitle(x),m=x.m",
+          "const title=displayTitle252(x),m=x.m"
+        ],
+        [
+          "const t=x.m.title||x.f.basename\n  const same=rows.filter(y=>y.m.type==='collection'&&(y.m.title||y.f.basename)===t)",
+          "const t=displayTitle252(x)\n  const same=rows.filter(y=>y.m.type==='collection'&&displayTitle252(y)===t)"
+        ],
+        [
+          "return [m.title,m.format].filter(Boolean).join(' · ')",
+          "return [titleCase252(m.title),m.format].filter(Boolean).join(' · ')"
+        ],
+        [
+          "const label=x.m.title||x.f.basename\n  if(!groupRows21",
+          "const label=displayTitle252(x)\n  if(!groupRows21"
+        ],
+        [
+          "renderSuggestion(x,el){el.createDiv({text:x.m.title||x.f.basename})",
+          "renderSuggestion(x,el){el.createDiv({text:displayTitle252(x)})"
+        ],
+        [
+          "'Em foco · '+(x.m.title||x.f.basename)",
+          "'Em foco · '+displayTitle252(x)"
+        ],
+        [
+          "'Resenha · '+(m.title||f.basename)",
+          "'Resenha · '+titleCase252(m.title||f.basename)"
+        ],
+        [
+          "(edit?'Editar Registro':'Registrar')+' · '+(m.title||f.basename)",
+          "(edit?'Editar Registro':'Registrar')+' · '+titleCase252(m.title||f.basename)"
+        ],
+        [
+          "c.createEl('small',{text:m.title})",
+          "c.createEl('small',{text:titleCase252(m.title)})"
+        ],
+        [
+          "quiet657(a,'Wishlist · '+m.title)",
+          "quiet657(a,'Wishlist · '+titleCase252(m.title))"
+        ],
+        [
+          " ['Anime · títulos completos na coleção',",
+          " ['Títulos · obras e coleções',()=>{\n  const x={m:{type:'work',title:'Made in abyss Vol. 1'},f:{basename:'origem'}}\n  return displayTitle252(x)==='Made in Abyss Vol. 1'&&x.m.title==='Made in abyss Vol. 1'&&displayTitle252({m:{type:'collection',title:'Made In Abyss'}})==='Made in Abyss'&&displayTitle252({m:{type:'note',title:'minhas impressões'}})==='minhas impressões'\n }],\n ['Títulos · conectivos e subtítulos',()=>titleCase252('o livro Dos insetos humanos: a casa e o jardim')==='O Livro dos Insetos Humanos: A Casa e o Jardim'&&titleCase252('AS MEMÓRIAS DE MARNIE')==='As Memórias de Marnie'&&titleCase252('Xxxholic Vol. 1')==='xxxHolic Vol. 1'&&present('Todos os tipos do painel')==='Todos os Tipos do Painel'],\n ['Títulos · grafias especiais',()=>['xxxHolic — CLAMP Premium Collection','NewPOP · Nº 3','Wolf’s Rain','GOTH: Almas Obscuras','Higurashi no Naku Koro ni Kai','Fate/Zero II'].every(t=>titleCase252(t)===t)],\n ['Anime · títulos completos na coleção',"
+        ],
+        [
+          "['a','o','e','de','da','do','das','dos','em','ou','no','na','para'].includes(w)",
+          "['a','o','as','os','e','de','da','do','das','dos','em','ou','no','na','nos','nas','ao','aos','por','para','com','sem'].includes(w)"
+        ],
+        [
+          "'Buscar obra ou autoria'",
+          "'Buscar Obra ou Autoria'"
+        ],
+        [
+          "'Todos os formatos'",
+          "'Todos os Formatos'"
+        ],
+        [
+          "'Manter só aqui · '",
+          "'Manter Só Aqui · '"
+        ],
+        [
+          "'Retirar da coleção · '",
+          "'Retirar da Coleção · '"
+        ],
+        [
+          "button(list,'Ver mais',()=>{li",
+          "button(list,'Ver Mais',()=>{li"
+        ],
+        [
+          "'Avaliar temporada '+only:'Avaliar temporadas'",
+          "'Avaliar Temporada '+only:'Avaliar Temporadas'"
+        ],
+        [
+          "'Limpar nota da temporada '",
+          "'Limpar Nota da Temporada '"
+        ],
+        [
+          "'Editar temporada '+id:'Nova temporada'",
+          "'Editar Temporada '+id:'Nova Temporada'"
+        ],
+        [
+          "'Total de episódios'",
+          "'Total de Episódios'"
+        ],
+        [
+          "'Nome da temporada'",
+          "'Nome da Temporada'"
+        ],
+        [
+          "'Episódios anteriores');quiet657(next,'Próximos episódios'",
+          "'Episódios Anteriores');quiet657(next,'Próximos Episódios'"
+        ],
+        [
+          "'Nome do episódio'",
+          "'Nome do Episódio'"
+        ],
+        [
+          "'Adicionar temporada'",
+          "'Adicionar Temporada'"
+        ],
+        [
+          "'Atualizar episódios':'Buscar temporadas'",
+          "'Atualizar Episódios':'Buscar Temporadas'"
+        ],
+        [
+          "'Avaliar temporada '",
+          "'Avaliar Temporada '"
+        ],
+        [
+          "'Editar temporada '+r.id+' e episódios'",
+          "'Editar Temporada '+r.id+' e Episódios'"
+        ],
+        [
+          "'Registrar progresso · Temporada '",
+          "'Registrar Progresso · Temporada '"
+        ],
+        [
+          "'Ver mais'",
+          "'Ver Mais'"
+        ],
+        [
+          "'Próximo episódio'",
+          "'Próximo Episódio'"
+        ],
+        [
+          "'Marcar como assistido'",
+          "'Marcar como Assistido'"
+        ],
+        [
+          "eEl.setText('Links de compra')",
+          "eEl.setText('Links de Compra')"
+        ],
+        [
+          "ld657(field,'Links de compra')",
+          "ld657(field,'Links de Compra')"
+        ],
+        [
+          "'Marcar como tenho'",
+          "'Marcar como Tenho'"
+        ],
+        [
+          "'Título opcional'",
+          "'Título Opcional'"
+        ],
+        [
+          "'Manter só aqui'",
+          "'Manter Só Aqui'"
+        ],
+        [
+          "'Links de compra'",
+          "'Links de Compra'"
+        ],
+        [
+          "l=numeric(a,'Total final',publica",
+          "l=numeric(a,'Total Final',publica"
+        ],
+        [
+          "'Até o volume':'Até o título'):'Total final'",
+          "'Até o Volume':'Até o Título'):'Total Final'"
+        ],
+        [
+          "'Exportar diagnóstico'",
+          "'Exportar Diagnóstico'"
+        ],
+        [
+          "'Avisos no relatório'",
+          "'Avisos no Relatório'"
+        ],
+        [
+          "'Títulos e dados de edição'",
+          "'Títulos e Dados de Edição'"
+        ],
+        [
+          "'Prévia do relatório'",
+          "'Prévia do Relatório'"
+        ],
+        [
+          "ckbox(label,'Selecionar tudo')",
+          "ckbox(label,'Selecionar Tudo')"
+        ],
+        [
+          "'Selecionar tudo'",
+          "'Selecionar Tudo'"
+        ],
+        [
+          "on(group661,'Resolver tudo',resolve",
+          "on(group661,'Resolver Tudo',resolve"
+        ],
+        [
+          "'Adiar aviso':'Adiar '+items.length+' avisos'",
+          "'Adiar Aviso':'Adiar '+items.length+' Avisos'"
+        ],
+        [
+          "placeholder='Buscar ficha ou aviso';quietFi",
+          "placeholder='Buscar Ficha ou Aviso';quietFi"
+        ],
+        [
+          "'Filtrar pendências'",
+          "'Filtrar Pendências'"
+        ],
+        [
+          "7(review222,'Idiomas a conferir')",
+          "7(review222,'Idiomas a Conferir')"
+        ],
+        [
+          "'Buscar ficha ou aviso'",
+          "'Buscar Ficha ou Aviso'"
+        ],
+        [
+          "230.setText('Idiomas a conferir · '+langs22",
+          "230.setText('Idiomas a Conferir · '+langs22"
+        ],
+        [
+          "'Resolver seleção':subset222?'Resolver visíveis':'Resolver tudo'",
+          "'Resolver Seleção':subset222?'Resolver Visíveis':'Resolver Tudo'"
+        ],
+        [
+          "'Avisos adiados · '",
+          "'Avisos Adiados · '"
+        ],
+        [
+          "',{text:img?'Capa sem vínculo':name})",
+          "',{text:img?'Capa sem Vínculo':name})"
+        ],
+        [
+          "'Adiar aviso · '",
+          "'Adiar Aviso · '"
+        ],
+        [
+          "'Selecionar aviso de '",
+          "'Selecionar Aviso de '"
+        ],
+        [
+          "'Ver capa'",
+          "'Ver Capa'"
+        ],
+        [
+          "eEl.setText('Vincular capa')",
+          "eEl.setText('Vincular Capa')"
+        ],
+        [
+          "'Selecione a obra'",
+          "'Selecione a Obra'"
+        ],
+        [
+          "'Vincular capa'",
+          "'Vincular Capa'"
+        ],
+        [
+          "'Mover capa para a lixeira'",
+          "'Mover Capa para a Lixeira'"
+        ],
+        [
+          "ton(actions,'Escolher obra',()=>{bo",
+          "ton(actions,'Escolher Obra',()=>{bo"
+        ],
+        [
+          "'Abrir ficha · '",
+          "'Abrir Ficha · '"
+        ],
+        [
+          "ton(actions,'Editar ficha',()=>edi",
+          "ton(actions,'Editar Ficha',()=>edi"
+        ],
+        [
+          "'Abrir ficha'",
+          "'Abrir Ficha'"
+        ],
+        [
+          "'Salvar idioma'",
+          "'Salvar Idioma'"
+        ],
+        [
+          "ton(actions,'Editar ficha',()=>new",
+          "ton(actions,'Editar Ficha',()=>new"
+        ],
+        [
+          "'Corrigir capa':text==='Volumes acima do total'?'Ajustar total':text.startsWith('Conferir vínculo')?'Editar vínculo':text.startsWith('Conferir data')?'Revisar progresso':'Editar ficha'",
+          "'Corrigir Capa':text==='Volumes acima do total'?'Ajustar Total':text.startsWith('Conferir vínculo')?'Editar Vínculo':text.startsWith('Conferir data')?'Revisar Progresso':'Editar Ficha'"
+        ],
+        [
+          "'Desfazer correções de fichas'",
+          "'Desfazer Correções de Fichas'"
+        ],
+        [
+          "'Escolher obra'",
+          "'Escolher Obra'"
+        ],
+        [
+          "'Criar nova ficha'",
+          "'Criar Nova Ficha'"
+        ],
+        [
+          "rmField(top,'Total final',groupSi",
+          "rmField(top,'Total Final',groupSi"
+        ],
+        [
+          "'Título da coleção ou ISBN'):batch?'Um título ou ISBN por linha\\nTítulo — Autor':'Título, criador ou ISBN'",
+          "'Título da Coleção ou ISBN'):batch?'Um título ou ISBN por linha\\nTítulo — Autor':'Título, Criador ou ISBN'"
+        ],
+        [
+          "'Impresso em inglês'",
+          "'Impresso em Inglês'"
+        ],
+        [
+          "'Importar até'",
+          "'Importar Até'"
+        ],
+        [
+          "'Total final'",
+          "'Total Final'"
+        ],
+        [
+          "function groupFormats1713(works,collections){\n const by=new Map()\n for(const x of expand22(works))if(x.m.collection){\n  if(!by.has(x.m.collection))by.set(x.m.collection,[])\n  by.get(x.m.collection).push(x)\n }\n const labels=collections?collections.flatMap(x=>groupKinds21(x.m,by.get(x.f.path)||[])):[...by.values()].flatMap(vs=>groupKinds21({},vs))\n return [...new Set(labels)].sort(collator214.compare)\n}\n",
+          "// Coleções e Estante compartilham os formatos, plataformas e categorias de mídia.\n// As chaves da versão anterior continuam válidas na aba Todas.\nfunction collectionFields252(works,d={},collections=[]){\n const name=section203('Coleções',d.collectionShelf252)\n const fmt=d.kind123==='Todos os Tipos'?'':d.kind123\n const source=shelfFields21(works.concat(collections||[]),{shelf:name,format8:fmt})\n const physical=source.some(([key])=>key==='collection')\n const fields=[['collectionShelf252','Aba Inicial',['Todas',...authorSections203]],\n  ['co9','Ordem',groupSort214('Favoritos Primeiro').filter(v=>physical||!v.endsWith('Completas'))]]\n for(const [key,label,choices] of source){\n  if(key==='collection')fields.push(['groupAcervo252',label,choices])\n  if(key==='platform15')fields.push(['groupPlatform252',label,choices])\n  if(key==='format8')fields.push(['kind123',label,[['Todos os Tipos','Todos'],...choices.slice(1)]])\n }\n fields.push(['groupStatus209','Situação',[['Situação','Todas'],...collectionStates209()]],\n  ['favGroups160','Favoritos',[[false,'Todos'],[true,'Só Favoritos']]])\n return fields\n}\nfunction collectionValues252(works,d,collections){\n const fields=collectionFields252(works,d,collections)\n const out={groupAcervo252:'Todos',groupPlatform252:'',kind123:'Todos os Tipos'}\n for(const [key,,opts] of fields){\n  const values=opts.map(o=>pair630(o)[0])\n  out[key]=values.includes(d[key])?d[key]:values[0]\n }\n return {fields,out}\n}\nfunction collectionRows252(groups,works,p,favorite,title,display,key){\n const byPath=new Map(groups.map(x=>[x.f.path,x]))\n const index=groups207(works,path=>byPath.get(path))\n const scope={shelf:p.collectionShelf252,format8:p.kind123==='Todos os Tipos'?'':p.kind123,\n  collection:p.groupAcervo252,platform15:p.groupPlatform252}\n const cards=[]\n for(const x of groups){\n  if(p.favGroups160&&!favorite(x))continue\n  const entry=index.get(x.f.path),vs=entry?.vs||[]\n  const info=entry?.info209||collection209(x.m,vs)\n  if(p.groupStatus209!=='Situação'&&info.status!==p.groupStatus209)continue\n  // Uma mesma obra precisa atender a todos os filtros de mídia e acervo.\n  const hits=vs.filter(w=>matchesShelf21(w.m,scope))\n  if(vs.length?!hits.length:scope.collection!=='Todos'||!matchesShelf21(x.m,scope))continue\n  const credits=new Map()\n  for(const item of [x,...hits])for(const n of authorsOf(item.m.creator))credits.set(key(n),display(n))\n  const d=vs.reduce((last,w)=>String(w.m.date||'')>last?String(w.m.date):last,'')||String(x.m.date||'')\n  const physical=vs.filter(w=>collect(w.m.format))\n  const capacity=physical.length===vs.length?info.total:physical.length\n  const owned=capacity&&info.hasShelf?(physical.length===vs.length?info.owned:physical.filter(w=>w.m.owned).length)/capacity:null\n  cards.push({x,vs,info,hits,credits,d,owned,done:info.total?info.ratio:null,\n   creator:creatorKey214(x,vs,title,display),favorite:!!favorite(x),score:average624(vs)?.value??null,\n   section:authorSections203.indexOf(authorSection203(hits[0]?.m||x.m)),format:groupKinds21(x.m,hits)[0]||''})\n }\n const sort=p.co9,cmp=collator214.compare\n function compare(a,b){\n  switch(sort){\n   case 'Por Autoria':return compareCreator214(a.creator,b.creator)\n   case 'Favoritos Primeiro':return Number(b.favorite)-Number(a.favorite)\n   case 'Recentes':return b.d.localeCompare(a.d)\n   case 'Antigos':return (a.d||'9999').localeCompare(b.d||'9999')\n   case 'Por Tipo':return a.section-b.section||Number(!a.format)-Number(!b.format)||cmp(a.format,b.format)\n   case 'Nota':return ratioOrder126(a.score,b.score,false)\n   case 'Mais Completas':case 'Menos Completas':return ratioOrder126(a.owned,b.owned,sort==='Menos Completas')\n   case 'Maior Progresso':return progressGroup665(a.info)-progressGroup665(b.info)||ratioOrder126(a.done,b.done,false)\n   case 'Menor Progresso':return ratioOrder126(a.done,b.done,true)\n   default:return 0\n  }\n }\n return cards.sort((a,b)=>compare(a,b)||cmp(title(a.x),title(b.x))||cmp(a.x.f.path,b.x.f.path))\n}\n"
+        ],
+        [
+          "const groupSort214=all=>[all,'A – Z','Por Autoria','Recentes','Antigos','Por Tipo','Mais Completas','Menos Completas','Maior Progresso','Menor Progresso']\n",
+          "const groupSort214=all=>[...shelfSort214(all).map(([,name])=>name),'Mais Completas','Menos Completas']\n"
+        ],
+        [
+          " const groups=groupFormats1713(works,collections)\n",
+          ""
+        ],
+        [
+          " 'Coleções':[['co9','Ordem',groupSort214(all)],['kind123','Tipo',['Todos os Tipos',...groups]],['groupStatus209','Situação',['Situação',...collectionStates209()]],fav('favGroups160')],\n",
+          " 'Coleções':collectionFields252(works,d,collections),\n"
+        ],
+        [
+          " if(tab==='Coleções')defaults.cg9=''\n",
+          ""
+        ],
+        [
+          " if(tab==='Estante')return {...shelfValues21",
+          " if(tab==='Coleções')return {...collectionValues252(works,saved,collections).out,cg9:'',groupAuthor252:''}\n if(tab==='Estante')return {...shelfValues21"
+        ],
+        [
+          "tab==='Autores'?'authorShelf1712':null",
+          "tab==='Autores'?'authorShelf1712':tab==='Coleções'?'collectionShelf252':null"
+        ],
+        [
+          "preset630(tab,works,{...local,profiles18:undefined})",
+          "preset630(tab,works,{...local,profiles18:undefined},undefined,collections)"
+        ],
+        [
+          "if(k==='format8')paint()",
+          "if(k==='format8'||k==='kind123')paint()"
+        ],
+        [
+          "tab==='Autores'?'Configurar filtros de autoria por aba':'Configurar filtros por estante'",
+          "tab==='Autores'?'Configurar Filtros de Autoria por Aba':tab==='Coleções'?'Configurar Filtros de Coleções por Aba':'Configurar Filtros por Estante'"
+        ],
+        [
+          "const el=formField(host,title,String(active[0]),items.map(([v,label])=>[String(v),label]))",
+          "const el=formField(host,present(title),String(active[0]),items.map(([v,label])=>[String(v),present(label)]))"
+        ],
+        [
+          "for(const opt of opts)e.createEl('option',{text:opt,value:opt})",
+          "for(const opt of opts)e.createEl('option',{text:present(opt),value:opt})"
+        ],
+        [
+          ",'Tipo de Coleção':'kind123','Ordenar Coleções':'co9'",
+          ""
+        ],
+        [
+          "const authors=visible=>{",
+          "const authors=(visible,field='author126',catalog=people)=>{"
+        ],
+        [
+          "for(const {name,books,m} of [...people.values()].map",
+          "for(const {name,books,m} of [...catalog.values()].map"
+        ],
+        [
+          "d.close();p.author126=name;p.limit=this.size;redraw()",
+          "d.close();p[field]=name;p.limit=this.size;redraw()"
+        ],
+        [
+          "if(!scope240.include&&p.author126&&authorMarks240.get(idx177.key(p.author126))==='full')p.author126=''",
+          "if(!scope240.include)for(const field of ['author126','groupAuthor252'])if(p[field]&&authorMarks240.get(idx177.key(p[field]))==='full')p[field]=''"
+        ],
+        [
+          " const filterBase211=()=>",
+          " const mediaStrip252=(chosen,caption,allLabel,change)=>{\n  const strip=bar()\n  strip.addClass('authorShelves1713')\n  if(tab!=='Autores')strip.addClass('shelfTabs21')\n  strip.setAttribute('role','group');quietField657(strip,caption)\n  const all=action(strip,'layout-grid',allLabel,()=>change('Todas'))\n  if(chosen==='Todas')all.addClass('ph-selected')\n  all.setAttribute('aria-pressed',String(chosen==='Todas'))\n  for(const name of authorSections203)button(strip,name,()=>change(name),chosen===name).setAttribute('aria-pressed',String(chosen===name))\n }\n const filterFields252=(filters,fields,defaults,orderKey,favoriteKey)=>{\n  filters.addClass('shelfFields21')\n  for(const [key,label,choices] of fields){\n   if(key===scope18(tab)||key===favoriteKey)continue\n   const sel=filters.createEl('select');quietField657(sel,label);sel.addClass('p8-'+label)\n   for(const [i,choice] of choices.entries()){\n    const [value,text]=pair630(choice)\n    sel.createEl('option',{value,text:!i&&key!==orderKey?label:present(text)})\n   }\n   sel.value=p[key]\n   sel.onchange=()=>{\n    p[key]=sel.value;p.limit=this.size\n    if(key==='status')p.finished=''\n    redraw()\n   }\n   tint633(sel,defaults[key])\n  }\n  filters.style.setProperty('--fields21',String(filters.childElementCount))\n }\n const filterBase211=()=>"
+        ],
+        [
+          " const strip=bar(),chosen=section203('Autores',p.authorShelf1712)\n strip.addClass('authorShelves1713');strip.setAttribute('role','group');quietField657(strip,'Autores por formato')\n const change=name=>{Object.assign(p,preset630('Autores',works,{...this.settings.filters630,authorShelf1712:name}),{limit:this.size});redraw()}\n const all=action(strip,'layout-grid','Todos os Autores',()=>change('Todas'))\n if(chosen==='Todas')all.addClass('ph-selected')\n all.setAttribute('aria-pressed',String(chosen==='Todas'))\n for(const name of authorSections203)button(strip,name,()=>change(name),chosen===name).setAttribute('aria-pressed',String(chosen===name))\n",
+          " const chosen=section203('Autores',p.authorShelf1712)\n mediaStrip252(chosen,'Autores por Formato','Todos os Autores',name=>{\n  Object.assign(p,preset630('Autores',works,{...this.settings.filters630,authorShelf1712:name}),{limit:this.size});redraw()\n })\n"
+        ],
+        [
+          " const b=bar();b.addClass('authorShelves1713');b.addClass('shelfTabs21')\n b.setAttribute('role','group');quietField657(b,'Estante por tipo')\n",
+          ""
+        ],
+        [
+          " const chosen=p.shelf\n const change=name=>{\n const saved=this.settings.filters630||{}\n Object.assign(p,preset630('Estante',works,{...saved,shelf:name}),{limit:this.size});redraw()\n }\n const allKey=action(b,'layout-grid','Todas as Estantes',()=>change('Todas'));if(chosen==='Todas')allKey.addClass('ph-selected');\n allKey.setAttribute('aria-pressed',String(chosen==='Todas'))\n for(const name of authorSections203)button(b,name,()=>change(name),chosen===name).setAttribute('aria-pressed',String(chosen===name))\n",
+          " mediaStrip252(p.shelf,'Estante por Tipo','Todas as Estantes',name=>{\n  Object.assign(p,preset630('Estante',works,{...this.settings.filters630,shelf:name}),{limit:this.size});redraw()\n })\n"
+        ],
+        [
+          " filters.addClass('shelfFields21')\n for(const [key,label,choices] of current21.fields){\n  if(key==='shelf'||key==='favShelf160')continue\n  const sel=filters.createEl('select');quietField657(sel,label);sel.addClass('p8-'+label)\n  for(const [i,choice] of choices.entries()){\n   const [value,text]=pair630(choice)\n   sel.createEl('option',{value,text:!i&&key!=='sort8'?label:text})\n  }\n  sel.value=p[key]\n  sel.onchange=()=>{\n   p[key]=sel.value;p.limit=this.size\n   if(key==='status')p.finished=''\n   redraw()\n  }\n  tint633(sel,shelfBase633[key])\n }\n filters.style.setProperty('--fields21',String(filters.childElementCount))\n",
+          " filterFields252(filters,current21.fields,shelfBase633,'sort8','favShelf160')\n"
+        ],
+        [
+          "@container(max-width:605px){\n .ph-home.ph-home.ph-home .ph-bar:has(>.collectionSort126)>input{order:-2;flex:1 1 calc(100% - 80px)!important}\n .ph-home.ph-home.ph-home .ph-bar:has(>.collectionSort126)>button{order:-1}\n .ph-home.ph-home.ph-home .ph-bar:has(>.collectionSort126)>select{flex:1 1 106px!important;max-width:none!important}\n .ph-home.ph-home.ph-home .ph-bar:has(>.collectionSort126)>select.collectionSort126{flex-basis:130px!important}\n}\n@container(max-width:355px){\n .ph-home.ph-home.ph-home .ph-bar:has(>.collectionSort126)>input{flex-basis:100%!important}\n .ph-home.ph-home.ph-home .ph-bar:has(>.collectionSort126)>button{order:0}\n .ph-home.ph-home.ph-home .ph-bar:has(>.collectionSort126)>select:last-of-type{flex-basis:calc(100% - 80px)!important}\n}\n",
+          ""
+        ],
+        [
+          " const tools=bar(),q=search9(tools,'Buscar Coleção ou Obra',p.cg9)\n const formats=groupFormats1713(works,groups)\n const kind=choose9(tools,'Tipo de Coleção',['Todos os Tipos',...formats],formats.includes(p.kind123)?p.kind123:'Todos os Tipos',v=>{p.kind123=v;paint()})\n const sort=choose9(tools,'Ordenar Coleções',groupSort214(first162),p.co9||first162,v=>{p.co9=v;paint()});\n const statusList209=['Situação',...collectionStates209()]\n const byStatus209=choose9(tools,'Situação',statusList209,statusList209.includes(p.groupStatus209)?p.groupStatus209:statusList209[0],v=>{p.groupStatus209=v;paint()},'groupStatus209')\n sort.addClass('collectionSort126');toggle160(tools,'favGroups160');\n clear175(tools)\n const out=root.createDiv({cls:'p9-groups'});\n const paint=()=>{\n out.empty();\n const cards=groups.filter(x=>!p.favGroups160||favorite(x)).map(x=>{\n const vs=members22(works,x.f.path)\n const last=works.find(w=>w.m.collection===x.f.path||extra22(w.m).some(a=>a.path===x.f.path))\n const info=collection209(x.m,vs)\n const creator=sort.value==='Por Autoria'?creatorKey214(x,vs,title,display674):null\n return {x,vs,info,creator,d:String(last?.m.date||x.m.date||''),owned:info.total&&info.hasShelf?info.owned/info.total:null,done:info.total?info.ratio:null}\n }).filter(({x,vs,info})=>(byStatus209.value==='Situação'||info.status===byStatus209.value)&&(kind.value==='Todos os Tipos'||groupKinds21(x.m,vs).includes(kind.value))&&(fits(x,q.value)||vs.some(w=>fits(w,q.value)))).sort((a,b)=>\n (sort.value==='Por Autoria'&&compareCreator214(a.creator,b.creator))||\n (sort.value===first162&&favOrder162(a.x,b.x))||(sort.value.endsWith('Completas')&&ratioOrder126(a.owned,b.owned,sort.value.startsWith('Menos')))||\n (sort.value==='Maior Progresso'&&progressGroup665(a.info)-progressGroup665(b.info))||\n (sort.value.endsWith('Progresso')&&ratioOrder126(a.done,b.done,sort.value.startsWith('Menor')))||\n (sort.value==='Antigos'&&(a.d||'9999').localeCompare(b.d||'9999'))||(sort.value==='Por Tipo'&&((!a.vs.length)-(!b.vs.length)||collator214.compare(groupKinds21(a.x.m,a.vs)[0]||'',groupKinds21(b.x.m,b.vs)[0]||'')))||(sort.value==='Recentes'&&b.d.localeCompare(a.d))||title(a.x).localeCompare(title(b.x),'pt',{numeric:true}));\n",
+          " const current252=collectionValues252(works,p,groups)\n Object.assign(p,current252.out)\n mediaStrip252(p.collectionShelf252,'Coleções por Tipo','Todas as Coleções',name=>{\n  Object.assign(p,preset630('Coleções',works,{...this.settings.filters630,collectionShelf252:name},undefined,groups),{limit:this.size})\n  redraw()\n })\n const rows252=collectionRows252(groups,works,p,favorite,title,display674,n=>idx177.key(n))\n const tools=bar();tools.addClass('shelfTools21')\n const picker=action(tools,'users',p.groupAuthor252?'Remover Filtro de Autoria · '+p.groupAuthor252:'Autores e Criadores',()=>{\n  if(p.groupAuthor252){p.groupAuthor252='';redraw();return}\n  const catalog=new Map(),visible=[]\n  for(const {x,hits,credits} of rows252){\n   if(!fits(x,q.value)&&!hits.some(w=>fits(w,q.value)))continue\n   visible.push(x)\n   for(const [id,name] of credits){\n    if(!catalog.has(id))catalog.set(id,{name,m:people.get(id)?.m,books:[]})\n    catalog.get(id).books.push(x)\n   }\n  }\n  authors(visible,'groupAuthor252',catalog)\n })\n picker.setAttribute('aria-pressed',String(!!p.groupAuthor252))\n if(p.groupAuthor252)picker.addClass('ph-selected')\n const q=search9(tools,'Buscar Coleção ou Obra',p.cg9)\n if(p.groupAuthor252){q.placeholder=p.groupAuthor252;q.addClass('byAuthor128')}\n const base252=filterBase211()\n toggle160(tools,'favGroups160')\n clear175(tools,base252)\n const filters=bar();filters.addClass('p9-filters')\n filterFields252(filters,current252.fields,base252,'co9','favGroups160')\n const out=root.createDiv({cls:'p9-groups'})\n const paint=()=>{\n out.empty()\n const cards=rows252.filter(({x,hits,credits})=>\n  (!p.groupAuthor252||credits.has(idx177.key(p.groupAuthor252)))&&\n  (fits(x,q.value)||hits.some(w=>fits(w,q.value))))\n"
+        ],
+        [
+          "cls:'p7-state',text:status}",
+          "cls:'p7-state',text:present(status)}"
+        ],
+        [
+          "gauge.createEl('span',{text:status})",
+          "gauge.createEl('span',{text:present(status)})"
+        ],
+        [
+          "field(details,status,done+",
+          "field(details,present(status),done+"
+        ],
+        [
+          "?publicationNames222[m.publication222]:''",
+          "?present(publicationNames222[m.publication222]):''"
+        ],
+        [
+          "const types22=[...new Set(volumes.map(w=>w.m.format).filter(Boolean))]",
+          "const types22=[...new Set(volumes.map(w=>w.m.format).filter(Boolean).map(present))]"
+        ],
+        [
+          "types22[0]||m.format,m.publisher",
+          "types22[0]||present(m.format||''),m.publisher"
+        ],
+        [
+          "'Minha resenha'",
+          "'Minha Resenha'"
+        ],
+        [
+          "q=search9(h,'Buscar Autoria ou Obra'),o=h.createDiv({cls:'authorResults126'})",
+          "q=search9(h,field==='groupAuthor252'?'Buscar Autoria ou Coleção':'Buscar Autoria ou Obra'),o=h.createDiv({cls:'authorResults126'})"
+        ],
+        [
+          "books.length+' obras',m?.organization?",
+          "books.length+(field==='groupAuthor252'?' coleções':' obras'),m?.organization?"
+        ],
+        [
+          " root.createEl('style',{text:`\n .ph-home .resume650,.ph-home .updates650{display:grid;gap:8px;container-type:inline-size}\n .ph-home .resume650:not(:empty){padding-block:8px;row-gap:26px;overflow:visible;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}\n .ph-home .resume650>div,.ph-home .updates650>button{\n --edge:color-mix(in srgb,var(--ink650) 22%,#19171b);\n display:flex;align-items:center;gap:10px;min-width:0;border-radius:9px;border:1px solid var(--edge)!important;\n background:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,transparent),transparent 80%),#111012!important;\n transition:border-color .18s,filter .2s;box-shadow:none!important}\n .ph-home :is(.resume650,.updates650)>:is(:hover,:focus-within){border-color:color-mix(in srgb,var(--ink650) 60%,#19171b)!important}\n .ph-home .resume650>div{padding:0 6px 0 12px;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) 1px 40px;grid-template-rows:repeat(2,minmax(35px,1fr));gap:0}\n .ph-home .resume650>div::after{content:\"\";grid-area:1/2/3/3;height:70%;background:color-mix(in srgb,var(--ink650) 22%,transparent)}\n .ph-home .resume650>div>.open650{grid-area:1/1/3/2}\n .ph-home .resume650>div>.ph-action{grid-area:2/3;justify-self:center;align-self:start}\n .ph-home .resume650>div>.focus660{grid-row:1;align-self:end}\n .ph-home .resume650 .open650 .copy650{margin-inline-end:12px}\n .ph-home .resume650 .track650{border-radius:999px}\n .ph-home .resume650 button,.ph-home .updates650>button{box-sizing:border-box;margin:0!important;height:auto!important;white-space:normal;cursor:pointer;text-align:left}\n .ph-home.ph-home .resume650>div>button:is(.open650,.ph-action){overflow:visible!important;border-radius:0!important;border:none!important;background:transparent!important;padding:0!important;box-shadow:none!important;min-width:0}\n .ph-home .resume650 .open650{display:flex;align-items:center;gap:12px;flex:1;justify-content:flex-start}\n .ph-home .resume650 .open650>div:first-child{flex:none;margin-block:-7px;overflow:visible}\n .ph-home .resume650 img{display:block;width:56px;height:84px;object-fit:cover;border-radius:4px;box-shadow:0 4px 10px #0007}\n .ph-home .resume650 button:focus-visible{outline:1px solid var(--ink650);outline-offset:2px}\n .ph-home .resume650 .copy650{padding-block:5px}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .resume650 .open650 img{transform-origin:50% 54%;rotate:0deg;transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease!important}\n .ph-home .resume650 .open650:is(:hover,:focus-visible) img{transform:translateY(-3%) scale(1.075);animation:sway629 680ms ease-in-out -340ms infinite alternate}\n }\n .ph-home.ph-home .resume650>div>button.ph-action{color:#71bba8!important;flex:none;width:36px!important;height:32px!important;display:grid;place-items:center}\n .ph-home .resume650 .ph-action svg{width:16px;height:16px}\n .ph-home.ph-home .resume650>div>button.ph-action.focus660{color:var(--ink650)!important}\n .ph-home .resume650 .focus660:not(:hover,:focus-visible,:active) svg{opacity:.86}\n\n .ph-home .resume650 .ph-action:hover svg{filter:saturate(1.4) brightness(1.15)}\n .ph-home .updates650>button{width:100%;padding:8px 12px!important;display:grid!important;grid-template-columns:18px minmax(0,1fr)}\n .ph-home .updates650 .ph-icon svg{width:16px;height:16px}\n .ph-home .copy650{flex:1;min-width:0;display:grid;gap:3px;text-align:left;line-height:1.35;overflow-wrap:anywhere}\n .ph-home .copy650 strong{color:var(--text-normal);font-size:13px;font-weight:600}\n .ph-home .copy650 small,.ph-home .copy650 time{font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums}\n .ph-home .copy650 time{white-space:nowrap}\n .ph-home .updates650 .copy650{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}\n .ph-home .updates650 .copy650 header{display:contents}\n .ph-home .updates650 .copy650 time{order:1;margin-inline-start:auto;flex:none}\n .ph-home .updates650 .copy650 :is(strong,small,div){min-width:0;overflow:hidden;text-overflow:ellipsis}\n .ph-home .updates650 .copy650 strong{flex:0 1 auto}\n .ph-home .updates650 .copy650 small{flex:none;max-width:40%}\n .ph-home .updates650 .copy650 small::before{content:'·';margin-right:7px}\n .ph-home .updates650 .copy650>div{flex:1 1 0;font-size:11px;line-height:inherit}\n @container(max-width:430px){\n .ph-home .updates650 .copy650{gap:5px}\n .ph-home .updates650 .copy650 :is(small span,div){display:none}\n .ph-home .updates650 .copy650 small{max-width:36%}\n .ph-home .updates650 .copy650 time{font-size:10px}\n }\n .ph-home .copy650>div{font-size:12px;color:var(--text-muted);line-height:1.5}\n .ph-home .copy650 .track650{height:3px;background:#ffffff1a;border-radius:4px;margin-top:5px;overflow:hidden}\n .ph-home .track650 i{display:block;height:100%;background:var(--ink650);border-radius:inherit}\n .ph-home .copy650 em{color:var(--state650);font-style:normal}\n `})\n",
+          " activityStyle252()\n"
+        ],
+        [
+          " const preview=(el,text)=>{if(text?.trim())el.createDiv({text:text.trim().replace(/[*_]/g,'').replace(/\\s+/g,' ').slice(0,180)})};\n",
+          ""
+        ],
+        [
+          ".ph-home .p9-event:is(:hover,:focus-visible)>.ph-icon:last-child{color:var(--ph-ink)!important}",
+          ".ph-home .updates650>button.p9-event{border-radius:9px!important;gap:10px;grid-template-columns:18px minmax(0,1fr)}\n.ph-home .updates650>button.p9-event>.copy650>div{margin-top:0}\n.ph-home .ph-bar.p11-tools button.p11-period{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;flex:none;white-space:nowrap}\n.ph-home .p11-period>.ph-icon{flex:none;align-items:center}\n@container(max-width:430px){\n .ph-home .p9-day .updates650 .copy650 small{max-width:48%}\n}"
+        ],
+        [
+          "const launches121=()=>{",
+          "const activityStyle252=()=> root.createEl('style',{text:`\n .ph-home .resume650,.ph-home .updates650{display:grid;gap:8px;container-type:inline-size}\n .ph-home .resume650:not(:empty){padding-block:8px;row-gap:26px;overflow:visible;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}\n .ph-home .resume650>div,.ph-home .updates650>button{\n --edge:color-mix(in srgb,var(--ink650) 22%,#19171b);\n display:flex;align-items:center;gap:10px;min-width:0;border-radius:9px;border:1px solid var(--edge)!important;\n background:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,transparent),transparent 80%),#111012!important;\n transition:border-color .18s,filter .2s;box-shadow:none!important}\n .ph-home :is(.resume650,.updates650)>:is(:hover,:focus-within){border-color:color-mix(in srgb,var(--ink650) 60%,#19171b)!important}\n .ph-home .resume650>div{padding:0 6px 0 12px;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) 1px 40px;grid-template-rows:repeat(2,minmax(35px,1fr));gap:0}\n .ph-home .resume650>div::after{content:\"\";grid-area:1/2/3/3;height:70%;background:color-mix(in srgb,var(--ink650) 22%,transparent)}\n .ph-home .resume650>div>.open650{grid-area:1/1/3/2}\n .ph-home .resume650>div>.ph-action{grid-area:2/3;justify-self:center;align-self:start}\n .ph-home .resume650>div>.focus660{grid-row:1;align-self:end}\n .ph-home .resume650 .open650 .copy650{margin-inline-end:12px}\n .ph-home .resume650 .track650{border-radius:999px}\n .ph-home .resume650 button,.ph-home .updates650>button{box-sizing:border-box;margin:0!important;height:auto!important;white-space:normal;cursor:pointer;text-align:left}\n .ph-home.ph-home .resume650>div>button:is(.open650,.ph-action){overflow:visible!important;border-radius:0!important;border:none!important;background:transparent!important;padding:0!important;box-shadow:none!important;min-width:0}\n .ph-home .resume650 .open650{display:flex;align-items:center;gap:12px;flex:1;justify-content:flex-start}\n .ph-home .resume650 .open650>div:first-child{flex:none;margin-block:-7px;overflow:visible}\n .ph-home .resume650 img{display:block;width:56px;height:84px;object-fit:cover;border-radius:4px;box-shadow:0 4px 10px #0007}\n .ph-home .resume650 button:focus-visible{outline:1px solid var(--ink650);outline-offset:2px}\n .ph-home .resume650 .copy650{padding-block:5px}\n @media (prefers-reduced-motion:no-preference) and (any-pointer:fine){\n .ph-home .resume650 .open650 img{transform-origin:50% 54%;rotate:0deg;transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease!important}\n .ph-home .resume650 .open650:is(:hover,:focus-visible) img{transform:translateY(-3%) scale(1.075);animation:sway629 680ms ease-in-out -340ms infinite alternate}\n }\n .ph-home.ph-home .resume650>div>button.ph-action{color:#71bba8!important;flex:none;width:36px!important;height:32px!important;display:grid;place-items:center}\n .ph-home .resume650 .ph-action svg{width:16px;height:16px}\n .ph-home.ph-home .resume650>div>button.ph-action.focus660{color:var(--ink650)!important}\n .ph-home .resume650 .focus660:not(:hover,:focus-visible,:active) svg{opacity:.86}\n\n .ph-home .resume650 .ph-action:hover svg{filter:saturate(1.4) brightness(1.15)}\n .ph-home .updates650>button{width:100%;padding:8px 12px!important;display:grid!important;grid-template-columns:18px minmax(0,1fr)}\n .ph-home .updates650 .ph-icon svg{width:16px;height:16px}\n .ph-home .copy650{flex:1;min-width:0;display:grid;gap:3px;text-align:left;line-height:1.35;overflow-wrap:anywhere}\n .ph-home .copy650 strong{color:var(--text-normal);font-size:13px;font-weight:600}\n .ph-home .copy650 small,.ph-home .copy650 time{font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums}\n .ph-home .copy650 time{white-space:nowrap}\n .ph-home .updates650 .copy650{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}\n .ph-home .updates650 .copy650 header{display:contents}\n .ph-home .updates650 .copy650 time{order:1;margin-inline-start:auto;flex:none}\n .ph-home .updates650 .copy650 :is(strong,small,div){min-width:0;overflow:hidden;text-overflow:ellipsis}\n .ph-home .updates650 .copy650 strong{flex:0 1 auto}\n .ph-home .updates650 .copy650 small{flex:none;max-width:40%}\n .ph-home .updates650 .copy650 small::before{content:'·';margin-right:7px}\n .ph-home .updates650 .copy650>div{flex:1 1 0;font-size:11px;line-height:inherit}\n @container(max-width:430px){\n .ph-home .updates650 .copy650{gap:5px}\n .ph-home .updates650 .copy650 :is(small span,div){display:none}\n .ph-home .updates650 .copy650 small{max-width:36%}\n .ph-home .updates650 .copy650 time{font-size:10px}\n }\n .ph-home .copy650>div{font-size:12px;color:var(--text-muted);line-height:1.5}\n .ph-home .copy650 .track650{height:3px;background:#ffffff1a;border-radius:4px;margin-top:5px;overflow:hidden}\n .ph-home .track650 i{display:block;height:100%;background:var(--ink650);border-radius:inherit}\n .ph-home .copy650 em{color:var(--state650);font-style:normal}\n `})\n const preview=(el,text)=>{if(text?.trim())el.createDiv({text:text.trim().replace(/[*_]/g,'').replace(/\\s+/g,' ').slice(0,180)})};\nconst activityNotes252=new WeakMap()\nconst activityCard252=(out,event,owner,timeline=false)=>{\n const {x,d,time,rec,review,body}=event\n const row=out.createEl('button')\n if(timeline)row.addClass('p9-event')\n row.type='button'\n row.onclick=()=>locate(x,rec,review)\n gray160(row,x)\n const [ic,c,label]=review?['feather',Y,'Resenha']:mediaIcons[x.m.category]||kinds[x.m.type]\n row.style.setProperty('--ink650',c);icon(row,ic,c)\n const info=row.createDiv({cls:'copy650'}),head=info.createEl('header')\n markedTitle240(head.createEl('strong',{text:title(x)}),x)\n const clock=timeline?time:[stamp(d),time].filter(Boolean).join(' · ')\n if(clock)head.createEl('time',{text:clock})\n const detail=info.createEl('small')\n const state=rec?normalize(rec.status):null\n detail.style.setProperty('--state650',rec?tone(state):c)\n const status=rec?[rec.repeat?'Revisita':'',statusText({...x.m,status:state})].filter(Boolean).join(' · '):label\n detail.createEl('em',{text:status})\n const ref=rec?mark(rec.data.n,rec.data.total,rec.data.u,rec.data.season):lookup(x.m.work)&&title(lookup(x.m.work))\n const summary=[ref,timeline&&rec?.data.estimated?'Estimativa':''].filter(Boolean).join(' · ')\n if(summary)detail.createEl('span',{text:' · '+summary})\n if(!timeline&&x.m.type==='work')workMark668(detail,x.m)\n if(timeline){\n  const heading=rec?.data.heading\n  quiet657(row,[title(x),stamp(d),time,status,summary,heading].filter(Boolean).join(' · '))\n  if(review||rec)preview(info,review?x.m.review:[heading,rec.text].filter(Boolean).join(' · '))\n  else if(body!=null)preview(info,body)\n  else activityNotes252.set(event,info)\n }else if(review||rec)preview(info,review?x.m.review:rec.text)\n else cached(x.f).then(s=>{if(p.md===owner)preview(info,splitDoc(s).body)}).catch(()=>preview(info,'Abra a nota para ler.'))\n}\nconst launches121=()=>{"
+        ],
+        [
+          " for(const {x,d,time,rec,review} of events.slice(0,6)){\n const row=out.createEl('button');row.onclick=()=>locate(x,rec,review);gray160(row,x)\n const [ic,c,label]=review?['feather',Y,'Resenha']:mediaIcons[x.m.category]||kinds[x.m.type]\n row.style.setProperty('--ink650',c);icon(row,ic,c)\n const info=row.createDiv({cls:'copy650'}),head=info.createEl('header')\n markedTitle240(head.createEl('strong',{text:title(x)}),x)\n head.createEl('time',{text:[stamp(d),time].filter(Boolean).join(' · ')})\n const detail=info.createEl('small')\n const state=rec?normalize(rec.status):null\n detail.style.setProperty('--state650',rec?tone(state):c)\n detail.createEl('em',{text:rec?(rec.repeat?'Revisita · ':'')+statusText({status:state}):label})\n const ref=rec?mark(rec.data.n,rec.data.total,rec.data.u,rec.data.season):lookup(x.m.work)&&title(lookup(x.m.work))\n if(ref)detail.createEl('span',{text:' · '+ref})\n if(x.m.type==='work')workMark668(detail,x.m)\n if(review||rec)preview(info,review?x.m.review:rec.text);\n else cached(x.f).then(s=>{if(p.md===owner)preview(info,splitDoc(s).body)}).catch(()=>preview(info,'Abra a nota para ler.'));\n }\n",
+          " for(const event of events.slice(0,6))activityCard252(out,event,owner)\n"
+        ],
+        [
+          " }else if(tab==='Cronologia'){\n",
+          " }else if(tab==='Cronologia'){\n activityStyle252()\n"
+        ],
+        [
+          " for(const {x,d,time,rec,review} of matches.slice(0,p.limit)){\n if(last!==d){last=d;const day=out.createDiv({cls:'p9-day'});day.createEl('span',{text:stamp(d)});lane=day.createDiv()}\n const row=lane.createEl('button',{cls:'p9-event'});row.onclick=()=>locate(x,rec,review);;gray160(row,x)\n const [ic,c,label]=review?['feather',Y,'Resenha']:mediaIcons[x.m.category]||kinds[x.m.type];icon(row,ic,c);\n const info=row.createDiv();markedTitle240(info.createEl('strong',{text:title(x)}),x);\n const detail=review?['Resenha',time]:rec?[rec.data.heading,time,rec.data.estimated?'Estimativa':'',rec.repeat?'Revisita':'',statusText({...x.m,status:rec.status}),mark(rec.data.n,rec.data.total,rec.data.u,rec.data.season)]:[label,lookup(x.m.work)&&title(lookup(x.m.work))];\n info.createEl('span',{text:detail.filter(Boolean).join(' · ')});\n if(review||rec?.text)info.createDiv({text:(review?x.m.review:rec.text).slice(0,180)})\n icon(row,'arrow-up-right','#909090')\n }\n",
+          " for(const event of matches.slice(0,p.limit)){\n const d=event.d\n if(last!==d){\n  last=d\n  const day=out.createDiv({cls:'p9-day'})\n  day.createEl('span',{text:stamp(d)})\n  lane=day.createDiv({cls:'updates650'})\n }\n activityCard252(lane,event,owner,true)\n }\n"
+        ],
+        [
+          "pending.slice(j,j+8).map(async e=>{try{e.body=splitDoc(await cached(e.x.f)).body}catch{failed++}",
+          "pending.slice(j,j+8).map(async e=>{try{\n  e.body=splitDoc(await cached(e.x.f)).body\n  const info=activityNotes252.get(e)\n  if(p.md===owner&&info?.isConnected)preview(info,e.body)\n  activityNotes252.delete(e)\n }catch{failed++}"
+        ],
+        [
+          " ['Por Autoria · preferências',",
+          " ['Coleções · restaurar a aba atual',()=>{\n  const cfg={filters630:{collectionShelf252:'Anime',profiles18:{'Coleções':{Quadrinhos:{co9:'Por Autoria',groupAcervo252:'Tenho',kind123:'Mangá',groupStatus209:'Pausado',favGroups160:true}}}}}\n  const v=restored211('Coleções',{collectionShelf252:'Quadrinhos',cg9:'x',groupAuthor252:'B'},cfg,[],[])\n  return v.collectionShelf252==='Quadrinhos'&&v.co9==='Por Autoria'&&v.groupAcervo252==='Tenho'&&v.kind123==='Mangá'&&v.groupStatus209==='Pausado'&&v.favGroups160&&v.groupAuthor252===''&&v.cg9===''&&cfg.filters630.collectionShelf252==='Anime'\n }],\n ['Coleções · compatibilidade dos filtros',()=>{\n  const saved={co9:'Menos Completas',kind123:'Mangá',groupStatus209:'Pendente',favGroups160:true}\n  const all=preset630('Coleções',[],saved)\n  return all.collectionShelf252==='Todas'&&Object.keys(saved).every(k=>all[k]===saved[k])\n }],\n ['Coleções · filtros por tipo',()=>{\n  const fields=name=>collectionFields252([],{collectionShelf252:name}).map(([k])=>k)\n  return fields('Jogos').includes('groupPlatform252')&&fields('Livros').includes('groupAcervo252')&&!fields('Filmes').includes('groupAcervo252')&&!fields('Anime').includes('groupPlatform252')\n }],\n ['Coleções · mídias diferentes e acervo',()=>{\n  const g={f:{path:'C'},m:{type:'collection',title:'Teste'}},works=['Livro','Filme','Livro'].map((format,i)=>({f:{path:String(i)},m:{type:'work',format,volume:i+1,collection:'C',owned:!i}}))\n  const rows=(tab,fields={})=>collectionRows252([g],works,preset630('Coleções',works,{collectionShelf252:tab,...fields}),()=>false,displayTitle252,n=>n,n=>n)\n  return rows('Todas').length===1&&rows('Filmes')[0]?.hits.length===1&&rows('Livros')[0]?.hits.length===2&&rows('Todas',{kind123:'Filme',favGroups160:true}).length===0&&!rows('Anime').length&&rows('Livros',{groupAcervo252:'Tenho'})[0]?.hits.length===1\n }],\n ['Coleções · ordem por nota média',()=>{\n  const groups=['A','B','C'].map(title=>({m:{title,type:'collection'},f:{path:title}}))\n  const works=[['A',1],['A',5],['B',4]].map(([collection,rating],i)=>({m:{type:'work',collection,format:'Mangá',rating},f:{path:String(i)}}))\n  const rows=collectionRows252(groups,works,preset630('Coleções',works,{co9:'Nota'}),()=>false,displayTitle252,n=>n,n=>n)\n  return rows.map(r=>r.x.f.path).join('')==='BAC'&&rows[1].score===3\n }],\n ['Coleções · mesma ordem de tipos da Estante',()=>{\n  const groups=['Anime','Livro','Jogo','Mangá','Filme','Podcast'].map(format=>({m:{format,title:format,type:'collection'},f:{path:format}}))\n  const rows=collectionRows252(groups,[],preset630('Coleções',[],{co9:'Por Tipo'}),()=>false,displayTitle252,n=>n,n=>n)\n  return rows.map(r=>authorSection203(r.x.m)).join()===authorSections203.join()\n }],\n ['Por Autoria · preferências',"
+        ],
+        [
+          "const VERSION140='2.5.1'",
+          "const VERSION140='2.5.2'"
+        ],
+        [
+          "Documentação · v2.5.1",
+          "Documentação · v2.5.2"
+        ],
+        [
+          "Diagnóstico · 2.5.1",
+          "Diagnóstico · 2.5.2"
+        ],
+        [
+          "# Histórico de versões\\n\\n## 2.5.1 · 21/12/2026",
+          "# Histórico de versões\\n\\n## 2.5.2 · 21/12/2026\\n\\n- Coleções ganha abas por mídia, busca por autoria, ordenação por nota média e filtros salvos por aba.\\n- Cronologia usa os cartões de Atualizações Recentes, com a data ao lado de cada grupo e a hora à direita.\\n- Estrela e coração usam a mesma moldura no topo das fichas.\\n- Os títulos seguem o padrão de maiúsculas e minúsculas na exibição. As notas e os nomes dos arquivos permanecem como foram escritos.\\n\\n## 2.5.1 · 21/12/2026"
+        ],
+        [
+          "# Organização · 2.5.1",
+          "# Organização · 2.5.2"
+        ],
+        [
+          "# Guia de uso · 2.5.1",
+          "# Guia de uso · 2.5.2"
+        ],
+        [
+          "## Organizar uma coleção",
+          "## Filtrar Coleções\\n\\nEm **Coleções**, escolha a mídia e busque pelo nome da coleção, da obra ou da autoria. A estrela filtra as coleções favoritas. A ordem **Nota** usa a média das obras avaliadas.\\n\\nUma coleção com mídias diferentes aparece uma vez em **Todas** e em cada aba correspondente. **Tenho** e **Wishlist** exigem pelo menos uma obra que combine com os filtros. A nota, a situação e o progresso valem para a coleção inteira.\\n\\nEm **Sistema → Preferências → Coleções**, escolha a aba inicial e ajuste cada mídia. A seta circular limpa a busca e a autoria e restaura os padrões da aba aberta.\\n\\n## Organizar uma coleção"
+        ],
+        [
+          "# Guia de estilo · 2.5.1",
+          "# Guia de estilo · 2.5.2"
+        ],
+        [
+          "Preserve a grafia do título e da autoria.",
+          "Nos títulos, use iniciais maiúsculas nas palavras principais. Mantenha os conectivos internos em minúsculas, como em **Made in Abyss** e **O Íntimo de Mari**. Preserve grafias especiais e siglas como **xxxHolic** e **CLAMP**."
+        ],
+        [
+          "# Testes e manutenção · 2.5.1",
+          "# Testes e manutenção · 2.5.2"
+        ],
+        [
+          "# Verificação · 2.5.1",
+          "# Verificação · 2.5.2"
+        ],
+        [
+          " const hashes250={",
+          " const hashes251={\"Changelog\":\"3f5f1fcd4c0c26f8028001bbccaf14571b5f8376cdce3ca672bf6ef37907d904\",\"Organização\":\"1b2f7e736be6881c58a43c6b60696ae3cb8b2348b5bf5a229092a182f5fc484c\",\"Guia de uso\":\"84d7bf0c6e6c3e3349e0542610fbb52841531e89df4014bd6c0c66a69e304b6a\",\"Guia de estilo\":\"4b3585bcb999e6a788620dd9196b68cb7aad2bf8021ac883f8d37eb637db161d\",\"Testes e manutenção\":\"033e7b4e85c7b9c4d3a3334c0f5f2d0550a7e964cfde78e8f35a1e5afa130a70\",\"Verificação\":\"c44049f72123d3cf6525e4acbfa82e220eb593ed0b3a829a66193e713d1dddde\"}\n const hashes250={"
+        ],
+        [
+          "![hash,hashes250[name],",
+          "![hash,hashes251[name],hashes250[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "1b374af1e1d948d0b28aea9c8a81c8840c401fe7cedb197905e8130ab4bcda84",
+      "after": "d9a6a0dd3b41c48bb3e12f0aad9390c9282993004fa92ab38f7ab7dfb5a22341",
+      "edits": [
+        [
+          "2.5.1",
+          "2.5.2"
+        ]
+      ]
+    }
+  ]
+}

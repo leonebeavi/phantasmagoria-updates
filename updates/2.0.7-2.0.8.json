@@ -1,0 +1,249 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.0.7",
+  "to": "2.0.8",
+  "files": [
+    {
+      "key": "core",
+      "before": "ea2e87257c37c69032ceb9b74dee4be751f18296e2349b5af9761bc32ecbcff2",
+      "after": "200497f93e70d429d098a3ed4f0bcadc2859faaef69b0384bb96c77e5dc00f92",
+      "edits": [
+        [
+          "const VERSION140='2.0.7'",
+          "const VERSION140='2.0.8'"
+        ],
+        [
+          "Documentação · v2.0.7",
+          "Documentação · v2.0.8"
+        ],
+        [
+          "Diagnóstico · 2.0.7",
+          "Diagnóstico · 2.0.8"
+        ],
+        [
+          "const oracleAll206=['layout-grid','#e6c37e']",
+          "const oracleAll206=['layout-grid','#999999']"
+        ],
+        [
+          ".ph-home.ph-home .p11-feature button.oracle121.multiple206 .ph-icon:before",
+          ".ph-home.ph-home .p11-feature button.oraclePicker206 .ph-icon{left:5px}\n.ph-home.ph-home .p11-feature button.oracleRoll206 .ph-icon{right:5px}\n.ph-home.ph-home .p11-feature button.oracle121.multiple206 .ph-icon:before"
+        ],
+        [
+          "grid.setAttribute('role','group');grid.setAttribute('aria-label','Mídias do Oráculo')",
+          "if(!d.titleEl.id)d.titleEl.id='ph-oracle208-'+(++labelId657)\n grid.setAttribute('role','group');grid.setAttribute('aria-labelledby',d.titleEl.id)"
+        ],
+        [
+          " picker206.title='Mídias do Oráculo · '+label206\n picker206.setAttribute('aria-label',picker206.title)",
+          " quiet657(picker206,'Mídias do Oráculo · '+label206)"
+        ],
+        [
+          " if(['orbit','feather','list-plus','rotate-ccw','sticky-note'].includes(key)||label==='Obra em Foco'){b.title=label;b.setAttribute('aria-label',label)}\n else quiet657(b,label)",
+          " quiet657(b,label)"
+        ],
+        [
+          " const swap=action(line,'search','Obra em Foco',pickFocus);swap.title='Trocar Obra em Foco';",
+          " action(line,'search','Trocar Obra em Foco',pickFocus)"
+        ],
+        [
+          " check.title=label;check.setAttribute('aria-label',label)",
+          " quiet657(check,label)"
+        ],
+        [
+          " cal.title='Ver Hoje na Cronologia · Lua '+phase+' (aprox.)';\n cal.setAttribute('aria-label',cal.title);",
+          " quietField657(cal,'Ver Hoje na Cronologia · Lua '+phase+' (aprox.)')"
+        ],
+        [
+          " groupButton207.title='Agrupar Coleções'\n",
+          ""
+        ],
+        [
+          "const picker126=action(b,'users','Autores e Criadores',()=>{",
+          "const picker126=action(b,'users',p.author126?'Remover Filtro de Autoria · '+p.author126:'Autores e Criadores',()=>{"
+        ],
+        [
+          "if(p.author126){picker126.addClass('ph-selected');picker126.title='Remover Filtro de Autoria · '+p.author126}",
+          "if(p.author126)picker126.addClass('ph-selected')"
+        ],
+        [
+          "strip.setAttribute('aria-label','Autores por formato')",
+          "quietField657(strip,'Autores por formato')"
+        ],
+        [
+          "strip.setAttribute('aria-label',tab==='Autores'?'Configurar filtros de autoria por aba':'Configurar filtros por estante')",
+          "quietField657(strip,tab==='Autores'?'Configurar filtros de autoria por aba':'Configurar filtros por estante')"
+        ],
+        [
+          "t.title='Lançamento · '+dateText;t.setAttribute('aria-label',t.title)",
+          "quietField657(t,'Lançamento · '+dateText)"
+        ],
+        [
+          "go.setAttribute('aria-label',title(x)+' · '+label)",
+          "quiet657(go,title(x)+' · '+label)"
+        ],
+        [
+          "val.parentElement.title='Comprar ou marcar como tenho'",
+          "quiet657(val.parentElement,'Comprar ou marcar como tenho')"
+        ],
+        [
+          "scope.setAttribute('aria-label','Registros Incluídos nas Estatísticas')",
+          "quietField657(scope,'Registros Incluídos nas Estatísticas')"
+        ],
+        [
+          "pick.title='Escolher Meses ou Anos';",
+          "quiet657(pick,periodName+' · Escolher Meses ou Anos');"
+        ],
+        [
+          "prev.setAttribute('aria-label','Episódios anteriores');next.setAttribute('aria-label','Próximos episódios')",
+          "quiet657(prev,'Episódios anteriores');quiet657(next,'Próximos episódios')"
+        ],
+        [
+          "add.title='Adicionar temporada';add.setAttribute('aria-label',add.title);setIcon(add,'plus')",
+          "setIcon(add,'plus');quiet657(add,'Adicionar temporada')"
+        ],
+        [
+          "update.setAttribute('aria-label',m.tv174?'Atualizar episódios':'Buscar temporadas')",
+          "quietField657(update,m.tv174?'Atualizar episódios':'Buscar temporadas')"
+        ],
+        [
+          "edit.title='Editar temporada '+r.id+' e episódios';edit.setAttribute('aria-label',edit.title);setIcon(edit,'settings')",
+          "setIcon(edit,'settings');quiet657(edit,'Editar temporada '+r.id+' e episódios')"
+        ],
+        [
+          " log.title='Registrar progresso · Temporada '+r.id\n log.setAttribute('aria-label',log.title)\n setIcon(log,'plus')",
+          " setIcon(log,'plus');quiet657(log,'Registrar progresso · Temporada '+r.id)"
+        ],
+        [
+          " mark.title=(seen?'Desmarcar':'Marcar como assistido')+' · T'+r.id+' Ep. '+ep\n mark.setAttribute('aria-label',mark.title);mark.setAttribute('aria-pressed',String(seen))\n setIcon(mark,seen?'check-circle':'circle')",
+          " mark.setAttribute('aria-pressed',String(seen))\n setIcon(mark,seen?'check-circle':'circle')\n quiet657(mark,(seen?'Desmarcar':'Marcar como assistido')+' · T'+r.id+' Ep. '+ep)"
+        ],
+        [
+          "if(['search','crop','upload','clipboard'].includes(icon))quiet657(b,title);else{b.title=title;b.setAttribute('aria-label',title)}",
+          "quiet657(b,title)"
+        ],
+        [
+          "if(name==='search')quiet657(b,label);else{b.setAttribute('aria-label',label);b.title=label}b.style.cssText=",
+          "quiet657(b,label);b.style.cssText="
+        ],
+        [
+          "links646.title='Links de compra';links646.setAttribute('aria-label',links646.title);setIcon(links646,'link')",
+          "setIcon(links646,'link');quiet657(links646,'Links de compra')"
+        ],
+        [
+          "isbnTool.title='Consultar ISBN ou Buscar pelo Título';isbnTool.setAttribute('aria-label',isbnTool.title)",
+          "quiet657(isbnTool,'Consultar ISBN ou Buscar pelo Título')"
+        ],
+        [
+          "reset.title='Descartar Rascunho';reset.setAttribute('aria-label',reset.title);setIcon(reset,'undo-2');",
+          "setIcon(reset,'undo-2');quiet657(reset,'Descartar Rascunho');"
+        ],
+        [
+          "btn.title=label;btn.setAttribute('aria-label',label);btn.setAttribute('aria-pressed',String(on));setIcon(btn,ico)",
+          "btn.setAttribute('aria-pressed',String(on));setIcon(btn,ico);quiet657(btn,label)"
+        ],
+        [
+          ".ph-form .ph-foot button.p9-trash[aria-labelledby]",
+          ".ph-form .ph-foot button:is(.p11-reset,[aria-pressed])[aria-labelledby]{width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;min-width:24px!important;max-width:24px!important;flex:0 0 24px!important;padding:0!important;display:grid;place-items:center;aspect-ratio:1;margin:0}\n.ph-form .ph-foot button.p11-reset[aria-labelledby]{border:1px solid #494747!important;color:#b9b6b2!important}\n.ph-form .ph-foot button.p11-reset[aria-labelledby]:hover{border-color:#b89adf!important}\n.ph-form .ph-foot button.p9-trash[aria-labelledby]"
+        ],
+        [
+          "filterText.setAttribute('aria-label',filterText.placeholder)",
+          "quietField657(filterText,filterText.placeholder)"
+        ],
+        [
+          "filterMode.setAttribute('aria-label','Filtrar pendências')",
+          "quietField657(filterMode,'Filtrar pendências')"
+        ],
+        [
+          "editor.setAttribute('aria-label','Minha Resenha')",
+          "quietField657(editor,'Minha Resenha')"
+        ],
+        [
+          "field.setAttribute('aria-label','Links de compra')",
+          "quietField657(field,'Links de compra')"
+        ],
+        [
+          "field.setAttribute('aria-label',label)",
+          "quietField657(field,label)"
+        ],
+        [
+          "day.setAttribute('aria-label','Data de Conclusão')",
+          "quietField657(day,'Data de Conclusão')"
+        ],
+        [
+          "avgHost.setAttribute('aria-label','Sem avaliações')",
+          "quiet657(avgHost,'Sem avaliações')"
+        ],
+        [
+          "# Histórico de Versões\\n\\n## 2.0.7",
+          "# Histórico de Versões\\n\\n## 2.0.8 · 21/12/2026\\n\\n- O seletor de mídia fica mais perto da órbita. A grade de **Todas as Mídias** fica cinza e a órbita permanece dourada. Cada mídia mantém seu ícone e sua cor.\\n- O seletor, a janela do Oráculo e os atalhos do painel usam nomes acessíveis sem repetir os rótulos ao passar o ponteiro.\\n\\n## 2.0.7"
+        ],
+        [
+          "# Organização · 2.0.7",
+          "# Organização · 2.0.8"
+        ],
+        [
+          "# Guia de uso · 2.0.7",
+          "# Guia de uso · 2.0.8"
+        ],
+        [
+          "# Guia de estilo · 2.0.7",
+          "# Guia de estilo · 2.0.8"
+        ],
+        [
+          "# Testes e manutenção · 2.0.7",
+          "# Testes e manutenção · 2.0.8"
+        ],
+        [
+          "# Verificação · 2.0.7",
+          "# Verificação · 2.0.8"
+        ],
+        [
+          "## Roteiro rápido da 2.0.7",
+          "## Roteiro rápido da 2.0.8"
+        ],
+        [
+          "Na versão 2.0.6, abra **Sistema → Verificar Atualizações**.",
+          "Na versão 2.0.7, abra **Sistema → Verificar Atualizações**."
+        ],
+        [
+          "reabra para carregar a 2.0.7.",
+          "reabra para carregar a 2.0.8."
+        ],
+        [
+          "A grade indica **Todas as Mídias**",
+          "A grade cinza indica **Todas as Mídias**"
+        ],
+        [
+          "Ambos usam ícones de 14 px com áreas de toque separadas.",
+          "Os ícones medem 14 px, com 22 px entre os centros e áreas de toque separadas. A grade de Todas as Mídias é cinza. A órbita é dourada."
+        ],
+        [
+          "Restaure **Todas as Mídias**.",
+          "Restaure **Todas as Mídias**. Confira a grade cinza ao lado da órbita dourada e teste os dois toques separadamente."
+        ],
+        [
+          "Evite ações que dependam de hover.",
+          "Evite ações que dependam de hover. Use nomes acessíveis sem dicas flutuantes nos controles autoexplicativos. Reserve as dicas para informações que ainda não estejam visíveis."
+        ],
+        [
+          " for(const [name,[hash,updated]] of Object.entries(docs)){",
+          " const hashes208={\"Changelog\":\"2853cf310e5955813704aa4df72bfc6b6db2e88321a444c7cd9ba27c7bdeecdf\",\"Organização\":\"40ec9d94fc6ee7d7105085a6cced0927aabd7a8e50408b23a98f71c8fc451b0c\",\"Guia de uso\":\"3aa0749b2d8fc87e05f886cb6316844e4ee61136082e7d884844077af4b505b8\",\"Guia de estilo\":\"ab76ee9fca7d2aea2d96e43c3b48e4041619f66e154640e71e0beb306a1f1b77\",\"Testes e manutenção\":\"41a6f07d87ca699ef330e2d38dc99363ad17a1653b256ec3d015a6055403e0bf\",\"Verificação\":\"e1c0c20075ed4cc83b4346fd49ff2b72b04670c61587622e6ee254194d9f62c3\"}\n for(const [name,[hash,updated]] of Object.entries(docs)){"
+        ],
+        [
+          "![hash,hashes207[name],",
+          "![hash,hashes208[name],hashes207[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "70750e33f4e041bf36ba99be7a0e7a9a3429d5b5e09cb05f6da7d6d3f86b3e25",
+      "after": "0f640883f852b13bdd826a7a774d895b85ce64feb3ac95f7d6d186812617bb03",
+      "edits": [
+        [
+          "2.0.7",
+          "2.0.8"
+        ]
+      ]
+    }
+  ]
+}

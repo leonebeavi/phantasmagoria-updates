@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.4.3** chega pelo instalador da 2.4.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.5.0** chega pelo instalador da 2.4.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Sinopses
+
+Escreva ou cole o texto no campo **Resumo**. O cadastro, a importação e a edição mantêm a sinopse em branco até você fornecê-la. Em **Diagnóstico → Sem sinopse**, use **Escrever**, adie o aviso ou exporte o relatório. O lote continua buscando dados de edição. As sinopses já salvas são preservadas.
+
+A correção local da CLAMP identifica a edição brasileira de xxxHolic pelos cinco volumes da JBC no acervo do coração. Quando há uma correspondência inequívoca, ajusta esses volumes e inclui Guerreiras Mágicas de Rayearth na Wishlist desse acervo se ainda não estiver cadastrada. Esses textos foram preparados para a correção. O painel busca só as capas por ISBN nessa etapa. Se estiver sem internet, reabra o Obsidian com conexão para concluir o download.
 
 ## O coração
 
@@ -18,7 +24,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.4.3** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.5.0** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

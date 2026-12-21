@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 2.6.1 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
+// Phantasmagoria 2.6.2 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
 const categories={'Literatura':['Livro','Conto','Poesia','Audiolivro'],'Quadrinhos':['Quadrinho','Mangá','Graphic novel','Webtoon'],'Cinema':['Filme','Curta','Documentário'],'Séries':['Série','Anime','Minissérie'],'Jogos':['Jogo','Jogo de tabuleiro'],'Música':['Álbum','EP','Música'],'Vídeos':['Vídeo'],'Podcasts':['Podcast'],'Outros':['Outro']};
 const platforms15=['Nintendo','PlayStation','Xbox','Steam','Mobile','Outra'];
 const categoryOf=x=>Object.keys(categories).find(k=>categories[k].includes(x))||'Outros';
@@ -38,6 +38,168 @@ function safeUrl260(raw){
   return /\.[a-z][a-z0-9-]+$/.test(host)&&!/(^|\.)(localhost|localdomain|local|internal|lan|home|corp|intranet|arpa|onion|test|invalid|example|nip\.io|sslip\.io|lvh\.me|localtest\.me)$/.test(host)
  }catch{return false}
 }
+const date=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+// Planejamento puro, em dias de calendário. O chamador passa a data local de hoje.
+function days262(w,today,seed='',dates=[w.release],floor='',ceiling=''){
+ const fail=msg=>{throw Error((w.title?w.title+' · ':'')+msg)}
+ if(!Array.isArray(dates))fail('Confira as datas de lançamento dos episódios.')
+ if(!dates.length)return []
+ const ms=86400000
+ const iso=n=>new Date(n*ms).toISOString().slice(0,10)
+ function day(d){
+  const n=Date.parse(d+'T00:00:00Z')/ms
+  if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isInteger(n)||iso(n)!==d)fail('Data inválida. Use AAAA-MM-DD.')
+  return n
+ }
+ // A data parcial define uma janela, sem sugerir que a publicação ocorreu no primeiro dia.
+ function period(d){
+  if(d==null||d==='')return {lo:-Infinity,hi:Infinity}
+  if(typeof d!=='string')fail('Confira o lançamento. Use AAAA, AAAA-MM ou AAAA-MM-DD.')
+  if(/^\d{4}$/.test(d))return {lo:day(d+'-01-01'),hi:day(d+'-12-31')}
+  if(/^\d{4}-\d{2}$/.test(d)){
+   const lo=day(d+'-01'),end=new Date(lo*ms)
+   end.setUTCMonth(end.getUTCMonth()+1)
+   return {lo,hi:end.getTime()/ms-1}
+  }
+  const lo=day(d)
+  return {lo,hi:lo}
+ }
+ const year=w.consumedYear,now=day(today),start=day('2015-01-01'),end=day('2025-12-31')
+ if(year!=null&&(!Number.isInteger(year)||year<1000||year>9999))fail('Confira o ano de consumo. Use quatro dígitos.')
+ const window262=period(year==null?'':String(year)),edition=period(w.release)
+ const finished=w.finished?day(w.finished):null
+ const last=Math.min(now,ceiling?day(ceiling):Infinity,window262.hi)
+ const bound=Math.max(floor?day(floor):-Infinity,w.started?day(w.started):-Infinity,window262.lo,edition.lo)
+ const conflict=()=>fail('Não há uma data de consumo possível. Confira o lançamento, o ano de consumo, as datas pessoais e a ordem dos registros.')
+ if(bound>last||finished!==null&&(finished<bound||finished>last))conflict()
+ const episodes=dates.length>1||!!w.seasons||['Anime','Série','Minissérie'].includes(w.format)
+ const active=finished===null&&w.status!=='completed'&&w.status!=='Concluído'
+ const snapshot=!episodes&&active&&(year==null||year===Number(today.slice(0,4)))
+ // Cada dia de lançamento conhecido é mantido quando compatível com os limites pessoais.
+ // Nos espaços livres, reservamos antes as datas necessárias para os episódios seguintes.
+ const slots=[]
+ let lower=bound
+ for(let i=0;i<dates.length;i++){
+  const r=period(dates[i]),explicit=i===dates.length-1&&finished!==null
+  const old=year==null&&lower<=end&&r.lo<start&&(r.lo!==-Infinity||edition.lo<start)
+  let lo=Math.max(lower,r.lo),hi=finished??last
+  if(explicit)lo=hi=finished
+  else if(snapshot)lo=hi=last
+  else{
+   if(year==null&&hi>=start)lo=Math.max(lo,start)
+   if(old)hi=Math.min(hi,end)
+   else if(r.lo===r.hi&&r.lo>=window262.lo)hi=Math.min(hi,lo)
+   else if(r.hi>=lo)hi=Math.min(hi,r.hi)
+  }
+  if(lo>hi||lo<r.lo||lo<lower)conflict()
+  slots.push({lo,hi,partial:r.hi!==Infinity&&r.lo!==r.hi&&r.lo===lo,estimated:!explicit})
+  lower=lo
+ }
+ for(let i=slots.length-2;i>=0;i--)slots[i].hi=Math.min(slots[i].hi,slots[i+1].hi)
+ // Mesmo pacote e mesma janela dão a mesma prévia, inclusive ao reabrir o aplicativo.
+ let h=2166136261
+ for(const ch of String(seed||w.title||w.release||''))h=Math.imul(h^ch.charCodeAt(0),16777619)
+ function choose(a,b){
+  h^=h<<13;h^=h>>>17;h^=h<<5
+  return a+(h>>>0)%(b-a+1)
+ }
+ const result=[]
+ for(let i=0;i<slots.length;){
+  const a=slots[i]
+  let n=a.lo
+  if(a.lo!==a.hi){
+   // Um episódio por dia, compartilhando o dia quando há menos dias que episódios.
+   let j=i+1
+   while(j<slots.length&&slots[j].lo!==slots[j].hi)j++
+   const cap=j<slots.length?slots[j].lo-1:Infinity
+   let limit=cap-(j-i-1)
+   for(let k=i;k<j;k++)limit=Math.min(limit,slots[k].hi-(k-i))
+   const min=a.lo+Number(a.partial&&a.lo<limit)
+   if(limit>=min)n=choose(min,limit)
+   for(;i<j;i++){
+    const s=slots[i]
+    n=Math.max(s.lo,Math.min(s.hi,cap,n))
+    result.push({date:iso(n),estimated:true})
+    n++
+   }
+  }else{
+   result.push({date:iso(n),estimated:a.estimated})
+   i++
+  }
+ }
+ return result
+}
+
+// Somente a prévia precisa calcular datas. Depois da confirmação valem os registros ph6.
+function units262(w,p){
+ if(!p)return null
+ if('units' in p)return p.units
+ const total=w.seasons?w.seasons.reduce((n,s)=>n+s.episodes.length,0):game(w.format)?100:w.total
+ if(!total)return null
+ return Math.round(total*p.percent/100)
+}
+function timeline262(w,today,lower='',upper=''){
+ const records=(w.records||[]).map(r=>({...r,n:units262(w,r.progress)}))
+ const last=records.at(-1)
+ const status=w.status||(w.finished?'completed':last?.status)||(w.progress||w.started?'in_progress':w.consumedYear?'completed':'pending')
+ if(!last&&status==='pending')return []
+ const season=!!w.seasons
+ const total=season?w.seasons.reduce((n,s)=>n+s.episodes.length,0):game(w.format)?100:w.total
+ const n=status==='completed'&&!game(w.format)&&total?total:units262(w,w.progress)
+ const day=w.finished||(w.started&&status==='in_progress'&&!w.progress&&!last?w.started:'')
+ const complete=last?.status===status&&(!day||last.date===day)&&(n==null||n===last.n||last.n==null&&status==='completed')
+ if(complete&&last.n==null&&n!=null)last.n=n
+ if(w.started&&!records.some(r=>r.date===w.started&&r.status!=='pending')&&
+    (status!=='in_progress'||day!==w.started||last)){
+  records.push({date:w.started,status:'in_progress',n:null})
+  records.sort((a,b)=>a.date.localeCompare(b.date))
+ }
+ if(!complete){
+  const prev=records.at(-1)
+  const floor=[lower,prev?.date||'',w.started||''].sort().at(-1)
+  const seed=[w.owner,w.isbn||w.title,w.volume||'',w.consumedYear||''].join('/')
+  if(day&&day>today)throw Error('Não é possível registrar consumo futuro.')
+  if(season&&n>0&&!last){
+   const dates=w.seasons.flatMap(s=>s.episodes.map(ep=>ep.release||'')).slice(0,n)
+   if(dates.some(d=>d>today))throw Error('Há episódios futuros entre os assistidos. Informe só o progresso já consumido.')
+   const plan=days262({...w,status},today,seed,dates,floor,upper)
+   for(const [i,when] of plan.entries())records.push({...when,n:i+1,status:i+1===n?status:'in_progress'})
+  }else{
+   const when=day?{date:day}:days262({...w,status},today,seed,[w.release],floor,upper)[0]
+   if(prev?.time&&when.date===prev.date)throw Error('Informe o último registro com horário para manter a ordem no mesmo dia.')
+   records.push({...when,n,status})
+  }
+ }
+ if(records.some(r=>r.date>today))throw Error('Não é possível registrar consumo futuro.')
+ if(w.consumedYear&&+records.at(-1).date.slice(0,4)!==w.consumedYear)throw Error('O ano de consumo não coincide com o último registro.')
+ return records
+}
+function planDates262(works,today=date(),plans=new Map()){
+ const groups=new Map()
+ for(const w of works){
+  const key=w.collection&&unit(w.format)==='Páginas'?w.collection:w
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(w)
+ }
+ for(const rows of groups.values()){
+  const previous=new Map()
+  rows.sort((a,b)=>(a.volume||0)-(b.volume||0))
+  for(const [i,w] of rows.entries()){
+   try{
+    const y=w.consumedYear
+    const anchor=y&&rows.slice(i+1).map(v=>v.finished||v.records?.at(-1)?.date).find(d=>d&&+d.slice(0,4)===y)
+    const log=timeline262(w,today,y&&previous.get(y)||'',anchor||'')
+    plans.set(w,log)
+    if(log.length){
+     const d=log.at(-1).date
+     previous.set(+d.slice(0,4),d)
+    }
+   }catch(e){throw Error(w.title+' · '+e.message)}
+  }
+ }
+ return plans
+}
+
 function validarConsumo261(w,fail){
  const states=['pending','in_progress','completed','paused','abandoned']
  const check=(o,allowed)=>{
@@ -50,12 +212,17 @@ function validarConsumo261(w,fail){
   if(!('progress' in o))return
   const a=o.progress
   check(a,['units','percent','approximate'])
-  if(('units' in a)===('percent' in a)||'approximate' in a&&typeof a.approximate!=='boolean')fail('Use units ou percent e approximate opcional.')
+  if(('units' in a)===('percent' in a)||'approximate' in a&&typeof a.approximate!=='boolean')fail('Use somente units ou percent.')
+  // Compatibilidade de leitura com a 2.6.1. A marca antiga não chega à ficha.
+  delete a.approximate
+  if('percent' in a&&(!unit(w.format)||!total))fail('Esta mídia não tem total para converter porcentagem. Informe a situação ou unidades.')
   const units='units' in a,n=units?a.units:a.percent,max=units?total:100
   if(!Number.isFinite(n)||n<0||n>max||units&&(!unit(w.format)||!Number.isSafeInteger(n)))fail('Progresso incompatível com a obra.')
   if(o.status==='pending'&&n>0||!game(w.format)&&(o.status==='completed'||o.finished)&&max&&n!==max)fail('Confira a situação e o progresso.')
  }
  for(const k of ['started','finished'])if(k in w)day(w[k])
+ if('consumedYear' in w&&(!Number.isInteger(w.consumedYear)||w.consumedYear<1000||w.consumedYear>9999||w.status==='pending'||w.finished&&+w.finished.slice(0,4)!==w.consumedYear))fail('Confira o ano de consumo e a situação.')
+ if(w.consumedYear&&!w.status&&!w.records&&!w.progress)w.status='completed'
  for(const k of ['favorite','focus'])if(k in w&&typeof w[k]!=='boolean')fail('Use true ou false em '+k+'.')
  if('rating' in w&&(!Number.isFinite(w.rating)||w.rating<=0||w.rating>5))fail('A avaliação deve ser maior que zero e até 5.')
  if(w.finished&&w.started>w.finished||w.finished&&w.status&&w.status!=='completed'||w.started&&w.status==='pending')fail('Confira as datas e a situação de consumo.')
@@ -74,13 +241,14 @@ function validarConsumo261(w,fail){
    reading(r,true)
   }
   if(!w.status&&!w.finished&&w.progress)reading({...w,status:w.records.at(-1).status})
+  if(w.status==='pending'&&w.records.at(-1).status!=='pending')fail('Confira a situação do último registro.')
  }
 }
 
 // Validação sem I/O. A ferramenta no GitHub usa a mesma função.
 const schema260='phantasmagoria/1'
 const fixKeys260=['summary','creator','publisher','portrait','cover','release','language','isbn','total','born','died','country','seasons','platform']
-function validPack260(raw){
+function validPack260(raw,plans){
  const fail=m=>{throw Error((here?here+' · ':'')+m)}
  let here=''
  if(typeof raw!=='string'||raw.length>5242880||new TextEncoder().encode(raw).length>5242880)fail('Use um arquivo JSON de até 5 MB.')
@@ -208,7 +376,7 @@ function validPack260(raw){
  used.clear()
  for(const [i,w] of list(p.works,100).entries()){
   here='Obra '+(i+1)
-  keys(w,[...base,'stock','original','isbn','volume','collection','total','seasons','anime','platform','status','progress','started','finished','rating','favorite','focus','records'])
+  keys(w,[...base,'stock','original','isbn','volume','collection','total','seasons','anime','platform','status','progress','started','finished','consumedYear','rating','favorite','focus','records'])
   main(w)
   field('publisher',w.publisher);day(w.release,'lançamento');if('cover' in w||w.coverQuality!=='limited')link(w.cover,'capa')
   if(game(w.format)){
@@ -245,6 +413,7 @@ function validPack260(raw){
   }else if('volume' in w)fail('Indique a coleção para este número.')
  }
  here=''
+ planDates262(p.works,date(),plans)
  if(p.works.filter(w=>w.focus).length>1)fail('Apenas uma obra em foco por pacote.')
  for(const c of groups.values())if(!refs.has(c.id))fail('Coleção sem obras · '+c.title)
  for(const a of p.authors)if(!used.has(a.id))fail('Autoria sem obra · '+a.title)

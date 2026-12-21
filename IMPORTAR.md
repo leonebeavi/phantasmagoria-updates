@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 2.6.1
+# Protocolo de importação · Phantasmagoria 2.6.2
 
 O Registro Rápido lê um documento JSON por vez. Há duas operações independentes, cadastro e correção. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
 
@@ -28,9 +28,11 @@ Livro, Mangá, Quadrinho, Graphic novel exigem isbn válido em texto e total de 
 
 Série, Anime, Minissérie exigem seasons em ordem desde T1, cada qual com episodes (lista ordenada de nomes ou objetos com title e/ou release em AAAA-MM-DD) e title opcional da temporada. Filme, Curta, Documentário não recebem seasons. Jogo exige platform entre PC, Steam, Nintendo, PlayStation, Xbox, Mobile, Outra. Audiolivro, Podcast, Álbum e EP exigem total (capítulos, episódios ou faixas). Também há Música, Vídeo e Outro.
 
-Consumo opcional por obra • inclua apenas o que a pessoa informou. status aceita "pending", "in_progress", "completed", "paused" ou "abandoned". progress usa {"units":32} em unidades acumuladas ou {"percent":50,"approximate":true} em porcentagem de 0 a 100. approximate é opcional em ambos. É válido concluir sem data ou começar sem progresso exato. started e finished são datas pessoais em AAAA-MM-DD. rating é um número maior que 0 e até 5. favorite e focus são booleanos, com no máximo um focus verdadeiro. Não deduza consumo de stock, owner ou release.
+Consumo opcional por obra • status aceita "pending", "in_progress", "completed", "paused" ou "abandoned". Use progress com {"units":32} em unidades acumuladas. Calcule frações pelo total da edição e arredonde para a unidade mais próxima. Com total conhecido, {"percent":50} também é convertido em unidades. Em jogos, use a porcentagem. É válido concluir sem data ou começar sem progresso exato. rating é um número maior que 0 e até 5. favorite e focus são booleanos, com no máximo um focus verdadeiro. Não deduza consumo de stock, owner ou release.
 
-Histórico opcional • records é uma lista cronológica de até 500 registros por obra. Cada registro exige date em AAAA-MM-DD e status. Pode conter time em HH:MM, progress no mesmo formato e text simples. Nunca invente datas, horas, sessões ou avaliações. Sem registro informado, omita records.
+Datas de consumo • started e finished são datas pessoais em AAAA-MM-DD. Quando só o ano estiver confirmado, use consumedYear como inteiro. Para “consumi este ano”, use status "completed" e o ano local do pedido em consumedYear. Se o relato for parcial, preserve a situação e a posição informadas. Confira o lançamento de cada edição e episódio. O painel aplica a regra de datas e mostra as estimativas na prévia. Nunca invente datas pessoais, horários, sessões ou avaliações.
+
+Histórico opcional • records é uma lista cronológica de até 500 registros fornecidos por obra. Cada registro exige date em AAAA-MM-DD e status. Pode conter time em HH:MM, progress no mesmo formato e text simples. Se só houver situação ou posição atual, omita records. O painel grava o consumo no Histórico normal da obra.
 
 Capas • procure a frente plana, nítida, em proporção natural, preenchendo a imagem. Confira edição, ISBN, idioma e volume. Prefira uma frente confirmada de outra fonte confiável a um mockup da editora. Evite perspectiva, lombada, contracapa, margens, fundo e publicidade. Nunca gere ou redesenhe a arte. Use coverQuality "front" quando houver conferência visual ou "limited" quando só houver alternativa inadequada. Se não houver imagem utilizável, omita cover e marque "limited" na obra. Para recorte opcional, consulte coverCorners em IMPORTAR.md.
 
@@ -44,7 +46,18 @@ Com três volumes publicados e um em pré-venda, use `"publication":"ongoing","c
 
 O painel calcula cadastrados, adquiridos e concluídos pelas fichas locais. Toque na quantidade publicada na coleção para conferir os números. O lançamento com data completa entra nos publicados no dia correspondente e sai de Lançamentos. Isso preserva posse, pessoa e progresso.
 
-Uma obra concluída pode ter apenas `"status":"completed"` como dado de consumo. “Mais ou menos na metade” corresponde a `"status":"in_progress","progress":{"percent":50,"approximate":true}`. Não transforme a estimativa em página exata. Para séries, conte as unidades desde o início da primeira temporada. A posição atual pode ser mais recente que o último registro. Só inclua registros reais, por exemplo `"records":[{"date":"2025-04-10","status":"in_progress","progress":{"units":32}}]`.
+### Consumo no Histórico
+
+- “Li este ano” indica conclusão no ano local da conversa. Se o pedido foi feito em 2026, use `"status":"completed","consumedYear":2026` em cada obra concluída. Resolva o ano ao preparar o JSON. Uma obra iniciada ou parcial continua em andamento. Não estenda a conclusão aos volumes em pré-venda.
+- Para “parei na metade”, divida o total confirmado por dois e arredonde para a página inteira mais próxima. Em uma edição de 320 páginas, envie `"status":"in_progress","progress":{"units":160}`. A prévia mostra a posição que será salva. Se não há posição, basta a situação. Em filme ou outra mídia sem unidade de progresso, use só a situação.
+- Inclua sessões explícitas como `"records":[{"date":"2025-04-10","status":"in_progress","progress":{"units":32}}]`. Preserve as datas reais. Se o último registro já representar a posição atual, o importador o reutiliza.
+- O Histórico, a Cronologia e as estatísticas usam os mesmos registros da inclusão manual. Confira a prévia antes de confirmar. Na reimportação, o painel pode completar uma ficha pendente intacta ou converter uma posição compatível da 2.6.1 sem histórico. Se já houver registros pessoais, eles prevalecem.
+
+### Regras de data
+
+1. Datas e registros pessoais têm prioridade. Quando se conhece somente o ano, use `consumedYear`. O painel mantém a conclusão dentro desse ano, depois do início ou no mesmo dia, sem usar dias futuros. Se houver conflito, confira a edição e as datas.
+2. Sem dia pessoal, o painel usa o lançamento da edição a partir de 01/01/2015 quando ele respeita o período informado. Para filmes, prefira a estreia brasileira. Se só houver a estreia original confirmada, avise na conversa. Para obras mais antigas sem ano pessoal, o painel escolhe uma data entre 2015 e 2025. Para lançamento parcial ou fora do ano de consumo, escolhe um dia compatível com os dados disponíveis. Datas calculadas aparecem como estimadas. A posição atual sem data usa o dia local da importação quando compatível.
+3. Para séries, animes e minisséries, conte os episódios a partir da primeira temporada e informe a estreia de cada um quando disponível. Sem registros explícitos, o painel cria um registro por episódio assistido, na ordem das temporadas. Usa as estreias compatíveis e distribui episódios antigos em dias consecutivos, agrupando no mesmo dia se necessário. Só conclua quando todo o recorte estiver completo. Não inclua especiais ou derivados sem pedido.
 
 ### Escolha da capa
 

@@ -1,0 +1,117 @@
+{
+  "id": "phantasmagoria-core",
+  "from": "2.5.3",
+  "to": "2.5.4",
+  "files": [
+    {
+      "key": "core",
+      "before": "e0f4b0a5ea195ef83eab9ef04f8ebc53dd8aa95ed79baf83f198fad7760c9459",
+      "after": "decd3615eb4b43bf5ee208060150980c4cdae38b999ce9eca5a925651eda3e1d",
+      "edits": [
+        [
+          "function splitDoc(raw){",
+          "function more254(host,run,expanded){\n const b=button(host,expanded?'Ver Menos':'Ver Mais',run)\n b.addClass('more254')\n if(typeof expanded==='boolean')b.setAttribute('aria-expanded',String(expanded))\n return b\n}\nfunction splitDoc(raw){"
+        ],
+        [
+          "button(list,'Ver Mais',()=>{limit+=50;render()})",
+          "more254(list,()=>{limit+=50;render()})"
+        ],
+        [
+          "const more=button(list,'Ver Mais',draw)",
+          "const more=more254(list,draw)"
+        ],
+        [
+          "button(bar(),p.expanded===name?'Ver Menos':'Ver Mais',()=>{p.expanded=p.expanded===name?'':name;redraw()})",
+          "more254(root,()=>{p.expanded=p.expanded===name?'':name;redraw()},p.expanded===name)"
+        ],
+        [
+          "button(out,'Ver Mais',()=>paint(limit+40))",
+          "more254(out,()=>paint(limit+40))"
+        ],
+        [
+          "const more=button(out,'Ver Mais',()=>{",
+          "const more=more254(out,()=>{"
+        ],
+        [
+          "button(bar(),'Ver Mais',()=>{p.limit+=60;redraw()})",
+          "more254(root,()=>{p.limit+=60;redraw()})"
+        ],
+        [
+          "const more=results.createDiv({cls:'ph-bar'})\n button(more,'Ver Mais',()=>{",
+          "const more=more254(results,()=>{"
+        ],
+        [
+          "if(rows.length>p.limit)button(out,'Ver Mais',()=>{p.limit+=60;paint()})",
+          "if(rows.length>p.limit)more254(out,()=>{p.limit+=60;paint()})"
+        ],
+        [
+          "if(matches.length>p.limit)button(out,'Ver Mais',()=>{p.limit+=60;paint()})",
+          "if(matches.length>p.limit)more254(out,()=>{p.limit+=60;paint()})"
+        ],
+        [
+          ".ph-home .episodes17>button{justify-self:end;margin-top:8px;--ph-ink:#71bba8}\n",
+          ""
+        ],
+        [
+          "/* Phantasmagoria 2 · shared reading and touch controls */",
+          "/* Phantasmagoria 2 · shared reading and touch controls */\n:is(.ph-home,.picker22) button.pd-control.more254{\n --ph-ink:#b58af9;display:flex!important;align-items:center;justify-content:center;gap:9px;grid-column:1/-1;justify-self:center;\n box-sizing:border-box;flex:none;width:min(108px,100%)!important;min-width:0!important;max-width:100%!important;\n height:30px!important;min-height:30px!important;max-height:none!important;padding:0 9px!important;margin:18px auto 5px!important;\n font:500 12px/1.2 var(--font-interface,system-ui)!important;text-align:center!important;white-space:nowrap!important;\n border:1px solid var(--background-modifier-border,#343332);border-radius:6px;background:transparent;box-shadow:none;\n color:var(--text-muted,#989696)!important;-webkit-text-fill-color:currentColor!important;cursor:pointer\n}\n:is(.ph-home,.picker22) button.pd-control.more254::after{\n content:\"\";display:block;width:5px;height:5px;box-sizing:content-box;border:solid currentColor;border-width:0 1.4px 1.4px 0;\n transform:translateY(-1.5px) rotate(45deg);flex:none\n}\n.ph-home button.pd-control.more254[aria-expanded=true]::after{transform:translateY(1.5px) rotate(225deg)}\n:is(.ph-home,.picker22) button.pd-control.more254:is(:hover,:focus-visible,:active){\n color:var(--ph-ink)!important;border-color:var(--ph-ink)!important;background-color:#b58af914!important\n}\n:is(.ph-home,.picker22) button.pd-control.more254:focus-visible{outline:1px solid var(--ph-ink);outline-offset:2px}\n:is(.ph-home,.picker22) :is(.episodes17,.p9-results,.rows22) button.pd-control.more254{margin-block:9px 4px!important}\n.ph-home .p9-day:has(+button.more254)>.updates650{padding-bottom:0}\n@media(pointer:coarse){\n :is(.ph-home,.picker22) button.pd-control.more254{height:36px!important;min-height:36px!important}\n}\n"
+        ],
+        [
+          "const VERSION140='2.5.3'",
+          "const VERSION140='2.5.4'"
+        ],
+        [
+          "Documentação · v2.5.3",
+          "Documentação · v2.5.4"
+        ],
+        [
+          "Diagnóstico · 2.5.3",
+          "Diagnóstico · 2.5.4"
+        ],
+        [
+          "# Histórico de versões\\n\\n## 2.5.3 · 21/12/2026",
+          "# Histórico de versões\\n\\n## 2.5.4 · 21/12/2026\\n\\n- **Ver Mais** e **Ver Menos** ficam centralizados abaixo das listas e grades, com o mesmo tamanho e espaçamento em cada tipo de tela.\\n\\n## 2.5.3 · 21/12/2026"
+        ],
+        [
+          "# Organização · 2.5.3",
+          "# Organização · 2.5.4"
+        ],
+        [
+          "# Guia de uso · 2.5.3",
+          "# Guia de uso · 2.5.4"
+        ],
+        [
+          "# Guia de estilo · 2.5.3",
+          "# Guia de estilo · 2.5.4"
+        ],
+        [
+          "# Testes e manutenção · 2.5.3",
+          "# Testes e manutenção · 2.5.4"
+        ],
+        [
+          "# Verificação · 2.5.3",
+          "# Verificação · 2.5.4"
+        ],
+        [
+          " const hashes252={",
+          " const hashes253={\"Changelog\":\"0220c9940e70e7ad92989337cdbbdf92bf9d17f778043008738528befa146f15\",\"Organização\":\"981c9798a163b2b10eb5151dafb1289ed4f7c323b3b80c42faa69ff72e7f1d7e\",\"Guia de uso\":\"ff2f1923e0d48a26a1ba9f839801fca1db22ee8da2a760bc51e20b4aefc73b89\",\"Guia de estilo\":\"37bb4cf141960a5fa6d926b71177c0670cb8c24ac88593c63470d3dec8d47511\",\"Testes e manutenção\":\"898ed9a5d59fbbf06fd43b60e6481c178374d79c50cc6b15554cda11eed78c50\",\"Verificação\":\"14739134b5a87639a84b735a4db5163fc3103fab3416e6891b0ddbdc7ab36f16\"}\n const hashes252={"
+        ],
+        [
+          "![hash,hashes252[name],",
+          "![hash,hashes253[name],hashes252[name],"
+        ]
+      ]
+    },
+    {
+      "key": "manifest",
+      "before": "45684ae60111651e4a59536974278da3210e42139310d0e3b8c14cb5712bb395",
+      "after": "eb25927993680692eb02282e3614fa6e06453f120e3b0b3e27a7a0c6af925d45",
+      "edits": [
+        [
+          "2.5.3",
+          "2.5.4"
+        ]
+      ]
+    }
+  ]
+}

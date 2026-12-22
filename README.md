@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.10.2** chega pelo instalador da 2.10.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.10.3** chega pelo instalador da 2.10.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Importação e coleções · 2.10.0
 
@@ -54,9 +54,9 @@ A nota média e a distribuição das avaliações respeitam o coração e os fil
 
 ## Capas e retratos
 
-A pilha de capas segue a ordem da coleção: capa principal na frente, seguida das próximas imagens disponíveis em ordem crescente. Capas ausentes ou genéricas ficam atrás das reais. A pilha inteira é independente dos filtros, notas e progresso, e respeita a seleção manual da capa principal.
+A pilha de capas mantém a capa principal (automática ou manual) na frente, seguida pelas demais imagens disponíveis na ordem da coleção, sem duplicar a obra principal. Capas ausentes ou genéricas ficam atrás das reais. A ordem das capas secundárias independe dos filtros, notas e progresso.
 
-Em modo automático, a capa da coleção é a primeira obra em sua ordem, ou a primeira seguinte com capa disponível se a anterior não tiver imagem válida. A ficha, a Estante (inclusive agrupada), Autores e Coleções usam a mesma seleção, independente de notas, progresso, datas ou filtros. Capas personalizadas e capas escolhidas de componentes continuam prevalecendo.
+Em modo automático, a capa da coleção é a primeira obra em andamento, já lançada, fora da Wishlist e com imagem válida, seguindo a ordem da coleção. Sem essa condição, usa a primeira capa válida de uma obra já lançada, mesmo que pendente, pausada ou concluída; só recorre a anúncios quando não há capa válida de obra lançada. Sem imagens válidas, usa o marcador da primeira obra em andamento elegível ou da primeira lançada, antes dos anúncios. Avaliações, data de edição da ficha e filtros não mudam essa ordem. A ficha, Estante agrupada, Autores e Coleções usam a mesma seleção. Capas personalizadas e capas escolhidas de componentes continuam prevalecendo.
 
 Na edição da coleção, o ícone de imagens permite escolher a capa de uma obra vinculada; acompanha mudanças na capa original, sem duplicar arquivos. Se a obra deixar a coleção, volta à apresentação automática.
 

@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 2.10.2 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
+// Phantasmagoria 2.10.3 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
 const categories={'Literatura':['Livro','Conto','Poesia','Audiolivro'],'Quadrinhos':['Quadrinho','Mangá','Graphic novel','Webtoon'],'Cinema':['Filme','Curta','Documentário'],'Séries':['Série','Anime','Minissérie'],'Jogos':['Jogo','Jogo de tabuleiro'],'Música':['Álbum','EP','Música'],'Vídeos':['Vídeo'],'Podcasts':['Podcast'],'Outros':['Outro']};
 const platforms15=['Nintendo','PlayStation','Xbox','Steam','Mobile','Outra'];
 const categoryOf=x=>Object.keys(categories).find(k=>categories[k].includes(x))||'Outros';

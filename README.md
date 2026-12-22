@@ -1,8 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.9.4** chega pelo instalador da 2.9.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.9.5** chega pelo instalador da 2.9.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Início · Continuar e Comprar
+
+Coleções · A autoria com múltiplos nomes ocupa uma só linha, adaptada à largura disponível. Reticências discretas dão acesso à lista completa em uma janela, com os mesmos links para as fichas de autoria. Obras avulsas e coleções com uma única autoria mantêm o visual anterior.
 
 Edição em lote · Janela ampla com seleção de obras à esquerda e alterações à direita, alternáveis em telas estreitas. Campos adicionais aparecem apenas quando necessários, intervalo padronizado, botões de revisão sempre acessíveis e ícone de prancheta com lápis diferente da ordenação. A lógica de correção, seleção e confirmação permanece intacta.
 

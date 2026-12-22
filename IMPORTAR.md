@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 2.10.3
+# Protocolo de importação · Phantasmagoria 2.10.4
 
 O Registro Rápido lê um documento JSON por vez. As operações são independentes: cadastro, correções de metadados, correções pessoais e reorganização por IDs. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
 

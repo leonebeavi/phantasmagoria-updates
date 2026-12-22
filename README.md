@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.11.3** chega pelo instalador da 2.11.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.11.4** chega pelo instalador da 2.11.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Comprar · 2.11.4
+
+Filtro de mídias · Todas as Mídias integra a grade em duas colunas quando completa uma linha; com três mídias disponíveis, o resultado é uma grade 2 × 2.
 
 ## Interface · 2.11.3
 

@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 2.7.5
+# Protocolo de importação · Phantasmagoria 2.8.0
 
 O Registro Rápido lê um documento JSON por vez. Há duas operações independentes, cadastro e correção. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
 
@@ -146,3 +146,46 @@ Use `node tools/validar-importacao.cjs pacote.json` com Node.js 18 ou posterior 
 O painel confere a disponibilidade e a decodificação das imagens necessárias, as fichas existentes e os vínculos antes de gravar. Cada imagem deve ter ao menos 64 pixels em cada dimensão, no máximo 24 megapixels e até 20 MB. O limite conjunto é 64 MB. Divida lotes grandes se necessário. O painel pede confirmação adicional para transferências.
 
 O GitHub distribui o código e esta especificação. Mantenha fora do repositório todos os pacotes pessoais, pedidos de correção, diagnósticos e arquivos do vault. A importação acontece no aparelho após a confirmação da prévia.
+
+## Correção pessoal e edição em lote (2.8.0)
+
+O mesmo aplicativo valida e pré-visualiza correções pessoais vindas do JSON ou de **Editar em Lote** na ficha da coleção (ícone de lista com marcas). Em **Registro Rápido → Corrigir Fichas → Dados Pessoais**, também é possível escolher fichas avulsas e copiar um pedido com IDs. Não misture cadastro, `fixes` editoriais ou outras chaves com a raiz `personal`. Nenhuma correção cria uma ficha.
+
+- Cada operação tem `target` (tipo `kind: "work" | "collection"`, título local exato `title`, `format`, dono atual `owner: "me" | "partner"`). Use o ID de 64 caracteres do pedido sempre que possível. Opcionalmente identifique `publisher`, `language`, `release`, e em obras `isbn` e `volume`. O importador exige uma única correspondência. Coleções sem formato definido usam o formato comum dos componentes, ou `mixed` quando misturados.
+- Sem `select`, todos os componentes da coleção são selecionados. `select.range: [12,24]` inclui ambas as posições e exige uma ficha por posição. `select.ids` seleciona os IDs exatos dos componentes; `select.statuses` filtra situações (inclusive `completed`, que não inclui abandonados para fins de avaliação). Os filtros são combinados. Para múltiplas operações use seleções não sobrepostas.
+- Em `set`, inclua **somente** os campos desejados: `stock: "owned" | "wishlist"` (mídias com acervo), `status`, `progress: {"units":0}` ou `{"percent":0}`, `started` e `finished` (AAAA-MM-DD ou `null` para remover), `rating` (maior que zero até 5 ou `null`), `favorite` (booleano, dos componentes quando o alvo é coleção), `collectionFavorite` (booleano, estrela da própria coleção inteira), `owner`, `history`. Para mudanças de situação que exigem datas compatíveis, indique as datas ou remova-as explicitamente. Pendente zera o progresso; conclusão preenche unidades nas mídias com total, exceto jogos. Sem data pessoal, não são fabricadas novas sessões.
+- `rating` preserva avaliações existentes por padrão. `overwriteRatings:true` substitui as notas e é obrigatório para remover. Em séries, uma nova nota coletiva se aplica às temporadas; avaliações existentes são preservadas como conjunto. A coleção mantém a média automática das notas das obras. A avaliação não altera consumo, posse ou histórico.
+- `history: {"mode":"clear"}` exclui os registros, sem apagar separadamente início/conclusão, avaliação, resenha ou anotações. `history: {"mode":"replace","records":[...]}` substitui os registros e deriva a situação/posição atuais da nova sequência, salvo se explicitamente informadas. Cada registro tem `date`, `status`, e opcionalmente `time`, `progress`, `text`. Datas e horários reais, sem estimativas; até 500 registros por obra. Histórico omitido permanece intacto, mesmo quando a situação atual é corrigida. Se a exclusão deixaria uma anotação ou citação órfã, desvincule-a no Diário antes. Registros idênticos reutilizam seus IDs, e nenhuma confirmação gera registros duplicados.
+- Mudança de dono exige o ID do pedido. Se a obra pertence a uma coleção, transfira a coleção inteira ou remova o vínculo antes. Não é permitido transferir para um acervo que já contém uma ficha equivalente. O coração dos componentes segue o dono da coleção, inclusive no Diário. A operação não move nem cria arquivos. A prévia mostra diferenças, dados da edição e proprietário; histórico removido ou substituído exige confirmação adicional. O desfazer do Registro Rápido também restaura preferências de favoritos.
+
+### Exemplos fictícios
+
+Redefinir o consumo e retirar do acervo as posições 12–24, deixando as posições 1–11 intactas:
+
+```json
+{"schema":"phantasmagoria/1","personal":[{"target":{"kind":"collection","title":"Série Fictícia","format":"Mangá","owner":"me","publisher":"Editora Fictícia"},"select":{"range":[12,24]},"set":{"stock":"wishlist","status":"pending","progress":{"units":0},"started":null,"finished":null,"history":{"mode":"clear"}}}]}
+```
+
+Avaliar todas as obras concluídas de uma coleção sem substituir notas existentes:
+
+```json
+{"schema":"phantasmagoria/1","personal":[{"target":{"kind":"collection","title":"Outra Série Fictícia","format":"Mangá","owner":"partner"},"select":{"statuses":["completed"]},"set":{"rating":4}}]}
+```
+
+Para aplicar a nota a todas, omita `select`. Para sobrescrever, acrescente `"overwriteRatings":true` ao objeto da operação, fora de `set`. Para remover as notas, use `"set":{"rating":null},"overwriteRatings":true`.
+
+Corrigir a posse de uma única edição, sem alterar o consumo:
+
+```json
+{"schema":"phantasmagoria/1","personal":[{"target":{"kind":"work","title":"Livro Fictício","format":"Livro","owner":"me","publisher":"Editora Fictícia","language":"pt"},"set":{"stock":"owned"}}]}
+```
+
+Substituir a sequência de registros e estabelecer datas pessoais explícitas:
+
+```json
+{"schema":"phantasmagoria/1","personal":[{"target":{"kind":"work","title":"Livro Fictício","format":"Livro","owner":"me","publisher":"Editora Fictícia"},"set":{"started":"2025-04-10","finished":"2025-04-12","history":{"mode":"replace","records":[{"date":"2025-04-10","status":"in_progress","progress":{"percent":25}},{"date":"2025-04-12","status":"completed","progress":{"percent":100}}]}}}]}
+```
+
+O validador de linha de comando verifica a estrutura; a prévia no vault confere correspondências, vínculos, totais, registros existentes e conflitos efetivos.
+
+Para executar os testes de regressão com dados sintéticos: `node tools/testar-correcao-pessoal.cjs /caminho/para/main.js` (núcleo 2.8.0).

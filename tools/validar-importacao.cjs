@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 2.7.5 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
+// Phantasmagoria 2.8.0 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
 const categories={'Literatura':['Livro','Conto','Poesia','Audiolivro'],'Quadrinhos':['Quadrinho','Mangá','Graphic novel','Webtoon'],'Cinema':['Filme','Curta','Documentário'],'Séries':['Série','Anime','Minissérie'],'Jogos':['Jogo','Jogo de tabuleiro'],'Música':['Álbum','EP','Música'],'Vídeos':['Vídeo'],'Podcasts':['Podcast'],'Outros':['Outro']};
 const platforms15=['Nintendo','PlayStation','Xbox','Steam','Mobile','Outra'];
 const categoryOf=x=>Object.keys(categories).find(k=>categories[k].includes(x))||'Outros';
@@ -248,6 +248,71 @@ function validarConsumo261(w,fail){
 // Validação sem I/O. A ferramenta no GitHub usa a mesma função.
 const schema260='phantasmagoria/1'
 const fixKeys260=['summary','creator','publisher','portrait','cover','release','language','isbn','total','born','died','country','seasons','platform']
+const personalStates280=['pending','in_progress','completed','paused','abandoned']
+const personalKeys280=['stock','status','progress','started','finished','rating','favorite','collectionFavorite','owner','history']
+function validatePersonal280(p){
+ const fail=m=>{throw Error('Correção pessoal · '+m)}
+ const keys=(o,allowed)=>{if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!allowed.includes(k)))fail('Campo não permitido. Confira IMPORTAR.md.')}
+ const own=(o,k)=>Object.hasOwn(o,k)
+ const owner=x=>['me','partner'].includes(x)
+ const text=(x,max=350)=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=max&&!/[\u0000-\u001f\u007f]/.test(x)
+ const day=x=>typeof x==='string'&&x.length===10&&validLaunch(x)&&x<=date()
+ const num=x=>Number.isSafeInteger(x)&&x>0&&x<=10000
+ const status=x=>personalStates280.includes(x)
+ function progress(x){
+  keys(x,['units','percent'])
+  const u=own(x,'units'),n=u?x.units:x.percent
+  if(u===own(x,'percent')||!Number.isFinite(n)||n<0||(u?!Number.isSafeInteger(n)||n>1000000:n>100))fail('Use units (inteiro) ou percent (0–100).')
+ }
+ keys(p,['schema','personal'])
+ if(!Array.isArray(p.personal)||!p.personal.length||p.personal.length>500)fail('Informe de 1 a 500 operações.')
+ for(const op of p.personal){
+  keys(op,['target','select','set','overwriteRatings'])
+  const t=op.target,s=op.set
+  keys(t,['kind','id','title','format','owner','publisher','language','release','isbn','volume'])
+  if(!['work','collection'].includes(t.kind)||!text(t.title)||!owner(t.owner)||!(Object.values(categories).flat().includes(t.format)||t.kind==='collection'&&t.format==='mixed'))fail('Identifique título, mídia e proprietário.')
+  if(own(t,'id')&&(typeof t.id!=='string'||!/^[0-9a-f]{64}$/.test(t.id)))fail('ID inválido. Use Copiar Pedido.')
+  if(own(t,'publisher')&&!text(t.publisher)||own(t,'language')&&!Object.hasOwn(languages666,t.language)||own(t,'release')&&(!t.release||!validLaunch(t.release))||own(t,'isbn')&&(t.kind!=='work'||!isbnBR(t.isbn))||own(t,'volume')&&(t.kind!=='work'||!num(t.volume)))fail('Confira os dados de identificação da edição.')
+  if(own(op,'select')){
+   if(t.kind!=='collection')fail('Seleção somente em coleções.')
+   const q=op.select
+   keys(q,['range','ids','statuses'])
+   if(own(q,'range')&&(!Array.isArray(q.range)||q.range.length!==2||!q.range.every(num)||q.range[0]>q.range[1]))fail('Intervalo inválido.')
+   if(own(q,'ids')&&(!Array.isArray(q.ids)||!q.ids.length||q.ids.length>500||new Set(q.ids).size!==q.ids.length||q.ids.some(id=>typeof id!=='string'||!/^[0-9a-f]{64}$/.test(id))))fail('Seleção de IDs inválida.')
+   if(own(q,'statuses')&&(!Array.isArray(q.statuses)||!q.statuses.length||new Set(q.statuses).size!==q.statuses.length||q.statuses.some(x=>!status(x))))fail('Filtro de situação inválido.')
+  }
+  keys(s,personalKeys280)
+  if(!Object.keys(s).length)fail('Escolha pelo menos um campo pessoal.')
+  if(own(s,'stock')&&!['owned','wishlist'].includes(s.stock)||own(s,'status')&&!status(s.status)||own(s,'owner')&&!owner(s.owner)||own(s,'favorite')&&typeof s.favorite!=='boolean')fail('Confira acervo, situação, proprietário ou favorito.')
+  if(own(s,'collectionFavorite')&&(t.kind!=='collection'||Object.keys(op.select||{}).length||typeof s.collectionFavorite!=='boolean'))fail('collectionFavorite exige uma coleção inteira e true ou false.')
+  if(own(s,'owner')&&(!t.id||t.kind==='collection'&&Object.keys(op.select||{}).length))fail('Mudança de proprietário exige ID e coleção inteira, ou obra avulsa.')
+  for(const k of ['started','finished'])if(own(s,k)&&s[k]!==null&&!day(s[k]))fail('Data pessoal inválida ou futura.')
+  if(s.started&&s.finished&&s.started>s.finished)fail('Início posterior à conclusão.')
+  if(own(s,'rating')&&s.rating!==null&&(!Number.isFinite(s.rating)||s.rating<=0||s.rating>5))fail('Avaliação entre 0 (exclusivo) e 5, ou null para remover.')
+  if(own(op,'overwriteRatings')&&(typeof op.overwriteRatings!=='boolean'||!own(s,'rating')))fail('overwriteRatings exige rating.')
+  if(s.rating===null&&op.overwriteRatings!==true)fail('Remoção de avaliações exige overwriteRatings:true.')
+  if(own(s,'progress'))progress(s.progress)
+  if(own(s,'history')){
+   const h=s.history
+   keys(h,['mode','records'])
+   if(h.mode==='clear'){if(own(h,'records'))fail('clear não recebe records.')}
+   else if(h.mode==='replace'){
+    if(!Array.isArray(h.records)||!h.records.length||h.records.length>500)fail('Informe de 1 a 500 registros, ou use clear.')
+    let previous='';const seen=new Set()
+    for(const r of h.records){
+     keys(r,['date','time','status','progress','text'])
+     if(!day(r.date)||!status(r.status)||own(r,'time')&&(typeof r.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time))||own(r,'text')&&(typeof r.text!=='string'||r.text.length>4000||/[\u0000-\u001f\u007f]|<<|<[%!/?a-z]|!?\[\[|\]\s*\(|\x60|(?:javascript|data|file|obsidian|https?):/i.test(r.text)))fail('Registro inválido. Use data, situação, hora opcional e texto simples.')
+     if(own(r,'progress'))progress(r.progress)
+     const key=r.date+' '+(r.time||''),signature=JSON.stringify([key,r.status,r.progress?.units??null,r.progress?.percent??null,r.text||''])
+     if(key<previous||seen.has(signature))fail('Registros fora de ordem ou repetidos.')
+     previous=key;seen.add(signature)
+    }
+   }else fail('Use history.mode clear ou replace.')
+  }
+ }
+ return p
+}
+
 function validPack260(raw,plans){
  const fail=m=>{throw Error((here?here+' · ':'')+m)}
  let here=''
@@ -313,8 +378,9 @@ function validPack260(raw,plans){
    }
   }
  }
- keys(p,['schema','authors','works','collections','fixes'])
+ keys(p,['schema','authors','works','collections','fixes','personal'])
  if(p.schema!==schema260)fail('Formato incompatível. Use '+schema260+'.')
+ if('personal' in p)return validatePersonal280(p)
  if('fixes' in p){
   keys(p,['schema','fixes'])
   const seen=new Set()
@@ -424,6 +490,6 @@ module.exports=validPack260
 if(require.main===module){
  try{
   const p=validPack260(require('node:fs').readFileSync(process.argv[2]||0,'utf8'))
-  console.log('Formato válido · '+(p.fixes? p.fixes.length+' correções':p.works.length+' obras')+'. Confira fontes e imagens antes de importar.')
+  console.log('Formato válido · '+(p.personal?p.personal.length+' operações de correção pessoal':p.fixes? p.fixes.length+' correções':p.works.length+' obras')+(p.personal?'. Confira as fichas e alterações na prévia.':'. Confira fontes e imagens antes de importar.'))
  }catch(e){console.error(e.message);process.exitCode=1}
 }

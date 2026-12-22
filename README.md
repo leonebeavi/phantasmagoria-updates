@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.12.6** chega pelo instalador da 2.12.5. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.13.0** chega pelo instalador da 2.12.6. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Mídias · 2.13.0
+
+Abas de mídia: Livros → Mangás → Quadrinhos → Filmes → Anime → Jogos → Outros em Estante, Autores e Coleções. Mangás mantêm rosa (#EF80AD); Quadrinhos (HQ, graphic novel e webtoon) usam magenta (#E36BCE); Anime usa ciano (#65C9E6), distinto de Séries (#71BBA8). Filmes de anime seguem a classificação de anime. Filtros do Oráculo, Continuar, Comprar e Lançamentos e estatísticas distinguem Mangás e Quadrinhos. As categorias persistidas e o protocolo phantasmagoria/1 permanecem compatíveis. Preferências antigas de filtros múltiplos em Quadrinhos passam a incluir ambas; filtros de aba com formato Mangá migram para Mangás, e seleções genéricas continuam em Quadrinhos. As abas reaproveitam preferências de ordenação e acervo e se adaptam à largura do painel. Os SVGs são gerados nas três formas e arquivos personalizados são preservados.
 
 ## Rolagem · 2.12.6
 

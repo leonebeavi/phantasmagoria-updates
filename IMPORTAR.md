@@ -1,4 +1,6 @@
-# Protocolo de importação · Phantasmagoria 2.12.6
+# Protocolo de importação · Phantasmagoria 2.13.0
+
+A separação de Mangás e Quadrinhos e a nova paleta de Anime são apenas de apresentação. O formato de uma obra continua sendo `Mangá`, `Quadrinho`, `Anime` etc., conforme a especificação abaixo. Não é necessário migrar pacotes anteriores.
 
 O Registro Rápido lê um documento JSON por vez. As operações são independentes: cadastro, correções de metadados, correções pessoais, reorganização por IDs, exclusão e substituição integral. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
 

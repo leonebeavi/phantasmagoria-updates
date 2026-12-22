@@ -16,7 +16,7 @@ class Node{
 }
 const context={Blob,URL,Uint8ClampedArray,Math,Modal:class{constructor(){this.contentEl=new Node('div');this.titleEl=new Node('h');modal=this}open(){}close(){this.onClose?.()}},Image:class{naturalWidth=800;naturalHeight=800;async decode(){}},Notice:class{constructor(msg){throw Error(msg)}},button:(host,text,fn)=>{const b=host.createEl('button',{text});b.onclick=fn;return b},document:{createElement:tag=>new Node(tag)},selectedArt261:new WeakMap(),media620:{}}
 vm.createContext(context)
-vm.runInContext(between('const artShapes270=','const touchFont=')+'\n'+between('const defaultArt14=','const oldArtHashes271=')+'\n'+between('async function crop(app,blob,info,done){','// Relatório local.')+'\n'+between('async function syncArt271(v){','function guides240(){')+'\n;globalThis.a={artShape270,unitArt270,artRatio270,artRadius270,artOptions270,artShapes270,frameArt270,placeholder271,systemCover271,crop,syncArt271,defaultArt14};',context)
+vm.runInContext(between('const artShapes270=','const touchFont=')+'\n'+between('const defaultArt14=','const oldComicArt213=')+'\n'+between('async function crop(app,blob,info,done){','// Relatório local.')+'\n'+between('async function syncArt271(v){','function guides240(){')+'\n;globalThis.a={artShape270,unitArt270,artRatio270,artRadius270,artOptions270,artShapes270,frameArt270,placeholder271,systemCover271,crop,syncArt271,defaultArt14};',context)
 const a=context.a
 async function main(){
  assert.equal(a.artShape270('circle'),'circle')
@@ -30,9 +30,9 @@ async function main(){
  // Already supplied files must not be overwritten.
  const prior={path:'Sistema/Capas/Quadrado/Literatura.svg',extension:'svg',content:'personalizado'}
  items.set(prior.path,prior)
- context.hash141=()=>'';context.oldArtHashes271={}
+ context.hash141=()=>'';context.oldArtHashes271={};context.oldComicArt213={}
  await a.syncArt271(vault);await a.syncArt271(vault)
- assert.equal(items.size,27);assert.equal(items.get(prior.path).content,'personalizado')
+ assert.equal(items.size,33);assert.equal(items.get(prior.path).content,'personalizado')
  assert(dirs.has('Sistema/Capas/Círculo'))
  for(const cat of Object.keys(a.defaultArt14)){
   const file=items.get('Sistema/Capas/Círculo/'+cat+'.svg')
@@ -74,6 +74,6 @@ async function main(){
  assert(src.includes('artShapeExplicit270:cover?.shapeExplicit'))
  assert(src.includes('coverShape267:artShape270(m.coverShape267||art&&artShapes270.get(art))'))
  assert(src.includes('.artFrame270.artFrame270[data-art-shape270="circle"]{border-radius:50%!important}'))
- console.log('OK: 3 formas, 27 SVGs, recorte real com 2 modos, prévia circular, máscara reversível, metadados, arquivos antigos preservados.')
+ console.log('OK: 3 formas, 33 SVGs, recorte real com 2 modos, prévia circular, máscara reversível, metadados, arquivos antigos preservados.')
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

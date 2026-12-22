@@ -1,8 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.9.2** chega pelo instalador da 2.9.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.9.3** chega pelo instalador da 2.9.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Início · Continuar e Comprar
+
+Início · Os relógios de adiamento nos cartões de Continuar e Comprar usam o roxo padrão do painel, independentemente da mídia. Os controles das divisórias continuam inalterados.
 
 Início · Continuar, Comprar e Lançamentos exibem somente a autoria, sem a sigla de idioma. Idiomas continuam registrados e visíveis nos demais contextos.
 

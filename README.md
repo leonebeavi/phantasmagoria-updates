@@ -1,8 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.9.3** chega pelo instalador da 2.9.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.9.4** chega pelo instalador da 2.9.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Início · Continuar e Comprar
+
+Edição em lote · Janela ampla com seleção de obras à esquerda e alterações à direita, alternáveis em telas estreitas. Campos adicionais aparecem apenas quando necessários, intervalo padronizado, botões de revisão sempre acessíveis e ícone de prancheta com lápis diferente da ordenação. A lógica de correção, seleção e confirmação permanece intacta.
 
 Início · Os relógios de adiamento nos cartões de Continuar e Comprar usam o roxo padrão do painel, independentemente da mídia. Os controles das divisórias continuam inalterados.
 

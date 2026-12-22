@@ -15,17 +15,17 @@ const rule=selector=>{
  return Object.fromEntries(css.split(';').filter(Boolean).map(d=>{const i=d.indexOf(':');return[d.slice(0,i).trim(),d.slice(i+1).trim()]}))
 }
 const grid='.ph-home .ph-grid button.poster158 .lift1512'
-const plain=grid+':not(.stack162):has(>.artFrame270[data-art-shape270="square"])'
-const stack=grid+'.stack162[data-art-shape270="square"]'
+const plain=grid+':not(.stack162):has(>.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]))'
+const stack=grid+'.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"])'
 assert.deepEqual(rule(plain),{'aspect-ratio':'5/7',display:'flex','align-items':'center','justify-content':'center'})
 assert.equal(rule(plain+'>.ph-stars').top,'calc(100% / 7 - 6px)')
 assert.equal(rule(stack)['aspect-ratio'],'5/7!important')
 assert.deepEqual(rule(stack+'>.ph-art'),{inset:'50% 3% auto',translate:'0 -50%'})
 assert.equal(rule(stack+'>.ph-stars').top,'calc(16.428571% - 6px)')
-assert.equal(rule('.ph-home .artFrame270[data-art-shape270="square"]')['--artRatio270'],'1')
-assert.equal(rule('.ph-home .p9-groups .pile164[data-art-shape270="square"]')['aspect-ratio'],'1!important')
-assert.equal(rule('.ph-home .resume650 .open650>.artFrame270[data-art-shape270="square"]')['align-self'],'center')
-assert.equal(rule('.ph-home .journal611 .art611.artFrame270[data-art-shape270="square"]').top,'50%')
+assert.equal(rule('.ph-home .artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"])')['--artRatio270'],'1')
+assert.equal(rule('.ph-home .p9-groups .pile164:is([data-art-shape270="square"],[data-art-shape270="circle"])')['aspect-ratio'],'1!important')
+assert.equal(rule('.ph-home .resume650 .open650>.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"])')['align-self'],'center')
+assert.equal(rule('.ph-home .journal611 .art611.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"])').top,'50%')
 // Todos usam o mesmo wrapper; as camadas mantêm a forma da capa frontal.
 assert(source.includes("const lift=card.createDiv({cls:'lift1512'}),art=lift.createDiv({cls:'ph-art'})"))
 assert(source.includes("const lift=card.createDiv({cls:'lift1512'});face160(lift.createDiv({cls:'ph-art'}),a)"))

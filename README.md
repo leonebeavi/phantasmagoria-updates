@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.12.3** chega pelo instalador da 2.12.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.12.4** chega pelo instalador da 2.12.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Interface · 2.12.4
+
+Modo **Círculo** para capas, retratos e logotipos, com diâmetro igual ao lado do quadrado e alinhamento central nos cards. A forma é salva na ficha e a máscara não apaga os cantos da imagem. Preencher e Fundo Desfocado continuam disponíveis, com SVGs circulares próprios.
 
 ## Autorias · 2.12.3
 
@@ -112,7 +116,7 @@ Em modo automático, a capa da coleção é a primeira obra em andamento, já la
 
 Na edição da coleção, o ícone de imagens permite escolher a capa de uma obra vinculada; acompanha mudanças na capa original, sem duplicar arquivos. Se a obra deixar a coleção, volta à apresentação automática.
 
-A proporção retangular padrão é 5:7 (800 × 1120); a opção quadrada é 1:1 (800 × 800). Cada formato oferece Preencher ou Fundo Desfocado. A escolha é salva na ficha. As capas antigas são enquadradas automaticamente sem alterar os anexos. Os SVGs padrão das nove mídias têm composições próprias para 5:7 e 1:1, escolhidas automaticamente.
+A proporção retangular padrão é 5:7 (800 × 1120); Quadrado e Círculo usam 1:1 (800 × 800). Cada forma oferece Preencher ou Fundo Desfocado. A escolha é salva na ficha; o círculo mascara os cantos sem apagá-los do arquivo. As capas antigas são enquadradas automaticamente sem alterar os anexos. Os SVGs padrão das nove mídias têm três composições próprias, escolhidas automaticamente.
 
 ## Sinopses
 

@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.13.0** chega pelo instalador da 2.12.6. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.13.1** chega pelo instalador da 2.13.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Filtros de mídia · 2.13.1
+
+A grade de seleção de mídias em Continuar, Comprar, Lançamentos e Oráculo adapta a largura de Todas as Mídias à quantidade de opções realmente visíveis: ocupa uma célula quando o total incluindo essa opção é par e a linha inteira quando é ímpar. Não deixa células vazias na última linha de duas colunas.
 
 ## Mídias · 2.13.0
 

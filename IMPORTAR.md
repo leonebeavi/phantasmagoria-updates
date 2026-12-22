@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 2.13.0
+# Protocolo de importação · Phantasmagoria 2.13.1
 
 A separação de Mangás e Quadrinhos e a nova paleta de Anime são apenas de apresentação. O formato de uma obra continua sendo `Mangá`, `Quadrinho`, `Anime` etc., conforme a especificação abaixo. Não é necessário migrar pacotes anteriores.
 

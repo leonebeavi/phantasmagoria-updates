@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.8.4** chega pelo instalador da 2.8.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.9.0** chega pelo instalador da 2.8.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Início · Continuar e Comprar
+
+Início · Continuar inclui a próxima obra pendente disponível na sequência de uma coleção já iniciada, sem pular lacunas nem mostrar itens da Wishlist. Comprar, abaixo de Continuar, recomenda primeiro o item que impede avançar, depois o seguinte à obra em andamento quando ainda não adquirido, o único item que falta para completar uma coleção encerrada e os favoritos avulsos ou início de coleção favorita. Até seis recomendações, sem duplicatas; respeita acervo, coração, ordem, lançamentos e pausas/abandono. Os botões reutilizam os links de compra e Marcar como Tenho, sem alterar consumo.
 
 ## Registro Rápido e ChatGPT
 
@@ -8,7 +12,7 @@ Em **+ → Registro Rápido**, cole o pacote ou escolha **Abrir JSON**. Confira 
 
 Obras podem trazer progresso, datas, registros, avaliação, favorito e foco. O consumo é salvo no Histórico da obra. Você pode dizer “li este ano” ou “parei na metade”. Confira a posição e as datas estimadas na prévia. Para corrigir um registro, abra o Histórico. Anunciados inclui publicados e pré-vendas. Toque na quantidade publicada na coleção para ver os detalhes de publicação e consumo, com Total Final nas coleções encerradas. Edite os dados editoriais nas configurações da coleção. O painel prioriza a imagem frontal. Na prévia, deixe desmarcada uma capa com aviso para decidir depois.
 
-Em Início, os cartões de Continuar e Lançamentos repartem o espaço de cada linha conforme a largura disponível. Uma última linha incompleta ocupa toda a largura, sem aumentar as capas ou mudar a ordem. No celular, os cartões permanecem em coluna única.
+Em Início, os cartões de Continuar, Comprar e Lançamentos repartem o espaço de cada linha conforme a largura disponível. Uma última linha incompleta ocupa toda a largura, sem aumentar as capas ou mudar a ordem. No celular, os cartões permanecem em coluna única.
 
 Correções pessoais por JSON e edição em lote em coleções: acervo, consumo, progresso, datas, notas, favoritos, proprietário e histórico. Prévia obrigatória, confirmação para remover registros e desfazer local. Avaliações coletivas preservam notas anteriores por padrão; a média continua automática. No Diário, a capa volta à coluna esquerda sem encobrir o comentário. Consulte [correção pessoal e exemplos](IMPORTAR.md#correção-pessoal-e-edição-em-lote-280).
 

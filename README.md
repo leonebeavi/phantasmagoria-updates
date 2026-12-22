@@ -1,8 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.9.1** chega pelo instalador da 2.9.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.9.2** chega pelo instalador da 2.9.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Início · Continuar e Comprar
+
+Início · Continuar, Comprar e Lançamentos exibem somente a autoria, sem a sigla de idioma. Idiomas continuam registrados e visíveis nos demais contextos.
 
 Início · Comprar mantém as cores como Lançamentos. Continuar e Comprar ganham filtros independentes de mídia com o mesmo seletor do Oráculo, afinidade por autor calculada com avaliações de obras concluídas de cada proprietário (uma média por coleção), adiamento de 1, 7 ou 30 dias ou até reativar e lista de adiadas à direita do divisor. Afinidade prioriza recomendações da mesma categoria e acrescenta obras avulsas/primeiras obras de coleções disponíveis na Wishlist de autores com média ≥ 4, sem pular volumes; em Continuar, ordena as próximas obras sem inventar consumo. A ordem Por afinidade também está nas configurações. O foco continua editável no destaque, não nos cartões. Continuar, Comprar e Lançamentos não repetem o formato da obra. Os três cartões usam a mesma hierarquia de título, autoria, linha colorida por mídia e espaçamento; Continuar e Comprar usam autoria e o motivo colorido; durante o consumo, Continuar exibe apenas autoria, contagem compacta (quando aplicável), barra e percentual alinhados. Preferências ficam no vault, sem alterar fichas, histórico ou acervo.
 

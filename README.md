@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.10.1** chega pelo instalador da 2.10.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.10.2** chega pelo instalador da 2.10.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Importação e coleções · 2.10.0
 
@@ -9,6 +9,10 @@ Importação · Obras anunciadas e lançadas com metadados incompletos podem ter
 ## Coleções · 2.10.1
 
 Coleções · Na lista de coleções, nomes extensos de autorias ocupam apenas o espaço restante após reservar a largura natural da publicadora. A publicadora só é abreviada quando seu próprio nome excede o espaço reservado.
+
+## Editor de obras · 2.10.2
+
+Editor de obras · O campo Publicação integra a coluna de metadados, junto ao lançamento, sem deslocar os campos principais nem gerar espaços vazios, inclusive em obras anunciadas sem plataforma.
 
 ## Início · Continuar e Comprar
 

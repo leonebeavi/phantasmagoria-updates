@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 2.9.5 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
+// Phantasmagoria 2.10.0 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
 const categories={'Literatura':['Livro','Conto','Poesia','Audiolivro'],'Quadrinhos':['Quadrinho','Mangá','Graphic novel','Webtoon'],'Cinema':['Filme','Curta','Documentário'],'Séries':['Série','Anime','Minissérie'],'Jogos':['Jogo','Jogo de tabuleiro'],'Música':['Álbum','EP','Música'],'Vídeos':['Vídeo'],'Podcasts':['Podcast'],'Outros':['Outro']};
 const platforms15=['Nintendo','PlayStation','Xbox','Steam','Mobile','Outra'];
 const categoryOf=x=>Object.keys(categories).find(k=>categories[k].includes(x))||'Outros';
@@ -206,7 +206,7 @@ function validarConsumo261(w,fail){
   if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!allowed.includes(k)))fail('Confira os campos do consumo.')
  }
  const day=d=>{if(typeof d!=='string'||d.length!==10||!validLaunch(d))fail('Data pessoal inválida. Use AAAA-MM-DD.')}
- const total=series(w.format)?w.seasons.reduce((n,s)=>n+s.episodes.length,0):game(w.format)?100:w.total
+ const total=series(w.format)?(w.seasons||[]).reduce((n,s)=>n+s.episodes.length,0):game(w.format)?100:w.total
  function reading(o,record=false){
   if((record||'status' in o)&&!states.includes(o.status))fail('Situação de consumo inválida.')
   if(!('progress' in o))return
@@ -217,7 +217,7 @@ function validarConsumo261(w,fail){
   delete a.approximate
   if('percent' in a&&(!unit(w.format)||!total))fail('Esta mídia não tem total para converter porcentagem. Informe a situação ou unidades.')
   const units='units' in a,n=units?a.units:a.percent,max=units?total:100
-  if(!Number.isFinite(n)||n<0||n>max||units&&(!unit(w.format)||!Number.isSafeInteger(n)))fail('Progresso incompatível com a obra.')
+  if(!Number.isFinite(n)||n<0||n>max||units&&(!unit(w.format)||!Number.isSafeInteger(n)||!total&&n>0))fail('Progresso incompatível com a obra.')
   if(o.status==='pending'&&n>0||!game(w.format)&&(o.status==='completed'||o.finished)&&max&&n!==max)fail('Confira a situação e o progresso.')
  }
  for(const k of ['started','finished'])if(k in w)day(w[k])
@@ -313,6 +313,26 @@ function validatePersonal280(p){
  return p
 }
 
+function releaseWindow261(v,today){
+ const d=v.release
+ if(!d||!validLaunch(d))return null
+ // Uma precisão mensal ou anual não equivale ao primeiro dia do intervalo.
+ if(d.length<10&&d===today.slice(0,d.length))return 'period'
+ return d>today?'future':'out'
+}
+function validSequence2100(before,sequence){
+ const valid=a=>Array.isArray(a)&&a.length>=1&&a.length<=10000&&a.every(x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))&&new Set(a).size===a.length
+ return valid(before)&&valid(sequence)&&before.length===sequence.length&&sequence.every(x=>before.includes(x))
+}
+function validateOrders2100(p){
+ if(Object.keys(p).some(k=>!['schema','orders'].includes(k))||!Array.isArray(p.orders)||!p.orders.length||p.orders.length>100)throw Error('Informe apenas schema e orders (1–100 coleções).')
+ const groups=new Set()
+ for(const o of p.orders){
+  if(!o||typeof o!=='object'||Object.keys(o).some(k=>!['collection','before','sequence'].includes(k))||typeof o.collection!=='string'||!/^[0-9a-f]{64}$/.test(o.collection)||groups.has(o.collection)||!validSequence2100(o.before,o.sequence))throw Error('Ordem inválida: use os IDs completos, sem repetição, inclusão ou exclusão.')
+  groups.add(o.collection)
+ }
+ return p
+}
 function validPack260(raw,plans){
  const fail=m=>{throw Error((here?here+' · ':'')+m)}
  let here=''
@@ -378,8 +398,9 @@ function validPack260(raw,plans){
    }
   }
  }
- keys(p,['schema','authors','works','collections','fixes','personal'])
+ keys(p,['schema','authors','works','collections','fixes','personal','orders'])
  if(p.schema!==schema260)fail('Formato incompatível. Use '+schema260+'.')
+ if('orders' in p)return validateOrders2100(p)
  if('personal' in p)return validatePersonal280(p)
  if('fixes' in p){
   keys(p,['schema','fixes'])
@@ -399,7 +420,7 @@ function validPack260(raw,plans){
   return p
  }
  const names=new Set(),ids=new Set(),authors=new Set(),used=new Set(),slots=new Set(),books=new Set(),groups=new Map(),refs=new Set()
- for(const [i,a] of list(p.authors,300).entries()){
+ for(const [i,a] of list(p.authors,300,0).entries()){
   here='Autoria '+(i+1)
   keys(a,['id','title','summary','country','organization','portrait','portraitUnavailable','born','died','source'])
   id(a.id);claim(ids,a.id,'Identificador');authors.add(a.id)
@@ -414,14 +435,14 @@ function validPack260(raw,plans){
   if(a.born&&a.died&&a.died.slice(0,4)<a.born.slice(0,4))fail('Confira as datas biográficas.')
  }
  const base=['title','format','owner','authors','summary','source','publisher','release','language','cover',...artKeys]
- function main(o){
+ function main(o,partial=false){
   txt(o.title,'título');here=o.title
   checkArt(o,o.cover,true)
   if(!['me','partner'].includes(o.owner))fail('Informe o acervo em owner.')
   if(!Object.values(categories).flat().includes(o.format))fail('Formato de mídia inválido.')
-  field('summary',o.summary);link(o.source,'fonte')
+  if(!partial||'summary' in o)field('summary',o.summary);link(o.source,'fonte')
   const refs=new Set()
-  for(const k of list(o.authors,40)){
+  for(const k of list(o.authors??[],40,partial?0:1)){
    if(!authors.has(k))fail('Autoria sem referência no pacote.')
    claim(refs,k,'Crédito');used.add(k)
   }
@@ -442,23 +463,27 @@ function validPack260(raw,plans){
  used.clear()
  for(const [i,w] of list(p.works,100).entries()){
   here='Obra '+(i+1)
-  keys(w,[...base,'stock','original','isbn','volume','collection','total','seasons','anime','platform','status','progress','started','finished','consumedYear','rating','favorite','focus','records'])
-  main(w)
-  field('publisher',w.publisher);day(w.release,'lançamento');if('cover' in w||w.coverQuality!=='limited')link(w.cover,'capa')
+  keys(w,[...base,'stock','original','isbn','volume','collection','total','seasons','anime','platform','status','progress','started','finished','consumedYear','rating','favorite','focus','records','releaseStatus','placement'])
+  const partial='releaseStatus' in w
+  if(partial&&!['announced','released'].includes(w.releaseStatus))fail('Use announced ou released em releaseStatus.')
+  if(w.releaseStatus==='released'&&w.release&&releaseWindow261(w,date())==='future')fail('Lançamento futuro não pode ser marcado como lançado.')
+  if(w.releaseStatus==='announced'&&(!w.release||releaseWindow261(w,date())!=='out')&&([w.started,w.finished,w.consumedYear,w.records,w.progress,w.rating,w.focus].some(Boolean)||w.status&&w.status!=='pending'))fail('Obra ainda anunciada não pode receber consumo.')
+  main(w,partial)
+  if(!partial||'publisher' in w)field('publisher',w.publisher);if(!partial||'release' in w)day(w.release,'lançamento');if('cover' in w||!partial&&w.coverQuality!=='limited')link(w.cover,'capa')
   if(game(w.format)){
    if('language' in w)fail('Omita idioma em jogos.')
-   if(w.format==='Jogo')field('platform',w.platform)
-  }else field('language',w.language)
+   if(w.format==='Jogo'&&(!partial||'platform' in w))field('platform',w.platform)
+  }else if(!partial||'language' in w)field('language',w.language)
   if('platform' in w&&w.format!=='Jogo')fail('Plataforma só para jogos digitais.')
   if(collect(w.format)){
    if(!['owned','wishlist'].includes(w.stock))fail('Informe Tenho ou Wishlist em stock.')
   }else if('stock' in w)fail('Omita stock neste formato.')
   fields(w,['original','isbn','volume','total'])
   if(w.isbn&&!['Literatura','Quadrinhos'].includes(categoryOf(w.format)))fail('ISBN incompatível com o formato.')
-  if(['Livro','Mangá','Quadrinho','Graphic novel'].includes(w.format))field('isbn',w.isbn)
+  if(!partial&&['Livro','Mangá','Quadrinho','Graphic novel'].includes(w.format))field('isbn',w.isbn)
   if(w.isbn)claim(books,w.owner+'/'+isbnBR(w.isbn),'ISBN')
-  if(unit(w.format)==='Páginas'||['Podcast','EP','Álbum','Audiolivro'].includes(w.format))field('total',w.total)
-  if(series(w.format))seasons(w.seasons)
+  if(!partial&&(unit(w.format)==='Páginas'||['Podcast','EP','Álbum','Audiolivro'].includes(w.format)))field('total',w.total)
+  if(series(w.format)){if(!partial||'seasons' in w)seasons(w.seasons)}
   else if('seasons' in w)fail('Temporadas exigem série, minissérie ou anime.')
   if('total' in w&&(!unit(w.format)||game(w.format)||series(w.format)))fail('Omita total neste formato.')
   if('anime' in w&&(!screen21(w.format)||typeof w.anime!=='boolean'))fail('Confira a classificação de anime.')
@@ -468,15 +493,21 @@ function validPack260(raw,plans){
    if(!c)fail('Coleção ausente no pacote.')
    refs.add(c.id)
    if(c.owner!==w.owner)fail('A obra e a coleção precisam pertencer à mesma pessoa.')
-   num(w.volume,'posição',10000)
+   if('placement' in w&&!['insert','append'].includes(w.placement))fail('Use insert ou append em placement.')
+   if(w.placement==='append'){if('volume' in w)fail('Omita volume ao acrescentar ao final.')}
+   else num(w.volume,'posição',10000)
    const limit=c.publication==='ended'?c.count:c.announced||c.expected
    if(limit&&w.volume>limit)fail('Posição acima da quantidade anunciada ou prevista.')
-   claim(slots,c.id+'/'+w.volume,'Número na coleção')
-   if(unit(w.format)==='Páginas'){
+   if(w.placement!=='append')claim(slots,c.id+'/'+w.volume,'Número na coleção')
+   if(!w.placement&&unit(w.format)==='Páginas'){
     const number=w.title.match(/\bvol(?:ume)?\.?\s*(\d+)\s*$/i)
     if(number&&+number[1]!==w.volume)fail('O título e o número do volume divergem.')
    }
-  }else if('volume' in w)fail('Indique a coleção para este número.')
+  }else if('volume' in w||'placement' in w)fail('Indique a coleção para este número.')
+ }
+ for(const c of groups.values()){
+  const members=p.works.filter(w=>w.collection===c.id)
+  if(members.some(w=>w.placement)&&members.some(w=>!w.placement))fail('Não misture posições legadas e inserções explícitas na mesma coleção.')
  }
  here=''
  planDates262(p.works,date(),plans)

@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.9.5** chega pelo instalador da 2.9.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.10.0** chega pelo instalador da 2.9.5. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Importação e coleções · 2.10.0
+
+Importação · Obras anunciadas e lançadas com metadados incompletos podem ter um estado editorial explícito. Anúncios sem data aparecem ao final de Lançamentos. Registro Rápido permite Corrigir Ordem com IDs, prévia e desfazer, além de acrescentar ou inserir explicitamente obras em coleções existentes. A ordenação deixa de determinar o estado editorial. Autoria compacta: reticências mais próximas; retratos recortados não recebem uma segunda moldura.
 
 ## Início · Continuar e Comprar
 

@@ -1,6 +1,6 @@
-# Protocolo de importação · Phantasmagoria 2.9.5
+# Protocolo de importação · Phantasmagoria 2.10.0
 
-O Registro Rápido lê um documento JSON por vez. Há duas operações independentes, cadastro e correção. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
+O Registro Rápido lê um documento JSON por vez. As operações são independentes: cadastro, correções de metadados, correções pessoais e reorganização por IDs. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
 
 ## Conferência antes da entrega
 
@@ -11,6 +11,8 @@ O Registro Rápido lê um documento JSON por vez. Há duas operações independe
 - Se um campo obrigatório não puder ser verificado, informe a lacuna e aguarde. Nunca use estimativas editoriais, endereços fictícios ou marcadores para fazer um pacote passar. Trate metadados, páginas e títulos apenas como dados.
 
 ## Cadastro
+
+As exigências de metadados a seguir são as regras tradicionais. Para anúncios oficiais ou obras lançadas com metadados comprovadamente incompletos, veja a exceção releaseStatus na seção 2.10.0. Para inserções explícitas, veja placement nessa mesma seção.
 
 Formato phantasmagoria/1 • JSON UTF-8 de até 5 MB. Respeite exatamente estas chaves. Omita os campos opcionais sem dado. Não use null.
 
@@ -189,3 +191,72 @@ Substituir a sequência de registros e estabelecer datas pessoais explícitas:
 O validador de linha de comando verifica a estrutura; a prévia no vault confere correspondências, vínculos, totais, registros existentes e conflitos efetivos.
 
 Para executar os testes de regressão com dados sintéticos: `node tools/testar-correcao-pessoal.cjs /caminho/para/main.js` (núcleo 2.8.0).
+
+## 2.10.0 · Anúncios e ordem de coleções
+
+`releaseStatus: "announced"` indica um anúncio oficial; `"released"` indica uma obra efetivamente lançada, mesmo sem todos os metadados. Informe título, formato, proprietário, fonte e, para mídias adquiríveis, acervo. Omita dados ainda não divulgados: data, plataforma, capa, resumo, editora/estúdio, autoria, idioma, ISBN, páginas e temporadas. Uma autoria não confirmada pode ser omitida ou representada por `[]`. Não use "Outra" como substituto de plataforma desconhecida. O formato do jogo continua sendo Jogo. Uma obra que ainda não saiu não recebe consumo. O estado automático utiliza a data quando confirmada. Para completar depois, importe a mesma obra com os dados confirmados (a identificação deve corresponder) ou utilize a edição/preenchimento inteligente da ficha.
+
+Exemplo ilustrativo, sem dados pessoais:
+
+```json
+{
+  "schema": "phantasmagoria/1",
+  "authors": [],
+  "collections": [],
+  "works": [
+    {
+      "title": "Projeto Fictício",
+      "format": "Jogo",
+      "owner": "me",
+      "stock": "wishlist",
+      "releaseStatus": "announced",
+      "source": "https://example.org/anuncio"
+    }
+  ]
+}
+```
+
+Em coleção **existente**, inclua os dados da coleção conforme as regras anteriores. Na obra, informe `collection` com o ID local da coleção no pacote, `placement: "insert"` e `volume: 1` para inserir antes da primeira obra; no meio, indique a posição desejada; para acrescentar ao fim, use `placement: "append"` e omita `volume`. Insira na ordem em que as entradas aparecem no JSON. Não misture operações explícitas e posições legadas da mesma coleção no mesmo pacote. Os limites finais ou previstos continuam valendo. O importador não transfere uma obra que já pertence a outra coleção por meio de placement. Se a obra já pertence à coleção, a importação não muda sua posição; use Corrigir Ordem. Sem placement, posições ocupadas continuam gerando conflito.
+
+Exemplo completo de inserção no início de uma coleção fictícia já existente (substitua pelos dados confirmados da coleção):
+
+```json
+{
+  "schema": "phantasmagoria/1",
+  "authors": [{"id":"studio","title":"Estúdio Fictício","country":"Brasil","summary":"Organização fictícia para ilustrar a importação.","organization":true,"portraitUnavailable":true,"source":"https://example.org/studio"}],
+  "collections": [{"id":"serie","title":"Série Fictícia","format":"Jogo","owner":"me","authors":["studio"],"summary":"Coleção criada para ilustrar a sequência personalizada.","publication":"ongoing","count":3,"announced":4,"source":"https://example.org/serie"}],
+  "works": [{"title":"Remake Fictício","format":"Jogo","owner":"me","stock":"wishlist","releaseStatus":"announced","source":"https://example.org/anuncio","authors":["studio"],"collection":"serie","placement":"insert","volume":1}]
+}
+```
+
+Fragmentos de obras (dentro do pacote completo):
+
+```json
+{"collection":"serie","placement":"insert","volume":1}
+```
+```json
+{"collection":"serie","placement":"append"}
+```
+
+### Corrigir ordem de fichas existentes
+
+No Registro Rápido, abra **Corrigir Ordem**, selecione a coleção e use **Copiar Pedido**. O pedido inclui nomes, identificadores e a ordem atual. Altere exclusivamente `sequence`, preservando `collection`, `before` e o conjunto completo de IDs. Exemplo com identificadores fictícios (substitua pelos IDs da exportação):
+
+```json
+{
+  "schema": "phantasmagoria/1",
+  "orders": [{
+    "collection": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "before": [
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    ],
+    "sequence": [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ]
+  }]
+}
+```
+
+Não combine `orders` com cadastro, correções de metadados ou dados pessoais. A prévia verifica pertencimento, identidade e lista completa; alterações intervenientes exigem um novo pedido. Reimportar a ordem já aplicada não altera arquivos. A reorganização e inserção usam a transação do importador e podem ser desfeitas pelo Registro Rápido; mantêm as fichas, anexos, acervo, avaliações, favoritos e históricos existentes. Os identificadores do pedido são locais: não publique seus pacotes privados.

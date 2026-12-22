@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 2.10.6
+# Protocolo de importação · Phantasmagoria 2.10.7
 
 O Registro Rápido lê um documento JSON por vez. As operações são independentes: cadastro, correções de metadados, correções pessoais e reorganização por IDs. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
 
@@ -194,7 +194,7 @@ Para executar os testes de regressão com dados sintéticos: `node tools/testar-
 
 ## 2.10.0 · Anúncios e ordem de coleções
 
-`releaseStatus: "announced"` indica um anúncio oficial; `"released"` indica uma obra efetivamente lançada, mesmo sem todos os metadados. Informe título, formato, proprietário, fonte e, para mídias adquiríveis, acervo. Omita dados ainda não divulgados: data, plataforma, capa, resumo, editora/estúdio, autoria, idioma, ISBN, páginas e temporadas. Uma autoria não confirmada pode ser omitida ou representada por `[]`. Não use "Outra" como substituto de plataforma desconhecida. O formato do jogo continua sendo Jogo. Uma obra que ainda não saiu não recebe consumo. O estado automático utiliza a data quando confirmada. Para completar depois, importe a mesma obra com os dados confirmados (a identificação deve corresponder) ou utilize a edição/preenchimento inteligente da ficha.
+`releaseStatus: "announced"` indica um anúncio oficial; `"released"` indica uma obra efetivamente lançada, mesmo sem todos os metadados. Informe título, formato, proprietário, fonte e, para mídias adquiríveis, acervo. Omita dados ainda não divulgados: data, plataforma, capa, resumo, editora/estúdio, autoria, idioma, ISBN, páginas e temporadas. Uma autoria não confirmada pode ser omitida ou representada por `[]`. Não use "Outra" como substituto de plataforma desconhecida. O formato do jogo continua sendo Jogo. Uma obra que ainda não saiu não recebe consumo. O estado automático utiliza a data quando confirmada. Início · Lançamentos só exibe obras com previsão válida de lançamento (dia, mês ou ano), conforme as regras de publicação existentes. Obras anunciadas sem data permanecem cadastradas e anunciadas, inclusive nas coleções, mas não aparecem nesse painel até receberem uma previsão. Para completar depois, importe a mesma obra com os dados confirmados (a identificação deve corresponder) ou utilize a edição/preenchimento inteligente da ficha.
 
 Exemplo ilustrativo, sem dados pessoais:
 

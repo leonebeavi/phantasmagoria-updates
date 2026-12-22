@@ -1,10 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.10.6** chega pelo instalador da 2.10.5. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.10.7** chega pelo instalador da 2.10.6. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Importação e coleções · 2.10.0
 
-Importação · Obras anunciadas e lançadas com metadados incompletos podem ter um estado editorial explícito. Anúncios sem data aparecem ao final de Lançamentos. Registro Rápido permite Corrigir Ordem com IDs, prévia e desfazer, além de acrescentar ou inserir explicitamente obras em coleções existentes. A ordenação deixa de determinar o estado editorial. Autoria compacta: reticências mais próximas; retratos recortados não recebem uma segunda moldura.
+Importação · Obras anunciadas e lançadas com metadados incompletos podem ter um estado editorial explícito. Anúncios sem data permanecem nas fichas e coleções; Lançamentos requer uma previsão válida. Registro Rápido permite Corrigir Ordem com IDs, prévia e desfazer, além de acrescentar ou inserir explicitamente obras em coleções existentes. A ordenação deixa de determinar o estado editorial. Autoria compacta: reticências mais próximas; retratos recortados não recebem uma segunda moldura.
 
 ## Coleções · 2.10.1
 
@@ -21,6 +21,10 @@ Sistema · Conteúdo de demonstração e controle Mostrar/Ocultar Exemplos remov
 ## Autorias · 2.10.6
 
 Autorias · As avaliações voltam à paleta vermelha original em cartões, fichas e janelas de edição. Os corações de proprietário permanecem rosa e as estrelas das obras permanecem douradas.
+
+## Início · 2.10.7
+
+Início · Lançamentos só exibe obras com previsão válida de lançamento (dia, mês ou ano), conforme as regras de publicação existentes. Obras anunciadas sem data permanecem cadastradas e anunciadas, inclusive nas coleções, mas não aparecem nesse painel até receberem uma previsão.
 
 ## Início · Continuar e Comprar
 

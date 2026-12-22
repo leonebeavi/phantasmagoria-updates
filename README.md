@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.8.3** chega pelo instalador da 2.8.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.8.4** chega pelo instalador da 2.8.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Registro Rápido e ChatGPT
 
@@ -24,7 +24,7 @@ As fichas e os cartões de coleções exibem apenas indicadores de acervo, situa
 
 ## Estatísticas
 
-A nota média e a distribuição das avaliações respeitam o coração e os filtros de mídia e período. Em Tudo, incluem todas as obras avaliadas do acervo visível, mesmo sem histórico; no período selecionado, incluem as que tiveram consumo ou receberam avaliação nesse período. A média tem uma casa decimal, sem modificar os registros de consumo.
+A nota média e a distribuição das avaliações respeitam o coração e os filtros de mídia e período. Em Tudo, incluem todas as obras avaliadas do acervo visível, mesmo sem histórico; no período selecionado, incluem somente as obras com atividade no período (incluindo cadastros apenas quando esse filtro estiver ativo); a data de edição da nota não interfere. A média tem uma casa decimal, sem modificar os registros de consumo.
 
 ## Capas e retratos
 

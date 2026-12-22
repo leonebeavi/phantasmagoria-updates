@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.11.4** chega pelo instalador da 2.11.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.12.0** chega pelo instalador da 2.11.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Lançamentos · 2.12.0
+
+Datas completas: hoje e até 30 dias após a estreia, enquanto pendente e não adquirido (mídias de acervo). Lançamentos recentes são coloridos, com rótulos relativos; próximos lançamentos mantêm a data e previsão. Datas parciais mantêm a precisão original e obras sem previsão não aparecem. Filtro multicor, relógio de adiamento, recuperação de adiadas, menu Comprar/Marcar como Tenho ou Registrar Progresso quando disponível, seis cartões iniciais expansíveis. Continuar, Comprar e Lançamentos são independentes, inclusive quando indicam a mesma obra.
 
 ## Comprar · 2.11.4
 

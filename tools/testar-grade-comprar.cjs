@@ -13,17 +13,17 @@ class Node{
  setAttribute(k,v){this.attrs[k]=v}
 }
 class Modal{constructor(){modal=this;this.modalEl=new Node('div');this.titleEl=new Node('h2');this.contentEl=new Node('div')}open(){this.opened=true}close(){this.opened=false}}
-const context={Modal,utility618(d){d.contentEl.addClass('ph-util618')},button(el,text,onclick){const b=el.createEl('button',{text});b.onclick=onclick;return b},setIcon(){},oracleTypes206,oracleAll206:['grid','#aaa'],homeLabels291:{buy:'Comprar',resume:'Continuar'},labelId657:0,oracleSelection206:xs=>xs||[],oracleType206:m=>m.type}
+const context={Modal,utility618(d){d.contentEl.addClass('ph-util618')},button(el,text,onclick){const b=el.createEl('button',{text});b.onclick=onclick;return b},setIcon(){},oracleTypes206,oracleAll206:['grid','#aaa'],homeLabels291:{buy:'Comprar',resume:'Continuar',launch:'Lançamentos'},labelId657:0,oracleSelection206:xs=>xs||[],oracleType206:m=>m.type}
 vm.createContext(context)
 vm.runInContext(source.slice(source.indexOf('function oracleDialog206('),source.indexOf('const shadeRoots206=')),context)
-for(const kind of ['buy','resume'])for(let n=0;n<=5;n++){
+for(const kind of ['buy','resume','launch'])for(let n=0;n<=5;n++){
  const rows=types.slice(0,n).map(type=>({m:{type}}))
  let applied=null
  context.oracleDialog206({app:{}},rows,null,x=>applied=Array.from(x),null,{kind,media:[],rows})
  const grid=modal.contentEl.children.find(n=>n.classes.has('oracleOptions206'))
  const foot=modal.contentEl.children.find(n=>n.classes.has('oracleFoot206'))
  const controls=grid.children
- assert.equal(grid.classes.has('paired206'),kind==='buy'&&n%2===1)
+ assert.equal(grid.classes.has('paired206'),['buy','launch'].includes(kind)&&n%2===1)
  assert.equal(controls.length,n+1)
  assert.equal(controls[0].children[1].text,'Todas as Mídias')
  assert.equal(controls[0].attrs['aria-pressed'],'true')
@@ -45,4 +45,4 @@ for(const kind of ['buy','resume'])for(let n=0;n<=5;n++){
 assert(source.includes('.oracleOptions206:not(.paired206) button:first-child{grid-column:1/-1}'))
 assert(source.includes('.oracleBody206 .oracleOptions206{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'))
 assert(source.includes('@container(max-width:246px){.oracleBody206 .oracleOptions206{grid-template-columns:1fr}}'))
-console.log('OK: 12 combinações de disponibilidades em Comprar e Continuar, grade adaptativa, seleção, limpar, aplicar e contagem.')
+console.log('OK: 18 combinações de disponibilidades em Comprar, Continuar e Lançamentos, grade adaptativa, seleção, limpar, aplicar e contagem.')

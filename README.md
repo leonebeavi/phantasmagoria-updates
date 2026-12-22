@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.12.2** chega pelo instalador da 2.12.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.12.3** chega pelo instalador da 2.12.2. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Autorias · 2.12.3
+
+Opção **Sem retrato** (ou **Sem logotipo** para organizações) no editor de autoria e no Diagnóstico. A marcação suprime a pendência, preserva os anexos e impede a substituição automática; escolher uma imagem desmarca a ausência. O importador respeita `portraitUnavailable: true` sem substituir uma imagem existente.
 
 ## Interface · 2.12.2
 

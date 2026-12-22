@@ -18,7 +18,7 @@ Formato phantasmagoria/1 • JSON UTF-8 de até 5 MB. Respeite exatamente estas 
 
 Raiz {"schema":"phantasmagoria/1","authors":[],"collections":[],"works":[]}. Limite de 100 obras. IDs locais únicos de letras, dígitos, _ ou -.
 
-authors • uma ficha por autoria vinculada diretamente a pelo menos uma obra, com id, title (nome canônico), country, summary (biografia), source (URL pública), portrait (URL direta de retrato ou logotipo). Se for comprovadamente indisponível, omita portrait e inclua portraitUnavailable:true. Inclua born e died quando conhecidos, organization:true para coletivos/estúdios.
+authors • uma ficha por autoria vinculada diretamente a pelo menos uma obra, com id, title (nome canônico), country, summary (biografia), source (URL pública), portrait (URL direta de retrato ou logotipo). Se for comprovadamente indisponível, omita portrait e inclua portraitUnavailable:true. A partir da versão 2.12.3, a ausência fica registrada como Sem retrato (ou Sem logotipo), não aparece como pendência no Diagnóstico e preserva qualquer retrato existente. Inclua born e died quando conhecidos, organization:true para coletivos/estúdios.
 
 Tanto collections quanto works precisam de title, format, owner ("me" ou "partner"), authors (lista de IDs), summary, source. Títulos oficiais, resumo em texto simples com 15 a 4000 caracteres. Use os formatos exatos listados abaixo.
 

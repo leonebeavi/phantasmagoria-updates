@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.12.4** chega pelo instalador da 2.12.3. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.12.5** chega pelo instalador da 2.12.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Início · 2.12.5
+
+Todas as capas de Lançamentos são coloridas, inclusive as futuras, sem alterar o acinzentamento normal da Estante. Afinidade considera os corações da ficha de autoria (70%) e a média de obras concluídas (30%), quando ambas existem. Sem uma das duas avaliações, a outra vale 100%. A média de consumo continua separada por proprietário e ponderada por coleção. O coração é a avaliação compartilhada da própria ficha de autoria. A afinidade é considerada a partir de 4, sem sobrepor a necessidade de continuar, a prioridade de completar coleções ou os favoritos. A ordem Por afinidade em Continuar mantém as obras em andamento primeiro.
 
 ## Interface · 2.12.4
 
@@ -20,7 +24,7 @@ Corrige a renderização de Lançamentos e restaura Atualizações Recentes. Man
 
 ## Lançamentos · 2.12.0
 
-Datas completas: hoje e até 30 dias após a estreia, enquanto pendente e não adquirido (mídias de acervo). Lançamentos recentes são coloridos, com rótulos relativos; próximos lançamentos mantêm a data e previsão. Datas parciais mantêm a precisão original e obras sem previsão não aparecem. Filtro multicor, relógio de adiamento, recuperação de adiadas, menu Comprar/Marcar como Tenho ou Registrar Progresso quando disponível, seis cartões iniciais expansíveis. Continuar, Comprar e Lançamentos são independentes, inclusive quando indicam a mesma obra.
+Datas completas: hoje e até 30 dias após a estreia, enquanto pendente e não adquirido (mídias de acervo). Lançamentos recentes e futuros são coloridos; os recentes exibem rótulos relativos e os próximos mantêm a data e previsão. Datas parciais mantêm a precisão original e obras sem previsão não aparecem. Filtro multicor, relógio de adiamento, recuperação de adiadas, menu Comprar/Marcar como Tenho ou Registrar Progresso quando disponível, seis cartões iniciais expansíveis. Continuar, Comprar e Lançamentos são independentes, inclusive quando indicam a mesma obra.
 
 ## Comprar · 2.11.4
 
@@ -80,7 +84,7 @@ Início · Os relógios de adiamento nos cartões de Continuar e Comprar usam o 
 
 Início · Continuar, Comprar e Lançamentos exibem somente a autoria, sem a sigla de idioma. Idiomas continuam registrados e visíveis nos demais contextos.
 
-Início · Comprar mantém as cores como Lançamentos. Continuar e Comprar ganham filtros independentes de mídia com o mesmo seletor do Oráculo, afinidade por autor calculada com avaliações de obras concluídas de cada proprietário (uma média por coleção), adiamento de 1, 7 ou 30 dias ou até reativar e lista de adiadas à direita do divisor. Afinidade prioriza recomendações da mesma categoria e acrescenta obras avulsas/primeiras obras de coleções disponíveis na Wishlist de autores com média ≥ 4, sem pular volumes; em Continuar, ordena as próximas obras sem inventar consumo. A ordem Por afinidade também está nas configurações. O foco continua editável no destaque, não nos cartões. Continuar, Comprar e Lançamentos não repetem o formato da obra. Os três cartões usam a mesma hierarquia de título, autoria, linha colorida por mídia e espaçamento; Continuar e Comprar usam autoria e o motivo colorido; durante o consumo, Continuar exibe apenas autoria, contagem compacta (quando aplicável), barra e percentual alinhados; quando não há progresso numérico, exibe “Em andamento” na linha colorida. Preferências ficam no vault, sem alterar fichas, histórico ou acervo.
+Início · Comprar mantém as cores como Lançamentos. Continuar e Comprar ganham filtros independentes de mídia com o mesmo seletor do Oráculo, afinidade por autoria calculada com corações e avaliações de obras concluídas de cada proprietário (uma média por coleção), adiamento de 1, 7 ou 30 dias ou até reativar e lista de adiadas à direita do divisor. Afinidade prioriza recomendações da mesma categoria e acrescenta obras avulsas/primeiras obras de coleções disponíveis na Wishlist de autorias com afinidade ≥ 4, sem pular volumes; em Continuar, ordena as próximas obras sem inventar consumo. A ordem Por afinidade também está nas configurações. O foco continua editável no destaque, não nos cartões. Continuar, Comprar e Lançamentos não repetem o formato da obra. Os três cartões usam a mesma hierarquia de título, autoria, linha colorida por mídia e espaçamento; Continuar e Comprar usam autoria e o motivo colorido; durante o consumo, Continuar exibe apenas autoria, contagem compacta (quando aplicável), barra e percentual alinhados; quando não há progresso numérico, exibe “Em andamento” na linha colorida. Preferências ficam no vault, sem alterar fichas, histórico ou acervo.
 
 Início · Continuar inclui a próxima obra pendente disponível na sequência de uma coleção já iniciada, sem pular lacunas nem mostrar itens da Wishlist. Comprar, abaixo de Continuar, recomenda primeiro o item que impede avançar, depois o seguinte à obra em andamento quando ainda não adquirido, o único item que falta para completar uma coleção encerrada e os favoritos avulsos ou início de coleção favorita. Seis recomendações inicialmente, expansíveis com Ver Mais, sem duplicatas; respeita acervo, coração, ordem, lançamentos e pausas/abandono. Os botões reutilizam os links de compra e Marcar como Tenho, sem alterar consumo.
 

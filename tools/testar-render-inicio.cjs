@@ -20,7 +20,7 @@ vm.runInContext(source,ctx)
 const between=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i+1);assert(i>=0&&j>i);return source.slice(i,j)}
 const launch=between('const launches121=','\n const pickFocus=')
 const section=between(' const section291=','\n section291(\'resume\'')
-const defer=between(' const defer291=','\n\nif(this.settings.order12')
+const defer=between(' const defer291=','\n\norderResume291(next')
 const call=between(source.includes('const launchStart2121=')?'const launchStart2121=':'launches121()\n','section3(root,\'Atualizações Recentes\');')
 const run=vm.runInContext(`(function(root,works,p,events,groups=[]){
  const date=()=> '2032-03-01'
@@ -70,8 +70,7 @@ const cards=()=>grid.children.filter(x=>x.tag==='div')
 assert.equal(cards().length,6)
 const buttons=c=>c.children.filter(n=>n.tag==='button')
 assert.equal(buttons(cards()[0]).length,3)
-assert.equal(buttons(cards()[0])[0].children[0].style.filter,undefined)
-assert.equal(buttons(cards()[2])[0].children[0].style.filter,'grayscale(1)')
+for(const card of cards())assert.equal(buttons(card)[0].children[0].style.filter,'none')
 const more=root.children.find(n=>n.classes.has('more254'));assert(more)
 more.onclick();assert.equal(cards().length,rows.length);assert(recent.parent===root)
 more.onclick();assert.equal(cards().length,6)

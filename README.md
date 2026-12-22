@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.8.0** chega pelo instalador da 2.7.6. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.8.1** chega pelo instalador da 2.8.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Registro Rápido e ChatGPT
 
@@ -23,6 +23,8 @@ Sem publicação definida, uma coleção fica Concluída quando todas as obras c
 As fichas e os cartões de coleções exibem apenas indicadores de acervo, situação e progresso, sem recados redundantes de itens fora do acervo, lacunas de cadastro ou numeração. A conferência de propriedades e vínculos continua no Diagnóstico e na organização/cadastro. Acervo é independente da situação de consumo: uma obra comprada continua no acervo ao ser abandonada; os formatos sem acervo não são contados como adquiridos.
 
 ## Capas e retratos
+
+Em modo automático, a capa da coleção é a primeira obra em sua ordem, ou a primeira seguinte com capa disponível se a anterior não tiver imagem válida. A ficha, a Estante (inclusive agrupada), Autores e Coleções usam a mesma seleção, independente de notas, progresso, datas ou filtros. Capas personalizadas e capas escolhidas de componentes continuam prevalecendo.
 
 Na edição da coleção, o ícone de imagens permite escolher a capa de uma obra vinculada; acompanha mudanças na capa original, sem duplicar arquivos. Se a obra deixar a coleção, volta à apresentação automática.
 

@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.11.0** chega pelo instalador da 2.10.7. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.11.1** chega pelo instalador da 2.11.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Início · 2.11.1
+
+Continuar e Comprar · Botões e divisória mais próximos da borda direita dos cartões; áreas de toque preservadas.
 
 ## Registro Rápido e Comprar · 2.11.0
 

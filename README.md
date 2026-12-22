@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.10.5** chega pelo instalador da 2.10.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.10.6** chega pelo instalador da 2.10.5. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Importação e coleções · 2.10.0
 
@@ -17,6 +17,10 @@ Editor de obras · O campo Publicação integra a coluna de metadados, junto ao 
 ## Sistema · 2.10.5
 
 Sistema · Conteúdo de demonstração e controle Mostrar/Ocultar Exemplos removidos. Ao abrir o vault atualizado, somente fichas Markdown de tipos reconhecidos com a propriedade phExample161: true são encaminhadas à lixeira local, inclusive exemplos antes ocultos. Fichas reais, anexos e registros não marcados são preservados.
+
+## Autorias · 2.10.6
+
+Autorias · As avaliações voltam à paleta vermelha original em cartões, fichas e janelas de edição. Os corações de proprietário permanecem rosa e as estrelas das obras permanecem douradas.
 
 ## Início · Continuar e Comprar
 

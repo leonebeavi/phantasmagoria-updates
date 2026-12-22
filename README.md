@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.11.1** chega pelo instalador da 2.11.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.11.2** chega pelo instalador da 2.11.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Início · 2.11.2
+
+Continuar e Comprar · Seis recomendações inicialmente; Ver Mais expande as demais no próprio Início, Ver Menos recolhe. Os botões Ver Mais/Ver Menos do vault não têm seta.
 
 ## Início · 2.11.1
 
@@ -50,7 +54,7 @@ Início · Continuar, Comprar e Lançamentos exibem somente a autoria, sem a sig
 
 Início · Comprar mantém as cores como Lançamentos. Continuar e Comprar ganham filtros independentes de mídia com o mesmo seletor do Oráculo, afinidade por autor calculada com avaliações de obras concluídas de cada proprietário (uma média por coleção), adiamento de 1, 7 ou 30 dias ou até reativar e lista de adiadas à direita do divisor. Afinidade prioriza recomendações da mesma categoria e acrescenta obras avulsas/primeiras obras de coleções disponíveis na Wishlist de autores com média ≥ 4, sem pular volumes; em Continuar, ordena as próximas obras sem inventar consumo. A ordem Por afinidade também está nas configurações. O foco continua editável no destaque, não nos cartões. Continuar, Comprar e Lançamentos não repetem o formato da obra. Os três cartões usam a mesma hierarquia de título, autoria, linha colorida por mídia e espaçamento; Continuar e Comprar usam autoria e o motivo colorido; durante o consumo, Continuar exibe apenas autoria, contagem compacta (quando aplicável), barra e percentual alinhados; quando não há progresso numérico, exibe “Em andamento” na linha colorida. Preferências ficam no vault, sem alterar fichas, histórico ou acervo.
 
-Início · Continuar inclui a próxima obra pendente disponível na sequência de uma coleção já iniciada, sem pular lacunas nem mostrar itens da Wishlist. Comprar, abaixo de Continuar, recomenda primeiro o item que impede avançar, depois o seguinte à obra em andamento quando ainda não adquirido, o único item que falta para completar uma coleção encerrada e os favoritos avulsos ou início de coleção favorita. Até seis recomendações, sem duplicatas; respeita acervo, coração, ordem, lançamentos e pausas/abandono. Os botões reutilizam os links de compra e Marcar como Tenho, sem alterar consumo.
+Início · Continuar inclui a próxima obra pendente disponível na sequência de uma coleção já iniciada, sem pular lacunas nem mostrar itens da Wishlist. Comprar, abaixo de Continuar, recomenda primeiro o item que impede avançar, depois o seguinte à obra em andamento quando ainda não adquirido, o único item que falta para completar uma coleção encerrada e os favoritos avulsos ou início de coleção favorita. Seis recomendações inicialmente, expansíveis com Ver Mais, sem duplicatas; respeita acervo, coração, ordem, lançamentos e pausas/abandono. Os botões reutilizam os links de compra e Marcar como Tenho, sem alterar consumo.
 
 ## Registro Rápido e ChatGPT
 

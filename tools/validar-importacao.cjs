@@ -333,6 +333,38 @@ function validateOrders2100(p){
  }
  return p
 }
+function validateDeletes2108(p,plans){
+ const fail=()=>{throw Error('Exclusão inválida: use os identificadores e todos os campos do pedido copiado.')}
+ const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)
+ const text=(s,empty=false)=>typeof s==='string'&&s.length<=500&&(empty||!!s.trim())&&!/[\u0000-\u001f\u007f]/.test(s)
+ const target=(t,kind)=>{
+  if(!obj(t)||Object.keys(t).length!==7||!['kind','id','title','owner','format','publisher','language'].every(k=>Object.hasOwn(t,k))||!['work','collection'].includes(t.kind)||kind&&kind!==t.kind||typeof t.id!=='string'||!/^[a-f0-9]{64}$/.test(t.id)||!text(t.title)||!['me','partner'].includes(t.owner)||!text(t.format,true)||!text(t.publisher,true)||!text(t.language,true))fail()
+ }
+ if(!obj(p)||Object.keys(p).some(k=>!['schema','deletions','cleanupOrphans','authors','collections','works'].includes(k))||!Array.isArray(p.deletions)||!p.deletions.length||p.deletions.length>500||'cleanupOrphans' in p&&typeof p.cleanupOrphans!=='boolean')fail()
+ const selected=new Set()
+ for(const op of p.deletions){
+  if(!obj(op)||Object.keys(op).some(k=>!['target','cascade','members'].includes(k)))fail()
+  target(op.target)
+  if(selected.has(op.target.id))fail()
+  selected.add(op.target.id)
+  if(op.target.kind==='collection'){
+   if(typeof op.cascade!=='boolean'||!Array.isArray(op.members)||op.members.length>10000)fail()
+   const seen=new Set()
+   for(const t of op.members){target(t,'work');if(seen.has(t.id)||t.owner!==op.target.owner)fail();seen.add(t.id)}
+  }else if('cascade' in op||'members' in op)fail()
+ }
+ const register=['authors','collections','works'].some(k=>Object.hasOwn(p,k)&&(!Array.isArray(p[k])||p[k].length))
+ if(!register)return {...p,authors:[],collections:[],works:[]}
+ const {deletions,cleanupOrphans,...rest}=p
+ const valid=validPack260(JSON.stringify(rest),plans)
+ if(!valid.works.length||valid.works.some(w=>w.placement))throw Error('Substituição exige cadastro novo, sem inserção ou transferência de fichas existentes.')
+ for(const c of valid.collections){
+  const members=valid.works.filter(w=>w.collection===c.id),positions=new Set(members.map(w=>w.volume))
+  if(!members.length||members.some((_,i)=>!positions.has(i+1))||c.publication==='ended'&&c.count!==members.length||c.publication==='ongoing'&&Math.max(c.count||0,c.announced||0)>members.length)throw Error(c.title+' · Informe todos os componentes conhecidos da nova edição, em sequência completa.')
+ }
+ return {...valid,deletions,...('cleanupOrphans' in p?{cleanupOrphans}:{})}
+}
+
 function validPack260(raw,plans){
  const fail=m=>{throw Error((here?here+' · ':'')+m)}
  let here=''
@@ -398,8 +430,10 @@ function validPack260(raw,plans){
    }
   }
  }
- keys(p,['schema','authors','works','collections','fixes','personal','orders'])
+ keys(p,['schema','authors','works','collections','fixes','personal','orders','deletions','cleanupOrphans'])
  if(p.schema!==schema260)fail('Formato incompatível. Use '+schema260+'.')
+ if('deletions' in p)return validateDeletes2108(p,plans)
+ if('cleanupOrphans' in p)fail('Limpeza requer uma operação de exclusão.')
  if('orders' in p)return validateOrders2100(p)
  if('personal' in p)return validatePersonal280(p)
  if('fixes' in p){
@@ -521,6 +555,6 @@ module.exports=validPack260
 if(require.main===module){
  try{
   const p=validPack260(require('node:fs').readFileSync(process.argv[2]||0,'utf8'))
-  console.log('Formato válido · '+(p.personal?p.personal.length+' operações de correção pessoal':p.fixes? p.fixes.length+' correções':p.works.length+' obras')+(p.personal?'. Confira as fichas e alterações na prévia.':'. Confira fontes e imagens antes de importar.'))
+  console.log('Formato válido · '+(p.deletions?p.deletions.length+' operações de exclusão · '+p.works.length+' novas obras':p.personal?p.personal.length+' operações de correção pessoal':p.fixes? p.fixes.length+' correções':p.works.length+' obras')+(p.personal?'. Confira as fichas e alterações na prévia.':'. Confira fontes e imagens antes de importar.'))
  }catch(e){console.error(e.message);process.exitCode=1}
 }

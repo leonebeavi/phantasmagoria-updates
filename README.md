@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.10.7** chega pelo instalador da 2.10.6. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.11.0** chega pelo instalador da 2.10.7. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Registro Rápido e Comprar · 2.11.0
+
+Registro Rápido · Excluir ou Substituir Fichas: selecione obras ou coleções, copie um pedido com a identificação exata ou revise diretamente. Coleções podem ser excluídas com ou sem seus componentes exclusivos; autorias, capas e outras referências compartilhadas ficam protegidas. A prévia distingue exclusões, preservações e cadastros, exige confirmação e sinaliza perdas pessoais. Substituições validam o novo cadastro antes da primeira gravação. O diário local permite desfazer e recuperar falhas. Consulte [IMPORTAR.md](IMPORTAR.md).
+
+Comprar · Além das continuações, completar coleções e sugestões por afinidade, recomenda a primeira obra lançada de uma coleção totalmente na Wishlist, com o motivo “Primeiro volume da coleção” ou “Primeira obra da coleção”. Respeita mídia, proprietário, filtros e adiamentos.
+
+Testes automatizados com o plugin local: `node tools/testar-exclusao.cjs /caminho/para/main.js`. Os cenários usam um vault fictício em memória, sem modificar o acervo real.
 
 ## Importação e coleções · 2.10.0
 

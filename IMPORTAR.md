@@ -1,6 +1,6 @@
-# Protocolo de importação · Phantasmagoria 2.10.7
+# Protocolo de importação · Phantasmagoria 2.11.0
 
-O Registro Rápido lê um documento JSON por vez. As operações são independentes: cadastro, correções de metadados, correções pessoais e reorganização por IDs. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
+O Registro Rápido lê um documento JSON por vez. As operações são independentes: cadastro, correções de metadados, correções pessoais, reorganização por IDs, exclusão e substituição integral. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
 
 ## Conferência antes da entrega
 
@@ -260,3 +260,127 @@ No Registro Rápido, abra **Corrigir Ordem**, selecione a coleção e use **Copi
 ```
 
 Não combine `orders` com cadastro, correções de metadados ou dados pessoais. A prévia verifica pertencimento, identidade e lista completa; alterações intervenientes exigem um novo pedido. Reimportar a ordem já aplicada não altera arquivos. A reorganização e inserção usam a transação do importador e podem ser desfeitas pelo Registro Rápido; mantêm as fichas, anexos, acervo, avaliações, favoritos e históricos existentes. Os identificadores do pedido são locais: não publique seus pacotes privados.
+
+
+## 2.11.0 — Exclusão e substituição integral
+
+Abra **Registro Rápido → Excluir ou Substituir Fichas**. Selecione uma ou mais obras ou coleções, configure as escolhas de cascata e limpeza (desativadas inicialmente) e use **Copiar Pedido**. Também é possível revisar a exclusão diretamente. Não invente nem simplifique os identificadores; use os do pedido exportado pelo vault. O validador de linha de comando confere a estrutura; somente o plugin consegue conferir a identidade e o conteúdo atual das fichas.
+
+### Campos
+
+- `deletions`: lista de 1 a 500 operações, cada uma contendo `target`.
+- `target`: exatamente `kind` ("work" ou "collection"), `id` (64 caracteres hexadecimais minúsculos), `title`, `owner` ("me" ou "partner"), `format`, `publisher`, `language`. Preserve inclusive strings vazias de metadados ausentes. Cada identificação é confrontada com o vault, inclusive idioma, editora, proprietário e edição. Mudanças ou fichas ausentes bloqueiam a operação.
+- Para uma coleção, inclua obrigatoriamente `cascade` (booleano) e `members` (lista de todos os alvos de obras exportados daquela coleção, mesmo quando cascade é false). A composição precisa corresponder exatamente. Com false, remove somente a coleção e desvincula as obras; com true, remove também as obras exclusivas. Uma obra vinculada a outra coleção que permanecerá no vault é conservada, a menos que seja selecionada explicitamente como obra para excluir.
+- Para excluir uma obra avulsa ou de uma coleção, use somente `target` (sem cascade nem members). Os demais componentes e totais editoriais continuam intactos. Se a obra for a capa selecionada de uma coleção preservada, volta à capa automática.
+- `cleanupOrphans`: booleano opcional, padrão false. Com true, permite limpar somente as autorias e imagens JPG, PNG ou WebP relacionadas às fichas removidas e comprovadamente sem vínculo restante. Autores reutilizados e arquivos referenciados por outras fichas ou notas são preservados. Imagens fora da pasta Anexos, de referência ambígua ou acima dos limites de recuperação são conservadas. A recuperação de imagens limita-se a 20 MB por arquivo e 64 MB no total.
+- Não combine deletions com fixes, personal, orders ou placement. A exclusão pura não exige authors, collections ou works. Para substituição, acrescente as listas normais de cadastro de novas obras ao mesmo objeto raiz. Os componentes da nova coleção devem ter posições consecutivas desde 1; em coleções encerradas inclua todos os volumes finais, e em publicação, todos os publicados/anunciados conhecidos. Os volumes previstos sem anúncio não precisam ser inventados.
+
+### Exemplo — excluir apenas uma obra
+
+Identificadores e nomes abaixo são fictícios e servem apenas para ilustrar a estrutura. No pacote real mantenha exatamente os dados copiados.
+
+```json
+{
+  "schema": "phantasmagoria/1",
+  "deletions": [
+    {
+      "target": {
+        "kind": "work",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Edição Antiga Vol. 1",
+        "owner": "me",
+        "format": "Mangá",
+        "publisher": "Editora Antiga",
+        "language": "en"
+      }
+    }
+  ],
+  "cleanupOrphans": false
+}
+```
+
+### Exemplo — substituir uma coleção inteira
+
+Exemplo sintético de estrutura (não usar como cadastro real; IDs e URLs ilustrativos). O pedido real deve conter todos os componentes antigos exportados e os metadados oficiais da nova edição. Dados pessoais não são herdados. Informe stock explicitamente quando aplicável e não inclua consumo, avaliação, favorito ou datas pessoais sem instrução.
+
+```json
+{
+  "schema": "phantasmagoria/1",
+  "deletions": [
+    {
+      "target": {
+        "kind": "collection",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Edição Antiga",
+        "owner": "me",
+        "format": "Mangá",
+        "publisher": "Editora Antiga",
+        "language": "en"
+      },
+      "cascade": true,
+      "members": [
+        {
+          "kind": "work",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "title": "Edição Antiga Vol. 1",
+          "owner": "me",
+          "format": "Mangá",
+          "publisher": "Editora Antiga",
+          "language": "en"
+        }
+      ]
+    }
+  ],
+  "cleanupOrphans": true,
+  "authors": [
+    {
+      "id": "a",
+      "title": "Autoria Fictícia",
+      "country": "Japão",
+      "summary": "Biografia ilustrativa para o teste de substituição.",
+      "source": "https://example.org/author",
+      "portraitUnavailable": true
+    }
+  ],
+  "collections": [
+    {
+      "id": "nova",
+      "title": "Edição Nova",
+      "format": "Mangá",
+      "owner": "me",
+      "authors": ["a"],
+      "publisher": "Editora Nova",
+      "language": "pt",
+      "publication": "ongoing",
+      "count": 0,
+      "announced": 1,
+      "summary": "Coleção fictícia com uma nova edição anunciada.",
+      "source": "https://example.org/collection"
+    }
+  ],
+  "works": [
+    {
+      "title": "Edição Nova Vol. 1",
+      "format": "Mangá",
+      "owner": "me",
+      "authors": ["a"],
+      "collection": "nova",
+      "volume": 1,
+      "publisher": "Editora Nova",
+      "language": "pt",
+      "releaseStatus": "announced",
+      "stock": "wishlist",
+      "summary": "Volume fictício que ainda não possui data anunciada.",
+      "source": "https://example.org/edition"
+    }
+  ]
+}
+```
+
+### Prévia, confirmação e reversão
+
+O importador valida o cadastro completo e prepara as imagens antes de realizar qualquer exclusão. Fichas da nova edição já existentes bloqueiam a substituição; a autoria canônica pode ser reutilizada. A prévia lista Criar, Excluir e Preservar, inclui avaliações, histórico, conteúdo de fichas, posse, foco e favoritos sujeitos a perda, e exige marcar a confirmação. Notas independentes do Diário permanecem com seu conteúdo; vínculos diretos com a obra excluída são retirados. Outras notas não são excluídas nem reescritas. A operação não altera os metadados de uma edição preservada, exceto vínculos necessários, e mantém o total editorial de coleções preservadas.
+
+O marcador de recuperação e a cópia de segurança ficam no dispositivo/vault, não no GitHub. Em falha, o mesmo mecanismo de transação reverte as gravações; se interrompida, use Recuperar Importação. Após sucesso, use Desfazer Última Importação no Registro Rápido para recuperar fichas, anexos removidos e preferências, desde que os arquivos não tenham mudado desde a operação. Uma repetição do mesmo pacote após sucesso é bloqueada porque os IDs da edição excluída não existem mais. Revise conflitos antes de tentar novamente. Não publique os pedidos reais, dados pessoais ou cópias de segurança no GitHub.
+
+Validação: `node tools/validar-importacao.cjs pacote.json`. Teste de regressão isolado: `node tools/testar-exclusao.cjs main.js`.

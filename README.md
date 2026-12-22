@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.12.5** chega pelo instalador da 2.12.4. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.12.6** chega pelo instalador da 2.12.5. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Rolagem · 2.12.6
+
+A rolagem permanece na mesma obra ou seção durante atualizações, edições e filtros. O painel preserva temporariamente a altura enquanto carrega listas e históricos; a leitura manual tem prioridade sobre a restauração. Ver Mais/Menos não navega nem leva a outra seção. A mudança explícita de aba mantém a navegação normal.
 
 ## Início · 2.12.5
 

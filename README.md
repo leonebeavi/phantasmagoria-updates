@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.8.1** chega pelo instalador da 2.8.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **2.8.2** chega pelo instalador da 2.8.1. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Registro Rápido e ChatGPT
 
@@ -22,7 +22,13 @@ Sem publicação definida, uma coleção fica Concluída quando todas as obras c
 
 As fichas e os cartões de coleções exibem apenas indicadores de acervo, situação e progresso, sem recados redundantes de itens fora do acervo, lacunas de cadastro ou numeração. A conferência de propriedades e vínculos continua no Diagnóstico e na organização/cadastro. Acervo é independente da situação de consumo: uma obra comprada continua no acervo ao ser abandonada; os formatos sem acervo não são contados como adquiridos.
 
+## Estatísticas
+
+A nota média e a distribuição das avaliações respeitam o coração e os filtros de mídia e período. Em Tudo, incluem todas as obras avaliadas do acervo visível, mesmo sem histórico; no período selecionado, incluem as que tiveram consumo ou receberam avaliação nesse período. A média tem duas casas decimais, sem modificar os registros de consumo.
+
 ## Capas e retratos
+
+A pilha de capas segue a ordem da coleção: capa principal na frente, seguida das próximas imagens disponíveis em ordem crescente. Capas ausentes ou genéricas ficam atrás das reais. A pilha inteira é independente dos filtros, notas e progresso, e respeita a seleção manual da capa principal.
 
 Em modo automático, a capa da coleção é a primeira obra em sua ordem, ou a primeira seguinte com capa disponível se a anterior não tiver imagem válida. A ficha, a Estante (inclusive agrupada), Autores e Coleções usam a mesma seleção, independente de notas, progresso, datas ou filtros. Capas personalizadas e capas escolhidas de componentes continuam prevalecendo.
 

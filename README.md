@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.0.1** chega pelo instalador da 2.13.1 ou da 3.0.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.0.2** chega pelo instalador da 3.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Interface e temas de coleções · 3.0.2
+
+- Preferências: oito mídias em uma linha no desktop; 4 × 2 em telas intermediárias e 2 × 4 em telas estreitas.
+- Seletor de temas compartilhado com a identidade visual do painel. A janela Temas da Coleção permite aplicar temas às obras selecionadas ou trazer temas das obras para a coleção, por frequência, sem atualizar fichas não selecionadas. Até quatro temas manuais; Curto/Longo não são transferidos.
+- Testes do diálogo: `node tools/testar-temas-colecoes.cjs /caminho/para/main.js`.
 
 ## Temas e duração · 3.0.1
 
@@ -164,7 +170,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.0.1** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.0.2** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

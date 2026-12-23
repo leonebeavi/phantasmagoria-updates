@@ -2,6 +2,10 @@
 
 Canal de atualizações do painel para Obsidian. A versão **3.0.2** chega pelo instalador da 3.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
+## Taxonomia de temas
+
+A classificação editorial usa os 19 temas manuais e as regras definitivas de inclusão, exclusão e aplicação individual descritas no [protocolo de importação](IMPORTAR.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Leia essa seção antes de gerar qualquer novo JSON, completar ou corrigir fichas. Ciência abrange obras de estudo; Histórico abrange narrativas historicamente situadas; Mitologia exige inspiração substancial em mitos ou folclores reais. Curto e Longo são metatemas automáticos. Não propague temas da coleção automaticamente para suas obras.
+
 ## Interface e temas de coleções · 3.0.2
 
 - Preferências: oito mídias em uma linha no desktop; 4 × 2 em telas intermediárias e 2 × 4 em telas estreitas.

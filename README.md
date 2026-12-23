@@ -1,10 +1,16 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.1.4** chega pelo instalador da 3.1.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.1.5** chega pelo instalador da 3.1.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Taxonomia de temas
 
 A classificação editorial usa os 19 temas manuais e as regras definitivas de inclusão, exclusão e aplicação individual descritas no [protocolo de importação](IMPORTAR.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Leia essa seção antes de gerar qualquer novo JSON, completar ou corrigir fichas. Ciência abrange obras de estudo; Histórico abrange narrativas historicamente situadas; Mitologia exige inspiração substancial em mitos ou folclores reais. Curto e Longo são metatemas automáticos. Não propague temas da coleção automaticamente para suas obras.
+
+## Preferências Temáticas · 3.1.5
+
+- Painéis minimalistas de Temas Favoritos e Temas Evitados, com cartões coloridos somente para as escolhas existentes e largura adaptável ao número de itens. O seletor completo abre apenas ao editar.
+- Preferências independentes por perfil, compartilhadas entre Afinidade e Visão Geral. Um tema só pode ser favorito, evitado ou neutro.
+- Favoritos e evitados aplicam a mesma intensidade de declaração (65% do componente temático individual, em direção a 5 ou a 0; 35% do histórico quando existente). Temas evitados diminuem a afinidade e não geram bônus de combinação ou justificativas positivas de compra. A preferência negativa não é um bloqueio absoluto e não altera as notas reais, as prioridades de continuidade ou os pesos gerais de afinidade.
 
 ## Favoritos, Estatísticas e Navegação · 3.1.4
 

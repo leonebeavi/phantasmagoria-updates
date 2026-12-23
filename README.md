@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.6.1** chega pelo instalador da 3.6.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.7.0** chega pelo instalador da 3.6.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Recomendado · 3.7.0
+
+- Recomendado: lista completa de obras elegíveis para consumo ou compra, ordenada pela afinidade, sem rodízio, limite de quantidade ou exclusão por paridade. Busca, filtros de mídia, finalidade e temas; cartões compactos com pontuação e ação contextual. Cronologia acessível pelo relógio; Comprar e Continuar inalterados.
+- A aba Recomendado combina obras disponíveis para consumir e compras possíveis em uma lista completa, da maior para a menor afinidade (0 a 5, não uma avaliação pessoal). Os cartões mostram a principal razão ou a ausência de evidência forte. Prioridades existentes desempatam; não há ordem alfabética nem rodízio. Filmes e séries disponíveis, obras do acervo e próximos itens de sequências podem ser registrados; Wishlist recebe a ação de Comprar. Obras concluídas, pausadas, abandonadas ou indisponíveis não são sugeridas. Sequências respeitam a continuidade e as oportunidades de completar a coleção; agrupamentos independentes não exigem ordem; o botão Ver Mais carrega todos os restantes em lotes, sem excluir o último cartão. Os filtros de Comprar, Continuar e seus adiamentos são específicos do Início e não alteram esta consulta completa. Os filtros da nova aba podem ser definidos em Preferências. Cronologia permanece no relógio da navegação.
+- Regressão: `node tools/testar-370.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-370.cjs CAMINHO_DO_MAIN_JS`.
 
 ## Cronologia · 3.6.1
 

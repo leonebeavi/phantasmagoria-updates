@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 3.6.1
+# Protocolo de importação · Phantasmagoria 3.7.0
 
 ## Data de Cadastro · 3.6.0
 

@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.6.0** chega pelo instalador da 3.5.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.6.1** chega pelo instalador da 3.6.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Cronologia · 3.6.1
+
+- Botão Período à esquerda da busca, com altura uniforme, seleção ativa identificada e filtros na linha seguinte. Em telas estreitas, intervalos usam o rótulo compacto Período; datas completas permanecem no seletor.
+- Regressão: `node tools/testar-361.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-361.cjs CAMINHO_DO_MAIN_JS`.
 
 ## Ordenações Cronológicas · 3.6.0
 

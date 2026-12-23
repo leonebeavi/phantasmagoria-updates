@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.2.0** chega pelo instalador da 4.1.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.2.1** chega pelo instalador da 4.2.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.2.1 · 23/12/2026 — Menu Adicionar Unificado
+
+- O botão + da navegação abre o menu Adicionar do Início em todas as abas, com as mesmas seis opções. Os atalhos locais das fichas e seções permanecem inalterados.
+- Regressão: `node tools/testar-421-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.2.0 · 23/12/2026 — Evidência Proporcional
 

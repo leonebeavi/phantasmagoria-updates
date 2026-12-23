@@ -1,4 +1,8 @@
-# Protocolo de importação · Phantasmagoria 3.4.3
+# Protocolo de importação · Phantasmagoria 3.4.4
+
+## Temporadas excluídas manualmente · 3.4.4
+
+A busca automática não recria temporadas excluídas no editor. Uma importação explícita de uma temporada por seu número pode restaurá-la, preservando as outras temporadas e o histórico. O esquema permanece `phantasmagoria/1`; não envie propriedades internas de exclusão.
 
 ## Novidades da versão 3.4.0
 

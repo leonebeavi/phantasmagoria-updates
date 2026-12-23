@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.3** chega pelo instalador da 3.4.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.4** chega pelo instalador da 3.4.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Exclusão de temporadas · 3.4.4
+
+- A engrenagem de cada temporada abre seu editor, agora com Excluir Temporada no rodapé. Confirmação obrigatória; a ação não renumera outras temporadas, não modifica a obra ou seu histórico e não é permitida se houver avaliação, progresso ou registro associado. A última temporada permanece editável.
+- A busca online de temporadas e episódios respeita exclusões manuais. Adicionar novamente a temporada ou importar explicitamente sua estrutura por JSON restaura a possibilidade de atualizar seus dados.
+- O botão de setas circulares é uma busca online de metadados, não uma atualização visual. Seu nome acessível foi esclarecido.
+- Testes de confirmação, cancelamento, exclusão de metadados, proteção de histórico, concorrência, busca online e reimportação com dados sintéticos: `node tools/testar-344.cjs CAMINHO_DO_MAIN_JS`.
 
 ## Caixas de seleção · 3.4.3
 

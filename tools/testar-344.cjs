@@ -1,0 +1,250 @@
+'use strict'
+// Integration test with strict DOM/event and Obsidian API doubles in Node.
+// The actual editor, handlers, validation, saving and history logic run unchanged.
+// Synthetic in-memory vault only. No browser or network dependency.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const source=fs.readFileSync(process.argv[2]||'main.344.js','utf8')
+assert.equal([...source.matchAll(/type\s*[:=]\s*['"]checkbox['"]/g)].length,1,'All checkbox creation must use check343')
+assert(source.includes('sheet.textContent+=checkboxCSS343'),'Global checkbox stylesheet not registered')
+// Minimal strict DOM implementation for editor integration tests. Plain objects
+// representing logical form fields do not get DOM methods. Missing events/methods fail.
+class TestEvent {
+ constructor(type,opts={}){this.type=type;this.bubbles=!!opts.bubbles;this.cancelable=true;this.defaultPrevented=false;Object.assign(this,opts)}
+ preventDefault(){this.defaultPrevented=true} stopPropagation(){this.stopped=true} stopImmediatePropagation(){this.stopped=true;this.immediate=true}
+}
+const splitSelectors=s=>s.split(/,(?![^\[]*\])/).map(x=>x.trim())
+function selectorMatch(node,selector){
+ if(!selector)return false
+ // simple compound selectors, including tag, ID, class and attribute; support descendants.
+ const parts=selector.trim().split(/\s+(?![^\[]*\])/)
+ if(parts.length>1){let cur=node;if(!selectorMatch(cur,parts.pop()))return false;while(parts.length){const part=parts.pop();cur=cur.parentElement;while(cur&&!selectorMatch(cur,part))cur=cur.parentElement;if(!cur)return false}return true}
+ if(selector.startsWith(':scope'))return true
+ if(selector===':checked')return !!node.checked
+ const not=selector.match(/:not\(([^)]+)\)/);if(not){if(selectorMatch(node,not[1]))return false;selector=selector.replace(not[0],'')}
+ const pseudo=selector.match(/:(first-child|last-child|checked|disabled)$/);if(pseudo){if(pseudo[1]==='checked'&&!node.checked||pseudo[1]==='disabled'&&!node.disabled||pseudo[1]==='first-child'&&node.parentElement?.firstElementChild!==node||pseudo[1]==='last-child'&&node.parentElement?.lastElementChild!==node)return false;selector=selector.replace(pseudo[0],'')}
+ for(const m of selector.matchAll(/\[([^\]=]+)(?:=['"]?([^\]"']+)['"]?)?\]/g)){const actual=node.getAttribute(m[1]);if(actual===null||m[2]!==undefined&&actual!==m[2])return false}
+ selector=selector.replace(/\[[^\]]*\]/g,'')
+ const tag=selector.match(/^[a-z][\w-]*/i)?.[0];if(tag&&node.tagName!==tag.toUpperCase())return false
+ for(const [,c] of selector.matchAll(/\.([\w-]+)/g))if(!node.classList.contains(c))return false
+ for(const [,c] of selector.matchAll(/#([\w-]+)/g))if(node.id!==c)return false
+ return true
+}
+function cssName(n){return n.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}
+class TestStyle{
+ constructor(){this.props=new Map()}
+ setProperty(k,v){this.props.set(k,String(v))}
+ getPropertyValue(k){return this.props.get(k)||''}
+ removeProperty(k){const v=this.getPropertyValue(k);this.props.delete(k);return v}
+ get cssText(){return [...this.props].map(([k,v])=>k+':'+v).join(';')}
+ set cssText(s){this.props.clear();for(const d of s.split(';')){const i=d.indexOf(':');if(i>0)this.setProperty(d.slice(0,i).trim(),d.slice(i+1).trim())}}
+}
+class TestElement{
+ constructor(doc,tag){this.ownerDocument=doc;this.tagName=tag.toUpperCase();this.children=[];this.parentElement=null;this._text='';this.attrs=new Map();this.dataset={};this._class=new Set();this.classList={add:(...cs)=>cs.forEach(c=>this._class.add(c)),remove:(...cs)=>cs.forEach(c=>this._class.delete(c)),contains:c=>this._class.has(c),toggle:(c,v)=>{if(v===undefined)v=!this._class.has(c);v?this._class.add(c):this._class.delete(c);return v}};this.style=new Proxy(new TestStyle(),{get:(o,k)=>k in o?typeof o[k]==='function'?o[k].bind(o):o[k]:o.getPropertyValue(cssName(k)),set:(o,k,v)=>{if(k in o)o[k]=v;else o.setProperty(cssName(k),v);return true}});this._value='';this._selected=false;this._listeners=new Map();this.hidden=false;this.disabled=false;this.checked=false;this.type=tag==='input'?'text':'';this.scrollTop=0}
+ get className(){return [...this._class].join(' ')} set className(c){this._class.clear();this.classList.add(...String(c).split(/\s+/).filter(Boolean))}
+ get firstElementChild(){return this.children[0]||null}get lastElementChild(){return this.children.at(-1)||null}get childElementCount(){return this.children.length}get childNodes(){return this.children}get firstChild(){return this.firstElementChild}get lastChild(){return this.lastElementChild}
+ get parentNode(){return this.parentElement}get nextElementSibling(){return this.parentElement?.children[this.parentElement.children.indexOf(this)+1]||null}get previousElementSibling(){return this.parentElement?.children[this.parentElement.children.indexOf(this)-1]||null}
+ get isConnected(){return this===this.ownerDocument.body||this.ownerDocument.body.contains(this)}
+ get textContent(){return this._text+this.children.map(c=>c.textContent).join('')}set textContent(t){this.empty();this._text=String(t??'')}
+ get innerText(){return this.textContent}set innerText(t){this.textContent=t}
+ get options(){return this.tagName==='SELECT'?this.querySelectorAll('option'):undefined}
+ get selectedOptions(){return this.options?.filter(o=>o.value===this.value)||[]}
+ get selectedIndex(){return this.options?.findIndex(o=>o.value===this.value)??-1}
+ set selectedIndex(i){this.value=this.options?.[i]?.value??''}
+ get value(){if(this.tagName==='SELECT'){const opts=this.options;return opts.find(e=>e._selected)?.value??opts[0]?.value??''}if(this.tagName==='OPTION')return this.attrs.get('value')??(this._valueSet?this._value:this.textContent);return this._value}
+ set value(v){const val=String(v??'');if(this.tagName==='SELECT'){for(const o of this.options)o._selected=o.value===val}else {this._value=val;this._valueSet=true}}
+ get validity(){const n=Number(this.value);return {valid:this.type!=='number'||!this.value||Number.isFinite(n)&&(!this.min||n>=Number(this.min))&&(!this.max||n<=Number(this.max))}}
+ getAttribute(k){if(k==='class')return this.className||null;if(k==='type'&&this.type)return this.type;if(k==='value'&&this.tagName==='OPTION')return this.value;if(k.startsWith('data-'))return this.dataset[k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]??null;return this.attrs.get(k)??null}
+ setAttribute(k,v){if(k==='class')this.className=v;else if(k==='type')this.type=String(v);else if(k==='value')this.value=v;else if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]=String(v);else this.attrs.set(k,String(v))}
+ removeAttribute(k){this.attrs.delete(k)}
+ hasAttribute(k){return this.getAttribute(k)!==null}
+ appendChild(n){if(!(n instanceof TestElement))throw Error('appendChild expected node');n.remove();this.children.push(n);n.parentElement=this;return n}
+ append(...nodes){for(let n of nodes){if(typeof n==='string'){const x=this.ownerDocument.createElement('span');x.textContent=n;n=x}this.appendChild(n)}}
+ prepend(...nodes){for(const n of nodes.reverse()){n.remove();this.children.unshift(n);n.parentElement=this}}
+ insertBefore(n,b){if(!b)return this.appendChild(n);n.remove();const i=this.children.indexOf(b);if(i<0)throw Error('insertBefore expected child');this.children.splice(i,0,n);n.parentElement=this;return n}
+ replaceChildren(...ns){this.empty();this.append(...ns)}replaceWith(n){this.parentElement?.insertBefore(n,this);this.remove()}
+ remove(){if(this.parentElement){const p=this.parentElement;p.children.splice(p.children.indexOf(this),1);this.parentElement=null}}
+ after(n){const p=this.parentElement;if(p)p.insertBefore(n,this.nextElementSibling)}before(n){this.parentElement?.insertBefore(n,this)}
+ empty(){for(const n of this.children)n.parentElement=null;this.children=[];this._text=''}
+ contains(n){for(let p=n;p;p=p.parentElement)if(p===this)return true;return false}
+ matches(s){return splitSelectors(s).some(sel=>selectorMatch(this,sel))}
+ closest(s){for(let p=this;p;p=p.parentElement)if(p.matches(s))return p;return null}
+ querySelectorAll(s){const result=[];const rec=n=>{for(const c of n.children){if(c.matches(s))result.push(c);rec(c)}};rec(this);return result}
+ querySelector(s){return this.querySelectorAll(s)[0]||null}
+ createEl(tag,opts={},cb){if(typeof opts==='string')opts={cls:opts};const n=this.ownerDocument.createElement(tag);if(opts.cls)n.addClass(...(Array.isArray(opts.cls)?opts.cls:opts.cls.split(/\s+/).filter(Boolean)));if(opts.text!==undefined)n.textContent=opts.text;for(const [k,v] of Object.entries(opts.attr||{}))n.setAttribute(k,v);for(const k of ['type','value','href','title'])if(opts[k]!==undefined)n[k]=opts[k];this.appendChild(n);cb?.(n);return n}
+ createDiv(opts,cb){return this.createEl('div',opts,cb)}createSpan(opts,cb){return this.createEl('span',opts,cb)}
+ addClass(...c){this.classList.add(...c)}removeClass(...c){this.classList.remove(...c)}toggleClass(c,v){this.classList.toggle(c,v)}addClasses(c){this.classList.add(...c)}setText(t){this.textContent=t}setAttr(k,v){this.setAttribute(k,v)}setAttrs(vals){for(const [k,v] of Object.entries(vals))this.setAttribute(k,v)}detach(){this.remove()}show(){this.style.display=''}hide(){this.style.display='none'}
+ addEventListener(t,fn,opts={}){if(typeof fn!=='function')throw Error('Invalid event listener '+t);let list=this._listeners.get(t);if(!list)this._listeners.set(t,list=[]);list.push({fn,once:opts.once})}
+ removeEventListener(t,fn){this._listeners.set(t,(this._listeners.get(t)||[]).filter(x=>x.fn!==fn))}
+ dispatchEvent(e){e.target??=this;e.currentTarget=this;const handler=this['on'+e.type];if(typeof handler==='function'){const result=handler.call(this,e);if(result?.then)result.catch(x=>this.ownerDocument.errors.push(x.message))}for(const {fn,once} of [...(this._listeners.get(e.type)||[])]){if(e.immediate)break;const result=fn.call(this,e);if(result?.then)result.catch(x=>this.ownerDocument.errors.push(x.message));if(once)this.removeEventListener(e.type,fn)}if(e.bubbles&&!e.stopped)this.parentElement?.dispatchEvent(e);return !e.defaultPrevented}
+ click(){if(this.disabled)return;if(this.type==='checkbox'){this.checked=!this.checked;this.dispatchEvent(new TestEvent('change',{bubbles:true}))}return this.dispatchEvent(new TestEvent('click',{bubbles:true}))}
+ focus(){this.ownerDocument.activeElement=this}blur(){this.ownerDocument.activeElement=null}
+ scrollIntoView(){}getBoundingClientRect(){return {left:0,top:0,width:640,height:30,bottom:30,right:640}}getClientRects(){return this.isConnected&&!this.hidden?[this.getBoundingClientRect()]:[]}
+}
+function createDoc(){const doc={errors:[],createElement(tag){return new TestElement(doc,tag)},createElementNS(ns,tag){return new TestElement(doc,tag)},querySelector(s){return doc.body.querySelector(s)},querySelectorAll(s){return doc.body.querySelectorAll(s)},defaultView:{matchMedia:()=>({matches:false}),getComputedStyle:()=>({})},activeElement:null};doc.body=doc.createElement('body');return doc}
+
+const document=createDoc(),notices=[],modalList=[]
+class Modal{
+ constructor(app){this.app=app;this.modalEl=document.createElement('div');this.modalEl.className='modal';this.titleEl=this.modalEl.createDiv({cls:'modal-title'});this.contentEl=this.modalEl.createDiv({cls:'modal-content'});this.scope={register(){}}}
+ open(){document.body.append(this.modalEl);modalList.push(this);this.ready=Promise.resolve(this.onOpen?.());return this.ready}
+ close(){this.onClose?.();this.modalEl.remove()}
+}
+const obs={Modal,Plugin:class{},Component:class{load(){}unload(){}},MarkdownRenderChild:class{},Notice:class{constructor(t){notices.push(String(t))}},setIcon(el,key){el.dataset.icon=key},parseYaml:JSON.parse,stringifyYaml:m=>JSON.stringify(m,null,2)+'\n',Platform:{isDesktop:true},MarkdownRenderer:{render:async()=>{}},requestUrl:async()=>{throw Error('network disabled in fixture')}}
+const storage=new Map()
+const ctx=vm.createContext({require:n=>n==='obsidian'?obs:require(n),module:{exports:{}},console,document,AbortController,HTMLElement:TestElement,Element:TestElement,Event:TestEvent,notices,modalList,TextEncoder,TextDecoder,URL,Blob,Date,setTimeout,clearTimeout,queueMicrotask,Buffer,performance,structuredClone,crypto:require('crypto').webcrypto,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:fn=>setTimeout(fn,0),getComputedStyle:()=>({})})
+ctx.window=ctx;ctx.globalThis=ctx
+vm.runInContext(source+'\n;globalThis.phTest={Entry,editSeason20,openProgress200,Review,writeDoc,splitDoc,block,history,states,themeContext330,resolveThemes330,manualThemes30,format124,media,platforms15,seasonStats174,selfCheck,check343,checkboxCSS343,removeSeason344,seasonFields344,apply174,series260,seasonDate320,Diary:module.exports};',ctx)
+;(async()=>{
+ const report=await vm.runInContext((async()=>{
+
+  const {Entry,editSeason20,openProgress200,Review,Diary,writeDoc,splitDoc,block,history,states,themeContext330,resolveThemes330,manualThemes30,media,platforms15,check343,checkboxCSS343,removeSeason344,seasonFields344,apply174,series260,seasonDate320,seasonStats174}=phTest
+  const tests=[],assert=(c,msg)=>{if(!c)throw Error(msg)},eq=(a,b,msg)=>assert(JSON.stringify(a)===JSON.stringify(b),msg+' '+JSON.stringify(a)+' != '+JSON.stringify(b))
+  const wait=async(fn,msg)=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,10))}throw Error(msg+' · notices: '+notices.join(' | '))}
+  const store=new Map(),dirs=new Set(['Obras','Coleções','Autores','Diário','Diário/_Annotations'])
+  const add=(path,m,body='')=>{const name=path.split('/').pop(),f={path,name,basename:name.replace(/\.md$/,''),extension:'md',stat:{mtime:1,size:10},parent:{path:path.split('/').slice(0,-1).join('/')}};store.set(path,{f,raw:writeDoc(m,body)});return f}
+  const get=f=>store.get(f.path),read=async f=>get(f).raw
+  const vault={getName:()=> 'Synthetic fixture',getMarkdownFiles:()=>[...store.values()].map(r=>r.f),getFiles:()=>[...store.values()].map(r=>r.f),getAbstractFileByPath:p=>store.get(p)?.f||(dirs.has(p)?{path:p,children:[]}:null),read,cachedRead:read,process:async(f,fn)=>{const o=get(f);o.raw=fn(o.raw);f.stat.mtime++;f.stat.size=o.raw.length},create:async(path,raw)=>{const d=splitDoc(raw),f=add(path,d.m,d.body);get(f).raw=raw;return f},createFolder:async p=>dirs.add(p),adapter:{exists:async p=>store.has(p)||dirs.has(p)},getResourcePath:()=> 'data:image/png;base64,',getConfig:()=>false}
+  const app={vault,metadataCache:{getFileCache:f=>({frontmatter:splitDoc(get(f).raw).m}),getFirstLinkpathDest:()=>null},fileManager:{processFrontMatter:async(f,fn)=>vault.process(f,s=>{const d=splitDoc(s);fn(d.m);return writeDoc(d.m,d.body)}),renameFile:async()=>{}},workspace:{getLeavesOfType:()=>[],getActiveFile:()=>null}}
+  const core={app,size:24,settings:{},rows:()=>{const rows=[...store.values()].map(({f,raw})=>({f,m:splitDoc(raw).m}));const ctx=themeContext330(rows);for(const x of rows)resolveThemes330(x.m,ctx);return rows},meta:f=>splitDoc(get(f).raw).m,refresh(){},save:async()=>{},openNative:async()=>{},panels:new Set()}
+  const input=(modal,name)=>{const ls=[...modal.contentEl.querySelectorAll('label')];const found=ls.find(l=>l.firstElementChild?.textContent===name||l.firstElementChild?.textContent.startsWith(name+' ·')||l.firstElementChild?.textContent.startsWith(name)&&l.firstElementChild?.textContent.endsWith('Encurtar'));if(!found)throw Error('Missing '+name+' in '+ls.map(l=>l.firstElementChild?.textContent).join('|'));return found.querySelector('input,select,textarea')}
+  const clicked=(modal,text)=>[...modal.contentEl.querySelectorAll('button')].find(b=>b.textContent.trim()===text)
+  const change=(el,value)=>{assert(el,'field missing');el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+  const test=async(name,fn)=>{await fn();tests.push(name)}
+  const checkGeometry=box=>{
+   assert(box.classList.contains('ph-checkbox343'),'native checkbox not standardized')
+   for(const prop of ['width','min-width','max-width','height','min-height','max-height','inline-size','min-inline-size','max-inline-size','block-size','min-block-size','max-block-size'])eq(box.style.getPropertyValue(prop),'var(--ph-checkSize343,16px)',prop)
+   eq(box.style.getPropertyValue('flex'),'0 0 var(--ph-checkSize343,16px)','flex');eq(box.style.getPropertyValue('padding'),'0','padding');eq(box.style.getPropertyValue('margin'),'0','margin')
+  }
+  const checkAll=e=>{for(const box of e.contentEl.querySelectorAll('input[type=checkbox]'))checkGeometry(box)}
+  await test('Controle compartilhado: geometria fixa, estados nativos e regras de foco/toque',async()=>{
+   const label=document.body.createEl('label'),box=check343(label,{cls:'existing',value:'field'});checkGeometry(box);assert(box.classList.contains('existing')&&box.value==='field','factory options')
+   let changes=0;box.onchange=()=>changes++;box.click();assert(box.checked&&changes===1,'click checked');box.click();assert(!box.checked&&changes===2,'click unchecked');box.disabled=true;box.click();assert(changes===2,'disabled accepted click')
+   box.indeterminate=true;assert(box.indeterminate,'partial state')
+   for(const required of [':checked',':indeterminate',':disabled',':focus-visible','-webkit-appearance:none!important','@media(pointer:coarse)','--ph-checkSize343:18px','::after','grid-template-columns:minmax(0,1fr) max-content!important'])assert(checkboxCSS343.includes(required),'missing style '+required)
+   label.remove()
+  })
+  const checkOpen=async(kind,f,parent=null,record=null)=>{
+   const e=new Entry(core,kind,f,parent,record);await e.open();assert(e.modalEl.isConnected,'Failed to open '+kind+' '+f?.path+' · '+notices.join(' | '));assert(clicked(e,'Salvar')||clicked(e,'Registrar'),'No submit: '+kind);checkAll(e);return e
+  }
+  const save=async(e,text='Salvar')=>{const n=notices.length;clicked(e,text).click();await wait(()=>!e.modalEl.isConnected||notices.length>n,'form submit timeout');assert(!e.modalEl.isConnected,'Failed to save '+e.titleEl.textContent+' · '+notices.slice(n).join(' | '))}
+  const hist='## Histórico\n\n'+block('2025-01-01',states[0],'Registro original',{id:'fixture-id',time:'12:00',n:7,total:13,u:'Episódios',season:1,checked22:[1,2,3,4,5,6,7]})
+  const base={type:'work',title:'Fixture',format:'Anime',creator:'',publisher:'Estúdio',status:states[0],date:'2025-01-01',release:'2024-12-31',position:7,total:13,season:1,seasons:{1:13},seasonPositions:{1:7},checked22:{1:[1,2,3,4,5,6,7]},seasonRatings230:{1:5},rating:5,episodeNames:{1:{1:'Primeiro',2:'Segundo'}},episodeReleases:{1:Object.fromEntries(Array.from({length:13},(_,i)=>[i+1,new Date(Date.UTC(2024,11,31+i*7)).toISOString().slice(0,10)]))},seasonReleases320:{1:'2024-12-31'},summary:'Original',tags:['tema/fantasia','pessoal'],durationMinutes:312,phExample161:true}
+  const a=add('Obras/Fixture.md',base,hist)
+  await test('Anime: editar resumo e salvar, preservando história, progresso, episódios e avaliação',async()=>{
+   const before=splitDoc(get(a).raw);const e=await checkOpen('obra',a)
+   assert(e.contentEl.querySelector('.ph-identifiers330').style.display==='none','ISBN visible for anime')
+   change(input(e,'Resumo'),'Resumo revisado');await save(e)
+   const after=splitDoc(get(a).raw);eq(after.m.position,before.m.position,'progress');eq(after.m.rating,before.m.rating,'rating');eq(after.m.episodeReleases,before.m.episodeReleases,'episode dates');eq(after.m.seasonReleases320,before.m.seasonReleases320,'season dates');eq(history(after.body),history(before.body),'history');eq(after.m.tags.filter(t=>!t.startsWith('tema/')),['pessoal'],'non-theme');eq(after.m.summary,'Resumo revisado','summary')
+  })
+  await test('Todas as mídias: abrir e salvar fichas existentes',async()=>{
+   for(const format of [...media,'Graphic novel','Jogo de tabuleiro','EP']){
+    const x=add('Obras/Mídia '+format+'.md',{type:'work',title:'Mídia '+format,format,creator:'',date:'2025-01-01',status:states[2],summary:'antes',...(format==='Jogo'?{platform:'Steam'}:{}),phExample161:true},'## Histórico')
+    const e=await checkOpen('obra',x),before=splitDoc(get(x).raw);change(input(e,'Resumo'),'depois');await save(e)
+    const after=splitDoc(get(x).raw);eq(after.m.format,format,'format');eq(after.m.summary,'depois','summary');eq(history(after.body),history(before.body),'history');if(format==='Jogo')eq(after.m.platform,'Steam','platform')
+   }
+  })
+  await test('Registro Rápido: alternância de mídia, ISBN/ISSN, plataforma, visibilidade dos campos',async()=>{
+   const e=await checkOpen('quick',null),select=input(e,'Formato'),ids=e.contentEl.querySelector('.ph-identifiers330')
+   for(const value of ['Livro','Mangá','Anime','Steam','Nintendo','Filme','Livro']){
+    change(select,value);assert(ids.style.display===(['Livro','Mangá'].includes(value)?'':'none'),'visibility '+value)
+   }
+   const noISBN=[...ids.querySelectorAll('label')].find(l=>l.textContent.trim()==='Sem ISBN').querySelector('input');change(input(e,'ISBN'),'9788583621171');noISBN.click();assert(input(e,'ISBN').disabled&&input(e,'ISBN').value==='','Sem ISBN');change(input(e,'ISSN'),'1679-8929');change(input(e,'Título'),'Teste rápido');change(input(e,'Total de Páginas'),'128');await save(e);const result=store.get('Obras/Teste rápido.md');assert(result,'quick save missing');const m=splitDoc(result.raw).m;assert(m.isbnUnavailable&&m.issn==='1679-8929'&&m.total===128,'quick save identifiers or total')
+  })
+  await test('Obra impressa: gravar ISSN, Sem ISBN, histórico e acervo',async()=>{
+   const x=add('Obras/Impresso.md',{type:'work',title:'Impresso',format:'Mangá',date:'2025-01-01',status:states[2],owned:true,total:200,phExample161:true},'## Histórico')
+   const e=await checkOpen('work',x),ids=e.contentEl.querySelector('.ph-identifiers330'),noISBN=[...ids.querySelectorAll('label')].find(l=>l.textContent.trim()==='Sem ISBN').querySelector('input');noISBN.click();change(input(e,'ISSN'),'1679-8929');await save(e);const after=splitDoc(get(x).raw).m;assert(after.isbnUnavailable&&after.issn==='1679-8929'&&after.owned,'ISSN saved')
+  })
+  await test('Coleção: modo temático e edição sem destruir os componentes',async()=>{
+   const g=add('Coleções/Serial.md',{type:'collection',title:'Serial',format:'Mangá',date:'2025-01-01',total:1,themeMode:'shared',tags:['tema/terror'],phExample161:true},'## Coleção\n\nConteúdo')
+   const w=add('Obras/Serial Vol. 1.md',{type:'work',title:'Serial Vol. 1',format:'Mangá',date:'2025-01-01',status:states[2],collection:g.path,volume:'1',tags:['tema/comedia'],phExample161:true},'## Histórico')
+   const before=get(w).raw,e=await checkOpen('collection',g)
+   change(input(e,'Resumo'),'Coleção revisada');await save(e);eq(get(w).raw,before,'component was changed');eq(splitDoc(get(g).raw).m.themeMode,'shared','mode')
+   const child=await checkOpen('work',w);assert(child.contentEl.querySelector('.themeEditor30 button').disabled,'Inherited editor active');child.close()
+  })
+  await test('Temporadas e episódios: editar nome/data e salvar histórico sem alteração',async()=>{
+   const before=splitDoc(get(a).raw);await editSeason20(core,a,1);const e=modalList.at(-1);assert(e.modalEl.isConnected,'season editor missing · '+notices.join(' | '))
+   change(input(e,'Nome da Temporada'),'Temporada Revisada');change(e.contentEl.querySelector('[aria-label="Lançamento do episódio 2"]'),'08/01/2025');await save(e)
+   const after=splitDoc(get(a).raw);eq(after.m.episodeReleases['1']['2'],'2025-01-08','episode date');eq(after.m.position,before.m.position,'position');eq(after.m.rating,before.m.rating,'rating');eq(history(after.body),history(before.body),'history')
+  })
+  await test('Excluir temporada sem consumo: confirmação, cancelamento, metadados e histórico preservados',async()=>{
+   const x=add('Obras/Temporadas sintéticas.md',{...base,phExample161:false,seasons:{1:13,2:2},seasonPositions:{1:7,2:0},knownEpisodes320:{1:13,2:2},seasonTitles20:{1:'Original',2:'Anúncio'},episodeNames:{1:{1:'Original'},2:{1:'Anúncio'}},episodeReleases:{...base.episodeReleases,2:{1:'2099-01-06'}},seasonReleases320:{1:'2024-12-31',2:'2099-01-06'},seasonReleaseStatus320:{2:'announced'},episodeReleaseStatus320:{2:{1:'announced'}},episodeReleaseLocks320:{2:{1:true}},manualNames20:{2:{1:true}},manualTotals20:{2:true},imported174:{2:2},seasonReleaseLocks320:{2:true}},hist)
+   const before=get(x).raw,old=splitDoc(before)
+   await editSeason20(core,x,2);const editor=modalList.at(-1),trash=editor.contentEl.querySelector('.seasonTrash344');assert(trash,'delete button missing');trash.click()
+   await wait(()=>modalList.at(-1)!==editor,'confirmation missing');let confirm=modalList.at(-1);clicked(confirm,'Voltar').click();await wait(()=>!trash.disabled,'cancel timeout');eq(get(x).raw,before,'cancel modified note')
+   trash.click();await wait(()=>modalList.at(-1)!==confirm,'second confirmation missing');confirm=modalList.at(-1);clicked(confirm,'Confirmar').click();await wait(()=>!editor.modalEl.isConnected,'delete failed')
+   const {m,body}=splitDoc(get(x).raw)
+   eq(body,old.body,'history bytes');eq(m.rating,old.m.rating,'rating');eq(m.position,old.m.position,'progress');eq(m.season,1,'current season')
+   eq(seasonStats174(m).rows.map(r=>r.id),[1],'removed season remains')
+   for(const key of seasonFields344)assert(!Object.hasOwn(m[key]||{},2),'orphaned '+key)
+   assert(m.excludedSeasons344[2],'catalog suppression')
+   apply174(m,{seasons:{1:13,2:2,3:1},knownEpisodes320:{2:2,3:1},episodeNames:{2:{1:'Retorno'},3:{1:'Novo'}},episodeReleases:{2:{1:'2099-01-06'}},seasonReleases320:{2:'2099-01-06',3:'2099-02-01'}},true)
+   eq(seasonStats174(m).rows.map(r=>r.id),[1,3],'catalog re-created removed season');assert(!seasonDate320(m,2),'catalog re-created dates')
+   assert(series260(m,[{number:2,title:'Restaurada',release:'2099-01-06',episodes:[{number:1,release:'2099-01-06'}]}],true),'explicit restore failed');assert(!m.excludedSeasons344?.[2]&&seasonStats174(m).rows.some(r=>r.id===2),'explicit restore not visible')
+  })
+  await test('Excluir temporada: notas, progresso, histórico e última temporada protegidos',async()=>{
+   const p={...base,seasons:{1:13,2:1},seasonPositions:{1:7,2:0},seasonRatings230:{1:5},seasonTitles20:{2:'Extra'}}
+   for(const item of [
+    {m:p,entries:history(hist),id:1},
+    {m:{...p,seasonRatings230:{1:5,2:3}},entries:[],id:2},
+    {m:p,entries:[{data:{season:2,n:0,u:'Episódios'}}],id:2},
+    {m:{...p,seasonPositions:{1:7,2:1}},entries:[],id:2},
+    {m:base,entries:[],id:1}
+   ]){let failed=false;try{removeSeason344(item.m,item.entries,item.id)}catch{failed=true}assert(failed,'protected season removed')}
+   const q={type:'work',format:'Anime',status:states[2],season:2,total:2,position:null,seasons:{1:1,2:2},seasonTitles20:{2:'Extra'}}
+   const next=removeSeason344(q,[],2);eq(next.season,1,'current fallback');eq(next.total,1,'fallback total')
+   const y=add('Obras/Concorrência temporada.md',{...p,phExample161:true},hist),raw=get(y).raw
+   await editSeason20(core,y,2);const edit=modalList.at(-1),trash=edit.contentEl.querySelector('.seasonTrash344');trash.click()
+   await wait(()=>modalList.at(-1)!==edit,'confirmation missing');get(y).raw=raw+'\nAlteração concorrente';const n=notices.length;clicked(modalList.at(-1),'Confirmar').click();await wait(()=>notices.length>n,'conflict not detected');assert(edit.modalEl.isConnected&&get(y).raw===raw+'\nAlteração concorrente','concurrent edit lost');edit.close()
+  })
+  await test('Histórico: abrir e editar comentário existente',async()=>{
+   const before=splitDoc(get(a).raw),r=history(before.body)[0],e=await checkOpen('log',a,null,r)
+   change(input(e,'Comentário'),'Comentário revisado');await save(e);const after=splitDoc(get(a).raw);eq(history(after.body)[0].text,'Comentário revisado','comment');eq(after.m.position,before.m.position,'progress');eq(after.m.rating,before.m.rating,'rating')
+  })
+  await test('Diário: abrir e salvar pensamento, anotação e citação',async()=>{
+   for(const kind of ['thought','idea','note','quote']){
+    const x=add('Diário/_Annotations/'+kind+'.md',{type:kind,title:kind,date:'2025-01-01',phExample161:true},'Texto original')
+    const e=await checkOpen(kind,x);change(input(e,kind==='quote'?'Trecho':'Texto'),'Texto revisado');await save(e);assert(splitDoc(get(x).raw).body.includes('Texto revisado'),'note content')
+   }
+  })
+  await test('Criação manual e rascunho: preservar pesquisa de formato, total, resumo, ISSN e Sem ISBN',async()=>{
+   let e=await checkOpen('obra',null)
+   change(input(e,'Título'),'Manual sintético');change(input(e,'Total de Páginas'),'240')
+   change(input(e,'Formato'),'Mangá');eq(input(e,'Total de Páginas').value,'240','same-unit total')
+   const ids=e.contentEl.querySelector('.ph-identifiers330'),noISBN=[...ids.querySelectorAll('label')].find(l=>l.textContent.trim()==='Sem ISBN').querySelector('input');noISBN.click()
+   change(input(e,'ISSN'),'1679-8929');change(input(e,'Resumo'),'Rascunho')
+   e.close();e=await checkOpen('obra',null);eq(input(e,'Título').value,'Manual sintético','draft title');eq(input(e,'Formato').value,'Mangá','draft media');eq(input(e,'Total de Páginas').value,'240','draft total');assert(input(e,'ISBN').disabled,'draft ISBN')
+   await save(e);assert(store.has('Obras/Manual sintético.md'),'manual save missing');assert(!notices.some(n=>n.includes('rascunho mudou em outra janela')),'false draft conflict')
+  })
+  await test('Validação e concorrência: ISBN inválido e edição de ficha alterada não escrevem dados',async()=>{
+   const x=add('Obras/Validação.md',{type:'work',title:'Validação',format:'Livro',date:'2025-01-01',status:states[2],total:50,phExample161:true},'## Histórico')
+   const before=get(x).raw,e=await checkOpen('obra',x);change(input(e,'ISBN'),'9771679892000');let n=notices.length;clicked(e,'Salvar').click();await wait(()=>notices.length>n,'validation missing');assert(e.modalEl.isConnected&&get(x).raw===before,'invalid ISBN mutated work')
+   change(input(e,'ISBN'),'');get(x).raw=before+'\nAlteração concorrente';n=notices.length;clicked(e,'Salvar').click();await wait(()=>notices.length>n,'concurrency missing');assert(e.modalEl.isConnected&&get(x).raw===before+'\nAlteração concorrente','concurrent modification lost');e.close()
+  })
+  await test('Resenha: salvar sem alterar o histórico de consumo',async()=>{
+   const before=splitDoc(get(a).raw);const e=new Review(core,a);await e.open();assert(e.modalEl.isConnected,'review not open');change(e.contentEl.querySelector('textarea'),'Resenha sintética');await save(e)
+   const after=splitDoc(get(a).raw);eq(after.m.review,'Resenha sintética','review');eq(history(after.body),history(before.body),'review history')
+  })
+  await test('Novo registro de progresso de anime: episódio seguinte e histórico',async()=>{
+   const before=splitDoc(get(a).raw);openProgress200(core,a,before.m);const e=modalList.at(-1);await e.ready;assert(e.modalEl.isConnected,'progress modal failed');change(input(e,'Episódio'),'8');change(input(e,'Comentário'),'Novo registro');await save(e,'Registrar')
+   const after=splitDoc(get(a).raw);assert(history(after.body).some(x=>x.text==='Novo registro'&&x.data.n===8),'progress missing');eq(after.m.position,8,'updated progress');eq(after.m.rating,before.m.rating,'rating retained')
+  })
+  await test('Autor: abrir a ficha, clicar no editor e salvar biografia e dados',async()=>{
+   const f=add('Autores/Autoria Teste.md',{type:'ph-author',title:'Autoria Teste',creatorKey:'autoria teste',country:'Brasil',born:'1980',summary:'Biografia antiga',portraitUnknown200:true},'')
+   const root=document.body.createDiv(),p={el:root,native:true,path:f.path,tab:'Início',sub:'Visão Geral',stack:[],limit:24}
+   const d=Object.assign(Object.create(Diary.prototype),core)
+   d.drawBody24(p)
+   const edit=[...root.querySelectorAll('button')].find(b=>b.querySelector('[data-icon="sliders-horizontal"]'))
+   assert(edit,'author edit action missing')
+   edit.click();await wait(()=>modalList.at(-1)?.titleEl.textContent.includes('Editar Autor'),'author dialog missing');const e=modalList.at(-1)
+   checkAll(e)
+   const unknown=e.contentEl.querySelectorAll('.birth669 input')[0],photo=e.contentEl.querySelectorAll('.birth669 input')[1]
+   assert(unknown&&photo,'author flags missing');checkGeometry(unknown);checkGeometry(photo)
+   const born=input(e,'Nascimento');change(born,'');unknown.click();assert(unknown.checked&&born.disabled,'unknown birth did not disable date');unknown.click();assert(!unknown.checked&&!born.disabled,'date not restored');unknown.click()
+   assert(photo.checked,'Sem Retrato initial selection');photo.click();assert(!photo.checked,'portrait flag toggle');photo.click();assert(photo.checked,'portrait flag restored')
+   const org=e.contentEl.querySelector('.role200 input');checkGeometry(org);org.click();assert(org.checked&&e.contentEl.querySelectorAll('.birth669')[0].textContent.includes('Fundação'),'organization labels');org.click();assert(!org.checked&&e.contentEl.querySelectorAll('.birth669')[0].textContent.includes('Nascimento'),'author labels')
+   change(input(e,'Resumo'),'Biografia revisada');await save(e);const after=splitDoc(get(f).raw).m;eq(after.summary,'Biografia revisada','author summary');assert(after.birthUnknown&&after.portraitUnknown200,'author flags saved');root.remove()
+  })
+  return {tests,notices}
+ }).toString().replace(/^async\s*\(\)\s*=>/,'async()=>').replace(/^async\(\)=>/,'async()=>').replace(/^/,'(')+')()',ctx)
+ console.log(report.tests.map(t=>'PASS '+t).join('\n'));console.log('Notices: '+report.notices.join(' · '))
+ assert.equal(document.errors.length,0,document.errors.join('\n'))
+})().catch(e=>{console.error(e);process.exitCode=1})

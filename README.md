@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.7.3** chega pelo instalador da 3.7.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.7.4** chega pelo instalador da 3.7.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 3.7.4 · 23/12/2026
+
+- Recomendado: lacres de afinidade com números em peso regular (400), preservando o restante do estilo.
 
 ## 3.7.3 · 23/12/2026
 

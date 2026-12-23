@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.10** chega pelo instalador da 3.4.9. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.11** chega pelo instalador da 3.4.10. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Acinzentamento seletivo · 3.4.11
+
+- Capas, detalhes e fundo continuam acompanhando os níveis de acinzentamento. Estrelas, corações, progresso, marcadores de perfil e ações permanecem coloridos, inclusive em cards de coleção e listas compactas. A lua e o calendário da obra em foco também mantêm suas cores.
+- Testes: `node tools/testar-351.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-351.cjs CAMINHO_DO_MAIN_JS` (Chromium/Playwright).
 
 ## Corações de autoria · 3.4.10
 

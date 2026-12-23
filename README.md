@@ -1,6 +1,17 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.7.4** chega pelo instalador da 3.7.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.0.0** chega pelo instalador da 3.7.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.0.0 · 23/12/2026 — Afinidades Preditivas
+
+- Novo motor local de regressão regularizada, com efeitos aprendidos separadamente por perfil e uma amostra independente por sequência. Obras editoriais independentes continuam contando separadamente.
+- Temas, autoria e mídia aprendem efeitos positivos e negativos; pares temáticos exigem evidência conjunta e de contraste. Interações raras sofrem regularização reforçada. Favoritos e temas evitados são sinais declarados, não avaliações fictícias.
+- A afinidade estima nota de 0 a 5, enquanto a penalidade de acervo só afeta a prioridade das sugestões de compra. O lacre mantém o desenho, as cores, a tipografia e a animação; toque ou teclado abre a explicação, a confiança e as contribuições.
+- Sistema → Afinidades: Automático por padrão. Manual mantém pesos existentes e permite ajustar a influência relativa aos valores de referência 15/25/50/10, sem alterar a média aprendida ou o efeito da mídia. As preferências e avaliações pessoais não são alteradas.
+- Diagnóstico Preditivo: validação por cinco grupos independentes (datas omitidas), ou cronológica (somente amostras com datas confiáveis). Comparação com o modelo 3.7.4 e a média de treinamento, erro absoluto médio, erro até 0.5, viés e acerto das previsões altas. Preferências atuais são excluídas dos testes por não terem histórico temporal. Os resultados não são garantia de precisão futura.
+- Avaliações sem data confiável conservam peso histórico moderado, sem sinal recente. O diagnóstico identifica lacunas em temas, autoria e datas. A confiança é medida de cobertura de evidência, não probabilidade calibrada.
+- Cálculo e validação permanecem locais; não há dependências novas, envio de histórico, alteração de fichas ou mudança no protocolo de importação.
+- Testes: `node tools/testar-400.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-400-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 3.7.4 · 23/12/2026
 

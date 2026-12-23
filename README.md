@@ -1,10 +1,18 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.0.2** chega pelo instalador da 3.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.1.0** chega pelo instalador da 3.0.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Taxonomia de temas
 
 A classificação editorial usa os 19 temas manuais e as regras definitivas de inclusão, exclusão e aplicação individual descritas no [protocolo de importação](IMPORTAR.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Leia essa seção antes de gerar qualquer novo JSON, completar ou corrigir fichas. Ciência abrange obras de estudo; Histórico abrange narrativas historicamente situadas; Mitologia exige inspiração substancial em mitos ou folclores reais. Curto e Longo são metatemas automáticos. Não propague temas da coleção automaticamente para suas obras.
+
+## Afinidade, Comprar e estatísticas · 3.1.0
+
+- Estatísticas em quatro áreas: Visão Geral, Atividade, Acervo e Afinidade; filtros e navegação pelas obras nos gráficos. Acervo distingue Tenho, Wishlist e Concluídas.
+- Calendário de consumo: a cor indica a mídia predominante por número de registros de atividade naquele dia; empates combinam as cores, intensidade indica volume e cadastros isolados são neutros.
+- Afinidade calculada localmente, com avaliações de obras concluídas, uma amostra independente por coleção ou obra avulsa, separação por pessoa, confiança, preferências explícitas, combinações de temas e aprendizagem por mídia. Quando há ambas as evidências, o peso é de 70% para temas e 30% para autoria.
+- Comprar mantém continuidade, conclusão de coleção e favoritos como prioridades. Seleciona até 18 sugestões discricionárias após filtros de mídia/tema, sem preencher a lista com candidatos fracos, respeitando adiamentos e limitando repetição de autor e motivo. Pendências similares têm influência moderada. Ver Mais expande a seleção inteira; não altera a Wishlist.
+- Teste reproduzível do modelo: `node tools/testar-afinidade-stat31.cjs /caminho/para/main.js`.
 
 ## Interface e temas de coleções · 3.0.2
 
@@ -174,7 +182,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.0.2** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.1.0** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

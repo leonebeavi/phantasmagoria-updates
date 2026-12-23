@@ -1,10 +1,18 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.1.8** chega pelo instalador da 3.1.7. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.1.9** chega pelo instalador da 3.1.8. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Taxonomia de temas
 
 A classificação editorial usa os 19 temas manuais e as regras definitivas de inclusão, exclusão e aplicação individual descritas no [protocolo de importação](IMPORTAR.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Leia essa seção antes de gerar qualquer novo JSON, completar ou corrigir fichas. Ciência abrange obras de estudo; Histórico abrange narrativas historicamente situadas; Mitologia exige inspiração substancial em mitos ou folclores reais. Curto e Longo são metatemas automáticos. Não propague temas da coleção automaticamente para suas obras.
+
+## Coleções, Pesquisa e Temas · 3.1.9
+
+- A pesquisa é compartilhada entre as abas de mídia da mesma tela; os filtros e ordenações continuam independentes por mídia. Restaurar filtros limpa a busca.
+- Curto e Longo em coleções têm limites próprios: mangás até 4.000 páginas; livros e quadrinhos até 2.000 páginas; filmes 10h; anime 20h; séries 36h; jogos 90h. Os limites são inclusivos. Em Afinidade e Comprar, a duração de componentes vinculados considera sua coleção; os gráficos de consumo por obra e a classificação individual são preservados. A extensão só é estimada com ao menos dois valores e metade dos integrantes previstos, salvo quando a soma conhecida já excede o limite.
+- Sistema: seção Temas com cartões de favoritos e evitados, iguais aos de Afinidade, e seleção de perfil.
+- Calendário de Consumo: 78% de intensidade com uma atividade, 92% com duas, 100% com três ou mais; cadastros isolados continuam neutros.
+- Testes: `node tools/testar-319.cjs /caminho/para/main.js`.
 
 ## Ícones e Alinhamento · 3.1.8
 
@@ -231,7 +239,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.1.0** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.1.9** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

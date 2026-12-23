@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 3.5.2
+# Protocolo de importação · Phantasmagoria 3.5.3
 
 ## Composição das coleções · 3.5.0
 

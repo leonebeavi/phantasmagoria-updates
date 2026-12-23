@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.5.2** chega pelo instalador da 3.5.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.5.3** chega pelo instalador da 3.5.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Acabamento de Afinidades · 3.5.3
+
+- Rótulos e porcentagens alinhados no mesmo eixo central, com número e símbolo de mesmo tamanho e cor. Rodapé compacto, sem total redundante; restauração por ícone de atualização com nome acessível.
+- Barra, pesos, arraste contínuo, salvamento, toque e teclado permanecem inalterados.
+- Regressão: `node tools/testar-355.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-355.cjs CAMINHO_DO_MAIN_JS` (Chromium/Playwright).
 
 ## Barra Única de Afinidades · 3.5.2
 

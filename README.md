@@ -1,10 +1,19 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.1.2** chega pelo instalador da 3.1.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.1.3** chega pelo instalador da 3.1.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Taxonomia de temas
 
 A classificação editorial usa os 19 temas manuais e as regras definitivas de inclusão, exclusão e aplicação individual descritas no [protocolo de importação](IMPORTAR.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Leia essa seção antes de gerar qualquer novo JSON, completar ou corrigir fichas. Ciência abrange obras de estudo; Histórico abrange narrativas historicamente situadas; Mitologia exige inspiração substancial em mitos ou folclores reais. Curto e Longo são metatemas automáticos. Não propague temas da coleção automaticamente para suas obras.
+
+## Estatísticas, Interface e Afinidade · 3.1.3
+
+- Estatísticas: seletor compacto de Ambos, Meu Perfil e Perfil Dela, com indicadores combinados e afinidades individuais lado a lado; a seleção da outra pessoa não altera o cálculo do perfil pessoal.
+- Temas preferidos por perfil na barra de filtros; restauração de filtros persistente nas seis abas que possuem esse controle. Filtros, ordenações e perfis usam a largura disponível, com linhas agrupadas e espaçamento de 5 px.
+- Detalhes dos gráficos: cartões com ícone e cor da mídia, em duas colunas no desktop e uma em telas estreitas. Valores numéricos neutros em branco e ano integrado ao cabeçalho do calendário. Comentários na Cronologia ocupam sua própria linha e não são truncados; alterações de filtros preservam a posição de rolagem.
+- Afinidade: 45% temática, 40% autoral e até 15% de interesses recentes (meia-vida de 45 dias, janela de 120 dias). O peso histórico das avaliações decai progressivamente: 25% + 75% × 2^(-idade em dias/365); datas estimadas reduzem a confiança temporal e datas desconhecidas recebem o piso. Corações explícitos respondem por 60% do componente autoral quando há evidência inferida. Quando falta evidência, os pesos disponíveis são redistribuídos.
+- Comprar mantém as prioridades naturais de coleção, evidencia autorias favoritas, e usa “Em Alta” em lugar de “Fase”. Oráculo com espaçamento igual aos controles originais de registro.
+- Validação local: 194 testes internos e regressões funcionalmente simuladas, incluindo a instalação do pacote, backup e rollback. Testes auxiliares: `node tools/testar-313.cjs <caminho-do-main.js>` e `node tools/testar-interface-313.cjs <caminho-do-main.js>`.
 
 ## Estatísticas e afinidade · 3.1.2
 

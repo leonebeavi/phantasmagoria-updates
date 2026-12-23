@@ -1,10 +1,15 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.1.5** chega pelo instalador da 3.1.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.1.6** chega pelo instalador da 3.1.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Taxonomia de temas
 
 A classificação editorial usa os 19 temas manuais e as regras definitivas de inclusão, exclusão e aplicação individual descritas no [protocolo de importação](IMPORTAR.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Leia essa seção antes de gerar qualquer novo JSON, completar ou corrigir fichas. Ciência abrange obras de estudo; Histórico abrange narrativas historicamente situadas; Mitologia exige inspiração substancial em mitos ou folclores reais. Curto e Longo são metatemas automáticos. Não propague temas da coleção automaticamente para suas obras.
+
+## Cores e Preferências de Duração · 3.1.6
+
+- Painéis de Favoritos em rosa e Evitados em vermelho-terra, com contraste de títulos, contornos e fundos. Os ícones e nomes dos temas usam as respectivas cores em ambos.
+- Curto e Longo também podem ser favoritos ou evitados. A classificação continua automática conforme a duração da obra; só afeta a afinidade quando marcada explicitamente como preferência. Não altera o cadastro manual nem os pesos gerais.
 
 ## Preferências Temáticas · 3.1.5
 

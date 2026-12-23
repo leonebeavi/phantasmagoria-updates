@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.2** chega pelo instalador da 3.4.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.3** chega pelo instalador da 3.4.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Caixas de seleção · 3.4.3
+
+- Componente nativo compartilhado pelas 25 ocorrências de checkbox, com largura, altura, flex e dimensões lógicas fixas, independentes das regras dos campos de texto e do tema do Obsidian. Caixas quadradas de 16 px (18 px para ponteiro tátil), canto discretamente arredondado, cor verde-água e marca contrastante.
+- Rótulos de Sem ISBN, data desconhecida, estúdio, retrato e duração aproximada alinhados e sem compressão. Seleções em lote, Diagnóstico, confirmação, importação e preenchimento inteligente usam o mesmo padrão.
+- Suporte aos estados desmarcado, marcado, parcial, desabilitado e foco; eventos e valores nativos mantidos. Sem alterações no protocolo ou no acervo.
+- Regressão: `node tools/testar-343.cjs CAMINHO_DO_MAIN_JS`; complementa os testes de edição com verificação da fábrica, dimensões, eventos, campos de ausência e presença das regras de estilo. Usa DOM simulado e não substitui a inspeção visual no Obsidian instalado.
 
 ## Correção crítica dos editores · 3.4.2
 

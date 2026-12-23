@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 3.4.2
+# Protocolo de importação · Phantasmagoria 3.4.3
 
 ## Novidades da versão 3.4.0
 

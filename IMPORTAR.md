@@ -1,4 +1,8 @@
-# Protocolo de importação · Phantasmagoria 3.5.3
+# Protocolo de importação · Phantasmagoria 3.6.0
+
+## Data de Cadastro · 3.6.0
+
+A data de cadastro é interna (`addedAt360`), atribuída localmente a fichas novas. Não é campo de importação nem correção; reimportações preservam a data original. `release` continua sendo a data de lançamento, e datas de consumo continuam nos respectivos registros.
 
 ## Composição das coleções · 3.5.0
 

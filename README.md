@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.5.3** chega pelo instalador da 3.5.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.6.0** chega pelo instalador da 3.5.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Ordenações Cronológicas · 3.6.0
+
+- Em Estante e Coleções, Ordem distingue Adicionados Recentemente / Adicionados Há Mais Tempo (cadastro da ficha), Lançamentos Recentes / Lançamentos Antigos (publicação/estreia) e Última Atividade / Atividade Mais Antiga (último registro real de consumo). Fichas novas registram a data de cadastro separadamente; para fichas anteriores, usa-se a criação do arquivo, quando conhecida, que pode refletir uma cópia ou sincronização. Datas ausentes ficam no fim em ambas as direções. Coleções usam a data de sua ficha, sua estreia (ou o lançamento mais antigo de seus componentes) e a última atividade de seus componentes, independentemente do filtro de mídia. As preferências antigas Recentes e Antigos passam a Última Atividade e Atividade Mais Antiga. As demais ordenações e recomendações não mudam.
+- Regressão: `node tools/testar-356.cjs CAMINHO_DO_MAIN_JS`, `node tools/testar-sort-356.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-356.cjs CAMINHO_DO_MAIN_JS` (Chromium/Playwright).
 
 ## Acabamento de Afinidades · 3.5.3
 

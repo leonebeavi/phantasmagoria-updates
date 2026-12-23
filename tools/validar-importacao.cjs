@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 3.2.0 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
+// Phantasmagoria 3.3.0 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
 const categories={'Literatura':['Livro','Conto','Poesia','Audiolivro'],'Quadrinhos':['Quadrinho','Mangá','Graphic novel','Webtoon'],'Cinema':['Filme','Curta','Documentário'],'Séries':['Série','Anime','Minissérie'],'Jogos':['Jogo','Jogo de tabuleiro'],'Música':['Álbum','EP','Música'],'Vídeos':['Vídeo'],'Podcasts':['Podcast'],'Outros':['Outro']};
 const platforms15=['Nintendo','PlayStation','Xbox','Steam','Mobile','Outra'];
 const categoryOf=x=>Object.keys(categories).find(k=>categories[k].includes(x))||'Outros';
@@ -12,9 +12,15 @@ const languages666={
  pt:'Português',en:'Inglês',es:'Espanhol',ja:'Japonês',fr:'Francês',de:'Alemão',it:'Italiano',ko:'Coreano',zh:'Chinês',
  ar:'Árabe',bn:'Bengali',bg:'Búlgaro',ca:'Catalão',hr:'Croata',da:'Dinamarquês',sk:'Eslovaco',sl:'Esloveno',fi:'Finlandês',el:'Grego',he:'Hebraico',hi:'Hindi',hu:'Húngaro',id:'Indonésio',ga:'Irlandês',is:'Islandês',la:'Latim',ms:'Malaio',nl:'Neerlandês',no:'Norueguês',fa:'Persa',pl:'Polonês',ro:'Romeno',ru:'Russo',sr:'Sérvio',sv:'Sueco',th:'Tailandês',ta:'Tâmil',cs:'Tcheco',tr:'Turco',uk:'Ucraniano',ur:'Urdu',vi:'Vietnamita',zxx:'Sem diálogos',other:'Outro'
 }
+function issn330(value){
+ if(typeof value!=='string')return ''
+ const n=value.trim().toUpperCase().replace(/[\s-]/g,'')
+ if(!/^\d{7}[\dX]$/.test(n)||n==='00000000'||[...n].reduce((a,c,i)=>a+(c==='X'?10:+c)*(8-i),0)%11)return ''
+ return n.slice(0,4)+'-'+n.slice(4)
+}
 function isbnBR(value){
  const n=String(value||'').replace(/[\s.\-]/g,'').toUpperCase()
- if(/^97[89]\d{10}$/.test(n)&&[...n].reduce((a,v,i)=>a+v*(i%2?3:1),0)%10===0)return n
+ if(!n.startsWith('9790')&&/^97[89]\d{10}$/.test(n)&&[...n].reduce((a,v,i)=>a+v*(i%2?3:1),0)%10===0)return n
  if(!/^\d{9}[\dX]$/.test(n)||[...n].reduce((a,v,i)=>a+(v==='X'?10:+v)*(10-i),0)%11)return ''
  const p='978'+n.slice(0,9)
  return p+(10-[...p].reduce((a,v,i)=>a+v*(i%2?3:1),0)%10)%10
@@ -278,7 +284,7 @@ function validarConsumo261(w,fail){
 // Validação sem I/O. A ferramenta no GitHub usa a mesma função.
 const schema260='phantasmagoria/1'
 const manualNames30=['Ação','Aventura','Ciência','Comédia','Cotidiano','Distopia','Drama','Erótico','Existencial','Fantasia','Gótico','Grotesco','Histórico','Mistério','Mitologia','Romance','Sci-Fi','Suspense','Terror'];
-const fixKeys260=['themes','durationMinutes','durationEstimated','summary','creator','publisher','portrait','cover','release','language','isbn','total','born','died','country','seasons','platform']
+const fixKeys260=['themes','themeMode','durationMinutes','durationEstimated','summary','creator','publisher','portrait','cover','release','language','isbn','isbnUnavailable','issn','total','born','died','country','seasons','platform']
 const personalStates280=['pending','in_progress','completed','paused','abandoned']
 const personalKeys280=['stock','status','progress','started','finished','rating','favorite','collectionFavorite','owner','history']
 function validatePersonal280(p){
@@ -460,6 +466,9 @@ function validPack260(raw,plans){
   else if(k==='language'){if(typeof x!=='string'||!Object.hasOwn(languages666,x))fail('Use o código do idioma.')}
   else if(k==='platform'){if(![...platforms15,'PC'].includes(x))fail('Confira a plataforma.')}
   else if(k==='isbn'){if(typeof x!=='string'||!isbnBR(x))fail('ISBN inválido.')}
+  else if(k==='issn'){if(!issn330(x))fail('ISSN inválido.')}
+  else if(k==='isbnUnavailable'){if(typeof x!=='boolean')fail('Use true ou false em isbnUnavailable.')}
+  else if(k==='themeMode'){if(!['shared','individual'].includes(x))fail('Use shared ou individual em themeMode.')}
   else if(k==='summary'){txt(x,k,4000);if(x.length<15)fail('Resumo incompleto.')}
   else txt(x,k,350)
  }
@@ -496,8 +505,9 @@ function validPack260(raw,plans){
    link(f.source,'fonte');keys(f.set,fixKeys260)
    if(!Object.keys(f.set).length)fail('Informe os campos pedidos.')
    fields(f.set,fixKeys260)
+   if(f.set.isbnUnavailable===true&&'isbn' in f.set)fail('ISBN e Sem ISBN são incompatíveis.')
    checkArt(f,f.set.cover)
-   if(f.replace&&Object.keys(f.set).some(k=>!['cover','summary','creator','publisher','release','language','isbn','total','platform','seasons'].includes(k)))fail('Campo fora da substituição direcionada.')
+   if(f.replace&&Object.keys(f.set).some(k=>!['cover','summary','creator','publisher','release','language','isbn','total','platform','seasons','issn','isbnUnavailable','themes','themeMode'].includes(k)))fail('Campo fora da substituição direcionada.')
   }
   return p
  }
@@ -532,20 +542,20 @@ function validPack260(raw,plans){
  if(!Object.hasOwn(p,'collections'))p.collections=[]
  for(const [i,c] of list(p.collections,100,0).entries()){
   here='Coleção '+(i+1)
-  keys(c,[...base,'id','publication','count','announced','expected'])
+  keys(c,[...base,'id','publication','count','announced','expected','themeMode'])
   id(c.id);claim(ids,c.id,'Identificador');main(c)
   if('publication' in c&&!['ongoing','ended'].includes(c.publication))fail('Confira a situação editorial.')
   if(!c.publication&&['count','announced','expected'].some(k=>k in c))fail('Indique a situação editorial.')
   if(c.publication==='ended'||'count' in c)if(c.publication!=='ongoing'||c.count!==0)field('count',c.count)
   for(const k of ['announced','expected'])if(k in c)num(c[k],k,10000)
   if(c.count>c.announced||c.count>c.expected||c.announced>c.expected||c.publication==='ended'&&[c.expected,c.announced].some(v=>v&&v!==c.count))fail('Confira publicados, anunciados e total previsto.')
-  fields(c,['publisher','release','language','cover','themes'])
+  fields(c,['publisher','release','language','cover','themes','themeMode'])
   groups.set(c.id,c)
  }
  used.clear()
  for(const [i,w] of list(p.works,100).entries()){
   here='Obra '+(i+1)
-  keys(w,[...base,'stock','original','isbn','volume','collection','total','seasons','anime','platform','status','progress','started','finished','consumedYear','rating','favorite','focus','records','releaseStatus','placement','durationMinutes','durationEstimated'])
+  keys(w,[...base,'stock','original','isbn','issn','isbnUnavailable','volume','collection','total','seasons','anime','platform','status','progress','started','finished','consumedYear','rating','favorite','focus','records','releaseStatus','placement','durationMinutes','durationEstimated'])
   const partial='releaseStatus' in w
   if(partial&&!['announced','released'].includes(w.releaseStatus))fail('Use announced ou released em releaseStatus.')
   if(w.releaseStatus==='released'&&w.release&&releaseWindow261(w,date())==='future')fail('Lançamento futuro não pode ser marcado como lançado.')
@@ -560,9 +570,9 @@ function validPack260(raw,plans){
   if(collect(w.format)){
    if(!['owned','wishlist'].includes(w.stock))fail('Informe Tenho ou Wishlist em stock.')
   }else if('stock' in w)fail('Omita stock neste formato.')
-  fields(w,['original','isbn','volume','total','themes','durationMinutes','durationEstimated']);if('durationEstimated' in w&&!w.durationMinutes)fail('Estimativa exige duração.');if('durationMinutes' in w&&unit(w.format)==='Páginas')fail('Use total de páginas.')
-  if(w.isbn&&!['Literatura','Quadrinhos'].includes(categoryOf(w.format)))fail('ISBN incompatível com o formato.')
-  if(!partial&&['Livro','Mangá','Quadrinho','Graphic novel'].includes(w.format))field('isbn',w.isbn)
+  fields(w,['original','isbn','issn','isbnUnavailable','volume','total','themes','durationMinutes','durationEstimated']);if('durationEstimated' in w&&!w.durationMinutes)fail('Estimativa exige duração.');if('durationMinutes' in w&&unit(w.format)==='Páginas')fail('Use total de páginas.')
+  if(['isbn','issn','isbnUnavailable'].some(k=>k in w)&&unit(w.format)!=='Páginas')fail('Identificador editorial incompatível com o formato.')
+  if(w.isbnUnavailable===true&&'isbn' in w)fail('ISBN e Sem ISBN são incompatíveis.')
   if(w.isbn)claim(books,w.owner+'/'+isbnBR(w.isbn),'ISBN')
   if(!partial&&(unit(w.format)==='Páginas'||['Podcast','EP','Álbum','Audiolivro'].includes(w.format)))field('total',w.total)
   if(series(w.format)){if('seasons' in w)seasons(w.seasons)}

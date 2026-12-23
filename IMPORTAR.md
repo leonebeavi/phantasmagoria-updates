@@ -1,10 +1,29 @@
-# Protocolo de importação · Phantasmagoria 3.1.2
+# Protocolo de importação · Phantasmagoria 3.3.0
 
-## Novidades da versão 3.0.0
+## Novidades da versão 3.3.0
+
+### ISBN e ISSN
+
+- `isbn`: ISBN-10 ou ISBN-13 válido em texto; o sistema normaliza ISBN-10 para ISBN-13. Nunca use códigos EAN de periódicos (prefixo 977) nem ISMN como ISBN.
+- `issn`: opcional para edições impressas, em texto com oito caracteres e dígito verificador válido (por exemplo, `1679-8929`). O último caractere pode ser X. Diferentes volumes podem compartilhar o mesmo ISSN. ISSN não identifica individualmente a edição ou o volume e não é usado para detectar duplicidades.
+- `isbnUnavailable`: booleano opcional. Use `true` somente quando a ausência ou indisponibilidade do ISBN da edição estiver confirmada. Não inclua `isbn` junto de `isbnUnavailable: true`. Se ainda houver investigação, omita ambos: o Diagnóstico continuará apontando a ausência nas mídias que exigem ISBN. Não invente códigos; ausência de ISSN não gera pendência.
+- Exemplo de metadados de uma edição periódica (fragmento de uma obra, não um pacote completo): `{"issn":"1679-8929","isbnUnavailable":true}`.
+- Em correções, use `issn` ou `isbnUnavailable` conforme o pedido. Quando `fields` solicitar `isbn`, a resposta pode substituí-lo por `isbnUnavailable:true` e incluir `issn` confirmado, mantendo todos os demais campos da solicitação. Para substituir um ISBN já registrado ou remover a marcação com um ISBN confirmado, gere uma correção direcionada com `replace:true`. Não apague códigos existentes silenciosamente.
+
+### Temas de coleções
+
+- `themeMode` é opcional em cada item de `collections`: `"shared"` (compartilhados) ou `"individual"` (individuais). Omita o campo para preservar uma escolha explícita existente ou utilizar a classificação automática.
+- O automático identifica narrativas serializadas em mangás/quadrinhos por títulos de volumes da mesma série. Antologias, coletâneas e obras independentes são individuais, assim como sagas de outras mídias por padrão. Casos ambíguos podem ser configurados manualmente.
+- Com `shared`, defina os quatro ou menos temas manuais em `collections[].themes`. As obras vinculadas recebem esses temas efetivamente; é desnecessário repetir `themes` nos volumes. Em novas coleções sem temas definidos, uma classificação idêntica e unânime fornecida pelos componentes pode ser usada; não se unem listas divergentes. Temas existentes da coleção prevalecem em reimportações normais.
+- Temas individuais originais não são destruídos pela herança. Desvincular uma obra preserva os temas que estavam efetivos; trocar para individual recupera a classificação própria dos componentes. Curto/Longo continuam automáticos por obra e a extensão própria das coleções é preservada.
+- As fichas existentes adotam a classificação efetiva sem uma migração destrutiva. O Diagnóstico aponta coleções automáticas compartilhadas com temas locais divergentes. Revise a coleção e confirme seu modo. Somente a coleção pode receber correções temáticas enquanto compartilhar temas.
+- O cálculo de afinidade mantém a coleção como uma amostra independente, evitando multiplicação de evidência pela quantidade de volumes.
+
+## Novidades da versão 3.0.0 (histórico)
 
 O esquema continua sendo `phantasmagoria/1`. Pacotes anteriores continuam válidos. Campos opcionais novos:
 
-- `themes`: lista de 1 a 4 nomes exatos para cada obra ou coleção, independentemente. Ação, Aventura, Ciência, Comédia, Cotidiano, Distopia, Drama, Erótico, Existencial, Fantasia, Gótico, Grotesco, Histórico, Mistério, Mitologia, Romance, Sci-Fi, Suspense, Terror. Não incluir Curto ou Longo: o sistema calcula a duração.
+- `themes`: lista de 1 a 4 nomes exatos para cada obra ou coleção, respeitando a herança em modo compartilhado. Ação, Aventura, Ciência, Comédia, Cotidiano, Distopia, Drama, Erótico, Existencial, Fantasia, Gótico, Grotesco, Histórico, Mistério, Mitologia, Romance, Sci-Fi, Suspense, Terror. Não incluir Curto ou Longo: o sistema calcula a duração.
 - `durationMinutes`: inteiro positivo, duração total da obra em minutos (incluindo todas as temporadas cadastradas, ou estimativa de campanha principal em jogos). Não usar em obras paginadas; usar `total` (páginas).
 - `durationEstimated`: booleano opcional com `durationMinutes`; true se aproximada.
 - Correções com IDs podem incluir `themes`, `durationMinutes`, `durationEstimated` quando requeridos. O preenchimento não substitui temas manuais já definidos.
@@ -74,7 +93,7 @@ collections • acrescente id. Para série em publicação use publication "ongo
 
 works • acrescente publisher (editora, produtora, estúdio ou selo), release, cover e language (código minúsculo da edição ou áudio original, ex. pt, en, ja ou zxx para sem diálogos, omita nos jogos). original opcional. Se vinculada forneça collection (id) e volume (inteiro positivo de ordem, único). Títulos impressos curtos com Vol. N quando cabível. Para audiovisual use o título completo sem Vol. N. Use anime:true em filme de anime.
 
-Livro, Mangá, Quadrinho, Graphic novel exigem isbn válido em texto e total de páginas. Conto, Poesia e Webtoon também exigem total de páginas. Para todos esses exceto Webtoon, e também para Jogo e Jogo de tabuleiro, stock é obrigatório ("owned" ou "wishlist"). Nunca deduza posse. Omita stock nos demais.
+Livro, Mangá, Quadrinho, Graphic novel exigem total de páginas. Informe ISBN válido em texto quando confirmado, ou isbnUnavailable:true para ausência confirmada; se ainda estiver por pesquisar, omita os dois. Conto, Poesia e Webtoon também exigem total de páginas. Para todos esses exceto Webtoon, e também para Jogo e Jogo de tabuleiro, stock é obrigatório ("owned" ou "wishlist"). Nunca deduza posse. Omita stock nos demais.
 
 Série, Anime e Minissérie aceitam `seasons` opcional, com temporadas e episódios completos ou parciais. Nenhum título interno, total ou data de lançamento é obrigatório. Veja Lançamentos internos (3.2.0). Filme, Curta, Documentário não recebem seasons. Jogo exige platform entre PC, Steam, Nintendo, PlayStation, Xbox, Mobile, Outra. Audiolivro, Podcast, Álbum e EP exigem total (capítulos, episódios ou faixas). Também há Música, Vídeo e Outro.
 
@@ -168,7 +187,7 @@ Exemplo fictício para testar a estrutura. Os endereços são ilustrativos e nã
 - Para substituir campos mesmo já preenchidos, use **Registro Rápido → Corrigir Fichas**. Selecione obras ou use **Selecionar Coleção Inteira** para incluir todos os volumes. Escolha os campos e use **Gerar Pedido → Copiar Pedido**. Só para esse pedido, inclua `"replace":true` na raiz de cada correção, ao lado de `id`. O identificador liga a versão da ficha aos campos escolhidos. Os campos disponíveis são `cover`, `summary`, `creator`, `release`, `publisher` e, conforme o formato, `isbn`, `total`, `language`, `platform` e `seasons` (anime, série ou minissérie).
 - Para trocar só as capas, escolha apenas **Capa**. Cada `set` contém somente `cover`. Quando houver `set.cover`, coloque `coverQuality` e eventuais `coverCorners` e `coverRatio` na raiz da correção, fora de `set`. Siga os mesmos critérios de imagem do cadastro. Dados pessoais, vínculo, avaliações e registros ficam fora do pedido.
 
-Cada entrada exige o `id` exato de 64 caracteres, uma `source` e um objeto `set` com todos e somente os campos da lista `fields` dessa ficha. Devolva até 500 correções. Não misture cadastros. Se faltar confirmação para alguma ficha, deixe-a de fora e explique a lacuna. Se nenhuma for verificável, não gere arquivo.
+Cada entrada exige o `id` exato de 64 caracteres, uma `source` e um objeto `set` com todos e somente os campos da lista `fields` dessa ficha (exceto a alternativa ISBN/Sem ISBN/ISSN descrita acima). Devolva até 500 correções. Não misture cadastros. Se faltar confirmação para alguma ficha, deixe-a de fora e explique a lacuna. Se nenhuma for verificável, não gere arquivo.
 
 Os campos usam os mesmos tipos do cadastro. Em `creator`, forneça os nomes em uma única string, separados por ponto e vírgula. Não repita os metadados de identificação na resposta. Uma edição posterior da ficha pode exigir um novo pedido.
 

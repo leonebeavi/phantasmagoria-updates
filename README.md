@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.2.5** chega pelo instalador da 3.2.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.3.0** chega pelo instalador da 3.2.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Identificadores editoriais e temas compartilhados · 3.3.0
+
+- ISBN e ISSN validados no cadastro, edição, importação, correções e Diagnóstico. Sem ISBN diferencia ausência confirmada de um identificador ainda por pesquisar. ISSN de periódicos pode ser compartilhado por diferentes volumes.
+- Coleções têm classificação automática, compartilhada ou individual. As fichas de narrativas serializadas podem herdar temas sem destruir a classificação original. Curto/Longo e tags não temáticas continuam independentes; a desvinculação preserva o tema efetivo.
+- Autores: busca, ordenação e filtros na mesma linha, com quebra responsiva. Identificadores e seletor temático usam os controles compactos do vault.
+- Testes de regressão e cenário sintético com 18 volumes e ISSN comum, reimportação e integridade de histórico. Sem fichas privadas no repositório.
 
 ## Comprar Dinâmico · 3.2.5
 
@@ -274,7 +281,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.2.5** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.3.0** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

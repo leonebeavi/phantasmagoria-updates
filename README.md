@@ -1,6 +1,15 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.0.3** chega pelo instalador da 4.0.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.1.0** chega pelo instalador da 4.0.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.1.0 · 23/12/2026 — Aprendizado Contínuo
+
+- Motor Híbrido: regressão regularizada da 4.0 combinada com vizinhança de obras semelhantes por temas, autoria e mídia, ponderada por evidência independente. O ranking considera também a frequência de avaliações altas; a nota prevista e a prioridade de compra permanecem distintas. O mapa de sinergias continua representando os coeficientes estruturais.
+- Registro prospectivo local, por perfil, de previsões para obras ainda não avaliadas. As previsões são renovadas após 30 dias, dez novas amostras ou alteração relevante. Só a primeira avaliação manual datada posterior à previsão de uma sequência conta; importações antigas e reavaliações não entram nesse teste. As fichas nunca são reescritas pelo aprendizado.
+- Calibração entre três configurações fixas (Estrutural, Híbrido e Similaridade), inicialmente Híbrido, com influência de vizinhança de 0%, 35% e 70%, reduzida quando a evidência é escassa. Requer 36 resultados independentes e pelo menos 12 novos por decisão, seleção e validação temporal separadas, representação de notas altas/baixas e ganho mínimo de precisão/ranking nos dois blocos. Sem evidência suficiente, mantém o motor atual. Manual mantém a fórmula e pesos anteriores.
+- Diagnóstico Preditivo: motor ativo, resultados validados, erro prospectivo, comparação retrospectiva 4.1/4.0/3.7.4/média, AUC e acerto no Top 20%. Os testes retrospectivos usam sempre a configuração inicial da 4.1, sem aproveitar a calibração futura. Exportar e Copiar JSON incluem previsões prospectivas e histórico de calibração pseudonimizados, sem títulos, caminhos, nomes, hashes de fichas ou imagens.
+- O histórico de previsões é armazenado nas preferências locais do plugin; para conservar o aprendizado em vários dispositivos, mantenha o backup e a sincronização das preferências/plugins configurados. A promoção não é garantia de precisão futura. Nenhum registro pessoal é submetido ao GitHub.
+- Testes: `node tools/testar-410.cjs CAMINHO_DO_MAIN_JS`, `node tools/testar-410-regressao.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-400.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.0.3 · 23/12/2026
 

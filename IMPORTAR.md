@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 4.0.1
+# Protocolo de importação · Phantasmagoria 4.0.2
 
 ## Data de Cadastro · 3.6.0
 

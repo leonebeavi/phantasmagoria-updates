@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.0.1** chega pelo instalador da 4.0.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.0.2** chega pelo instalador da 4.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.0.2 · 23/12/2026 — Afinidades Compactas
+
+- Sistema e detalhes de afinidade: indicadores coloridos, ações compactas e centralizadas, Title Case e remoção de explicações na interface. As informações metodológicas permanecem no guia e no diagnóstico exportável.
+- Estatísticas: mapa de calor dos 19 temas manuais, sempre completo, com quadrados coloridos adaptados à largura do painel, sem números ou rolagem lateral. Curto e Longo são classificadores de duração. Em Ambos, o triângulo superior indica Meu Perfil e o inferior Perfil Dela. Selecionar uma célula abre os coeficientes e a evidência. A expansão autoral não oferece recolhimento redundante.
+- Diagnóstico Preditivo: Exportar JSON salva em `Sistema/Exportações`, executando os métodos restantes do perfil selecionado. O pacote `phantasmagoria/affinity-diagnostic/1` contém amostras pseudonimizadas, pesos, coeficientes, notas previstas/reais, erros, folds, métricas e recortes por mídia/tema; exclui títulos, caminhos, nomes de autores, resenhas e imagens. Notas, datas e preferências continuam pessoais; nada é enviado ao GitHub.
+- A exportação permite revisar e testar o algoritmo, mas não altera automaticamente a fórmula. A lógica preditiva e os registros permanecem inalterados.
+- Regressão: `node tools/testar-402-regressao.cjs CAMINHO_DO_MAIN_JS`; motor: `node tools/testar-400.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.0.1 · 23/12/2026 — Apresentação das Afinidades
 

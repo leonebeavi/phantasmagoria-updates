@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.0.2** chega pelo instalador da 4.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.0.3** chega pelo instalador da 4.0.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.0.3 · 23/12/2026
+
+- Mapa temático: nomes das linhas alinhados à esquerda e margem reduzida, preservando a matriz completa de quadrados responsivos sem rolagem lateral.
+- Diagnóstico Preditivo: Copiar JSON executa as validações restantes do perfil selecionado, copia o pacote completo em formato compacto e oferece seleção manual quando o acesso ao clipboard está bloqueado. Exportar JSON permanece disponível; a cópia não cria arquivo.
+- Motor e dados preservados. Regressão: `node tools/testar-403-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.0.2 · 23/12/2026 — Afinidades Compactas
 

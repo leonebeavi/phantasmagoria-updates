@@ -1,4 +1,8 @@
-# Protocolo de importação · Phantasmagoria 3.4.4
+# Protocolo de importação · Phantasmagoria 3.4.5
+
+## Episódios e títulos · 3.4.5
+
+A exclusão manual de episódios preserva o histórico e impede que a busca online restaure o trecho reorganizado. Importações explícitas continuam disponíveis; não envie propriedades internas de exclusão. O campo `title` deve conter o título real da edição, incluindo o número do volume apenas se fizer parte do título pretendido. A posição `volume` não acrescenta texto ao título apresentado no card.
 
 ## Temporadas excluídas manualmente · 3.4.4
 

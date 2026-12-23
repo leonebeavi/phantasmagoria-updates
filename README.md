@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.4** chega pelo instalador da 3.4.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.5** chega pelo instalador da 3.4.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Episódios e títulos · 3.4.5
+
+- Lixeira compacta em cada episódio e no rodapé da temporada, com o padrão visual dos editores. Exclusão individual confirmada em rascunho e aplicada ao salvar; cancelar não modifica a ficha.
+- O total e os metadados acompanham a exclusão. A numeração e o histórico de episódios consumidos são protegidos; apenas episódios posteriores sem registro podem ser renumerados. Buscas online não recompõem o trecho reorganizado.
+- Os cards das coleções não acrescentam Vol. ao título cadastrado. A posição continua controlando a ordenação e os títulos já numerados são preservados.
+- Regressão: `node tools/testar-345.cjs CAMINHO_DO_MAIN_JS` (DOM e fichas sintéticas).
 
 ## Exclusão de temporadas · 3.4.4
 

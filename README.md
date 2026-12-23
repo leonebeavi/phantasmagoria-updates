@@ -1,10 +1,16 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.1.3** chega pelo instalador da 3.1.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.1.4** chega pelo instalador da 3.1.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Taxonomia de temas
 
 A classificação editorial usa os 19 temas manuais e as regras definitivas de inclusão, exclusão e aplicação individual descritas no [protocolo de importação](IMPORTAR.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Leia essa seção antes de gerar qualquer novo JSON, completar ou corrigir fichas. Ciência abrange obras de estudo; Histórico abrange narrativas historicamente situadas; Mitologia exige inspiração substancial em mitos ou folclores reais. Curto e Longo são metatemas automáticos. Não propague temas da coleção automaticamente para suas obras.
+
+## Favoritos, Estatísticas e Navegação · 3.1.4
+
+- Temas Favoritos em painel de cartões coloridos: no topo de Afinidade e no final de Visão Geral. As escolhas são compartilhadas entre as duas telas, separadas por perfil, persistentes e independentes dos filtros. A afinidade é recalculada imediatamente.
+- Períodos e filtros de Estatísticas em linhas próprias, compactas e com largura total.
+- Retirada a seção Últimas Fichas Abertas e a coleta de navegação do plugin principal e do auxiliar de navegação padrão, com backup do código auxiliar. As Atualizações Recentes, os registros de consumo e os dados existentes são preservados.
 
 ## Estatísticas, Interface e Afinidade · 3.1.3
 

@@ -1,10 +1,17 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.1.1** chega pelo instalador da 3.1.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.1.2** chega pelo instalador da 3.1.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
 
 ## Taxonomia de temas
 
 A classificação editorial usa os 19 temas manuais e as regras definitivas de inclusão, exclusão e aplicação individual descritas no [protocolo de importação](IMPORTAR.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Leia essa seção antes de gerar qualquer novo JSON, completar ou corrigir fichas. Ciência abrange obras de estudo; Histórico abrange narrativas historicamente situadas; Mitologia exige inspiração substancial em mitos ou folclores reais. Curto e Longo são metatemas automáticos. Não propague temas da coleção automaticamente para suas obras.
+
+## Estatísticas e afinidade · 3.1.2
+
+- Estatísticas com painéis simétricos de largura inteira, sem expansão de listas, médias de estrelas por mídia e tema, calendário com degradê suave em dias com mídias igualmente predominantes.
+- Seleção independente de perfil nas quatro abas de Estatísticas quando o toggle da outra pessoa está ativo. Desativado, exibe somente o perfil pessoal. Avaliações, afinidades e preferências temáticas nunca são combinadas.
+- Comprar preserva as prioridades de continuidade e usa a fase atual além do histórico: notas 4–5 positivas, 3–3,5 moderadas, 0,5–2,5 negativas. O sinal de avaliações recentes tem meia-vida de 45 dias numa janela de 120 dias e pode compor até 45% da afinidade quando há evidência suficiente. A data de consumo ou uma nova avaliação manual informa a fase, não o timestamp de importações retroativas; datas estimadas têm menor peso. Cada coleção ou obra avulsa compõe uma amostra independente.
+- Cards de Início com motivos mais curtos, títulos e autoria completos, sem reticências ou tooltip adicional para o motivo. Até 12 atualizações recentes.
 
 ## Painel de foco · 3.1.1
 

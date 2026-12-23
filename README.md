@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.5.0** chega pelo instalador da 3.4.11. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.5.1** chega pelo instalador da 3.5.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Controles de Afinidades · 3.5.1
+
+- Quatro controles deslizantes com bolinhas coloridas, porcentagens visíveis e passos de 5% entre 0 e 100. Compatíveis com toque, mouse e teclado; a barra, a soma obrigatória de 100%, a restauração e o salvamento permanecem.
+- Pesos salvos em múltiplos de cinco são preservados. Para pesos anteriores com precisão de 1%, a interface sugere o arredondamento preservando 100% e só aplica a mudança ao salvar.
+- Rótulos e ações em Title Case. Removido o texto explicativo redundante no rodapé de Afinidade; a fórmula, prioridades e rodízio não mudam.
+- Regressão: `node tools/testar-353.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-353.cjs CAMINHO_DO_MAIN_JS` (Chromium/Playwright).
 
 ## Composição das coleções e pesos de afinidade · 3.5.0
 

@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.7** chega pelo instalador da 3.4.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.8** chega pelo instalador da 3.4.7. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Continuidade de filtros · 3.4.8
+
+- Estante, Autores e Coleções mantêm a ordenação, acervo, situação, favoritos, formato, plataforma, autoria, pesquisa, temas e demais filtros compatíveis ao adicionar ou retirar mídias.
+- Opções incompatíveis retornam ao estado neutro e não reaparecem ao voltar à mídia anterior. Combinações não injetam filtros de outros perfis durante a visita. Preferências iniciais e Restaurar Filtros continuam funcionando como antes.
+- Os formatos de filmes de anime conservam seu significado mesmo quando a seleção alterna entre Anime e combinações.
+- Regressão: `node tools/testar-348.cjs CAMINHO_DO_MAIN_JS`.
 
 ## Acabamento dos seletores de mídia · 3.4.7
 

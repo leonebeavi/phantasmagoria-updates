@@ -1,0 +1,476 @@
+'use strict'
+// Integration test with strict DOM/event and Obsidian API doubles in Node.
+// The actual editor, handlers, validation, saving and history logic run unchanged.
+// Synthetic in-memory vault only. No browser or network dependency.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const source=fs.readFileSync(process.argv[2]||'main.348.js','utf8')
+assert.equal([...source.matchAll(/type\s*[:=]\s*['"]checkbox['"]/g)].length,1,'All checkbox creation must use check343')
+assert(source.includes('sheet.textContent+=checkboxCSS343'),'Global checkbox stylesheet not registered')
+// Minimal strict DOM implementation for editor integration tests. Plain objects
+// representing logical form fields do not get DOM methods. Missing events/methods fail.
+class TestEvent {
+ constructor(type,opts={}){this.type=type;this.bubbles=!!opts.bubbles;this.cancelable=true;this.defaultPrevented=false;Object.assign(this,opts)}
+ preventDefault(){this.defaultPrevented=true} stopPropagation(){this.stopped=true} stopImmediatePropagation(){this.stopped=true;this.immediate=true}
+}
+const splitSelectors=s=>s.split(/,(?![^\[]*\])/).map(x=>x.trim())
+function selectorMatch(node,selector){
+ if(!selector)return false
+ // simple compound selectors, including tag, ID, class and attribute; support descendants.
+ const parts=selector.trim().split(/\s+(?![^\[]*\])/)
+ if(parts.length>1){let cur=node;if(!selectorMatch(cur,parts.pop()))return false;while(parts.length){const part=parts.pop();cur=cur.parentElement;while(cur&&!selectorMatch(cur,part))cur=cur.parentElement;if(!cur)return false}return true}
+ if(selector.startsWith(':scope'))return true
+ if(selector===':checked')return !!node.checked
+ const not=selector.match(/:not\(([^)]+)\)/);if(not){if(selectorMatch(node,not[1]))return false;selector=selector.replace(not[0],'')}
+ const pseudo=selector.match(/:(first-child|last-child|checked|disabled)$/);if(pseudo){if(pseudo[1]==='checked'&&!node.checked||pseudo[1]==='disabled'&&!node.disabled||pseudo[1]==='first-child'&&node.parentElement?.firstElementChild!==node||pseudo[1]==='last-child'&&node.parentElement?.lastElementChild!==node)return false;selector=selector.replace(pseudo[0],'')}
+ for(const m of selector.matchAll(/\[([^\]=]+)(?:=['"]?([^\]"']+)['"]?)?\]/g)){const actual=node.getAttribute(m[1]);if(actual===null||m[2]!==undefined&&actual!==m[2])return false}
+ selector=selector.replace(/\[[^\]]*\]/g,'')
+ const tag=selector.match(/^[a-z][\w-]*/i)?.[0];if(tag&&node.tagName!==tag.toUpperCase())return false
+ for(const [,c] of selector.matchAll(/\.([\w-]+)/g))if(!node.classList.contains(c))return false
+ for(const [,c] of selector.matchAll(/#([\w-]+)/g))if(node.id!==c)return false
+ return true
+}
+function cssName(n){return n.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}
+class TestStyle{
+ constructor(){this.props=new Map();this.priorities=new Map()}
+ setProperty(k,v,p){this.props.set(k,String(v));this.priorities.set(k,p||'')}
+ getPropertyValue(k){return this.props.get(k)||''}
+ removeProperty(k){const v=this.getPropertyValue(k);this.props.delete(k);return v}
+ get cssText(){return [...this.props].map(([k,v])=>k+':'+v).join(';')}
+ set cssText(s){this.props.clear();for(const d of s.split(';')){const i=d.indexOf(':');if(i>0)this.setProperty(d.slice(0,i).trim(),d.slice(i+1).trim())}}
+}
+class TestElement{
+ constructor(doc,tag){this.ownerDocument=doc;this.tagName=tag.toUpperCase();this.children=[];this.parentElement=null;this._text='';this.attrs=new Map();this.dataset={};this._class=new Set();this.classList={add:(...cs)=>cs.forEach(c=>this._class.add(c)),remove:(...cs)=>cs.forEach(c=>this._class.delete(c)),contains:c=>this._class.has(c),toggle:(c,v)=>{if(v===undefined)v=!this._class.has(c);v?this._class.add(c):this._class.delete(c);return v}};this.style=new Proxy(new TestStyle(),{get:(o,k)=>k in o?typeof o[k]==='function'?o[k].bind(o):o[k]:o.getPropertyValue(cssName(k)),set:(o,k,v)=>{if(k in o)o[k]=v;else o.setProperty(cssName(k),v);return true}});this._value='';this._selected=false;this._listeners=new Map();this.hidden=false;this.disabled=false;this.checked=false;this.type=tag==='input'?'text':'';this.scrollTop=0}
+ get className(){return [...this._class].join(' ')} set className(c){this._class.clear();this.classList.add(...String(c).split(/\s+/).filter(Boolean))}
+ get firstElementChild(){return this.children[0]||null}get lastElementChild(){return this.children.at(-1)||null}get childElementCount(){return this.children.length}get childNodes(){return this.children}get firstChild(){return this.firstElementChild}get lastChild(){return this.lastElementChild}
+ get parentNode(){return this.parentElement}get nextElementSibling(){return this.parentElement?.children[this.parentElement.children.indexOf(this)+1]||null}get previousElementSibling(){return this.parentElement?.children[this.parentElement.children.indexOf(this)-1]||null}
+ get isConnected(){return this===this.ownerDocument.body||this.ownerDocument.body.contains(this)}
+ get textContent(){return this._text+this.children.map(c=>c.textContent).join('')}set textContent(t){this.empty();this._text=String(t??'')}
+ get innerText(){return this.textContent}set innerText(t){this.textContent=t}
+ get options(){return this.tagName==='SELECT'?this.querySelectorAll('option'):undefined}
+ get selectedOptions(){return this.options?.filter(o=>o.value===this.value)||[]}
+ get selectedIndex(){return this.options?.findIndex(o=>o.value===this.value)??-1}
+ set selectedIndex(i){this.value=this.options?.[i]?.value??''}
+ get value(){if(this.tagName==='SELECT'){const opts=this.options;return opts.find(e=>e._selected)?.value??opts[0]?.value??''}if(this.tagName==='OPTION')return this.attrs.get('value')??(this._valueSet?this._value:this.textContent);return this._value}
+ set value(v){const val=String(v??'');if(this.tagName==='SELECT'){for(const o of this.options)o._selected=o.value===val}else {this._value=val;this._valueSet=true}}
+ get validity(){const n=Number(this.value);return {valid:this.type!=='number'||!this.value||Number.isFinite(n)&&(!this.min||n>=Number(this.min))&&(!this.max||n<=Number(this.max))}}
+ getAttribute(k){if(k==='class')return this.className||null;if(k==='type'&&this.type)return this.type;if(k==='value'&&this.tagName==='OPTION')return this.value;if(k.startsWith('data-'))return this.dataset[k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]??null;return this.attrs.get(k)??null}
+ setAttribute(k,v){if(k==='class')this.className=v;else if(k==='type')this.type=String(v);else if(k==='value')this.value=v;else if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]=String(v);else this.attrs.set(k,String(v))}
+ removeAttribute(k){this.attrs.delete(k)}
+ hasAttribute(k){return this.getAttribute(k)!==null}
+ appendChild(n){if(!(n instanceof TestElement))throw Error('appendChild expected node');n.remove();this.children.push(n);n.parentElement=this;return n}
+ append(...nodes){for(let n of nodes){if(typeof n==='string'){const x=this.ownerDocument.createElement('span');x.textContent=n;n=x}this.appendChild(n)}}
+ prepend(...nodes){for(const n of nodes.reverse()){n.remove();this.children.unshift(n);n.parentElement=this}}
+ insertBefore(n,b){if(!b)return this.appendChild(n);n.remove();const i=this.children.indexOf(b);if(i<0)throw Error('insertBefore expected child');this.children.splice(i,0,n);n.parentElement=this;return n}
+ replaceChildren(...ns){this.empty();this.append(...ns)}replaceWith(n){this.parentElement?.insertBefore(n,this);this.remove()}
+ remove(){if(this.parentElement){const p=this.parentElement;p.children.splice(p.children.indexOf(this),1);this.parentElement=null}}
+ after(n){const p=this.parentElement;if(p)p.insertBefore(n,this.nextElementSibling)}before(n){this.parentElement?.insertBefore(n,this)}
+ empty(){for(const n of this.children)n.parentElement=null;this.children=[];this._text=''}
+ contains(n){for(let p=n;p;p=p.parentElement)if(p===this)return true;return false}
+ matches(s){return splitSelectors(s).some(sel=>selectorMatch(this,sel))}
+ closest(s){for(let p=this;p;p=p.parentElement)if(p.matches(s))return p;return null}
+ querySelectorAll(s){const result=[];const rec=n=>{for(const c of n.children){if(c.matches(s))result.push(c);rec(c)}};rec(this);return result}
+ querySelector(s){return this.querySelectorAll(s)[0]||null}
+ createEl(tag,opts={},cb){if(typeof opts==='string')opts={cls:opts};const n=this.ownerDocument.createElement(tag);if(opts.cls)n.addClass(...(Array.isArray(opts.cls)?opts.cls:opts.cls.split(/\s+/).filter(Boolean)));if(opts.text!==undefined)n.textContent=opts.text;for(const [k,v] of Object.entries(opts.attr||{}))n.setAttribute(k,v);for(const k of ['type','value','href','title'])if(opts[k]!==undefined)n[k]=opts[k];this.appendChild(n);cb?.(n);return n}
+ createDiv(opts,cb){return this.createEl('div',opts,cb)}createSpan(opts,cb){return this.createEl('span',opts,cb)}
+ addClass(...c){this.classList.add(...c)}removeClass(...c){this.classList.remove(...c)}toggleClass(c,v){this.classList.toggle(c,v)}addClasses(c){this.classList.add(...c)}setText(t){this.textContent=t}setAttr(k,v){this.setAttribute(k,v)}setAttrs(vals){for(const [k,v] of Object.entries(vals))this.setAttribute(k,v)}detach(){this.remove()}show(){this.style.display=''}hide(){this.style.display='none'}
+ addEventListener(t,fn,opts={}){if(typeof fn!=='function')throw Error('Invalid event listener '+t);let list=this._listeners.get(t);if(!list)this._listeners.set(t,list=[]);list.push({fn,once:opts.once})}
+ removeEventListener(t,fn){this._listeners.set(t,(this._listeners.get(t)||[]).filter(x=>x.fn!==fn))}
+ dispatchEvent(e){e.target??=this;e.currentTarget=this;const handler=this['on'+e.type];if(typeof handler==='function'){const result=handler.call(this,e);if(result?.then)result.catch(x=>this.ownerDocument.errors.push(x.message))}for(const {fn,once} of [...(this._listeners.get(e.type)||[])]){if(e.immediate)break;const result=fn.call(this,e);if(result?.then)result.catch(x=>this.ownerDocument.errors.push(x.message));if(once)this.removeEventListener(e.type,fn)}if(e.bubbles&&!e.stopped)this.parentElement?.dispatchEvent(e);return !e.defaultPrevented}
+ click(){if(this.disabled)return;if(this.type==='checkbox'){this.checked=!this.checked;this.dispatchEvent(new TestEvent('change',{bubbles:true}))}return this.dispatchEvent(new TestEvent('click',{bubbles:true}))}
+ focus(){this.ownerDocument.activeElement=this}blur(){this.ownerDocument.activeElement=null}
+ scrollIntoView(){}getBoundingClientRect(){return {left:0,top:0,width:640,height:30,bottom:30,right:640}}getClientRects(){return this.isConnected&&!this.hidden?[this.getBoundingClientRect()]:[]}
+}
+function createDoc(){const doc={errors:[],createElement(tag){return new TestElement(doc,tag)},createElementNS(ns,tag){return new TestElement(doc,tag)},querySelector(s){return doc.body.querySelector(s)},querySelectorAll(s){return doc.body.querySelectorAll(s)},defaultView:{matchMedia:()=>({matches:false}),getComputedStyle:()=>({})},activeElement:null};doc.body=doc.createElement('body');return doc}
+
+const document=createDoc(),notices=[],modalList=[]
+class Modal{
+ constructor(app){this.app=app;this.modalEl=document.createElement('div');this.modalEl.className='modal';this.titleEl=this.modalEl.createDiv({cls:'modal-title'});this.contentEl=this.modalEl.createDiv({cls:'modal-content'});this.scope={register(){}}}
+ open(){document.body.append(this.modalEl);modalList.push(this);this.ready=Promise.resolve(this.onOpen?.());return this.ready}
+ close(){this.onClose?.();this.modalEl.remove()}
+}
+const obs={Modal,Plugin:class{},Component:class{load(){}unload(){}},MarkdownRenderChild:class{},Notice:class{constructor(t){notices.push(String(t))}},setIcon(el,key){el.dataset.icon=key},parseYaml:JSON.parse,stringifyYaml:m=>JSON.stringify(m,null,2)+'\n',Platform:{isDesktop:true},MarkdownRenderer:{render:async()=>{}},requestUrl:async()=>{throw Error('network disabled in fixture')}}
+const storage=new Map()
+const fixtures={}
+const captureFixture=(name,root,scope)=>{
+ const serialize=n=>({
+  tag:n.tagName.toLowerCase(),classes:n.className,attributes:Object.fromEntries(n.attrs),
+  dataset:n.dataset,style:[...n.style.props].map(([k,v])=>[k,v,n.style.priorities.get(k)||'']),
+  text:n._text,hidden:n.hidden,disabled:n.disabled,value:n.value,selected:n._selected,
+  children:n.children.map(serialize)
+ })
+ if(process.env.PH_LAYOUT_FIXTURE)fixtures[name]={
+  styles:[...root.querySelectorAll('style')].map(n=>n.textContent),
+  node:serialize(scope)
+ }
+}
+
+const ctx=vm.createContext({require:n=>n==='obsidian'?obs:require(n),module:{exports:{}},console,document,captureFixture,AbortController,HTMLElement:TestElement,Element:TestElement,Event:TestEvent,notices,modalList,TextEncoder,TextDecoder,URL,Blob,Date,setTimeout,clearTimeout,queueMicrotask,Buffer,performance,structuredClone,crypto:require('crypto').webcrypto,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame:fn=>setTimeout(fn,0),getComputedStyle:()=>({})})
+ctx.window=ctx;ctx.globalThis=ctx
+vm.runInContext(source+'\n;globalThis.phTest={Entry,editSeason20,openProgress200,Review,writeDoc,splitDoc,block,history,states,themeContext330,resolveThemes330,manualThemes30,format124,media,platforms15,seasonStats174,selfCheck,check343,checkboxCSS343,removeSeason344,seasonFields344,apply174,series260,seasonDate320,Diary:module.exports};',ctx)
+;(async()=>{
+ const report=await vm.runInContext((async()=>{
+
+  const {Entry,editSeason20,openProgress200,Review,Diary,writeDoc,splitDoc,block,history,states,themeContext330,resolveThemes330,manualThemes30,media,platforms15,check343,checkboxCSS343,removeSeason344,seasonFields344,apply174,series260,seasonDate320,seasonStats174}=phTest
+  const tests=[],assert=(c,msg)=>{if(!c)throw Error(msg)},eq=(a,b,msg)=>assert(JSON.stringify(a)===JSON.stringify(b),msg+' '+JSON.stringify(a)+' != '+JSON.stringify(b))
+  const wait=async(fn,msg)=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,10))}throw Error(msg+' · notices: '+notices.join(' | '))}
+  const store=new Map(),dirs=new Set(['Obras','Coleções','Autores','Diário','Diário/_Annotations'])
+  const add=(path,m,body='')=>{const name=path.split('/').pop(),f={path,name,basename:name.replace(/\.md$/,''),extension:'md',stat:{mtime:1,size:10},parent:{path:path.split('/').slice(0,-1).join('/')}};store.set(path,{f,raw:writeDoc(m,body)});return f}
+  const get=f=>store.get(f.path),read=async f=>get(f).raw
+  const vault={getName:()=> 'Synthetic fixture',getMarkdownFiles:()=>[...store.values()].map(r=>r.f),getFiles:()=>[...store.values()].map(r=>r.f),getAbstractFileByPath:p=>store.get(p)?.f||(dirs.has(p)?{path:p,children:[]}:null),read,cachedRead:read,process:async(f,fn)=>{const o=get(f);o.raw=fn(o.raw);f.stat.mtime++;f.stat.size=o.raw.length},create:async(path,raw)=>{const d=splitDoc(raw),f=add(path,d.m,d.body);get(f).raw=raw;return f},createFolder:async p=>dirs.add(p),adapter:{exists:async p=>store.has(p)||dirs.has(p)},getResourcePath:()=> 'data:image/png;base64,',getConfig:()=>false}
+  const app={vault,metadataCache:{getFileCache:f=>({frontmatter:splitDoc(get(f).raw).m}),getFirstLinkpathDest:()=>null},fileManager:{processFrontMatter:async(f,fn)=>vault.process(f,s=>{const d=splitDoc(s);fn(d.m);return writeDoc(d.m,d.body)}),renameFile:async()=>{}},workspace:{getLeavesOfType:()=>[],getActiveFile:()=>null}}
+  const core={app,size:24,settings:{},rows:()=>{const rows=[...store.values()].map(({f,raw})=>({f,m:splitDoc(raw).m}));const ctx=themeContext330(rows);for(const x of rows)resolveThemes330(x.m,ctx);return rows},meta:f=>splitDoc(get(f).raw).m,refresh(){},save:async()=>{},openNative:async()=>{},panels:new Set()}
+  const input=(modal,name)=>{const ls=[...modal.contentEl.querySelectorAll('label')];const found=ls.find(l=>l.firstElementChild?.textContent===name||l.firstElementChild?.textContent.startsWith(name+' ·')||l.firstElementChild?.textContent.startsWith(name)&&l.firstElementChild?.textContent.endsWith('Encurtar'));if(!found)throw Error('Missing '+name+' in '+ls.map(l=>l.firstElementChild?.textContent).join('|'));return found.querySelector('input,select,textarea')}
+  const clicked=(modal,text)=>[...modal.contentEl.querySelectorAll('button')].find(b=>b.textContent.trim()===text)
+  const change=(el,value)=>{assert(el,'field missing');el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+  const test=async(name,fn)=>{await fn();tests.push(name)}
+  const checkGeometry=box=>{
+   assert(box.classList.contains('ph-checkbox343'),'native checkbox not standardized')
+   for(const prop of ['width','min-width','max-width','height','min-height','max-height','inline-size','min-inline-size','max-inline-size','block-size','min-block-size','max-block-size'])eq(box.style.getPropertyValue(prop),'var(--ph-checkSize343,16px)',prop)
+   eq(box.style.getPropertyValue('flex'),'0 0 var(--ph-checkSize343,16px)','flex');eq(box.style.getPropertyValue('padding'),'0','padding');eq(box.style.getPropertyValue('margin'),'0','margin')
+  }
+  const checkAll=e=>{for(const box of e.contentEl.querySelectorAll('input[type=checkbox]'))checkGeometry(box)}
+  await test('Controle compartilhado: geometria fixa, estados nativos e regras de foco/toque',async()=>{
+   const label=document.body.createEl('label'),box=check343(label,{cls:'existing',value:'field'});checkGeometry(box);assert(box.classList.contains('existing')&&box.value==='field','factory options')
+   let changes=0;box.onchange=()=>changes++;box.click();assert(box.checked&&changes===1,'click checked');box.click();assert(!box.checked&&changes===2,'click unchecked');box.disabled=true;box.click();assert(changes===2,'disabled accepted click')
+   box.indeterminate=true;assert(box.indeterminate,'partial state')
+   for(const required of [':checked',':indeterminate',':disabled',':focus-visible','-webkit-appearance:none!important','@media(pointer:coarse)','--ph-checkSize343:18px','::after','grid-template-columns:minmax(0,1fr) max-content!important'])assert(checkboxCSS343.includes(required),'missing style '+required)
+   label.remove()
+  })
+  const checkOpen=async(kind,f,parent=null,record=null)=>{
+   const e=new Entry(core,kind,f,parent,record);await e.open();assert(e.modalEl.isConnected,'Failed to open '+kind+' '+f?.path+' · '+notices.join(' | '));assert(clicked(e,'Salvar')||clicked(e,'Registrar'),'No submit: '+kind);checkAll(e);return e
+  }
+  const save=async(e,text='Salvar')=>{const n=notices.length;clicked(e,text).click();await wait(()=>!e.modalEl.isConnected||notices.length>n,'form submit timeout');assert(!e.modalEl.isConnected,'Failed to save '+e.titleEl.textContent+' · '+notices.slice(n).join(' | '))}
+  const hist='## Histórico\n\n'+block('2025-01-01',states[0],'Registro original',{id:'fixture-id',time:'12:00',n:7,total:13,u:'Episódios',season:1,checked22:[1,2,3,4,5,6,7]})
+  const base={type:'work',title:'Fixture',format:'Anime',creator:'',publisher:'Estúdio',status:states[0],date:'2025-01-01',release:'2024-12-31',position:7,total:13,season:1,seasons:{1:13},seasonPositions:{1:7},checked22:{1:[1,2,3,4,5,6,7]},seasonRatings230:{1:5},rating:5,episodeNames:{1:{1:'Primeiro',2:'Segundo'}},episodeReleases:{1:Object.fromEntries(Array.from({length:13},(_,i)=>[i+1,new Date(Date.UTC(2024,11,31+i*7)).toISOString().slice(0,10)]))},seasonReleases320:{1:'2024-12-31'},summary:'Original',tags:['tema/fantasia','pessoal'],durationMinutes:312,phExample161:true}
+  const a=add('Obras/Fixture.md',base,hist)
+  await test('Anime: editar resumo e salvar, preservando história, progresso, episódios e avaliação',async()=>{
+   const before=splitDoc(get(a).raw);const e=await checkOpen('obra',a)
+   assert(e.contentEl.querySelector('.ph-identifiers330').style.display==='none','ISBN visible for anime')
+   change(input(e,'Resumo'),'Resumo revisado');await save(e)
+   const after=splitDoc(get(a).raw);eq(after.m.position,before.m.position,'progress');eq(after.m.rating,before.m.rating,'rating');eq(after.m.episodeReleases,before.m.episodeReleases,'episode dates');eq(after.m.seasonReleases320,before.m.seasonReleases320,'season dates');eq(history(after.body),history(before.body),'history');eq(after.m.tags.filter(t=>!t.startsWith('tema/')),['pessoal'],'non-theme');eq(after.m.summary,'Resumo revisado','summary')
+  })
+  await test('Todas as mídias: abrir e salvar fichas existentes',async()=>{
+   for(const format of [...media,'Graphic novel','Jogo de tabuleiro','EP']){
+    const x=add('Obras/Mídia '+format+'.md',{type:'work',title:'Mídia '+format,format,creator:'',date:'2025-01-01',status:states[2],summary:'antes',...(format==='Jogo'?{platform:'Steam'}:{}),phExample161:true},'## Histórico')
+    const e=await checkOpen('obra',x),before=splitDoc(get(x).raw);change(input(e,'Resumo'),'depois');await save(e)
+    const after=splitDoc(get(x).raw);eq(after.m.format,format,'format');eq(after.m.summary,'depois','summary');eq(history(after.body),history(before.body),'history');if(format==='Jogo')eq(after.m.platform,'Steam','platform')
+   }
+  })
+  await test('Registro Rápido: alternância de mídia, ISBN/ISSN, plataforma, visibilidade dos campos',async()=>{
+   const e=await checkOpen('quick',null),select=input(e,'Formato'),ids=e.contentEl.querySelector('.ph-identifiers330')
+   for(const value of ['Livro','Mangá','Anime','Steam','Nintendo','Filme','Livro']){
+    change(select,value);assert(ids.style.display===(['Livro','Mangá'].includes(value)?'':'none'),'visibility '+value)
+   }
+   const noISBN=[...ids.querySelectorAll('label')].find(l=>l.textContent.trim()==='Sem ISBN').querySelector('input');change(input(e,'ISBN'),'9788583621171');noISBN.click();assert(input(e,'ISBN').disabled&&input(e,'ISBN').value==='','Sem ISBN');change(input(e,'ISSN'),'1679-8929');change(input(e,'Título'),'Teste rápido');change(input(e,'Total de Páginas'),'128');await save(e);const result=store.get('Obras/Teste rápido.md');assert(result,'quick save missing');const m=splitDoc(result.raw).m;assert(m.isbnUnavailable&&m.issn==='1679-8929'&&m.total===128,'quick save identifiers or total')
+  })
+  await test('Obra impressa: gravar ISSN, Sem ISBN, histórico e acervo',async()=>{
+   const x=add('Obras/Impresso.md',{type:'work',title:'Impresso',format:'Mangá',date:'2025-01-01',status:states[2],owned:true,total:200,phExample161:true},'## Histórico')
+   const e=await checkOpen('work',x),ids=e.contentEl.querySelector('.ph-identifiers330'),noISBN=[...ids.querySelectorAll('label')].find(l=>l.textContent.trim()==='Sem ISBN').querySelector('input');noISBN.click();change(input(e,'ISSN'),'1679-8929');await save(e);const after=splitDoc(get(x).raw).m;assert(after.isbnUnavailable&&after.issn==='1679-8929'&&after.owned,'ISSN saved')
+  })
+  await test('Coleção: modo temático e edição sem destruir os componentes',async()=>{
+   const g=add('Coleções/Serial.md',{type:'collection',title:'Serial',format:'Mangá',date:'2025-01-01',total:1,themeMode:'shared',tags:['tema/terror'],phExample161:true},'## Coleção\n\nConteúdo')
+   const w=add('Obras/Serial Vol. 1.md',{type:'work',title:'Serial Vol. 1',format:'Mangá',date:'2025-01-01',status:states[2],collection:g.path,volume:'1',tags:['tema/comedia'],phExample161:true},'## Histórico')
+   const before=get(w).raw,e=await checkOpen('collection',g)
+   change(input(e,'Resumo'),'Coleção revisada');await save(e);eq(get(w).raw,before,'component was changed');eq(splitDoc(get(g).raw).m.themeMode,'shared','mode')
+   const child=await checkOpen('work',w);assert(child.contentEl.querySelector('.themeEditor30 button').disabled,'Inherited editor active');child.close()
+  })
+  await test('Temporadas e episódios: editar nome/data e salvar histórico sem alteração',async()=>{
+   const before=splitDoc(get(a).raw);await editSeason20(core,a,1);const e=modalList.at(-1);assert(e.modalEl.isConnected,'season editor missing · '+notices.join(' | '))
+   change(input(e,'Nome da Temporada'),'Temporada Revisada');change(e.contentEl.querySelector('[aria-label="Lançamento do episódio 2"]'),'08/01/2025');await save(e)
+   const after=splitDoc(get(a).raw);eq(after.m.episodeReleases['1']['2'],'2025-01-08','episode date');eq(after.m.position,before.m.position,'position');eq(after.m.rating,before.m.rating,'rating');eq(history(after.body),history(before.body),'history')
+  })
+  await test('Excluir temporada sem consumo: confirmação, cancelamento, metadados e histórico preservados',async()=>{
+   const x=add('Obras/Temporadas sintéticas.md',{...base,phExample161:false,seasons:{1:13,2:2},seasonPositions:{1:7,2:0},knownEpisodes320:{1:13,2:2},seasonTitles20:{1:'Original',2:'Anúncio'},episodeNames:{1:{1:'Original'},2:{1:'Anúncio'}},episodeReleases:{...base.episodeReleases,2:{1:'2099-01-06'}},seasonReleases320:{1:'2024-12-31',2:'2099-01-06'},seasonReleaseStatus320:{2:'announced'},episodeReleaseStatus320:{2:{1:'announced'}},episodeReleaseLocks320:{2:{1:true}},manualNames20:{2:{1:true}},manualTotals20:{2:true},imported174:{2:2},seasonReleaseLocks320:{2:true}},hist)
+   const before=get(x).raw,old=splitDoc(before)
+   await editSeason20(core,x,2);const editor=modalList.at(-1),trash=editor.contentEl.querySelector('.seasonTrash344');assert(trash,'delete button missing');trash.click()
+   await wait(()=>modalList.at(-1)!==editor,'confirmation missing');let confirm=modalList.at(-1);clicked(confirm,'Voltar').click();await wait(()=>!trash.disabled,'cancel timeout');eq(get(x).raw,before,'cancel modified note')
+   trash.click();await wait(()=>modalList.at(-1)!==confirm,'second confirmation missing');confirm=modalList.at(-1);clicked(confirm,'Confirmar').click();await wait(()=>!editor.modalEl.isConnected,'delete failed')
+   const {m,body}=splitDoc(get(x).raw)
+   eq(body,old.body,'history bytes');eq(m.rating,old.m.rating,'rating');eq(m.position,old.m.position,'progress');eq(m.season,1,'current season')
+   eq(seasonStats174(m).rows.map(r=>r.id),[1],'removed season remains')
+   for(const key of seasonFields344)assert(!Object.hasOwn(m[key]||{},2),'orphaned '+key)
+   assert(m.excludedSeasons344[2],'catalog suppression')
+   apply174(m,{seasons:{1:13,2:2,3:1},knownEpisodes320:{2:2,3:1},episodeNames:{2:{1:'Retorno'},3:{1:'Novo'}},episodeReleases:{2:{1:'2099-01-06'}},seasonReleases320:{2:'2099-01-06',3:'2099-02-01'}},true)
+   eq(seasonStats174(m).rows.map(r=>r.id),[1,3],'catalog re-created removed season');assert(!seasonDate320(m,2),'catalog re-created dates')
+   assert(series260(m,[{number:2,title:'Restaurada',release:'2099-01-06',episodes:[{number:1,release:'2099-01-06'}]}],true),'explicit restore failed');assert(!m.excludedSeasons344?.[2]&&seasonStats174(m).rows.some(r=>r.id===2),'explicit restore not visible')
+  })
+  await test('Excluir temporada: notas, progresso, histórico e última temporada protegidos',async()=>{
+   const p={...base,seasons:{1:13,2:1},seasonPositions:{1:7,2:0},seasonRatings230:{1:5},seasonTitles20:{2:'Extra'}}
+   for(const item of [
+    {m:p,entries:history(hist),id:1},
+    {m:{...p,seasonRatings230:{1:5,2:3}},entries:[],id:2},
+    {m:p,entries:[{data:{season:2,n:0,u:'Episódios'}}],id:2},
+    {m:{...p,seasonPositions:{1:7,2:1}},entries:[],id:2},
+    {m:base,entries:[],id:1}
+   ]){let failed=false;try{removeSeason344(item.m,item.entries,item.id)}catch{failed=true}assert(failed,'protected season removed')}
+   const q={type:'work',format:'Anime',status:states[2],season:2,total:2,position:null,seasons:{1:1,2:2},seasonTitles20:{2:'Extra'}}
+   const next=removeSeason344(q,[],2);eq(next.season,1,'current fallback');eq(next.total,1,'fallback total')
+   const y=add('Obras/Concorrência temporada.md',{...p,phExample161:true},hist),raw=get(y).raw
+   await editSeason20(core,y,2);const edit=modalList.at(-1),trash=edit.contentEl.querySelector('.seasonTrash344');trash.click()
+   await wait(()=>modalList.at(-1)!==edit,'confirmation missing');get(y).raw=raw+'\nAlteração concorrente';const n=notices.length;clicked(modalList.at(-1),'Confirmar').click();await wait(()=>notices.length>n,'conflict not detected');assert(edit.modalEl.isConnected&&get(y).raw===raw+'\nAlteração concorrente','concurrent edit lost');edit.close()
+  })
+  await test('Títulos de coleção: posição não modifica título, inclusive livros, mangás e anime',async()=>{
+   for(const [title,vol,anime] of [['Obra Avulsa',74,false],['Outra Obra',8,false],['Mangá Vol. 4',4,false],['Anime',3,true]])eq(posterTitle21(title,vol,anime),title,'title')
+   const group=add('Coleções/Editora Teste.md',{type:'collection',title:'Editora Teste',format:'Livro',total:2,phExample161:true},'')
+   add('Obras/Título independente.md',{type:'work',title:'Título Independente',format:'Livro',collection:group.path,volume:'1',status:states[2],phExample161:true},'')
+   const root=document.body.createDiv(),p={el:root,native:true,path:group.path,tab:'Início',sub:'Visão Geral',stack:[],limit:24}
+   const d=Object.assign(Object.create(Diary.prototype),core);d.drawBody24(p)
+   assert([...root.querySelectorAll('.copy158 strong')].some(x=>x.textContent==='Título Independente'),'card title not exact')
+   assert(!root.textContent.includes('Título Independente · Vol.'),'card suffix persisted');root.remove()
+  })
+  await test('Excluir episódio excedente: confirmação, cancelar, salvar, isolamento e não recriação',async()=>{
+   const x=add('Obras/Calendário sintético.md',{type:'work',title:'Calendário sintético',format:'Anime',status:states[2],season:1,total:10,seasons:{1:10},knownEpisodes320:{1:11,2:1},seasonTitles20:{1:'Primeira',2:'Segunda'},episodeNames:{1:{10:'Último'},2:{1:'Estreia'}},episodeReleases:{1:{11:'2099-01-06'},2:{1:'2099-01-06'}},episodeReleaseStatus320:{1:{11:'announced'}},episodeReleaseLocks320:{1:{11:true},2:{1:true}},manualNames20:{1:{11:true}},seasonReleases320:{2:'2099-01-06'}},'## Histórico')
+   const before=get(x).raw,old=splitDoc(before)
+   await editSeason20(core,x,1);let e=modalList.at(-1)
+   const buttons=()=>[...e.contentEl.querySelectorAll('.episodeTrash345')]
+   eq(buttons().length,11,'orphan inaccessible')
+   for(const b of [buttons()[10],e.contentEl.querySelector('.seasonTrash344')]){
+    assert(b.classList.contains('p9-trash')&&b.dataset.icon==='trash-2','shared trash icon')
+    assert([...b.children].filter(c=>c.tagName==='SPAN').every(c=>c.hidden),'visible label on trash')
+   }
+   buttons()[10].click();await wait(()=>modalList.at(-1)!==e,'confirmation missing')
+   const first=modalList.at(-1);clicked(first,'Voltar').click();await new Promise(r=>setTimeout(r,0));eq(buttons().length,11,'cancel changed draft')
+   buttons()[10].click();await wait(()=>modalList.at(-1)!==first,'confirmation missing');clicked(modalList.at(-1),'Confirmar').click();await wait(()=>buttons().length===10,'draft row not removed')
+   eq(get(x).raw,before,'draft wrote note');clicked(e,'Cancelar').click();eq(get(x).raw,before,'cancel wrote note')
+   await editSeason20(core,x,1);e=modalList.at(-1);buttons()[10].click();await wait(()=>modalList.at(-1)!==e,'confirmation missing');clicked(modalList.at(-1),'Confirmar').click();await wait(()=>buttons().length===10,'draft row not removed')
+   await save(e)
+   const {m,body}=splitDoc(get(x).raw);eq(body,old.body,'history bytes');eq(m.total,10,'total');eq(m.knownEpisodes320[1],10,'extent')
+   for(const k of ['episodeNames','episodeReleases','episodeReleaseStatus320','manualNames20','episodeReleaseLocks320'])assert(!Object.hasOwn(m[k]?.[1]||{},11),'orphan '+k)
+   eq(m.episodeReleases[2],old.m.episodeReleases[2],'other season')
+   eq(m.episodeLayout345[1],11,'exclusion marker')
+   apply174(m,{seasons:{1:11,2:2},knownEpisodes320:{1:11,2:2},episodeNames:{1:{9:'Nono',11:'Retorno'},2:{2:'Novo'}},episodeReleases:{1:{11:'2099-01-06'},2:{2:'2099-01-13'}}},true)
+   eq(seasonStats174(m).rows.find(r=>r.id===1).known,10,'resurrected episode');eq(m.episodeNames[1][9],'Nono','earlier updates blocked');eq(m.episodeNames[2][2],'Novo','other season blocked')
+   assert(series260(m,[{number:1,total:11,episodes:[{number:11,title:'Restaurado',release:'2099-01-06'}]}],true),'explicit add failed');eq(m.episodeNames[1][11],'Restaurado','explicit title')
+  })
+  await test('Excluir episódio intermediário: proteger histórico e renumerar somente trecho sem consumo',async()=>{
+   const x=add('Obras/Sequência sintética.md',{type:'work',title:'Sequência',format:'Anime',status:states[0],season:1,total:5,position:1,seasons:{1:5},seasonPositions:{1:1},checked22:{1:[1]},seasonRatings230:{1:4},rating:4,episodeNames:{1:{1:'Um',2:'Dois',3:'Três',4:'Quatro',5:'Cinco'}},episodeReleases:{1:{3:'2025-01-03',4:'2025-01-04',5:'2025-01-05'}},manualNames20:{1:{4:true,5:true}},episodeReleaseLocks320:{1:{4:true,5:true}},episodeReleaseStatus320:{1:{5:'released'}}},'## Histórico\n\n'+block('2025-01-01',states[0],'Original',{n:1,season:1,total:5,u:'Episódios',checked22:[1],time:'12:00'}))
+   const before=splitDoc(get(x).raw)
+   await editSeason20(core,x,1);const e=modalList.at(-1),buttons=()=>[...e.contentEl.querySelectorAll('.episodeTrash345')]
+   const n=notices.length;buttons()[0].click();await wait(()=>notices.length>n,'history deletion not blocked');eq(buttons().length,5,'history row removed')
+   buttons()[2].click();await wait(()=>modalList.at(-1)!==e,'confirmation missing');clicked(modalList.at(-1),'Confirmar').click();await wait(()=>buttons().length===4,'draft row not removed');await save(e)
+   const {m,body}=splitDoc(get(x).raw);eq(body,before.body,'history bytes');eq(m.position,1,'position');eq(m.rating,4,'rating');eq(m.total,4,'total')
+   eq(m.episodeNames[1],{1:'Um',2:'Dois',3:'Quatro',4:'Cinco'},'titles');eq(m.episodeReleases[1],{3:'2025-01-04',4:'2025-01-05'},'dates');eq(m.manualNames20[1],{3:true,4:true},'name locks');eq(m.episodeReleaseLocks320[1],{3:true,4:true},'date locks');eq(m.episodeReleaseStatus320[1],{4:'released'},'availability')
+   eq(episodeProtectedThrough345({...m,checked22:{1:[4]}},[],1),4,'sparse watch not protected')
+   eq(episodeProtectedThrough345(m,[{data:{u:'Episódios',season:1,n:0,heading:'Desmarcado · T1 Ep. 6'}}],1),6,'historical explicit episode not protected')
+   apply174(m,{knownEpisodes320:{1:5},seasons:{1:5},episodeNames:{1:{3:'Três',5:'Cinco'}}},true);eq(m.episodeNames[1][3],'Quatro','shifted episode overwritten');eq(m.knownEpisodes320[1],4,'extent restored')
+  })
+  await test('Excluir último episódio sem consumo: total opcional e temporada preservada',async()=>{
+   const x=add('Obras/Anúncio sintético.md',{type:'work',title:'Anúncio',format:'Anime',status:states[2],season:1,total:1,seasons:{1:1},episodeNames:{1:{1:'Anúncio'}},episodeReleases:{1:{1:'2099-01-06'}},knownEpisodes320:{1:1}},'## Histórico')
+   await editSeason20(core,x,1);const e=modalList.at(-1);e.contentEl.querySelector('.episodeTrash345').click();await wait(()=>modalList.at(-1)!==e,'confirmation missing');clicked(modalList.at(-1),'Confirmar').click();await wait(()=>e.contentEl.querySelectorAll('.episodeTrash345').length===0,'last episode not removed');await save(e)
+   const {m}=splitDoc(get(x).raw);eq(m.knownEpisodes320[1],0,'extent');eq(m.total,null,'total should be unknown');eq(seasonStats174(m).rows.length,1,'season removed')
+   apply174(m,{seasons:{1:1},knownEpisodes320:{1:1},episodeNames:{1:{1:'Retorno'}}},true);eq(seasonStats174(m).rows[0].known,0,'last episode restored')
+  })
+  await test('Seleção cumulativa: identidade estável, Todas, perfis antigos e filtros compatíveis',async()=>{
+   const combo='Mangás,Quadrinhos'
+   eq(toggleMedia346('Todas','Mangás'),'Mangás','first selection')
+   eq(toggleMedia346('Mangás','Quadrinhos'),combo,'union')
+   eq(toggleMedia346('Quadrinhos','Mangás'),combo,'canonical order')
+   eq(toggleMedia346(combo,'Mangás'),'Quadrinhos','remove one')
+   eq(toggleMedia346('Quadrinhos','Quadrinhos'),'Todas','remove last')
+   eq(toggleMedia346(combo,'Todas'),'Todas','all button')
+   eq(mediaScope346(['Jogos','Anime','Anime']),'Anime,Jogos','array migration')
+   eq(mediaScope346(authorSections203),'Todas','all canonical')
+   const work=(format,extra={})=>({f:{path:'Fixture '+format},m:{type:'work',title:format,format,...extra}})
+   const works=[work('Mangá',{owned:true}),work('Quadrinho',{owned:true}),work('Livro',{owned:true}),work('Anime'),work('Filme',{anime174:true}),work('Filme'),work('Jogo',{platform:'Steam'})]
+   const conf={mediaTabs21:true,shelf:'Livros',authorShelf1712:'Quadrinhos',collectionShelf252:'Anime',profiles18:{Estante:{Todas:{sort8:'az'},Mangás:{collection:'Tenho',format8:'Mangá'},Quadrinhos:{collection:'Tenho',format8:'Quadrinho'}},Autores:{Quadrinhos:{order160:'Mais Obras'}},Coleções:{Anime:{co9:'Nota'}}}}
+   let p=preset630('Estante',works,{...conf,shelf:combo})
+   eq(p.shelf,combo,'initial scope');eq(p.collection,'Tenho','common stock');eq(p.format8,'','no restrictive format');eq(p.sort8,'az','general sort')
+   eq(works.filter(w=>matchesShelf21(w.m,p)).map(w=>w.m.format),['Mangá','Quadrinho'],'works union')
+   p=preset630('Estante',works,{...conf,shelf:'Anime,Quadrinhos'})
+   eq(p.shelf,'Quadrinhos,Anime','canonical selection');eq(p.collection,'Todos','mixed stock neutral')
+   eq(works.filter(w=>matchesShelf21(w.m,p)).map(w=>w.m.format),['Quadrinho','Anime','Filme'],'anime movie vs film')
+   eq(preset630('Estante',works,conf).shelf,'Livros','legacy starting media')
+   eq(preset630('Autores',works,conf).order160,'Mais Obras','legacy author profile')
+   eq(preset630('Coleções',works,conf).co9,'Nota','legacy collection profile')
+   conf.profiles18.Estante[combo]={sort8:'creator',collection:'Wishlist',format8:''}
+   p=preset630('Estante',works,{...conf,shelf:'Quadrinhos,Mangás'})
+   eq(p.sort8,'creator','combination profile');eq(p.collection,'Wishlist','combination stock')
+   const formats=shelfFields21(works,{shelf:'Anime,Jogos',format8:'Jogo'});assert(formats.some(f=>f[0]==='platform15'),'platform filter missing')
+   assert(formats.find(f=>f[0]==='format8')[2].some(o=>o[0]==='Filme de anime'),'anime film format missing')
+   const group={f:{path:'Grupo'},m:{type:'collection',title:'Grupo'}}
+   const members=works.map((w,i)=>({...w,m:{...w.m,collection:'Grupo',volume:String(i+1)}}))
+   const partial=sectionGroups22(new Map([['Grupo',{group,vs:members}]]),{shelf:combo}).get('Grupo')
+   eq(partial.vs.map(w=>w.m.format),['Mangá','Quadrinho'],'grouped shelf projection')
+   const r=collectionRows252([group],members,preset630('Coleções',members,{collectionShelf252:combo}),()=>false,displayTitle252,n=>n,n=>n)
+   eq(r.length,1,'mixed collection not deduplicated');eq(r[0].hits.length,2,'mixed collection hits')
+   eq(prefKey30({tab:'Estante',shelf:'Quadrinhos,Mangás'}),prefKey30({tab:'Estante',shelf:combo}),'temporary combination key')
+  })
+  await test('Transição de mídias: preservar filtros válidos, limpar incompatíveis, não reaplicar perfis antigos',async()=>{
+   const combo='Mangás,Quadrinhos',conf={mediaTabs21:true,shelf:'Mangás',authorShelf1712:'Mangás',collectionShelf252:'Mangás',profiles18:{
+    Estante:{Mangás:{sort8:'old',collection:'Wishlist',format8:'Mangá',status:states[2],favShelf160:true},[combo]:{sort8:'az',collection:'Wishlist',format8:'Quadrinho',status:'',favShelf160:false},Anime:{sort8:'az',favShelf160:true}},
+    Autores:{Mangás:{order160:'A – Z',favAuthors160:false},[combo]:{order160:'Favoritos Primeiro',favAuthors160:false}},
+    Coleções:{Mangás:{co9:'Recentes',groupAcervo252:'Wishlist'},[combo]:{co9:'A – Z',groupAcervo252:'Wishlist'}}
+   }}
+   const d={...core,settings:{filters630:conf,groupShelf207:true,viewPrefs30:{['Estante|'+combo]:{sort8:'recent',collection:'Wishlist',format8:'Quadrinho',status:'',favShelf160:false,query9:'antiga'}}}}
+   const works=['Mangá','Quadrinho','Livro','Anime','Filme','Jogo','Graphic novel','Jogo de tabuleiro'].map((format,i)=>({f:{path:'Fixture/'+i},m:{format,owned:true,platform:format==='Jogo'?'PC':undefined}}))
+   works.push({f:{path:'Fixture/animefilm'},m:{format:'Filme',anime174:true}})
+   const p={tab:'Estante',path:null,shelf:'Mangás',sort8:'score',collection:'Tenho',format8:'Mangá',status:states[1],favShelf160:true,query9:'terror',author126:'Autor Sintético',finished:'2026-12',theme30:['Terror'],limit:100}
+   const move=(next)=>{assert(changeMedia346(d,p,works,[],next),'transition not executed');eq(p.prefKey30,prefKey30(p),'stale key')}
+   move(combo)
+   eq([p.shelf,p.sort8,p.collection,p.format8,p.status,p.favShelf160,p.query9,p.author126,p.finished,p.theme30],[combo,'score','Tenho','Mangá',states[1],true,'terror','Autor Sintético','2026-12',['Terror']],'compatible filters not retained')
+   eq(d.settings.viewPrefs30['Estante|'+combo].format8,'Mangá','stale snapshot')
+   move('Quadrinhos');eq(p.format8,'','removed medium must clear format');eq(p.collection,'Tenho','stock still compatible')
+   move(combo);eq(p.format8,'','incompatible format resurrected');eq(p.sort8,'score','sort changed')
+   move('Anime');eq(p.collection,'Todos','stock incompatible');eq(p.status,states[1],'status lost');eq(p.favShelf160,true,'favorite lost')
+   move(combo);eq(p.collection,'Todos','stock resurrected from configured profile');eq(p.sort8,'score','sort restored incorrectly')
+   // Explicitly cleared filters are as important as non-neutral selections.
+   Object.assign(p,{favShelf160:false,status:'',format8:'',collection:'Todos',author126:'',finished:'',query9:'',theme30:[]})
+   move('Mangás');eq([p.favShelf160,p.status,p.format8,p.collection,p.query9,p.theme30],[false,'','','Todos','',[]],'neutral filters replaced by saved defaults')
+   // Film formats keep their meaning across scope changes.
+   move('Anime');p.format8='Filme';move('Anime,Filmes');eq(p.format8,'Filme de anime','anime film label');eq(works.filter(w=>matchesShelf21(w.m,p)).map(w=>w.f.path),['Fixture/animefilm'],'anime film semantics')
+   move('Anime');eq(p.format8,'Filme','single Anime label')
+   move('Filmes');eq(p.format8,'','anime film incompatible with live-action')
+   p.format8='Filme';move('Anime');eq(p.format8,'','live-action film must not turn into anime')
+   // Platform depends on the selected game format and scope.
+   move('Jogos');Object.assign(p,{format8:'Jogo',platform15:'PC',collection:'Wishlist'});move('Jogos,Mangás');eq(p.platform15,'PC','compatible platform lost')
+   move('Mangás');eq([p.platform15,p.format8,p.collection],['','','Wishlist'],'game-specific filters not cleared')
+   move('Jogos');eq([p.platform15,p.format8],['',''],'platform resurrected')
+   // Re-entering the main tab or using reset still uses configured preferences.
+   initialDashboard341(d,p,'Estante',works,[])
+   eq([p.shelf,p.sort8,p.collection,p.format8,p.status,p.favShelf160,p.query9,p.theme30],['Mangás','old','Wishlist','Mangá',states[2],true,'',[]],'initial defaults changed')
+   Object.assign(p,{sort8:'score',collection:'Tenho',format8:'',query9:'different'})
+   resetFilters313(d,p,works,[]);eq([p.sort8,p.collection,p.format8,p.query9],['old','Wishlist','Mangá',''],'restore defaults broken')
+   eq(d.settings.filters630,conf,'configured preferences overwritten')
+   clearTimeout(d.prefTimer30)
+  })
+  await test('Transição de mídias: autores e coleções preservam critérios e removem apenas opções incompatíveis',async()=>{
+   const conf={mediaTabs21:true,authorShelf1712:'Mangás',collectionShelf252:'Mangás',profiles18:{Autores:{'Mangás,Quadrinhos':{order160:'A – Z',favAuthors160:false}},Coleções:{'Mangás,Quadrinhos':{co9:'A – Z',groupAcervo252:'Wishlist',groupStatus209:'Situação',favGroups160:false}}}}
+   const d={...core,settings:{filters630:conf,groupShelf207:true}}
+   const works=[{m:{format:'Mangá'}},{m:{format:'Quadrinho'}},{m:{format:'Jogo',platform:'PC'}},{m:{format:'Anime'}}]
+   const a={tab:'Autores',authorShelf1712:'Mangás',order160:'Melhor Avaliação',favAuthors160:true,authorQ160:'Autor',theme30:['Terror']}
+   changeMedia346(d,a,works,[],'Mangás,Quadrinhos')
+   eq([a.order160,a.favAuthors160,a.authorQ160,a.theme30],['Melhor Avaliação',true,'Autor',['Terror']],'authors filters reset')
+   changeMedia346(d,a,works,[],'Todas');eq([a.order160,a.favAuthors160],['Melhor Avaliação',true],'authors All filters reset')
+   const c={tab:'Coleções',collectionShelf252:'Mangás',co9:'Mais Completas',groupAcervo252:'Tenho',kind123:'Mangá',groupPlatform252:'',groupStatus209:states[0],favGroups160:true,groupAuthor252:'Autoria',cg9:'Coleção',theme30:['Terror']}
+   changeMedia346(d,c,works,[],'Mangás,Quadrinhos')
+   eq([c.co9,c.groupAcervo252,c.kind123,c.groupStatus209,c.favGroups160,c.groupAuthor252,c.cg9,c.theme30],['Mais Completas','Tenho','Mangá',states[0],true,'Autoria','Coleção',['Terror']],'collection filters reset')
+   changeMedia346(d,c,works,[],'Anime')
+   eq([c.co9,c.groupAcervo252,c.kind123,c.groupStatus209,c.favGroups160,c.groupAuthor252,c.cg9,c.theme30],['Favoritos Primeiro','Todos','Todos os Tipos',states[0],true,'Autoria','Coleção',['Terror']],'incompatible collection criteria')
+   changeMedia346(d,c,works,[],'Jogos')
+   eq([c.co9,c.groupAcervo252,c.kind123],['Favoritos Primeiro','Todos','Todos os Tipos'],'criteria resurrected')
+   Object.assign(c,{kind123:'Jogo',groupPlatform252:'PC',groupAcervo252:'Tenho'})
+   changeMedia346(d,c,works,[],'Jogos,Quadrinhos')
+   eq([c.kind123,c.groupPlatform252,c.groupAcervo252],['Jogo','PC','Tenho'],'collection platform reset')
+   clearTimeout(d.prefTimer30)
+  })
+  await test('Sub-abas reais: clique cumulativo, cores próprias, busca e união de cards',async()=>{
+   const stash=core.settings
+   const root=document.body.createDiv({cls:'ph-home'}),p={el:root,native:false,path:null,tab:'Estante',sub:'Visão Geral',stack:[],limit:100}
+   const d=Object.assign(Object.create(Diary.prototype),core,{size:100,settings:{groupShelf207:false,filters630:{mediaTabs21:true,shelf:'Todas',authorShelf1712:'Todas',collectionShelf252:'Todas',profiles18:{}}}})
+   d.draw=p=>d.drawBody24(p)
+   const defs=[['Mangá','Mangá Sintético','Autoria Mista','Coleção Mangá'],['Quadrinho','HQ Sintética','Autoria Mista','Coleção HQ'],['Livro','Livro Sintético','Autoria Livro','Coleção Livro']]
+   for(const [format,title,creator,g] of defs){
+    const group=add('Coleções/'+g+'.md',{type:'collection',format,title:g,total:1,phExample161:true},'')
+    add('Obras/'+title+'.md',{type:'work',format,title,creator,collection:group.path,volume:'1',status:states[2],owned:true,tags:['tema/terror'],phExample161:true},'')
+   }
+   const select=name=>{const b=root.querySelector('.authorShelves1713 [data-media346="'+name+'"]');assert(b,'media button missing '+name);b.click()}
+   const active=()=>[...root.querySelectorAll('.authorShelves1713 button[data-media346]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.getAttribute('data-media346'))
+   const nav=name=>{const b=[...root.querySelectorAll('.ph-nav button')].find(b=>b.textContent===name);assert(b,'tab missing '+name);b.click()}
+   const titles=()=>[...root.querySelectorAll('.copy158 strong')].map(x=>x.textContent)
+   d.drawBody24(p)
+   eq(active(),['Todas'],'All initial')
+   select('Mangás');eq(active(),['Mangás'],'first selected');assert(titles().includes('Mangá Sintético')&&!titles().includes('HQ Sintética'),'single shelf')
+   const search=root.querySelector('input.p9-search');change(search,'sintétic')
+   change(root.querySelector('select.p8-Ordem'),'score');change(root.querySelector('select.p8-Acervo'),'Tenho');change([...root.querySelectorAll('select')].find(e=>e.classList.contains('p8-Situação')),states[2]);select('Quadrinhos')
+   eq([p.sort8,p.collection,p.status],['score','Tenho',states[2]],'shelf controls reset on click')
+   eq([root.querySelector('select.p8-Ordem').value,root.querySelector('select.p8-Acervo').value,[...root.querySelectorAll('select')].find(e=>e.classList.contains('p8-Situação')).value],['score','Tenho',states[2]],'shelf controls not synchronized')
+   eq(active(),['Mangás','Quadrinhos'],'two pressed');captureFixture('shelf',root,root.querySelector('.mediaFrame347'));eq(p.query9,'sintétic','search reset')
+   assert(titles().includes('Mangá Sintético')&&titles().includes('HQ Sintética')&&!titles().includes('Livro Sintético'),'shelf union')
+   p.theme30=['Terror'];select('Mangás');eq(active(),['Quadrinhos'],'one removed');eq(p.theme30,['Terror'],'themes reset')
+   assert(titles().includes('HQ Sintética')&&!titles().includes('Mangá Sintético'),'remove media results')
+   select('Quadrinhos');eq(active(),['Todas'],'empty returns All')
+   nav('Autores');select('Mangás');change(root.querySelector('.authorTools330 select'),'Mais Obras');select('Quadrinhos');eq(p.order160,'Mais Obras','author sort click lost');eq(active(),['Mangás','Quadrinhos'],'author union');eq(titles().filter(t=>t==='Autoria Mista').length,1,'author duplicated');assert(!titles().includes('Autoria Livro'),'unselected author visible')
+   const ink=(name)=>root.querySelector('.authorShelves1713 [data-media346="'+name+'"]').style.getPropertyValue('color')
+   eq(ink('Mangás'),oracleTypes206['Mangás'][1],'manga color');eq(ink('Quadrinhos'),oracleTypes206.Quadrinhos[1],'comic color')
+   nav('Coleções');select('Quadrinhos');change(root.querySelector('select.p8-Ordem'),'Nota');change(root.querySelector('select.p8-Acervo'),'Tenho');select('Mangás');eq([p.co9,p.groupAcervo252],['Nota','Tenho'],'collection control click lost');eq(active(),['Mangás','Quadrinhos'],'collection union')
+   const cards=[...root.querySelectorAll('.p9-group')].map(x=>x.textContent)
+   assert(cards.some(t=>t.includes('Coleção Mangá'))&&cards.some(t=>t.includes('Coleção HQ'))&&!cards.some(t=>t.includes('Coleção Livro')),'collections union')
+   clearTimeout(d.prefTimer30);root.remove()
+  })
+  await test('Preferências reais: mídias iniciais múltiplas, perfil separado por combinação e reentrada',async()=>{
+   const root=document.body.createDiv({cls:'ph-home'}),d={...core,settings:{filters630:{mediaTabs21:true,shelf:'Livros',authorShelf1712:'Mangás',collectionShelf252:'Quadrinhos',profiles18:{Estante:{Livros:{sort8:'az'}},Autores:{Mangás:{order160:'Mais Obras'}}}}},panels:new Set()}
+   preferences630(d,core.rows().filter(x=>x.m.type==='work'),root,core.rows().filter(x=>x.m.type==='collection'))
+   const click=(cls,n)=>{const b=root.querySelector('.'+cls+' [data-media346="'+n+'"]');assert(b,'missing '+cls+' '+n);b.click()}
+   const pressed=cls=>[...root.querySelectorAll('.'+cls+' [data-media346]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.getAttribute('data-media346'))
+   eq(pressed('initialMedia346'),['Livros'],'legacy choice retained')
+   click('initialMedia346','Mangás');click('initialMedia346','Livros');click('initialMedia346','Quadrinhos')
+   eq(d.settings.filters630.shelf,'Mangás,Quadrinhos','saved start')
+   const strips=[...root.querySelectorAll('.mediaToggles346')]
+   eq(strips.length,2,'two media preference rows')
+   for(const strip of strips){
+    assert(strip.parentElement.classList.contains('mediaFrame347'),'responsive container missing')
+    const all=strip.querySelector('[data-media346="Todas"]')
+    assert(all.classList.contains('ph-action')&&all.querySelector('[data-icon="layout-grid"]'),'inconsistent All button')
+    assert([...all.querySelectorAll('span')].some(l=>l.id===all.getAttribute('aria-labelledby')&&l.hidden&&l.textContent==='Todas'),'accessible All name')
+   }
+   captureFixture('preferences',root,root.querySelector('.prefs211'))
+
+   const order=[...root.querySelectorAll('label')].find(l=>l.firstElementChild?.textContent==='Ordem').querySelector('select')
+   change(order,'creator')
+   eq(d.settings.filters630.profiles18.Estante['Mangás,Quadrinhos'].sort8,'creator','combo preference')
+   eq(d.settings.filters630.profiles18.Estante.Livros.sort8,'az','old profile lost')
+   click('profileMedia346','Mangás');eq(pressed('profileMedia346'),['Quadrinhos'],'profile scope')
+   eq(pressed('initialMedia346'),['Mangás','Quadrinhos'],'initial scope changed accidentally')
+   const p={tab:'Estante',stack:[]};initialDashboard341(d,p,'Estante',[],[])
+   eq(p.shelf,'Mangás,Quadrinhos','reentry scope');eq(p.sort8,'creator','reentry order')
+   const tab=root.querySelector('.prefs211 select');change(tab,'Autores');eq(pressed('initialMedia346'),['Mangás'],'separate author prefs')
+   click('initialMedia346','Quadrinhos')
+   eq(d.settings.filters630.authorShelf1712,'Mangás,Quadrinhos','author preferences persisted')
+   initialDashboard341(d,p,'Autores',[],[]);eq(p.authorShelf1712,'Mangás,Quadrinhos','author reentry')
+   eq(d.settings.filters630.shelf,'Mangás,Quadrinhos','shelf prefs retained')
+   root.remove()
+  })
+  await test('Histórico: abrir e editar comentário existente',async()=>{
+   const before=splitDoc(get(a).raw),r=history(before.body)[0],e=await checkOpen('log',a,null,r)
+   change(input(e,'Comentário'),'Comentário revisado');await save(e);const after=splitDoc(get(a).raw);eq(history(after.body)[0].text,'Comentário revisado','comment');eq(after.m.position,before.m.position,'progress');eq(after.m.rating,before.m.rating,'rating')
+  })
+  await test('Diário: abrir e salvar pensamento, anotação e citação',async()=>{
+   for(const kind of ['thought','idea','note','quote']){
+    const x=add('Diário/_Annotations/'+kind+'.md',{type:kind,title:kind,date:'2025-01-01',phExample161:true},'Texto original')
+    const e=await checkOpen(kind,x);change(input(e,kind==='quote'?'Trecho':'Texto'),'Texto revisado');await save(e);assert(splitDoc(get(x).raw).body.includes('Texto revisado'),'note content')
+   }
+  })
+  await test('Criação manual e rascunho: preservar pesquisa de formato, total, resumo, ISSN e Sem ISBN',async()=>{
+   let e=await checkOpen('obra',null)
+   change(input(e,'Título'),'Manual sintético');change(input(e,'Total de Páginas'),'240')
+   change(input(e,'Formato'),'Mangá');eq(input(e,'Total de Páginas').value,'240','same-unit total')
+   const ids=e.contentEl.querySelector('.ph-identifiers330'),noISBN=[...ids.querySelectorAll('label')].find(l=>l.textContent.trim()==='Sem ISBN').querySelector('input');noISBN.click()
+   change(input(e,'ISSN'),'1679-8929');change(input(e,'Resumo'),'Rascunho')
+   e.close();e=await checkOpen('obra',null);eq(input(e,'Título').value,'Manual sintético','draft title');eq(input(e,'Formato').value,'Mangá','draft media');eq(input(e,'Total de Páginas').value,'240','draft total');assert(input(e,'ISBN').disabled,'draft ISBN')
+   await save(e);assert(store.has('Obras/Manual sintético.md'),'manual save missing');assert(!notices.some(n=>n.includes('rascunho mudou em outra janela')),'false draft conflict')
+  })
+  await test('Validação e concorrência: ISBN inválido e edição de ficha alterada não escrevem dados',async()=>{
+   const x=add('Obras/Validação.md',{type:'work',title:'Validação',format:'Livro',date:'2025-01-01',status:states[2],total:50,phExample161:true},'## Histórico')
+   const before=get(x).raw,e=await checkOpen('obra',x);change(input(e,'ISBN'),'9771679892000');let n=notices.length;clicked(e,'Salvar').click();await wait(()=>notices.length>n,'validation missing');assert(e.modalEl.isConnected&&get(x).raw===before,'invalid ISBN mutated work')
+   change(input(e,'ISBN'),'');get(x).raw=before+'\nAlteração concorrente';n=notices.length;clicked(e,'Salvar').click();await wait(()=>notices.length>n,'concurrency missing');assert(e.modalEl.isConnected&&get(x).raw===before+'\nAlteração concorrente','concurrent modification lost');e.close()
+  })
+  await test('Resenha: salvar sem alterar o histórico de consumo',async()=>{
+   const before=splitDoc(get(a).raw);const e=new Review(core,a);await e.open();assert(e.modalEl.isConnected,'review not open');change(e.contentEl.querySelector('textarea'),'Resenha sintética');await save(e)
+   const after=splitDoc(get(a).raw);eq(after.m.review,'Resenha sintética','review');eq(history(after.body),history(before.body),'review history')
+  })
+  await test('Novo registro de progresso de anime: episódio seguinte e histórico',async()=>{
+   const before=splitDoc(get(a).raw);openProgress200(core,a,before.m);const e=modalList.at(-1);await e.ready;assert(e.modalEl.isConnected,'progress modal failed');change(input(e,'Episódio'),'8');change(input(e,'Comentário'),'Novo registro');await save(e,'Registrar')
+   const after=splitDoc(get(a).raw);assert(history(after.body).some(x=>x.text==='Novo registro'&&x.data.n===8),'progress missing');eq(after.m.position,8,'updated progress');eq(after.m.rating,before.m.rating,'rating retained')
+  })
+  await test('Autor: abrir a ficha, clicar no editor e salvar biografia e dados',async()=>{
+   const f=add('Autores/Autoria Teste.md',{type:'ph-author',title:'Autoria Teste',creatorKey:'autoria teste',country:'Brasil',born:'1980',summary:'Biografia antiga',portraitUnknown200:true},'')
+   const root=document.body.createDiv(),p={el:root,native:true,path:f.path,tab:'Início',sub:'Visão Geral',stack:[],limit:24}
+   const d=Object.assign(Object.create(Diary.prototype),core)
+   d.drawBody24(p)
+   const edit=[...root.querySelectorAll('button')].find(b=>b.querySelector('[data-icon="sliders-horizontal"]'))
+   assert(edit,'author edit action missing')
+   edit.click();await wait(()=>modalList.at(-1)?.titleEl.textContent.includes('Editar Autor'),'author dialog missing');const e=modalList.at(-1)
+   checkAll(e)
+   const unknown=e.contentEl.querySelectorAll('.birth669 input')[0],photo=e.contentEl.querySelectorAll('.birth669 input')[1]
+   assert(unknown&&photo,'author flags missing');checkGeometry(unknown);checkGeometry(photo)
+   const born=input(e,'Nascimento');change(born,'');unknown.click();assert(unknown.checked&&born.disabled,'unknown birth did not disable date');unknown.click();assert(!unknown.checked&&!born.disabled,'date not restored');unknown.click()
+   assert(photo.checked,'Sem Retrato initial selection');photo.click();assert(!photo.checked,'portrait flag toggle');photo.click();assert(photo.checked,'portrait flag restored')
+   const org=e.contentEl.querySelector('.role200 input');checkGeometry(org);org.click();assert(org.checked&&e.contentEl.querySelectorAll('.birth669')[0].textContent.includes('Fundação'),'organization labels');org.click();assert(!org.checked&&e.contentEl.querySelectorAll('.birth669')[0].textContent.includes('Nascimento'),'author labels')
+   change(input(e,'Resumo'),'Biografia revisada');await save(e);const after=splitDoc(get(f).raw).m;eq(after.summary,'Biografia revisada','author summary');assert(after.birthUnknown&&after.portraitUnknown200,'author flags saved');root.remove()
+  })
+  return {tests,notices}
+ }).toString().replace(/^async\s*\(\)\s*=>/,'async()=>').replace(/^async\(\)=>/,'async()=>').replace(/^/,'(')+')()',ctx)
+ console.log(report.tests.map(t=>'PASS '+t).join('\n'));console.log('Notices: '+report.notices.join(' · '))
+ assert.equal(document.errors.length,0,document.errors.join('\n'))
+ if(process.env.PH_LAYOUT_FIXTURE)fs.writeFileSync(process.env.PH_LAYOUT_FIXTURE,JSON.stringify(fixtures))
+})().catch(e=>{console.error(e);process.exitCode=1})

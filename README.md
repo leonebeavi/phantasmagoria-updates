@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.0** chega pelo instalador da 3.3.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.1** chega pelo instalador da 3.4.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Navegação · 3.4.1
+
+- Temas das fichas abrem a Estante na mídia correspondente, com o tema na pesquisa e o filtro Tenho quando aplicável. A navegação mantém seu destino se o painel do Obsidian for recriado.
+- As abas principais iniciam com a mídia e os filtros configurados em Preferências, sem recuperar as alterações temporárias da visita anterior. Dentro de uma mesma aba, mudar de mídia mantém a busca e as preferências temporárias por mídia.
+- Testes de destinos, carregamento de painéis recriados, pesquisas, preferências, cliques concorrentes e regressões; sem alterações nas fichas ou nos dados de consumo.
 
 ## Autores e Afinidade · 3.4.0
 
@@ -290,7 +296,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.4.0** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.4.1** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 3.4.5
+# Protocolo de importação · Phantasmagoria 3.4.6
 
 ## Episódios e títulos · 3.4.5
 

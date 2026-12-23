@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.5** chega pelo instalador da 3.4.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.6** chega pelo instalador da 3.4.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Seleção cumulativa de mídias · 3.4.6
+
+- Estante, Autores e Coleções permitem selecionar várias mídias na mesma linha, com as cores de cada mídia. Clique em uma mídia já selecionada para retirá-la; a grade ou a retirada da última seleção retorna a Todas.
+- As Preferências permitem selecionar a combinação inicial de cada aba e configurar filtros independentes por combinação. Perfis individuais antigos permanecem compatíveis. Combinações sem perfil próprio mantêm filtros gerais e não herdam formatos ou plataformas incompatíveis.
+- Busca e temas persistem ao alternar mídias durante a visita; entrar em outra aba principal restaura suas preferências iniciais. Links de temas continuam abrindo a mídia da ficha, no acervo quando aplicável.
+- Regressão: `node tools/testar-346.cjs CAMINHO_DO_MAIN_JS` (DOM e fichas sintéticas).
 
 ## Episódios e títulos · 3.4.5
 

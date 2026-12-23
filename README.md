@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.6** chega pelo instalador da 3.4.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.7** chega pelo instalador da 3.4.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Acabamento dos seletores de mídia · 3.4.7
+
+- Mesma geometria das barras de mídia em Estante, Autores, Coleções e Preferências. Todas usa o botão de grade; os rótulos permanecem em uma única linha e os botões têm altura uniforme. Em painéis estreitos, a grade reorganiza a linha completa em quatro ou duas colunas, com alvos maiores ao toque.
+- Os filtros e seleções existentes permanecem intactos. A tipografia e os espaçamentos foram ajustados sem novos textos auxiliares.
+- Regressão: `node tools/testar-347.cjs CAMINHO_DO_MAIN_JS` e teste de geometria com Chromium (`node tools/testar-layout-347.cjs CAMINHO_DO_MAIN_JS`, requer Playwright).
 
 ## Seleção cumulativa de mídias · 3.4.6
 

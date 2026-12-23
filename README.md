@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.1.0** chega pelo instalador da 4.0.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.2.0** chega pelo instalador da 4.1.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.2.0 · 23/12/2026 — Evidência Proporcional
+
+- Comprar e as compras de Recomendado: rótulos isolados como Cotidiano passam a ser Afinidade Temática · Cotidiano. Interações positivas mantêm os dois temas em Sinergia Temática. Temas Favoritos, Autor Bem Avaliado e outros motivos autoexplicativos permanecem curtos.
+- Estatísticas: percentuais de avaliações altas (média independente ≥ 4.25) e baixas (menor que 3) ao lado da contagem e média observadas. Cada sequência tem massa total de uma obra; a presença parcial de um tema, autoria ou par nos componentes avaliados recebe sua fração. Obras não avaliadas e Wishlist não entram no denominador. Coleções independentes mantêm uma amostra por título.
+- Detalhe de combinação e JSON do Diagnóstico Preditivo exibem a evidência proporcional; o JSON também contém massa efetiva, quantidade de componentes e autoria pseudonimizada. Nenhuma mudança nos coeficientes, pesos, previsões, ordenação ou aprendizado prospectivo da 4.1.
+- Testes: `node tools/testar-420.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-420-regressao.cjs CAMINHO_DO_MAIN_JS`; testes de 4.1 e 4.0 continuam válidos.
 
 ## 4.1.0 · 23/12/2026 — Aprendizado Contínuo
 

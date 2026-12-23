@@ -1,0 +1,57 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
+const src=fs.readFileSync(process.argv[2],'utf8')
+const stub={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},parseYaml:JSON.parse,stringifyYaml:JSON.stringify,Platform:{}}
+const ctx=vm.createContext({require:n=>n==='obsidian'?stub:require(n),module:{exports:{}},console,TextEncoder,TextDecoder,URL,Blob,Date,setTimeout,clearTimeout,queueMicrotask,Buffer,performance,structuredClone,crypto:require('crypto').webcrypto,assert})
+vm.runInContext(src,ctx)
+vm.runInContext(`(()=>{
+ const day='2026-12-22',old='2023-01-01',now='2026-12-20',ratedAt=Date.parse(now+'T12:00:00Z')
+ const w=(name,tag,extra={})=>({f:{path:name+'.md',basename:name},m:{type:'work',title:name,creator:'Autor '+name,format:'Livro',tags:[tag30(tag)],status:states[1],rating:5,date:old,...extra}})
+ const history=Array.from({length:6},(_,i)=>w('Fantasia '+i,'Fantasia'))
+ const horror=[w('Terror 1','Terror',{date:now}),w('Terror 2','Terror',{date:'2026-12-10'})]
+ const candidates=[w('Candidato Fantasia','Fantasia',{status:states[2],rating:null}),w('Candidato Terror','Terror',{status:states[2],rating:null})]
+ const all=[...history,...horror,...candidates]
+ const a=tasteProfile31(all,[],{today:day})
+ assert(a.evaluate(candidates[1]).score>a.evaluate(candidates[0]).score,'recent horror should outrank old fantasy')
+ assert(a.profile().phase.some(x=>x.name==='Terror'));assert(!a.profile().phase.some(x=>x.name==='Fantasia'))
+ assert.equal(tasteDate312({date:old,ratedAt625:ratedAt},day).weight,0)
+ assert(tasteDate312({date:old,affinityRatedAt312:ratedAt},day).weight>.9)
+ assert(tasteDate312({date:now,estimatedDate:true},day).weight<tasteDate312({date:now},day).weight)
+ assert(Math.abs(tasteDate312({date:'2026-11-07'},day).weight-.5)<.001)
+ assert.equal(tasteDate312({date:'2026-01-01'},day).weight,0)
+ assert(tasteSignal312(4)>0&&tasteSignal312(5)>tasteSignal312(4)&&tasteSignal312(2.5)<0&&tasteSignal312(3)===0&&tasteSignal312(3.5)===0)
+ const minus=w('Abandonado','Terror',{rating:1,date:now,status:states[4]})
+ const low=tasteProfile31([...all,minus],[],{today:day})
+ assert(low.evaluate(candidates[1]).score<a.evaluate(candidates[1]).score)
+ const her=[w('Dela 1','Fantasia',{date:now,partner240:true}),w('Dela 2','Terror',{date:now,rating:1,partner240:true})]
+ const combined=tasteProfile31([...all,...her],[],{today:day})
+ for(const x of candidates)assert.equal(combined.evaluate(x).score,a.evaluate(x).score,'partner contamination')
+ assert.equal(combined.profile('me').baseline.n,a.profile('me').baseline.n)
+ assert.equal(combined.profile('partner').baseline.n,2)
+ const own=partnerScope240({settings:{includePartner240:false}},[...all,...her]).rows
+ const visible=partnerScope240({settings:{includePartner240:true}},[...all,...her]).rows
+ assert.equal(own.length,all.length);assert.equal(visible.length,all.length+her.length)
+ assert.equal(statsOwnerRows312(visible,[],true,'me').length,all.length)
+ assert.equal(statsOwnerRows312(visible,[],true,'partner').length,her.length)
+ assert.equal(statsOwnerRows312(visible,[],false,'partner').length,all.length)
+ const g={f:{path:'Series.md'},m:{type:'collection',partner240:true,title:'Series',format:'Livro'}}
+ const series=Array.from({length:15},(_,i)=>w('Dela '+i,'Terror',{collection:g.f.path,partner240:false,date:now}))
+ const grouped=tasteProfile31([...all,...series],[g],{today:day})
+ assert.equal(statsOwnerRows312([...all,...series],[g],true,'partner').length,15)
+ assert.equal(statsOwnerRows312([...all,...series],[g],true,'me').length,all.length)
+ assert.equal(grouped.profile('partner').baseline.n,1)
+ assert.equal(grouped.evaluate(candidates[1]).score,a.evaluate(candidates[1]).score)
+ console.log('PASS current phase, half-life, imported versus manual rating dates, estimated reliability, negative abandonment, neutral ratings, owner toggle, independent series')
+ const e1={x:w('L','Terror')},e2={x:w('F','Terror',{format:'Filme'})}
+ const tie=calendarTone31([e1,e2])
+ assert(tie.color.startsWith('linear-gradient'));assert(tie.color.includes('0.00%')&&tie.color.includes('100.00%'));assert(!/50\\.00% 50\\.00%/.test(tie.color));assert.equal(tie.dominant.length,2)
+ const avg=statsRatingRows312([w('1','Terror',{rating:4,collection:g.f.path}),w('2','Terror',{rating:2,collection:g.f.path}),w('3','Terror',{rating:5})],[g],'theme')
+ assert.equal(avg[0].value,4);assert.equal(avg[0].n,2)
+ assert.equal(shortBuyReason312('Iniciar coleção · Aventura + Fantasia'),'Iniciar · Aventura')
+ assert.equal(shortBuyReason312('Fase atual · Existencial + Grotesco'),'Fase · Existencial')
+ assert.equal(shortBuyReason312('Afinidade · Terror + Grotesco'),'Terror + Grotesco')
+ assert.equal(compactLaunch312({date:'2026-12-16',days:-6,phase:'recent'}),'Lançado há 6 dias')
+ console.log('PASS gradient, actual star means by independent group, concise home labels')
+})()`,ctx)
+assert(!src.includes("cls:'statMore31'"),'expansion control remains')
+assert(src.includes('recentLimit312=12'))
+console.log('PASS no statistics expansion control and 12 recent updates')

@@ -1,4 +1,4 @@
-# Protocolo de importação · Phantasmagoria 3.1.0
+# Protocolo de importação · Phantasmagoria 3.1.1
 
 ## Novidades da versão 3.0.0
 

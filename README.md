@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.5.1** chega pelo instalador da 3.5.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.5.2** chega pelo instalador da 3.5.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Barra Única de Afinidades · 3.5.2
+
+- Três divisores brancos com sombra discreta em uma única barra colorida. Movimento contínuo ao arrastar; pesos inteiros de 1% e total invariável de 100%. Ao encontrar um divisor vizinho, o divisor o empurra sem cruzar a ordem.
+- Valores e percentuais centralizados, com as cores dos respectivos títulos. Nenhuma barra individual. Mouse, toque e teclado, inclusive pesos de 0%, sem arredondar configurações existentes.
+- Restaurar Padrão e Salvar permanecem; não há alterações no cálculo, prioridades ou rodízio.
+- Regressão: `node tools/testar-354.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-354.cjs CAMINHO_DO_MAIN_JS` (Chromium/Playwright).
 
 ## Controles de Afinidades · 3.5.1
 

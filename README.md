@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.2.1** chega pelo instalador da 3.2.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.2.2** chega pelo instalador da 3.2.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Apresentação de Lançamentos e Temporadas · 3.2.2
+
+- Uma única capa por obra com lançamentos internos; datas alinhadas e eventos que compartilham a data agrupados visualmente. Adiamento, filtros e consumo permanecem independentes.
+- Temporadas e episódios com cor da mídia, títulos legíveis, datas alinhadas em coluna própria, layout responsivo e distinção de conteúdo futuro sem acinzentar todo o cartão.
+- Testes: `node tools/testar-322.cjs /caminho/para/main.js`.
 
 ## Navegação por Temas · 3.2.1
 
@@ -252,7 +258,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.2.1** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.2.2** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

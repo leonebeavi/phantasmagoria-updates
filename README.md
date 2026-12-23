@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.8** chega pelo instalador da 3.4.7. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.9** chega pelo instalador da 3.4.8. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Filtros de temas no Início · 3.4.9
+
+- Comprar, Continuar e Lançamentos filtram pelas etiquetas efetivas da obra, sem substituir Curto/Longo pela extensão da coleção.
+- A classificação da coleção e a duração usada pela afinidade permanecem independentes da seleção explícita. Prioridades, pesos e rodízio são preservados.
+- Regressão: `node tools/testar-349.cjs CAMINHO_DO_MAIN_JS` (substitui a expectativa antiga de duração agregada nos filtros de Comprar).
 
 ## Continuidade de filtros · 3.4.8
 

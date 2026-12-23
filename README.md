@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.2.2** chega pelo instalador da 3.2.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.2.3** chega pelo instalador da 3.2.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Lançamentos e Editor de Temporadas · 3.2.3
+
+- Lançamentos volta aos cartões compactos, mostrando apenas a próxima estreia ou episódio datado de cada temporada. Episódios antigos não ocupam a fila; a estreia de uma nova temporada prevalece sobre o último episódio cadastrado da temporada imediatamente anterior quando a data coincide.
+- Editor com maior espaço para títulos, datas alinhadas, indicação de disponibilidade pelas cores e seleção explícita do intervalo somente acima de 25 episódios. O histórico e os metadados são preservados.
+- Testes: `node tools/testar-323.cjs /caminho/para/main.js`.
 
 ## Apresentação de Lançamentos e Temporadas · 3.2.2
 
@@ -258,7 +264,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.2.2** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.2.3** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

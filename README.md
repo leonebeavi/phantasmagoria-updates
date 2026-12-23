@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.0.0** chega pelo instalador da 3.7.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.0.1** chega pelo instalador da 4.0.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.0.1 · 23/12/2026 — Apresentação das Afinidades
+
+- Sistema: modos Automático e Manual integrados a um único painel, diagnóstico em ação separada, indicadores de amostras e configurações mais legíveis. Diagnóstico Preditivo com qualidade do histórico, comparação gráfica dos erros, progresso e resultados mantidos por perfil e método durante a sessão.
+- Estatísticas: o seletor principal controla também os temas favoritos/evitados. Em Ambos, os dois conjuntos são identificados sem seletor adicional. Afinidade Autoral tem busca sem acentos e expansão em blocos de oito.
+- Combinações Temáticas: matriz simétrica de coeficientes, verde para sinergia, rosa para antagonismo e traço para ausência de evidência. Até oito temas relevantes inicialmente; seleção personalizada ou todos os temas presentes nas interações. Em Ambos, cada célula compara os dois perfis na mesma escala. Toque para examinar o par e acessar obras relacionadas.
+- Fórmula preditiva, avaliações, registros pessoais, pesos manuais, preferências e protocolo de importação preservados.
+- Regressão: `node tools/testar-401-regressao.cjs CAMINHO_DO_MAIN_JS`; motor: `node tools/testar-400.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.0.0 · 23/12/2026 — Afinidades Preditivas
 

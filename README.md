@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.2.4** chega pelo instalador da 3.2.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.2.5** chega pelo instalador da 3.2.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Comprar Dinâmico · 3.2.5
+
+- Compras prioritárias continuam fixas; até 18 sugestões por afinidade alternam diariamente sem qualquer ordenação alfabética. A seleção é estável dentro do dia, com exposição recente de até sete dias e variação limitada para que a afinidade continue predominante.
+- Mantém os limites por autor, motivo temático e coleção; nenhuma sugestão desqualificada entra para completar a grade. A paridade jamais remove uma compra prioritária.
+- Curto/Longo usa a extensão da coleção no Comprar. Obras futuras do acervo não penalizam a afinidade como pendências disponíveis. Pesos aprovados mantidos.
 
 ## Comprar · 3.2.4
 
@@ -268,7 +274,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.2.4** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.2.5** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

@@ -1,6 +1,16 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.11** chega pelo instalador da 3.4.10. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.5.0** chega pelo instalador da 3.4.11. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Composição das coleções e pesos de afinidade · 3.5.0
+
+- **Composição** na edição da coleção: Automática, Sequência ou Obras independentes. A classificação é separada de Temas compartilhados/individuais; o automático considera o título, descrição, mídia, padrão dos componentes e classificação temática. Uma escolha explícita prevalece.
+- Coleções editoriais, bibliotecas, antologias e agrupamentos de títulos independentes continuam agrupados visualmente, mas cada obra contribui separadamente para a afinidade temática, média de autoria e interesses recentes. A duração efetiva é individual. Sequências narrativas continuam agrupadas como uma amostra para evitar inflar a evidência.
+- Comprar, Continuar e Oráculo não tratam livros independentes de uma mesma coleção como volumes que precisam ser consumidos ou adquiridos em sequência. As prioridades de sequências reais e o rodízio sem ordem alfabética permanecem.
+- Sistema → Afinidades: quatro pesos editáveis em percentuais inteiros (0–100), com soma obrigatória de 100%, indicador colorido, restauração e salvamento. Padrão: 40% autores favoritos, 30% avaliações autorais, 20% temas, 10% interesses recentes. Pesos globais; histórico, favoritos e preferências temáticas continuam separados por perfil. Não alteram as prioridades fixas de continuação nem o rodízio.
+- Sistema → Exportar Acervo salva localmente um JSON estruturado ou TXT datado em Sistema/Exportações ou copia seu conteúdo. O JSON inclui também fichas de autoria, sinopses, identificadores, vínculos e episódios com suas datas, sem caminhos locais. É um retrato para consulta, não um pacote de importação. Organiza todas as obras por perfil e mídia, incluindo wishlist, coleções, metadados, temas efetivos, situação, progresso, avaliação e lançamentos cadastrados, sem incluir resenhas, diário ou histórico detalhado.
+- Importação: campo opcional `collectionMode` (`serial` / `independent`), sem substituir escolhas existentes em reimportações normais. Consulte IMPORTAR.md. Não há migração destrutiva ou alteração do histórico.
+- Regressão: `node tools/testar-affinity-352.cjs CAMINHO_DO_MAIN_JS` (substitui testes de afinidade da 3.4.9), `node tools/testar-352.cjs CAMINHO_DO_MAIN_JS`, `node tools/testar-import-352.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-352.cjs CAMINHO_DO_MAIN_JS` (Chromium/Playwright).
 
 ## Acinzentamento seletivo · 3.4.11
 

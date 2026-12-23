@@ -1,4 +1,12 @@
-# Protocolo de importação · Phantasmagoria 3.4.6
+# Protocolo de importação · Phantasmagoria 3.5.0
+
+## Composição das coleções · 3.5.0
+
+- `collectionMode` é um campo opcional somente em `collections`: `"serial"` para obras que formam uma sequência ou `"independent"` para obras independentes reunidas por edição, autoria, selo ou outro agrupamento.
+- Não confunda com `themeMode`: uma série pode ter temas individuais e ainda ser uma sequência; uma coleção independente pode compartilhar temas. Os dois campos têm funções diferentes.
+- Omita `collectionMode` para usar a classificação automática ou conservar uma escolha explícita já registrada. Uma reimportação normal não substitui a escolha explícita existente. A edição manual permite voltar ao automático. Correções por ID podem incluir `collectionMode` quando solicitado; para substituir um valor existente, use um pedido de correção com `replace:true`.
+- Exemplo de fragmento de coleção editorial: `{"collectionMode":"independent","themeMode":"individual"}`. O título de cada obra permanece independente de sua posição na coleção.
+- Em sequências, a afinidade considera uma amostra agregada; em coleções independentes, considera cada obra. As prioridades de Comprar/Continuar aplicam-se apenas a sequências. O modo não modifica campos pessoais, avaliações, progresso ou registros de consumo. Os pesos de afinidade são configurados localmente nas Preferências e não fazem parte do protocolo de importação.
 
 ## Episódios e títulos · 3.4.5
 
@@ -29,7 +37,7 @@ Os corações de autoria são calculados automaticamente pelas avaliações das 
 - Com `shared`, defina os quatro ou menos temas manuais em `collections[].themes`. As obras vinculadas recebem esses temas efetivamente; é desnecessário repetir `themes` nos volumes. Em novas coleções sem temas definidos, uma classificação idêntica e unânime fornecida pelos componentes pode ser usada; não se unem listas divergentes. Temas existentes da coleção prevalecem em reimportações normais.
 - Temas individuais originais não são destruídos pela herança. Desvincular uma obra preserva os temas que estavam efetivos; trocar para individual recupera a classificação própria dos componentes. Curto/Longo continuam automáticos por obra e a extensão própria das coleções é preservada.
 - As fichas existentes adotam a classificação efetiva sem uma migração destrutiva. O Diagnóstico aponta coleções automáticas compartilhadas com temas locais divergentes. Revise a coleção e confirme seu modo. Somente a coleção pode receber correções temáticas enquanto compartilhar temas.
-- O cálculo de afinidade mantém a coleção como uma amostra independente, evitando multiplicação de evidência pela quantidade de volumes.
+- Desde a versão 3.5, somente coleções com composição de sequência são agregadas como uma amostra de afinidade, evitando multiplicação de evidência pela quantidade de volumes. Obras independentes contribuem individualmente.
 
 ## Novidades da versão 3.0.0 (histórico)
 

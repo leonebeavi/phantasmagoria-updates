@@ -284,7 +284,7 @@ function validarConsumo261(w,fail){
 // Validação sem I/O. A ferramenta no GitHub usa a mesma função.
 const schema260='phantasmagoria/1'
 const manualNames30=['Ação','Aventura','Ciência','Comédia','Cotidiano','Distopia','Drama','Erótico','Existencial','Fantasia','Gótico','Grotesco','Histórico','Mistério','Mitologia','Romance','Sci-Fi','Suspense','Terror'];
-const fixKeys260=['themes','themeMode','durationMinutes','durationEstimated','summary','creator','publisher','portrait','cover','release','language','isbn','isbnUnavailable','issn','total','born','died','country','seasons','platform']
+const fixKeys260=['themes','themeMode','collectionMode','durationMinutes','durationEstimated','summary','creator','publisher','portrait','cover','release','language','isbn','isbnUnavailable','issn','total','born','died','country','seasons','platform']
 const personalStates280=['pending','in_progress','completed','paused','abandoned']
 const personalKeys280=['stock','status','progress','started','finished','rating','favorite','collectionFavorite','owner','history']
 function validatePersonal280(p){
@@ -469,6 +469,7 @@ function validPack260(raw,plans){
   else if(k==='issn'){if(!issn330(x))fail('ISSN inválido.')}
   else if(k==='isbnUnavailable'){if(typeof x!=='boolean')fail('Use true ou false em isbnUnavailable.')}
   else if(k==='themeMode'){if(!['shared','individual'].includes(x))fail('Use shared ou individual em themeMode.')}
+  else if(k==='collectionMode'){if(!['serial','independent'].includes(x))fail('Use serial ou independent em collectionMode.')}
   else if(k==='summary'){txt(x,k,4000);if(x.length<15)fail('Resumo incompleto.')}
   else txt(x,k,350)
  }
@@ -507,7 +508,7 @@ function validPack260(raw,plans){
    fields(f.set,fixKeys260)
    if(f.set.isbnUnavailable===true&&'isbn' in f.set)fail('ISBN e Sem ISBN são incompatíveis.')
    checkArt(f,f.set.cover)
-   if(f.replace&&Object.keys(f.set).some(k=>!['cover','summary','creator','publisher','release','language','isbn','total','platform','seasons','issn','isbnUnavailable','themes','themeMode'].includes(k)))fail('Campo fora da substituição direcionada.')
+   if(f.replace&&Object.keys(f.set).some(k=>!['cover','summary','creator','publisher','release','language','isbn','total','platform','seasons','issn','isbnUnavailable','themes','themeMode','collectionMode'].includes(k)))fail('Campo fora da substituição direcionada.')
   }
   return p
  }
@@ -542,14 +543,14 @@ function validPack260(raw,plans){
  if(!Object.hasOwn(p,'collections'))p.collections=[]
  for(const [i,c] of list(p.collections,100,0).entries()){
   here='Coleção '+(i+1)
-  keys(c,[...base,'id','publication','count','announced','expected','themeMode'])
+  keys(c,[...base,'id','publication','count','announced','expected','themeMode','collectionMode'])
   id(c.id);claim(ids,c.id,'Identificador');main(c)
   if('publication' in c&&!['ongoing','ended'].includes(c.publication))fail('Confira a situação editorial.')
   if(!c.publication&&['count','announced','expected'].some(k=>k in c))fail('Indique a situação editorial.')
   if(c.publication==='ended'||'count' in c)if(c.publication!=='ongoing'||c.count!==0)field('count',c.count)
   for(const k of ['announced','expected'])if(k in c)num(c[k],k,10000)
   if(c.count>c.announced||c.count>c.expected||c.announced>c.expected||c.publication==='ended'&&[c.expected,c.announced].some(v=>v&&v!==c.count))fail('Confira publicados, anunciados e total previsto.')
-  fields(c,['publisher','release','language','cover','themes','themeMode'])
+  fields(c,['publisher','release','language','cover','themes','themeMode','collectionMode'])
   groups.set(c.id,c)
  }
  used.clear()

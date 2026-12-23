@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.1** chega pelo instalador da 3.4.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.2** chega pelo instalador da 3.4.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Correção crítica dos editores · 3.4.2
+
+- Corrigida a exceção `format.addEventListener is not a function`, que impedia a abertura dos formulários de obras e do Registro Rápido desde a integração dos identificadores editoriais.
+- Formato, plataforma, ISSN, Sem ISBN e campos dependentes são atualizados pelo mesmo fluxo, inclusive no preenchimento programático. O total digitado permanece nas mudanças de mesma unidade, e a plataforma preserva o objetivo do jogo.
+- O rascunho deixa de gravar após o fechamento do editor. A busca de metadados pela capa usa os mesmos campos de identificadores do formulário.
+- Regressão: `node tools/testar-342.cjs CAMINHO_DO_MAIN_JS`. O teste usa DOM e API do Obsidian simulados, com fichas sintéticas; abre, altera e salva os formulários reais. Não contém arquivos pessoais, não exige acesso à rede e não substitui os testes no Obsidian instalado.
 
 ## Navegação · 3.4.1
 

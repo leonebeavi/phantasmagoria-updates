@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.2.1** chega pelo instalador da 4.2.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.3.0** chega pelo instalador da 4.2.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.3.0 · 23/12/2026 — Mídias
+
+- Séries e Minisséries passam a ter uma aba distinta de Filmes. Filmes, curtas e documentários continuam em Filmes; a classificação anterior de Anime é preservada.
+- Ordem: Livros, Quadrinhos, Mangás, Anime, Séries, Filmes, Jogos e Outros. Outros aparece como ícone na barra cumulativa, mantendo seu nome acessível. A barra adapta-se à largura sem rolagem horizontal.
+- Estante, Autores, Coleções, Recomendado, Estatísticas e Preferências adotam a nova classificação. As seleções cumulativas antigas de Filmes migram para Séries + Filmes, com migração das preferências por combinação e dos filtros compatíveis. Estatísticas continua com filtro de uma mídia por vez. Oráculo e filas do Início mantêm as seleções existentes, pois já distinguiam Filmes e Séries.
+- Nenhuma ficha, avaliação, registro de consumo, coeficiente de afinidade ou histórico prospectivo é reescrito.
+- Testes: `node tools/testar-430-regressao.cjs CAMINHO_DO_MAIN_JS`, `node tools/testar-layout-430.cjs CAMINHO_DO_MAIN_JS` (Playwright/Chromium), além dos testes do motor de afinidade 4.0–4.2.
 
 ## 4.2.1 · 23/12/2026 — Menu Adicionar Unificado
 

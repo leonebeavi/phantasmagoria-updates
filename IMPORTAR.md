@@ -1,4 +1,8 @@
-# Protocolo de importação · Phantasmagoria 4.2.1
+# Protocolo de importação · Phantasmagoria 4.3.0
+
+## Mídias · 4.3.0
+
+Os formatos existentes continuam válidos, inclusive `Série`, `Minissérie`, `Filme`, `Curta` e `Documentário`. A nova aba Séries é calculada automaticamente pelo formato e os critérios já existentes de classificação de Anime são preservados. Não há novo campo obrigatório nem alteração na estrutura `phantasmagoria/1`.
 
 ## Data de Cadastro · 3.6.0
 

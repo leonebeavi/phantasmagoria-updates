@@ -1,4 +1,14 @@
-# Protocolo de importação · Phantasmagoria 2.13.1
+# Protocolo de importação · Phantasmagoria 3.0.1
+
+## Novidades da versão 3.0.0
+
+O esquema continua sendo `phantasmagoria/1`. Pacotes anteriores continuam válidos. Campos opcionais novos:
+
+- `themes`: lista de 1 a 4 nomes exatos para cada obra ou coleção, independentemente. Ação, Aventura, Ciência, Comédia, Cotidiano, Distopia, Drama, Erótico, Existencial, Fantasia, Gótico, Grotesco, Histórico, Mistério, Mitologia, Romance, Sci-Fi, Suspense, Terror. Não incluir Curto ou Longo: o sistema calcula a duração.
+- `durationMinutes`: inteiro positivo, duração total da obra em minutos (incluindo todas as temporadas cadastradas, ou estimativa de campanha principal em jogos). Não usar em obras paginadas; usar `total` (páginas).
+- `durationEstimated`: booleano opcional com `durationMinutes`; true se aproximada.
+- Correções com IDs podem incluir `themes`, `durationMinutes`, `durationEstimated` quando requeridos. O preenchimento não substitui temas manuais já definidos.
+- Na ficha, temas são guardados como tags nativas `tema/<nome-normalizado>`. Preserve tags não temáticas. A ordem visual é alfabética, com Curto/Longo por último.
 
 A separação de Mangás e Quadrinhos e a nova paleta de Anime são apenas de apresentação. O formato de uma obra continua sendo `Mangá`, `Quadrinho`, `Anime` etc., conforme a especificação abaixo. Não é necessário migrar pacotes anteriores.
 
@@ -386,3 +396,4 @@ O importador valida o cadastro completo e prepara as imagens antes de realizar q
 O marcador de recuperação e a cópia de segurança ficam no dispositivo/vault, não no GitHub. Em falha, o mesmo mecanismo de transação reverte as gravações; se interrompida, use Recuperar Importação. Após sucesso, use Desfazer Última Importação no Registro Rápido para recuperar fichas, anexos removidos e preferências, desde que os arquivos não tenham mudado desde a operação. Uma repetição do mesmo pacote após sucesso é bloqueada porque os IDs da edição excluída não existem mais. Revise conflitos antes de tentar novamente. Não publique os pedidos reais, dados pessoais ou cópias de segurança no GitHub.
 
 Validação: `node tools/validar-importacao.cjs pacote.json`. Teste de regressão isolado: `node tools/testar-exclusao.cjs main.js`.
+

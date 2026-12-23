@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 2.10.7 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
+// Phantasmagoria 3.0.1 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
 const categories={'Literatura':['Livro','Conto','Poesia','Audiolivro'],'Quadrinhos':['Quadrinho','Mangá','Graphic novel','Webtoon'],'Cinema':['Filme','Curta','Documentário'],'Séries':['Série','Anime','Minissérie'],'Jogos':['Jogo','Jogo de tabuleiro'],'Música':['Álbum','EP','Música'],'Vídeos':['Vídeo'],'Podcasts':['Podcast'],'Outros':['Outro']};
 const platforms15=['Nintendo','PlayStation','Xbox','Steam','Mobile','Outra'];
 const categoryOf=x=>Object.keys(categories).find(k=>categories[k].includes(x))||'Outros';
@@ -247,7 +247,8 @@ function validarConsumo261(w,fail){
 
 // Validação sem I/O. A ferramenta no GitHub usa a mesma função.
 const schema260='phantasmagoria/1'
-const fixKeys260=['summary','creator','publisher','portrait','cover','release','language','isbn','total','born','died','country','seasons','platform']
+const manualNames30=['Ação','Aventura','Ciência','Comédia','Cotidiano','Distopia','Drama','Erótico','Existencial','Fantasia','Gótico','Grotesco','Histórico','Mistério','Mitologia','Romance','Sci-Fi','Suspense','Terror'];
+const fixKeys260=['themes','durationMinutes','durationEstimated','summary','creator','publisher','portrait','cover','release','language','isbn','total','born','died','country','seasons','platform']
 const personalStates280=['pending','in_progress','completed','paused','abandoned']
 const personalKeys280=['stock','status','progress','started','finished','rating','favorite','collectionFavorite','owner','history']
 function validatePersonal280(p){
@@ -405,7 +406,10 @@ function validPack260(raw,plans){
   }
  }
  function field(k,x){
-  if(['cover','portrait','source'].includes(k))link(x,k)
+  if(k==='themes'){if(!Array.isArray(x)||x.length<1||x.length>4||new Set(x).size!==x.length||x.some(t=>!manualNames30.includes(t)))fail('Informe de 1 a 4 temas válidos, sem Curto/Longo.')}
+  else if(k==='durationMinutes')num(x,k,1000000)
+  else if(k==='durationEstimated'){if(typeof x!=='boolean')fail('Use true ou false.')}
+  else if(['cover','portrait','source'].includes(k))link(x,k)
   else if(['born','died','release'].includes(k))day(x,k)
   else if(k==='total'||k==='count'||k==='volume')num(x,k,k==='total'?1000000:10000)
   else if(k==='seasons')seasons(x)
@@ -468,7 +472,7 @@ function validPack260(raw,plans){
   fields(a,['born','died'])
   if(a.born&&a.died&&a.died.slice(0,4)<a.born.slice(0,4))fail('Confira as datas biográficas.')
  }
- const base=['title','format','owner','authors','summary','source','publisher','release','language','cover',...artKeys]
+ const base=['title','format','owner','authors','summary','source','publisher','release','language','cover','themes',...artKeys]
  function main(o,partial=false){
   txt(o.title,'título');here=o.title
   checkArt(o,o.cover,true)
@@ -491,13 +495,13 @@ function validPack260(raw,plans){
   if(c.publication==='ended'||'count' in c)if(c.publication!=='ongoing'||c.count!==0)field('count',c.count)
   for(const k of ['announced','expected'])if(k in c)num(c[k],k,10000)
   if(c.count>c.announced||c.count>c.expected||c.announced>c.expected||c.publication==='ended'&&[c.expected,c.announced].some(v=>v&&v!==c.count))fail('Confira publicados, anunciados e total previsto.')
-  fields(c,['publisher','release','language','cover'])
+  fields(c,['publisher','release','language','cover','themes'])
   groups.set(c.id,c)
  }
  used.clear()
  for(const [i,w] of list(p.works,100).entries()){
   here='Obra '+(i+1)
-  keys(w,[...base,'stock','original','isbn','volume','collection','total','seasons','anime','platform','status','progress','started','finished','consumedYear','rating','favorite','focus','records','releaseStatus','placement'])
+  keys(w,[...base,'stock','original','isbn','volume','collection','total','seasons','anime','platform','status','progress','started','finished','consumedYear','rating','favorite','focus','records','releaseStatus','placement','durationMinutes','durationEstimated'])
   const partial='releaseStatus' in w
   if(partial&&!['announced','released'].includes(w.releaseStatus))fail('Use announced ou released em releaseStatus.')
   if(w.releaseStatus==='released'&&w.release&&releaseWindow261(w,date())==='future')fail('Lançamento futuro não pode ser marcado como lançado.')
@@ -512,7 +516,7 @@ function validPack260(raw,plans){
   if(collect(w.format)){
    if(!['owned','wishlist'].includes(w.stock))fail('Informe Tenho ou Wishlist em stock.')
   }else if('stock' in w)fail('Omita stock neste formato.')
-  fields(w,['original','isbn','volume','total'])
+  fields(w,['original','isbn','volume','total','themes','durationMinutes','durationEstimated']);if('durationEstimated' in w&&!w.durationMinutes)fail('Estimativa exige duração.');if('durationMinutes' in w&&unit(w.format)==='Páginas')fail('Use total de páginas.')
   if(w.isbn&&!['Literatura','Quadrinhos'].includes(categoryOf(w.format)))fail('ISBN incompatível com o formato.')
   if(!partial&&['Livro','Mangá','Quadrinho','Graphic novel'].includes(w.format))field('isbn',w.isbn)
   if(w.isbn)claim(books,w.owner+'/'+isbnBR(w.isbn),'ISBN')
@@ -558,3 +562,4 @@ if(require.main===module){
   console.log('Formato válido · '+(p.deletions?p.deletions.length+' operações de exclusão · '+p.works.length+' novas obras':p.personal?p.personal.length+' operações de correção pessoal':p.fixes? p.fixes.length+' correções':p.works.length+' obras')+(p.personal?'. Confira as fichas e alterações na prévia.':'. Confira fontes e imagens antes de importar.'))
  }catch(e){console.error(e.message);process.exitCode=1}
 }
+

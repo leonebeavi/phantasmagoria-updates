@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **2.13.1** chega pelo instalador da 2.13.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.0.1** chega pelo instalador da 2.13.1 ou da 3.0.0. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Temas e duração · 3.0.1
+
+- Corrige o cadastro e a edição de obras e coleções (erro `chosenThemes30 is not defined`) e o editor de resenhas. Temas independentes por ficha, duração no editor correto e recuperação dos campos no rascunho.
+- Duração total junto aos indicadores da ficha; aproximação disponível na dica de hover. Curto/Longo permanecem por último nas etiquetas.
+- Inclui as novidades da 3.0: taxonomia comum, filtros e buscas temáticas, preferências por aba e mídia, afinidade, estatísticas e classificação automática de comprimento a partir de páginas ou minutos.
+- O esquema `phantasmagoria/1` permanece compatível. Consulte [IMPORTAR.md](IMPORTAR.md). A atualização distribui somente o sistema; não inclui a migração individual de fichas do acervo.
+- Testes do editor: `node tools/testar-temas.cjs /caminho/para/main.js`.
 
 ## Filtros de mídia · 2.13.1
 
@@ -156,7 +164,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v2.8.0** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.0.1** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.4.9** chega pelo instalador da 3.4.8. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.10** chega pelo instalador da 3.4.9. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Corações de autoria · 3.4.10
+
+- Os corações da avaliação média mantêm a cor original em autores falecidos. O acinzentamento dos demais detalhes e o comportamento ao interagir permanecem.
+- Testes: `node tools/testar-350.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-350.cjs CAMINHO_DO_MAIN_JS` (Chromium/Playwright).
 
 ## Filtros de temas no Início · 3.4.9
 

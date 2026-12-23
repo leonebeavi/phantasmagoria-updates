@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 3.0.1 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
+// Phantasmagoria 3.2.0 · Mesmo validador de formato do Registro Rápido. Uso local, sem rede.
 const categories={'Literatura':['Livro','Conto','Poesia','Audiolivro'],'Quadrinhos':['Quadrinho','Mangá','Graphic novel','Webtoon'],'Cinema':['Filme','Curta','Documentário'],'Séries':['Série','Anime','Minissérie'],'Jogos':['Jogo','Jogo de tabuleiro'],'Música':['Álbum','EP','Música'],'Vídeos':['Vídeo'],'Podcasts':['Podcast'],'Outros':['Outro']};
 const platforms15=['Nintendo','PlayStation','Xbox','Steam','Mobile','Outra'];
 const categoryOf=x=>Object.keys(categories).find(k=>categories[k].includes(x))||'Outros';
@@ -131,22 +131,50 @@ function days262(w,today,seed='',dates=[w.release],floor='',ceiling=''){
 }
 
 // Somente a prévia precisa calcular datas. Depois da confirmação valem os registros ph6.
-function units262(w,p){
+function packSeason320(sn,index){
+ const eps=(sn.episodes||[]).map((ep,j)=>typeof ep==='string'?{number:j+1,title:ep}:{...ep,number:ep.number??j+1})
+ const legacy=!!sn.episodes?.length&&!Object.hasOwn(sn,'number')&&!Object.hasOwn(sn,'total')&&!Object.hasOwn(sn,'release')&&!Object.hasOwn(sn,'releaseStatus')&&!sn.episodes.some(e=>typeof e==='object'&&(Object.hasOwn(e,'number')||Object.hasOwn(e,'releaseStatus')))
+ return {number:sn.number??index+1,title:sn.title,release:sn.release,releaseStatus:sn.releaseStatus,total:sn.total??(legacy?eps.length:null),eps,legacy,extent:Math.max(sn.total||0,...eps.map(e=>e.number),0)}
+}
+function packReleased320(d,status,today){
+ if(!d)return status!=='announced'
+ const prefix=today.slice(0,d.length)
+ return d<prefix||d===prefix&&(d.length===10||status==='released')
+}
+function packAvailable320(w,today){
+ const available=[]
+ for(const sn of (w.seasons||[]).map(packSeason320).sort((a,b)=>a.number-b.number)){
+  const eps=new Map(sn.eps.map(e=>[e.number,e])),first=eps.get(1),sd=sn.release||first?.release,ss=sn.releaseStatus===undefined&&!sn.legacy&&!sn.total?'announced':sn.releaseStatus
+  if(sd&&!packReleased320(sd,sn.release?ss:first?.releaseStatus||ss,today))break
+  let all=true
+  for(let i=1;i<=sn.extent;i++){
+   const ep=eps.get(i),ed=ep?.release,es=ep?.releaseStatus
+   const permitted=ed||es?packReleased320(ed,es,today):ss==='announced'||sn.release&&ss!=='released'?i===1&&!!sd:true
+   if(!permitted){all=false;break}
+   available.push({sn:sn.number,ep:i,release:ed||sd||''})
+  }
+  if(!all||!sn.total)break
+ }
+ return available
+}
+function units262(w,p,when=date()){
  if(!p)return null
  if('units' in p)return p.units
- const total=w.seasons?w.seasons.reduce((n,s)=>n+s.episodes.length,0):game(w.format)?100:w.total
+ const total=w.seasons?packAvailable320(w,when).length:game(w.format)?100:w.total
  if(!total)return null
  return Math.round(total*p.percent/100)
 }
 function timeline262(w,today,lower='',upper=''){
- const records=(w.records||[]).map(r=>({...r,n:units262(w,r.progress)}))
+ const records=(w.records||[]).map(r=>({...r,n:units262(w,r.progress,r.date)}))
  const last=records.at(-1)
  const status=w.status||(w.finished?'completed':last?.status)||(w.progress||w.started?'in_progress':w.consumedYear?'completed':'pending')
  if(!last&&status==='pending')return []
  const season=!!w.seasons
- const total=season?w.seasons.reduce((n,s)=>n+s.episodes.length,0):game(w.format)?100:w.total
- const n=status==='completed'&&!game(w.format)&&total?total:units262(w,w.progress)
+ const consumptionDate=w.finished||(last?.status==='completed'&&!w.progress?last.date:today)
+ const total=season?packAvailable320(w,consumptionDate).length:game(w.format)?100:w.total
+ const n=status==='completed'&&!game(w.format)&&total?total:units262(w,w.progress,consumptionDate)
  const day=w.finished||(w.started&&status==='in_progress'&&!w.progress&&!last?w.started:'')
+ if(season&&['completed','in_progress'].includes(status)&&!total&&w.seasons.some(s=>s.releaseStatus==='announced'||s.release||s.episodes?.some(e=>typeof e==='object'&&(e.release||e.releaseStatus==='announced'))))throw Error('Não há episódios confirmados como disponíveis para o consumo solicitado.')
  const complete=last?.status===status&&(!day||last.date===day)&&(n==null||n===last.n||last.n==null&&status==='completed')
  if(complete&&last.n==null&&n!=null)last.n=n
  if(w.started&&!records.some(r=>r.date===w.started&&r.status!=='pending')&&
@@ -160,8 +188,9 @@ function timeline262(w,today,lower='',upper=''){
   const seed=[w.owner,w.isbn||w.title,w.volume||'',w.consumedYear||''].join('/')
   if(day&&day>today)throw Error('Não é possível registrar consumo futuro.')
   if(season&&n>0&&!last){
-   const dates=w.seasons.flatMap(s=>s.episodes.map(ep=>ep.release||'')).slice(0,n)
-   if(dates.some(d=>d>today))throw Error('Há episódios futuros entre os assistidos. Informe só o progresso já consumido.')
+   const slots=packAvailable320(w,w.finished||today)
+   if(n>slots.length)throw Error('Há episódios futuros ou não confirmados entre os assistidos. Informe só o progresso já consumido.')
+   const dates=slots.slice(0,n).map(ep=>ep.release)
    const plan=days262({...w,status},today,seed,dates,floor,upper)
    for(const [i,when] of plan.entries())records.push({...when,n:i+1,status:i+1===n?status:'in_progress'})
   }else{
@@ -171,6 +200,7 @@ function timeline262(w,today,lower='',upper=''){
   }
  }
  if(records.some(r=>r.date>today))throw Error('Não é possível registrar consumo futuro.')
+ if(season)for(const r of records)if(r.n>packAvailable320(w,r.date).length)throw Error('Há episódios ainda não lançados na data de consumo.')
  if(w.consumedYear&&+records.at(-1).date.slice(0,4)!==w.consumedYear)throw Error('O ano de consumo não coincide com o último registro.')
  return records
 }
@@ -206,7 +236,7 @@ function validarConsumo261(w,fail){
   if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!allowed.includes(k)))fail('Confira os campos do consumo.')
  }
  const day=d=>{if(typeof d!=='string'||d.length!==10||!validLaunch(d))fail('Data pessoal inválida. Use AAAA-MM-DD.')}
- const total=series(w.format)?(w.seasons||[]).reduce((n,s)=>n+s.episodes.length,0):game(w.format)?100:w.total
+ const total=series(w.format)?packAvailable320(w,w.finished||date()).length:game(w.format)?100:w.total
  function reading(o,record=false){
   if((record||'status' in o)&&!states.includes(o.status))fail('Situação de consumo inválida.')
   if(!('progress' in o))return
@@ -216,8 +246,8 @@ function validarConsumo261(w,fail){
   // Compatibilidade de leitura com a 2.6.1. A marca antiga não chega à ficha.
   delete a.approximate
   if('percent' in a&&(!unit(w.format)||!total))fail('Esta mídia não tem total para converter porcentagem. Informe a situação ou unidades.')
-  const units='units' in a,n=units?a.units:a.percent,max=units?total:100
-  if(!Number.isFinite(n)||n<0||n>max||units&&(!unit(w.format)||!Number.isSafeInteger(n)||!total&&n>0))fail('Progresso incompatível com a obra.')
+  const units='units' in a,n=units?a.units:a.percent,available=series(w.format)&&record?packAvailable320(w,o.date).length:total,max=units?available:100
+  if(!Number.isFinite(n)||n<0||n>max||units&&(!unit(w.format)||!Number.isSafeInteger(n)||!available&&n>0))fail('Progresso incompatível com a obra.')
   if(o.status==='pending'&&n>0||!game(w.format)&&(o.status==='completed'||o.finished)&&max&&n!==max)fail('Confira a situação e o progresso.')
  }
  for(const k of ['started','finished'])if(k in w)day(w[k])
@@ -390,18 +420,32 @@ function validPack260(raw,plans){
  const claim=(set,k,label)=>{if(set.has(k))fail(label+' repetido.');set.add(k)}
  function seasons(a){
   let count=0
-  for(const sn of list(a,200)){
-   keys(sn,['title','episodes'])
+  const seen=new Set()
+  for(const [i,sn] of list(a,200,0).entries()){
+   keys(sn,['number','title','total','release','releaseStatus','episodes'])
+   if('number' in sn)num(sn.number,'temporada',10000)
+   const n=sn.number??i+1
+   claim(seen,n,'Temporada')
    if('title' in sn)txt(sn.title,'nome de temporada')
-   for(const ep of list(sn.episodes,5000)){
+   if('total' in sn)num(sn.total,'total de episódios',5000)
+   if('release' in sn&&sn.release!==null)day(sn.release,'estreia da temporada')
+   if('releaseStatus' in sn&&!['announced','released',null].includes(sn.releaseStatus))fail('Confira a disponibilidade da temporada.')
+   if(sn.releaseStatus==='released'&&sn.release&&sn.release>date().slice(0,sn.release.length))fail('Temporada futura não pode ser marcada como lançada.')
+   const slots=new Set()
+   for(const [j,ep] of list(sn.episodes??[],5000,0).entries()){
     if(++count>10000)fail('Mais de 10 mil episódios por obra.')
+    let number=j+1
     if(typeof ep==='string')txt(ep,'episódio',500)
     else{
-     keys(ep,['title','release'])
+     keys(ep,['number','title','release','releaseStatus'])
+     if('number' in ep){num(ep.number,'episódio',5000);number=ep.number}
      if('title' in ep)txt(ep.title,'episódio',500)
-     if(!ep.title&&!ep.release)fail('Episódio sem título ou data.')
-     if('release' in ep){day(ep.release,'exibição');if(ep.release.length!==10)fail('Use a data completa da exibição.')}
+     if('release' in ep&&ep.release!==null)day(ep.release,'exibição')
+     if('releaseStatus' in ep&&!['announced','released',null].includes(ep.releaseStatus))fail('Confira a disponibilidade do episódio.')
+     if(ep.releaseStatus==='released'&&ep.release&&ep.release>date().slice(0,ep.release.length))fail('Episódio futuro não pode ser marcado como lançado.')
     }
+    claim(slots,number,'Episódio')
+    if(sn.total&&number>sn.total)fail('Episódio além do total confirmado.')
    }
   }
  }
@@ -453,7 +497,7 @@ function validPack260(raw,plans){
    if(!Object.keys(f.set).length)fail('Informe os campos pedidos.')
    fields(f.set,fixKeys260)
    checkArt(f,f.set.cover)
-   if(f.replace&&Object.keys(f.set).some(k=>!['cover','summary','creator','publisher','release','language','isbn','total','platform'].includes(k)))fail('Campo fora da substituição direcionada.')
+   if(f.replace&&Object.keys(f.set).some(k=>!['cover','summary','creator','publisher','release','language','isbn','total','platform','seasons'].includes(k)))fail('Campo fora da substituição direcionada.')
   }
   return p
  }
@@ -521,7 +565,7 @@ function validPack260(raw,plans){
   if(!partial&&['Livro','Mangá','Quadrinho','Graphic novel'].includes(w.format))field('isbn',w.isbn)
   if(w.isbn)claim(books,w.owner+'/'+isbnBR(w.isbn),'ISBN')
   if(!partial&&(unit(w.format)==='Páginas'||['Podcast','EP','Álbum','Audiolivro'].includes(w.format)))field('total',w.total)
-  if(series(w.format)){if(!partial||'seasons' in w)seasons(w.seasons)}
+  if(series(w.format)){if('seasons' in w)seasons(w.seasons)}
   else if('seasons' in w)fail('Temporadas exigem série, minissérie ou anime.')
   if('total' in w&&(!unit(w.format)||game(w.format)||series(w.format)))fail('Omita total neste formato.')
   if('anime' in w&&(!screen21(w.format)||typeof w.anime!=='boolean'))fail('Confira a classificação de anime.')

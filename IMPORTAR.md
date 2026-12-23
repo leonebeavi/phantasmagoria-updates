@@ -62,7 +62,7 @@ Esta é a referência normativa para novos pacotes `phantasmagoria/1`, preenchim
 
 As exigências de metadados a seguir são as regras tradicionais. Para anúncios oficiais ou obras lançadas com metadados comprovadamente incompletos, veja a exceção releaseStatus na seção 2.10.0. Para inserções explícitas, veja placement nessa mesma seção.
 
-Formato phantasmagoria/1 • JSON UTF-8 de até 5 MB. Respeite exatamente estas chaves. Omita os campos opcionais sem dado. Não use null.
+Formato phantasmagoria/1 • JSON UTF-8 de até 5 MB. Respeite exatamente estas chaves. Omita os campos opcionais sem dado. Não use null, exceto em operações explicitamente documentadas, como remover datas e disponibilidade internas.
 
 Raiz {"schema":"phantasmagoria/1","authors":[],"collections":[],"works":[]}. Limite de 100 obras. IDs locais únicos de letras, dígitos, _ ou -.
 
@@ -76,7 +76,7 @@ works • acrescente publisher (editora, produtora, estúdio ou selo), release, 
 
 Livro, Mangá, Quadrinho, Graphic novel exigem isbn válido em texto e total de páginas. Conto, Poesia e Webtoon também exigem total de páginas. Para todos esses exceto Webtoon, e também para Jogo e Jogo de tabuleiro, stock é obrigatório ("owned" ou "wishlist"). Nunca deduza posse. Omita stock nos demais.
 
-Série, Anime, Minissérie exigem seasons em ordem desde T1, cada qual com episodes (lista ordenada de nomes ou objetos com title e/ou release em AAAA-MM-DD) e title opcional da temporada. Filme, Curta, Documentário não recebem seasons. Jogo exige platform entre PC, Steam, Nintendo, PlayStation, Xbox, Mobile, Outra. Audiolivro, Podcast, Álbum e EP exigem total (capítulos, episódios ou faixas). Também há Música, Vídeo e Outro.
+Série, Anime e Minissérie aceitam `seasons` opcional, com temporadas e episódios completos ou parciais. Nenhum título interno, total ou data de lançamento é obrigatório. Veja Lançamentos internos (3.2.0). Filme, Curta, Documentário não recebem seasons. Jogo exige platform entre PC, Steam, Nintendo, PlayStation, Xbox, Mobile, Outra. Audiolivro, Podcast, Álbum e EP exigem total (capítulos, episódios ou faixas). Também há Música, Vídeo e Outro.
 
 Consumo opcional por obra • status aceita "pending", "in_progress", "completed", "paused" ou "abandoned". Use progress com {"units":32} em unidades acumuladas. Calcule frações pelo total da edição e arredonde para a unidade mais próxima. Com total conhecido, {"percent":50} também é convertido em unidades. Em jogos, use a porcentagem. É válido concluir sem data ou começar sem progresso exato. rating é um número maior que 0 e até 5. favorite e focus são booleanos, com no máximo um focus verdadeiro. Não deduza consumo de stock, owner ou release.
 
@@ -107,7 +107,7 @@ O painel calcula cadastrados, adquiridos e concluídos pelas fichas locais. Toqu
 
 1. Datas e registros pessoais têm prioridade. Quando se conhece somente o ano, use `consumedYear`. O painel mantém a conclusão dentro desse ano, depois do início ou no mesmo dia, sem usar dias futuros. Se houver conflito, confira a edição e as datas.
 2. Sem dia pessoal, o painel usa o lançamento da edição a partir de 01/01/2015 quando ele respeita o período informado. Para filmes, prefira a estreia brasileira. Se só houver a estreia original confirmada, avise na conversa. Para obras mais antigas sem ano pessoal, o painel escolhe uma data entre 2015 e 2025. Para lançamento parcial ou fora do ano de consumo, escolhe um dia compatível com os dados disponíveis. Datas calculadas aparecem como estimadas. A posição atual sem data usa o dia local da importação quando compatível.
-3. Para séries, animes e minisséries, conte os episódios a partir da primeira temporada e informe a estreia de cada um quando disponível. Sem registros explícitos, o painel cria um registro por episódio assistido, na ordem das temporadas. Usa as estreias compatíveis e distribui episódios antigos em dias consecutivos, agrupando no mesmo dia se necessário. Só conclua quando todo o recorte estiver completo. Não inclua especiais ou derivados sem pedido.
+3. Para séries, animes e minisséries, conte os episódios a partir da primeira temporada e informe a estreia de cada um quando disponível. Sem registros explícitos, o painel cria um registro por episódio assistido, na ordem das temporadas. Usa as estreias compatíveis e distribui episódios antigos em dias consecutivos, agrupando no mesmo dia se necessário. Só conclua quando todo o conteúdo disponível do recorte estiver completo; não registre episódios anunciados antes de sua chegada. Não inclua especiais ou derivados sem pedido.
 
 ### Escolha da capa
 
@@ -165,7 +165,7 @@ Exemplo fictício para testar a estrutura. Os endereços são ilustrativos e nã
 ## Correção
 
 - Para preencher lacunas, use **Diagnóstico → Exportar → Copiar Pedido** com títulos e dados de edição. Confira os IDs na prévia. **Copiar Relatório** e **Salvar TXT** servem para leitura. Na resposta ao Diagnóstico, omita `replace`.
-- Para substituir campos mesmo já preenchidos, use **Registro Rápido → Corrigir Fichas**. Selecione obras ou use **Selecionar Coleção Inteira** para incluir todos os volumes. Escolha os campos e use **Gerar Pedido → Copiar Pedido**. Só para esse pedido, inclua `"replace":true` na raiz de cada correção, ao lado de `id`. O identificador liga a versão da ficha aos campos escolhidos. Os campos disponíveis são `cover`, `summary`, `creator`, `release`, `publisher` e, conforme o formato, `isbn`, `total`, `language` e `platform`.
+- Para substituir campos mesmo já preenchidos, use **Registro Rápido → Corrigir Fichas**. Selecione obras ou use **Selecionar Coleção Inteira** para incluir todos os volumes. Escolha os campos e use **Gerar Pedido → Copiar Pedido**. Só para esse pedido, inclua `"replace":true` na raiz de cada correção, ao lado de `id`. O identificador liga a versão da ficha aos campos escolhidos. Os campos disponíveis são `cover`, `summary`, `creator`, `release`, `publisher` e, conforme o formato, `isbn`, `total`, `language`, `platform` e `seasons` (anime, série ou minissérie).
 - Para trocar só as capas, escolha apenas **Capa**. Cada `set` contém somente `cover`. Quando houver `set.cover`, coloque `coverQuality` e eventuais `coverCorners` e `coverRatio` na raiz da correção, fora de `set`. Siga os mesmos critérios de imagem do cadastro. Dados pessoais, vínculo, avaliações e registros ficam fora do pedido.
 
 Cada entrada exige o `id` exato de 64 caracteres, uma `source` e um objeto `set` com todos e somente os campos da lista `fields` dessa ficha. Devolva até 500 correções. Não misture cadastros. Se faltar confirmação para alguma ficha, deixe-a de fora e explique a lacuna. Se nenhuma for verificável, não gere arquivo.
@@ -433,3 +433,37 @@ O marcador de recuperação e a cópia de segurança ficam no dispositivo/vault,
 
 Validação: `node tools/validar-importacao.cjs pacote.json`. Teste de regressão isolado: `node tools/testar-exclusao.cjs main.js`.
 
+
+
+## Lançamentos internos (3.2.0)
+
+`seasons` é opcional para Anime, Série e Minissérie. Cada item aceita:
+
+- `number`: inteiro positivo, identifica a temporada; se omitido, usa a posição na lista (T1, T2 etc.). Use número explícito para complementar uma temporada existente.
+- `title`: nome opcional.
+- `total`: quantidade final confirmada de episódios; omita se desconhecida. Não inferir a quantidade final de uma lista parcial.
+- `release`: estreia opcional em `AAAA`, `AAAA-MM` ou `AAAA-MM-DD`. Use `null` para remover uma data previamente cadastrada. Datas sem dia ou mês não são convertidas em datas completas.
+- `releaseStatus`: opcional, `"announced"` ou `"released"` (disponibilidade confirmada). `null` remove uma declaração anterior. Não marque uma data futura como lançada.
+- `episodes`: lista opcional de strings (nomes) ou objetos com `number`, `title`, `release` e `releaseStatus` opcionais. Sem número explícito, usa a posição na lista. Para atualizar exclusivamente o episódio 7, use `{"number":7,"release":"2027-02-01"}`, por exemplo (data fictícia).
+
+Exemplo de complemento de temporada com estreia confirmada, sem inventar quantidades ou nomes:
+
+```json
+{
+  "seasons": [
+    {
+      "number": 2,
+      "release": "2027-01-06",
+      "episodes": [
+        {"number": 1, "release": "2027-01-06"}
+      ]
+    }
+  ]
+}
+```
+
+Pode enviar esse campo na obra correspondente em um pacote completo ou em `fixes[].set` usando o identificador de **Registro Rápido → Corrigir Fichas → Temporadas**. Para correção direcionada, inclua `replace:true` no item de `fixes`. Envie apenas as temporadas, episódios e campos a alterar. Reimportar o mesmo complemento não duplica temporadas ou registros; datas e estados explicitamente informados são atualizados. Campos omitidos permanecem intactos. Não é necessário reenviar avaliações ou dados de consumo para alterar datas.
+
+Uma estreia omitida é apresentada a partir da data do episódio 1, sem armazenar dois valores. A estreia da temporada e o primeiro episódio na mesma data formam um único card em Lançamentos. Sem data, não há card nem aviso de Diagnóstico. A lista legada de episódios em ordem, sem número explícito, total, estreia ou disponibilidade da temporada, mantém o comportamento anterior de informar a quantidade por sua extensão. Para cadastro parcial novo, use número explícito e omita o total.
+
+Conteúdo disponível: datas de dia ficam disponíveis na data informada; país, dia da semana e periodicidade nunca são inferidos. Uma data parcial no período corrente requer confirmação de que já foi lançado; períodos passados são considerados encerrados. Para uma temporada anunciada, a estreia libera o primeiro episódio conhecido, mas não presume que os demais foram lançados. Informe datas individuais ou `releaseStatus:"released"` quando houver confirmação. O histórico, as notas e os episódios já assistidos são mantidos, inclusive ao adicionar uma temporada futura. Episódios futuros não podem receber novos registros de consumo.

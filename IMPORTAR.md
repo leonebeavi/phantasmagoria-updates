@@ -1,6 +1,10 @@
-# Protocolo de importação · Phantasmagoria 3.3.0
+# Protocolo de importação · Phantasmagoria 3.4.0
 
-## Novidades da versão 3.3.0
+## Novidades da versão 3.4.0
+
+Os corações de autoria são calculados automaticamente pelas avaliações das obras e coleções, sem alteração do protocolo `phantasmagoria/1`. Não atribua corações nem favoritos de autoria durante importações: os favoritos explícitos continuam sendo escolhas pessoais no vault. As avaliações de obras permanecem inalteradas e só devem ser informadas quando fornecidas pela pessoa usuária.
+
+## Novidades da versão 3.3.0 (histórico)
 
 ### ISBN e ISSN
 

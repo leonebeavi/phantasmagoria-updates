@@ -1,6 +1,15 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.3.0** chega pelo instalador da 3.2.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.4.0** chega pelo instalador da 3.3.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## Autores e Afinidade · 3.4.0
+
+- Os corações dos autores são automáticos: média das notas das obras, com cada coleção avaliada como uma amostra independente. Obras sem nota não entram na média; a estrela de favorito é independente. Notas manuais antigas de autoria são preservadas, mas não usadas no cálculo nem convertidas em favoritos.
+- Comprar: quatro componentes absolutos — 40% autor explicitamente favoritado, 30% avaliações das obras do autor, 20% afinidade temática, 10% interesses recentes. Evidência ausente é neutra (3,5/5); ausência de qualquer evidência positiva não gera recomendação. O favorito tem o maior peso individual. Obras mal avaliadas puxam a afinidade autoral para baixo.
+- As avaliações mais antigas têm peso gradualmente reduzido (meia-vida de um ano, piso de 25%). A média de corações é a média real, não o escore preditivo. O componente recente é calculado separadamente, sem duplicar sua influência no histórico. Temas favoritos/evitados continuam atuando no componente temático.
+- Prioridades de compra, identidade independente do título, filtros, limites por autor/coleção e até 18 sugestões por afinidade continuam preservados. O rodízio diário só pode inverter candidatos comparáveis (diferença de até 0,12 na escala de 0–5), respeitada a diversidade. Nenhum desempate usa ordem alfabética.
+- Afinidade dos dois perfis continua separada. A estrela de autoria existente pertence ao Meu Perfil e não é propagada para o Perfil Dela.
+- Protocolo de importação inalterado; não são necessárias novas notas de autoria. O histórico de consumo e os metadados pessoais permanecem intactos.
 
 ## Identificadores editoriais e temas compartilhados · 3.3.0
 
@@ -281,7 +290,7 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.3.0** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.4.0** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
 Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
 

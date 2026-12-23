@@ -1,6 +1,15 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **3.7.1** chega pelo instalador da 3.7.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **3.7.2** chega pelo instalador da 3.7.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 3.7.2 · 23/12/2026
+
+- Recomendado: selos Lacre Orgânico em sobreposição ao card, notas com ponto decimal e quatro faixas de afinidade coloridas, filtro por faixa, animação breve respeitando redução de movimento. Removidos a barra sob a nota e o cabeçalho de contagem. Algoritmo, prioridades e filtros anteriores preservados.
+
+## Selos de Afinidade · 3.7.2
+
+Em Recomendado, os selos utilizam as notas exibidas com uma casa decimal: Muito Alta 4.3–5.0 (verde), Alta 4.0–4.2 (verde-lima), Moderada 3.7–3.9 (âmbar), Baixa 0.0–3.6 (vermelho). O filtro Afinidades combina com busca, mídia, temas e finalidade; Todas restaura a faixa neutra nas Preferências. A classificação representa a pontuação, não a confiança estatística das amostras. O algoritmo de afinidade e a ordem das sugestões permanecem inalterados.
+- Regressão: `node tools/testar-372.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-372.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 3.7.1 · 23/12/2026
 

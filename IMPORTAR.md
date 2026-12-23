@@ -14,6 +14,42 @@ A separação de Mangás e Quadrinhos e a nova paleta de Anime são apenas de ap
 
 O Registro Rápido lê um documento JSON por vez. As operações são independentes: cadastro, correções de metadados, correções pessoais, reorganização por IDs, exclusão e substituição integral. Entregue um único arquivo JSON ou um bloco JSON copiável. Mantenha explicações e ressalvas fora dos dados.
 
+## Taxonomia definitiva de temas (obrigatória na classificação)
+
+Esta é a referência normativa para novos pacotes `phantasmagoria/1`, preenchimento inteligente, revisão e correção de temas. Aplique os critérios à obra efetivamente cadastrada, não apenas ao título, à autoria, à editora, ao público ou à classificação de uma loja. As categorias são transversais a todas as mídias.
+
+| Tema (valor exato de `themes`) | Critério de inclusão e limites |
+|---|---|
+| Ação | Combates, perseguições, confrontos físicos ou set pieces de ação estruturam a experiência. Uma cena violenta isolada não basta. |
+| Aventura | Jornada, exploração, descoberta de territórios ou expedição constituem o eixo narrativo. Não é sinônimo de Ação ou Fantasia. |
+| Ciência | Obra voltada ao estudo, à análise, à explicação ou ao aprendizado de um assunto: ciências naturais e humanas, medicina, psicologia, história analítica, política, filosofia, teoria da arte, ensaios, manuais e tratados. O termo tem sentido amplo neste catálogo. Não atribuir automaticamente a narrativas com cientistas, médicos, tecnologia, biografias ou apenas fatos reais. |
+| Comédia | Humor, sátira, absurdo cômico ou comicidade são um objetivo central. Alívio cômico ocasional não basta. |
+| Cotidiano | Vida ordinária, rotina, convivência, experiências domésticas, escolares ou profissionais constituem a matéria principal. Não equivale a simplesmente acontecer no mundo real. |
+| Distopia | Organização social opressiva, sistema de controle, desigualdade institucionalizada ou sociedade estruturalmente desumanizante definem o conflito. Apocalipse, ruínas, escassez e sobrevivência por si só não são Distopia. |
+| Drama | Conflitos emocionais, familiares, interpessoais ou decisões humanas de grande peso constituem o núcleo narrativo. Não aplicar a toda obra séria ou triste. |
+| Erótico | Desejo, sexualidade, erotismo, relações de poder pelo desejo ou arte erótica são centrais ou estruturalmente relevantes. Nudez, violência sexual ou romance, sozinhos, não bastam. |
+| Existencial | Identidade, alienação, autonomia, morte, liberdade, propósito, subjetividade, condição humana e questões filosófico-psicológicas são explorados substancialmente. Não é sinônimo de personagem angustiado, Terror ou Suspense psicológico. Para um ensaio de estudo, Ciência pode coexistir com Existencial quando essa é a questão examinada. |
+| Fantasia | Magia, poderes não científicos, criaturas fantásticas, mundos imaginários ou leis sobrenaturais definem o mundo ou a narrativa. Não é uma etiqueta automática para todo Terror sobrenatural; prefira o eixo dominante. |
+| Gótico | Estética ou tradição gótica reconhecível: decadência, ruína, passado assombrando o presente, ambiente macabro, maldições, morbidez, romantismo sombrio ou arquitetura opressiva. Escuridão, vampiros e clima sombrio isolados não bastam. |
+| Grotesco | Deformação, monstruosidade corporal, horror físico, absurdo corporal ou transgressão estética que provoca repulsa/estranhamento são centrais. Violência, sangue ou gore ocasional não bastam. |
+| Histórico | Narrativa fortemente situada em acontecimentos, conflitos, épocas, contextos sociais ou personagens históricos; inclui ficção histórica, filmes de guerra, reconstruções narrativas, memórias e testemunhos de eventos históricos, ainda que os personagens ou a trama sejam ficcionais. Ser antigo, ter estética medieval ou mencionar fatos passados não basta. Obra analítica de estudo sobre o passado pertence a Ciência; não classificar como Histórico apenas pelo assunto estudado. |
+| Mistério | Um enigma, segredo, desaparecimento, investigação ou pergunta desconhecida move a narrativa. Estranheza ou ambiguidade isolada não bastam. |
+| Mitologia | Releitura, adaptação ou inspiração substancial em mitos, lendas, folclores e tradições mitológicas do mundo real, inclusive obras que reinventam esses elementos. Exemplos: *A Canção de Aquiles* (mitos gregos), *Fate/Zero* (figuras lendárias e mitológicas). Panteões e cosmologias inventados, monstros, fantasmas, magia, rituais, deuses fictícios ou terror sobrenatural por si só não justificam o tema. Não aplicar automaticamente a Zelda, Junji Ito ou a qualquer obra de fantasia. Quando a inspiração real for apenas incidental, omita. |
+| Romance | Vínculo amoroso e seu desenvolvimento são o centro ou um dos eixos principais. A existência de um casal, atração ou subtrama amorosa breve não basta. Distinto de Erótico. |
+| Sci-Fi | Ciência ou tecnologia especulativa, futuro, inteligência artificial, biotecnologia, exploração espacial ou outras hipóteses científicas estruturam a ficção. Usar exatamente `Sci-Fi`, não Ficção Científica. Distinto de Ciência (estudo) e Fantasia (magia). |
+| Suspense | Tensão sustentada, antecipação de perigo, ameaça, perseguição ou expectativa de revelação são mecanismos centrais da experiência. Não equivale a Mistério nem Terror, embora possam coexistir. |
+| Terror | Medo, horror, inquietação ou perturbação são efeitos intencionais centrais da obra. Criaturas, violência, suspense ou estética sombria isoladamente não bastam. |
+
+### Regras de aplicação
+
+- Selecione de um a quatro temas manuais realmente representativos; não preencha quatro por obrigação. Se não houver base para uma classificação confiável, omita o campo opcional `themes` em vez de inventar.
+- Priorize o que a obra é e o que ela explora, não todos os elementos que aparecem nela. Um tema exige relevância narrativa, temática, estética ou de experiência, conforme a definição acima.
+- Pesquise a obra individualmente em fontes confiáveis. Use o tema de uma série como referência, nunca como herança automática. Em volumes ainda anunciados ou com sinopse genérica, use somente características centrais confirmadas da série; não invente acontecimentos do volume. Em antologias, considere o conjunto, não um conto isolado.
+- Classifique a coleção independentemente das obras contidas nela. Uma coleção editorial ou de autoria pode reunir temas muito diferentes. Aplique apenas temas que realmente representem o conjunto; cada obra conserva sua classificação individual.
+- Em correção por IDs, altere `themes` somente quando solicitado. Preserve dados pessoais, tags não temáticas e demais metadados. Não substitua escolhas manuais do usuário em operações não relacionadas.
+- Os temas são valores exatos da tabela, em ordem alfabética, sem duplicatas. Os metatemas Curto e Longo são derivados de páginas/minutos, nunca enviados como temas manuais em JSON; ficam por último na apresentação. Não force uma duração desconhecida.
+- Testes de distinção: *Vozes de Tchernóbil* → Histórico, Drama, Existencial (testemunhos e experiência humana, não estudo analítico); um tratado sobre a política da Segunda Guerra Mundial → Ciência (estudo), enquanto um filme centrado nos conflitos daquela guerra → Histórico, com outros temas somente se comprovados; *A Canção de Aquiles* → Mitologia, além de temas pertinentes à narrativa; *The Legend of Zelda* → Ação, Aventura, Fantasia (a cosmologia ficcional não é motivo para Mitologia); *Uzumaki* → Grotesco, Mistério, Terror (não Mitologia).
+
 ## Conferência antes da entrega
 
 - Confira a mídia, a pessoa, a edição, a plataforma e os volumes pedidos. Só pergunte o que mudar a ficha e a pesquisa não resolver. O campo `owner` identifica de quem é a obra. `stock` distingue uma compra de um desejo. Nenhum desses campos registra consumo.

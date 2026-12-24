@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.4.2** chega pelo atualizador de 4.4.1. A 4.3.0 pode atualizar pela cadeia até 4.4.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.4.3** chega pelo atualizador de 4.4.2. A 4.3.0 pode atualizar pela cadeia até 4.4.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.4.3 · 23/12/2026 — Interface do iPad
+
+- Temas nos cartões: toque prolongado em telas de toque e hover com trackpad no iPad; toque breve, rolagem e ações independentes preservados. O hover nativo do computador permanece.
+- iPad: altura dos botões de mídia e seletores alinhada à busca e à navegação, cantos de 5 px e espaçamentos menores entre barras. Painéis estreitos continuam responsivos e o iPhone mantém seu layout.
+- Testes: regressão completa com `node tools/testar-443-regressao.cjs CAMINHO_DO_MAIN_JS` e simulação de toque e geometria com Playwright em `node tools/testar-443-ipad.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.4.2 · 23/12/2026 — Datas de consumo definitivas
 

@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.4.1** chega pelo atualizador de 4.4.0. A 4.3.0 pode atualizar para 4.4.0 e depois 4.4.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.4.2** chega pelo atualizador de 4.4.1. A 4.3.0 pode atualizar pela cadeia até 4.4.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.4.2 · 23/12/2026 — Datas de consumo definitivas
+
+- Migração local e idempotente remove a antiga marcação de data estimada de propriedades e registros de consumo. Cada data existente e todo o restante dos dados permanecem intactos; uma cópia local de recuperação é criada antes da alteração.
+- A importação não gera datas de consumo: datas completas explicitamente fornecidas entram no histórico. Um ano isolado, situação e progresso sem dia são mantidos sem inventar datas.
+- Diagnóstico Preditivo distingue amostras datadas, parciais e sem data, sem categoria de data estimada. A validação cronológica permanece estritamente ordenada; registros prospectivos não são fabricados.
+- Estimativas de duração e datas de lançamento continuam disponíveis. Nenhum dado particular integra o pacote de código.
+- Testes: `node tools/testar-442.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-442-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.4.1 · 23/12/2026 — Cards compactos
 

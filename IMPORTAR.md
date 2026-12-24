@@ -149,9 +149,9 @@ Série, Anime e Minissérie aceitam `seasons` opcional, com temporadas e episód
 
 Consumo opcional por obra • status aceita "pending", "in_progress", "completed", "paused" ou "abandoned". Use progress com {"units":32} em unidades acumuladas. Calcule frações pelo total da edição e arredonde para a unidade mais próxima. Com total conhecido, {"percent":50} também é convertido em unidades. Em jogos, use a porcentagem. É válido concluir sem data ou começar sem progresso exato. rating é um número maior que 0 e até 5. favorite e focus são booleanos, com no máximo um focus verdadeiro. Não deduza consumo de stock, owner ou release.
 
-Datas de consumo • started e finished são datas pessoais em AAAA-MM-DD. Quando só o ano estiver confirmado, use consumedYear como inteiro. Para “consumi este ano”, use status "completed" e o ano local do pedido em consumedYear. Se o relato for parcial, preserve a situação e a posição informadas. Confira o lançamento de cada edição e episódio. O painel aplica a regra de datas e mostra as estimativas na prévia. Nunca invente datas pessoais, horários, sessões ou avaliações.
+Datas de consumo • started e finished são datas pessoais em AAAA-MM-DD. Quando só o ano estiver confirmado, use consumedYear como inteiro. Para “consumi este ano”, use status "completed" e o ano local do pedido em consumedYear. Se o relato for parcial, preserve a situação e a posição informadas. Confira o lançamento de cada edição e episódio. O painel não gera datas pessoais: somente datas completas fornecidas entram no histórico. Um ano isolado é mantido como informação de ano, sem inventar um dia. Nunca invente datas pessoais, horários, sessões ou avaliações.
 
-Histórico opcional • records é uma lista cronológica de até 500 registros fornecidos por obra. Cada registro exige date em AAAA-MM-DD e status. Pode conter time em HH:MM, progress no mesmo formato e text simples. Se só houver situação ou posição atual, omita records. O painel grava o consumo no Histórico normal da obra.
+Histórico opcional • records é uma lista cronológica de até 500 registros fornecidos por obra. Cada registro exige date em AAAA-MM-DD e status. Pode conter time em HH:MM, progress no mesmo formato e text simples. Se só houver situação ou posição atual, omita records. O painel grava no Histórico apenas os registros que têm data pessoal completa fornecida; situação e progresso sem dia permanecem como estado atual.
 
 Capas • procure a frente plana, nítida, em proporção natural, preenchendo a imagem. Confira edição, ISBN, idioma e volume. Prefira uma frente confirmada de outra fonte confiável a um mockup da editora. Evite perspectiva, lombada, contracapa, margens, fundo e publicidade. Nunca gere ou redesenhe a arte. Use coverQuality "front" quando houver conferência visual ou "limited" quando só houver alternativa inadequada. Se não houver imagem utilizável, omita cover e marque "limited" na obra. Para recorte opcional, consulte coverCorners em IMPORTAR.md.
 
@@ -174,9 +174,11 @@ O painel calcula cadastrados, adquiridos e concluídos pelas fichas locais. Toqu
 
 ### Regras de data
 
-1. Datas e registros pessoais têm prioridade. Quando se conhece somente o ano, use `consumedYear`. O painel mantém a conclusão dentro desse ano, depois do início ou no mesmo dia, sem usar dias futuros. Se houver conflito, confira a edição e as datas.
-2. Sem dia pessoal, o painel usa o lançamento da edição a partir de 01/01/2015 quando ele respeita o período informado. Para filmes, prefira a estreia brasileira. Se só houver a estreia original confirmada, avise na conversa. Para obras mais antigas sem ano pessoal, o painel escolhe uma data entre 2015 e 2025. Para lançamento parcial ou fora do ano de consumo, escolhe um dia compatível com os dados disponíveis. Datas calculadas aparecem como estimadas. A posição atual sem data usa o dia local da importação quando compatível.
-3. Para séries, animes e minisséries, conte os episódios a partir da primeira temporada e informe a estreia de cada um quando disponível. Sem registros explícitos, o painel cria um registro por episódio assistido, na ordem das temporadas. Usa as estreias compatíveis e distribui episódios antigos em dias consecutivos, agrupando no mesmo dia se necessário. Só conclua quando todo o conteúdo disponível do recorte estiver completo; não registre episódios anunciados antes de sua chegada. Não inclua especiais ou derivados sem pedido.
+1. Para datas de consumo, use apenas datas pessoais completas (AAAA-MM-DD) expressamente fornecidas em `started`, `finished` ou `records[].date`. Nunca transforme lançamento ou dia de cadastro em data de consumo.
+2. Se somente o ano for conhecido, `consumedYear` continua aceito como ano informado. Situação, avaliação e progresso são preservados sem fabricar um dia. Se nem o ano for conhecido, omita-o. Não existe mais a opção de data de consumo estimada.
+3. Para séries, animes e minisséries, um registro com data explícita pode informar progresso acumulado, sem criar um registro por episódio com datas inventadas. Não registre episódios ainda não lançados.
+4. A disponibilidade e a consistência de datas continuam sendo verificadas. Datas de lançamento (ano, mês ou dia) e estimativas de duração audiovisual são independentes e permanecem intactas.
+
 
 ### Escolha da capa
 

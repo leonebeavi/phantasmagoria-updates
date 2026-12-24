@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.4.5** chega pelo atualizador de 4.4.4. A 4.3.0 pode atualizar pela cadeia até 4.4.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.4.6** chega pelo atualizador de 4.4.5. A 4.3.0 pode atualizar pela cadeia até 4.4.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.4.6 · 24/12/2026 — Restaurar Aba
+
+- Restaurar Tudo passa a se chamar Restaurar Aba. Somente a aba selecionada em Configurar Aba tem suas preferências, mídias, combinações e filtros restaurados. A confirmação identifica a aba.
+- As outras abas, temas, afinidades, identidade e registros pessoais ficam intactos. Cancelamento e falha de salvamento preservam as configurações.
+- Teste: `node tools/testar-446-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.4.5 · 24/12/2026 — Ordenação e alinhamento
 

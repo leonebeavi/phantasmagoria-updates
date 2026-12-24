@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.4.6** chega pelo atualizador de 4.4.5. A 4.3.0 pode atualizar pela cadeia até 4.4.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.4.7** chega pelo atualizador de 4.4.6. A 4.3.0 pode atualizar pela cadeia até 4.4.7. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.4.7 · 24/12/2026 — Guia de Estrelinhas
+
+- Seção informativa no Início, antes de Atualizações Recentes: dez notas de 0.5 a 5.0 e descrições de satisfação com a experiência. Até duas obras pessoais clicáveis por nota exata; avaliações com data de registro têm prioridade, sem uso de data de edição da ficha. Obras históricas podem usar a data de término conhecida como fallback. Preferência independente dos Ecos em Sistema → Preferências → Início.
+- Autores usa Melhor Avaliação por padrão; Favoritos Primeiro e as demais ordenações personalizadas permanecem disponíveis.
+- A importação registra o instante de uma nova avaliação separadamente da data de consumo, sem alterar a afinidade prospectiva. Nenhuma avaliação existente é modificada.
+- Teste: `node tools/testar-447-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.4.6 · 24/12/2026 — Restaurar Aba
 

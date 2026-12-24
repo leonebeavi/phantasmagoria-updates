@@ -47,6 +47,28 @@ Os corações de autoria são calculados automaticamente pelas avaliações das 
 - As fichas existentes adotam a classificação efetiva sem uma migração destrutiva. O Diagnóstico aponta coleções automáticas compartilhadas com temas locais divergentes. Revise a coleção e confirme seu modo. Somente a coleção pode receber correções temáticas enquanto compartilhar temas.
 - Desde a versão 3.5, somente coleções com composição de sequência são agregadas como uma amostra de afinidade, evitando multiplicação de evidência pela quantidade de volumes. Obras independentes contribuem individualmente.
 
+## Phantasmagoria 4.4 — duração audiovisual inteligente
+
+O esquema permanece **phantasmagoria/1**. Pacotes anteriores funcionam; durationMinutes e durationEstimated continuam aceitos como total manual de obras episódicas e duração de obras não episódicas. O total manual não substitui um cálculo integral por episódios.
+
+Campos opcionais para Série, Minissérie e Anime:
+- episodeDurationMinutes: inteiro positivo em minutos, padrão da obra.
+- episodeDurationEstimated: booleano opcional, verdadeiro para duração típica/aproximada.
+- episodePublication: ongoing (em lançamento), ended (encerrada no escopo desta ficha), unknown (extensão final desconhecida). Omita para decisão automática com base nas temporadas e datas.
+- durationUnknown: booleano opcional para duração legitimamente desconhecida, também permitido nos demais formatos temporais.
+- Em cada objeto de seasons, episodeDurationMinutes e episodeDurationEstimated são o padrão daquela temporada.
+- Em cada objeto de episodes, durationMinutes e durationEstimated são a duração individual.
+
+Exemplo de metadados dentro de uma obra (fragmento, não um pacote completo):
+
+    {"episodeDurationMinutes":24,"episodeDurationEstimated":true,"episodePublication":"ongoing","seasons":[{"number":1,"total":12,"episodeDurationMinutes":23,"episodeDurationEstimated":true,"episodes":[{"number":1,"durationMinutes":47,"durationEstimated":false}]}]}
+
+A precedência é episódio > temporada > obra. A duração prevista corresponde aos episódios cadastrados/anunciados, não ao número hipotético de episódios ainda não anunciados; o total integral requer escopo encerrado. A disponibilidade é derivada das datas/status e do consumo, sem imputar lançamentos de episódios sem informação. Valores aproximados propagam a indicação de estimativa; somas incompletas são parciais.
+
+Nas correções via fixes[].set, os campos de duração só são preenchidos quando solicitados e compatíveis com o formato. Use seasons com números explícitos, incluindo apenas os episódios pertinentes. O preenchimento normal não substitui valores existentes; alterações direcionadas devem usar o identificador de substituição fornecido pela interface e replace: true. Não altere histórico, status de consumo, avaliações ou datas pessoais. Não envie mapas internos, duração calculada nem metatemas Curto/Longo. Não divida um total anterior para criar durações confirmadas.
+
+O validador local usa a mesma implementação do importador. A partir da raiz do vault, execute node Sistema/Ferramentas/validar-importacao.cjs arquivo.json (Node.js). Também aceita o caminho do main.js como segundo argumento. A prévia do plugin confere campos, identidade e conflitos.
+
 ## Novidades da versão 3.0.0 (histórico)
 
 O esquema continua sendo `phantasmagoria/1`. Pacotes anteriores continuam válidos. Campos opcionais novos:

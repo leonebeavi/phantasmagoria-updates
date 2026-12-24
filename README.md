@@ -1,6 +1,20 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.3.0** chega pelo instalador da 4.2.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.4.1** chega pelo atualizador de 4.4.0. A 4.3.0 pode atualizar para 4.4.0 e depois 4.4.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.4.1 · 23/12/2026 — Cards compactos
+
+- Retirada da duração dos cards de Continuar no Início. Temporada, progresso e porcentagem permanecem.
+- Os cálculos audiovisuais, fichas e estatísticas não mudam.
+
+## 4.4.0 · 23/12/2026 — Duração audiovisual inteligente
+
+- Duração por episódio, temporada e obra, com precedência nessa ordem.
+- Total, previsto, disponível, consumido e restante; precisão confirmada, estimada, parcial ou desconhecida.
+- Metatemas Curto e Longo preservam os limites originais e usam duração derivada. Obras abertas não recebem Curto definitivo; Longo requer ultrapassar o limite pela extensão conhecida.
+- Diagnóstico, importador e esquema phantasmagoria/1 aceitam correções granulares; os antigos totais manuais continuam compatíveis.
+- O canal de atualizações distribui exclusivamente código e documentação. Migrações de dados particulares, títulos e metadados corrigidos não são distribuídas pelo GitHub.
+- Testes: `node tools/testar-440.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-441-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.3.0 · 23/12/2026 — Mídias
 

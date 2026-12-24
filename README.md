@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.4.9** chega pelo atualizador de 4.4.8. A 4.3.0 pode atualizar pela cadeia até 4.4.9. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.4.10** chega pelo atualizador de 4.4.9. A 4.3.0 pode atualizar pela cadeia até 4.4.10. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.4.10 · 24/12/2026 — Hover do Guia de Estrelinhas
+
+- Dica única com o nome da obra, mantendo a acessibilidade e suporte de toque prolongado no iPad.
+- Hover do card inteiro com brilho glass, realce da borda e ampliação discreta. O balanço das capas continua independente e as animações respeitam a preferência por movimento reduzido.
+- Teste: `node tools/testar-4410-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.4.9 · 24/12/2026 — Refinamento do Guia de Estrelinhas
 

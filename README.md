@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.4.13** chega pelo atualizador de 4.4.12. A 4.3.0 pode atualizar pela cadeia até 4.4.13. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.5.0** chega pelo atualizador de 4.4.13. A 4.3.0 pode atualizar pela cadeia até 4.5.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.5.0 · 24/12/2026 — Histórico editável
+
+- Conclusões, abandonos e progresso já registrados ganham uma entrada datada quando falta o histórico. Prioridade para datas pessoais informadas; na falta delas, lançamento de 2015 em diante, ou uma data entre 2015 e 2025 para lançamentos anteriores. Datas atribuídas são registros comuns e editáveis.
+- Avaliações de obras e temporadas, inclusive alterações e remoções, passam a constituir eventos próprios, com edição de data, hora, notas e exclusão no Histórico. Não contam como sessões de consumo.
+- Sistema → Diagnóstico → Corrigir Históricos permite conferir e aplicar a correção explícita dos registros existentes. É possível desfazer pelo histórico de importação em lote. Nenhuma correção em massa ocorre ao instalar a atualização.
+- Teste: `node tools/testar-450-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.4.13 · 24/12/2026 — Exemplos de coleções serializadas
 

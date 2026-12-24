@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.5.1** chega pelo atualizador de 4.5.0. A 4.3.0 pode atualizar pela cadeia até 4.5.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.5.2** chega pelo atualizador de 4.5.1. A 4.3.0 pode atualizar pela cadeia até 4.5.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.5.2 · 24/12/2026 — Alinhamento dos eventos e acesso à Cronologia
+
+- Ícones, textos, estrelas, datas, horários e controles dos cards alinhados pelo centro vertical no Histórico, Cronologia e Atualizações Recentes. Layout compacto e quebra de linha apenas quando necessária.
+- Ver Mais em Atualizações Recentes abre diretamente a aba Cronologia; não expande o painel do Início.
+- Teste: `node tools/testar-452-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.5.1 · 24/12/2026 — Histórico e Cronologia compactos
 

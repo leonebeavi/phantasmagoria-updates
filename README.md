@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.4.8** chega pelo atualizador de 4.4.7. A 4.3.0 pode atualizar pela cadeia até 4.4.8. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.4.9** chega pelo atualizador de 4.4.8. A 4.3.0 pode atualizar pela cadeia até 4.4.9. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.4.9 · 24/12/2026 — Refinamento do Guia de Estrelinhas
+
+- Estrelas usam o preenchimento padrão das avaliações; rótulos coloridos ficam imediatamente depois das estrelas. Cards reutilizam a paleta original das afinidades (verde, verde-claro, amarelo e vermelho) em faixas próprias da escala de notas.
+- Capas maiores e cards um pouco mais altos. Capas permanecem à direita, inclusive quando há somente uma obra. Hover com título da obra e balanço padrão das capas.
+- Critérios, exemplos, preferências e dados pessoais preservados.
+- Teste: `node tools/testar-449-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.4.8 · 24/12/2026 — Guia de Estrelinhas compacto
 

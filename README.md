@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.5.0** chega pelo atualizador de 4.4.13. A 4.3.0 pode atualizar pela cadeia até 4.5.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.5.1** chega pelo atualizador de 4.5.0. A 4.3.0 pode atualizar pela cadeia até 4.5.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.5.1 · 24/12/2026 — Histórico e Cronologia compactos
+
+- Registros de avaliação em uma faixa com destaque dourado, estrelas preenchidas no padrão habitual, indicação de temporada e seta quando a nota muda ou é removida.
+- Editor de avaliação com data e hora lado a lado, notas em cartões adaptáveis e ação de exclusão separada.
+- Na Cronologia, título, situação, progresso e comentários curtos compartilham a linha disponível; o horário permanece à direita. A repetição automática de episódios assistidos é omitida apenas na apresentação, sem esconder desmarcações, ações distintas ou comentários pessoais.
+- Teste: `node tools/testar-451-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.5.0 · 24/12/2026 — Histórico editável
 

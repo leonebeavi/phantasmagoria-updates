@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.4.11** chega pelo atualizador de 4.4.10. A 4.3.0 pode atualizar pela cadeia até 4.4.11. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.4.12** chega pelo atualizador de 4.4.11. A 4.3.0 pode atualizar pela cadeia até 4.4.12. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.4.12 · 24/12/2026 — Alinhamento do Guia de Estrelinhas
+
+- Ponto separador circular de 4 px, espaçamento simétrico de 6 px e alinhamento vertical refinado das estrelas e dos rótulos.
+- Teste: `node tools/testar-4412-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.4.11 · 24/12/2026 — Rótulo do Guia de Estrelinhas
 

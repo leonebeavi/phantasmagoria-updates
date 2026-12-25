@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.5.3** chega pelo atualizador de 4.5.2. A 4.3.0 pode atualizar pela cadeia até 4.5.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.5.4** chega pelo atualizador de 4.5.3. A 4.3.0 pode atualizar pela cadeia até 4.5.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.5.4 · 24/12/2026 — Prioridade ao título exato na busca
+
+- Na Estante, a correspondência exata do título tem precedência sobre correspondências parciais ou em outros metadados, independentemente da ordenação escolhida. A ordem selecionada permanece entre resultados de mesma prioridade e quando não há busca.
+- A busca continua respeitando filtros e agrupamento de coleções; membros filtrados não promovem seu grupo.
+- Teste: `node tools/testar-454-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.5.3 · 24/12/2026 — Três capas no Guia de Estrelinhas
 

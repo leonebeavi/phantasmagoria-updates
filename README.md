@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.2.0** chega pelo atualizador de 5.1.0. A 4.3.0 pode atualizar pela cadeia até 5.2.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.2.1** chega pelo atualizador de 5.2.0. A 4.3.0 pode atualizar pela cadeia até 5.2.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.2.1 · 26/12/2026 — Atalhos da obra e seções com conteúdo
+
+A barra da obra traz **Resenha** (pena), **Anotar** (bloco de notas) e **Registrar** (lista com sinal de mais). Os atalhos permitem criar o primeiro item mesmo quando a seção ainda está oculta. Em painéis estreitos, ficam apenas os ícones. O mesmo símbolo de registro aparece no Histórico e nas temporadas.
+
+Resenha e Anotações aparecem quando há conteúdo. Histórico aparece com registros, avaliações ou datas de início e conclusão. Uma temporada provisória vazia fica oculta. Temporadas anunciadas continuam visíveis. Para adicionar ou buscar temporadas, abra **Editar Ficha → Ações da obra**.
+
+Regressão com dados sintéticos em `node tools/testar-521-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 5.2.0 · 26/12/2026 — Página única da obra
 

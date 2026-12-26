@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.5** chega pelo atualizador de 5.5.4. A 4.3.0 pode atualizar pela cadeia até 5.5.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.6** chega pelo atualizador de 5.5.5. A 4.3.0 pode atualizar pela cadeia até 5.5.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.6 · 26/12/2026 — Consulta de lançamentos
+
+- A consulta continua sob demanda. Enquanto o plugin estiver carregado, a fila aguarda a conexão e o retorno ao aplicativo. Pausar continua exigindo Retomar.
+- Falhas isoladas têm uma segunda tentativa. A fila processa outras mídias durante limites temporários de serviço. Se o bloqueio persistir por três respostas consecutivas, a mídia afetada fica disponível para Retomar. A contagem de verificadas exclui falhas.
+- Testes em tools/testar-556-regressao.cjs incluem perda de conexão, janela oculta, pausa manual, erro de gravação, bloqueio temporário e retomada seletiva em lote simulado.
 
 ## 5.5.5 · 26/12/2026 — Cadastro de cinema
 

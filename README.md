@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.7.2** chega pelo atualizador de 5.7.1. A 4.3.0 pode atualizar pela cadeia até 5.7.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.7.3** chega pelo atualizador de 5.7.2. A 4.3.0 pode atualizar pela cadeia até 5.7.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.7.3 · 26/12/2026 — Comprar e recortes transparentes
+
+- Comprar reserva no máximo uma vaga para LEGO e uma para Figures, inclusive em Ver Mais e com os dois perfis ativos. Filtros, adiamentos e rodízio continuam valendo. A Wishlist completa permanece na Estante.
+- Recortar preserva a transparência das capas em PNG. Fundo Desfocado continua disponível. Para corrigir um recorte antigo, abra Recortar e salve novamente a partir do original preservado. Sem original transparente, reimporte a imagem.
 
 ## 5.7.2 · 26/12/2026 — Apresentação e rodízio em Outros
 

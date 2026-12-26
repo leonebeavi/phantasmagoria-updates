@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.7.3** chega pelo atualizador de 5.7.2. A 4.3.0 pode atualizar pela cadeia até 5.7.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.7.4** chega pelo atualizador de 5.7.3. A 4.3.0 pode atualizar pela cadeia até 5.7.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.7.4 · 26/12/2026 — Pilhas de colecionáveis
+
+- Estante e Coleções voltam a exibir a pilha de LEGO e Figures. Até duas imagens ficam atrás do produto principal, com transparência e sem moldura adicional.
+- Para refazer um recorte com fundo escuro, use Editar Obra → Recortar e salve a partir do original transparente.
 
 ## 5.7.3 · 26/12/2026 — Comprar e recortes transparentes
 

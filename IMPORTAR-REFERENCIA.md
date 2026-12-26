@@ -1,4 +1,4 @@
-# Phantasmagoria 5.6.1 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria 5.6.2 · Referência de campos e protocolo phantasmagoria/1
 
 ## Cinema · estreia no Brasil
 

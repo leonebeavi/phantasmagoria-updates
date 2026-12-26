@@ -39,3 +39,5 @@ Referências técnicas consultadas em [Open Library](https://openlibrary.org/dev
 ## Datas de impressos · 5.6.1
 
 No Diagnóstico, a coincidência de ISBN sozinha não confirma uma antecipação. Google Books, Open Library e BrasilAPI podem fornecer dados bibliográficos anteriores à disponibilidade comercial. Para edições com ISBN, descarte sugestões com menor precisão e datas passadas desses agregadores quando a ficha tiver lançamento futuro. A verificação vale na consulta e ao exibir alertas em cache.
+
+Na 5.6.2, a divergência entre anos passados de impressos com ISBN exige revisão manual para distinguir edições e datas de primeira publicação.

@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.6.1** chega pelo atualizador de 5.6.0. A 4.3.0 pode atualizar pela cadeia até 5.6.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.6.2** chega pelo atualizador de 5.6.1. A 4.3.0 pode atualizar pela cadeia até 5.6.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.6.2 · 26/12/2026 — Alertas de datas
+
+- O cabeçalho reúne título, atalhos e fonte. As datas ficam em linha própria. Em telas estreitas, as decisões ficam juntas abaixo da comparação.
+- Datas passadas conflitantes aparecem como divergências. Para impressos com ISBN, mudanças entre anos passados diferentes exigem revisão da edição e ficam fora da resolução automática em lote. O refinamento de uma data dentro do mesmo período continua disponível.
+- Testes em tools/testar-562-regressao.cjs incluem a estrutura dos cartões, comparação de anos e preservação das fichas.
 
 ## 5.6.1 · 26/12/2026 — Manter minha data
 

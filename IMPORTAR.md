@@ -1,4 +1,4 @@
-# Phantasmagoria 5.6.4 · Importar e corrigir
+# Phantasmagoria 5.6.5 · Importar e corrigir
 
 **Impressos** — Use em `release` somente a data da edição cadastrada. Verifique ISBN, editora, volume, idioma e, se disponível, paginação. Preserve o período já cadastrado ao aumentar a precisão. Nunca use a primeira publicação da obra ou outra edição para preencher lacunas. Sem confirmação, omita a data em cadastros e preserve a existente em correções.
 

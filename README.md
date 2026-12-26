@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.6.4** chega pelo atualizador de 5.6.3. A 4.3.0 pode atualizar pela cadeia até 5.6.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.6.5** chega pelo atualizador de 5.6.4. A 4.3.0 pode atualizar pela cadeia até 5.6.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.6.5 · 26/12/2026 — Progresso das consultas de lançamento
+
+- Para impressos e filmes, uma resposta válida sem data segura encerra a pesquisa da ficha mesmo quando outro catálogo falha. Os critérios de edição e estreia brasileira continuam valendo.
+- Se todas as fontes falharem, a consulta repete falhas temporárias automaticamente. Erros permanentes ficam como indisponíveis, sem receber confirmação. Retomar consulta as pendências.
+- O painel indica a tentativa em andamento e evita gravar repetidamente a mesma falha.
 
 ## 5.6.4 · 26/12/2026 — Recuperação de datas e contadores
 

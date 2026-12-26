@@ -45,3 +45,9 @@ Sem data cadastrada, a pesquisa online de lançamentos aceita a editora ou a mes
 ## Recuperação local · 5.6.4
 
 O Diagnóstico procura registros anteriores de Google Books, BrasilAPI e Open Library com o ISBN da obra. Reconstrói a chave usada na época com a data anterior e exige correspondência única. A restauração depende desses registros locais. Uma consulta externa não reconstrói a data que estava na ficha.
+
+## Datas de Lançamento · 5.6.5
+
+Impressos e cinema aceitam um retorno válido sem correspondência, inclusive HTTP 404 ou 410, como busca sem data segura quando outro serviço falha e nenhuma data atende aos critérios. Essa categoria faz parte do total consultado. A ficha permanece intacta.
+
+Sem resposta conclusiva, HTTP 408, 425, 429, falhas de rede e erros 5xx continuam na fila com retomada automática e respeito ao prazo da fonte. Outros erros de cliente 4xx e erros de interpretação de JSON deixam o item indisponível nesta rodada. Retomar inclui esses itens sem repetir resultados ainda válidos.

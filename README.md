@@ -1,6 +1,26 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.0.4** chega pelo atualizador de 5.0.3. A 4.3.0 pode atualizar pela cadeia até 5.0.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.1.0** chega pelo atualizador de 5.0.4. A 4.3.0 pode atualizar pela cadeia até 5.1.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.1.0 · 26/12/2026 — Ações nas fichas e contraste
+
+Abra a ficha existente e use o ícone de ajustes ao lado do título. As ações ficam recolhidas no próprio editor. Consultas usam a versão salva. Salve as mudanças antes de abrir outra edição. A instalação não altera fichas.
+
+| O que a revisão da 5.0.4 encontrou | Como acessar na 5.1 |
+| --- | --- |
+| Opções da Estante herdavam texto claro sem definir o fundo do menu aberto | Seletores do painel e dos editores têm cores próprias para opções, grupos, seleção e itens desabilitados. Respeitam os modos claro, escuro e de cores forçadas |
+| Afinidade detalhada dependia da nota em Recomendado | Editar Ficha → Ações da obra → Detalhes da afinidade |
+| Duração audiovisual e publicação exigiam reconhecer valores clicáveis | Ações da obra → Duração audiovisual em séries e animes. Ações da coleção → Publicação e consumo, inclusive sem contador |
+| Foco e adiamentos eram gerenciados no Início | Na obra é possível fixar o foco, voltar ao automático e reativar os adiamentos daquela obra por fila |
+| Correções direcionadas exigiam localizar a ficha no Registro Rápido | Corrigir metadados abre a seleção da ficha atual pelo caminho. Dados pessoais e datas permite revisar só aquela obra. O fluxo em lote continua disponível |
+| Título de registro vazio ficava escondido | Registrar Progresso mostra Título Opcional, Revisita e Fixar Registro |
+| Meias estrelas e pesos exigiam precisão no toque ou teclado | Seletor de notas e ajuste por toque nos pesos de afinidade, mantendo o total de 100% |
+| Links de compra dependiam de Wishlist e vários controles usavam só ícones | Links de Compra disponíveis nas mídias com acervo. Perfis e controles de capa, retrato e logotipo ganham texto |
+| Desfazer de lotes antigos dependia da paleta | Registro Rápido distingue o lote antigo da última importação por pacote, priorizando recuperação em caso de interrupção |
+
+Os atalhos existentes permanecem disponíveis. Pressionar o cartão para ver temas continua opcional, pois a ficha já mostra os temas. Os pesos e o algoritmo de afinidade permanecem iguais. Não há novo menu global.
+
+Regressão com dados sintéticos em `node tools/testar-510-regressao.cjs CAMINHO_DO_MAIN_JS`. A suíte usa o simulador de Obsidian da versão 4.6.0 e verifica o contraste declarado em CSS. Para conferir o menu nativo no desktop, abra Estante → Jogos → ordenação e teste os dois temas, foco de teclado e troca de seleção. No iPad, confira os seletores e ações por toque.
 
 ## 5.0.4 · 26/12/2026 — Datas automáticas de consumo
 

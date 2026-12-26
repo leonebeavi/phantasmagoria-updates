@@ -1,4 +1,4 @@
-# Phantasmagoria 5.0.4 · Importar e corrigir
+# Phantasmagoria 5.1.0 · Importar e corrigir
 
 Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagoria/2` para lotes repetitivos. O formato `phantasmagoria/1` continua aceito e é necessário para as operações sem equivalente compacto. Versões 4.x usam /1. Consulte somente a seção aplicável da [referência normativa](IMPORTAR-REFERENCIA.md) para os campos, valores e exceções de cada operação.
 
@@ -45,6 +45,8 @@ Na prévia, o catálogo local pode completar lacunas de edições lançadas comp
 ### fix · 1 a 500 correções
 
 Em Corrigir Fichas use os IDs exatos do pedido e columns igual a `["id","source","set"]`. Cada linha equivale a um fix de /1. Use `"defaults":{"replace":true}` apenas se todas as substituições foram solicitadas. Respeite fields. Nunca use ref curta no lugar de id. Para novos dados pessoais use edit ou personal de /1.
+
+Para uma única ficha salva, use Ações da obra ou Ações da coleção → Corrigir metadados. Dados pessoais e datas abre a edição pessoal da obra. Para vários itens use Registro Rápido → Corrigir Fichas. O formato dos pacotes permanece igual.
 
 ## Temas e diagnóstico
 

@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.1** chega pelo atualizador de 5.8.0. A 4.3.0 pode atualizar pela cadeia até 5.8.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.2** chega pelo atualizador de 5.8.1. A 4.3.0 pode atualizar pela cadeia até 5.8.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.2 · 26/12/2026 — Afinidade no Início
+
+- O seletor de mídias do Oráculo, Continuar, Comprar e Lançamentos permite combinar Muito Alta, Alta, Moderada e Baixa. As faixas usam a mesma pontuação do Recomendado.
+- A contagem acompanha a seleção, inclusive os temas ativos. Aplicar guarda os filtros de cada seção separadamente. Todas limpa apenas a seleção de afinidade.
+- No Oráculo, as pendentes têm prioridade entre as obras que atendem aos filtros. Em Comprar, uma sugestão isolada também aparece quando há filtro de afinidade.
+- LEGO e Figures continuam disponíveis em Todas, sem receber uma afinidade cultural.
 
 ## 5.8.1 · 26/12/2026 — Paginação do PDF
 

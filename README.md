@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.2** chega pelo atualizador de 5.5.1. A 4.3.0 pode atualizar pela cadeia até 5.5.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.3** chega pelo atualizador de 5.5.2. A 4.3.0 pode atualizar pela cadeia até 5.5.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.3 · 26/12/2026 — Dicas de interface
+
+O Diagnóstico deixa de repetir as ações ao passar o mouse. Consultar, Pausar e Retomar mantêm a identificação da respectiva consulta para leitores de tela. Os atalhos das obras, Ver Mais, Links, seletores de temporada e episódio e controles de avaliação também dispensam dicas redundantes.
+
+Permanecem as informações complementares, como o título da obra no Guia de Estrelinhas, duração de episódios, quantidade de episódios avaliados e o motivo do bloqueio de perfil. A alteração é local aos controles do Phantasmagoria.
+
+Regressão com `node tools/testar-553-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0.
 
 ## 5.5.2 · 26/12/2026 — Revisão das fontes de pesquisa
 

@@ -1,10 +1,12 @@
-# Phantasmagoria 5.0.1 · Importar e corrigir
+# Phantasmagoria 5.0.3 · Importar e corrigir
 
 Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagoria/2` para lotes repetitivos. O formato `phantasmagoria/1` continua aceito e é necessário para as operações sem equivalente compacto. Versões 4.x usam /1. Consulte somente a seção aplicável da [referência normativa](IMPORTAR-REFERENCIA.md) para os campos, valores e exceções de cada operação.
 
 ## Projeto
 
 Em Exportar Acervo → Projeto, `phantasmagoria/index/2` contém os nomes das colunas em works e collections e as linhas em profiles.me e profiles.partner. Mantenha os perfis separados. É um índice de consulta privado. Não o devolva como pacote de alterações. Para conferir episódios ou o histórico use os registros detalhados disponíveis no vault. Ao responder, devolva apenas as mudanças solicitadas. Evite transcrever pesquisas, imagens e versões intermediárias.
+
+A exportação consulta o Histórico para started e finished. Leia consumedYear como ano, sem criar um dia. Em add, informe consumedYear se só souber o ano. Sem data pessoal, omita a data. Uma nota geral não se propaga a temporadas nem altera o consumo. Preserve as notas de temporada existentes.
 
 ## Tabela /2
 

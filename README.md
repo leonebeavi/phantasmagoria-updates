@@ -1,6 +1,29 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.1.0** chega pelo atualizador de 5.0.4. A 4.3.0 pode atualizar pela cadeia até 5.1.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.2.0** chega pelo atualizador de 5.1.0. A 4.3.0 pode atualizar pela cadeia até 5.2.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.2.0 · 26/12/2026 — Página única da obra
+
+A ficha abre com capa, autoria, temas, indicadores e sinopse. As temporadas continuam disponíveis para séries e animes. Resenha, Histórico e Anotações aparecem em sequência, com os divisores usados no Início. A pena abre a resenha. Use o sinal de mais do Histórico para registrar progresso e o de Anotações para escrever ou guardar uma citação.
+
+O Histórico começa com cinco registros, respeitando os fixados. Anotações começa com três itens. **Ver Mais** acrescenta até dez registros ou seis anotações de cada vez. Textos longos têm **Ler mais**. A Cronologia leva ao evento correspondente mesmo fora da primeira página.
+
+### Revisão visual
+
+| Área | Mudança |
+| --- | --- |
+| Obra | A página reúne as antigas abas. A capa fica acima dos dados em painéis estreitos. |
+| Editar obra ou coleção | Ficha e Ações dividem o mesmo editor. Alternar entre elas mantém o rascunho. Ações que abrem outro editor exigem salvar ou descartar alterações antes. |
+| Capa e retrato | Barra compacta de ícones com nomes acessíveis. |
+| Avaliação | A metade esquerda da estrela vale meia estrela e a direita vale a inteira. As setas ajustam em passos de 0.5. Use × para limpar. O histórico separa a nota anterior da registrada em duas linhas. |
+| Afinidades | O modo Manual mantém a barra e os quatro percentuais. Os botões adicionais de ajuste foram removidos. |
+| Registro Rápido | Copiar Pedido e Abrir JSON ficam juntos. Correções e exclusões ocupam outra linha. Recuperação, rascunho e desfazer aparecem quando disponíveis. |
+
+A atualização preserva o protocolo de importação, os pesos salvos e as regras de consumo. O instalador não exige migração de fichas.
+
+### Verificação
+
+Execute `node tools/testar-520-regressao.cjs CAMINHO_DO_MAIN_JS` com a versão 5.2.0. A suíte usa fichas sintéticas e o simulador de Obsidian de 4.6.0. Para conferir a interface em dispositivo, abra uma obra com resenha, mais de cinco eventos e mais de três anotações. Expanda cada seção, abra um evento antigo pela Cronologia e teste a edição de meia estrela. Verifique o editor em painel estreito e a barra de afinidade por toque ou teclado.
 
 ## 5.1.0 · 26/12/2026 — Ações nas fichas e contraste
 

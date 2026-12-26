@@ -1,6 +1,38 @@
-# Phantasmagoria 5.7.0 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria 5.7.1 · Referência de campos e protocolo phantasmagoria/1
 
 **Impressos** — Use em `release` somente a data da edição cadastrada. Verifique ISBN, editora, volume, idioma e, se disponível, paginação. Preserve o período já cadastrado ao aumentar a precisão. Nunca use a primeira publicação da obra ou outra edição para preencher lacunas. Sem confirmação, omita a data em cadastros e preserve a existente em correções.
+
+## Links de Compra
+
+Em obras com acervo, `asin` (texto de 10 letras ou dígitos) e `shopLinks639` (lista de URLs HTTPS públicas diretas) são opcionais em works/add, personal/edit e fixes/fix. Confira produto, edição e variante. Nunca converta productCode em ASIN. Cadastro e edição acrescentam links sem apagar os anteriores. Para substituir, use Corrigir Fichas com ID autorizado, `replace:true` e lista final completa. 
+
+Desde a 5.7.1, use esses campos apenas em obras com Tenho e Wishlist, inclusive jogos, impressos, LEGO e Figures. Omita ambos se não houver comprovação. Não são requisitos do Diagnóstico. A checagem local confere o formato dos dados e não verifica anúncios pela internet.
+
+- Use o ASIN exato da edição comercializada no Brasil. As letras são normalizadas para maiúsculas. Se enviar ASIN e links diretos da Amazon BR juntos, um deles deve corresponder ao ASIN. Uma nova ficha com um único ASIN inequívoco nos links da Amazon BR pode preenchê-lo automaticamente.
+- Envie uma lista não vazia de páginas de produto, uma URL por elemento. Evite encurtadores. Omita buscas, redirecionamentos, endereços internos, tokens e dados de sessão. O painel reconhece URLs da Amazon Brasil com /dp/, /gp/product/ e /gp/aw/d/, remove rastreamento conhecido e elimina repetições. Preserve parâmetros de edição, variante e oferta relevantes. Outras lojas podem coexistir.
+- Em works/add e personal/edit use apenas dados confirmados e complementares. No segundo caso, identifique uma obra por operação ou linha. ASIN e links são valores a gravar. Identifique a ficha por referência ou título e edição. Não altere notas ou consumo para registrar lojas.
+- Em fixes/fix, use o ID de Corrigir Fichas e apenas os campos solicitados. A substituição autorizada de shopLinks639 troca a lista inteira. Inclua todos os links que devem permanecer. Corrigir apenas asin preserva os links cadastrados, inclusive a prioridade do anúncio direto. Confira a prévia e use Desfazer Última Importação quando necessário.
+- No índice privado, leia as colunas pelo nome. As colunas finais asin e shopLinks639 aceitam nulo na ausência de dados. Não reimporte o índice.
+
+Os exemplos são fictícios e servem para validar a estrutura. Os identificadores e URLs ilustrativos não comprovam anúncios. Nunca os copie para fichas reais.
+
+### LEGO em /1 com duas lojas
+
+```json
+{"schema":"phantasmagoria/1","authors":[{"id":"fab","title":"Fábrica Modelo","organization":true,"source":"https://example.org/empresa","country":"Brasil","portraitUnavailable":true,"summary":"Empresa fictícia que produz miniaturas e modelos de exposição."}],"collections":[{"id":"linha","title":"Jardim Modelo","format":"LEGO","owner":"me","authors":["fab"],"source":"https://example.org/linha","summary":"Coleção fictícia de modelos de plantas em peças de encaixe."}],"works":[{"title":"Flor Modelo","format":"LEGO","authors":["fab"],"collection":"linha","volume":1,"productCode":"00123","total":608,"owner":"me","stock":"owned","release":"2025","coverQuality":"limited","source":"https://example.org/flor","summary":"Modelo fictício de uma flor branca em vaso de exposição.","asin":"B0TEST0001","shopLinks639":["https://www.amazon.com.br/dp/B0TEST0001","https://shop.example.org/flor?variant=01"]}]}
+```
+
+### Figures em /2 com extração do ASIN
+
+```json
+{"schema":"phantasmagoria/2","op":"add","authors":[{"id":"fab","title":"Fábrica Modelo","organization":true,"source":"https://example.org/empresa","country":"Brasil","portraitUnavailable":true,"summary":"Empresa fictícia que produz miniaturas e modelos de exposição."}],"defaults":{"format":"Figures","owner":"me","authors":["fab"],"stock":"wishlist","release":"2025","coverQuality":"limited"},"columns":["title","productCode","summary","source","shopLinks639"],"rows":[["Lua Modelo","00-A/3","Miniatura fictícia de uma lua crescente sobre uma base.","https://example.org/lua",["https://www.amazon.com.br/dp/B0TEST0002"]],["Sol Modelo","00-B/4","Miniatura fictícia de um sol com raios em relevo.","https://example.org/sol",["https://www.amazon.com.br/dp/B0TEST0003"]]]}
+```
+
+### Livro existente em /2 com edição identificada
+
+```json
+{"schema":"phantasmagoria/2","op":"edit","owner":"me","format":"Livro","columns":["title","publisher","language","asin","shopLinks639"],"rows":[["Livro Modelo","Editora Modelo","pt","B0TEST0004",["https://shop.example.org/livro?edicao=2"]]]}
+```
 
 ## LEGO e Figures
 
@@ -329,7 +361,7 @@ O mesmo aplicativo valida e pré-visualiza correções pessoais vindas do JSON o
 
 - Cada operação tem `target` (tipo `kind: "work" | "collection"`, título local exato `title`, `format`, dono atual `owner: "me" | "partner"`). Use o ID de 64 caracteres do pedido sempre que possível. Opcionalmente identifique `publisher`, `language`, `release`, e em obras `isbn` e `volume`. O importador exige uma única correspondência. Coleções sem formato definido usam o formato comum dos componentes, ou `mixed` quando misturados.
 - Sem `select`, todos os componentes da coleção são selecionados. `select.range: [12,24]` inclui ambas as posições e exige uma ficha por posição. `select.ids` seleciona os IDs exatos dos componentes; `select.statuses` filtra situações (inclusive `completed`, que não inclui abandonados para fins de avaliação). Os filtros são combinados. Para múltiplas operações use seleções não sobrepostas.
-- Em `set`, inclua **somente** os campos desejados: `stock: "owned" | "wishlist"` (mídias com acervo), `status`, `progress: {"units":0}` ou `{"percent":0}`, `consumedMonth` (AAAA-MM) ou `consumedYear` (inteiro) com `status` e sem limpeza ou substituição de histórico, `started` e `finished` (AAAA-MM-DD ou `null` para remover), `rating` (maior que zero até 5 ou `null`), `favorite` (booleano, dos componentes quando o alvo é coleção), `collectionFavorite` (booleano, estrela da própria coleção inteira), `owner`, `history`. Para mudanças de situação que exigem datas compatíveis, indique as datas ou remova-as explicitamente. Pendente zera o progresso; conclusão preenche unidades nas mídias com total, exceto jogos. Quando faltar data de uma situação de consumo informada, aplica-se a regra de datas de consumo da 5.0.4, sem criar sessões intermediárias. Alterações de avaliação geram eventos próprios.
+- Em `set`, inclua **somente** os campos desejados: `asin` e `shopLinks639` (obra com acervo), `stock: "owned" | "wishlist"` (mídias com acervo), `status`, `progress: {"units":0}` ou `{"percent":0}`, `consumedMonth` (AAAA-MM) ou `consumedYear` (inteiro) com `status` e sem limpeza ou substituição de histórico, `started` e `finished` (AAAA-MM-DD ou `null` para remover), `rating` (maior que zero até 5 ou `null`), `favorite` (booleano, dos componentes quando o alvo é coleção), `collectionFavorite` (booleano, estrela da própria coleção inteira), `owner`, `history`. Para mudanças de situação que exigem datas compatíveis, indique as datas ou remova-as explicitamente. Pendente zera o progresso; conclusão preenche unidades nas mídias com total, exceto jogos. Quando faltar data de uma situação de consumo informada, aplica-se a regra de datas de consumo da 5.0.4, sem criar sessões intermediárias. Alterações de avaliação geram eventos próprios.
 - `rating` preserva avaliações existentes por padrão. Para substituir ou remover uma nota geral, use `overwriteRatings:true` com autorização. Em séries com notas de temporada, altere a temporada na ficha. A média de coleção continua automática.
 - `history: {"mode":"clear"}` exclui os registros de consumo, preservando eventos de avaliação, resenha ou anotações; datas de início/conclusão são tratadas conforme o estado informado. `history: {"mode":"replace","records":[...]}` substitui os registros de consumo, preserva os de avaliação e deriva a situação/posição atuais da nova sequência, salvo se explicitamente informadas. Cada registro tem `date`, `status`, e opcionalmente `time`, `progress`, `text`. Datas conforme a regra pessoal de consumo da 4.5.0; horários apenas se conhecidos; até 500 registros por obra. Histórico de consumo omitido permanece intacto, exceto pela criação de registro faltante quando necessário. Se a exclusão deixaria uma anotação ou citação órfã, desvincule-a no Diário antes. Registros idênticos reutilizam seus IDs, e nenhuma confirmação gera registros duplicados.
 - Mudança de dono exige o ID do pedido. Se a obra pertence a uma coleção, transfira a coleção inteira ou remova o vínculo antes. Não é permitido transferir para um acervo que já contém uma ficha equivalente. O coração dos componentes segue o dono da coleção, inclusive no Diário. A operação não move nem cria arquivos. A prévia mostra diferenças, dados da edição e proprietário; histórico removido ou substituído exige confirmação adicional. O desfazer do Registro Rápido também restaura preferências de favoritos.

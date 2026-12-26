@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.7.0** chega pelo atualizador de 5.6.5. A 4.3.0 pode atualizar pela cadeia até 5.7.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.7.1** chega pelo atualizador de 5.7.0. A 4.3.0 pode atualizar pela cadeia até 5.7.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.7.1 · 26/12/2026 — Inteligência de Compra
+
+- Comprar oferece os links cadastrados no mesmo menu. A Amazon Brasil usa o anúncio direto, o ASIN confirmado ou a busca contextual. Em jogos, o link manual da Steam continua prioritário.
+- LEGO busca pelo número do set. Figures combina fabricante, código e título ou usa a coleção na falta de código. Fichas existentes recebem a busca atualizada sem migração.
+- Cadastro, edição aditiva, Corrigir Fichas e índice privado aceitam `asin` e `shopLinks639` nas mídias com acervo. [Regras e exemplos](IMPORTAR-REFERENCIA.md#links-de-compra).
+- Sem propriedades novas, consultas em massa ou mudança de dados por ocasião da instalação.
 
 ## 5.7.0 · 26/12/2026 — LEGO e Figures em Outros
 

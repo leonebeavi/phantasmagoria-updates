@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 5.7.0 — uses the installed production validator, preventing CLI drift.
+// Phantasmagoria 5.7.1 — uses the installed production validator, preventing CLI drift.
 // No vault data, external requests or plugin activation.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto')
 function createValidator(mainPath){
@@ -19,6 +19,8 @@ if(require.main===module){
   const products=(p.works||[]).filter(w=>['LEGO','Figures'].includes(w.format)).length
   if(products)console.log('Produtos físicos · '+products+' · confira o fabricante e as duplicatas na prévia.')
   if(p.fixes?.some(f=>'productCode' in f.set||'total' in f.set))console.log('O painel confere o formato e a unidade na ficha de destino.')
+  const purchases=(p.works||p.fixes||p.personal||p.edits||[]).map(x=>x.op?.set||x.set||x).filter(x=>x.asin||x.shopLinks639)
+  if(purchases.length)console.log('Compra · '+purchases.length+' · confira edição, variante e lojas na prévia. A validação é local.')
   const themed=p.fixes?.some(f=>'themes' in f.set||'themeMode' in f.set)
   console.log('Formato válido · '+(p.edits?p.edits.length+' obras existentes':p.deletions?p.deletions.length+' operações de exclusão':p.personal?p.personal.length+' correções pessoais':p.orders?p.orders.length+' operações de ordem':p.fixes?p.fixes.length+' correções':(p.works||[]).length+' obras')+'. Confira fontes, imagens e alterações na prévia.'+(themed?' Temas/modo: taxonomia validada; tipo da ficha, ID e herança são conferidos no vault.':''))
  }catch(e){console.error(e.message);process.exitCode=1}

@@ -1,8 +1,12 @@
-# Phantasmagoria 5.7.0 · Importar e corrigir
+# Phantasmagoria 5.7.1 · Importar e corrigir
 
 **Impressos** — Use em `release` somente a data da edição cadastrada. Verifique ISBN, editora, volume, idioma e, se disponível, paginação. Preserve o período já cadastrado ao aumentar a precisão. Nunca use a primeira publicação da obra ou outra edição para preencher lacunas. Sem confirmação, omita a data em cadastros e preserve a existente em correções.
 
 Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagoria/2` para lotes repetitivos. O formato `phantasmagoria/1` continua aceito e é necessário para as operações sem equivalente compacto. Versões 4.x usam /1. Consulte somente a seção aplicável da [referência normativa](IMPORTAR-REFERENCIA.md) para os campos, valores e exceções de cada operação.
+
+## Links de Compra
+
+Em obras com acervo, `asin` (texto de 10 letras ou dígitos) e `shopLinks639` (lista de URLs HTTPS públicas diretas) são opcionais em works/add, personal/edit e fixes/fix. Confira produto, edição e variante. Nunca converta productCode em ASIN. Cadastro e edição acrescentam links sem apagar os anteriores. Para substituir, use Corrigir Fichas com ID autorizado, `replace:true` e lista final completa. [Regras e exemplos](IMPORTAR-REFERENCIA.md#links-de-compra).
 
 ## LEGO e Figures
 
@@ -46,7 +50,7 @@ Uma operação por pacote. Cada linha de rows segue exatamente a ordem de column
 
 Use um perfil (me ou partner) e formato por lote. Identifique por ref da obra (w e 16 dígitos hexadecimais minúsculos do índice atual) ou title exato. Para distinguir edições inclua release, volume, isbn, publisher ou language. Se mudar de vault ou de dispositivo, confira a referência em um índice atualizado. Nunca adivinhe IDs. A prévia confere correspondências locais.
 
-Altere apenas rating, favorite, stock, status, progress, started, finished, consumedMonth e consumedYear conforme a seção Correção pessoal da referência. Para mês ou ano em edit, inclua status e preserve o histórico. Só use overwriteRatings no nível superior com valor true e autorização para substituir notas. Uma nota isolada não declara consumo.
+Altere apenas asin, shopLinks639, rating, favorite, stock, status, progress, started, finished, consumedMonth e consumedYear conforme a seção Correção pessoal da referência. Para mês ou ano em edit, inclua status e preserve o histórico. Só use overwriteRatings no nível superior com valor true e autorização para substituir notas. Uma nota isolada não declara consumo.
 
 Para criar uma coleção com essas obras inclua group no topo. A ordem é a das linhas. Pode omitir alterações pessoais nesse caso. Informe title, summary, source HTTPS, themeMode (shared ou individual), collectionMode (serial ou independent) e themes quando compartilhados. Não transfira obras entre coleções por esse atalho.
 

@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.0** chega pelo atualizador de 5.4.3. A 4.3.0 pode atualizar pela cadeia até 5.5.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.1** chega pelo atualizador de 5.5.0. A 4.3.0 pode atualizar pela cadeia até 5.5.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.1 · 26/12/2026 — Data de Autores
+
+O Diagnóstico dispensa da consulta e do contador as fichas com duas datas completas que coincidem com a verificação salva do Wikidata. Para pessoas, são nascimento e falecimento. Para estúdios de jogos, fundação e encerramento. Essa confirmação vale mesmo depois de expirar o prazo da consulta comum e ao iniciar outra rodada manual. Quando não restam candidatos, a linha fica oculta.
+
+Datas apenas digitadas, incompletas ou divergentes continuam elegíveis, assim como autores vivos e estúdios em atividade. Sem confirmação local, pode ser necessária uma primeira consulta. Uma correção de datas aceita no Diagnóstico preserva a confirmação mesmo quando a ficha não tem identificador do Wikidata. A consulta de lançamentos segue independente.
+
+Regressão com `node tools/testar-551-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0.
 
 ## 5.5.0 · 26/12/2026 — Datas de Lançamento
 

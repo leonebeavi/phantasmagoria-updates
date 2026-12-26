@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.7.4** chega pelo atualizador de 5.7.3. A 4.3.0 pode atualizar pela cadeia até 5.7.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.7.5** chega pelo atualizador de 5.7.4. A 4.3.0 pode atualizar pela cadeia até 5.7.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.7.5 · 26/12/2026 — Estante
+
+- Nos cards agrupados de LEGO e Figures, a barra mantém as cores e exibe apenas a contagem e o percentual abaixo dela. A descrição para leitores de tela continua completa.
 
 ## 5.7.4 · 26/12/2026 — Pilhas de colecionáveis
 

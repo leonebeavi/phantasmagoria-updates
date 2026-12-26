@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.5.6** chega pelo atualizador de 4.5.5. A 4.3.0 pode atualizar pela cadeia até 4.5.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.6.0** chega pelo atualizador de 4.5.6. A 4.3.0 pode atualizar pela cadeia até 4.6.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.6.0 · 26/12/2026 — Diagnóstico unificado e situações de consumo
+
+- Sistema → Diagnóstico: todos os registros ausentes e inconsistências de histórico usam a lista normal de avisos, com prévia inline, filtro Histórico, busca, seleção, adiar e resolução individual/em lote. Removidos os botões e as janelas de correção paralelas. O lote de históricos é transacional e inteiro reversível pelo Desfazer Importação em Lote; a prévia não grava dados.
+- A primeira avaliação de obra avulsa pendente ou em andamento pode concluí-la; a mudança de nota, pausa e abandono não alteram o consumo. Em séries e animes, a nota não completa episódios de uma temporada iniciada, parcial, ainda em lançamento ou com total desconhecido. Uma temporada integralmente lançada e sem consumo registrado pode ser concluída ao ser avaliada pela primeira vez.
+- A verificação retroativa por nota só corrige obras avulsas pendentes sem evidência de consumo anterior ou parcial. Não infere episódios assistidos de uma nota, nem transforma pausas, abandonos e obras em andamento em conclusões. A falta real de um registro de consumo ou avaliação continua sendo um alerta distinto, sem alterar a situação pessoal.
+- Revisões de idioma visíveis na mesma lista, identificadas na contagem e acessíveis pelo filtro Idiomas, sem seleção invisível ou atalho paralelo. Obras ainda anunciadas não geram avisos de ausência de temas e duração/extensão. Verificação de IDs repetidos entre todos os eventos, datas futuras e divergências entre notas atuais e o último evento de avaliação; conflitos exigem revisão em vez de reescrita automática.
+- Teste: `node tools/testar-460-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.5.6 · 26/12/2026 — Correção de conclusões por nota
 

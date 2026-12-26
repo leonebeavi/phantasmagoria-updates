@@ -1,6 +1,16 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.2.1** chega pelo atualizador de 5.2.0. A 4.3.0 pode atualizar pela cadeia até 5.2.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.3.0** chega pelo atualizador de 5.2.1. A 4.3.0 pode atualizar pela cadeia até 5.3.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.3.0 · 26/12/2026 — Séries e animes
+
+Use a estrela ao lado de um episódio visto ou **Ações da obra → Avaliar episódios**. A avaliação em lote da temporada respeita as notas individuais. Cada temporada calcula a média dos episódios vistos e avaliados. Cada temporada avaliada tem o mesmo peso na média da obra. Uma nota ausente fica fora do cálculo. O progresso continua independente da avaliação.
+
+As notas anteriores de temporada servem de base para os episódios já vistos. Onde só havia uma nota geral, ela fornece essa base. Desmarcar retira a nota da média e a conserva para uma remarcação. A exportação completa inclui as notas por episódio.
+
+Marcar registra o número real do episódio sem título automático. Desmarcar remove o registro automático correspondente. Registros com texto pessoal, fixação ou anotações vinculadas ficam protegidos. Em **Diagnóstico**, selecione **Histórico · marcações desfeitas** para revisar pares antigos compatíveis antes de removê-los. A correção pode ser desfeita.
+
+Regressão em ambiente de teste com `node tools/testar-530-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 5.2.1 · 26/12/2026 — Atalhos da obra e seções com conteúdo
 

@@ -1,4 +1,4 @@
-# Phantasmagoria 5.2.1 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria 5.3.0 · Referência de campos e protocolo phantasmagoria/1
 
 ## Sinopses e títulos alternativos
 
@@ -561,7 +561,7 @@ Conteúdo disponível: datas de dia ficam disponíveis na data informada; país,
 
 ### Avaliação e consumo (5.0.3)
 
-Avaliar não conclui uma obra ou temporada e não altera episódios, pausas ou abandonos. Uma nota geral não preenche temporadas. O Diagnóstico não propõe conclusão com base em uma nota isolada. A conclusão pelo progresso integral continua independente da nota.
+Avaliar não conclui uma obra ou temporada e não altera episódios, pausas ou abandonos. A nota antiga da temporada serve de base apenas para episódios já vistos. Quando existe somente uma nota geral antiga, ela serve de base para os episódios já assistidos. Cada temporada usa a média dos episódios vistos e avaliados. A série usa a média simples das temporadas avaliadas. Notas individuais prevalecem sobre lotes. A exportação completa inclui o campo de leitura `seasons[].episodes[].rating`. Não envie esse campo em pacotes de importação. O Diagnóstico não propõe conclusão com base em uma nota isolada. A conclusão pelo progresso integral continua independente da nota.
 
 
 ### Conclusão por progresso (4.6.1)

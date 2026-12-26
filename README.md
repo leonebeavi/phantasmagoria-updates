@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.6.2** chega pelo atualizador de 5.6.1. A 4.3.0 pode atualizar pela cadeia até 5.6.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.6.3** chega pelo atualizador de 5.6.2. A 4.3.0 pode atualizar pela cadeia até 5.6.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.6.3 · 26/12/2026 — Data da edição cadastrada
+
+- Para impressos com ISBN, o Diagnóstico ignora sugestões de datas incompatíveis com o período histórico da edição. Uma ficha com mês e ano só pode ganhar um dia dentro daquele mês. Mudanças de previsão precisam de evidência da editora para a edição cadastrada.
+- O Diagnóstico descarta resultados de datas de impressos do cache anterior. Reverificar remove esses avisos sem alterar fichas. A busca de capas deixa de copiar o ano de primeira publicação.
+- Testes em tools/testar-563-regressao.cjs cobrem ISBN, editora, volume, idioma, paginação, calendário, cache e capas.
 
 ## 5.6.2 · 26/12/2026 — Alertas de datas
 

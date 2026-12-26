@@ -7,7 +7,7 @@ Revisão de 26/12/2026 sobre a 5.5.1. Escopo do núcleo Phantasmagoria, incluind
 | Prioridade | Evidência na 5.5.1 | Resolução na 5.5.2 |
 |---|---|---|
 | Alta | source130 usava quatro algarismos do número de edição como ano. parse140 podia aceitar ISBN da imagem diferente do SKU na Sextante. | publication552 usa campos de publicação coerentes. O catálogo descarta esses identificadores em conflito e divergências entre EAN e ISBN em VTEX. Não altera fichas antigas. |
-| Alta | lookup550 interrompia a busca com erro do Google Books e parava no primeiro ano parcial. | printDates552 tenta a editora compatível, Google Books, Open Library e, em último caso, BrasilAPI para ISBN brasileiro. Exige edição compatível. Uma data completa encerra a busca. Divergências entre as respostas obtidas impedem a proposta. |
+| Alta | lookup550 interrompia a busca com erro do Google Books e parava no primeiro ano parcial. | printDates552 consulta a editora compatível, Google Books e Open Library. A BrasilAPI permanece disponível para outros metadados. Exige edição compatível. Uma data completa encerra a busca. Divergências entre as respostas obtidas impedem a proposta. |
 | Alta | catalog e films1711 faziam POST sem o limite de espera das outras buscas. Uma falha do AniList podia parecer busca vazia. | request552 cobre GET e POST, trata falhas HTTP e espera de até 15 segundos por solicitação de metadados. Erros GraphQL são propagados ao chamador. |
 | Média | fields550 incluía anúncio antigo mesmo com dia completo já passado. consult550 parava todas as mídias após três falhas consecutivas. | A fila considera publicação por campo. Na 5.6.0, a fila avança sem espera fixa. Uma falha temporária volta ao fim da fila sem bloquear a mídia. Sem prazo informado, falhas comuns aguardam de 1 a 5 segundos e HTTP 429 aguarda 60 segundos. O transporte ainda respeita Retry-After. |
 | Média | Faltava coordenação entre buscas concorrentes. | Pedidos simultâneos com a mesma URL, método, corpo, cabeçalhos e limite compartilham o transporte. JSON é lido separadamente. Pausas por domínio para HTTP 429 e 503 com Retry-After. Intervalos mínimos para Open Library, TVMaze, Apple, AniList e Jikan. |
@@ -36,8 +36,8 @@ Permanecem riscos de alterações nos sites comerciais, bloqueios regionais, met
 
 Referências técnicas consultadas em [Open Library](https://openlibrary.org/developers/api), [TVMaze](https://www.tvmaze.com/api) e [Apple](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html).
 
-## Datas de impressos · 5.6.1
+## Datas de impressos · 5.6.3
 
-No Diagnóstico, a coincidência de ISBN sozinha não confirma uma antecipação. Google Books, Open Library e BrasilAPI podem fornecer dados bibliográficos anteriores à disponibilidade comercial. Para edições com ISBN, descarte sugestões com menor precisão e datas passadas desses agregadores quando a ficha tiver lançamento futuro. A verificação vale na consulta e ao exibir alertas em cache.
+O Diagnóstico usa ISBN normalizado, título, volume quando identificado e editora. Divergências de idioma ou paginação conhecida invalidam a sugestão. Para uma data histórica já presente, aceite somente precisão adicional no mesmo período. Uma mudança de previsão exige a editora compatível e identificação da edição. Catálogos bibliográficos não podem deslocar essa previsão.
 
-Na 5.6.2, a divergência entre anos passados de impressos com ISBN exige revisão manual para distinguir edições e datas de primeira publicação.
+Sem data cadastrada, a pesquisa online de lançamentos aceita a editora ou a mesma data de edição em dois catálogos distintos. A busca de capas por título não importa a primeira publicação da obra. O ano bibliográfico isolado da BrasilAPI foi retirado desta consulta. Reimpressões podem compartilhar ISBN. Na dúvida, a data permanece inalterada.

@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.3.0** chega pelo atualizador de 5.2.1. A 4.3.0 pode atualizar pela cadeia até 5.3.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.3.1** chega pelo atualizador de 5.3.0. A 4.3.0 pode atualizar pela cadeia até 5.3.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.3.1 · 26/12/2026 — Médias e Guia de Estrelinhas
+
+A série ou anime contribui com uma avaliação por ficha. As afinidades e as estatísticas usam a média completa. Para escolher a faixa do Guia e da distribuição estatística, a média entra na meia estrela mais próxima, com empate para cima. Uma média de 3,75 aparece em 4,0. As regras de coleções, perfis, recência e limite de capas continuam valendo.
+
+As notas aparecem à esquerda das datas de episódio. Péssima e Detestável usam um cinza avermelhado. As estatísticas ignoram o registro implícito de fichas sem data e sem histórico de consumo.
+
+Regressão com `node tools/testar-531-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 5.3.0 · 26/12/2026 — Séries e animes
 

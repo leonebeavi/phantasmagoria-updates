@@ -1,6 +1,18 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.3.1** chega pelo atualizador de 5.3.0. A 4.3.0 pode atualizar pela cadeia até 5.3.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.4.0** chega pelo atualizador de 5.3.1. A 4.3.0 pode atualizar pela cadeia até 5.4.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.4.0 · 26/12/2026 — Datas de autores
+
+A conferência começa automaticamente com o Obsidian aberto, visível e online. As fichas de pessoas em Autores são consultadas no Wikidata em pequenos lotes. Cada identificação confirmada é revisitada após 24 horas. Para nomes sem confirmação, uma nova tentativa ocorre após sete dias. O agendamento independe de Atualizar Catálogo. Falhas de conexão preservam os resultados anteriores e acionam nova tentativa.
+
+**Sistema → Diagnóstico → Autores** mostra as divergências encontradas. Confira a data da consulta, a ficha, a sugestão e o link do Wikidata. Se a conferência terminar com a janela aberta, use Reverificar para reler os resultados. A caixa Datas de autores permite pausar e retomar a checagem. O contador indica quantas fichas tiveram identidade confirmada recentemente, inclusive quando a fonte ainda não informa uma data.
+
+A consulta de rotina só atualiza o cache local. Aplique uma sugestão por autor ou selecione várias fichas. Revise a fonte antes de confirmar, especialmente em caso de falecimento. Para reverter o último lote antes de outra operação, use **Registro Rápido → Desfazer Última Importação**. Uma data conflitante com precisão inferior exige revisão manual. A ausência de data na fonte nunca apaga a data local. O sistema respeita Nascimento desconhecido e ignora organizações, exemplos, datas futuras, ambíguas ou aproximadas.
+
+A consulta usa o identificador público da pessoa ou, se ausente, pesquisa o nome público. Sem identificador, exige correspondência única de nome e uma data completa coincidente ou evidência de uma obra em links introdutórios da Wikipédia. A comparação das obras ocorre localmente. A consulta não envia arquivos, histórico, notas ou avaliações. A cobertura depende da identificação e das informações disponíveis no Wikidata.
+
+Regressão com `node tools/testar-540-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0. Os testes usam um vault sintético e respostas HTTP simuladas.
 
 ## 5.3.1 · 26/12/2026 — Médias e Guia de Estrelinhas
 

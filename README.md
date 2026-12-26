@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.6.0** chega pelo atualizador de 5.5.9. A 4.3.0 pode atualizar pela cadeia até 5.6.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.6.1** chega pelo atualizador de 5.6.0. A 4.3.0 pode atualizar pela cadeia até 5.6.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.6.1 · 26/12/2026 — Manter minha data
+
+- No Diagnóstico, use Manter minha data quando o valor da ficha estiver correto. O painel guarda a decisão por ficha, campo, data atual e sugestão. Se houver várias divergências, cada data existente pode ser mantida separadamente. A escolha vale para lançamentos, temporadas, episódios, pessoas e estúdios.
+- A ficha permanece intacta. Datas Mantidas permite desfazer a escolha enquanto a divergência estiver presente. Uma proposta diferente pode voltar a aparecer.
+- Para impressos com ISBN, o Diagnóstico descarta datas menos precisas e impede que uma data passada de um agregador substitua uma previsão futura. O filtro também vale para resultados anteriores em cache.
+- Regressão em tools/testar-561-regressao.cjs inclui falha de gravação, confirmação, desfazer, nova sugestão e isolamento entre fichas e campos.
 
 ## 5.6.0 · 26/12/2026 — Diagnóstico contínuo
 

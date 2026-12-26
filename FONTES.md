@@ -35,3 +35,7 @@ A suíte usa dados sintéticos. Inclui pausa e retomada, conflito de ISBN, preci
 Permanecem riscos de alterações nos sites comerciais, bloqueios regionais, metadados incompletos, edições indistinguíveis e datas adiadas que já ultrapassaram a previsão registrada. A ausência de proposta não prova que a informação está correta. A coleta não representa consenso entre todas as fontes. Nenhuma rotina deve inventar datas de lançamento.
 
 Referências técnicas consultadas em [Open Library](https://openlibrary.org/developers/api), [TVMaze](https://www.tvmaze.com/api) e [Apple](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html).
+
+## Datas de impressos · 5.6.1
+
+No Diagnóstico, a coincidência de ISBN sozinha não confirma uma antecipação. Google Books, Open Library e BrasilAPI podem fornecer dados bibliográficos anteriores à disponibilidade comercial. Para edições com ISBN, descarte sugestões com menor precisão e datas passadas desses agregadores quando a ficha tiver lançamento futuro. A verificação vale na consulta e ao exibir alertas em cache.

@@ -1,4 +1,4 @@
-# Phantasmagoria 5.5.6 · Importar e corrigir
+# Phantasmagoria 5.5.7 · Importar e corrigir
 
 Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagoria/2` para lotes repetitivos. O formato `phantasmagoria/1` continua aceito e é necessário para as operações sem equivalente compacto. Versões 4.x usam /1. Consulte somente a seção aplicável da [referência normativa](IMPORTAR-REFERENCIA.md) para os campos, valores e exceções de cada operação.
 

@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.6** chega pelo atualizador de 5.5.5. A 4.3.0 pode atualizar pela cadeia até 5.5.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.7** chega pelo atualizador de 5.5.6. A 4.3.0 pode atualizar pela cadeia até 5.5.7. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.7 · 26/12/2026 — Data de Autores
+
+- A consulta de pessoas e estúdios de jogos continua sob demanda. Durante a rodada, o Diagnóstico aguarda a volta ao aplicativo, a conexão e o prazo indicado pelo Wikidata. Retoma somente as pendências e tenta novamente as falhas isoladas.
+- Pausar, fechar o aplicativo ou atingir três bloqueios sucessivos sem progresso exige Retomar. A verificação de lançamentos permanece independente.
+- Testes em tools/testar-557-regressao.cjs cobrem retomada, prazo da fonte, pausa manual, falhas e preservação dos resultados já verificados.
 
 ## 5.5.6 · 26/12/2026 — Consulta de lançamentos
 

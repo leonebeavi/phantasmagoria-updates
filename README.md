@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.5.5** chega pelo atualizador de 4.5.4. A 4.3.0 pode atualizar pela cadeia até 4.5.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.5.6** chega pelo atualizador de 4.5.5. A 4.3.0 pode atualizar pela cadeia até 4.5.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.5.6 · 26/12/2026 — Correção de conclusões por nota
+
+- Sistema → Diagnóstico → Corrigir Conclusões por Nota mostra fichas avaliadas com consumo ainda não concluído, com seleção individual, nota e data propostas. A gravação depende de confirmação; o último lote pode ser revertido em Desfazer Importação em Lote.
+- A correção preserva notas, datas de avaliação e eventos existentes. Adiciona conclusões normais e editáveis, seguindo as regras de datas do histórico e respeitando registros anteriores. Não altera obras já concluídas.
+- Em séries e animes, apenas temporadas avaliadas recebem progresso. Episódios lançados após a data de avaliação conhecida não são incluídos; quando essa data é desconhecida, consideram-se os episódios atualmente lançados. Nota geral antiga sem identificação das temporadas, datas incompatíveis e episódios desconhecidos exigem conferência manual.
+- Teste: `node tools/testar-456-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.5.5 · 26/12/2026 — Conclusão ao avaliar
 

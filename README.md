@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.0.0** chega pelo atualizador de 4.6.3. A 4.3.0 pode atualizar pela cadeia até 5.0.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.0.1** chega pelo atualizador de 5.0.0. A 4.3.0 pode atualizar pela cadeia até 5.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.0.1 · 26/12/2026
+
+- Compartilhado grava os temas da coleção nas fichas dos volumes. Curto e Longo continuam automáticos. Individual mantém classificações independentes.
+- Após atualizar, use Diagnóstico → Reverificar e selecione os avisos de temas divergentes. Resolver Seleção mostra os temas e a quantidade de volumes afetados. A confirmação substitui as classificações anteriores. Use Desfazer no Registro Rápido antes de outra operação em lote para restaurar os arquivos.
+- A verificação inclui coleções já confirmadas como compartilhadas. Coleções sem temas definidos e vínculos ambíguos exigem revisão.
+- Testes com dados fictícios em `node tools/testar-501-regressao.cjs caminho/main.js`.
 
 ## 5.0.0 · 26/12/2026
 

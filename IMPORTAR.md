@@ -1,4 +1,4 @@
-# Phantasmagoria 5.0.0 · Importar e corrigir
+# Phantasmagoria 5.0.1 · Importar e corrigir
 
 Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagoria/2` para lotes repetitivos. O formato `phantasmagoria/1` continua aceito e é necessário para as operações sem equivalente compacto. Versões 4.x usam /1. Consulte somente a seção aplicável da [referência normativa](IMPORTAR-REFERENCIA.md) para os campos, valores e exceções de cada operação.
 
@@ -40,6 +40,6 @@ Em Corrigir Fichas use os IDs exatos do pedido e columns igual a `["id","source"
 
 Aplique a [taxonomia oficial](IMPORTAR-REFERENCIA.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação) a ambos os formatos. Use 1 a 4 temas estruturais confirmados, em ordem alfabética, sem repetição. Curto e Longo são automáticos. Omita themes se não houver evidência. themeMode é exclusivo de coleções. Em shared classifique o arco, em individual respeite cada obra. Não agregue automaticamente antologias.
 
-Em Diagnóstico → Resolver Seleção, confira a prévia antes de confirmar a herança compartilhada proposta. As classificações individuais ficam preservadas. Para divergências de conteúdo, use edição ou correção direcionada com fonte.
+Em Diagnóstico → Resolver Seleção, confira a prévia antes de confirmar a herança compartilhada proposta. Em shared envie themes apenas na coleção. A sincronização grava esses temas em todos os volumes, substituindo classificações anteriores. Curto e Longo são automáticos por volume. Em individual cada obra conserva os próprios temas. Para divergências de conteúdo, use edição ou correção direcionada com fonte.
 
 O rascunho local de /2 permite retomar uma prévia interrompida no Registro Rápido. Cancelar ou concluir remove o rascunho correspondente. Não compartilhe o arquivo de rascunho. Valide com `node tools/validar-importacao.cjs pacote.json caminho/main.js` da versão instalada. A prévia local verifica conflitos que o validador de formato não conhece.

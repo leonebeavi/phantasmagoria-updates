@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.7.1** chega pelo atualizador de 5.7.0. A 4.3.0 pode atualizar pela cadeia até 5.7.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.7.2** chega pelo atualizador de 5.7.1. A 4.3.0 pode atualizar pela cadeia até 5.7.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.7.2 · 26/12/2026 — Apresentação e rodízio em Outros
+
+- LEGO e Figures usam a borda da Estante. A imagem preserva a proporção e a transparência. O painel mede margens transparentes na exibição, sem modificar a capa. Se a leitura dos pixels estiver indisponível, mantém a imagem inteira. Fundos opacos permanecem opacos.
+- Os cards individuais usam os controles de compra e favorito existentes. Peças e posse continuam na ficha, sem duplicação no rodapé. O editor reúne Código de Produto, publicação e capa na coluna de edição.
+- A barra de Acervo mostra a fração adquirida em coleções de produtos. Azul indica nenhum item, verde-água indica parte do conjunto e verde indica todos os itens. Os percentuais da Estante acompanham a cor da situação.
+- Comprar respeita as prioridades culturais e intercala produtos das listas de desejos. Se houver outras sugestões suficientes, os seis primeiros espaços recebem até dois produtos, um por linha. Sem alternativas, os demais produtos continuam disponíveis. Favoritos, notas e posse influenciam o rodízio dentro de cada perfil. Não há temas ou consumo novos.
+- Sem migração de fichas ou mudanças nos contratos de importação. Testes com dados fictícios em tools/testar-572-regressao.cjs.
 
 ## 5.7.1 · 26/12/2026 — Inteligência de Compra
 

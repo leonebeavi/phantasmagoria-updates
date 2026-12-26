@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.6.3** chega pelo atualizador de 5.6.2. A 4.3.0 pode atualizar pela cadeia até 5.6.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.6.4** chega pelo atualizador de 5.6.3. A 4.3.0 pode atualizar pela cadeia até 5.6.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.6.4 · 26/12/2026 — Recuperação de datas e contadores
+
+- O Diagnóstico exibe os totais sem identificação ou data segura junto ao título de cada consulta. O aviso passa para baixo do título quando faltar espaço.
+- Em Lançamentos, Restaurar data anterior compara os resultados bibliográficos do cache antigo com a ficha atual. Exige ISBN único, identificação compatível e coincidência com a sugestão antiga. O cache documenta uma sugestão, por isso confira a prévia antes de confirmar. Resultados ausentes, ambíguos ou sem data anterior não geram uma restauração.
+- Para corrigir em lote, selecione as fichas e use Resolver Seleção. Para reverter o último lote use Registro Rápido → Desfazer Última Importação. Fazer uma nova alteração em lote substitui o registro de desfazer anterior.
+- Testes em tools/testar-564-regressao.cjs com fichas sintéticas, seleção, edição posterior, duplicatas e reversão.
 
 ## 5.6.3 · 26/12/2026 — Data da edição cadastrada
 

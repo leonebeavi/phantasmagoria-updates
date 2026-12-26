@@ -41,3 +41,7 @@ Referências técnicas consultadas em [Open Library](https://openlibrary.org/dev
 O Diagnóstico usa ISBN normalizado, título, volume quando identificado e editora. Divergências de idioma ou paginação conhecida invalidam a sugestão. Para uma data histórica já presente, aceite somente precisão adicional no mesmo período. Uma mudança de previsão exige a editora compatível e identificação da edição. Catálogos bibliográficos não podem deslocar essa previsão.
 
 Sem data cadastrada, a pesquisa online de lançamentos aceita a editora ou a mesma data de edição em dois catálogos distintos. A busca de capas por título não importa a primeira publicação da obra. O ano bibliográfico isolado da BrasilAPI foi retirado desta consulta. Reimpressões podem compartilhar ISBN. Na dúvida, a data permanece inalterada.
+
+## Recuperação local · 5.6.4
+
+O Diagnóstico procura registros anteriores de Google Books, BrasilAPI e Open Library com o ISBN da obra. Reconstrói a chave usada na época com a data anterior e exige correspondência única. A restauração depende desses registros locais. Uma consulta externa não reconstrói a data que estava na ficha.

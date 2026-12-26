@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.6.2** chega pelo atualizador de 4.6.1. A 4.3.0 pode atualizar pela cadeia até 4.6.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.6.3** chega pelo atualizador de 4.6.2. A 4.3.0 pode atualizar pela cadeia até 4.6.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.6.3 · 26/12/2026 — Correção temática direcionada
+
+- Registro Rápido → Corrigir Fichas: obras e fichas de coleções na seleção existente; `themes` e `themeMode` (coleções), com substituição explícita, prévia e reversão.
+- Diagnóstico → Exportar → Copiar Pedido permite resolver divergências temáticas por ID; lacunas continuam não substitutivas. Herança compartilhada não regrava tags individuais, nem dados pessoais.
+- Pedidos temáticos com regras compactas e amostras agrupadas; resposta mantém o protocolo `phantasmagoria/1` com apenas os campos solicitados.
+- Teste: `node tools/testar-463-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.6.2 · 26/12/2026 — Desempate por avaliações e diagnóstico preditivo
 

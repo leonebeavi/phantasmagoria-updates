@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 4.4.0 — uses the installed production validator, preventing CLI drift.
+// Phantasmagoria 4.6.3 — uses the installed production validator, preventing CLI drift.
 // No vault data, external requests or plugin activation.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto')
 function createValidator(mainPath){
@@ -16,6 +16,7 @@ module.exports.createValidator=createValidator
 if(require.main===module){
  try{
   const p=createValidator(process.argv[3])(fs.readFileSync(process.argv[2]||0,'utf8'))
-  console.log('Formato válido · '+(p.deletions?p.deletions.length+' operações de exclusão':p.personal?p.personal.length+' correções pessoais':p.orders?p.orders.length+' operações de ordem':p.fixes?p.fixes.length+' correções':(p.works||[]).length+' obras')+'. Confira fontes, imagens e alterações na prévia.')
+  const themed=p.fixes?.some(f=>'themes' in f.set||'themeMode' in f.set)
+  console.log('Formato válido · '+(p.deletions?p.deletions.length+' operações de exclusão':p.personal?p.personal.length+' correções pessoais':p.orders?p.orders.length+' operações de ordem':p.fixes?p.fixes.length+' correções':(p.works||[]).length+' obras')+'. Confira fontes, imagens e alterações na prévia.'+(themed?' Temas/modo: taxonomia validada; tipo da ficha, ID e herança são conferidos no vault.':''))
  }catch(e){console.error(e.message);process.exitCode=1}
 }

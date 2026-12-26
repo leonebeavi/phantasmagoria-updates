@@ -1,0 +1,165 @@
+'use strict'
+// Run the previous release's integration suite plus targeted tests using its synthetic Obsidian/DOM harness.
+// No real vault or network access. Usage: node tools/testar-463-regressao.cjs CAMINHO_DO_MAIN_JS
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
+const harness=fs.readFileSync(path.join(__dirname,'testar-460-regressao.cjs'),'utf8')
+const marker='  return {tests,notices}'
+if(harness.split(marker).length!==2)throw Error('Harness de integração incompatível.')
+const cases=String.raw`
+  await test('4.6.1: temporadas completas sem nota, progresso parcial e ampliação do total',async()=>{
+   for(const format of ['Anime','Série','Minissérie']){
+    const base={type:'work',title:'Fixture '+format,format,status:states[0],season:1,total:3,position:3,seasons:{1:3},seasonPositions:{1:3}}
+    eq(effectiveSeriesStatus320(base),states[1],'complete without rating')
+    eq(effectiveSeriesStatus320({...base,status:states[2]}),states[1],'legacy pending with all episodes')
+    eq(effectiveSeriesStatus320({...base,total:4,seasons:{1:4}}),states[0],'expanded total')
+    for(const status of [states[3],states[4]])eq(effectiveSeriesStatus320({...base,status}),status,'explicit pause or abandonment')
+    const future={...base,total:4,seasons:{1:4},episodeReleases:{1:{4:'2099-01-01'}}}
+    assert(!seasonComplete461(seasonStats174(future).rows[0]),'unreleased episode does not finish season')
+    const unknown={...base,total:null,seasons:{},knownEpisodes320:{1:3}}
+    assert(!seasonComplete461(seasonStats174(unknown).rows[0]),'unknown total is not final')
+    assert(!seasonComplete461({...seasonStats174(base).rows[0],checked:[1,1,3]}),'invalid watched set is not final')
+   }
+   const m={type:'work',title:'Fixture temporada sem nota',format:'Anime',status:states[0],season:1,total:3,position:2,seasons:{1:3},seasonPositions:{1:2},date:'2025-01-01'}
+   const event=block('2025-01-01',states[0],'Original',{season:1,n:2,total:3,u:'Episódios',id:'prior-461'})
+   const f=add('Obras/Fixture 461.md',m,'## Histórico\n\n'+event)
+   const render=async()=>{
+    const root=document.body.createDiv({cls:'ph-home'});panel174(root,core,f,splitDoc(get(f).raw).m,read)
+    await wait(()=>root.querySelector('details.season17'),'season panel render')
+    const detail=root.querySelector('details.season17'),out={finished:detail.classList.contains('finished'),label:detail.getAttribute('aria-label'),unrated:!!root.querySelector('.unrated230')};root.remove();return out
+   }
+   eq(await render(),{finished:false,label:'Temporada 1 · Em andamento',unrated:true},'partial card')
+   const e=await checkOpen('log',f)
+   change(input(e,'Episódio'),'3');await save(e,'Registrar')
+   let d=splitDoc(get(f).raw)
+   eq(d.m.status,states[1],'manual last episode persists completed');eq(d.m.position,3,'progress');eq(history(d.body).sort(order)[0].status,states[1],'completion event');eq(ratingsInHistory450(d.body).length,0,'no invented rating')
+   eq(history(d.body).find(r=>r.data.id==='prior-461').text,'Original','old history unchanged')
+   eq(await render(),{finished:true,label:'Temporada 1 · Concluída',unrated:true},'completed card without rating')
+   await toggle22(core,f,1,2,false)
+   d=splitDoc(get(f).raw);eq(d.m.status,states[0],'unmark reopens');eq(d.m.position,2,'only two watched');eq(await render(),{finished:false,label:'Temporada 1 · Em andamento',unrated:true},'reopened card')
+   await toggle22(core,f,1,2,true)
+   d=splitDoc(get(f).raw);eq(d.m.status,states[1],'checkbox completion');eq(ratingsInHistory450(d.body).length,0,'no ratings on checkbox path')
+   const card=d.m;freezeCompleted320(card);card.total=4;card.seasons[1]=4;card.knownEpisodes320={1:4};get(f).raw=writeDoc(card,d.body)
+   eq(effectiveSeriesStatus320(card),states[0],'new episode reopens work');eq(await render(),{finished:false,label:'Temporada 1 · Em andamento',unrated:true},'new episode reopens card')
+   store.delete(f.path)
+  })
+  await test('4.6.1: conclusão de uma temporada não completa as demais; diagnóstico retroativo preserva registros',async()=>{
+   const m={type:'work',title:'Fixture várias temporadas',format:'Série',status:states[0],season:1,total:3,position:2,seasons:{1:3,2:2},seasonPositions:{1:2,2:0},date:'2025-01-01'}
+   const original=block('2025-01-01',states[0],'Original',{season:1,n:2,total:3,u:'Episódios',id:'prior-multi-461'})
+   const f=add('Obras/Fixture multi 461.md',m,'## Histórico\n\n'+original)
+   const e=await checkOpen('log',f);change(input(e,'Episódio'),'3');await save(e,'Registrar')
+   const d=splitDoc(get(f).raw),r=seasonStats174(d.m).rows
+   eq(d.m.status,states[0],'series remains in progress');eq(r.map(seasonComplete461),[true,false],'seasons independent')
+   eq(r.map(x=>x.n),[3,0],'other season untouched');store.delete(f.path)
+   const legacy={...m,seasons:{1:3},seasonPositions:{1:3},position:3}
+   const log=block('2025-01-01',states[0],'Registro antigo',{id:'legacy-461',season:1,n:3,total:3,u:'Episódios'})
+   const raw=writeDoc(legacy,'## Histórico\n\n'+log),plan=historyPlan460(raw,date()),fixed=splitDoc(plan.after)
+   eq(fixed.m.status,states[1],'retroactive completion based on progress')
+   eq(history(fixed.body)[0].data.id,'legacy-461','original event ID');eq(history(fixed.body)[0].text,'Registro antigo','original comment')
+   eq(history(fixed.body).length,2,'one additional completion');eq(ratingsInHistory450(fixed.body).length,0,'no rating')
+   eq(historyPlan460(plan.after,date()).after,plan.after,'repair idempotent')
+  })
+  await test('4.6.2: melhor avaliação desempata por quantidade em cada nota, sem inflar média',async()=>{
+   const work=(id,rating,collection='')=>({f:{path:'Obras/Ficticia '+id+'.md'},m:{type:'work',title:'Ficticia '+id,format:'Jogo',rating,collection}})
+   const best=work('A',5),extra=work('B',5),third=work('C',5),unrated=work('D',null),weak=work('E',4.5)
+   const rank=xs=>authorRatingRank462(xs,[])
+   assert(compareAuthorRating462(rank([best]),rank([best,extra,third]))>0,'three perfect ratings beat one')
+   eq(compareAuthorRating462(rank([best]),rank([best,unrated,best])),0,'unrated and duplicate credit do not count')
+   assert(compareAuthorRating462(rank([best]),rank([best,extra,third,weak]))<0,'larger average always wins')
+   assert(compareAuthorRating462(rank([best,weak,weak]),rank([best,extra,work('F',4),work('G',4.5)]))<0,'higher exact mean remains first')
+   const left=rank([work('H',5),work('I',3)]),right=rank([work('J',4),work('K',4)])
+   eq(left.value,right.value,'equal average');assert(compareAuthorRating462(left,right)<0,'five-star count before lower scores')
+   assert(compareAuthorRating462(rank([unrated]),rank([work('L',0.5)]))>0,'unrated last')
+   eq(rank([work('M',4.75),work('N',5)]).counts,[[5,1],[4.75,1]],'fractional general series average never becomes five stars')
+  })
+  await test('4.6.3: seleção temática, pedidos compactos, diagnóstico, prévia, aplicação e desfazer reais',async()=>{
+   const originalStore=new Map(store),files=new Map(),originalAdapter=vault.adapter,oldDir=vault.configDir
+   store.clear();vault.configDir='.obsidian'
+   vault.adapter={exists:async p=>files.has(p)||store.has(p)||dirs.has(p),write:async(p,t)=>{files.set(p,t)},read:async p=>files.get(p),remove:async p=>{files.delete(p)}}
+   const g=add('Coleções/Fixture Arco.md',{type:'collection',title:'Fixture Arco',format:'Mangá',creator:'Pessoa Fictícia',collectionMode:'serial',tags:['pessoal','tema/terror']},'## Resumo original')
+   const base={type:'work',format:'Mangá',creator:'Pessoa Fictícia',publisher:'Editora Fictícia',total:170,language:'pt',status:states[0],rating:4.5,position:23,date:'2026-01-01',collection:g.path,owned:true,summary:'Sinopse fictícia.',tags:['pessoal','tema/drama','tema/curto']}
+   const a=add('Obras/Fixture Arco Vol. 1.md',{...base,title:'Fixture Arco Vol. 1',volume:1},'## Histórico\n\n'+block('2026-01-01',states[0],'Registro original',{n:23,total:170,u:'Páginas',id:'fixture-theme'}))
+   const b=add('Obras/Fixture Arco Vol. 2.md',{...base,title:'Fixture Arco Vol. 2',volume:2,tags:['pessoal','tema/misterio','tema/curto']},'## Histórico')
+   const loose=add('Obras/Fixture Avulsa.md',{...base,title:'Fixture Avulsa',collection:'',tags:['pessoal','tema/drama','tema/curto']},'## Histórico')
+   const missing=add('Obras/Fixture Sem Temas.md',{...base,title:'Fixture Sem Temas',collection:'',tags:['pessoal']},'## Histórico')
+   const hidden=add('Coleções/Fixture Oculta.md',{type:'collection',title:'Fixture Oculta',format:'Livro',partner240:true,tags:[]},'')
+   const snapshot=()=>[g,a,b,loose,missing,hidden].map(f=>get(f).raw)
+   const before=snapshot(),source='https://example.org/arco'
+   const pack=fixes=>JSON.stringify({schema:'phantasmagoria/1',fixes})
+   const fix=(f,set,replace=true)=>({id:fixId260(f.path,get(f).raw,[...Object.keys(set),...(replace?['$replace']:[])]),source,...(replace?{replace:true}:{}),set})
+   const rows=()=>core.rows(),row=f=>rows().find(x=>x.f.path===f.path)
+   const reject=async(fn,msg)=>{let error;try{await fn()}catch(e){error=e}assert(error,msg+' · accepted invalid request')}
+   const checkExcept=(f,raw,except)=>{
+    const old=splitDoc(raw),now=splitDoc(get(f).raw)
+    const omit=m=>Object.fromEntries(Object.entries(m).filter(([k])=>!except.includes(k)))
+    eq(omit(now.m),omit(old.m),'metadata outside scope '+f.path);eq(now.body,old.body,'history unchanged '+f.path)
+   }
+   try{
+    const s=targetRows261(core)
+    assert(s.collections.some(x=>x.f===g)&&!s.collections.some(x=>x.f===hidden),'collection/owner scope')
+    assert(fieldChoices261([row(g)]).themeMode&&fieldChoices261([row(g)]).themes,'collection fields')
+    assert(!fieldChoices261([row(g)]).total&&!fieldChoices261([row(g)]).isbn,'incompatible collection fields')
+    assert(!fieldChoices261([row(a)]).themes&&!fieldChoices261([row(a)]).themeMode,'inherited work protected')
+    assert(fieldChoices261([row(loose)]).themes&&!fieldChoices261([row(loose)]).themeMode,'individual work themes only')
+    target261(core)
+    const dlg=modalList.at(-1),selector=dlg.contentEl.querySelector('.group261 select')
+    change(selector,'collections')
+    const first=[...dlg.contentEl.querySelectorAll('.works261 label')].find(x=>x.textContent.includes('Fixture Arco'))
+    first.querySelector('input').click()
+    const fields=[...dlg.contentEl.querySelectorAll('.fields261 input')]
+    fields.find(x=>x.value==='themeMode').click()
+    fields.find(x=>x.value==='themes').click()
+    const cover=fields.find(x=>x.value==='cover');if(cover.checked)cover.click()
+    clicked(dlg,'Gerar Pedido').click()
+    await wait(()=>!dlg.contentEl.querySelector('.review261').hidden,'theme request preview')
+    const prompt=dlg.contentEl.querySelector('.review261 textarea').value
+    assert(prompt.includes('themeMode')&&prompt.includes('replace:true')&&prompt.includes('Mitologia')&&!prompt.includes('Para cover, procure'),'only theme instructions')
+    const payload=JSON.parse(prompt.split('\n\n').at(-1));eq(payload.length,1,'one collection instead of two volumes')
+    eq(payload[0].fields,['themeMode','themes'],'only chosen fields')
+    assert(!Object.hasOwn(payload[0],'rating')&&!Object.hasOwn(payload[0],'summary')&&!Object.hasOwn(payload[0],'status'),'no private history or free text')
+    dlg.close()
+    const issue=(f,reason)=>({file260:f,meta222:row(f).m,kind:row(f).m.type,issue:{reason}})
+    assert(themeDivergence463(row(g).m,[row(a),row(b)]),'automatic divergence')
+    const d=await diagnosticTargets260(app,[issue(g,'Temas divergentes da coleção'),issue(missing,'Sem temas')],()=>true,rows())
+    eq(d.skipped,0,'diagnostic both issues supported')
+    const gt=d.targets.find(t=>t.title==='Fixture Arco'),mt=d.targets.find(t=>t.title==='Fixture Sem Temas')
+    assert(gt.replace===true&&!mt.replace,'only divergence replacement permitted')
+    eq(gt.fields,['themeMode','themes'],'divergence fields');eq(mt.fields,['themes'],'missing themes fields')
+    const dp=prompt260('',false,d.targets);assert(dp.includes('somente no item cujo pedido traz replace:true')&&!dp.includes('Para cover, procure'),'compact mixed diagnostic')
+    const gf={id:gt.id,source,replace:true,set:{themeMode:'shared',themes:['Grotesco','Terror']}},mf={id:mt.id,source,set:{themes:['Drama']}}
+    const planned=await plan260(core,pack([gf,mf]));eq(snapshot(),before,'preview is read-only')
+    eq(planned.changes.map(x=>x.path),[g.path,missing.path],'shared themes only write group and independent missing work')
+    assert(planned.rows.some(r=>r.details.some(([k,v])=>k==='Herança'&&v.includes('2 obra(s)'))),'inheritance preview')
+    await apply260(core,planned)
+    eq(manualThemes30(row(a).m),['Grotesco','Terror'],'first work inherits')
+    eq(manualThemes30(row(b).m),['Grotesco','Terror'],'second work inherits')
+    eq(get(a).raw,before[1],'first member byte identical');eq(get(b).raw,before[2],'second member byte identical')
+    checkExcept(g,before[0],['tags','themeMode']);checkExcept(missing,before[4],['tags'])
+    assert(!themeDivergence463(row(g).m,[row(a),row(b)]),'divergence resolved')
+    eq(await undo260(core),2,'one transaction undone');eq(snapshot(),before,'exact recovery')
+    await reject(()=>plan260(core,pack([fix(a,{themes:['Terror']})])),'reject inherited edit')
+    await reject(()=>plan260(core,pack([fix(loose,{themeMode:'individual'})])),'reject mode on work')
+    await reject(()=>plan260(core,pack([fix(g,{themes:['Curto']})])),'derived theme invalid')
+    await reject(()=>plan260(core,pack([fix(g,{themes:['Drama','Drama']})])),'duplicate theme invalid')
+    await reject(()=>plan260(core,pack([fix(g,{themes:['Ação','Aventura','Drama','Gótico','Terror']})])),'limit')
+    await reject(()=>plan260(core,pack([fix(g,{themeMode:'automatic'})])),'invalid mode')
+    const mis=fix(g,{themeMode:'shared',themes:['Drama']});delete mis.set.themes
+    await reject(()=>plan260(core,pack([mis])),'field id restricts scope')
+    const stale=fix(loose,{themes:['Drama','Terror']});get(loose).raw+='\nAlteração posterior'
+    await reject(()=>plan260(core,pack([stale])),'stale id');get(loose).raw=before[3]
+    const individual=await plan260(core,pack([fix(a,{themes:['Terror','Existencial']}),fix(g,{themeMode:'individual'})]))
+    await apply260(core,individual)
+    eq(manualThemes30(row(a).m),['Existencial','Terror'],'sort canonical and final mode independent of JSON order')
+    eq(manualThemes30(row(b).m),['Mistério'],'stored theme restored')
+    checkExcept(a,before[1],['tags']);checkExcept(g,before[0],['themeMode']);eq(get(b).raw,before[2],'other volume preserved')
+    eq(await undo260(core),2,'undo mixed mode transaction');eq(snapshot(),before,'byte exact rollback')
+    const untouched=await plan260(core,pack([fix(loose,{themes:['Drama']})]))
+    eq(untouched.changes.length,0,'no-op does not rewrite')
+    assert(!targetPrompt261([{id:'x',title:'Teste',fields:['themes']}]).includes('ISBN é texto'),'no unrelated ISBN guidance')
+   }finally{
+    for(const modal of modalList.filter(x=>x.modalEl.isConnected))modal.close()
+    store.clear();for(const [k,v] of originalStore)store.set(k,v)
+    vault.adapter=originalAdapter;vault.configDir=oldDir
+   }
+  })
+`
+vm.runInThisContext('(function(require,__dirname){'+harness.replace("eq(payload.version,'4.6.0','version')","eq(payload.version,'4.6.3','version')").replace("assert(box.contentEl.textContent.includes('Amostras Independentes'));","assert(box.contentEl.textContent.includes('Amostras Independentes'));assert(!box.contentEl.textContent.includes('Datas Confirmadas'),'redundant date KPI removed');").replace(marker,()=>cases+'\n'+marker)+'\n})',{filename:__filename})(require,__dirname)

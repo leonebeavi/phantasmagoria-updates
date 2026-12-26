@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.0** chega pelo atualizador de 5.7.5. A 4.3.0 pode atualizar pela cadeia até 5.8.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.1** chega pelo atualizador de 5.8.0. A 4.3.0 pode atualizar pela cadeia até 5.8.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.1 · 26/12/2026 — Paginação do PDF
+
+Na lista copiável e no PDF, Comprar e Consumir aparecem apenas para formatos adquiríveis. Cada faixa de afinidade começa em uma nova página e pode continuar nas seguintes. Phantasmagoria aparece em todas as páginas. O título Recomendado e sua menção no rodapé ficam apenas na primeira página.
 
 ## 5.8.0 · 26/12/2026 — Exportar Recomendado
 

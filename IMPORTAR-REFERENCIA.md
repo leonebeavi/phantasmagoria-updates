@@ -1,6 +1,32 @@
-# Phantasmagoria 5.6.5 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria 5.7.0 · Referência de campos e protocolo phantasmagoria/1
 
 **Impressos** — Use em `release` somente a data da edição cadastrada. Verifique ISBN, editora, volume, idioma e, se disponível, paginação. Preserve o período já cadastrado ao aumentar a precisão. Nunca use a primeira publicação da obra ou outra edição para preencher lacunas. Sem confirmação, omita a data em cadastros e preserve a existente em correções.
+
+## LEGO e Figures
+
+Em Outros use `format` = `LEGO` ou `Figures`, um fabricante em `authors` com `organization:true` e `stock` = `owned` ou `wishlist`. Envie `productCode` como texto oficial, preservando zeros e sinais. LEGO exige código do set e `total` inteiro positivo em peças. Figures aceita código do fabricante quando disponível e dispensa `total`. Omita ISBN, ISSN, idioma, temas e consumo, inclusive datas fictícias. Nota e favorito são opcionais. 
+
+Estas regras valem em /1 e /2 desde a 5.7.0 e têm precedência sobre instruções gerais de consumo. Use o fabricante como empresa vinculada pelo ID. Não repita a empresa em `publisher`. Informe o lançamento do produto específico. Se desconhecido, use `releaseStatus` conforme a situação comprovada. Prefira a imagem integral do produto. Os exemplos abaixo são fictícios, com endereços ilustrativos. Substitua-os por fontes HTTPS específicas, forneça as imagens disponíveis e confirme a posse antes de importar.
+
+### Cadastro individual com coleção em /1
+
+```json
+{"schema":"phantasmagoria/1","authors":[{"id":"fab","title":"Fábrica Modelo","organization":true,"source":"https://example.org/empresa","country":"Brasil","portraitUnavailable":true,"summary":"Empresa fictícia que produz miniaturas e modelos de exposição."}],"collections":[{"id":"linha","title":"Jardim Modelo","format":"LEGO","owner":"me","authors":["fab"],"source":"https://example.org/linha","summary":"Coleção fictícia de modelos de plantas em peças de encaixe."}],"works":[{"title":"Flor Modelo","format":"LEGO","authors":["fab"],"collection":"linha","volume":1,"productCode":"00123","total":608,"owner":"me","stock":"owned","release":"2025","coverQuality":"limited","source":"https://example.org/flor","summary":"Modelo fictício de uma flor branca em vaso de exposição."}]}
+```
+
+### Lote em /2
+
+```json
+{"schema":"phantasmagoria/2","op":"add","authors":[{"id":"fab","title":"Fábrica Modelo","organization":true,"source":"https://example.org/empresa","country":"Brasil","portraitUnavailable":true,"summary":"Empresa fictícia que produz miniaturas e modelos de exposição."}],"defaults":{"format":"Figures","owner":"me","authors":["fab"],"stock":"wishlist","release":"2025","coverQuality":"limited"},"columns":["title","productCode","summary","source"],"rows":[["Lua Modelo","00-A/3","Miniatura fictícia de uma lua crescente sobre uma base.","https://example.org/lua"],["Sol Modelo","00-B/4","Miniatura fictícia de um sol com raios em relevo.","https://example.org/sol"]]}
+```
+
+### Identificação e manutenção
+
+- O código é texto de até 96 caracteres. LEGO aceita dígitos e sufixo numérico com hífen. Figures admite letras, números, espaços internos e sinais como ponto, hífen, barra e sublinhado. Sem código oficial, omita o campo em Figures. Não use SKU da loja. O total de LEGO fica entre 1 e 1000000 peças.
+- No mesmo perfil, confira formato, fabricante e código. Sem código compare título e fabricante. No índice privado leia `productCode` e `total` pelo nome da coluna. Mantenha os perfis separados.
+- Em `edit` use preferencialmente a referência atual ou título exato com `productCode` quando disponível. Em `personal` identifique o mesmo produto em `target`. Altere apenas estoque, nota ou favorito conforme o pedido. Para reunir produtos existentes, use `group` com as linhas na ordem desejada. Em cadastro, use `collections`, `collection` e `volume` normalmente.
+- Para corrigir código ou peças, use Corrigir Fichas e devolva em `set` apenas os campos solicitados, por exemplo `{"productCode":"00123","total":771}` para LEGO. Preserve o ID, informe a fonte e só use `replace:true` para substituição autorizada. O painel confere o formato da ficha na prévia.
+- Não envie progresso, situação de consumo, foco, sessões, duração ou extensão em Figures. A aquisição e a avaliação não criam consumo.
 
 ## Cinema · estreia no Brasil
 
@@ -155,9 +181,9 @@ Tanto collections quanto works precisam de title, format, owner ("me" ou "partne
 
 collections • acrescente id. Para série em publicação use publication "ongoing", count para volumes publicados (inclusive zero), announced para o número acumulado de anunciados incluindo os publicados, expected para o total final previsto. Omita quantidades desconhecidas. Para série encerrada use "ended" e count igual ao total final. Sem situação conhecida, omita situação e quantidades. Inclua publisher, release e language quando confirmados e aplicáveis. cover é opcional, por padrão a coleção usa a capa de um volume. Pode combinar mídias. Uma só pessoa por coleção.
 
-works • acrescente publisher (editora, produtora, estúdio ou selo), release, cover e language (código minúsculo da edição ou áudio original, ex. pt, en, ja ou zxx para sem diálogos, omita nos jogos). original opcional. Se vinculada forneça collection (id) e volume (inteiro positivo de ordem, único). Títulos impressos curtos com Vol. N quando cabível. Para audiovisual use o título completo sem Vol. N. Use anime:true em filme de anime.
+works • exceto LEGO e Figures (ver seção própria), acrescente publisher (editora, produtora, estúdio ou selo), release, cover e language (código minúsculo da edição ou áudio original, ex. pt, en, ja ou zxx para sem diálogos, omita nos jogos). original opcional. Se vinculada forneça collection (id) e volume (inteiro positivo de ordem, único). Títulos impressos curtos com Vol. N quando cabível. Para audiovisual use o título completo sem Vol. N. Use anime:true em filme de anime.
 
-Livro, Mangá, Quadrinho, Graphic novel exigem total de páginas. Informe ISBN válido em texto quando confirmado, ou isbnUnavailable:true para ausência confirmada; se ainda estiver por pesquisar, omita os dois. Conto, Poesia e Webtoon também exigem total de páginas. Para todos esses exceto Webtoon, e também para Jogo e Jogo de tabuleiro, stock é obrigatório ("owned" ou "wishlist"). Nunca deduza posse. Omita stock nos demais.
+Livro, Mangá, Quadrinho, Graphic novel exigem total de páginas. Informe ISBN válido em texto quando confirmado, ou isbnUnavailable:true para ausência confirmada; se ainda estiver por pesquisar, omita os dois. Conto, Poesia e Webtoon também exigem total de páginas. Para todos esses exceto Webtoon, e também para Jogo, Jogo de tabuleiro, LEGO e Figures, stock é obrigatório ("owned" ou "wishlist"). Nunca deduza posse. Omita stock nos demais.
 
 Série, Anime e Minissérie aceitam `seasons` opcional, com temporadas e episódios completos ou parciais. Nenhum título interno, total ou data de lançamento é obrigatório. Veja Lançamentos internos (3.2.0). Filme, Curta, Documentário não recebem seasons. Jogo exige platform entre PC, Steam, Nintendo, PlayStation, Xbox, Mobile, Outra. Audiolivro, Podcast, Álbum e EP exigem total (capítulos, episódios ou faixas). Também há Música, Vídeo e Outro.
 

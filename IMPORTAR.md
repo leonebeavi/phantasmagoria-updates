@@ -1,8 +1,12 @@
-# Phantasmagoria 5.6.5 · Importar e corrigir
+# Phantasmagoria 5.7.0 · Importar e corrigir
 
 **Impressos** — Use em `release` somente a data da edição cadastrada. Verifique ISBN, editora, volume, idioma e, se disponível, paginação. Preserve o período já cadastrado ao aumentar a precisão. Nunca use a primeira publicação da obra ou outra edição para preencher lacunas. Sem confirmação, omita a data em cadastros e preserve a existente em correções.
 
 Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagoria/2` para lotes repetitivos. O formato `phantasmagoria/1` continua aceito e é necessário para as operações sem equivalente compacto. Versões 4.x usam /1. Consulte somente a seção aplicável da [referência normativa](IMPORTAR-REFERENCIA.md) para os campos, valores e exceções de cada operação.
+
+## LEGO e Figures
+
+Em Outros use `format` = `LEGO` ou `Figures`, um fabricante em `authors` com `organization:true` e `stock` = `owned` ou `wishlist`. Envie `productCode` como texto oficial, preservando zeros e sinais. LEGO exige código do set e `total` inteiro positivo em peças. Figures aceita código do fabricante quando disponível e dispensa `total`. Omita ISBN, ISSN, idioma, temas e consumo, inclusive datas fictícias. Nota e favorito são opcionais. [Exemplos e correções](IMPORTAR-REFERENCIA.md#lego-e-figures).
 
 ## Cinema · estreia no Brasil
 
@@ -64,7 +68,7 @@ Para uma única ficha salva, use Ações da obra ou Ações da coleção → Cor
 
 ## Temas e diagnóstico
 
-Aplique a [taxonomia oficial](IMPORTAR-REFERENCIA.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação) a ambos os formatos. Use 1 a 4 temas estruturais confirmados, em ordem alfabética, sem repetição. Curto e Longo são automáticos. Omita themes se não houver evidência. themeMode é exclusivo de coleções. Em shared classifique o arco, em individual respeite cada obra. Não agregue automaticamente antologias.
+Para obras culturais, aplique a [taxonomia oficial](IMPORTAR-REFERENCIA.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação) a ambos os formatos. Use 1 a 4 temas estruturais confirmados, em ordem alfabética, sem repetição. Curto e Longo são automáticos. Omita themes se não houver evidência. themeMode é exclusivo de coleções. Em shared classifique o arco, em individual respeite cada obra. Não agregue automaticamente antologias.
 
 Em Diagnóstico → Resolver Seleção, confira a prévia antes de confirmar a herança compartilhada proposta. Em shared envie themes apenas na coleção. A sincronização grava esses temas em todos os volumes, substituindo classificações anteriores. Curto e Longo são automáticos por volume. Em individual cada obra conserva os próprios temas. Para divergências de conteúdo, use edição ou correção direcionada com fonte.
 

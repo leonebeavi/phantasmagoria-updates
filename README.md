@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.6.5** chega pelo atualizador de 5.6.4. A 4.3.0 pode atualizar pela cadeia até 5.6.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.7.0** chega pelo atualizador de 5.6.5. A 4.3.0 pode atualizar pela cadeia até 5.7.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.7.0 · 26/12/2026 — LEGO e Figures em Outros
+
+- O Registro Rápido e a Estante usam os formatos LEGO e Figures. O fabricante é uma empresa vinculada. Busque pelo Código de Produto e ordene os sets por quantidade de peças.
+- Use Tenho, Wishlist, Comprar, Lançamentos, favoritos, coleções e notas opcionais. A aquisição não inicia consumo. Os produtos ficam fora das sugestões por afinidade e das métricas de consumo.
+- Importação, edição pessoal, Correção Direcionada, Diagnóstico e exportação reconhecem os novos formatos. Consulte [os exemplos](IMPORTAR-REFERENCIA.md#lego-e-figures).
+- Atualização sem migração de fichas. Os cadastros genéricos em Outros continuam como estão.
 
 ## 5.6.5 · 26/12/2026 — Progresso das consultas de lançamento
 

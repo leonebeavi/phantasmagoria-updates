@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.4.0** chega pelo atualizador de 5.3.1. A 4.3.0 pode atualizar pela cadeia até 5.4.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.4.1** chega pelo atualizador de 5.4.0. A 4.3.0 pode atualizar pela cadeia até 5.4.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.4.1 · 26/12/2026 — Retomada da consulta de autores
+
+O Diagnóstico mostra o progresso da consulta em uma linha própria. O contador inclui buscas concluídas sem identificação segura, que aparecem separadamente e não geram sugestões. Falhas ficam pendentes. Um lote incompleto é subdividido para isolar o problema e continuar nas demais fichas. A retomada prioriza as consultas ainda não tentadas e preserva resultados válidos. Em caso de indisponibilidade repetida ou limite de consultas, o painel aguarda e mostra o horário previsto para a próxima tentativa. Mantenha o Obsidian visível e conectado durante a busca. Se houver novas divergências com o Diagnóstico aberto, use Reverificar.
+
+O Guia de Estrelinhas usa fundo quase preto e vermelho dessaturado para Péssima e Detestável no tema escuro.
+
+Regressão com `node tools/testar-541-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0. Os testes incluem respostas incompletas, falha isolada, pausa solicitada pelo servidor e retomada em acervo sintético.
 
 ## 5.4.0 · 26/12/2026 — Datas de autores
 

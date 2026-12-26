@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.1** chega pelo atualizador de 5.5.0. A 4.3.0 pode atualizar pela cadeia até 5.5.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.2** chega pelo atualizador de 5.5.1. A 4.3.0 pode atualizar pela cadeia até 5.5.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.2 · 26/12/2026 — Revisão das fontes de pesquisa
+
+**Diagnóstico → Datas de Lançamento** exclui datas completas passadas, mesmo com marca antiga de anúncio, e datas de hoje com publicação ou consumo confirmado. Temporadas e episódios têm elegibilidade própria. Datas ausentes, parciais e futuras seguem na consulta manual quando há fonte compatível. Uma data passada completa não constitui prova de publicação externa. Se uma estreia venceu sem acontecer, corrija a previsão ou mantenha apenas a precisão conhecida.
+
+As consultas compartilham solicitações idênticas em andamento, têm tempo limite e respeitam pausas por serviço. Buscas por ISBN podem consultar a editora, Google Books, Open Library e BrasilAPI. Áudio sem identificador exige revisão manual. O catálogo sinaliza cobertura parcial.
+
+[Auditoria de fontes e limitações](FONTES.md). Regressão com `node tools/testar-552-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0.
 
 ## 5.5.1 · 26/12/2026 — Data de Autores
 

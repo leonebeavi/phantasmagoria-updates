@@ -1,0 +1,37 @@
+# Auditoria de fontes · 5.5.2
+
+Revisão de 26/12/2026 sobre a 5.5.1. Escopo do núcleo Phantasmagoria, incluindo os quatro pontos de entrada de requestUrl. Plugins externos, páginas que o usuário abre no navegador e disponibilidade em cada rede não foram certificados. Verificar Links chama o plugin separado de referências.
+
+## Resultados e prioridades
+
+| Prioridade | Evidência na 5.5.1 | Resolução na 5.5.2 |
+|---|---|---|
+| Alta | source130 usava quatro algarismos do número de edição como ano. parse140 podia aceitar ISBN da imagem diferente do SKU na Sextante. | publication552 usa campos de publicação coerentes. O catálogo descarta esses identificadores em conflito e divergências entre EAN e ISBN em VTEX. Não altera fichas antigas. |
+| Alta | lookup550 interrompia a busca com erro do Google Books e parava no primeiro ano parcial. | printDates552 tenta a editora compatível, Google Books, Open Library e, em último caso, BrasilAPI para ISBN brasileiro. Exige edição compatível. Uma data completa encerra a busca. Divergências entre as respostas obtidas impedem a proposta. |
+| Alta | catalog e films1711 faziam POST sem o limite de espera das outras buscas. Uma falha do AniList podia parecer busca vazia. | request552 cobre GET e POST, trata falhas HTTP e espera de até 15 segundos por solicitação de metadados. Erros GraphQL são propagados ao chamador. |
+| Média | fields550 incluía anúncio antigo mesmo com dia completo já passado. consult550 parava todas as mídias após três falhas consecutivas. | A fila considera publicação por campo. Uma família com limitação ou três falhas seguidas pode ficar para Retomar sem interromper as demais. |
+| Média | Faltava coordenação entre buscas concorrentes. | Pedidos simultâneos com a mesma URL, método, corpo, cabeçalhos e limite compartilham o transporte. JSON é lido separadamente. Pausas por domínio para HTTP 429 e 503 com Retry-After. Intervalos mínimos para Open Library, TVMaze, Apple, AniList e Jikan. |
+| Média | Uma atualização parcial podia apresentar apenas a contagem de novos itens. | refresh140 identifica consulta parcial e conserva o catálogo local e o mecanismo de recuperação. |
+
+## Cobertura por fluxo
+
+| Fluxo | Fontes e limites |
+|---|---|
+| Autores, estúdios e retratos | Wikidata para identidade e datas. Nascimento e falecimento usam P569/P570. Fundação e encerramento usam P571/P576. Wikipedia, Wikimedia Commons, Open Library, TVMaze e Jikan auxiliam em perfis ou imagens. Retratos não confirmam identidade. Datas finais completas verificadas permanecem fora da fila. |
+| Cadastro, Registro Rápido, correções e busca de capas | search150, catalog, coverPlan, lookupBR e dados locais. Pesquisa por título oferece candidatos. ISBN, volume, editora, formato, autoria e identificadores específicos ajudam a separar edições. Uma busca de capa tem critérios próprios e pode oferecer uma imagem de outra edição. |
+| Livros e quadrinhos | Google Books, Open Library, BrasilAPI, Apple Books, MangaDex e índice brasileiro. ISBN exato para a consulta de datas. Consulta direta por ISBN de DarkSide, Companhia das Letras, Antofágica, Rocco, Draco e Faro quando a editora é identificável. Sem ISBN, uma busca por título continua disponível no cadastro. ISSN não identifica um volume individual. |
+| Catálogo brasileiro | brHosts define 18 destinos de pesquisa. feeds140 atualiza nove deles em lote, além de catalogo.json. DarkSide, Pipoca & Nanquim, Rocco, Antofágica, Record, HarperCollins Brasil, Aleph, Sextante e Veneta. Há limites de páginas. Fonte de descoberta, sem garantia de acervo integral. |
+| Cinema | IMDb, Cinemeta, Wikidata, JustWatch, AdoroCinema, Wikipedia, Apple e índice local na descoberta. Datas via Cinemeta com ID IMDb. Possível diferença entre país, festival e estreia comercial. Primeiro de janeiro exige revisão. |
+| Séries e animes | TVMaze, Cinemeta, Wikidata, Apple, AniList e Jikan conforme a tarefa. A consulta de datas compara somente temporadas e episódios existentes. O caminho Jikan exige identificador MAL e temporada única. Títulos traduzidos ou numeração divergente podem reduzir a cobertura. |
+| Jogos e links de compra | Steam e Wikidata, com Wikipedia para imagens. Datas Steam restritas a PC ou jogo sem plataforma com ID Steam. Não transportar a estreia para consoles. Jogos de tabuleiro usam pesquisa de imagem separada. |
+| Música, audiolivros, vídeos e podcasts | Apple, Deezer e LibriVox conforme a mídia. Datas de álbuns, EPs, músicas e audiolivros consultam a loja brasileira da Apple. Sem ID exato, proposta manual apenas com título e crédito compatíveis e resultado único. Nenhuma data de episódio de podcast é usada como estreia do podcast. |
+| Importação e imagens | stageImage260, preferred261 e pumpCovers22 verificam downloads e imagens, com fila e limites próprios. A validação de um arquivo ou URL não demonstra que a capa retrata a edição correta. |
+| Atualizações e recuperação | GitHub por canal bruto e API. release153 compara versões. prepare141 confere hashes e destinos permitidos. Mantidos cópia de segurança e retorno à versão anterior. |
+
+## Verificação e limites
+
+A suíte usa dados sintéticos. Inclui pausa e retomada, conflito de ISBN, precisão de datas, recuperação entre fontes, deduplicação, respostas 429, espera máxima, identidade de áudio e continuidade entre mídias. A verificação de instalação simula falha e restauração. As sondagens públicas de TVMaze, Open Library e Wikidata retornaram JSON em amostras. A disponibilidade dos demais serviços não foi confirmada de ponta a ponta em dispositivos reais.
+
+Permanecem riscos de alterações nos sites comerciais, bloqueios regionais, metadados incompletos, edições indistinguíveis e datas adiadas que já ultrapassaram a previsão registrada. A ausência de proposta não prova que a informação está correta. A coleta não representa consenso entre todas as fontes. Nenhuma rotina deve inventar datas de lançamento.
+
+Referências técnicas consultadas em [Open Library](https://openlibrary.org/developers/api), [TVMaze](https://www.tvmaze.com/api) e [Apple](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html).

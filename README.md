@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.8** chega pelo atualizador de 5.5.7. A 4.3.0 pode atualizar pela cadeia até 5.5.8. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.9** chega pelo atualizador de 5.5.8. A 4.3.0 pode atualizar pela cadeia até 5.5.9. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.9 · 26/12/2026 — Diagnóstico em segundo plano
+
+- Data de Autores e Datas de Lançamento continuam com a janela minimizada. As filas preservam respostas em trânsito, pausas manuais, retomada após desconexão e intervalos das fontes.
+- O sistema pode limitar ou suspender o processamento em segundo plano. Mantenha o Obsidian aberto e o computador ativo para a consulta prosseguir.
+- Testes em tools/testar-559-regressao.cjs simulam a janela oculta durante consultas simultâneas, respostas atrasadas, falhas e pausa manual.
 
 ## 5.5.8 · 26/12/2026 — Consultas e participações em coleções
 

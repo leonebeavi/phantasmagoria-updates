@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.6.0** chega pelo atualizador de 4.5.6. A 4.3.0 pode atualizar pela cadeia até 4.6.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.6.1** chega pelo atualizador de 4.6.0. A 4.3.0 pode atualizar pela cadeia até 4.6.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.6.1 · 26/12/2026 — Conclusão automática por episódios
+
+- Séries, minisséries e animes: uma temporada com todos os episódios de seu total conhecido assistidos aparece concluída independentemente de avaliação. Progresso parcial, total desconhecido ou novos episódios ainda não assistidos não concluem uma temporada; marcar ou desmarcar episódios recalcula a apresentação.
+- Registrar manualmente o último episódio atualiza a situação da obra e o registro de consumo quando cabível, sem criar avaliações nem completar outras temporadas. A situação geral continua respeitando a disponibilidade dos lançamentos e pausas/abandonos explícitos.
+- Fichas antigas com progresso integral têm a situação recalculada na apresentação; o Diagnóstico oferece a gravação retroativa de conclusões comprovadas, em prévia reversível, preservando os registros existentes.
+- Teste: `node tools/testar-461-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.6.0 · 26/12/2026 — Diagnóstico unificado e situações de consumo
 

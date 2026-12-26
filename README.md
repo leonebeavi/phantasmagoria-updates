@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **4.6.1** chega pelo atualizador de 4.6.0. A 4.3.0 pode atualizar pela cadeia até 4.6.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **4.6.2** chega pelo atualizador de 4.6.1. A 4.3.0 pode atualizar pela cadeia até 4.6.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 4.6.2 · 26/12/2026 — Desempate por avaliações e diagnóstico preditivo
+
+- Autores → Melhor Avaliação mantém a média atual (uma contribuição por obra ou sequência); empates são resolvidos pelo número de fichas efetivamente avaliadas em cada nota, da maior nota à menor, e só depois pelo nome. Fichas sem nota, episódios, créditos duplicados e exemplos não contam. Outros modos de ordenação permanecem intactos.
+- Diagnóstico Preditivo: retirado o indicador Datas Confirmadas. Amostras sem data e parciais continuam sinalizadas; datas, validação cronológica, afinidade e esquema da exportação são preservados.
+- Teste: `node tools/testar-462-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 4.6.1 · 26/12/2026 — Conclusão automática por episódios
 

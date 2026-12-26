@@ -1,5 +1,9 @@
 # Protocolo de importação · Phantasmagoria 4.3.0
 
+## Sinopses e títulos alternativos
+
+Sinopses devem ser breves, originais, em português brasileiro e sem spoilers. Quando houver títulos alternativos confirmados a informar, coloque-os exclusivamente no fim do resumo, usando `Também conhecido como: ` seguido dos títulos, separados por ponto e vírgula quando houver mais de um. Não repita o título principal, não invente traduções e preserve a grafia oficial. A indicação não altera o título da ficha ou os campos de identificação.
+
 ## Mídias · 4.3.0
 
 Os formatos existentes continuam válidos, inclusive `Série`, `Minissérie`, `Filme`, `Curta` e `Documentário`. A nova aba Séries é calculada automaticamente pelo formato e os critérios já existentes de classificação de Anime são preservados. Não há novo campo obrigatório nem alteração na estrutura `phantasmagoria/1`.

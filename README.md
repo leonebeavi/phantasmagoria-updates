@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.0.1** chega pelo atualizador de 5.0.0. A 4.3.0 pode atualizar pela cadeia até 5.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.0.2** chega pelo atualizador de 5.0.1. A 4.3.0 pode atualizar pela cadeia até 5.0.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.0.2 · 26/12/2026 — Guia de Estrelinhas
+
+Em cada faixa, uma sequência pode contribuir com uma capa. Vale a avaliação pessoal mais recente entre volumes da mesma nota. A mesma sequência pode aparecer em outras notas. Obras avulsas e membros de coleções independentes concorrem separadamente. Permanecem as três vagas por faixa, a ordem de recência e o critério de datas antigas. A mudança só afeta a seleção de exemplos no Início.
+
+Teste com `node tools/testar-502-regressao.cjs caminho/main.js`.
 
 ## 5.0.1 · 26/12/2026
 

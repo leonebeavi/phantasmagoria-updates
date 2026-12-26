@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.0.3** chega pelo atualizador de 5.0.2. A 4.3.0 pode atualizar pela cadeia até 5.0.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.0.4** chega pelo atualizador de 5.0.3. A 4.3.0 pode atualizar pela cadeia até 5.0.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.0.4 · 26/12/2026 — Datas automáticas de consumo
+
+- Restaura o preenchimento de datas em cadastros e edições com consumo informado. Aceita mês e ano ou apenas ano. A nota isolada continua sem efeito no consumo.
+- O Diagnóstico propõe datas para consumos sem registro pelo filtro Histórico, com prévia, seleção e desfazer. A instalação não reescreve fichas.
+- Confira as regras em [IMPORTAR.md](IMPORTAR.md). Teste com `node tools/testar-504-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 5.0.3 · 26/12/2026 — Avaliações e histórico
 

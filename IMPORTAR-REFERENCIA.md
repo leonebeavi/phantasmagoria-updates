@@ -1,4 +1,4 @@
-# Phantasmagoria 5.0.3 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria 5.0.4 · Referência de campos e protocolo phantasmagoria/1
 
 ## Sinopses e títulos alternativos
 
@@ -153,7 +153,7 @@ Série, Anime e Minissérie aceitam `seasons` opcional, com temporadas e episód
 
 Consumo opcional por obra • status aceita "pending", "in_progress", "completed", "paused" ou "abandoned". Use progress com {"units":32} em unidades acumuladas. Calcule frações pelo total da edição e arredonde para a unidade mais próxima. Com total conhecido, {"percent":50} também é convertido em unidades. Em jogos, use a porcentagem. É válido concluir sem data ou começar sem progresso exato. rating é um número maior que 0 e até 5. favorite e focus são booleanos, com no máximo um focus verdadeiro. Não deduza consumo de stock, owner ou release.
 
-Datas de consumo • started e finished são datas pessoais em AAAA-MM-DD. Quando só o ano estiver confirmado, use consumedYear como inteiro. Para “consumi este ano”, use status "completed" e o ano local do pedido em consumedYear. Se o relato for parcial, preserve a situação e a posição informadas. Confira o lançamento de cada edição e episódio. Sem data pessoal conhecida, omita o campo. Não invente dias, horários, sessões ou avaliações.
+Datas de consumo • siga Regras de data abaixo. Use started e finished para dias exatos, consumedMonth para mês e ano ou consumedYear para o ano. O painel completa datas de consumo ausentes.
 
 Histórico opcional • records é uma lista cronológica de até 500 registros fornecidos por obra. Cada registro exige date em AAAA-MM-DD e status. Pode conter time em HH:MM, progress no mesmo formato e text simples. Se só houver situação ou posição atual, omita records. Desde a 4.5.0, o painel grava um registro datado da situação de consumo informada quando não houver registro correspondente. Avaliações e mudanças de nota também geram eventos editáveis, distintos de sessões de consumo; não envie campos internos para esses eventos.
 
@@ -178,10 +178,16 @@ O painel calcula cadastrados, adquiridos e concluídos pelas fichas locais. Toqu
 
 ### Regras de data
 
-1. Preserve datas pessoais completas (AAAA-MM-DD) em `started`, `finished` ou `records[].date`. Só use o lançamento se o consumo naquele dia foi confirmado.
-2. No cadastro, envie `consumedYear` para um ano conhecido sem dia. Na ausência de data, informe apenas a situação e o progresso conhecidos. A exportação pode recuperar datas a partir de eventos de consumo compatíveis, sem gravar nas fichas. Eventos de avaliação não informam o dia do consumo.
-3. Para séries, animes e minisséries, um registro com data explícita pode informar progresso acumulado, sem criar um registro por episódio com datas inventadas. Não registre episódios ainda não lançados.
-4. A disponibilidade e a consistência de datas continuam sendo verificadas. Datas de lançamento (ano, mês ou dia) e estimativas de duração audiovisual são independentes e permanecem intactas.
+Todo consumo informado deve ter data. Em add e edit (também works e personal de /1), envie o status real e o progresso conhecido. Não peça ao usuário um dia que ele não lembra. O painel completa a data automaticamente.
+
+- Preserve datas exatas em started, finished ou records[].date (AAAA-MM-DD). Para consumo no lançamento, use o dia de lançamento confirmado.
+- Se só lembra mês e ano, envie `"consumedMonth":"2024-02"`. Para só o ano, envie `"consumedYear":2024`. O painel escolhe um dia dentro do período.
+- Sem período pessoal, omita esses campos. A partir de 2015, o painel usa o lançamento (um dia compatível se a precisão for parcial). Para obras anteriores ou de data desconhecida, escolhe um dia entre 2015 e 2025.
+- Início, histórico anterior e disponibilidade dos episódios limitam a escolha, mesmo que exijam uma data posterior à janela padrão. Nunca use o futuro. Períodos impossíveis exigem correção.
+- A data fictícia fica no Histórico como data comum editável e pode aparecer na exportação. Não invente horários, sessões ou datas de lançamento. Uma obra pendente ou uma nota isolada não gera consumo. Preserve classificações e notas das temporadas.
+
+- Para séries, animes e minisséries, um registro com data explícita pode informar progresso acumulado, sem criar um registro por episódio com datas inventadas. Não registre episódios ainda não lançados.
+- A disponibilidade e a consistência de datas continuam sendo verificadas. Datas de lançamento (ano, mês ou dia) e estimativas de duração audiovisual são independentes e permanecem intactas.
 
 
 ### Escolha da capa
@@ -287,7 +293,7 @@ O mesmo aplicativo valida e pré-visualiza correções pessoais vindas do JSON o
 
 - Cada operação tem `target` (tipo `kind: "work" | "collection"`, título local exato `title`, `format`, dono atual `owner: "me" | "partner"`). Use o ID de 64 caracteres do pedido sempre que possível. Opcionalmente identifique `publisher`, `language`, `release`, e em obras `isbn` e `volume`. O importador exige uma única correspondência. Coleções sem formato definido usam o formato comum dos componentes, ou `mixed` quando misturados.
 - Sem `select`, todos os componentes da coleção são selecionados. `select.range: [12,24]` inclui ambas as posições e exige uma ficha por posição. `select.ids` seleciona os IDs exatos dos componentes; `select.statuses` filtra situações (inclusive `completed`, que não inclui abandonados para fins de avaliação). Os filtros são combinados. Para múltiplas operações use seleções não sobrepostas.
-- Em `set`, inclua **somente** os campos desejados: `stock: "owned" | "wishlist"` (mídias com acervo), `status`, `progress: {"units":0}` ou `{"percent":0}`, `started` e `finished` (AAAA-MM-DD ou `null` para remover), `rating` (maior que zero até 5 ou `null`), `favorite` (booleano, dos componentes quando o alvo é coleção), `collectionFavorite` (booleano, estrela da própria coleção inteira), `owner`, `history`. Para mudanças de situação que exigem datas compatíveis, indique as datas ou remova-as explicitamente. Pendente zera o progresso; conclusão preenche unidades nas mídias com total, exceto jogos. Quando faltar data de uma situação de consumo informada, aplica-se a regra de datas de consumo da 4.5.0, sem criar sessões intermediárias. Alterações de avaliação geram eventos próprios.
+- Em `set`, inclua **somente** os campos desejados: `stock: "owned" | "wishlist"` (mídias com acervo), `status`, `progress: {"units":0}` ou `{"percent":0}`, `consumedMonth` (AAAA-MM) ou `consumedYear` (inteiro) com `status` e sem limpeza ou substituição de histórico, `started` e `finished` (AAAA-MM-DD ou `null` para remover), `rating` (maior que zero até 5 ou `null`), `favorite` (booleano, dos componentes quando o alvo é coleção), `collectionFavorite` (booleano, estrela da própria coleção inteira), `owner`, `history`. Para mudanças de situação que exigem datas compatíveis, indique as datas ou remova-as explicitamente. Pendente zera o progresso; conclusão preenche unidades nas mídias com total, exceto jogos. Quando faltar data de uma situação de consumo informada, aplica-se a regra de datas de consumo da 5.0.4, sem criar sessões intermediárias. Alterações de avaliação geram eventos próprios.
 - `rating` preserva avaliações existentes por padrão. Para substituir ou remover uma nota geral, use `overwriteRatings:true` com autorização. Em séries com notas de temporada, altere a temporada na ficha. A média de coleção continua automática.
 - `history: {"mode":"clear"}` exclui os registros de consumo, preservando eventos de avaliação, resenha ou anotações; datas de início/conclusão são tratadas conforme o estado informado. `history: {"mode":"replace","records":[...]}` substitui os registros de consumo, preserva os de avaliação e deriva a situação/posição atuais da nova sequência, salvo se explicitamente informadas. Cada registro tem `date`, `status`, e opcionalmente `time`, `progress`, `text`. Datas conforme a regra pessoal de consumo da 4.5.0; horários apenas se conhecidos; até 500 registros por obra. Histórico de consumo omitido permanece intacto, exceto pela criação de registro faltante quando necessário. Se a exclusão deixaria uma anotação ou citação órfã, desvincule-a no Diário antes. Registros idênticos reutilizam seus IDs, e nenhuma confirmação gera registros duplicados.
 - Mudança de dono exige o ID do pedido. Se a obra pertence a uma coleção, transfira a coleção inteira ou remova o vínculo antes. Não é permitido transferir para um acervo que já contém uma ficha equivalente. O coração dos componentes segue o dono da coleção, inclusive no Diário. A operação não move nem cria arquivos. A prévia mostra diferenças, dados da edição e proprietário; histórico removido ou substituído exige confirmação adicional. O desfazer do Registro Rápido também restaura preferências de favoritos.

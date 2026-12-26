@@ -1,4 +1,4 @@
-# Phantasmagoria 5.0.3 · Importar e corrigir
+# Phantasmagoria 5.0.4 · Importar e corrigir
 
 Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagoria/2` para lotes repetitivos. O formato `phantasmagoria/1` continua aceito e é necessário para as operações sem equivalente compacto. Versões 4.x usam /1. Consulte somente a seção aplicável da [referência normativa](IMPORTAR-REFERENCIA.md) para os campos, valores e exceções de cada operação.
 
@@ -6,7 +6,15 @@ Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagor
 
 Em Exportar Acervo → Projeto, `phantasmagoria/index/2` contém os nomes das colunas em works e collections e as linhas em profiles.me e profiles.partner. Mantenha os perfis separados. É um índice de consulta privado. Não o devolva como pacote de alterações. Para conferir episódios ou o histórico use os registros detalhados disponíveis no vault. Ao responder, devolva apenas as mudanças solicitadas. Evite transcrever pesquisas, imagens e versões intermediárias.
 
-A exportação consulta o Histórico para started e finished. Leia consumedYear como ano, sem criar um dia. Em add, informe consumedYear se só souber o ano. Sem data pessoal, omita a data. Uma nota geral não se propaga a temporadas nem altera o consumo. Preserve as notas de temporada existentes.
+## Datas de consumo · 5.0.4
+
+Todo consumo informado deve ter data. Em add e edit (também works e personal de /1), envie o status real e o progresso conhecido. Não peça ao usuário um dia que ele não lembra. O painel completa a data automaticamente.
+
+- Preserve datas exatas em started, finished ou records[].date (AAAA-MM-DD). Para consumo no lançamento, use o dia de lançamento confirmado.
+- Se só lembra mês e ano, envie `"consumedMonth":"2024-02"`. Para só o ano, envie `"consumedYear":2024`. O painel escolhe um dia dentro do período.
+- Sem período pessoal, omita esses campos. A partir de 2015, o painel usa o lançamento (um dia compatível se a precisão for parcial). Para obras anteriores ou de data desconhecida, escolhe um dia entre 2015 e 2025.
+- Início, histórico anterior e disponibilidade dos episódios limitam a escolha, mesmo que exijam uma data posterior à janela padrão. Nunca use o futuro. Períodos impossíveis exigem correção.
+- A data fictícia fica no Histórico como data comum editável e pode aparecer na exportação. Não invente horários, sessões ou datas de lançamento. Uma obra pendente ou uma nota isolada não gera consumo. Preserve classificações e notas das temporadas.
 
 ## Tabela /2
 
@@ -20,7 +28,7 @@ Uma operação por pacote. Cada linha de rows segue exatamente a ordem de column
 
 Use um perfil (me ou partner) e formato por lote. Identifique por ref da obra (w e 16 dígitos hexadecimais minúsculos do índice atual) ou title exato. Para distinguir edições inclua release, volume, isbn, publisher ou language. Se mudar de vault ou de dispositivo, confira a referência em um índice atualizado. Nunca adivinhe IDs. A prévia confere correspondências locais.
 
-Altere apenas rating, favorite, stock, status, progress, started e finished conforme a seção Correção pessoal da referência. Só use overwriteRatings no nível superior com valor true e autorização para substituir notas. Uma nota isolada não declara consumo.
+Altere apenas rating, favorite, stock, status, progress, started, finished, consumedMonth e consumedYear conforme a seção Correção pessoal da referência. Para mês ou ano em edit, inclua status e preserve o histórico. Só use overwriteRatings no nível superior com valor true e autorização para substituir notas. Uma nota isolada não declara consumo.
 
 Para criar uma coleção com essas obras inclua group no topo. A ordem é a das linhas. Pode omitir alterações pessoais nesse caso. Informe title, summary, source HTTPS, themeMode (shared ou individual), collectionMode (serial ou independent) e themes quando compartilhados. Não transfira obras entre coleções por esse atalho.
 

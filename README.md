@@ -1,6 +1,20 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.4.3** chega pelo atualizador de 5.4.2. A 4.3.0 pode atualizar pela cadeia até 5.4.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.0** chega pelo atualizador de 5.4.3. A 4.3.0 pode atualizar pela cadeia até 5.5.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.0 · 26/12/2026 — Datas de Lançamento
+
+**Diagnóstico → Datas de Lançamento → Consultar** inicia uma busca independente de Data de Autores. Abrir o Diagnóstico ou usar Reverificar apenas relê os resultados locais dessa consulta. A linha aparece quando há obras com data ausente, parcial, de hoje, futura ou marcada como anunciada. Inclui volumes cadastrados, temporadas e episódios existentes. Uma data passada completa sem anúncio fica fora da busca.
+
+Use Pausar e Retomar para dividir a consulta. Depois de concluída, Consultar inicia uma nova rodada. Os resultados com data identificada ficam atuais por um dia e os inconclusivos por sete dias. A consulta envia às fontes títulos ou identificadores de catálogo e guarda os resultados localmente. Falhas de conexão ficam disponíveis para nova tentativa.
+
+O filtro **Lançamentos** reúne datas encontradas, maior precisão, antecipações e adiamentos. Confira a fonte e a prévia por ficha. Selecione as propostas e confirme. Use Registro Rápido → Desfazer Última Importação para reverter o último lote local. Divergências com perda de precisão ou conflito detectado com consumo exigem revisão manual. O sistema preserva o histórico, as avaliações e a precisão recebida, sem inventar um dia de lançamento.
+
+A cobertura depende da edição. Livros e quadrinhos usam ISBN com Google Books e Open Library. Jogos de PC usam Steam. Cinema usa Cinemeta com identificação do IMDb. Séries e animes usam TVMaze e, para animes, AniList com Jikan para episódios de temporada única com identificador MAL. Os calendários podem variar por região. Sem correspondência segura ou fonte compatível, a obra fica sem proposta. A consulta não cria temporadas ou episódios nem deduz a estreia de uma coleção pela data de um volume.
+
+O Guia de Estrelinhas usa **Cinza Neutro** (#89898C) em Péssima e Detestável, com o mesmo fundo e contorno das outras faixas ajustados à cor.
+
+Regressão com `node tools/testar-550-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0. As fontes externas são simuladas nos testes.
 
 ## 5.4.3 · 26/12/2026 — Estúdios de jogos
 

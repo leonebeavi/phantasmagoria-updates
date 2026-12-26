@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.3** chega pelo atualizador de 5.8.2. A 4.3.0 pode atualizar pela cadeia até 5.8.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.4** chega pelo atualizador de 5.8.3. A 4.3.0 pode atualizar pela cadeia até 5.8.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.4 · 26/12/2026 — Diagnóstico Preditivo
+
+Os dois diagnósticos, a documentação e os pedidos de importação usam a versão do plugin em execução. A comparação retrospectiva mostra Híbrido, Estrutural, Clássico e Média. A lista de maiores erros identifica o modelo híbrido. Os cálculos e o contrato do JSON permanecem iguais. No JSON, version identifica o plugin e engine identifica a geração do motor.
 
 ## 5.8.3 · 26/12/2026 — Espaçamento do PDF
 

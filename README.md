@@ -1,6 +1,16 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.4.2** chega pelo atualizador de 5.4.1. A 4.3.0 pode atualizar pela cadeia até 5.4.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.4.3** chega pelo atualizador de 5.4.2. A 4.3.0 pode atualizar pela cadeia até 5.4.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.4.3 · 26/12/2026 — Estúdios de jogos
+
+As fichas marcadas como **Estúdio ou Coletivo** com crédito de autoria em jogo ou coleção de jogos usam a data de **Encerramento** para acinzentar o cartão e o logotipo. Os corações mantêm a cor e a média. Datas futuras ou inválidas não ativam o efeito. O editor mantém os campos Fundação e Encerramento.
+
+**Diagnóstico → Data de Autores → Consultar** inclui esses estúdios. A consulta usa a fundação (P571) e o encerramento (P576) de organizações identificadas no Wikidata. O vínculo exige uma entidade compatível com a indústria de jogos. Na busca pelo nome, exige também evidência de data ou obra. As datas de pessoas e estúdios têm caches separados. Uma aquisição isolada não implica encerramento.
+
+Revise a fonte e as datas propostas no filtro Autores. As correções continuam seletivas e reversíveis. Outras organizações mantêm o comportamento anterior.
+
+Regressão com `node tools/testar-543-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0.
 
 ## 5.4.2 · 26/12/2026 — Data de Autores
 

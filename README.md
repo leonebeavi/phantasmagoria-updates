@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.2** chega pelo atualizador de 5.8.1. A 4.3.0 pode atualizar pela cadeia até 5.8.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.3** chega pelo atualizador de 5.8.2. A 4.3.0 pode atualizar pela cadeia até 5.8.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.3 · 26/12/2026 — Espaçamento do PDF
+
+O PDF do Recomendado acomoda até 14 obras na primeira página e 15 nas seguintes quando há uma mídia por página e cada título e autoria ocupam uma linha cada. Títulos longos continuam quebrando a linha. As afinidades permanecem separadas.
 
 ## 5.8.2 · 26/12/2026 — Afinidade no Início
 

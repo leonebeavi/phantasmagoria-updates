@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.7.5** chega pelo atualizador de 5.7.4. A 4.3.0 pode atualizar pela cadeia até 5.7.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.0** chega pelo atualizador de 5.7.5. A 4.3.0 pode atualizar pela cadeia até 5.8.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.0 · 26/12/2026 — Exportar Recomendado
+
+O ícone de exportação à esquerda de Buscar Obra ou Autoria abre a prévia da seleção. Ela inclui todos os resultados da busca e dos filtros de mídia, temas, ação e afinidade, mesmo antes de abrir Ver Mais.
+
+- Copiar Lista envia a lista formatada para a área de transferência. Se o acesso estiver bloqueado, copie a prévia selecionada.
+- Salvar PDF gera um documento A4 em Sistema/Exportações, com data e hora no nome. Cada exportação preserva as anteriores.
+- As faixas Muito Alta, Alta, Moderada e Baixa aparecem por extenso. Dentro de cada faixa, as obras são separadas por mídia e ordenadas por afinidade decrescente, com o desempate do painel. A lista inclui título, autoria disponível e ação. Pontuações, caminhos de fichas e históricos ficam fora da exportação.
 
 ## 5.7.5 · 26/12/2026 — Estante
 

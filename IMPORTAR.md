@@ -1,6 +1,14 @@
-# Phantasmagoria 5.5.4 · Importar e corrigir
+# Phantasmagoria 5.5.5 · Importar e corrigir
 
 Use um único JSON UTF-8 de até 5 MB no Registro Rápido. Prefira `phantasmagoria/2` para lotes repetitivos. O formato `phantasmagoria/1` continua aceito e é necessário para as operações sem equivalente compacto. Versões 4.x usam /1. Consulte somente a seção aplicável da [referência normativa](IMPORTAR-REFERENCIA.md) para os campos, valores e exceções de cada operação.
+
+## Cinema · estreia no Brasil
+
+Em Filme, Curta e Documentário, inclusive filmes de anime, use em `release` a estreia comercial nos cinemas brasileiros. Para obra lançada diretamente em streaming, use a primeira disponibilidade oficial no Brasil. Confirme título original e direção. Priorize a distribuidora brasileira ou a plataforma oficial. Na falta delas, confira uma ficha específica do AdoroCinema ou uma data explicitamente atribuída ao Brasil no Wikidata. Em cadastro e correção de lançamento, `source` deve comprovar a data brasileira informada.
+
+- O ano original ajuda a distinguir homônimos. Não use a estreia estrangeira, festival, pré-estreia, relançamento ou chegada posterior ao streaming como substituto. Uma estreia no exterior em dezembro e no Brasil em janeiro usa o ano de janeiro.
+- Em `add` e `works`, envie apenas a precisão brasileira confirmada (AAAA, AAAA-MM ou AAAA-MM-DD). Sem data segura, omita `release` e use `releaseStatus` somente com anúncio brasileiro ou lançamento comprovado. Se faltar evidência para o cadastro, informe a pendência.
+- Em `fix` e `fixes`, só corrija `release` quando solicitado e comprovado. Sem confirmação, preserve a ficha e informe a pendência. Em `edit` e `personal`, use a referência ou o valor já cadastrado para identificar a obra. Preserve o consumo e o histórico. Datas fictícias são exclusivas do consumo.
 
 ## Projeto
 

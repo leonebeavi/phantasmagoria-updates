@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.4** chega pelo atualizador de 5.5.3. A 4.3.0 pode atualizar pela cadeia até 5.5.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.5** chega pelo atualizador de 5.5.4. A 4.3.0 pode atualizar pela cadeia até 5.5.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.5 · 26/12/2026 — Cadastro de cinema
+
+Registro Rápido, cadastro em lote e Completar usam a estreia brasileira para filmes, curtas e documentários. O ano original ainda ajuda a identificar a produção. Sem uma data brasileira segura a busca deixa o lançamento em aberto. Datas preenchidas explicitamente continuam sob controle de quem usa o vault.
+
+Copiar Pedido e Corrigir Fichas incluem a orientação regional em pedidos de cadastro e de correção de lançamento. Consulte [IMPORTAR.md](IMPORTAR.md). O formato dos pacotes permanece compatível. A verificação da fonte é feita na preparação do pacote, pois o validador local não consulta a internet para inferir o país de uma data.
+
+Regressão com `node tools/testar-555-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0.
 
 ## 5.5.4 · 26/12/2026 — Estreias brasileiras
 

@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.3** chega pelo atualizador de 5.5.2. A 4.3.0 pode atualizar pela cadeia até 5.5.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.5.4** chega pelo atualizador de 5.5.3. A 4.3.0 pode atualizar pela cadeia até 5.5.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.5.4 · 26/12/2026 — Estreias brasileiras
+
+Em Diagnóstico → Datas de Lançamento, filmes, curtas e documentários usam a estreia brasileira de cinema. A prévia identifica Brasil. Quando a fonte só traz uma data internacional, a consulta preserva o lançamento cadastrado. Alertas de cinema calculados pelo critério anterior são ignorados. O primeiro uso pode consultar novamente os filmes elegíveis.
+
+A atualização não reverte edições já aplicadas. A consulta continua manual e as alterações continuam sujeitas a confirmação e desfazer. Veja os critérios em [Fontes](FONTES.md).
+
+Regressão com `node tools/testar-554-regressao.cjs CAMINHO_DO_MAIN_JS` e a suíte base de 4.6.0.
 
 ## 5.5.3 · 26/12/2026 — Dicas de interface
 

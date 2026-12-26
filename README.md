@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.5.9** chega pelo atualizador de 5.5.8. A 4.3.0 pode atualizar pela cadeia até 5.5.9. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.6.0** chega pelo atualizador de 5.5.9. A 4.3.0 pode atualizar pela cadeia até 5.6.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.6.0 · 26/12/2026 — Diagnóstico contínuo
+
+- Fechar a janela do Diagnóstico mantém Data de Autores e Datas de Lançamento em execução. Reabra para acompanhar o progresso ou pausar cada consulta. O sistema operacional pode limitar o trabalho em segundo plano.
+- A fila avança sem espera fixa entre lançamentos ou lotes de autoria. As requisições respeitam os limites de cada fonte. Falhas temporárias de lançamento voltam ao fim da fila sem bloquear toda a mídia. Uma resposta sem data segura preserva a ficha e encerra aquela busca.
+- Regressão em tools/testar-560-regressao.cjs com janela fechada durante as duas consultas, 542 lançamentos simulados e bloqueio temporário sem reter outras obras da mesma mídia.
 
 ## 5.5.9 · 26/12/2026 — Diagnóstico em segundo plano
 

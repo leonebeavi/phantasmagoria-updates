@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **8.1.6** chega pelo atualizador da **8.1.5**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.2.0** chega pelo atualizador da **8.1.6**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.2.0 · 27/12/2026 — Imagens Locais
+
+- Com o [GitHub Sync](GITHUB-SYNC.md) conectado, **Copiar Pedido** prioriza o cadastro e a correção dos metadados pelo repositório. Os pacotes anteriores continuam compatíveis.
+- **Sistema → Diagnóstico → Completar Imagens** prepara pedidos de até 20 capas, retratos ou logotipos por vez, respeitando filtros, seleção e adiamentos.
+- No **Registro Rápido**, o [JSON de imagens locais](IMPORTAR.md#imagens-locais) encontra a ficha pelo ID permanente, mostra miniaturas e preserva imagens existentes. Confira a seleção, retome pendências e desfaça a última importação no próprio painel.
 
 ## 8.1.6 · 27/12/2026 — Afinidades no Modo Manual
 

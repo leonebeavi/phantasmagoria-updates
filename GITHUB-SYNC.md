@@ -1,8 +1,14 @@
-# Phantasmagoria 8.1 · GitHub Sync
+# Phantasmagoria 8.2.0 · GitHub Sync
 
 Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantasmagoria-updates`. O painel incorpora mudanças remotas válidas e publica campos selecionados das fichas. O instalador continua usando `updates/` e `version.json` separadamente.
 
 [Configuração](#configuração) · [Diagnóstico](#diagnóstico-e-recuperação) · [Consulta](#consulta-remota) · [Edição](#edição-remota) · [Afinidade](#preferências-e-afinidade) · [Tags](#tags-no-github-sync--81)
+
+## Metadados e Imagens
+
+O [fluxo de cadastro](IMPORTAR.md#primeiro-github-sync) prioriza o Sync para dados estruturados autorizados. No Registro Rápido, **Copiar Pedido** prepara a solicitação. Copiar não altera o repositório. Quando todos os IDs estão confirmados, **Corrigir Fichas** e o pedido exportado pelo Diagnóstico usam apenas IDs permanentes, títulos e campos solicitados, com indicação de substituição se aplicável. O formato antigo permanece disponível para fichas ainda não sincronizadas.
+
+Depois da sincronização, **Sistema → Diagnóstico → Completar Imagens** identifica pendências no aparelho. O [pacote local de imagens](IMPORTAR.md#imagens-locais) usa os mesmos IDs e não precisa trazer o cadastro novamente. Um ID desconhecido aguarda a chegada da ficha. Não crie uma tabela de imagens nem registre URLs, estado de download ou caminhos em nenhum arquivo sincronizado. A versão 8.2.0 mantém o schema do Sync.
 
 ## Configuração
 

@@ -1,6 +1,6 @@
 {
   "schema": "phantasmagoria/sync/1",
-  "minor": 1,
+  "minor": 2,
   "tables": {
     "works": [
       180,
@@ -58,6 +58,12 @@
     "affinity_partner": [
       42,
       26
+    ],
+    "concepts": [
+      47,
+      31,
+      36,
+      46
     ]
   }
 }

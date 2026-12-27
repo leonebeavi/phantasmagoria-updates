@@ -1,4 +1,4 @@
-# Phantasmagoria 5.8.7 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria 5.8.8 · Referência de campos e protocolo phantasmagoria/1
 
 **Impressos** — Use em `release` somente a data da edição cadastrada. Verifique ISBN, editora, volume, idioma e, se disponível, paginação. Preserve o período já cadastrado ao aumentar a precisão. Nunca use a primeira publicação da obra ou outra edição para preencher lacunas. Sem confirmação, omita a data em cadastros e preserve a existente em correções.
 

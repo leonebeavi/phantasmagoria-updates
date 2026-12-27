@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **7.0.2** chega pelo atualizador de 7.0.1. A 4.3.0 pode atualizar pela cadeia até 7.0.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **7.0.3** chega pelo atualizador de 7.0.2. A 4.3.0 pode atualizar pela cadeia até 7.0.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 7.0.3 · 27/12/2026 — Edições na ficha
+
+Em impressos sem vínculo, use o ícone de camadas da barra superior para vincular uma edição ou cadastrar outra. Nas obras vinculadas, toque na miniatura para alternar entre edições. O ícone à direita da divisória Edições abre o gerenciamento, com os detalhes de cada edição, as leituras e as ações de vínculo.
 
 ## 7.0.2 · 27/12/2026 — Edições e colecionáveis
 

@@ -1,4 +1,20 @@
-# Phantasmagoria 6.1.2 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria 7.0.0 · Referência de campos e protocolo phantasmagoria/1
+
+## Edições da mesma obra · 7.0
+
+Operação independente de columns/rows. Exemplo com referências fictícias que devem ser substituídas pelas do índice privado atual.
+
+```json
+{"schema":"phantasmagoria/2","op":"editions","id":"vinculo-001","owner":"me","refs":["w0000000000000001","w0000000000000002"],"representative":0}
+```
+
+- Use um id único por operação e owner me ou partner. Para repetir uma operação, preserve o conteúdo e a ordem dos campos. O painel rejeita a reutilização do id com outros dados.
+- Combine de 2 a 100 edições do mesmo perfil e formato (Livro, Mangá, Quadrinho, Graphic novel ou Webtoon). Para ampliar um grupo, indique primeiro um membro existente. Não una dois grupos. Resolva históricos concorrentes no Diagnóstico.
+- refs contém referências individuais. add aceita authors e works no formato de /1, com owner em cada obra, dados editoriais próprios e sem volume, coleção, favorito, nota ou consumo. Confira o [exemplo fictício](examples/edicoes-7.json).
+- Índices começam em zero, primeiro refs, depois add.works. representative fixa uma edição pelo índice. null restaura a escolha automática. rating aceita 0.5 a 5 em intervalos de 0.5. Use overwriteRatings:true somente com autorização expressa.
+- readings recebe até 100 leituras, cada uma com id único, editions (índices), status (completed, in_progress, paused ou abandoned) e dados de consumo de /1 (started, finished, consumedYear, consumedMonth, progress, records). A primeira edição fornece a paginação. Use [] para edição desconhecida. Exemplo de uma leitura compartilhada por duas edições disponíveis no período, `{"id":"leitura-1","editions":[0,1],"status":"completed","consumedYear":2022}`. Não replique a leitura por exemplar.
+- Para separar, envie somente `{"schema":"phantasmagoria/2","op":"editions","id":"separar-001","owner":"me","refs":["w0000000000000002"],"unlink":true}`. Confira a distribuição das sessões na prévia. Para escolher outro destino, use a ficha.
+- O índice privado /index/2 mantém as colunas antigas. Quando há vínculos válidos, identities700 informa perfil, identidade, edição principal, capa fixada, edições com referências e posições e eventos por leitura. Nunca publique esse índice.
 
 **Impressos** — Use em `release` somente a data da edição cadastrada. Verifique ISBN, editora, volume, idioma e, se disponível, paginação. Preserve o período já cadastrado ao aumentar a precisão. Nunca use a primeira publicação da obra ou outra edição para preencher lacunas. Sem confirmação, omita a data em cadastros e preserve a existente em correções.
 

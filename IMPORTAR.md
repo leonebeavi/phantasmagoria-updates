@@ -1,4 +1,8 @@
-# Phantasmagoria 6.1.2 · Importar e corrigir
+# Phantasmagoria 7.0.0 · Importar e corrigir
+
+## Edições da mesma obra · 7.0
+
+Use `phantasmagoria/2` com `op:"editions"` apenas por solicitação explícita. Essa operação usa objetos, sem columns ou rows. Confirme conteúdo, autoria, volume e perfil. Para obras distintas use coleção. Informe refs atuais das edições existentes e/ou add.works para novas edições. Declare nota e leituras uma vez na obra. Confira a [referência](IMPORTAR-REFERENCIA.md) e o [exemplo fictício](examples/edicoes-7.json). Se houver divergências, use o Diagnóstico.
 
 **Impressos** — Use em `release` somente a data da edição cadastrada. Verifique ISBN, editora, volume, idioma e, se disponível, paginação. Preserve o período já cadastrado ao aumentar a precisão. Nunca use a primeira publicação da obra ou outra edição para preencher lacunas. Sem confirmação, omita a data em cadastros e preserve a existente em correções.
 

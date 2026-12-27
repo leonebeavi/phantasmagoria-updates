@@ -1,6 +1,17 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **6.1.2** chega pelo atualizador de 6.1.1. A 4.3.0 pode atualizar pela cadeia até 6.1.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **7.0.0** chega pelo atualizador de 6.1.2. A 4.3.0 pode atualizar pela cadeia até 7.0.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 7.0.0 · 27/12/2026 — Obras e edições
+
+Na ficha de um impresso, abra **Edições** para vincular exemplares ou adicionar uma edição. Confira a autoria, o conteúdo e o volume. Use coleções para obras diferentes de uma série. O Diagnóstico sugere possíveis edições da mesma obra e permite revisar divergências antes de gravar. A atualização preserva as fichas existentes e não faz vínculos automáticos.
+
+- A Estante mostra edições empilhadas e coleções em leque. Os filtros determinam quais capas participam. Com um único resultado, aparece a ficha individual. A capa representativa pode ser fixada sem mudar o histórico.
+- Passe o mouse sobre a pilha para percorrer as capas. Com toque ou movimento reduzido, abra a ficha para escolher a edição.
+- A obra compartilha avaliação, resenha, histórico e afinidade. Cada edição conserva seus dados editoriais, capa, posse e paginação. Uma troca de edição durante a leitura preserva a sessão. Registre uma releitura apenas quando houver outra experiência.
+- A primeira ficha guarda a identidade e o histórico compartilhado. Para separá-la, use a desvinculação pelo painel. Evite excluir arquivos vinculados por fora do Obsidian. Em caso de sincronização incompleta, aguarde os demais arquivos e confira o Diagnóstico.
+
+Atualize todos os dispositivos antes de editar vínculos. A distribuição usa o pacote incremental de 6.1.2 para 7.0.0. Testes com dados fictícios em `tools/testar-700-regressao.cjs` e `tools/testar-700-capas.cjs` (Playwright e Chromium). Passe o caminho de main.js como argumento.
 
 ## 6.1.2 · 26/12/2026 — Coleções filtradas na Estante
 

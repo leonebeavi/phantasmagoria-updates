@@ -1,0 +1,8 @@
+{
+  "schema":"phantasmagoria/2","op":"editions","id":"exemplo-obra-001","owner":"me",
+  "add":{"works":[
+    {"title":"O Jardim de Névoa","format":"Livro","owner":"me","releaseStatus":"released","publisher":"Editora Aurora","release":"2019","total":176,"stock":"owned","isbn":"9780000000019","source":"https://example.org/jardim-1"},
+    {"title":"O Jardim de Névoa","format":"Livro","owner":"me","releaseStatus":"released","publisher":"Editora Granada","release":"2020","total":232,"stock":"wishlist","isbn":"9780000000026","source":"https://example.org/jardim-2"}
+  ]},
+  "rating":4,"representative":0,"readings":[{"id":"leitura-1","editions":[0],"status":"completed","consumedYear":2022}]
+}

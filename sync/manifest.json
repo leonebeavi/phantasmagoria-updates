@@ -1,0 +1,63 @@
+{
+  "schema": "phantasmagoria/sync/1",
+  "minor": 1,
+  "tables": {
+    "works": [
+      180,
+      153,
+      184,
+      186,
+      144,
+      162,
+      188,
+      171
+    ],
+    "authors": [
+      172,
+      186,
+      203,
+      192
+    ],
+    "collections": [
+      54,
+      51
+    ],
+    "editions": [
+      1,
+      5
+    ],
+    "me": [
+      333,
+      337,
+      371,
+      361
+    ],
+    "partner": [
+      47,
+      27
+    ],
+    "history_me": [
+      284,
+      280,
+      272,
+      248
+    ],
+    "history_partner": [
+      80,
+      77
+    ],
+    "preferences": [
+      3
+    ],
+    "affinity_me": [
+      278,
+      279,
+      325,
+      320
+    ],
+    "affinity_partner": [
+      42,
+      26
+    ]
+  }
+}

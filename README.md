@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **6.1.1** chega pelo atualizador de 6.1.0. A 4.3.0 pode atualizar pela cadeia até 6.1.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **6.1.2** chega pelo atualizador de 6.1.1. A 4.3.0 pode atualizar pela cadeia até 6.1.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 6.1.2 · 26/12/2026 — Coleções filtradas na Estante
+
+Cada obra precisa atender aos filtros simultaneamente. Um único resultado abre a ficha da obra. Com o agrupamento ligado, dois ou mais resultados da mesma coleção formam um cartão com as capas e os indicadores das obras visíveis. O cartão abre a coleção completa. Em dia continua sendo uma situação da coleção.
+
+Teste com `node tools/testar-612-regressao.cjs caminho/main.js`.
 
 ## 6.1.1 · 26/12/2026 — Diagnóstico Preditivo compacto
 

@@ -1,6 +1,16 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **7.0.7** chega pelo atualizador de 7.0.6. A 4.3.0 pode atualizar pela cadeia até 7.0.7. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+A versão **8.0.0** chega pelo atualizador da **7.0.7**. Versões anteriores seguem a cadeia de atualizações. A instalação preserva as fichas locais e mantém o GitHub Sync desligado até a configuração.
+
+## 8.0.0 · 27/12/2026 — GitHub Sync
+
+Em **Sistema → GitHub Sync**, conecte a conta e escolha a sincronização manual ou automática. O painel usa `sync/` em `main` para os metadados do catálogo, os perfis culturais e as afinidades calculadas. Esses dados ficam públicos. Comentários, resenhas, anotações, imagens, referências de imagem e credenciais permanecem no aparelho.
+
+O Diagnóstico permite comparar e resolver divergências por campo ou em lote. Uma exclusão exige marca explícita no GitHub. A fila persiste no aparelho e retoma depois de uma interrupção. No iPad, reabra o Obsidian para retomar uma sessão suspensa.
+
+[Configuração, consulta, edição remota e recuperação](GITHUB-SYNC.md) · [Registro Rápido](IMPORTAR.md)
+
+O roadmap 8.x tem duas etapas. O GitHub Sync abre a 8.0 e o Motor de Tags virá na segunda etapa, com a auditoria semântica e a calibração do algoritmo.
 
 ## 7.0.7 · 27/12/2026 — Títulos ao folhear coleções
 
@@ -1176,9 +1186,9 @@ O coração controla a exibição no painel. Quem tem acesso aos arquivos do vau
 
 1. Salve os rascunhos. Faça uma cópia completa do vault, inclusive de `.obsidian` e dos anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino, confirme e deixe o Obsidian aberto até terminar.
-3. Feche e reabra o aplicativo. Confira **Sistema → Documentação · v3.4.1** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
+3. Feche e reabra o aplicativo. Confira **Sistema → Documentação** e **Diagnóstico → Testar Funções**. Se partir de uma versão anterior, repita as etapas oferecidas.
 
-Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub contém apenas os arquivos de distribuição.
+Para a primeira instalação, use um vault com o painel e o atualizador configurados. O ZIP do GitHub não substitui o vault nem inclui seus arquivos locais.
 
 ## Recuperar
 
@@ -1188,4 +1198,4 @@ Se os arquivos locais divergirem, o instalador interrompe a atualização. Guard
 
 [version.json](version.json) associa cada versão de origem ao próximo [pacote](updates) e ao seu SHA-256. O instalador confere o pacote, os arquivos de origem e o resultado antes de gravar o manifesto por último.
 
-Com Node.js 18 ou posterior, use `node tools/verificar.mjs --completo` no clone inteiro ou `node tools/verificar.mjs` em uma cópia parcial. Antes de publicar, teste a instalação e a recuperação em uma cópia da versão anterior. Envie o pacote e o índice juntos. Mantenha dados pessoais e backups fora do repositório.
+Com Node.js 18 ou posterior, use `node tools/verificar.mjs --completo` no clone inteiro ou `node tools/verificar.mjs` em uma cópia parcial. Antes de publicar, teste a instalação e a recuperação em uma cópia da versão anterior. Envie o pacote e o índice juntos. Mantenha dados privados e backups fora do repositório. Os dados culturais públicos usam exclusivamente `sync/`.

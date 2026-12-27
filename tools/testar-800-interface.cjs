@@ -1,0 +1,175 @@
+'use strict'
+// node tools/testar-800-interface.cjs main.js [phantasmagoria.css] · Playwright, Chromium
+// Adapter and vault are synthetic. All view methods run from the installed source.
+const {chromium,devices}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict')
+const source=fs.readFileSync(process.argv[2],'utf8')
+const css=process.argv[3]?fs.readFileSync(process.argv[3],'utf8'):''
+const icons={}
+try{
+ const lucide=require('lucide')
+ for(const name of ['cloud-off','git-merge','cloud-upload','settings','plus','clock','bar-chart-3','heart','check','user-round']){
+  icons[name]=lucide[name.replace(/(^|-)(\w)/g,(_,a,b)=>b.toUpperCase())]
+ }
+}catch{}
+const harness=String.raw`
+Object.assign(HTMLElement.prototype,{
+ createEl(t,o={}){
+  const x=this.ownerDocument.createElement(t);this.appendChild(x)
+  if(typeof o==='string')x.className=o
+  if(o.cls)x.className=Array.isArray(o.cls)?o.cls.join(' '):o.cls
+  if(o.text!=null)x.textContent=o.text
+  for(const [name,value] of Object.entries(o.attr||{}))x.setAttribute(name,value)
+  for(const k of ['value','type','href','placeholder'])if(o[k]!==undefined)x[k]=o[k]
+  return x
+ },
+ createDiv(o){return this.createEl('div',o)},createSpan(o){return this.createEl('span',o)},
+ addClass(...xs){this.classList.add(...xs)},removeClass(...xs){this.classList.remove(...xs)},
+ toggleClass(c,v){this.classList.toggle(c,v)},setText(t){this.textContent=t},empty(){this.replaceChildren()}
+})
+const opened=[],notifications=[]
+class Modal{
+ constructor(app){
+  this.app=app;this.modalEl=document.createElement('div');this.modalEl.className='modal'
+  this.titleEl=this.modalEl.createDiv({cls:'modal-title'});this.contentEl=this.modalEl.createDiv({cls:'modal-content'})
+  this.scope={register(){}}
+ }
+ open(){document.body.append(this.modalEl);opened.push(this);this.onOpen?.()}
+ close(){opened.splice(opened.indexOf(this),1);this.onClose?.();this.modalEl.remove()}
+}
+function setIcon(host,name){
+ host.dataset.icon=name
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg')
+ for(const [k,v] of Object.entries({width:16,height:16,fill:'none',stroke:'currentColor','stroke-width':2,viewBox:'0 0 24 24','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(k,v)
+ for(const [tag,attrs] of icons[name]||[['circle',{cx:12,cy:12,r:7}]]){
+  const x=document.createElementNS(ns,tag)
+  for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v)
+  svg.append(x)
+ }
+ host.replaceChildren(svg)
+}
+const obs={setIcon,Plugin:class{},Modal,Component:class{load(){}unload(){}},MarkdownRenderChild:class{},Notice:class{constructor(t){notifications.push(t)}},Platform:{isDesktop:!touch,isTablet:touch,isIosApp:touch,isMobile:touch},requestUrl:()=>{throw Error('Network disabled')}}
+const module={exports:{}},require=()=>obs
+`
+const launch=String.raw`
+const fixtureVault={getName:()=>'Fixture',getMarkdownFiles:()=>[],getFiles:()=>[],getAbstractFileByPath:()=>null,on(){},offref(){},adapter:{exists:async()=>false}}
+const fixtureApp={vault:fixtureVault,metadataCache:{getFirstLinkpathDest:()=>null},workspace:{getLeavesOfType:()=>[],getActiveFile:()=>null}}
+if(!touch)fixtureApp.secretStorage={setSecret(){},getSecret(){}}
+const calls=[],sync={auto:false,configured:false,last:0,pending:0,error:'',conflicts:[],canUndo:false,undoLabels:[],busy:false,
+ async setToken(value){calls.push(['credential',!!value]);this.configured=!!value;if(!value)this.auto=false},
+ async check(){calls.push('check')},async run(){calls.push('run');this.pending=0;this.error='';this.last=1798389000000},
+ async setAuto(v){calls.push(['auto',v]);this.auto=v},
+ async resolve(choices){calls.push(choices);this.conflicts=this.conflicts.filter(c=>!choices[c.key]);this.canUndo=true;this.undoLabels=['Obra de teste · título','Obra de teste · avaliação']},
+ async undo(){calls.push('undo');this.canUndo=false}
+}
+const d=Object.assign(Object.create(module.exports.prototype),{app:fixtureApp,size:24,settings:{},rows:()=>[],refresh(){},save:async()=>{},openNative:async()=>{},panels:new Set(),sync800:sync})
+const fixturePanel={el:document.querySelector('main'),native:false,path:null,tab:'Sistema',sub:'Visão Geral',stack:[],limit:100}
+window.fixture={d,opened,calls,notifications,sync,paint:v=>{Object.assign(sync,v);refreshSync800(d)},redraw:()=>d.drawBody24(fixturePanel),listeners:()=>syncViews800.get(d).size}
+window.fixture.redraw()
+`
+const style=source.slice(source.indexOf(" const sheet=document.createElement('style')",source.indexOf('module.exports=class Diary')),source.indexOf(' document.head.appendChild(sheet)'))
+const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)\n})();\n'+launch+'\n})();'
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
+ try{
+ for(const width of [1024,820,630,608,390]){
+  const touch=width!==1024
+  const p=await browser.newPage({...touch?devices['iPad (gen 7)']:{},hasTouch:touch,isMobile:touch,viewport:{width,height:970},deviceScaleFactor:1})
+  const errors=[]
+  p.setDefaultTimeout(5000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)})
+  await p.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{--text-muted:#a6a29f;--text-normal:#eee;--background-primary:#171617;--background-modifier-border:#424142;--font-interface:system-ui;--text-accent:#bb92fa;background:#171617;color:#eee;font:14px system-ui;margin:0;padding:12px}*{box-sizing:border-box}button,input,select{color:inherit;border:1px solid #424142;background:transparent;border-radius:6px;min-height:26px;font:12px system-ui}button:disabled{opacity:.6}main{container-type:inline-size}.modal{position:fixed;inset:10px 5px auto;max-height:94vh;width:min(690px,95vw);overflow:auto;margin:auto;z-index:99;padding:16px;background:#201f20;box-shadow:0 6px 26px #000b;border-radius:8px}</style><main class="ph-home p140"></main>')
+  if(css)await p.addStyleTag({content:css})
+  await p.evaluate(({program,icons,touch})=>new Function('icons','touch',program)(icons,touch),{program,icons,touch})
+  const host=p.locator('main .sync800'),nav=p.locator('.ph-nav'),mark=nav.locator('.syncAction800'),review=p.locator('.review800')
+  const pick=(where,name)=>where.getByRole('button',{name,exact:typeof name==='string'})
+  const act=x=>touch?x.tap():x.click()
+  const paint=v=>p.evaluate(v=>fixture.paint(v),v)
+  const shot=async name=>{if(process.env.PH_SHOTS)await p.screenshot({path:process.env.PH_SHOTS+'/'+width+'-'+name+'.png'})}
+  const fits=async (...nodes)=>{for(const x of nodes)assert(await x.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'layout '+width+' '+x)}
+  const navRows=()=>nav.evaluate(e=>new Set([...e.querySelectorAll('button')].map(x=>Math.round(x.getBoundingClientRect().top))).size)
+  assert.equal(await mark.count(),0)
+  const original=await navRows()
+  await act(host.locator('summary').first())
+  await fits(host,nav);await shot('setup')
+  const credential=host.locator('input[type=password]')
+  await credential.fill('synthetic-secret')
+  await act(pick(host,'Conectar'))
+  assert.equal(await credential.inputValue(),'')
+  assert.deepEqual(await p.evaluate(()=>fixture.calls),[['credential',true],'check'])
+  assert(!await p.evaluate(()=>JSON.stringify(fixture.d.settings).includes('synthetic-secret')||document.body.innerHTML.includes('synthetic-secret')))
+  await act(host.getByRole('checkbox'))
+  assert(await p.evaluate(()=>fixture.sync.auto))
+  await act(pick(host,'Sincronizar agora'))
+  await paint({pending:1})
+  assert.equal(await navRows(),original)
+  assert.equal(await mark.locator('.ph-icon').getAttribute('data-icon'),'cloud-upload')
+  await fits(host,nav)
+  await act(host.locator('summary').first())
+  await act(pick(host,'Verificar conexão'))
+  await shot('pending')
+  await paint({busy:true});assert(await pick(host,'Sincronizar agora').isDisabled())
+  await paint({busy:false,error:'Acesso recusado. Confira o token.'})
+  assert.equal(await mark.locator('.ph-icon').getAttribute('data-icon'),'cloud-off')
+  await act(mark)
+  assert(await review.evaluate(x=>x.open))
+  assert((await review.innerText()).includes('Acesso recusado'))
+  await shot('error')
+  await act(pick(review,'Sincronizar agora'))
+  assert.equal(await mark.count(),0);assert(await review.isHidden())
+  await p.evaluate(()=>fixture.opened.at(-1).close())
+  await paint({conflicts:[{key:'a',field:'Título',label:'Obra de teste',base:'Antigo',local:'Novo',remote:'<img onerror=alert(1)>'},{key:'b',field:'Nota',label:'Meu perfil',base:3,local:4,remote:5}]})
+  assert.equal(await mark.locator('.ph-icon').getAttribute('data-icon'),'git-merge')
+  await act(mark)
+  await act(pick(review,'Tudo do GitHub'))
+  await act(review.locator('.values800 button').first())
+  assert(await review.getByText('Ver mais',{exact:true}).isHidden())
+  await fits(review)
+  assert.equal(await review.locator('img').count(),0)
+  await shot('conflicts')
+  await act(pick(review,/Aplicar seleção/))
+  await act(pick(p.locator('.modal').last(),'Voltar'))
+  assert.equal(await p.evaluate(()=>fixture.sync.conflicts.length),2)
+  await act(pick(review,'Limpar'));await act(review.locator('.values800 button').first())
+  await act(pick(review,/Aplicar seleção/));await act(pick(p.locator('.modal').last(),'Confirmar'))
+  assert.deepEqual(await p.evaluate(()=>fixture.calls.at(-1)),{a:'local'})
+  await act(review.locator('.values800 button').last())
+  await act(pick(review,/Aplicar seleção/));await act(pick(p.locator('.modal').last(),'Confirmar'))
+  assert.deepEqual(await p.evaluate(()=>fixture.calls.at(-1)),{b:'remote'})
+  assert(await review.getByText(/Recuperar última/).isVisible())
+  await p.evaluate(()=>fixture.opened.at(-1).close())
+  assert.equal(await mark.count(),0)
+  await act(host.getByText(/Recuperar última/))
+  await host.getByText('Desfazer lote').scrollIntoViewIfNeeded();await shot('undo')
+  await act(pick(host,'Desfazer lote'));await act(pick(p.locator('.modal').last(),'Confirmar'))
+  assert.equal(await p.evaluate(()=>fixture.calls.at(-1)),'undo')
+  if(width===820){
+   const records=Array.from({length:32},(_,i)=>({key:'r'+i,label:'Obra '+i,field:'Metadados',base:null,local:false,remote:{history:[{id:'x',status:'A'.repeat(300)}]}}))
+   await paint({conflicts:records})
+   await act(pick(host,'Diagnóstico'))
+   await fits(review)
+   assert.equal(await review.locator('.item800').count(),30)
+   await act(pick(review,'Ver mais'))
+   assert.equal(await review.locator('.item800').count(),32)
+   await act(pick(review,'Tudo do vault'))
+   await act(pick(review,/Aplicar seleção/))
+   await paint({conflicts:records.slice(1)})
+   await act(pick(p.locator('.modal').last(),'Confirmar'))
+   assert.equal(await p.evaluate(()=>fixture.calls.at(-1)),'undo','reject stale selection')
+   assert((await review.innerText()).includes('Os conflitos mudaram'))
+   await act(pick(review,'Tudo do GitHub'))
+   await act(pick(review,/Aplicar seleção/));await act(pick(p.locator('.modal').last(),'Confirmar'))
+   assert.equal(await p.evaluate(()=>Object.keys(fixture.calls.at(-1)).length),31)
+   await p.evaluate(()=>fixture.opened.at(-1).close())
+   assert.equal(await mark.count(),0)
+  }
+  await act(pick(host,'Desconectar'));await act(pick(p.locator('.modal').last(),'Confirmar'))
+  await p.evaluate(()=>{fixture.redraw();fixture.redraw()})
+  assert.equal(await p.evaluate(()=>fixture.listeners()),2)
+  assert.deepEqual(await p.evaluate(()=>fixture.notifications),[])
+  assert.equal(await navRows(),original)
+  assert.deepEqual(errors,[])
+  console.log(width+' px · '+(touch?'toque':'mouse')+' · conexão, automação, pendência, falha, conflitos, prévia e recuperação OK')
+  await p.close()
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

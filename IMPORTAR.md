@@ -1,4 +1,6 @@
-# Phantasmagoria 7.0.0 · Importar e corrigir
+# Phantasmagoria 8.0.0 · Importar e corrigir
+
+Para consultar ou editar dados sincronizados, siga o [guia de GitHub Sync](GITHUB-SYNC.md#consulta-remota). O Registro Rápido mantém os schemas /1 e /2. Não use o ID remoto como ID de correção nem envie a exportação privada para `sync/`.
 
 ## Edições da mesma obra · 7.0
 

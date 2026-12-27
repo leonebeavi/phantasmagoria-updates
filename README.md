@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-A versão **8.2.1** chega pelo atualizador da **8.2.0**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.2.2** chega pelo atualizador da **8.2.1**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.2.2 · 27/12/2026 — Diagnóstico
+
+- Toque no **robô** em **Sistema → Diagnóstico** para copiar um único pedido com os metadados e as imagens em falta. Cole na conversa do projeto. Para pedir só imagens, escolha o filtro **Imagens**.
+- Sem seleção, o pedido inclui as pendências verificáveis da lista visível. Se marcar avisos, só eles entram. Adiados, informações pessoais e conflitos que exigem sua decisão ficam fora. Copiar mantém as fichas intactas.
+- **Resolver Tudo** abre a confirmação das correções automáticas, inclusive quando todos os avisos estão marcados. O botão muda para **Resolver Seleção** ao marcar só uma parte ou **Resolver Visíveis** ao filtrar a lista.
+- No cabeçalho, os ícones dão acesso a **Testar Funções**, **Exportar** e **Reverificar**, nessa ordem.
 
 ## 8.2.1 · 27/12/2026 — Ferramentas do Acervo
 
@@ -1243,7 +1250,7 @@ Início · Continuar inclui a próxima obra pendente disponível na sequência d
 
 ## Registro Rápido e ChatGPT
 
-Em **+ → Registro Rápido**, cole o pacote ou escolha **Abrir JSON**. Confira a prévia e confirme. A seta permite desfazer o último pacote. Para pedir correções, use **Diagnóstico → Exportar → Copiar Pedido**. O botão mostra o pedido com IDs na prévia. **Copiar Relatório** e **Salvar TXT** geram o relatório descritivo. Para substituir um campo já preenchido, use **Registro Rápido → Corrigir Fichas**. Você pode escolher obras ou uma coleção inteira e trocar apenas as capas. Veja o [formato e a validação](IMPORTAR.md). O painel mantém a busca por título para registrar conclusões.
+Em **+ → Registro Rápido**, cole o pacote ou escolha **Abrir JSON**. Confira a prévia e confirme. A seta permite desfazer o último pacote. Para copiar o pedido de correções, toque no robô do **Diagnóstico**. Se quiser ver os IDs na prévia, use **Exportar → Copiar Pedido**. **Copiar Relatório** e **Salvar TXT** geram o relatório descritivo. Para substituir um campo já preenchido, use **Registro Rápido → Corrigir Fichas**. Você pode escolher obras ou uma coleção inteira e trocar apenas as capas. Veja o [formato e a validação](IMPORTAR.md). O painel mantém a busca por título para registrar conclusões.
 
 Obras podem trazer progresso, datas, registros, avaliação, favorito e foco. O consumo é salvo no Histórico da obra. Você pode dizer “li este ano” ou “parei na metade”. Confira a posição e as datas estimadas na prévia. Para corrigir um registro, abra o Histórico. Anunciados inclui publicados e pré-vendas. Toque na quantidade publicada na coleção para ver os detalhes de publicação e consumo, com Total Final nas coleções encerradas. Edite os dados editoriais nas configurações da coleção. O painel prioriza a imagem frontal. Na prévia, deixe desmarcada uma capa com aviso para decidir depois.
 

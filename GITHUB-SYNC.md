@@ -1,4 +1,4 @@
-# Phantasmagoria 8.2.1 · GitHub Sync
+# Phantasmagoria 8.2.2 · GitHub Sync
 
 Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantasmagoria-updates`. O painel incorpora mudanças remotas válidas e publica campos selecionados das fichas. O instalador continua usando `updates/` e `version.json` separadamente.
 
@@ -8,7 +8,9 @@ Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantas
 
 O [fluxo de cadastro](IMPORTAR.md#primeiro-github-sync) prioriza o Sync para dados estruturados autorizados. No Registro Rápido, **Copiar Pedido** prepara a solicitação. Copiar não altera o repositório. **Corrigir Fichas** e o **Diagnóstico** separam no mesmo pedido as fichas com ID confirmado na última base válida e as correções que dependem de JSON local. Para um novo cadastro com alterações pendentes, ou se estiver offline ou com falhas, o pedido indica o fluxo local. Para usar o remoto, conclua a sincronização e gere outro pedido. Confira sempre a revisão de `main` antes de gravar.
 
-Depois da sincronização, **Sistema → Diagnóstico → Completar Imagens** identifica pendências no aparelho. O [pacote local de imagens](IMPORTAR.md#imagens-locais) usa os mesmos IDs e não precisa trazer o cadastro novamente. Um ID desconhecido aguarda a chegada da ficha. Não crie uma tabela de imagens nem registre URLs, estado de download ou caminhos em nenhum arquivo sincronizado. A versão 8.2.1 mantém o schema do Sync.
+Em **Sistema → Diagnóstico**, o robô copia um [pedido único](IMPORTAR.md#pedido-do-diagnóstico) com as pendências verificáveis da seleção ou da lista visível. O filtro **Imagens** limita o pedido às imagens em falta no aparelho. Um aviso com vários campos pode gerar correção de metadados e complemento local. A cópia não grava dados. Ao mudar uma ficha, use **Reverificar** antes de copiar outra vez.
+
+O [pacote local de imagens](IMPORTAR.md#imagens-locais) usa os mesmos IDs e não precisa trazer o cadastro novamente. Um ID desconhecido aguarda a chegada da ficha. Não crie uma tabela de imagens nem registre URLs, estado de download ou caminhos em nenhum arquivo sincronizado. A versão 8.2.2 mantém o schema do Sync.
 
 ## Configuração
 
@@ -138,6 +140,8 @@ Para mudar uma previsão, corrija os dados de origem. Aguarde o painel recalcula
 ### Verificação reproduzível
 
 Use Node com Git local, uma cópia instalada de `main.js` e os testes em `tools/`. O servidor Git e os vaults de teste ficam em memória. Não é preciso fornecer token. Rode `node tools/testar-821-integracao.cjs main.js` e repita com `testar-821-datas.cjs`, `testar-821-exportar.cjs` e `testar-821-rapido.cjs`. Com Playwright e Chromium, defina `CHROME` para testar toque e desktop no Registro Rápido e execute `node tools/testar-821-interface.cjs main.js phantasmagoria.css`. A simulação de toque não cobre a suspensão real do iPadOS.
+
+Na 8.2.2, rode `node tools/testar-822-pedido.cjs main.js` para conferir os IDs e a prévia offline. Para a interface, com Playwright e Chromium, use `node tools/testar-822-diagnostico.cjs main.js phantasmagoria.css`. O teste simula a área de transferência, inclusive quando a escrita é bloqueada.
 
 ## Arquitetura e limites
 

@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.6** chega pelo atualizador de 5.8.5. A 4.3.0 pode atualizar pela cadeia até 5.8.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.7** chega pelo atualizador de 5.8.6. A 4.3.0 pode atualizar pela cadeia até 5.8.7. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.7 · 26/12/2026 — Atividade
+
+- Atividade e Visão Geral usam a mesma contagem de páginas. A contagem de episódios considera o primeiro progresso conhecido, marcações avulsas e avanços por temporada. O progresso anterior ao intervalo serve de base para evitar duplicações.
+- O calendário mensal ocupa uma faixa de dias ou duas linhas em telas estreitas. A legenda mantém as cores por mídia. Foram removidas as duas explicações abaixo do calendário e dos indicadores.
 
 ## 5.8.6 · 26/12/2026 — Páginas lidas
 

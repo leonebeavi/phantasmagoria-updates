@@ -100,6 +100,8 @@ O Registro Rápido continua aceitando [pacotes /1 e /2](IMPORTAR.md). Use a refe
 
 Em `preferences`, mantenha `v` igual a `1` nas três linhas, inclusive quando não houver preferências explícitas. Os perfis aceitam `favorite` e `avoided` com nomes oficiais, sem repetição ou interseção. Curto e Longo são válidos nessas listas. A linha `common` aceita `mode` igual a `auto` ou `manual` e `weights` com inteiros entre 0 e 100 para `favoriteAuthors`, `authors`, `themes` e `recent`, somando 100.
 
+Na versão 8.1.5, **Influência das Tags** no modo Manual é uma intensidade local. Mantenha apenas os quatro pesos em `common.weights`. O resultado derivado acompanha a sincronização. Quando existe contribuição, `algorithm` identifica a família `8.1` e `components.semantic810` traz o ajuste em estrelas. Os pares de previsões do Diagnóstico Preditivo permanecem locais. Para obter resultados idênticos em vários aparelhos, use a mesma intensidade manual.
+
 O campo opcional `traits` da obra no perfil contém oito valores na ordem ritmo, complexidade narrativa, ambiguidade, atmosfera, experimentação estética, psicologia dos personagens, intensidade gráfica e densidade filosófica. Use −1 e 1 nos extremos e 0 para desconhecido. Os interesses recentes vêm das evidências datadas e das preferências de cada perfil.
 
 O algoritmo 6.0 agrupa edições, trata a serialização como uma amostra e exclui a própria amostra ao prever uma obra já avaliada. LEGO e Figures ficam fora do cálculo. O diário interno de aprendizado permanece local.

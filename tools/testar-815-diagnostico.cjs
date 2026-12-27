@@ -1,0 +1,194 @@
+'use strict'
+// CHROME=/caminho/chromium node tools/testar-815-diagnostico.cjs main.js [phantasmagoria.css]
+// Diálogo do plugin, dados sintéticos, área de transferência e vault em memória.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {chromium,devices}=require('playwright')
+const base=fs.readFileSync(path.join(__dirname,'testar-800-interface.cjs'),'utf8')
+const css=process.argv[3]?fs.readFileSync(process.argv[3],'utf8'):''
+const source=fs.readFileSync(process.argv[2]||'main.js','utf8')
+const {harness,launch,style,icons}=new Function('source','require',base.slice(base.indexOf('const icons='),base.indexOf('const program=harness'))+'\nreturn {harness,launch,style,icons}')(source,require)
+try{icons.copy=require('lucide').Copy}catch{}
+const fixture=String.raw`
+const saved=new Map(),contents=[]
+Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>contents.push(JSON.parse(t))}})
+Object.assign(fixtureVault,{getAbstractFileByPath:p=>saved.has(p),createFolder:async()=>{},create:async(p,t)=>saved.set(p,JSON.parse(t))})
+const semantic810={
+ privateA:{name:'Memória cultural',definition:'Presença das memórias.',aliases:['Lembrança']},
+ privateB:{name:'Teatro e cinema',definition:'Representações da arte.'},
+ privateC:{name:'Tag reservada',definition:'Somente outro perfil.'}
+}
+const create=(i,partner=false)=>{
+ const id='PRIVADO'+(partner?'p':'m')+i,md={type:'work',format:'Livro',title:id,creator:'AUTORIA_PRIVADA',review:'RESENHA_PRIVADA',partner240:partner,
+   status:states[1],rating:partner?3:(i%2?5:1),tags:[tag30('Drama')],semanticIds:[partner?'privateC':i%2?'privateA':'privateB']}
+ if(!partner)md.finished=new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10)
+ return {id,f:{path:'PRIVADO/'+id+'.md',basename:id},m:md}
+}
+const works=[...Array.from({length:32},(_,i)=>create(i)),...Array.from({length:7},(_,i)=>create(i,true))]
+Object.assign(window.fixture,{
+ close:()=>opened.at(-1).close(),copy:()=>contents.at(-1),export:()=>[...saved.values()].at(-1),
+ show(weights,empty=false,prospective=false){
+  while(opened.length)opened.at(-1).close()
+  const settings={semantic810,...(weights?{tasteMode400:'manual',tasteWeights352:weights}:{})}
+  d.settings=settings
+  const opts={...predictionSettings400(settings),today:'2026-12-27'}
+  if(prospective){
+   const test=[create(120),create(121)],at=Date.parse('2026-12-26T12:00:00Z')
+   for(const x of test)Object.assign(x.m,{rating:null,finished:null,status:states[2]})
+   const data=()=>predictorData400([...works,...test],[],opts)
+   const before=advanceLearning410(data(),null,opts,at)
+   delete before.profiles.me.pending[0].tagPair815
+   for(const [i,x] of test.entries())Object.assign(x.m,{rating:i?5:1,affinityRatedAt312:at+100})
+   settings.affinityLearning410=opts.learning410=advanceLearning410(data(),before,opts,at+200)
+  }
+  affinityLab400(d,empty?[]:works,[],opts,true)
+ }
+})
+window.fixture.show()
+`
+const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)\n})();\n'+launch.replace('window.fixture.redraw()',fixture)+'\n})();'
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
+ try{
+ for(const width of [1210,1024,390]){
+  const touch=width!==1024
+  const p=await browser.newPage({...touch?devices['iPad (gen 7)']:{},hasTouch:touch,isMobile:touch,viewport:{width,height:width===1210?834:940},deviceScaleFactor:1})
+  const errors=[]
+  p.setDefaultTimeout(10000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)})
+  await p.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{--text-muted:#a6a29f;--text-normal:#cecdc3;--background-primary:#100f0f;--background-modifier-border:#292828;--font-interface:system-ui;--text-accent:#bb92fa;background:#080606;color:#cecdc3;font:14px system-ui;margin:0;padding:12px}*{box-sizing:border-box}button,input,select{color:inherit;border:1px solid #292828;background:transparent;border-radius:5px;min-height:26px;font:12px system-ui}button:disabled{opacity:.6}main{container-type:inline-size}.modal{position:fixed;inset:0;max-height:94vh;height:fit-content;overflow:auto;margin:auto;z-index:99;padding:16px;background:#100f0f;border:1px solid #292828;box-shadow:0 6px 26px #000b;border-radius:24px}</style><main class="ph-home p140"></main>')
+  if(css)await p.addStyleTag({content:css})
+  await p.evaluate(({program,icons,touch})=>new Function('icons','touch',program)(icons,touch),{program,icons,touch})
+  const modal=p.locator('.modal').last(),lab=p.locator('.lab610'),view=lab.locator('.view610')
+  const act=x=>touch?x.tap():x.click()
+  const click=name=>act(modal.getByRole('button',{name,exact:true}))
+  const wait=()=>p.waitForFunction(()=>document.querySelector('.lab610 .affinityRun401')?.disabled===false)
+  const shot=async name=>{if(process.env.PH_SHOTS)await p.screenshot({path:path.join(process.env.PH_SHOTS,width+'-'+name+'.png')})}
+  const fits=async()=>assert.deepEqual(await modal.evaluate(el=>[el,...el.querySelectorAll('table,div,button')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth])),[])
+  const display=()=>view.innerText()
+  const copy=()=>p.evaluate(()=>fixture.copy())
+  const safe=data=>assert.doesNotMatch(JSON.stringify(data),/PRIVADO|AUTORIA_PRIVADA|RESENHA_PRIVADA|private[A-C]|Memória|Lembrança|Teatro|reservada|undefined/)
+  try{
+   await lab.waitFor()
+   await fits()
+   await shot('resumo')
+   await click('Tags')
+   await fits()
+   await shot('inicio')
+   assert.match(await display(),/32 de 32/)
+   assert.doesNotMatch(await display(),/reservada/i)
+   const query=view.getByLabel('Buscar Tag ou Sinônimo')
+   await query.fill('lembranca')
+   assert.match(await display(),/Memória Cultural/)
+   assert.doesNotMatch(await display(),/Teatro/)
+   await query.fill('sem correspondencia')
+   assert.match(await display(),/Nenhuma tag encontrada/)
+   await query.fill('')
+   await click('Executar Validação')
+   await wait()
+   assert.match(await display(),/Por Amostras · 32/i)
+   assert.match(await display(),/Cronológico · 27/)
+   assert.equal(await view.locator('table').count(),3)
+   await fits()
+   await shot('testes')
+   await click('Copiar JSON')
+   await wait()
+   const summary=await copy()
+   safe(summary)
+   assert.equal(summary.profile,'me')
+   assert.equal(summary.samples,undefined)
+   assert.equal(summary.tags815.samples,32)
+   assert.equal(summary.tags815.seenTags,2)
+   assert.equal(summary.protocol.tags815.revision,'8.1.5')
+   assert.equal(summary.prospective.tags815,null)
+   for(const [method,n] of [['grouped',32],['chronological',27]]){
+    const result=summary.validation[method].tags815
+    assert.equal(result.n,n)
+    assert.equal(result.mode,'auto')
+    assert.equal(result.engine,summary.tags815.engine)
+    assert.ok(result.maeWith<result.maeWithout)
+    assert.ok(result.affected>0)
+    assert.match(await display(),new RegExp(result.maeWith.toFixed(3)))
+   }
+   await act(lab.locator('.copyFull588'))
+   await wait()
+   const full=await copy()
+   safe(full)
+   assert.equal(full.samples.length,32)
+   assert.equal(full.observed.tags815.length,2)
+   assert.deepEqual(full.validation.grouped.tags815,summary.validation.grouped.tags815)
+   assert.ok(full.samples.every(s=>s.rows.every(r=>r.tags815.length===1&&/^T\d+$/.test(r.tags815[0]))))
+   await click('Exportar JSON')
+   await wait()
+   const saved=await p.evaluate(()=>fixture.export())
+   safe(saved)
+   delete full.generatedAt
+   delete saved.generatedAt
+   assert.deepEqual(full,saved)
+   await click('Guia do diagnóstico')
+   await modal.getByLabel('Buscar no guia').fill('tags')
+   assert.match(await modal.innerText(),/Com e sem Tags/)
+   await fits()
+   await shot('guia')
+   await p.evaluate(()=>fixture.close())
+   await click('Perfil Dela')
+   assert.match(await display(),/7 de 7/)
+   assert.match(await display(),/10 amostras independentes/)
+   assert.match(await display(),/Tag Reservada/)
+   assert.doesNotMatch(await display(),/Teatro|Memória|Cronológico/)
+   await click('Copiar JSON')
+   await wait()
+   const partner=await copy()
+   assert.equal(partner.tags815.samples,7)
+   assert.equal(partner.validation.grouped.tags815.n,7)
+   assert.equal(partner.validation.chronological.tags815,null)
+   assert.match(await display(),/Histórico datado insuficiente/)
+   await click('Meu Perfil')
+   assert.match(await display(),/Cronológico · 27/)
+   await p.evaluate(()=>fixture.show(null,false,true))
+   await click('Tags')
+   assert.match(await display(),/Previsões Reais · Adaptativo · 1/)
+   assert.match(await display(),/diferença ainda é incerta/)
+   await click('Copiar JSON')
+   await wait()
+   const retro=await copy()
+   assert.equal(retro.prospective.validated,2)
+   assert.equal(retro.prospective.tags815.n,1)
+   assert.equal(retro.prospective.tags815.affected,1)
+   await fits()
+   await shot('reais')
+   const weights={favoriteAuthors:10,authors:25,themes:60,recent:5,secret:'PRIVADO'}
+   for(const tags of [60,0]){
+    await p.evaluate(opts=>fixture.show(opts),tags?{...weights,tags}:weights)
+    await click('Tags')
+    assert.match(await display(),new RegExp('Manual · '+tags+'%'))
+    await click('Copiar JSON')
+    await wait()
+    const manual=await copy()
+    safe(manual)
+    assert.equal(manual.tags815.mode,'manual')
+    assert.equal(manual.tags815.weight,tags/100)
+    assert.equal(manual.settings.manualWeights.tags||0,tags)
+    for(const {tags815:r} of Object.values(manual.validation)){
+     assert.equal(r.mode,'manual')
+     assert.equal(r.engine,'manual')
+     if(tags)assert.ok(r.affected>0)
+     else {assert.equal(r.affected,0);assert.equal(r.maeWith,r.maeWithout)}
+    }
+    await fits()
+    await shot(tags?'manual':'desativado')
+   }
+   await p.evaluate(()=>fixture.show(null,true))
+   await click('Tags')
+   await click('Executar Validação')
+   await wait()
+   assert.match(await display(),/Amostras insuficientes/)
+   assert.doesNotMatch(await display(),/NaN|undefined|Infinity/)
+   await fits()
+   await shot('vazio')
+   assert.deepEqual(errors,[])
+   console.log('PASS '+width+' · Diagnóstico Preditivo, dois métodos, perfis, pesos, busca, guia, cópias e exportação')
+  }catch(err){console.error(width,await p.evaluate(()=>fixture.notifications),await display().catch(()=>''));await shot('falha');throw err}
+  await p.close()
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

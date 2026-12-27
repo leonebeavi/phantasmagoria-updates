@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **8.1.4** chega pelo atualizador da **8.1.3**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.1.5** chega pelo atualizador da **8.1.4**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.1.5 · 27/12/2026 — Afinidade e Diagnóstico Preditivo
+
+- O cálculo por perfil compara combinações de tags e explica sua contribuição em estrelas. Conceitos que sempre ocorrem juntos no treino dividem a influência.
+- **Sistema → Afinidades → Manual** ganhou **Influência das Tags**. As configurações anteriores permanecem iguais até salvar uma intensidade acima de zero.
+- **Diagnóstico Preditivo → Tags** mostra a cobertura, a calibração, as médias observadas e os resultados com e sem tags. O teste cronológico usa o início de cada narrativa como limite. Novas previsões registram as duas alternativas no dispositivo.
 
 ## 8.1.4 · 27/12/2026 — Tags na Barra da Obra
 
@@ -55,15 +61,19 @@ Toque em uma palavra para ver a definição, a frequência e **Ver Obras**. Uma 
 
 Em **Estatísticas → Afinidade**, no fim da aba, após **Afinidade Autoral**, procure a tag pelo nome ou por um sinônimo. A pontuação é a média das previsões oficiais por narrativa, com o mesmo peso para cada narrativa. As amostras e a média de avaliações vêm do histórico de cada perfil. Toque na pontuação para consultar as obras.
 
-A nota prevista parte do modelo 6.0. No modo automático, a versão 8.1 pode acrescentar uma correção aprendida separadamente em cada perfil. O modo manual conserva os quatro pesos configurados. A ficha mostra a contribuição de cada conceito quando há ajuste. O Diagnóstico Preditivo informa a quantidade de narrativas com evidência e o erro médio na calibração.
+**Automático.** O modelo de base estima a nota. A correção das tags aprende com a parte das avaliações que os fatores estruturais não explicaram. Cada perfil tem sua própria calibração. Abra os detalhes da afinidade para consultar a parcela atribuída a cada tag ou o motivo de a previsão ter ficado igual.
 
-Somente IDs canônicos atribuídos diretamente ou herdados pela classificação compartilhada entram no cálculo. Uma fusão redireciona a identidade. Sinônimos, hierarquias e associações não somam evidências. Edições contam uma vez. Em uma serialização, cada conceito recebe no máximo uma unidade por narrativa, proporcional à fração dos volumes avaliados que o contêm. Uma obra com várias tags usa a média das contribuições sustentadas.
+**Manual.** Em **Influência das Tags**, 0% conserva o cálculo manual anterior e 100% aplica toda a correção regularizada. Por exemplo, uma correção de +0,30 estrela com influência de 50% acrescenta +0,15 antes do limite da escala. A intensidade é independente dos quatro pesos de base, começa em 0% e fica no dispositivo. Toque em **Salvar**. Restaurar os padrões também zera a intensidade.
 
-O modelo estima por conceito o erro residual da nota depois dos fatores estruturais. Exige duas narrativas independentes e pelo menos uma unidade de evidência. Uma observação de efeito zero reduz a influência de amostras pequenas. O ajuste automático exige pelo menos dez narrativas para separar cinco partições. O cálculo de uma obra já avaliada deixa sua narrativa inteira fora do treinamento e da calibração.
+**Evidência.** Só contam os IDs canônicos diretos ou herdados. Fusões redirecionam a identidade. Sinônimos, hierarquias e associações não ampliam o conjunto. Cada conceito precisa ocorrer em ao menos duas narrativas e acumular uma unidade de evidência. Volumes contribuem na proporção em que a tag aparece e edições contam uma vez. Conceitos com incidência idêntica no treino ocupam uma única posição estatística, sem alterar o vocabulário.
 
-A calibração usa previsões fora do treino, sem preferências atuais ou recência. Para cada estimador, a mediana ponderada das correções minimiza o erro absoluto linear com força entre zero e um. O teste de ganho considera as notas limitadas à escala de 0 a 5. Se o ganho médio não superar um erro padrão pareado, ou se menos de três das cinco partições melhorarem, a força fica em zero. O erro interno de calibração serve para escolher o ajuste. Para avaliar o resultado, compare previsões em grupos externos ao ajuste.
+O peso de cada componente é o quadrado da interseção dividida pela união dos conjuntos de conceitos sustentados (índice de Jaccard ao quadrado), dividido pela quantidade de componentes avaliados da narrativa. Os resíduos ponderados são divididos pela soma dos pesos mais uma unidade neutra. Cada narrativa contribui no máximo uma vez. As tags coincidentes dividem as parcelas, ajustadas ao limite final da nota. Uma obra já avaliada fica fora do próprio treino e da calibração com toda a sua sequência.
 
-No GitHub Sync, `components.semantic810` indica o efeito líquido em estrelas apenas quando utilizado. Nesse caso, `algorithm` é `8.1`. Sem ajuste, o resultado conserva o formato 6.0. O vocabulário pode evoluir sem alterar os pesos manuais. A validação sintética está em `tools/testar-810-afinidade.cjs`.
+**Calibração.** A partir de dez narrativas, o Automático separa cinco partições. Para cada estimador usa previsões fora do treino, sem preferências atuais nem recência. A mediana ponderada das correções ajusta a intensidade de 0% a 100%. O ganho é calculado com notas limitadas à escala de 0 a 5. A intensidade volta a zero se o ganho médio não supera um erro padrão pareado ou se menos de três partições melhoram.
+
+**Diagnóstico Preditivo → Tags.** Escolha o perfil e execute a validação. Os dois testes comparam o mesmo motor com e sem a correção e respeitam o modo salvo. Usam os metadados atuais e omitem favoritos e preferências declaradas. No teste por amostras, cinco repetições de cinco partições contam cada narrativa uma única vez na comparação dos erros médios. No cronológico, até 48 narrativas são previstas com ao menos cinco amostras completas encerradas antes da primeira avaliação do alvo, sem casos do mesmo dia. A medição retrospectiva é uma estimativa. As **Previsões Reais** só comparam pares gravados antes de receber a nota a partir da 8.1.5. O histórico anterior fica intacto. O resumo JSON contém os resultados agregados e o relatório completo usa códigos de tags próprios do perfil.
+
+No GitHub Sync, `components.semantic810` indica o efeito líquido em estrelas apenas quando utilizado. Nesse caso, `algorithm` é `8.1`. Sem ajuste, o resultado conserva o formato 6.0. O vocabulário pode evoluir sem alterar os pesos manuais. Testes sintéticos em `tools/testar-815-afinidade.cjs`, `tools/testar-815-manual.cjs` e `tools/testar-815-diagnostico.cjs`.
 
 ### Sincronização e recuperação
 

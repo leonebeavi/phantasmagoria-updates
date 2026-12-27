@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **7.0.3** chega pelo atualizador de 7.0.2. A 4.3.0 pode atualizar pela cadeia até 7.0.3. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **7.0.4** chega pelo atualizador de 7.0.3. A 4.3.0 pode atualizar pela cadeia até 7.0.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 7.0.4 · 27/12/2026 — Capa favorita e paginação
+
+Toque no cartão de uma edição na ficha ou em Gerenciar Edições para salvar a capa favorita. Capa Automática reativa a seleção pelo painel. A abertura da ficha e os filtros preservam a preferência. As ações da obra e da edição ficam em grupos separados.
+
+A ficha exibe o total de páginas cadastrado mesmo sem uma posição individual. Quando a conclusão inclui mais de uma edição, cada uma mostra o próprio total. Progresso parcial de outra edição não é transferido. A exibição preserva o histórico e as estatísticas.
 
 ## 7.0.3 · 27/12/2026 — Edições na ficha
 

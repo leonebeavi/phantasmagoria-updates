@@ -1,6 +1,38 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.9** chega pelo atualizador de 5.8.8. A 4.3.0 pode atualizar pela cadeia até 5.8.9. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **6.0.0** chega pelo atualizador de 5.8.9. A 4.3.0 pode atualizar pela cadeia até 6.0.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 6.0.0 · 26/12/2026 — Afinidade e avaliação anual
+
+O Diagnóstico Preditivo acompanha seis motores por perfil. As previsões e características narrativas ficam no vault. Preserve as configurações do plugin no backup. A atualização mantém os registros antigos, os pesos manuais, as faixas e os formatos de importação.
+
+## Afinidade · 6.0.0
+
+Em Automático, o Adaptativo começa com o histórico do perfil e combina mídia, temas, autoria, interesses recentes e obras semelhantes. Uma sequência tem o peso de uma amostra. O bônus de autoria favorita continua na previsão. A preferência explícita por um tema atua na ordem de recomendação, com influência moderada pela média, quantidade, dispersão e validações anteriores. A nota do selo estima satisfação. A faixa Moderada começa em 3.5. Manual preserva os pesos e o cálculo estrutural.
+
+Em Comprar, o risco estimado de nota até 2.5 pode reduzir a prioridade sem modificar a nota prevista. O cálculo utiliza a frequência de rejeição entre amostras semelhantes com ajuste pela frequência geral do perfil. Antes de oito amostras, não há estimativa. A probabilidade é experimental. Uma diferença de prioridade não bloqueia a compra nem altera o acervo.
+
+Em Detalhes da afinidade → Características narrativas, indique apenas traços conhecidos. Cada eixo é opcional e pode voltar a Não informado. As seleções ficam nas preferências locais por perfil e obra, separadas dos temas. Adaptativo e Contextual exigem ao menos três amostras em cada polo para aplicar uma correção. As interações por mídia e combinação exigem exemplos em conjunto e em contraste.
+
+### Diagnóstico Preditivo
+
+Por Amostras faz cinco repetições de cinco divisões, mantendo uma sequência inteira no mesmo grupo. O painel mostra a média das repetições. Recortes e Erros usam a primeira divisão completa. Cronológico treina apenas com amostras datadas anteriores a cada alvo, até 48 alvos após pelo menos cinco amostras anteriores. Datas atribuídas ou aproximadas podem limitar a interpretação cronológica.
+
+Motores compara seis opções automáticas nas mesmas amostras. Sem preferências usa a mesma opção automática sem declarações atuais. Preferências e características atuais podem refletir conhecimento posterior à avaliação. As comparações são exploratórias. Referência preserva a comparação histórica, com Híbrido, Estrutural, Clássico e Média. Manual continua disponível e suas previsões reais entram no histórico quando usado.
+
+Adaptativo separa o interesse declarado da satisfação. Autoral combina o histórico híbrido e o bônus de autoria, sem reforço explícito dos temas. Contextual testa ainda uma contribuição temática calibrada na nota. Estrutural, Híbrido e Similaridade preservam as três alternativas anteriores.
+
+Erro é a distância média em estrelas. Viés positivo indica otimismo. Os intervalos de 95% são aproximações para o erro médio a partir de dez amostras e não incluem toda a incerteza de treino. AUC compara a ordem de avaliações de pelo menos 4.25 com as demais. Top 20% mede a proporção dessas notas no quinto mais recomendado. Recortes separa mídia, faixa, confiança e risco. Erros mostra diferenças de pelo menos uma estrela.
+
+### Revisão anual
+
+No Diagnóstico Preditivo, abra Histórico e preferências e selecione Previsões do ano desejado. A lista aparece após a primeira validação daquele ano. Uma previsão precisa existir antes de uma avaliação local. O ano corresponde à data da avaliação. Importações retroativas e novas notas da mesma sequência não geram evidências independentes. A última previsão elegível permanece disponível se a obra for concluída antes da avaliação. As validações anteriores continuam no histórico e apenas amostras com os seis resultados entram na comparação conjunta.
+
+Uma alternativa pode substituir o motor automático após pelo menos 36 resultados comparáveis e melhora tanto nos dados de seleção quanto nos de confirmação. A janela de escolha considera até 120 resultados. O histórico validado permanece disponível por ano, sem o antigo corte de 360. Inclua os dados do plugin no backup do vault. Copiar JSON gera o resumo. O ícone copia o diagnóstico completo e Exportar JSON salva o arquivo local.
+
+Em Adiadas, leia de cima para baixo em cada coluna. O número de colunas acompanha o espaço e o tamanho da lista.
+
+A suíte de regressão usa dados sintéticos. Execute `node tools/testar-600-regressao.cjs CAMINHO_DO_MAIN_JS` com o arquivo da versão 6.0.0 e a suíte histórica de apoio no mesmo diretório de testes.
 
 ## 5.8.9 · 26/12/2026 — Afinidade e adiadas
 

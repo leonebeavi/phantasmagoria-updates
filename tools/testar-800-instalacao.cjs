@@ -1,4 +1,4 @@
-// node tools/testar-800-instalacao.cjs main-7.0.7.js manifest-7.0.7.json main-8.0.0.js
+// node tools/testar-800-instalacao.cjs main-anterior.js manifest-anterior.json main-atual.js
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const [js,manifest,target]=process.argv.slice(2).map(p=>fs.readFileSync(p,'utf8'))
 const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{}}
@@ -11,11 +11,11 @@ const fixture=()=>{
  return {data,adapter,d:{app:{vault:{configDir:'.obsidian',adapter}}}}
 }
 async function run(){
- assert.equal(old.VERSION140,'7.0.7');assert.equal(next.VERSION140,'8.0.0')
+ assert.equal(old.VERSION140,JSON.parse(manifest).version);assert.equal(next.VERSION140,release.updates[old.VERSION140].to)
  const {data,d}=fixture(),download=async path=>fs.readFileSync(path,'utf8')
  const plan=await old.prepare141(d,release,download)
  assert.deepEqual(plan.changes.map(c=>c.path),[main,key])
- await old.apply141(d,plan);assert.equal(data.get(main),target);assert.equal(JSON.parse(data.get(key)).version,'8.0.0')
+ await old.apply141(d,plan);assert.equal(data.get(main),target);assert.equal(JSON.parse(data.get(key)).version,next.VERSION140)
  assert([...data.keys()].some(k=>k.includes('backup')))
  const fail=fixture();let once=true
  const put=fail.adapter.write
@@ -26,8 +26,8 @@ async function run(){
  const v={getAbstractFileByPath:path=>docs.has(path)?{path}:null,read:async f=>docs.get(f.path),process:async(f,fn)=>docs.set(f.path,fn(docs.get(f.path)))}
  docs.set('Sistema/Organização.md','customizado')
  await next.updateDocs666({app:{vault:v}})
- for(const name of ['Changelog','Guia de uso'])assert(docs.get('Sistema/'+name+'.md').includes('GitHub Sync'))
+ for(const name of ['Changelog','Guia de uso'])assert.equal(docs.get('Sistema/'+name+'.md'),next.guides240()[name][1])
  assert.equal(docs.get('Sistema/Organização.md'),'customizado')
- console.log('Atualizador 7.0.7 → 8.0.0, backup, falha, restauração, integridade e guias OK')
+ console.log('Atualizador '+old.VERSION140+' → '+next.VERSION140+', backup, falha, restauração, integridade e guias OK')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **8.0.0** chega pelo atualizador da **7.0.7**. Versões anteriores seguem a cadeia de atualizações. A instalação preserva as fichas locais e mantém o GitHub Sync desligado até a configuração.
+A versão **8.0.1** chega pelo atualizador da **8.0.0**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.0.1 · 27/12/2026 — GitHub Sync nas configurações
+
+O GitHub Sync fica no fim de **Sistema**, depois de **Documentação**. Na primeira conexão, cole o token diretamente na seção. Depois, a data da última sincronização e a opção **Automática** ficam acima de **Sincronizar Agora**, **Verificar Conexão** e **Gerenciar Acesso**. Para trocar o token ou desconectar, abra **Gerenciar Acesso**.
+
+O atalho para o Diagnóstico aparece quando há pendências. **Recuperar** abre uma prévia quando existe um lote que pode ser desfeito.
 
 ## 8.0.0 · 27/12/2026 — GitHub Sync
 

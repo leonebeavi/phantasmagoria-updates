@@ -7,14 +7,14 @@ Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantas
 ## Configuração
 
 1. Crie um [token de acesso granular no GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). Escolha **Only select repositories** e somente `phantasmagoria-updates`. Em **Repository permissions**, conceda **Contents → Read and write**. Mantenha a leitura obrigatória de metadados. Use uma data de expiração.
-2. No painel, abra **Sistema → GitHub Sync → Configurar conexão**. Confira o destino fixo, cole o token no campo de senha e toque em **Conectar**. **Verificar conexão** consulta o acesso sem gravar dados.
-3. Toque em **Sincronizar agora**. O painel lê a revisão remota e cria `sync/` se necessário. Para continuar sem intervenção, marque **Automática**. A instalação sozinha não publica o acervo.
+2. Abra **Sistema** e vá até **GitHub Sync**, após **Documentação**. Confira o repositório, cole o token e toque em **Conectar**. **Verificar Conexão** consulta o acesso sem gravar dados.
+3. Toque em **Sincronizar Agora**. O painel lê a revisão remota e cria `sync/` se necessário. Para continuar sem intervenção, marque **Automática**. A instalação sozinha não publica o acervo.
 
 **Qualquer pessoa pode consultar** catálogo, sinopses, autorias, coleções, edições, links e os dados culturais dos dois perfis, incluindo aquisição, wishlist, consumo, histórico datado, progresso, notas, favoritos, preferências e previsões. Mesmo após uma exclusão, revisões anteriores podem continuar acessíveis.
 
 **Permanecem locais** comentários, resenhas, textos do diário, anotações livres, capas, retratos, arquivos, caminhos e URLs de imagens, preferências visuais, credenciais e cópias de recuperação. Use a sinopse apenas para texto público. O sincronizador só publica campos expressamente permitidos, inclusive dentro de objetos.
 
-O token fica nos [segredos do Obsidian](https://docs.obsidian.md/plugins/guides/secret-storage) ou, sem esse recurso, na memória durante a sessão. Em **Conexão e acesso**, troque o token ou desconecte. Para invalidá-lo, revogue-o no GitHub. A [permissão de escrita](https://docs.github.com/en/rest/git/refs#update-a-reference) vale para o repositório. O sincronizador restringe as gravações a `sync/`. Nunca cole o token em fichas, pacotes ou conversas.
+O token fica nos [segredos do Obsidian](https://docs.obsidian.md/plugins/guides/secret-storage) ou, sem esse recurso, na memória durante a sessão. Para trocar o token ou desconectar, abra **Gerenciar Acesso**. Para invalidá-lo, revogue-o no GitHub. A [permissão de escrita](https://docs.github.com/en/rest/git/refs#update-a-reference) vale para o repositório. O sincronizador restringe as gravações a `sync/`. Nunca cole o token em fichas, pacotes ou conversas.
 
 ## Operação automática
 
@@ -38,7 +38,7 @@ O painel compara a última base comum, o vault e a revisão remota. Uma correç�
 | ID duplicado, vínculo inválido, arquivo incompleto ou schema incompatível | Corrija a origem ou restaure os arquivos afetados de uma revisão íntegra em **novo commit**. Preserve o histórico e as demais alterações. |
 | Interrupção | Volte ao painel para retomar a recuperação. Preserve os arquivos de controle e confira o Diagnóstico. |
 
-Em **Recuperar última alteração**, confira as fichas afetadas antes de **Desfazer lote**. A reversão local mantém o lote inteiro para preservar vínculos. A próxima troca poderá levá-la ao GitHub.
+Quando houver um lote disponível, toque em **Recuperar** na seção GitHub Sync. Confira as fichas afetadas antes de **Desfazer lote**. A reversão local mantém o lote inteiro para preservar vínculos. A próxima troca poderá levá-la ao GitHub.
 
 Ao retirar um registro, o painel mantém os comentários na própria ficha, fora da sequência de consumo. O painel envia fichas retiradas à lixeira do vault. Antes de retirar uma ficha ou um registro do histórico, preserva uma cópia local do lote em `phantasmagoria-sync-800-arquivo-*.json`. Na pasta de configuração do vault, os demais arquivos `phantasmagoria-sync-800-*` guardam a fila, duas revisões locais alternadas e a operação pendente. Esses arquivos podem conter conteúdo privado. Mantenha-os fora do GitHub e preserve um backup do vault. Restaurar os dados públicos não recompõe os textos privados.
 

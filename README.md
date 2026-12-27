@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **7.0.1** chega pelo atualizador de 7.0.0. A 4.3.0 pode atualizar pela cadeia até 7.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **7.0.2** chega pelo atualizador de 7.0.1. A 4.3.0 pode atualizar pela cadeia até 7.0.2. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 7.0.2 · 27/12/2026 — Edições e colecionáveis
+
+- Na ficha de um impresso, toque em Edições (ícone de camadas em telas estreitas). Busque outra edição do mesmo perfil e formato por título, autoria, ISBN ou editora. Selecione a ficha, compare A e B, revise o vínculo e confirme. Para exemplares novos, escolha Nova edição.
+- Nas obras vinculadas, escolha a capa na seção Edições. Vincular permite acrescentar outro exemplar, Leituras mostra a participação de cada edição e Gerenciar permite editar, escolher a capa ou desvincular.
+- A Estante usa o mesmo leque para edições e coleções. Os controles Agrupar edições e Folhear capas ficam em Sistema → Preferências → Estante. O botão de agrupar coleções continua na busca.
+- LEGO e Figures passam a alternar as imagens disponíveis com o mouse na Estante e em Coleções, preservando transparência. Toque e movimento reduzido mantêm a apresentação estática.
 
 ## 7.0.1 · 27/12/2026 — Capas na Estante
 

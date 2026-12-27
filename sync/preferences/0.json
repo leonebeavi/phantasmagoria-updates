@@ -1,5 +1,5 @@
 {"columns":["$id","avoided","favorite","mode","v"],"rows":[
-["common",null,null,"auto",1],
+["common",null,null,"manual",1],
 ["me",["Comédia"],["Erótico","Gótico","Grotesco","Terror"],null,1],
 ["partner",[],["Erótico","Mistério","Suspense","Terror"],null,1]
 ]}

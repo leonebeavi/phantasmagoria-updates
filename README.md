@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-A versão **8.1.3** chega pelo atualizador da **8.1.2**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.1.4** chega pelo atualizador da **8.1.3**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.1.4 · 27/12/2026 — Tags na Barra da Obra
+
+- O ícone **Tags** fica à direita do coração e à esquerda de **Edições** quando esse botão aparece. Ele abre a seleção de tags diretamente na ficha.
+- A edição das tags de uma obra salva saiu do formulário **Editar Obra**. Rascunhos anteriores que contêm mudanças de tags ainda podem ser revisados ali até serem salvos ou descartados.
 
 ## 8.1.3 · 27/12/2026 — Detalhes das Tags
 
@@ -36,7 +41,7 @@ O ícone de etiquetas entre Cronologia e Estatísticas abre **Tags**. Busque pel
 - Em **Classificar**, abra o JSON ou cole o conteúdo e toque em **Revisar**. Confira as fichas e o vocabulário. A busca inclui sinônimos e volumes vinculados. **Marcar Filtro** e **Limpar Filtro** alteram a seleção de todos os resultados filtrados, inclusive os que ficam fora da área visível. Confira o total antes de aplicar. A seleção vale para as fichas. O lote incorpora juntos os novos conceitos do pacote.
 - **Desfazer** mostra as fichas e os conceitos do último lote semântico reversível. A reversão é conjunta para manter os vínculos. O **Diagnóstico** permite revisar nomes em conflito, referências inválidas e vínculos repetidos após fusões.
 
-Na edição de uma obra ou coleção, abra **Tags**, selecione os conceitos e toque em **Salvar**. Alterne entre **Ficha** e **Tags** sem perder o rascunho. Uma coleção pode compartilhar tags ou permitir classificação individual. Na escolha automática, sequências narrativas herdam a classificação da coleção, salvo modo temático individual. As demais coleções mantêm as classificações de cada obra. Uma edição segue a obra principal.
+Na barra da obra, toque no ícone **Tags** ao lado do coração. Busque pelo nome ou sinônimo, toque nas etiquetas para adicionar ou remover e confirme em **Salvar**. **Fechar** descarta as alterações da janela. Se os conceitos vêm da coleção, toque em **Editar Coleção** para mudar a origem compartilhada. O cadastro de novas obras e o formulário de coleções mantêm a aba **Tags**. Uma coleção pode compartilhar tags ou permitir classificação individual. Na escolha automática, sequências narrativas herdam a classificação da coleção, salvo modo temático individual. As demais coleções mantêm as classificações de cada obra. Uma edição segue a obra principal.
 
 Em séries, **Por Temporada ou Episódio** permite selecionar a série inteira, uma temporada ou um episódio conhecido. A parte usa a seleção superior até receber sua própria lista. Remover todas as tags de uma parte cria uma seleção vazia explícita. **Voltar a Herdar** remove a exceção.
 

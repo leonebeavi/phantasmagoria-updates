@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **7.0.0** chega pelo atualizador de 6.1.2. A 4.3.0 pode atualizar pela cadeia até 7.0.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **7.0.1** chega pelo atualizador de 7.0.0. A 4.3.0 pode atualizar pela cadeia até 7.0.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 7.0.1 · 27/12/2026 — Capas na Estante
+
+O baralho move a capa inteira junto com a sombra e traz a próxima para a frente durante a troca. Removidos o contorno interno das capas agrupadas e o contador sobre a arte. A quantidade continua disponível na descrição de acessibilidade. A atualização preserva os vínculos e as fichas.
 
 ## 7.0.0 · 27/12/2026 — Obras e edições
 

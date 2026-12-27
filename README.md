@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **6.1.0** chega pelo atualizador de 6.0.0. A 4.3.0 pode atualizar pela cadeia até 6.1.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **6.1.1** chega pelo atualizador de 6.1.0. A 4.3.0 pode atualizar pela cadeia até 6.1.1. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 6.1.1 · 26/12/2026 — Diagnóstico Preditivo compacto
+
+Resumo abre nos indicadores. Temas usa a paleta do acervo, mantém os sinais de preferência e divide listas longas de outros temas em duas colunas quando há espaço. Histórico mostra o ano na mesma grade das métricas. Setas aparecem apenas com mais de um ano disponível.
 
 ## 6.1.0 · 26/12/2026 — Diagnóstico Preditivo unificado
 

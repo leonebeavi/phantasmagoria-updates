@@ -9,11 +9,24 @@ const source=fs.readFileSync(process.argv[2],'utf8')
 const {harness,launch,style,icons}=new Function('source','require',base.slice(base.indexOf('const icons='),base.indexOf('const program=harness'))+'\nreturn {harness,launch,style,icons}')(source,require)
 try{
  const lucide=require('lucide')
- for(const name of ['tags','pencil','merge','file-input','undo-2','arrow-up','arrow-down','link-2','chevron-left','book','book-open','book-text','book-open-text','gamepad-2','panels-top-left','clapperboard','library','tv','film','x','folder-open','check-check','search']){
+ for(const name of ['tags','pencil','merge','file-input','undo-2','arrow-up','arrow-down','link-2','chevron-left','book','book-open','book-text','book-open-text','gamepad-2','panels-top-left','clapperboard','library','tv','film','x','folder-open','check-check','search','list-ordered','calendar-range']){
   icons[name]=lucide[name.replace(/(^|-)(\w)/g,(_,a,b)=>b.toUpperCase())]
  }
 }catch{}
 const fixture=String.raw`
+// O Obsidian cria o X fora do conteúdo do plugin. Reproduza o controle
+// para poder fechar a janela mais alta por clique e toque.
+const openModal=obs.Modal.prototype.open
+obs.Modal.prototype.open=function(){
+ const result=openModal.call(this)
+ if(!this.modalEl.querySelector('.modal-close-button')){
+  const x=this.modalEl.createEl('button',{cls:'modal-close-button',attr:{type:'button','aria-label':'Fechar Janela'}})
+  x.style.cssText='position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center'
+  setIcon(x,'x')
+  x.onclick=()=>this.close()
+ }
+ return result
+}
 const reg={
  a:{name:'Memória',definition:'A lembrança é central na narrativa.',aliases:['Recordação']},
  b:{name:'Esquecimento',definition:'A perda das lembranças sustenta o enredo.',related:{a:'A fronteira entre lembrar e esquecer.'}},
@@ -48,12 +61,27 @@ Object.assign(sync,{v:fixtureVault,state:{},ready:true,canUndo:false,notify(){},
 })
 Object.assign(api,{
  nav:fixturePanel,
- cloud(){
-  d.rows=()=>[...groups,...rows]
-  fixtureVault.cachedRead=async()=>'---\n{}\n---\n'
+ statistics(){
+  const previous=(Number(date().slice(0,4))-1)+'-05-09'
+  const archive=Array.from({length:80},(_,i)=>{
+   const ids=new Set(['d'+(i%40),'d'+(i+76)])
+   for(let k=0;k<24;k++)if((i*37+k*17)%80<40/(1+k*.31))ids.add('d'+(k*7%75))
+   if(i<52)ids.add('z')
+   if(i===0)ids.add('d50')
+   const tags=i<8?['tema/drama','tema/terror']:i<24?['tema/terror']:['tema/drama']
+   return work('Arquivo '+i,[...ids],{date:previous,rating:1+i%5,tags})
+  })
+  const pending=work('Cadastro',['d75'],{status:states[2]})
+  const catalog=[...groups,...rows,...archive,pending]
+  d.rows=()=>catalog
+  fixtureVault.cachedRead=async f=>{
+   const m=catalog.find(x=>x.f.path===f.path)?.m
+   return '---\n{}\n---\n'+(m?.date?'### '+m.date+' · '+m.status+'\n':'')
+  }
   d.settings.includePartner240=true
-  Object.assign(fixturePanel,{tab:'Estatísticas',statsView31:'Afinidade',statsOwner31:'both',cat7:'Todas',skipPrefs30:true})
+  Object.assign(fixturePanel,{tab:'Estatísticas',statsView31:'Visão Geral',statsOwner31:'both',cat7:'Todas',period:'',skipPrefs30:true})
   api.redraw()
+  return previous.slice(0,7)
  },
  async realPreview(){
   const current={
@@ -130,7 +158,7 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   assert.equal(await navRows(),initial)
   const grid=host.locator('.tagGrid811'),cards=grid.locator('button.tagCard811'),bar=host.locator('.tagBar811')
   const search=bar.getByLabel('Buscar Tag ou Sinônimo')
-  const close=()=>p.evaluate(()=>fixture.opened.at(-1).close())
+  const close=()=>act(modal.locator('.modal-close-button'))
   const position=()=>p.evaluate(()=>window.scrollY)
   const title=modal.locator('.modal-title')
   assert.equal(await cards.count(),160)
@@ -176,16 +204,18 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   await search.fill('recordacao')
   assert.equal(await cards.count(),1)
   await act(pick(host,/^Memória/))
-  assert.equal(await title.innerText(),'Memória · 3')
-  assert.equal(await modal.locator('.statDrillItem313').count(),3)
+  assert.equal(await title.innerText(),'Memória · 2')
+  const linkedTitles=async()=>modal.locator('.statDrillItem313').allInnerTexts().then(items=>items.sort())
+  assert.deepEqual(await linkedTitles(),['Caderno Cinza','Saga'])
   assert.equal(await host.locator('.statDrillItem313').count(),0)
   await fits(modal);await shot('tag')
   await act(pick(modal,'Esquecimento'))
   assert.equal(await title.innerText(),'Esquecimento · 2')
+  assert.deepEqual(await linkedTitles(),['Caderno Azul','Caderno Cinza'])
   await act(pick(modal,'Voltar'))
-  assert.equal(await title.innerText(),'Memória · 3')
-  await act(modal.locator('.statDrillItem313').first())
-  assert.equal(await p.evaluate(()=>fixture.calls.at(-1)),'Obras/Caderno Azul.md')
+  assert.equal(await title.innerText(),'Memória · 2')
+  await act(pick(modal,'Saga'))
+  assert.equal(await p.evaluate(()=>fixture.calls.at(-1)),'Saga.md')
   assert.equal(await modal.count(),0)
   assert.equal(await search.inputValue(),'recordacao')
   await act(cards.first())
@@ -218,26 +248,167 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   await search.fill('')
   assert.equal(await cards.count(),160)
   // A seleção na aba Tags da ficha é coberta por testar-811-editor.cjs.
-  await p.evaluate(()=>fixture.cloud())
-  const cloud=host.locator('.cloud810').first()
-  await cloud.evaluate(x=>x.scrollIntoView({block:'center'}))
-  await act(pick(cloud,/Lembranças/))
-  assert.equal(await pick(cloud,/Lembranças/).locator('small').innerText(),'2')
-  assert.equal(await host.locator('.cloud810').last().innerText().then(t=>t.includes('Sonhos')),true)
+  const previous=await p.evaluate(()=>fixture.statistics())
+  const panel=host.locator('.statCard31.tagCloud812'),canvas=panel.locator('.cloudCanvas812'),words=canvas.locator('button.cloudWord812')
+  const tabs=host.locator('.statTabs31'),owners=host.locator('.statOwners31'),periods=host.locator('.statPeriods314')
+  const detail=p.locator('.modal.cloudDetail811'),ranking=p.locator('.modal.cloudRanking812')
+  const word=name=>words.filter({hasText:name})
+  const centered=el=>el.evaluate(e=>e.scrollIntoView({block:'center'}))
+  const layout=async(minimum=1)=>{
+   await words.first().waitFor()
+   await p.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))})
+   const boxes=await canvas.evaluate(container=>{
+    const bounds=container.getBoundingClientRect()
+    return [...container.querySelectorAll('button.cloudWord812')].map(button=>{
+     const rect=button.getBoundingClientRect()
+     return {name:button.innerText.trim(),label:button.getAttribute('aria-label'),font:parseFloat(getComputedStyle(button).fontSize),
+      l:rect.left,t:rect.top,r:rect.right,b:rect.bottom,
+      inside:rect.left>=bounds.left-1&&rect.top>=bounds.top-1&&rect.right<=bounds.right+1&&rect.bottom<=bounds.bottom+1}
+    })
+   })
+   assert.equal(await panel.count(),1)
+   assert.equal(await canvas.count(),1)
+   assert.equal(await host.locator('.cloud810,.tagCloud812 .statSwitch31').count(),0)
+   assert(boxes.length>=minimum,'Quantidade insuficiente de palavras em '+width+' px')
+   assert.equal(new Set(boxes.map(o=>o.name)).size,boxes.length)
+   for(const [i,o] of boxes.entries()){
+    assert(o.name&&!/\d/.test(o.name),'Contagem visível na nuvem · '+o.name)
+    assert(o.label?.includes(o.name)&&/\d/.test(o.label),'Contagem acessível · '+o.name)
+    assert(o.inside&&o.r>o.l&&o.b>o.t,'Palavra fora da nuvem · '+o.name)
+    for(const other of boxes.slice(i+1)){
+     assert(o.r<=other.l+.5||o.l+.5>=other.r||o.b<=other.t+.5||o.t+.5>=other.b,'Colisão em '+width+' px · '+o.name+' / '+other.name)
+    }
+   }
+   if(minimum>=6)assert(new Set(boxes.map(o=>o.font)).size>=3,'Pouca variação de tamanho')
+   await fits(host,panel,canvas)
+  }
+  const sectionAfter=async(el,label,prior)=>{
+   const headings=await host.locator('.statCard31 h4').allTextContents()
+   assert.equal((await el.locator('h4').innerText()).trim(),label)
+   assert(headings.indexOf(label)>headings.indexOf(prior)&&headings.includes(prior),headings.join(' · '))
+  }
+  await layout(6)
+  await sectionAfter(panel,'Nuvem de Tags','Temas · Concluídas')
+  await centered(panel);await shot('cloud')
+  assert.match(await word('Zona de Silêncio').getAttribute('aria-label'),/\b52\b/)
+  if(width===1210){
+   await p.setViewportSize({width:458,height:970})
+   await p.waitForTimeout(250)
+   await layout(6);await centered(panel);await shot('portrait')
+   await p.setViewportSize({width,height:834})
+   await p.waitForTimeout(250)
+   await layout(6)
+  }
+  const modalCount=()=>p.locator('.modal').count()
+  const openWorks=async()=>{
+   const original=await detail.elementHandle(),depth=await modalCount()
+   await act(pick(detail,'Ver Obras'))
+   assert.equal(await modalCount(),depth+1)
+   assert.deepEqual(await linkedTitles(),['Caderno Cinza','Saga'])
+   await fits(modal)
+   await close()
+   assert.equal(await modalCount(),depth)
+   assert(await original.evaluate(el=>el.isConnected&&el===[...document.querySelectorAll('.modal')].at(-1)))
+   assert(await pick(detail,'Ver Obras').evaluate(el=>el===document.activeElement))
+  }
+  await act(panel.locator('button.cloudList812'))
+  const rankRows=ranking.locator('button.cloudRank812')
+  await rankRows.first().waitFor()
+  assert(await rankRows.count()>await words.count())
+  assert.equal(await rankRows.filter({hasText:'Tecnologia em Família'}).count(),1)
+  await fits(ranking);await shot('ranking')
+  const chosen=rankRows.filter({hasText:'Lembranças'})
+  await chosen.scrollIntoViewIfNeeded()
+  const previousTop=(await chosen.boundingBox()).y
+  await act(chosen)
+  assert.equal(await modalCount(),2)
+  await openWorks()
+  await close()
+  assert.equal(await modalCount(),1)
+  assert(await chosen.evaluate(el=>el===document.activeElement))
+  assert(Math.abs((await chosen.boundingBox()).y-previousTop)<1)
+  await close()
+  await act(pick(periods,'Este Mês'))
+  await layout(3)
+  assert.equal(await words.count(),3)
+  assert.equal(await word('Zona de Silêncio').count(),0)
+  assert.match(await word('Sonhos').getAttribute('aria-label'),/\b2\b/)
+  assert.match(await word('Lembranças').getAttribute('aria-label'),/\b2\b/)
+  await centered(panel);await shot('month')
+  await act(word('Lembranças'))
+  assert.match(await detail.innerText(),/Frequência.*2/)
   await fits(modal);await shot('frequency')
-  await act(modal.locator('.semanticUI810 .index810 button').first())
-  assert.equal(await modal.locator('.statDrillItem313').count(),2)
+  await openWorks()
+  await act(detail.locator('.index810 button').first())
+  assert.deepEqual(await linkedTitles(),['Caderno Azul','Caderno Cinza'])
   await fits(modal);await shot('connections')
   await close()
-  await act(pick(host.locator('.semanticUI810').first(),'Afinidade'))
-  await cloud.waitFor()
-  await shot('affinity')
-  await act(pick(cloud,/Lembranças/))
+  assert.equal(await modalCount(),1)
+  assert.match(await title.innerText(),/Lembranças/)
+  await close()
+  assert.equal(await modalCount(),0)
+  await act(pick(owners,'Perfil Dela'))
+  await layout()
+  assert.equal(await words.count(),1)
+  assert.match(await word('Sonhos').getAttribute('aria-label'),/\b1\b/)
+  await act(pick(owners,'Meu Perfil'))
+  await layout(3)
+  assert.match(await word('Sonhos').getAttribute('aria-label'),/\b1\b/)
+  await act(pick(owners,'Ambos'))
+  const media=host.locator('.statFilters31 select').last()
+  await media.selectOption('Séries')
+  await layout()
+  assert.equal(await words.count(),1)
+  assert.match(await word('Sonhos').getAttribute('aria-label'),/\b1\b/)
+  await media.selectOption('Todas')
+  await p.evaluate(month=>{Object.assign(fixture.nav,{period:'custom',since:month,until:month});fixture.redraw()},previous)
+  await layout(6)
+  assert.equal(await word('Sonhos').count(),0)
+  assert.match(await word('Zona de Silêncio').getAttribute('aria-label'),/\b52\b/)
+  await act(pick(periods,'Tudo'))
+  for(const name of ['Atividade','Acervo','Afinidade']){
+   await act(pick(tabs,name))
+   if(name==='Atividade')await host.locator('.statCalendarCard313').waitFor()
+   assert.equal(await host.locator('.tagCloud812,.cloudCanvas812,.cloud810').count(),0)
+   if(name!=='Afinidade')assert.equal(await host.locator('.affinityTags812').count(),0)
+  }
+  const affinity=host.locator('.statCard31.affinityTags812'),byTag=affinity.getByLabel('Buscar Tag ou Sinônimo')
+  await byTag.waitFor()
+  await sectionAfter(affinity,'Afinidade por Tag','Afinidade Temática')
+  assert.equal(await affinity.locator('.statSwitch31').count(),0)
+  await centered(affinity);await fits(affinity);await shot('affinity')
+  await byTag.fill('sonhos')
+  const pair=affinity.locator('.statCompareScore313')
+  assert.equal(await pair.count(),2)
+  await act(pair.last())
+  assert.equal(await modal.locator('.statDrillItem313').count(),1)
+  assert.match(await modal.innerText(),/Outra Ficha/)
   await fits(modal);await shot('affinity-tags');await close()
-  await act(pick(host,'Tendências'))
-  await cloud.waitFor()
-  assert.equal(await pick(cloud,/Lembranças/).locator('small').innerText(),'+2')
-  await fits(cloud);await shot('trends')
+  assert.equal(await modalCount(),0)
+  assert.equal(await byTag.inputValue(),'sonhos')
+  await act(pick(owners,'Meu Perfil'))
+  await byTag.waitFor()
+  await byTag.fill('')
+  await centered(affinity);await fits(affinity);await shot('affinity-solo')
+  await byTag.fill('recordacao')
+  assert.equal(await affinity.locator('.statTasteRow31').count(),1)
+  await act(affinity.locator('.statTasteRow31'))
+  assert.deepEqual(await linkedTitles(),['Caderno Cinza','Saga'])
+  await close()
+  assert.equal(await modalCount(),0)
+  const combination=host.locator('button.affinityMapCell401[data-theme-a="Drama"][data-theme-b="Terror"]')
+  await act(combination)
+  const originalPair=await modal.elementHandle(),pairTitle=await title.innerText()
+  await act(pick(modal,'Ver Obras Avaliadas'))
+  assert.equal(await modalCount(),2)
+  assert.equal(await modal.locator('.statDrillItem313').count(),8)
+  await close()
+  assert.equal(await modalCount(),1)
+  assert(await originalPair.evaluate(el=>el.isConnected))
+  assert.equal(await title.innerText(),pairTitle)
+  assert(await pick(modal,'Ver Obras Avaliadas').evaluate(el=>el===document.activeElement))
+  await fits(modal);await shot('pair-return')
+  await close()
   const issues=await p.evaluate(()=>fixture.diagnose())
   assert.deepEqual(issues.map(a=>a[0]),['Repetida','Órfã'])
   await p.evaluate(()=>fixture.checkRegistry())

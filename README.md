@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **8.1.1** chega pelo atualizador da **8.1.0**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.1.2** chega pelo atualizador da **8.1.1**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.1.2 · 27/12/2026 — Tags nas Estatísticas
+
+- **Visão Geral** reúne a frequência em uma única **Nuvem de Tags**, que acompanha o período de consumo. **Afinidade por Tag** aparece depois de **Afinidade Temática**.
+- Ao fechar **Ver Obras**, você volta à janela anterior com a busca e a rolagem preservadas.
+- Nas listas por tag, uma serialização inteira aparece em um só card quando todos os volumes têm a tag consultada. Toque no card para abrir a coleção. A atualização preserva as fichas e as classificações.
 
 ## 8.1.1 · 27/12/2026 — Tags e Diagnóstico
 
@@ -17,7 +23,7 @@ Abra **Tags → Classificar → Abrir JSON** ou use o [Registro Rápido](IMPORTA
 
 ### Tags no painel
 
-O ícone de etiquetas entre Cronologia e Estatísticas abre **Tags**. Busque pelo nome, sinônimo ou definição. Toque no conceito para consultar as relações e abrir as obras visíveis. O número ao lado de cada nome considera as fichas de obras do perfil exibido, com as edições reunidas. O coração inclui o segundo perfil.
+O ícone de etiquetas entre Cronologia e Estatísticas abre **Tags**. Busque pelo nome, sinônimo ou definição. Toque no conceito para consultar as relações e abrir as obras visíveis. O número ao lado de cada nome indica quantos cards aparecem na janela do perfil exibido, com as edições reunidas. Uma serialização conta como um card se todos os volumes têm a tag. Se a tag é parcial ou a coleção reúne obras independentes, cada obra correspondente tem seu próprio card. O coração inclui o segundo perfil.
 
 - Em **Nova Tag**, escreva uma definição e informe os sinônimos, um por linha. **Adicionar Relação** vincula uma tag mais abrangente ou associada e exige uma justificativa. A hierarquia é opcional.
 - **Editar** preserva a identidade e conserva o nome anterior como sinônimo. Em **Fundir**, escolha o conceito que manterá nome e definição e confira o destino antes de confirmar.
@@ -30,13 +36,13 @@ Em séries, **Por Temporada ou Episódio** permite selecionar a série inteira, 
 
 ### Nuvem de Tags
 
-Em **Estatísticas → Afinidade**, a nuvem separa os dois perfis e respeita os filtros de mídia e temas. Toque em um conceito para ver sua definição e abrir obras. Toque em outro termo nas conexões para conferir as obras que contêm os dois. A coocorrência observada não altera as relações do vocabulário.
+Em **Estatísticas → Visão Geral**, a nuvem fica depois de **Temas · Concluídas**. O tamanho indica quantas narrativas distintas tiveram atividade de consumo no período selecionado. Releituras, volumes e edições da mesma narrativa contam uma vez por tag. A nuvem respeita os filtros de perfil, mídia e temas e só aparece quando há resultados.
 
-- **Frequência** conta narrativas distintas. Cada sequência conta uma vez para cada conceito presente.
-- **Afinidade** mostra a média das previsões oficiais das obras com a tag, com o mesmo peso por narrativa. O detalhe identifica a quantidade de amostras e a média histórica do perfil quando disponíveis.
-- **Tendências** compara quantas narrativas distintas tiveram atividade nos últimos 90 dias e nos 90 anteriores. A leitura do histórico ocorre ao abrir esse modo. O tamanho indica a magnitude da variação e o sinal indica o sentido.
+Toque em uma palavra para ver a definição, a frequência e **Ver Obras**. Uma conexão abre as obras com as duas tags no período. O ícone de lista dá acesso a todas as tags do recorte, inclusive as que não couberam na nuvem. Busque por nome ou sinônimo. Ao fechar uma lista de obras, a janela que a abriu permanece no lugar.
 
-### Afinidade por tags
+### Afinidade por Tag
+
+Em **Estatísticas → Afinidade**, logo após **Afinidade Temática**, procure a tag pelo nome ou por um sinônimo. A pontuação é a média das previsões oficiais por narrativa, com o mesmo peso para cada narrativa. As amostras e a média de avaliações vêm do histórico de cada perfil. Toque na pontuação para consultar as obras.
 
 A nota prevista parte do modelo 6.0. No modo automático, a versão 8.1 pode acrescentar uma correção aprendida separadamente em cada perfil. O modo manual conserva os quatro pesos configurados. A ficha mostra a contribuição de cada conceito quando há ajuste. O Diagnóstico Preditivo informa a quantidade de narrativas com evidência e o erro médio na calibração.
 

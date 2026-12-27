@@ -1,8 +1,12 @@
 'use strict'
 // node tools/testar-800-transporte.cjs /caminho/para/main.js
-// Objetos Git e falhas em memória. Nenhuma chamada real nem credencial.
+// Requer Git local. hash-object sem -w identifica bytes via stdin, sem gravar.
+// O servidor e as falhas ficam em memória. Nenhuma requisição de rede.
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const {createHash}=require('node:crypto')
+const {execFileSync}=require('node:child_process')
+if(!globalThis.crypto?.subtle)globalThis.crypto=require('node:crypto').webcrypto
+// Referência independente. Não reproduzir o cabeçalho montado pelo plugin aqui.
+const gitId=content=>execFileSync('git',['hash-object','--no-filters','--stdin'],{input:Buffer.from(content,'utf8'),encoding:'utf8'}).trim()
 function transport(){
 const source=fs.readFileSync(process.argv[2]||'transport.js','utf8')
 const snippet=source.match(/\/\/ BEGIN TRANSPORT800([\s\S]+?)\/\/ END TRANSPORT800/)?.[1]||source
@@ -27,7 +31,7 @@ function git(){
   for(const {path,content} of ops){
    if(content===undefined)delete next[path]
    else{
-    const sha=createHash('sha1').update('blob '+Buffer.byteLength(content)+'\\0'+content).digest('hex')
+    const sha=gitId(content)
     blobs[sha]=content;next[path]=sha
    }
   }
@@ -80,6 +84,10 @@ function git(){
     assert.match(c.path,/^sync\/(?:(index|manifest)|[a-z_]+\/\d+)\.json$/)
     if(c.content===undefined)assert.equal(c.sha,null)
    }
+   if(api.alterWrite){
+    const row=data.tree.find(c=>c.content)
+    row.content='!'+row.content.slice(1) // mesmo tamanho, conteúdo diferente
+   }
    return ok({sha:apply(trees[data.base_tree].files,data.tree)})
   }
   if(verb==='POST /git/commits'){
@@ -113,6 +121,14 @@ async function main(){
  rows.preferences.me={}
  rows.affinity_me.w0={score:4.1}
  const base=await github.write(first,rows)
+ const tampered=copy(rows)
+ tampered.works.w0.title='Ação · 鬼 👻'
+ server.alterWrite=true
+ const before=server.calls.length
+ await assert.rejects(github.write(base,tampered),e=>e.code==='integrity'&&e.message.includes('Conteúdo divergente'))
+ assert(!server.calls.slice(before).some(c=>c.verb==='POST /git/commits'||c.verb.startsWith('PATCH ')))
+ assert.equal(server.head(),base.head)
+ server.alterWrite=false
  for(const [path,sha] of Object.entries(sentinel))assert.equal(server.paths()[path],sha)
  assert(!JSON.stringify(base).includes(token))
  const cold=await github.read()
@@ -139,6 +155,10 @@ async function main(){
  const repaired=await github.write(renamed,renamed.rows)
  assert.equal(server.blob('sync/index.json').rows[0][3],'Edição remota')
  const validHead=server.head()
+ // A assinatura inclui o BOM. A leitura do JSON aceita o arquivo de um editor UTF-8.
+ server.external(work,'\uFEFF'+JSON.stringify(server.blob(work)))
+ assert.deepEqual((await github.read(repaired)).rows,repaired.rows)
+ server.reset(validHead)
  server.external('sync/manifest.json',m=>{delete m.minor;return m})
  const migration=await github.read(repaired)
  assert(migration.migrate)

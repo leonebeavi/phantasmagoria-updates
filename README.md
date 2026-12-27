@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **8.0.1** chega pelo atualizador da **8.0.0**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.0.2** chega pelo atualizador da **8.0.1**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.0.2 · 27/12/2026 — Verificação dos arquivos do GitHub Sync
+
+A leitura e a escrita agora conferem os arquivos com o mesmo formato de identificação usado pelo Git. A versão anterior podia recusar um arquivo íntegro com a mensagem “Conteúdo divergente da revisão Git”.
+
+Se a primeira sincronização parou com essa mensagem, atualize, reinicie o Obsidian e toque em **GitHub Sync → Sincronizar Agora**. Mantenha o token configurado. O teste de transporte usa o próprio Git para identificar os arquivos e verifica se uma alteração indevida interrompe o envio antes do commit.
 
 ## 8.0.1 · 27/12/2026 — GitHub Sync nas configurações
 

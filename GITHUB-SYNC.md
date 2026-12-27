@@ -33,6 +33,7 @@ O painel compara a última base comum, o vault e a revisão remota. Uma correç�
 | Conflito | Em **Diagnóstico → GitHub Sync**, compare a base com **Vault** e **GitHub**. Escolha por campo ou use **Tudo do vault** ou **Tudo do GitHub**. Confira a quantidade e toque em **Aplicar seleção**. |
 | Prévia alterada | Confira os valores e selecione novamente. Campos sem escolha continuam pendentes. Os demais avançam se os vínculos forem válidos. |
 | Ausência inesperada | Confira se o vault terminou de carregar. Revise ausências sem exclusão confirmada. No GitHub, restaure a linha ausente. |
+| Conteúdo divergente da revisão Git | Na 8.0.0 e 8.0.1, atualize para 8.0.2 ou posterior e reinicie o Obsidian. Toque em **Sincronizar Agora**. Se persistir, preserve os arquivos e confira a integridade da revisão remota. |
 | Acesso recusado | Confira validade e permissões do token e regras da branch. Verificar a conexão testa a leitura. A branch ainda pode recusar uma gravação. |
 | Rede ou limite da API | Aguarde a reconexão ou o intervalo indicado pelo GitHub. |
 | ID duplicado, vínculo inválido, arquivo incompleto ou schema incompatível | Corrija a origem ou restaure os arquivos afetados de uma revisão íntegra em **novo commit**. Preserve o histórico e as demais alterações. |

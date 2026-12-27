@@ -1,5 +1,5 @@
 'use strict'
-// Phantasmagoria 7.0.0 — uses the installed production validator, preventing CLI drift.
+// Phantasmagoria 8.1.0 — uses the installed production validator, preventing CLI drift.
 // No vault data, external requests or plugin activation.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto')
 function createValidator(mainPath){
@@ -16,6 +16,10 @@ module.exports.createValidator=createValidator
 if(require.main===module){
  try{
   const p=createValidator(process.argv[3])(fs.readFileSync(process.argv[2]||0,'utf8'))
+  if(p.op==='semantic'){
+   console.log('Classificação válida · '+p.rows.length+' propostas. Confira a identidade das fichas e o vocabulário local na prévia.')
+   return
+  }
   const products=(p.works||[]).filter(w=>['LEGO','Figures'].includes(w.format)).length
   if(products)console.log('Produtos físicos · '+products+' · confira o fabricante e as duplicatas na prévia.')
   if(p.fixes?.some(f=>'productCode' in f.set||'total' in f.set))console.log('O painel confere o formato e a unidade na ficha de destino.')

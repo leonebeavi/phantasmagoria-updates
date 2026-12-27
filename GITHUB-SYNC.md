@@ -1,8 +1,8 @@
-# Phantasmagoria 8.0 · GitHub Sync
+# Phantasmagoria 8.1 · GitHub Sync
 
 Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantasmagoria-updates`. O painel incorpora mudanças remotas válidas e publica campos selecionados das fichas. O instalador continua usando `updates/` e `version.json` separadamente.
 
-[Configuração](#configuração) · [Diagnóstico](#diagnóstico-e-recuperação) · [Consulta](#consulta-remota) · [Edição](#edição-remota) · [Afinidade](#preferências-e-afinidade)
+[Configuração](#configuração) · [Diagnóstico](#diagnóstico-e-recuperação) · [Consulta](#consulta-remota) · [Edição](#edição-remota) · [Afinidade](#preferências-e-afinidade) · [Tags](#tags-no-github-sync--81)
 
 ## Configuração
 
@@ -10,7 +10,7 @@ Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantas
 2. Abra **Sistema** e vá até **GitHub Sync**, após **Documentação**. Confira o repositório, cole o token e toque em **Conectar**. **Verificar Conexão** consulta o acesso sem gravar dados.
 3. Toque em **Sincronizar Agora**. O painel lê a revisão remota e cria `sync/` se necessário. Para continuar sem intervenção, marque **Automática**. A instalação sozinha não publica o acervo.
 
-**Qualquer pessoa pode consultar** catálogo, sinopses, autorias, coleções, edições, links e os dados culturais dos dois perfis, incluindo aquisição, wishlist, consumo, histórico datado, progresso, notas, favoritos, preferências e previsões. Mesmo após uma exclusão, revisões anteriores podem continuar acessíveis.
+**Qualquer pessoa pode consultar** catálogo, sinopses, autorias, vocabulário e vínculos semânticos, coleções, edições, links e os dados culturais dos dois perfis, incluindo aquisição, wishlist, consumo, histórico datado, progresso, notas, favoritos, preferências e previsões. Mesmo após uma exclusão, revisões anteriores podem continuar acessíveis.
 
 **Permanecem locais** comentários, resenhas, textos do diário, anotações livres, capas, retratos, arquivos, caminhos e URLs de imagens, preferências visuais, credenciais e cópias de recuperação. Use a sinopse apenas para texto público. O sincronizador só publica campos expressamente permitidos, inclusive dentro de objetos.
 
@@ -47,13 +47,14 @@ Ao retirar um registro, o painel mantém os comentários na própria ficha, fora
 
 Fixe o SHA do commit de `main` e leia apenas os arquivos pertinentes nessa revisão.
 
-1. Confira `sync/manifest.json`. O schema é `phantasmagoria/sync/1`, com `minor: 1`. Um manifesto compatível sem `minor` ou com valor zero recebe esse marcador na próxima gravação, sem alterar as linhas. Cada vetor em `tables` informa a contagem de linhas de cada arquivo, incluindo exclusões. A numeração começa em zero. Contagem zero significa que o arquivo deve estar ausente.
+1. Confira `sync/manifest.json`. O schema é `phantasmagoria/sync/1`, com `minor: 1` ou `minor: 2` ao habilitar a tabela de conceitos. Um manifesto compatível sem `minor` ou com valor zero recebe o marcador compatível na próxima gravação, sem alterar as linhas. Cada vetor em `tables` informa a contagem de linhas de cada arquivo, incluindo exclusões. A numeração começa em zero. Contagem zero significa que o arquivo deve estar ausente.
 2. Em `sync/index.json`, procure o título ou nome nas colunas `table`, `$id`, `bucket`, `title` e `format`. Abra `sync/{table}/{bucket}.json` e localize a linha pelo `$id`. Confirme perfil, mídia, volume e edição na tabela de origem. O índice é derivado e pode ficar defasado entre uma alteração externa e a próxima sincronização.
 3. Use o ID encontrado para consultar as demais tabelas. **Recalcule o número do arquivo a cada tabela.** Para consultar um histórico por obra sem conhecer os IDs dos eventos, filtre os arquivos não vazios de `history_me` ou `history_partner` pela coluna `work`.
 
 | Tabela | Chave e conteúdo |
 | --- | --- |
 | `works` | ID da ficha. Título, nomes alternativos, mídia, sinopse, créditos, edição, disponibilidade, lançamentos, vínculos, temas, dados de séries, jogos e colecionáveis. |
+| `concepts` | ID de uma tag, nome canônico, definição, sinônimos e relações. Disponível na revisão 2. |
 | `authors` | ID da autoria. Nome, aliases, pessoa ou organização, país, datas e dados públicos. |
 | `collections` | ID da coleção. Metadados do conjunto, serialização, classificação e herança. |
 | `editions` | Mesmo ID da ficha em `works`. Identidades e revisão do vínculo de edições. |
@@ -106,7 +107,7 @@ O algoritmo 6.0 agrupa edições, trata a serialização como uma amostra e excl
 | Campos de afinidade | Leitura |
 | --- | --- |
 | `score`, `rank` | Nota prevista e valor de ordenação, de 0 a 5. |
-| `base`, `components` | Base e contribuições de mídia, temas, autoria, favoritos, interesses recentes, obras próximas, contexto e características narrativas, quando disponíveis. |
+| `base`, `components` | Base e contribuições de mídia, temas, autoria, favoritos, interesses recentes, obras próximas, contexto, características narrativas e tags quando disponíveis. |
 | `confidence`, `samples`, `effective`, `similar` | Confiança e quantidade de evidências. |
 | `risk`, `interest` | Quando disponíveis, risco de nota até 2.5 e contribuição de interesse na ordenação. |
 | `profile`, `algorithm`, `engine`, `day` | Perfil, versão do algoritmo, estimador e dia local de referência. |
@@ -121,9 +122,20 @@ O sincronizador lê a árvore de `sync/` na revisão escolhida, reaproveita arqu
 
 O limite é de 5 MB por arquivo e 50 MB em `sync/`. Mantenha apenas os arquivos previstos. Schemas desconhecidos exigem uma versão compatível do painel. A versão do schema de sincronização é independente da versão do plugin e dos pacotes de importação.
 
+## Tags no GitHub Sync · 8.1
+
+Sem vocabulário, a sincronização continua a publicar o formato 8.0.2. Ao sincronizar as primeiras tags, o painel grava em uma revisão o manifesto de `phantasmagoria/sync/1` com `minor: 2`, a tabela `concepts`, os vínculos e os dados derivados. Atualize os outros aparelhos antes dessa primeira sincronização. Clientes 8.0.x recusam a nova estrutura para proteger os vínculos. Desfazer depois do envio conserva as marcas de exclusão na revisão 2.
+
+- Localize a tag em `sync/index.json` pela tabela `concepts`. Aplique a mesma função de distribuição às quatro partes de `sync/concepts/`. O registro contém `$id`, `name`, `definition` e, quando necessários, `aliases`, `parents`, `related` e `mergedInto`. As relações associam o ID de destino a uma justificativa. Uma hierarquia não pode conter ciclos. Associações mútuas são permitidas.
+- Consulte o vocabulário e os sinônimos antes de propor outro conceito. Renomeie preservando o ID. Na fusão, conserve o registro de origem e use `mergedInto` para redirecioná-lo. Siga o destino até o ID canônico antes de contar ocorrências. Elimine relações que passariam a apontar para a própria tag. Um mesmo nome normalizado só pode identificar um conceito canônico.
+- Em `works` e `collections`, `semanticIds` contém somente vínculos diretos. Use até 64 IDs distintos por lista. `semanticMode` admite `shared` e `individual`, independentemente dos temas. Em séries, `semanticParts` aceita listas por temporada (`s1`) ou episódio (`s1e2`). Uma lista vazia explícita e uma parte ausente têm significados diferentes. Não replique vínculos herdados.
+- Grave vocabulário e alterações dependentes no mesmo commit. Se uma fusão ou exclusão concorrente invalidar vínculos, o Diagnóstico preserva os dois conjuntos para escolha. Campos independentes continuam sincronizáveis. Ao desfazer uma remoção, confira se surgiram novos vínculos desde a prévia.
+
+A definição, os nomes e as justificativas são metadados públicos. Reserve observações pessoais para o diário. Não inclua imagens, URLs, HTML ou credenciais. A sincronização de conjuntos de IDs combina inclusões e remoções independentes desde a última base. Os demais campos seguem a resolução de conflitos comum. Uma alteração de nome mantém o ID, e o nome anterior pode ser conservado em `aliases`.
+
+Na consulta, resolva a edição principal antes da coleção. Use os vínculos da primeira coleção compartilhada ou os da obra se a coleção for individual. O modo semântico explícito prevalece. Na ausência dele, sequências narrativas com temas compartilhados seguem a coleção. A parte individual segue episódio, temporada e série, nessa ordem. Para a visão global da série, considere a união sem repetições das tags gerais e das exceções ativas. As associações conceituais e os ancestrais não ampliam essa união.
+
 ## Roadmap 8.x
 
-1. **GitHub Sync · 8.0** — Sincronização bidirecional do catálogo, dos perfis e das afinidades calculadas.
-2. **Motor de Tags · 8.x** — A auditoria integral do vault orientará o vocabulário canônico e a calibração retrospectiva da afinidade. As futuras tabelas usarão IDs estáveis para conceitos e vínculos, distinguindo equivalência, hierarquia opcional e associação. A integração deverá respeitar edições, serializações e modos de herança, sem multiplicar evidências pelo número de volumes, edições ou tags. A gestão terá uma aba própria, com acesso contextual pelo editor, Diagnóstico e afinidade detalhada. As estatísticas incluirão uma nuvem de frequência, afinidade e tendências. As tags ficarão ocultas nos cards.
-
-A versão 8.0 reserva a extensão por tabelas e componentes explicitamente versionados. O vocabulário, os novos pesos e a interface semântica ficam para a segunda etapa.
+1. **GitHub Sync · 8.0** — Sincronização bidirecional de catálogo, perfis culturais e afinidades.
+2. **Motor de Tags · 8.1** — Vocabulário, herança, prévia, revisão, afinidade por perfil e estatísticas.

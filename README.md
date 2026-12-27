@@ -1,6 +1,53 @@
 # Phantasmagoria · Diário
 
-A versão **8.0.2** chega pelo atualizador da **8.0.1**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.1.0** chega pelo atualizador da **8.0.2**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.1.0 · 27/12/2026 — Motor de Tags
+
+O vocabulário complementa os 19 temas. Os cards continuam iguais. A atualização não instala classificações de exemplo nem altera as fichas. Atualize os dispositivos que compartilham o acervo antes de sincronizar tags.
+
+Abra **Tags → Classificar → Abrir JSON** ou use o [Registro Rápido](IMPORTAR.md#classificação-semântica--81). Reveja o conteúdo, inclusive o filtro **Conferir**. Toque em **Aplicar** e confirme para gravar. Fechar a prévia descarta a seleção. O GitHub Sync automático envia o lote aprovado na próxima sincronização.
+
+### Tags no painel
+
+O ícone de etiquetas entre Cronologia e Estatísticas abre **Tags**. Busque pelo nome, sinônimo ou definição. Toque no conceito para consultar as relações e abrir as obras visíveis. O número ao lado de cada nome considera as fichas de obras do perfil exibido, com as edições reunidas. O coração inclui o segundo perfil.
+
+- Em **Nova tag**, escreva uma definição e informe os sinônimos, um por linha. **Adicionar relação** vincula uma tag mais abrangente ou associada e exige uma justificativa. A hierarquia é opcional.
+- **Editar** preserva a identidade e conserva o nome anterior como sinônimo. Em **Fundir**, escolha o conceito que manterá nome e definição e confira o destino antes de confirmar.
+- Em **Classificar**, abra o JSON ou cole o conteúdo e toque em **Revisar**. Confira as fichas e o vocabulário. A busca inclui sinônimos e volumes vinculados. **Marcar filtro** e **Limpar filtro** alteram a seleção de todos os resultados filtrados, inclusive os que ficam além da primeira página. Confira o total antes de aplicar. A seleção vale para as fichas. O lote incorpora juntos os novos conceitos do pacote.
+- **Desfazer** mostra as fichas e os conceitos do último lote semântico reversível. A reversão é conjunta para manter os vínculos. O **Diagnóstico** permite revisar nomes em conflito, referências inválidas e vínculos repetidos após fusões.
+
+Na edição de uma obra ou coleção, toque em **Tags** junto aos temas, selecione os conceitos e toque em **Aplicar**. A alteração entra no rascunho até salvar a ficha. Uma coleção pode compartilhar tags ou permitir classificação individual. Na escolha automática, sequências narrativas herdam a classificação da coleção, salvo modo temático individual. As demais coleções mantêm as classificações de cada obra. Uma edição segue a obra principal.
+
+Em séries, **Por temporada ou episódio** permite selecionar a série inteira, uma temporada ou um episódio conhecido. A parte usa a seleção superior até receber sua própria lista. Remover todas as tags de uma parte cria uma seleção vazia explícita. **Voltar a herdar** remove a exceção.
+
+### Nuvem de tags
+
+Em **Estatísticas → Afinidade**, a nuvem separa os dois perfis e respeita os filtros de mídia e temas. Toque em um conceito para ver sua definição e abrir obras. Toque em outro termo nas conexões para conferir as obras que contêm os dois. A coocorrência observada não altera as relações do vocabulário.
+
+- **Frequência** conta narrativas distintas. Cada sequência conta uma vez para cada conceito presente.
+- **Afinidade** mostra a média das previsões oficiais das obras com a tag, com o mesmo peso por narrativa. O detalhe identifica a quantidade de amostras e a média histórica do perfil quando disponíveis.
+- **Tendências** compara quantas narrativas distintas tiveram atividade nos últimos 90 dias e nos 90 anteriores. A leitura do histórico ocorre ao abrir esse modo. O tamanho indica a magnitude da variação e o sinal indica o sentido.
+
+### Afinidade por tags
+
+A nota prevista parte do modelo 6.0. No modo automático, a versão 8.1 pode acrescentar uma correção aprendida separadamente em cada perfil. O modo manual conserva os quatro pesos configurados. A ficha mostra a contribuição de cada conceito quando há ajuste. O Diagnóstico Preditivo informa a quantidade de narrativas com evidência e o erro médio na calibração.
+
+Somente IDs canônicos atribuídos diretamente ou herdados pela classificação compartilhada entram no cálculo. Uma fusão redireciona a identidade. Sinônimos, hierarquias e associações não somam evidências. Edições contam uma vez. Em uma serialização, cada conceito recebe no máximo uma unidade por narrativa, proporcional à fração dos volumes avaliados que o contêm. Uma obra com várias tags usa a média das contribuições sustentadas.
+
+O modelo estima por conceito o erro residual da nota depois dos fatores estruturais. Exige duas narrativas independentes e pelo menos uma unidade de evidência. Uma observação de efeito zero reduz a influência de amostras pequenas. O ajuste automático exige pelo menos dez narrativas para separar cinco partições. O cálculo de uma obra já avaliada deixa sua narrativa inteira fora do treinamento e da calibração.
+
+A calibração usa previsões fora do treino, sem preferências atuais ou recência. Para cada estimador, a mediana ponderada das correções minimiza o erro absoluto linear com força entre zero e um. O teste de ganho considera as notas limitadas à escala de 0 a 5. Se o ganho médio não superar um erro padrão pareado, ou se menos de três das cinco partições melhorarem, a força fica em zero. O erro interno de calibração serve para escolher o ajuste. Para avaliar o resultado, compare previsões em grupos externos ao ajuste.
+
+No GitHub Sync, `components.semantic810` indica o efeito líquido em estrelas apenas quando utilizado. Nesse caso, `algorithm` é `8.1`. Sem ajuste, o resultado conserva o formato 6.0. O vocabulário pode evoluir sem alterar os pesos manuais. A validação sintética está em `tools/testar-810-afinidade.cjs`.
+
+### Sincronização e recuperação
+
+O vocabulário e os vínculos são [sincronizados por ID](GITHUB-SYNC.md#tags-no-github-sync--81). A exportação privada continua em `phantasmagoria/index/2`. Quando há vocabulário, `semantic.concepts` e `semantic.rows` guardam o registro e as ligações diretas por colunas, com a referência de importação e o ID remoto.
+
+**Desfazer** cobre o último lote disponível, inclusive depois de reiniciar o painel. Se uma sincronização trouxer outra alteração, confira a ordem de recuperação no Diagnóstico. Fichas movidas, vínculos posteriores incompatíveis ou novas referências a conceitos que seriam removidos exigem revisão. O envio de uma reversão preserva o histórico do Git. Em aparelhos móveis, mantenha o Obsidian ativo durante a gravação e reabra o painel se o sistema o suspender.
+
+Para validar o núcleo instalado, use os testes `tools/testar-810-*.cjs` com o caminho de `main.js`. O teste visual usa Playwright e aceita a folha de estilos como segundo argumento. Os testes de transporte e reversão usam arquivos fictícios e Git em memória.
 
 ## 8.0.2 · 27/12/2026 — Verificação dos arquivos do GitHub Sync
 

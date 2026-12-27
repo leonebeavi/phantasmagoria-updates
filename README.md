@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.8** chega pelo atualizador de 5.8.7. A 4.3.0 pode atualizar pela cadeia até 5.8.8. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.9** chega pelo atualizador de 5.8.8. A 4.3.0 pode atualizar pela cadeia até 5.8.9. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.9 · 26/12/2026 — Afinidade e adiadas
+
+- Notas exibidas de 3.5 e 3.6 passam para Moderada. As cores das faixas, as previsões, a ordem e os pesos permanecem iguais.
+- Adiadas ajusta de uma a três colunas ao tamanho da lista e da tela em Continuar, Comprar e Lançamentos. As datas e as ações individuais continuam em cada linha. Reativar Todas fica fora da área de rolagem.
 
 ## 5.8.8 · 26/12/2026 — Diagnóstico Preditivo
 
@@ -582,9 +587,9 @@ Teste com `node tools/testar-502-regressao.cjs caminho/main.js`.
 
 - Recomendado: selos Lacre Orgânico em sobreposição ao card, notas com ponto decimal e quatro faixas de afinidade coloridas, filtro por faixa, animação breve respeitando redução de movimento. Removidos a barra sob a nota e o cabeçalho de contagem. Algoritmo, prioridades e filtros anteriores preservados.
 
-## Selos de Afinidade · 3.7.2
+## Selos de Afinidade · 5.8.9
 
-Em Recomendado, os selos utilizam as notas exibidas com uma casa decimal: Muito Alta 4.3–5.0 (verde), Alta 4.0–4.2 (verde-lima), Moderada 3.7–3.9 (âmbar), Baixa 0.0–3.6 (vermelho). O filtro Afinidades combina com busca, mídia, temas e finalidade; Todas restaura a faixa neutra nas Preferências. A classificação representa a pontuação, não a confiança estatística das amostras. O algoritmo de afinidade e a ordem das sugestões permanecem inalterados.
+Em Recomendado, os selos utilizam as notas exibidas com uma casa decimal: Muito Alta 4.3–5.0 (verde), Alta 4.0–4.2 (verde-lima), Moderada 3.5–3.9 (âmbar), Baixa 0.0–3.4 (vermelho). O filtro Afinidades combina com busca, mídia, temas e finalidade; Todas restaura a faixa neutra nas Preferências. A classificação representa a pontuação, não a confiança estatística das amostras. O algoritmo de afinidade e a ordem das sugestões permanecem inalterados.
 - Regressão: `node tools/testar-372.cjs CAMINHO_DO_MAIN_JS` e `node tools/testar-layout-372.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 3.7.1 · 23/12/2026

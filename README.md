@@ -1,6 +1,90 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **6.0.0** chega pelo atualizador de 5.8.9. A 4.3.0 pode atualizar pela cadeia até 6.0.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **6.1.0** chega pelo atualizador de 6.0.0. A 4.3.0 pode atualizar pela cadeia até 6.1.0. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 6.1.0 · 26/12/2026 — Diagnóstico Preditivo unificado
+
+Executar Validação reúne os dois testes. Resumo compara as métricas lado a lado. Desempenho, Temas e Histórico separam as tabelas. O botão de ajuda abre a busca por campo. O cálculo e os dados da versão 6.0.0 estão preservados.
+
+### Primeiro uso
+
+**Executar Validação** — Roda os dois testes do perfil escolhido. Os resultados ficam juntos até fechar a janela. Repetir a análise não treina o motor nem altera notas.
+
+**Resumo** — Acompanhe primeiro as previsões reais. Use as simulações para investigar o que o motor consegue aprender do histórico. Cada teste responde a uma pergunta diferente.
+
+**Desempenho** — Compare motores, veja recortes, examine erros e consulte a referência histórica. Temas e Histórico ficam disponíveis mesmo antes de executar a validação.
+
+### Previsões reais
+
+**Motor ativo** — É o método usado pelo perfil. Manual usa os pesos escolhidos. As simulações comparam alternativas automáticas, inclusive quando o perfil está em Manual.
+
+**Previsões validadas** — Uma previsão existia antes da primeira nota local daquela obra ou sequência. Notas importadas retroativamente não contam. Poucos casos ainda dizem pouco sobre o desempenho futuro.
+
+**Erro prospectivo** — Média da distância entre a nota prevista antes da avaliação e a nota dada, em estrelas. Zero seria perfeito. Não é uma porcentagem. Inclui as previsões de motores anteriores.
+
+**Histórico anual** — O ano é o da avaliação. O resumo usa o valor registrado na época. A comparação entre motores exige que todos os seis tenham feito previsão para o mesmo caso. Uma validação pode aparecer só no resumo.
+
+### Cobertura
+
+**Fichas avaliadas** — Obras com nota elegível, incluindo volumes separados. Obras futuras e colecionáveis ficam de fora.
+
+**Amostras independentes** — Uma obra avulsa ou uma sequência conta uma vez. Antologias e coleções de obras independentes mantêm as avaliações separadas.
+
+**Sem data e datas parciais** — Sem data indica que nenhum componente avaliado tem data utilizável. Em datas parciais, só alguns têm. Ambos entram no teste por amostras. Datas atribuídas podem limitar a leitura cronológica.
+
+**Sem temas e sem autoria** — Número de fichas avaliadas sem essas informações. Zero indica cobertura completa. Um traço nas tabelas significa que falta evidência para calcular o campo.
+
+### Testes e métricas
+
+**Por amostras** — Esconde grupos inteiros e tenta prever suas notas. Faz cinco divisões em cinco repetições. N conta cada amostra uma vez. Recortes e erros usam a primeira repetição completa.
+
+**Cronológico** — Tenta prever até 48 casos datados, treinando só com avaliações de dias anteriores. Exige ao menos cinco amostras anteriores a cada alvo. Os dois testes podem incluir a mesma obra.
+
+**Erro absoluto médio** — Distância média em estrelas. Um erro de 0.62 equivale a pouco mais de meia estrela. Menor é melhor.
+
+**Erro até 0.5** — Parcela das previsões que ficaram no máximo meia estrela acima ou abaixo da nota real. Maior é melhor.
+
+**Ranking · AUC** — Chance de ordenar uma avaliação alta à frente de outra abaixo do corte. Empates valem metade. 50% equivale ao acaso. O corte interno é 4.25, exibido como 4.3. Uma única classe não permite cálculo.
+
+**Top 20%** — Entre as obras no quinto mais recomendado, quantas receberam nota alta. Empates na fronteira são ponderados. Compare com a frequência de notas altas no próprio acervo.
+
+**Viés** — Previsão menos nota real, em média. Positivo indica otimismo e negativo indica subestimação. Erros em sentidos opostos podem se cancelar.
+
+**Variação e intervalo** — A faixa entre repetições mostra o menor e o maior erro médio. O intervalo de 95% é uma aproximação para o erro médio com pelo menos dez amostras. Não é um intervalo de nota para uma obra.
+
+### Desempenho
+
+**Motores** — Compara as mesmas amostras com preferências atuais. Sem preferências retira as declarações atuais do motor automático em análise. As simulações podem refletir informações conhecidas depois da leitura ou sessão.
+
+**Adaptativo, Autoral e Contextual** — O Adaptativo usa o interesse declarado para ordenar. O Autoral preserva o bônus de autoria sem bônus temático explícito. O Contextual testa também esse bônus calibrado na nota.
+
+**Estrutural, Híbrido e Similaridade** — O Estrutural aprende padrões. O Híbrido combina esses padrões com obras semelhantes. Similaridade dá mais peso às obras próximas.
+
+**Recortes** — N é o tamanho do grupo. Mídia separa formatos. Faixa usa a nota prevista arredondada. Confiança reflete a quantidade e a proximidade das evidências. Uma sequência com várias mídias pode aparecer em mais de um grupo.
+
+**Risco de nota baixa** — Chance estimada de nota até 2.5. A coluna Real ≤ 2.5 mostra a proporção observada naquele grupo de risco. Isso é diferente da faixa Baixa de afinidade, que vai até 3.4.
+
+**Erros** — Mostra diferenças de pelo menos uma estrela, com previsão e nota real. Exibe até seis títulos por direção. Investigue padrões em várias obras antes de alterar preferências.
+
+**Referência** — Comparação histórica do Híbrido, Estrutural, Clássico e Média do treino sem preferências declaradas atuais. Acerto ≥ 4.3 mede quantas previsões altas realmente atingiram o corte. Previsões ≥ 4.3 é o total previsto nessa faixa.
+
+### Temas
+
+**Preferência** — Favorito e Evitado são escolhas do perfil. Curto e Longo são indicadores automáticos de extensão. Cada amostra pode ter vários temas.
+
+**N, média e desvio** — Quantidade de amostras com o tema, média de suas notas e dispersão em estrelas. Desvio pequeno indica notas mais parecidas. Uma média alta com poucos exemplos é incerta.
+
+**Influência** — Coeficiente da preferência declarada. Não representa estrelas somadas à obra. Um traço indica preferência não declarada. Zero indica influência calibrada nula ou muito pequena. Um tema ainda pode influenciar o modelo pelo histórico.
+
+**Validações por tema** — Casos anteriores em que foi possível medir a contribuição temática do Contextual. Não equivale ao total de amostras com esse tema.
+
+### Cópia e exportação
+
+**Copiar JSON** — Copia o resumo para colar no projeto. Se necessário, calcula os dois testes antes de copiar.
+
+**Ícone de cópia** — Copia o diagnóstico completo, incluindo amostras e resultados individuais do perfil selecionado.
+
+**Exportar JSON** — Salva o relatório completo em Sistema/Exportações no vault. Os dados são pessoais mesmo com identificadores anônimos.
 
 ## 6.0.0 · 26/12/2026 — Afinidade e avaliação anual
 
@@ -26,7 +110,7 @@ Erro é a distância média em estrelas. Viés positivo indica otimismo. Os inte
 
 ### Revisão anual
 
-No Diagnóstico Preditivo, abra Histórico e preferências e selecione Previsões do ano desejado. A lista aparece após a primeira validação daquele ano. Uma previsão precisa existir antes de uma avaliação local. O ano corresponde à data da avaliação. Importações retroativas e novas notas da mesma sequência não geram evidências independentes. A última previsão elegível permanece disponível se a obra for concluída antes da avaliação. As validações anteriores continuam no histórico e apenas amostras com os seis resultados entram na comparação conjunta.
+No Diagnóstico Preditivo, abra Histórico e selecione o ano desejado. A lista aparece após a primeira validação daquele ano. Uma previsão precisa existir antes de uma avaliação local. O ano corresponde à data da avaliação. Importações retroativas e novas notas da mesma sequência não geram evidências independentes. A última previsão elegível permanece disponível se a obra for concluída antes da avaliação. As validações anteriores continuam no histórico e apenas amostras com os seis resultados entram na comparação conjunta.
 
 Uma alternativa pode substituir o motor automático após pelo menos 36 resultados comparáveis e melhora tanto nos dados de seleção quanto nos de confirmação. A janela de escolha considera até 120 resultados. O histórico validado permanece disponível por ano, sem o antigo corte de 360. Inclua os dados do plugin no backup do vault. Copiar JSON gera o resumo. O ícone copia o diagnóstico completo e Exportar JSON salva o arquivo local.
 

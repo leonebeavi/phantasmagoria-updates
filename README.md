@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **7.0.5** chega pelo atualizador de 7.0.4. A 4.3.0 pode atualizar pela cadeia até 7.0.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **7.0.6** chega pelo atualizador de 7.0.5. A 4.3.0 pode atualizar pela cadeia até 7.0.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 7.0.6 · 27/12/2026 — Título da edição em destaque
+
+Na Estante, o título do cartão acompanha a capa ao folhear as edições com o mouse. Ao sair do cartão, a capa e o título iniciais voltam juntos. A prévia não grava uma nova preferência. Coleções, inclusive as de LEGO e Figures, conservam o nome do grupo.
 
 ## 7.0.5 · 27/12/2026 — Pilhas de colecionáveis
 

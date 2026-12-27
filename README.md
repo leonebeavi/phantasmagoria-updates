@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **7.0.6** chega pelo atualizador de 7.0.5. A 4.3.0 pode atualizar pela cadeia até 7.0.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **7.0.7** chega pelo atualizador de 7.0.6. A 4.3.0 pode atualizar pela cadeia até 7.0.7. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 7.0.7 · 27/12/2026 — Títulos ao folhear coleções
+
+Na Estante e em Coleções, passe o mouse sobre uma coleção para ver o título da primeira obra em destaque. O nome da coleção desaparece suavemente, o título acompanha as próximas capas e o nome original retorna quando você tira o mouse. O clique continua abrindo a coleção.
+
+Os volumes de mangás e quadrinhos serializados mantêm o nome da série. Obras independentes de quadrinhos e filmes de uma saga mostram o título de cada obra. Uma capa própria da coleção mantém o nome do grupo enquanto estiver na frente. Toque, movimento reduzido e Folhear Capas desativado mantêm o nome da coleção.
 
 ## 7.0.6 · 27/12/2026 — Título da edição em destaque
 

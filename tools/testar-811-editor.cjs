@@ -84,6 +84,7 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
    assert.equal(await panel.locator('.choices811 button').count(),159)
    assert.equal(await selected(),'Memória Cultural')
    assert.equal(await draft(),null)
+   assert(await panel.locator('.picked811 button').first().evaluate(b=>b.offsetHeight>=24&&b.offsetHeight<=30))
    await shot('tags')
    await click(panel,'Sonhos de Verão')
    assert.deepEqual((await draft()).semanticIds,['a','b'])

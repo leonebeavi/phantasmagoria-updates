@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **8.1.2** chega pelo atualizador da **8.1.1**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.1.3** chega pelo atualizador da **8.1.2**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.1.3 · 27/12/2026 — Detalhes das Tags
+
+- O título da tag acomoda sinônimos curtos. **Relações** abre os conceitos vinculados e suas justificativas. Listas extensas de sinônimos ficam nessa janela ou em **Sinônimos** se não houver relações.
+- Em **Editar Obra** e **Editar Coleção**, as tags selecionadas ocupam menos espaço. Toque na etiqueta para removê-la do rascunho.
+- **Afinidade por Tag** passou para o fim da aba **Afinidade**. A nuvem continua em **Visão Geral**.
 
 ## 8.1.2 · 27/12/2026 — Tags nas Estatísticas
 
@@ -42,7 +48,7 @@ Toque em uma palavra para ver a definição, a frequência e **Ver Obras**. Uma 
 
 ### Afinidade por Tag
 
-Em **Estatísticas → Afinidade**, logo após **Afinidade Temática**, procure a tag pelo nome ou por um sinônimo. A pontuação é a média das previsões oficiais por narrativa, com o mesmo peso para cada narrativa. As amostras e a média de avaliações vêm do histórico de cada perfil. Toque na pontuação para consultar as obras.
+Em **Estatísticas → Afinidade**, no fim da aba, após **Afinidade Autoral**, procure a tag pelo nome ou por um sinônimo. A pontuação é a média das previsões oficiais por narrativa, com o mesmo peso para cada narrativa. As amostras e a média de avaliações vêm do histórico de cada perfil. Toque na pontuação para consultar as obras.
 
 A nota prevista parte do modelo 6.0. No modo automático, a versão 8.1 pode acrescentar uma correção aprendida separadamente em cada perfil. O modo manual conserva os quatro pesos configurados. A ficha mostra a contribuição de cada conceito quando há ajuste. O Diagnóstico Preditivo informa a quantidade de narrativas com evidência e o erro médio na calibração.
 

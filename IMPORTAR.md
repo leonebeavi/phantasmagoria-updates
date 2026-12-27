@@ -1,4 +1,4 @@
-# Phantasmagoria 8.1.0 · Importar e corrigir
+# Phantasmagoria 8.1.1 · Importar e corrigir
 
 Para consultar ou editar dados sincronizados, siga o [guia de GitHub Sync](GITHUB-SYNC.md#consulta-remota). O Registro Rápido mantém os schemas /1 e /2. Não use o ID remoto como ID de correção nem envie a exportação privada para `sync/`.
 
@@ -8,7 +8,7 @@ Para classificar fichas existentes, use `{"schema":"phantasmagoria/2","op":"sema
 
 Consulte [os conceitos](GITHUB-SYNC.md#tags-no-github-sync--81) ou `semantic.concepts` da exportação. Reutilize IDs e sinônimos, independentemente das notas. Se necessário, inclua `concepts` no topo, chaveado por novos IDs estáveis, com `name`, `definition`, `aliases` opcionais e relações justificadas. Use a ficha principal de cada obra, a coleção para herança e `semanticMode` para escolher `shared` ou `individual`. `semanticParts` aceita listas por temporada ou episódio.
 
-Use `review:true` para deixar uma proposta desmarcada. Somente uma substituição solicitada admite `replace:true` na linha, com a lista completa do campo. Revise no painel. O validador de linha de comando sem vault exige os conceitos referenciados no próprio pacote. Os demais fluxos de importação permanecem inalterados.
+Confira a edição e o enredo em fontes específicas. Em antologias, procure eixos recorrentes. Em séries antológicas, separe as temporadas. Se o título for ambíguo, verifique o conteúdo antes de classificar. Use `review:true` apenas para deixar desmarcada uma hipótese ainda incerta. Uma proposta assim preserva classificações já recebidas, inclusive por temporada. Somente uma substituição solicitada admite `replace:true` na linha, com a lista completa do campo. Revise no painel. O validador de linha de comando sem vault exige os conceitos referenciados no próprio pacote. Os demais fluxos de importação permanecem inalterados.
 
 ## Edições da mesma obra · 7.0
 

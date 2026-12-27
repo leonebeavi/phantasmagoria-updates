@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-A versão **8.1.0** chega pelo atualizador da **8.0.2**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.1.1** chega pelo atualizador da **8.1.0**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.1.1 · 27/12/2026 — Tags e Diagnóstico
+
+- A aba superior apresenta todas as tags em uma grade pesquisável. Toque em uma delas para abrir a janela com definição, relações e obras. Ao fechar, a busca e a posição da lista permanecem. A nuvem em Estatísticas abre as conexões em uma janela própria.
+- **Editar Obra** e **Editar Coleção** têm uma aba **Tags**. **Salvar** grava o rascunho junto com a ficha. A capitalização dos rótulos acompanha o painel sem reescrever os nomes no catálogo.
+- A prévia protege classificações já recebidas por temporada ao reabrir uma proposta antiga de revisão. A classificação por um assistente pode chegar diretamente pelo [GitHub Sync](GITHUB-SYNC.md#tags-no-github-sync--81).
+- O Diagnóstico lê os temas manuais dos arquivos atuais de coleções e volumes. Diferenças de ordem e temas automáticos não geram alertas. Uma divergência real permite conferir os volumes antes de aplicar e desfazer a correção.
 
 ## 8.1.0 · 27/12/2026 — Motor de Tags
 
@@ -12,16 +19,16 @@ Abra **Tags → Classificar → Abrir JSON** ou use o [Registro Rápido](IMPORTA
 
 O ícone de etiquetas entre Cronologia e Estatísticas abre **Tags**. Busque pelo nome, sinônimo ou definição. Toque no conceito para consultar as relações e abrir as obras visíveis. O número ao lado de cada nome considera as fichas de obras do perfil exibido, com as edições reunidas. O coração inclui o segundo perfil.
 
-- Em **Nova tag**, escreva uma definição e informe os sinônimos, um por linha. **Adicionar relação** vincula uma tag mais abrangente ou associada e exige uma justificativa. A hierarquia é opcional.
+- Em **Nova Tag**, escreva uma definição e informe os sinônimos, um por linha. **Adicionar Relação** vincula uma tag mais abrangente ou associada e exige uma justificativa. A hierarquia é opcional.
 - **Editar** preserva a identidade e conserva o nome anterior como sinônimo. Em **Fundir**, escolha o conceito que manterá nome e definição e confira o destino antes de confirmar.
-- Em **Classificar**, abra o JSON ou cole o conteúdo e toque em **Revisar**. Confira as fichas e o vocabulário. A busca inclui sinônimos e volumes vinculados. **Marcar filtro** e **Limpar filtro** alteram a seleção de todos os resultados filtrados, inclusive os que ficam além da primeira página. Confira o total antes de aplicar. A seleção vale para as fichas. O lote incorpora juntos os novos conceitos do pacote.
+- Em **Classificar**, abra o JSON ou cole o conteúdo e toque em **Revisar**. Confira as fichas e o vocabulário. A busca inclui sinônimos e volumes vinculados. **Marcar Filtro** e **Limpar Filtro** alteram a seleção de todos os resultados filtrados, inclusive os que ficam fora da área visível. Confira o total antes de aplicar. A seleção vale para as fichas. O lote incorpora juntos os novos conceitos do pacote.
 - **Desfazer** mostra as fichas e os conceitos do último lote semântico reversível. A reversão é conjunta para manter os vínculos. O **Diagnóstico** permite revisar nomes em conflito, referências inválidas e vínculos repetidos após fusões.
 
-Na edição de uma obra ou coleção, toque em **Tags** junto aos temas, selecione os conceitos e toque em **Aplicar**. A alteração entra no rascunho até salvar a ficha. Uma coleção pode compartilhar tags ou permitir classificação individual. Na escolha automática, sequências narrativas herdam a classificação da coleção, salvo modo temático individual. As demais coleções mantêm as classificações de cada obra. Uma edição segue a obra principal.
+Na edição de uma obra ou coleção, abra **Tags**, selecione os conceitos e toque em **Salvar**. Alterne entre **Ficha** e **Tags** sem perder o rascunho. Uma coleção pode compartilhar tags ou permitir classificação individual. Na escolha automática, sequências narrativas herdam a classificação da coleção, salvo modo temático individual. As demais coleções mantêm as classificações de cada obra. Uma edição segue a obra principal.
 
-Em séries, **Por temporada ou episódio** permite selecionar a série inteira, uma temporada ou um episódio conhecido. A parte usa a seleção superior até receber sua própria lista. Remover todas as tags de uma parte cria uma seleção vazia explícita. **Voltar a herdar** remove a exceção.
+Em séries, **Por Temporada ou Episódio** permite selecionar a série inteira, uma temporada ou um episódio conhecido. A parte usa a seleção superior até receber sua própria lista. Remover todas as tags de uma parte cria uma seleção vazia explícita. **Voltar a Herdar** remove a exceção.
 
-### Nuvem de tags
+### Nuvem de Tags
 
 Em **Estatísticas → Afinidade**, a nuvem separa os dois perfis e respeita os filtros de mídia e temas. Toque em um conceito para ver sua definição e abrir obras. Toque em outro termo nas conexões para conferir as obras que contêm os dois. A coocorrência observada não altera as relações do vocabulário.
 
@@ -500,7 +507,7 @@ Regressão com `node tools/testar-531-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
 ## 5.3.0 · 26/12/2026 — Séries e animes
 
-Use a estrela ao lado de um episódio visto ou **Ações da obra → Avaliar episódios**. A avaliação em lote da temporada respeita as notas individuais. Cada temporada calcula a média dos episódios vistos e avaliados. Cada temporada avaliada tem o mesmo peso na média da obra. Uma nota ausente fica fora do cálculo. O progresso continua independente da avaliação.
+Use a estrela ao lado de um episódio visto ou **Ações da Obra → Avaliar episódios**. A avaliação em lote da temporada respeita as notas individuais. Cada temporada calcula a média dos episódios vistos e avaliados. Cada temporada avaliada tem o mesmo peso na média da obra. Uma nota ausente fica fora do cálculo. O progresso continua independente da avaliação.
 
 As notas anteriores de temporada servem de base para os episódios já vistos. Onde só havia uma nota geral, ela fornece essa base. Desmarcar retira a nota da média e a conserva para uma remarcação. A exportação completa inclui as notas por episódio.
 
@@ -512,7 +519,7 @@ Regressão em ambiente de teste com `node tools/testar-530-regressao.cjs CAMINHO
 
 A barra da obra traz **Resenha** (pena), **Anotar** (bloco de notas) e **Registrar** (lista com sinal de mais). Os atalhos permitem criar o primeiro item mesmo quando a seção ainda está oculta. Em painéis estreitos, ficam apenas os ícones. O mesmo símbolo de registro aparece no Histórico e nas temporadas.
 
-Resenha e Anotações aparecem quando há conteúdo. Histórico aparece com registros, avaliações ou datas de início e conclusão. Uma temporada provisória vazia fica oculta. Temporadas anunciadas continuam visíveis. Para adicionar ou buscar temporadas, abra **Editar Ficha → Ações da obra**.
+Resenha e Anotações aparecem quando há conteúdo. Histórico aparece com registros, avaliações ou datas de início e conclusão. Uma temporada provisória vazia fica oculta. Temporadas anunciadas continuam visíveis. Para adicionar ou buscar temporadas, abra **Editar Ficha → Ações da Obra**.
 
 Regressão com dados sintéticos em `node tools/testar-521-regressao.cjs CAMINHO_DO_MAIN_JS`.
 
@@ -546,8 +553,8 @@ Abra a ficha existente e use o ícone de ajustes ao lado do título. As ações 
 | O que a revisão da 5.0.4 encontrou | Como acessar na 5.1 |
 | --- | --- |
 | Opções da Estante herdavam texto claro sem definir o fundo do menu aberto | Seletores do painel e dos editores têm cores próprias para opções, grupos, seleção e itens desabilitados. Respeitam os modos claro, escuro e de cores forçadas |
-| Afinidade detalhada dependia da nota em Recomendado | Editar Ficha → Ações da obra → Detalhes da afinidade |
-| Duração audiovisual e publicação exigiam reconhecer valores clicáveis | Ações da obra → Duração audiovisual em séries e animes. Ações da coleção → Publicação e consumo, inclusive sem contador |
+| Afinidade detalhada dependia da nota em Recomendado | Editar Ficha → Ações da Obra → Detalhes da afinidade |
+| Duração audiovisual e publicação exigiam reconhecer valores clicáveis | Ações da Obra → Duração audiovisual em séries e animes. Ações da Coleção → Publicação e consumo, inclusive sem contador |
 | Foco e adiamentos eram gerenciados no Início | Na obra é possível fixar o foco, voltar ao automático e reativar os adiamentos daquela obra por fila |
 | Correções direcionadas exigiam localizar a ficha no Registro Rápido | Corrigir metadados abre a seleção da ficha atual pelo caminho. Dados pessoais e datas permite revisar só aquela obra. O fluxo em lote continua disponível |
 | Título de registro vazio ficava escondido | Registrar Progresso mostra Título Opcional, Revisita e Fixar Registro |

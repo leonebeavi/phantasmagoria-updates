@@ -50,6 +50,10 @@ async function run(){
  assert.equal(out.semantic.rows.length,1)
  assert(!JSON.stringify(out.semantic).includes('PRIVATE'))
  assert(!api.planSemantic810(pack([r]),actual,a.core.settings).items[0].edit)
+ const settled=actual.map(x=>x.f.path!==q?x:{...x,m:{...x.m,format:'Série',semanticMode:'individual',semanticParts:{s1:['tB'],s2:['tC']}}})
+ const previous=api.planSemantic810(pack([optional]),settled,a.core.settings).items[0]
+ assert(previous.locked&&!previous.edit,'A proposta antiga não deve reabrir a classificação recebida por temporada')
+ assert(api.planSemantic810(pack([{...optional,replace:true}]),settled,a.core.settings).items[0].edit)
  const other={...r,semanticIds:['tC']}
  assert(api.planSemantic810(pack([other]),actual,a.core.settings).items[0].locked)
  assert(api.planSemantic810(pack([{...other,replace:true}]),actual,a.core.settings).items[0].review)

@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **7.0.4** chega pelo atualizador de 7.0.3. A 4.3.0 pode atualizar pela cadeia até 7.0.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **7.0.5** chega pelo atualizador de 7.0.4. A 4.3.0 pode atualizar pela cadeia até 7.0.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 7.0.5 · 27/12/2026 — Pilhas de colecionáveis
+
+A Estante e a aba Coleções mostram a imagem principal de LEGO e Figures com até duas imagens menores atrás. Ao passar o mouse, os itens se alternam na frente da pilha. Ao retirar o ponteiro, a composição original retorna. Com toque, movimento reduzido ou Folhear Capas desativado, a pilha permanece visível em repouso.
+
+Os testes em `tools/testar-705-regressao.cjs` e `tools/testar-705-capas.cjs` verificam as camadas visíveis com imagens sintéticas. O segundo usa Playwright e Chromium.
 
 ## 7.0.4 · 27/12/2026 — Capa favorita e paginação
 

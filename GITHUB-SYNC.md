@@ -1,4 +1,4 @@
-# Phantasmagoria 8.2.0 · GitHub Sync
+# Phantasmagoria 8.2.1 · GitHub Sync
 
 Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantasmagoria-updates`. O painel incorpora mudanças remotas válidas e publica campos selecionados das fichas. O instalador continua usando `updates/` e `version.json` separadamente.
 
@@ -6,9 +6,9 @@ Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantas
 
 ## Metadados e Imagens
 
-O [fluxo de cadastro](IMPORTAR.md#primeiro-github-sync) prioriza o Sync para dados estruturados autorizados. No Registro Rápido, **Copiar Pedido** prepara a solicitação. Copiar não altera o repositório. Quando todos os IDs estão confirmados, **Corrigir Fichas** e o pedido exportado pelo Diagnóstico usam apenas IDs permanentes, títulos e campos solicitados, com indicação de substituição se aplicável. O formato antigo permanece disponível para fichas ainda não sincronizadas.
+O [fluxo de cadastro](IMPORTAR.md#primeiro-github-sync) prioriza o Sync para dados estruturados autorizados. No Registro Rápido, **Copiar Pedido** prepara a solicitação. Copiar não altera o repositório. **Corrigir Fichas** e o **Diagnóstico** separam no mesmo pedido as fichas com ID confirmado na última base válida e as correções que dependem de JSON local. Para um novo cadastro com alterações pendentes, ou se estiver offline ou com falhas, o pedido indica o fluxo local. Para usar o remoto, conclua a sincronização e gere outro pedido. Confira sempre a revisão de `main` antes de gravar.
 
-Depois da sincronização, **Sistema → Diagnóstico → Completar Imagens** identifica pendências no aparelho. O [pacote local de imagens](IMPORTAR.md#imagens-locais) usa os mesmos IDs e não precisa trazer o cadastro novamente. Um ID desconhecido aguarda a chegada da ficha. Não crie uma tabela de imagens nem registre URLs, estado de download ou caminhos em nenhum arquivo sincronizado. A versão 8.2.0 mantém o schema do Sync.
+Depois da sincronização, **Sistema → Diagnóstico → Completar Imagens** identifica pendências no aparelho. O [pacote local de imagens](IMPORTAR.md#imagens-locais) usa os mesmos IDs e não precisa trazer o cadastro novamente. Um ID desconhecido aguarda a chegada da ficha. Não crie uma tabela de imagens nem registre URLs, estado de download ou caminhos em nenhum arquivo sincronizado. A versão 8.2.1 mantém o schema do Sync.
 
 ## Configuração
 
@@ -100,7 +100,7 @@ Edite apenas as tabelas de origem. Preserve os IDs e os campos alheios à altera
 - Em `me` e `partner`, use `owned` ou `wishlist` sem ativar ambos. Preserve `favorite`, `position`, `seasonPositions`, `checked22`, `seasonRatings230` e `episodeRatings530` conforme o caso. `rating` vai de 0.5 a 5 em passos de 0.5 para notas manuais. Médias de série e temporada podem ter valores intermediários. Os valores de `status` são `Pendente`, `Em andamento`, `Pausado`, `Abandonado` e `Concluído`.
 - Cada evento tem `work`, `day`, `status` e `repeat` booleano. Para uma avaliação isolada, use `status` igual a `Avaliação`, `kind` igual a `rating` e a nota. Use datas de consumo completas, sem futuro. Em registros anteriores, `markedEpisode` e `markedOn` representam a marcação estruturada de episódio, sem enviar o título livre. Preserve a coerência entre os eventos, o progresso atual, `started` e `finished`. O sincronizador não preenche lacunas de consumo nem replica registros entre perfis.
 
-O Registro Rápido continua aceitando [pacotes /1 e /2](IMPORTAR.md). Use a referência atual da exportação ou o ID do pedido de correção. O `$id` remoto pode ter outro formato. Mantenha exportações e pacotes fora de `sync/`.
+O Registro Rápido continua aceitando [pacotes /1 e /2](IMPORTAR.md). O campo `ref` do `edit` local também aceita o ID permanente desde a 8.2.1. Use o ID de correção somente em `fixes` e o da ficha em `assets`. Mantenha exportações e pacotes fora de `sync/`.
 
 ## Preferências e afinidade
 
@@ -121,6 +121,23 @@ O algoritmo 6.0 agrupa edições, trata a serialização como uma amostra e excl
 | `profile`, `algorithm`, `engine`, `day` | Perfil, versão do algoritmo, estimador e dia local de referência. |
 
 Para mudar uma previsão, corrija os dados de origem. Aguarde o painel recalcular as afinidades após alterações externas. A próxima sincronização válida substitui edições diretas das previsões.
+
+## Auditoria de integração · 8.2.1
+
+| Área | Comportamento verificado |
+|---|---|
+| Exportar Acervo | Projeto, JSON completo e TXT usam uma mesma leitura local. Mudanças durante a leitura provocam nova tentativa ou cancelamento. A janela indica pendências, falha e conflitos. Para incluir uma alteração externa, sincronize antes de abrir. |
+| Registro Rápido e Diagnóstico | O pedido remoto exige conexão configurada e base conferida. A confirmação rápida confere fichas recém-chegadas mesmo com índice local atrasado. As operações de ordem, exclusão e substituição conservam a prévia local. |
+| Autorias e lançamentos | Consultas de autoria ficam ligadas à revisão dos dados pesquisados. Mudanças de identidade ou datas invalidam sugestões antigas. As consultas de lançamentos consideram aliases e travas de temporadas e episódios. Conserve a precisão conhecida e revise divergências na prévia. |
+| Perfis, histórico e conflitos | Se dois valores válidos juntos produzirem aquisição incompatível, conclusão anterior ao início ou cronologia impossível de autoria, o Diagnóstico agrupa só os campos vinculados. Outros campos seguem a mescla normal. |
+| Fichas, coleções, edições e imagens | A leitura verificada cobre o atraso do índice após gravações remotas. O diário local das novas exclusões pelo importador guarda os IDs para o Desfazer, inclusive após reinício. A recuperação recusa colisões. Imagens, textos livres e credenciais permanecem locais. |
+| Tags, estatísticas e afinidade | A exportação diferencia vínculos efetivos e declarados. A sincronização conserva o cálculo oficial, as regras de herança e a separação por perfil. A atualização mantém pesos e visualizações. |
+| Atualizar Catálogo | Atualiza o índice auxiliar de editoras por ISBN. A consulta pode ser cancelada e não publica dados das fichas. O acervo usa Sincronizar Agora ou Automática. |
+| Backup e Recuperação | A cópia do sistema cobre plugins e estilo. O Sync, o importador e a atualização de versão conservam recuperações separadas. Para reverter um lote remoto use GitHub Sync → Recuperar. Para reverter uma importação use o Desfazer correspondente. |
+
+### Verificação reproduzível
+
+Use Node com Git local, uma cópia instalada de `main.js` e os testes em `tools/`. O servidor Git e os vaults de teste ficam em memória. Não é preciso fornecer token. Rode `node tools/testar-821-integracao.cjs main.js` e repita com `testar-821-datas.cjs`, `testar-821-exportar.cjs` e `testar-821-rapido.cjs`. Com Playwright e Chromium, defina `CHROME` para testar toque e desktop no Registro Rápido e execute `node tools/testar-821-interface.cjs main.js phantasmagoria.css`. A simulação de toque não cobre a suspensão real do iPadOS.
 
 ## Arquitetura e limites
 

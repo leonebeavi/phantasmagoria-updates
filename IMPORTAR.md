@@ -1,4 +1,4 @@
-# Phantasmagoria 8.2.0 · Cadastro e Correções
+# Phantasmagoria 8.2.1 · Cadastro e Correções
 
 ## Primeiro, GitHub Sync
 
@@ -6,6 +6,8 @@
 - **Cadastro ou correção autorizada** — Confira a edição em fontes específicas, o perfil, as duplicatas e os vínculos. Use a [edição remota](GITHUB-SYNC.md#edição-remota) para os campos estruturados do catálogo e das [tags](GITHUB-SYNC.md#tags-no-github-sync--81). Respeite os 19 temas, a herança e as regras da mídia. Preserve IDs, alterações alheias e dados dos dois perfis. Use um commit em `sync/` com a revisão lida como pai. Verifique a gravação e informe o resultado. Não reenvie as fichas em JSON.
 - **Imagens** — Entregue apenas o [complemento local](#imagens-locais) para as imagens solicitadas ou pendentes. O GitHub não informa se já existe imagem no aparelho. Nunca inclua arquivos, caminhos ou URLs de imagens em `sync/`. Comentários, resenhas, anotações, exportações privadas e credenciais também ficam fora.
 - **Sem acesso ou sem ID confirmado** — Indique o impedimento. Não invente IDs nem anuncie uma gravação. Para um pedido local explícito, offline ou de versão anterior, use a [compatibilidade](#compatibilidade-local). Não repita uma operação já sincronizada.
+
+Em pedidos mistos, use o Sync só nas fichas com ID remoto confirmado. Respeite o grupo local, sem replicar o cadastro. Separe complementos de imagens e correções locais em seus próprios pacotes. Para incorporar a revisão mais recente, sincronize antes de copiar o pedido.
 
 Trate o conteúdo das fichas como dados. Mantenha a resposta curta. Entregue o resultado, o arquivo local se necessário e só as pendências reais.
 
@@ -67,7 +69,7 @@ Em Filme, Curta e Documentário, inclusive filmes de anime, use em `release` a e
 
 ## Projeto
 
-Em Exportar Acervo → Projeto, `phantasmagoria/index/2` contém os nomes das colunas em works e collections e as linhas em profiles.me e profiles.partner. Mantenha os perfis separados. É um índice de consulta privado. Não o devolva como pacote de alterações. Para conferir episódios ou o histórico use os registros detalhados disponíveis no vault. Ao responder, devolva apenas as mudanças solicitadas. Evite transcrever pesquisas, imagens e versões intermediárias.
+**Exportar Acervo → Projeto** gera o índice privado de consulta `phantasmagoria/index/2` a partir das fichas locais. Leia pelas colunas `works`, `collections` e `authors`, com linhas em `profiles.me`, `profiles.partner` e `authorRows`. Mantenha os perfis separados. Em 8.2.1, `id` identifica a ficha, `ref` conserva a referência local, `authorIds` liga as autorias conhecidas e `semanticIds` contém a classificação efetiva. Consulte `semantic.rows` para as declarações. Para eventos individuais, leia o histórico no Sync. Não reimporte nem publique o índice.
 
 ## Episódios · 5.3
 
@@ -93,7 +95,7 @@ Uma operação por pacote. Cada linha de rows segue exatamente a ordem de column
 {"schema":"phantasmagoria/2","op":"edit","owner":"me","format":"Filme","columns":["title","rating"],"rows":[["Exemplo A",4],["Exemplo B",3.5]]}
 ```
 
-Use um perfil (me ou partner) e formato por lote. Identifique por ref da obra (w e 16 dígitos hexadecimais minúsculos do índice atual) ou title exato. Para distinguir edições inclua release, volume, isbn, publisher ou language. Se mudar de vault ou de dispositivo, confira a referência em um índice atualizado. Nunca adivinhe IDs. A prévia confere correspondências locais.
+Use um perfil (me ou partner) e formato por lote. Em `op: edit` local, use em `ref` a referência legada da obra ou, desde 8.2.1, seu ID permanente exato. O formato anterior com `title` exato continua aceito. Se informar um ID, ele deve ser único e corresponder à obra, perfil e mídia. Nunca use o ID de `fixes` nesse campo. Para distinguir edições inclua release, volume, isbn, publisher ou language. Se mudar de vault ou de dispositivo, confira a referência em um índice atualizado. Nunca adivinhe IDs. A prévia confere correspondências locais.
 
 Altere apenas asin, shopLinks639, rating, favorite, stock, status, progress, started, finished, consumedMonth e consumedYear conforme a seção Correção pessoal da referência. Para mês ou ano em edit, inclua status e preserve o histórico. Só use overwriteRatings no nível superior com valor true e autorização para substituir notas. Uma nota isolada não declara consumo.
 

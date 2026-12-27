@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-A versão **8.2.0** chega pelo atualizador da **8.1.6**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.2.1** chega pelo atualizador da **8.2.0**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.2.1 · 27/12/2026 — Ferramentas do Acervo
+
+- **Exportar Acervo** indica o estado do Sync e lê uma cópia consistente das fichas locais. Projeto e JSON completo incluem IDs permanentes e vínculos com autorias, edições e tags. O TXT inclui autorias e classificação efetiva.
+- **Registro Rápido** diferencia fichas confirmadas no GitHub e correções locais no mesmo pedido. Confere duplicatas na confirmação e invalida pedidos desatualizados. O botão Voltar funciona após preparar a correção.
+- **Diagnóstico** reavalia consultas de datas após mudanças nas fichas e respeita datas fixadas. Conflitos de aquisição, período de consumo e cronologia de autoria podem ser resolvidos sem bloquear mudanças independentes.
+- **Recuperação** preserva a identidade ao desfazer exclusões pelo importador. A troca de versão aguarda o fim das gravações. Veja o [escopo da auditoria](GITHUB-SYNC.md#auditoria-de-integração--821).
 
 ## 8.2.0 · 27/12/2026 — Imagens Locais
 

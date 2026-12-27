@@ -64,7 +64,7 @@ async function ui(css){
  const {chromium,devices}=require('playwright')
  const base=fs.readFileSync(path.join(__dirname,'testar-800-interface.cjs'),'utf8')
  const {harness,style,icons}=new Function('source','require',base.slice(base.indexOf('const icons='),base.indexOf('const program=harness'))+'\nreturn {harness,style,icons}')(source,require)
- try{icons['refresh-cw']=require('lucide').RefreshCw}catch{}
+ try{icons.tags=require('lucide').Tags;icons['refresh-cw']=require('lucide').RefreshCw}catch{}
  const fixture=`
  const root=document.querySelector('main'),core={settings:{tasteMode400:'manual',tasteWeights352:{...legacy,local:'PRIVADO'}},save:async()=>!window.fail}
  const redraw=()=>{root.empty();affinitySettings400(root,core,{},[],[],predictionSettings400(core.settings),false,redraw)}
@@ -77,24 +77,59 @@ async function ui(css){
  try{
   for(const width of [1210,640,390,320]){
    const touch=width!==640
-   const p=await browser.newPage({...touch?devices['iPad (gen 7)']:{},hasTouch:touch,isMobile:touch,viewport:{width,height:834},deviceScaleFactor:1})
+   const p=await browser.newPage({...touch?devices['iPad (gen 7)']:{},hasTouch:touch,isMobile:touch,viewport:{width,height:834},deviceScaleFactor:touch?2:1})
    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(3000)
    await p.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{--text-muted:#928f8b;--text-normal:#cecdc3;--background-primary:#100f0f;--background-modifier-border:#292828;--font-interface:system-ui;--text-accent:#b58af9;background:#100f0f;color:#cecdc3;font:14px system-ui;max-width:664px;margin:auto;padding:12px}*{box-sizing:border-box}button{color:inherit;border:1px solid #292828;background:transparent;border-radius:6px;min-height:26px;font:12px system-ui}button:disabled{opacity:.6}main{container-type:inline-size}</style><main class="ph-home p140"></main>')
    await p.addStyleTag({content:css})
    await p.evaluate(({program,icons,touch,legacy})=>new Function('icons','touch','legacy',program)(icons,touch,legacy),{program,icons,touch,legacy})
+   // Stress a mobile theme with oversized sliders and thumbs.
+   await p.addStyleTag({content:`
+   body .ph-home input[type=range]{background:grey!important;border:3px solid grey!important;min-height:34px!important;padding:4px!important}
+   body .ph-home input[type=range]::-webkit-slider-thumb{width:44px!important;height:28px!important}
+   `})
    const slider=p.getByRole('slider',{name:'Influência das Tags'}),button=name=>p.getByRole('button',{name,exact:true})
    const click=x=>touch?x.tap():x.click(),save=button('Salvar')
    const state=()=>p.evaluate(()=>core.settings.tasteWeights352)
    assert.equal(await slider.inputValue(),'0')
    assert(await save.isDisabled())
+   const checkRail=async percent=>{
+    const track=await p.locator('.tagTrack816').boundingBox(),knob=await p.locator('.tagHandle816').boundingBox()
+    const rail=await p.locator('.weightRail354').boundingBox(),first=await p.locator('.weightHandle354').first().boundingBox()
+    assert.equal(await slider.evaluate(el=>getComputedStyle(el).opacity),'0')
+    assert.equal(await slider.getAttribute('aria-valuetext'),percent+'%')
+    assert.equal(await p.locator('.tagWeight815 strong').innerText(),percent+'%')
+    assert.equal(track.height,rail.height)
+    assert(track.height<=6&&track.width>85)
+    assert.equal(knob.width,first.width)
+    assert.equal(knob.width,knob.height)
+    assert(Math.abs(knob.x+knob.width/2-track.x-track.width*percent/100)<1)
+   }
+   await checkRail(0)
    if(touch){
     const bounds=await slider.boundingBox()
-    assert(bounds.width>90&&bounds.height>=34)
+    assert(bounds.width>90&&bounds.height>=44)
+    for(const [x,v] of [[Math.floor(bounds.width)-2,100],[2,0]]){
+     await slider.tap({position:{x,y:12}})
+     await checkRail(v)
+    }
     await slider.tap({position:{x:Math.round(bounds.width/2),y:Math.round(bounds.height/2)}})
     assert(Math.abs(Number(await slider.inputValue())-50)<=1)
    }
+   const baseRail=await p.locator('.weightRail354').boundingBox(),knob=await p.locator('.weightHandle354').first().boundingBox()
+   const y=knob.y+knob.height/2
+   await p.mouse.move(knob.x+knob.width/2,y)
+   await p.mouse.down()
+   await p.mouse.move(baseRail.x+.22*baseRail.width,y,{steps:5})
+   await p.mouse.up()
+   const weights=async()=>p.locator('.weightNumber353').allTextContents()
+   assert.deepEqual(await weights(),['22','23','40','15'])
+   await p.getByRole('slider').first().fill('12')
+   assert.deepEqual(await weights(),['12','33','40','15'])
    await slider.fill('72');await slider.press('ArrowRight')
    assert.equal(await slider.inputValue(),'73')
+   await checkRail(73)
+   assert.deepEqual(await weights(),['12','33','40','15'])
+   assert.equal(await p.locator('.tagHandle816').evaluate(e=>getComputedStyle(e).outlineStyle),'solid')
    assert.deepEqual(await state(),{...legacy,local:'PRIVADO'})
    await p.evaluate(()=>window.fail=true);await click(save)
    assert.deepEqual(await state(),{...legacy,local:'PRIVADO'})
@@ -112,11 +147,13 @@ async function ui(css){
    if(process.env.PH_SHOTS)await p.screenshot({path:path.join(process.env.PH_SHOTS,width+'-manual.png')})
    await click(button('Restaurar Padrão'));assert.equal(await slider.inputValue(),'0')
    await click(save)
+   await checkRail(0)
+   if(process.env.PH_SHOTS)await p.locator('main').screenshot({path:path.join(process.env.PH_SHOTS,width+'-default.png')})
    assert.deepEqual(await state(),{favoriteAuthors:15,authors:25,themes:50,recent:10,local:'PRIVADO'})
    assert.deepEqual(errors,[])
    await p.close()
   }
  }finally{await browser.close()}
- console.log('8.1.5 · Painel Manual, rascunho, salvar, reabrir, desfazer falha e restaurar OK')
+ console.log('8.1.6 · Réguas, toque, arraste, teclado, rascunho, salvar, reabrir, desfazer falha e restaurar OK')
 }
 ;(async()=>{await engine();if(process.argv[3])await ui(fs.readFileSync(process.argv[3],'utf8'))})().catch(e=>{console.error(e);process.exitCode=1})

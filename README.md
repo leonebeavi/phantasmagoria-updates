@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-A versão **8.1.5** chega pelo atualizador da **8.1.4**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.1.6** chega pelo atualizador da **8.1.5**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.1.6 · 27/12/2026 — Afinidades no Modo Manual
+
+- Em **Sistema → Afinidades → Manual**, a régua colorida distribui 100% entre os quatro pesos. A régua azul ajusta a **Influência das Tags** separadamente. Ambas aceitam arraste e teclado e mantêm o traço fino no iPad.
+- O valor manual só entra em vigor ao salvar e não interfere na calibração do Automático. Os pesos salvos permanecem iguais.
 
 ## 8.1.5 · 27/12/2026 — Afinidade e Diagnóstico Preditivo
 

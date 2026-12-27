@@ -1,7 +1,7 @@
 // Mesmas verificações funcionais da 7.0.7, com a versão pública atual.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 const code=fs.readFileSync(path.join(__dirname,'testar-707-regressao.cjs'),'utf8')
- .replace("eq(payload.version,'7.0.7','version')","eq(payload.version,'8.1.5','version')")
+ .replace("eq(payload.version,'7.0.7','version')","eq(payload.version,'8.1.6','version')")
  // Rótulos do editor em Title Case desde a versão 8.1.1.
  .replace("const suite=previous.replace(marker",String.raw`const suite=previous
   .replace("const v503=harness.split", "harness=harness.replaceAll(\"panel.querySelectorAll('input')\",\"panel.querySelectorAll('.weightBoundary354')\").replaceAll(\"legacyPanel.querySelectorAll('input')\",\"legacyPanel.querySelectorAll('.weightBoundary354')\");const v503=harness.split")

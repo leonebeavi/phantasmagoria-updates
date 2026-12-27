@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.4** chega pelo atualizador de 5.8.3. A 4.3.0 pode atualizar pela cadeia até 5.8.4. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.5** chega pelo atualizador de 5.8.4. A 4.3.0 pode atualizar pela cadeia até 5.8.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.5 · 26/12/2026 — Diagnóstico Preditivo
+
+- Amostras Sem Data, Obras Sem Temas e Obras Sem Autoria dividem uma linha. Datas Parciais aparece acima quando necessário.
+- O ícone de copiar envia o resumo em JSON à área de transferência. Copiar Completo inclui amostras e resultados individuais. Exportar JSON salva o mesmo relatório detalhado em Sistema/Exportações.
 
 ## 5.8.4 · 26/12/2026 — Diagnóstico Preditivo
 

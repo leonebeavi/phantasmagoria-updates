@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-Canal de atualizações do painel para Obsidian. A versão **5.8.5** chega pelo atualizador de 5.8.4. A 4.3.0 pode atualizar pela cadeia até 5.8.5. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+Canal de atualizações do painel para Obsidian. A versão **5.8.6** chega pelo atualizador de 5.8.5. A 4.3.0 pode atualizar pela cadeia até 5.8.6. Versões anteriores seguem a cadeia de atualização. As fichas, imagens e resenhas ficam no vault. A atualização pelo GitHub não envia esses arquivos ao repositório.
+
+## 5.8.6 · 26/12/2026 — Páginas lidas
+
+- Visão Geral mostra o total abaixo do Calendário de Consumo, com subtotais coloridos e uma barra proporcional para livros, mangás e quadrinhos. Inclui progresso parcial e leituras concluídas com extensão conhecida. Revisitas marcadas após uma conclusão iniciam nova contagem. Com filtro de período, entram os avanços datados no intervalo.
+- Diagnóstico Preditivo usa um ícone neutro para Copiar Resumo à direita de Copiar Completo.
 
 ## 5.8.5 · 26/12/2026 — Diagnóstico Preditivo
 

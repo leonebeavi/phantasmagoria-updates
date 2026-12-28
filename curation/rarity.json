@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:07:10.356Z",
-  "sourceRevision": "f7611878f585ca5524562010566dc13a3b722c74",
+  "generatedAt": "2026-12-28T21:09:54.471Z",
+  "sourceRevision": "73c573f860d7b3d3e401ec31353c17ed0df8daec",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 369,
+      "checked": 384,
       "complete": false,
       "rows": [
         {
@@ -417,12 +417,57 @@
             "https://www.travessa.com.br/legiao/artigo/54478925-9b89-4719-bb1c-8066f634a0aa"
           ],
           "checkedAt": "2026-12-28T21:07:10.356Z"
+        },
+        {
+          "id": "w17f3c8ffe65fe535",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/terror-depois-da-ceia/artigo/0d565d9f-fa80-4c25-b80e-17b3d962363e",
+            "https://www.estantevirtual.com.br/livro/terror-depois-da-ceia-09H-8043-000-BK"
+          ],
+          "checkedAt": "2026-12-28T21:09:54.471Z"
+        },
+        {
+          "id": "w95e6c57b3f4b1b0b",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.estantevirtual.com.br/livro/happiness-volume-02-0GL-0192-000-BK",
+            "https://www.lojanewpop.com.br/happiness-vol-2"
+          ],
+          "checkedAt": "2026-12-28T21:09:54.471Z"
+        },
+        {
+          "id": "w525cdfac70f11af5",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.lojanewpop.com.br/made-in-abyss-vol-03",
+            "https://www.travessa.com.br/made-in-abyss-volume-03/artigo/daa13f7c-ef1b-4dfc-bbff-e7e0907ea901"
+          ],
+          "checkedAt": "2026-12-28T21:09:54.471Z"
+        },
+        {
+          "id": "wb1dff9a57a07b987",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.livrariadavila.com.br/786002-made-in-abyss---volume-04/p",
+            "https://www.lojanewpop.com.br/made-in-abyss-volume-04"
+          ],
+          "checkedAt": "2026-12-28T21:09:54.471Z"
+        },
+        {
+          "id": "w40c54ab9fd50cdef",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.lojanewpop.com.br/made-in-abyss-volume-06",
+            "https://www.estantevirtual.com.br/livro/made-in-abyss-volume-06-066-2591-000-BK"
+          ],
+          "checkedAt": "2026-12-28T21:09:54.471Z"
         }
       ]
     },
     "partner": {
       "eligible": 8,
-      "checked": 2,
+      "checked": 3,
       "complete": false,
       "rows": []
     }

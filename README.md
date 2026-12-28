@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.0** chega pelo atualizador da **9.0.5**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.1** chega pelo atualizador da **9.1.0**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.1 · 28/12/2026 — Afinidades em Recomendado
+
+- Em Recomendado → Afinidades, **Sem Afinidade** mostra só cards sem previsão. A opção também está disponível como filtro inicial. Uma previsão baixa ou igual a zero permanece em Baixa.
+- Os cards sem previsão aparecem depois dos que têm nota, mesmo ao combinar Curadoria e Raridade. Em Comprar no Início, LEGO e Figures ficam depois das obras selecionadas pelo rodízio.
+- Os motivos seguem a cor da mídia. Os cards de Outros usam a mesma cor do ícone da estante.
 
 ## 9.1.0 · 28/12/2026 — Cobertura da Curadoria
 

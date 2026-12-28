@@ -1,0 +1,50 @@
+'use strict'
+// node tools/testar-911-recomendado.cjs main.js [styles.css]
+const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright')
+const source=fs.readFileSync(process.argv[2]||'main.js','utf8')
+const base=fs.readFileSync(require.resolve('./testar-800-interface.cjs'),'utf8')
+const {harness,style}=Function('source','require',base.slice(base.indexOf('const icons='),base.indexOf('const program=harness'))+'\nreturn {harness,style}')(source,require)
+const start=source.indexOf(" if(tab==='Recomendado'){\n const modes=")
+const part=source.slice(start,source.indexOf(' // As dates pass',start))
+assert(start>0&&part.includes('allRows.sort'))
+const body=part.slice(part.indexOf(' const allRows='),part.indexOf('  if(!curationFilterStates904'))+'\n }\n'+part.slice(part.indexOf(' root.createEl(\'style\'')) 
+const setup=`
+const root=document.body.createDiv({cls:'ph-home'})
+root.createEl('style',{text:curationCSS900})
+const item=(format,path)=>({m:{format,title:path},f:{path}})
+const book=item('Livro','A'),toy=item('LEGO','B'),comic=item('Mangá','C'),fig=item('Figures','D')
+const p={recommendMode370:'Todos',curationFilter904:'off',recommendBand372:'Afinidades'},q={},exportButton580={}
+let selected580
+const works=[],groups=[],today370=date(),scope240={},editions700=[],favorite=()=>false,taste={evaluate:x=>({score:0})}
+const recommendRows370=()=>[{x:book,score:3.1,reason:'Obras semelhantes',mode:'Comprar'}]
+const curationContext900=()=>({map:new Map()}),rarityContext904=()=>({map:new Map([toy,comic,fig].map(x=>[x.f.path,{x}]))})
+const cover=()=>{},markedTitle240=()=>{},title=x=>x.m.title,display674=()=>'',action=host=>host.createEl('button'),scrollKey24=x=>x,localScroll24=(r,fn)=>fn(),fits=()=>true
+`
+const checks=`
+window.check=(band,state)=>{
+ p.recommendBand372=band;p.curationFilter904=state;paint()
+ return [...root.querySelectorAll('.recommend370>div')].map(el=>[el.querySelector('strong').textContent,getComputedStyle(el.querySelector('.recommendReason370')).color,!!el.querySelector('.recommendScore370')])
+}
+return [recommendBands911,matchesBand911(NaN,'Sem Afinidade'),matchesBand911(undefined,'Sem Afinidade'),curationMatches904('both',true,false)]
+`
+const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)})();\nreturn (()=>{\n'+setup+body+checks+'\n})()})()'
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox']})
+ try{
+ for(const width of [1100,820,390]){
+  const page=await browser.newPage({viewport:{width,height:850},hasTouch:width<1000})
+  if(process.argv[3])await page.addStyleTag({content:fs.readFileSync(process.argv[3],'utf8')})
+  const options=await page.evaluate(({program,touch})=>Function('icons','touch',program)({},touch),{program,touch:width<1000})
+  assert.deepEqual(options,[['Afinidades','Muito Alta','Alta','Moderada','Baixa','Sem Afinidade'],true,true,true])
+  const check=(band,state)=>page.evaluate(([b,s])=>window.check(b,s),[band,state])
+  const all=await check('Afinidades','off')
+  assert.deepEqual(all,[['A','rgb(181, 138, 249)',true],['C','rgb(239, 128, 173)',true],['B','rgb(180, 167, 201)',false],['D','rgb(180, 167, 201)',false]])
+  for(const state of ['off','both','rarity'])assert.deepEqual(await check('Sem Afinidade',state),all.slice(2))
+  assert.deepEqual(await check('Sem Afinidade','curation'),[])
+  assert.deepEqual(await check('Baixa','rarity'),[all[1]])
+  assert.deepEqual(await check('Baixa','off'),all.slice(0,2))
+  await page.close()
+  console.log(width,'OK')
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

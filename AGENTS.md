@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.1.0
+# Phantasmagoria · 9.1.1
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -29,3 +29,5 @@
 - Para mudanças de confiança, links equivalentes, preço/motivo e ordem das abas, execute também `tools/testar-903-curadoria.cjs`. Antes de publicar a curadoria, verifique e registre a comparação com o destino de compra padrão; não aceite lojas fora da lista aprovada.
 
 - **Raridade mensal e cobertura diária:** siga [CURADORIA.md](CURADORIA.md), classifique apenas edições exatas com evidência forte, use `curation/rarity.json` e nunca trate baixa afinidade como motivo para excluir da fila. A rotina diária tem por meta verificar 100% dos IDs elegíveis, com contagem real por perfil e indicação explícita das lacunas. Para mudanças no filtro e no protocolo de raridade, execute `tools/testar-904-raridade.cjs`.
+
+- Para mudanças nos cards e filtros de Recomendado, execute `node tools/testar-911-recomendado.cjs main.js` com Chromium e Playwright.

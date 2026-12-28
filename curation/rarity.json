@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:22:53.498Z",
-  "sourceRevision": "68621c2a28b390eb2b53bd8f713f5357ce8c33e5",
+  "generatedAt": "2026-12-28T21:26:15.292Z",
+  "sourceRevision": "777ee1279f8b8e4e89374feb2bedc4308d1d71b4",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 453,
+      "checked": 471,
       "complete": false,
       "rows": [
         {
@@ -654,6 +654,34 @@
             "https://www.magazineluiza.com.br/livro-a-estrada/p/kg777g03h2/li/hqlv/"
           ],
           "checkedAt": "2026-12-28T21:22:42.332Z"
+        },
+        {
+          "id": "w4ee7169c37f20b4c",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.estantevirtual.com.br/livro/druuna-vol-1-de-3-reimpressao-E1X-0365-000-BK",
+            "https://www.travessa.com.br/druuna-1/artigo/944490eb-711e-407d-b7ae-44e850ef510a",
+            "https://www.magazineluiza.com.br/livro-druuna-vol-1-de-3-reimpressao/p/aa3a3812c7/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:26:02.595Z"
+        },
+        {
+          "id": "wa3b9cd072361fde4",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.estantevirtual.com.br/livro/as-egocentricas-maldicoes-de-souichi-manga-volume-unico-reimpressao-E3O-1906-000-BK",
+            "https://www.travessa.com.br/as-egocentricas-maldicoes-de-souichi-manga-volume-unico-reimpressao/artigo/945aa475-9d2e-4d60-8cf9-134e6fea956c"
+          ],
+          "checkedAt": "2026-12-28T21:26:02.595Z"
+        },
+        {
+          "id": "w1ec2ef1bebaa45f5",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/confins-de-um-sonho-manga-volume-unico/artigo/e02ff1ba-31dc-4e62-8f0d-596352fa6dbb",
+            "https://www.magazineluiza.com.br/livro-confins-de-um-sonho-manga-volume-unico/p/agfdc5dgfg/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:26:02.595Z"
         }
       ]
     },

@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **9.0.0** chega pelo atualizador da **8.3.5**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.0.1** chega pelo atualizador da **9.0.0**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.0.1 · 28/12/2026 — Preferências do Início
+
+- Comprar é uma única preferência global em Sistema → Preferências → Início, no mesmo grid. O coração inclui os itens dela, sem controle separado. Removidos a divisória Comprar e o texto redundante.
 
 ## 9.0.0 · 28/12/2026 — Curadoria Inteligente
 

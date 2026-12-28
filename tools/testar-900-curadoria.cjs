@@ -4,7 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require(
 if(!globalThis.crypto?.subtle)globalThis.crypto=crypto.webcrypto
 const source=fs.readFileSync(process.argv[2]||'main.js','utf8')
 const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
-const api=Function('require','module',source+'\nreturn {validateCuration900,curationContext900,curationOrder900,curationFresh900,curationPriceLine900,curationShine900,curationCSS900,GitHub800,Sync800,homeQueue292}')((n)=>n==='obsidian'?obs:require(n),{exports:{}})
+const api=Function('require','module',source+'\nreturn {validateCuration900,curationContext900,curationOrder900,curationFresh900,curationPriceLine900,curationShine900,curationCSS900,curationMode900,GitHub800,Sync800,homeQueue292}')((n)=>n==='obsidian'?obs:require(n),{exports:{}})
 const at=Date.now(),stamp=new Date(at).toISOString(),ids=Array.from({length:42},(_,i)=>'w'+i)
 const item=(id,opportunity=80)=>({id,reason:'deal',opportunity,exceptional:false,offers:[{store:'Loja Teste',url:'https://example.com/produto/'+id,price:2000,referencePrice:3500,referenceKind:'observed',condition:'new',checkedAt:stamp}]})
 const doc={schema:'phantasmagoria/curation/1',generatedAt:stamp,sourceRevision:'a'.repeat(40),profiles:{me:{eligible:42,checked:42,complete:true,rows:ids.map(id=>item(id))},partner:{eligible:1,checked:1,complete:true,rows:[item('wP')]}}}
@@ -28,7 +28,7 @@ const taste={evaluate:x=>({score:x===rows[1]?5:1})}
 const sorted=api.curationOrder900(ctx,prefs,taste,[])
 assert.equal(sorted.length,42);assert.equal(sorted[0].x,rows[1])
 assert.equal(api.curationOrder900(ctx,{...prefs,deferred:[{path:rows[1].f.path,until:null}]},taste,[]).length,41)
-core.settings.curation900.me=false;assert.equal(api.curationContext900(core,scope,rows,at).active,false);core.settings.curation900.me=true
+core.settings.curation900=false;assert.equal(api.curationContext900(core,scope,rows,at).active,false);assert.equal(api.curationContext900(core,{...scope,include:true},rows,at).active,false);core.settings.curation900=true;assert.equal(api.curationContext900(core,scope,rows,at).map.size,42);assert.equal(api.curationContext900(core,{...scope,include:true},rows,at).map.size,43);assert.equal(api.curationMode900({curation900:{me:false,partner:true}}),true);assert.equal(api.curationMode900({curation900:{me:false,partner:false}}),false);assert.equal(api.curationMode900({}),false);assert(!source.includes("function curationSettings900("));assert(source.includes("if(tab==='Início'){\n  const selector=add(grid,'Comprar'"));assert(!source.includes("curationSettings900(this"))
 assert.equal(api.curationContext900(core,scope,rows,at+36*3600000).active,false)
 const noOffers=cp(doc);noOffers.profiles.me={eligible:42,checked:42,complete:true,rows:[]};core.sync800.curation900=noOffers
 assert.equal(api.curationContext900(core,scope,rows,at).active,true);assert.equal(api.curationContext900(core,scope,rows,at).map.size,0)

@@ -1,6 +1,6 @@
 # Phantasmagoria 9.0 · Curadoria Inteligente
 
-Leia a regra de economia de contexto em [AGENTS.md](AGENTS.md) e apenas as seções pertinentes de [GITHUB-SYNC.md](GITHUB-SYNC.md). A curadoria é opcional, por perfil, em Sistema → Comprar. Dinâmico mantém o rodízio anterior. No modo Inteligente, Início → Curadoria mostra seis cartões inicialmente, Ver Mais mostra todos os restantes, sem limite total, cota por mídia, duplicação de pares ou corte por afinidade. Os filtros e adiamentos explícitos do Início continuam funcionando. O coração continua controlando a visibilidade do perfil dela. Recomendado preserva sua ordem e marca as oportunidades com um shine suave amarelo e brilho na cor do cartão; o filtro de curadoria combina com os filtros já existentes. Preço atual verde-água, referência riscada somente quando comprovada, nenhuma porcentagem de desconto.
+Leia a regra de economia de contexto em [AGENTS.md](AGENTS.md) e apenas as seções pertinentes de [GITHUB-SYNC.md](GITHUB-SYNC.md). A curadoria é opcional, com uma configuração global em Sistema → Preferências → Início → Comprar. O coração inclui o perfil dela, sem preferências separadas. Dinâmico mantém o rodízio anterior. No modo Inteligente, Início → Curadoria mostra seis cartões inicialmente, Ver Mais mostra todos os restantes, sem limite total, cota por mídia, duplicação de pares ou corte por afinidade. Os filtros e adiamentos explícitos do Início continuam funcionando. O coração continua controlando a visibilidade do perfil dela. Recomendado preserva sua ordem e marca as oportunidades com um shine suave amarelo e brilho na cor do cartão; o filtro de curadoria combina com os filtros já existentes. Preço atual verde-água, referência riscada somente quando comprovada, nenhuma porcentagem de desconto.
 
 ## Rotina diária do Flick — 08:00, America/Sao_Paulo
 
@@ -65,4 +65,4 @@ Formato fechado de `daily.json`, com valores de preço em **centavos de real**, 
 
 ## Verificação
 
-`node tools/testar-900-curadoria.cjs /caminho/main.js` (dados sintéticos). Execute também a bateria de Sync, integração, interface e horários. A atualização não exige migração de catálogo nem altera os campos estruturados em `sync/`. O padrão permanece Dinâmico até a ativação em Sistema → Comprar.
+`node tools/testar-900-curadoria.cjs /caminho/main.js` (dados sintéticos). Execute também a bateria de Sync, integração, interface e horários. A atualização não exige migração de catálogo nem altera os campos estruturados em `sync/`. O padrão permanece Dinâmico até a ativação em Sistema → Preferências → Início → Comprar.

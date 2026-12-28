@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:17:12.669Z",
-  "sourceRevision": "cbd64292ba16f4ceb4b256d94855f36a09a3f201",
+  "generatedAt": "2026-12-28T21:20:58.047Z",
+  "sourceRevision": "e8930442c810a316fabe4b071c795fe44faa4868",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 393,
+      "checked": 431,
       "complete": false,
       "rows": [
         {
@@ -490,6 +490,106 @@
             "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=da7c68a9-de7a-4416-8219-d5a3cc6b50fe",
             "https://www.estantevirtual.com.br/livro/satsuma-gishiden-cronicas-dos-leais-guerreiros-de-satsuma-vol-1-E76-3146-000-BK"
           ]
+        },
+        {
+          "id": "we0955babe174a336",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/mortos-de-amor-volume-unico/artigo/df692be7-a37a-46f5-87a9-9f4cd58d5bb1",
+            "https://www.estantevirtual.com.br/livro/mortos-de-amor-manga-volume-unico-EM2-1431-000-BK?condition=usado&page=1"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w1d23bbbc2b497a85",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.estantevirtual.com.br/livro/dismorfos-selecao-de-contos-favoritos-de-junji-ito-E1X-0366-000-BK?page=1",
+            "https://www.travessa.com.br/dismorfos-selecao-de-contos-favoritos-de-junji-ito/artigo/e4869883-b205-42e1-9a24-b80fc10c2809"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w0d7b29accded8874",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/as-armas-dos-metabaroes-caixa-da-colecao-volume-3-de-3-da-colecao-metabaroes/artigo/f38f5f9e-77f5-4a5b-8159-bd5077b6cc61",
+            "https://www.magazineluiza.com.br/livro-as-armas-dos-metabaroes-caixa-da-colecao-volume-3-de-3-da-colecao-metabaroes/p/fd5b8cee26/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w09a86ff2151c0746",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/druuna-vol-2-de-3-reimpressao/artigo/c6ed8237-5ef4-4016-82e5-cdb198d9143d",
+            "https://www.magazineluiza.com.br/livro-druuna-vol-2-de-3-reimpressao/p/eaec6gb820/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w48d737d265bb065b",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/creepshow-stephen-king/p/",
+            "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=50cf9fe2-a60c-480f-b1f4-9744686fc617",
+            "https://www.magazineluiza.com.br/livro-creepshow/p/kcg491kbj2/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w257517377ea1dbc2",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/twin-peaks-arquivos-e-memorias/artigo/c4a7709f-d34a-4990-a9a7-d2c364a9fbf2",
+            "https://www.estantevirtual.com.br/livro/twin-peaks-arquivos-e-memorias-09O-8890-000-BK"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w05874a1779eb0604",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/um-conto-de-natal/artigo/cc12922b-29cb-48d8-8ce1-4c1ea0ec4e4c",
+            "https://www.magazineluiza.com.br/livro-um-conto-de-natal/p/gf3djbkgj0/li/llit/"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "wdf65931deba36c22",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/the-dark-man--o-homem-que-habita-a-escuridao-drk-x/p",
+            "https://www.magazineluiza.com.br/livro-the-dark-man-o-homem-que-habita-a-escuridao/p/kfdk9jkc4k/li/hqlv/?seller_id=leituraportoalegre"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w39d49608df0bce50",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/dracula/artigo/6a830dcc-b146-44db-b324-cd0b52084646",
+            "https://www.estantevirtual.com.br/livro/dracula-0IA-1912-000-BK"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w46647a8be81506d8",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/a-morte-de-ivan-ilitch/artigo/eeae9d50-18af-4215-a68a-dc82646fc558",
+            "https://www.magazineluiza.com.br/livro-a-morte-de-ivan-ilitch/p/kfdb14c11b/li/llit/"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "w75946fbc22b50f6a",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/os-sofrimentos-do-jovem-werther/artigo/fe057290-f3a0-46e2-ad29-1ce93c607e96",
+            "https://www.estantevirtual.com.br/livro/os-sofrimentos-do-jovem-werther-0RW-2228-000-BK?condition=usado&page=1"
+          ],
+          "checkedAt": "2026-12-28T21:20:36.296Z"
         }
       ]
     },

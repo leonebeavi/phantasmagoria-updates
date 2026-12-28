@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.3** chega pelo atualizador da **9.1.2**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.4** chega pelo atualizador da **9.1.3**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.4 · 28/12/2026 — Preços em Recomendado
+
+- O Preço Máximo de Início limita somente as oportunidades por preço na Curadoria do Início. Em Recomendado, as ofertas válidas permanecem nos cards e no menu de compra independentemente desse teto.
+- Em Recomendado, use Padrão, Maior Preço ou Menor Preço. A ordem por preço considera o valor exibido no card, sem frete. Empates preservam a ordem anterior e itens sem preço ficam no fim. A opção inicial pode ser definida em Sistema → Preferências → Recomendado → Ordem.
 
 ## 9.1.3 · 28/12/2026 — Estrela de Curadoria e Raridade
 

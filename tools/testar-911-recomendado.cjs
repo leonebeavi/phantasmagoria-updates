@@ -21,6 +21,11 @@ const curationContext900=()=>({map:new Map()}),rarityContext904=()=>({map:new Ma
 const cover=()=>{},markedTitle240=()=>{},title=x=>x.m.title,display674=()=>'',action=host=>host.createEl('button'),scrollKey24=x=>x,localScroll24=(r,fn)=>fn(),fits=()=>true
 `
 const checks=`
+window.prices=(order,state='off')=>{
+ for(const [x,price] of [[book,200],[comic,0],[toy,100]])cur900.map.set(x.f.path,{x,offers:[{price,store:'Teste'}]})
+ p.recommendBand372='Afinidades';p.recommendOrder914=order;p.curationFilter904=state;paint()
+ return [...root.querySelectorAll('.recommend370 strong')].map(e=>e.textContent).join('')
+}
 window.stars=state=>{
  for(const x of [book,comic,toy])cur900.map.set(x.f.path,{x,offers:[{price:100,store:'Teste'}]})
  p.recommendBand372='Afinidades';p.curationFilter904=state;paint()
@@ -58,6 +63,10 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
    const expected=['gold','both','both','purple']
    assert.deepEqual(stars,state==='curation'?expected.slice(0,3):state==='rarity'?expected.slice(1):expected)
   }
+  assert.equal(await page.evaluate(()=>window.prices('Menor Preço')),'CBAD')
+  assert.equal(await page.evaluate(()=>window.prices('Maior Preço')),'ABCD')
+  assert.equal(await page.evaluate(()=>window.prices('Maior Preço','rarity')),'BCD')
+  assert.equal(await page.evaluate(()=>window.prices('Padrão')),'ACBD')
   await page.close()
   console.log(width,'OK')
  }

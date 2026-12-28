@@ -1,6 +1,18 @@
 # Phantasmagoria · Diário
 
-A versão **8.2.3** chega pelo atualizador da **8.2.2**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.3.0** chega pelo atualizador da **8.2.3**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.3.0 · 28/12/2026 — Otimizar Armazenamento
+
+Em **Sistema → Otimizar Armazenamento**, toque em **Analisar Imagens**. A prévia mede a economia no aparelho, soma os backups de atualização em JSON e indica duplicatas exatas e possíveis imagens sem vínculo. A análise não remove anexos ou backups. Arquivos em Originais permanecem disponíveis para recortes.
+
+1. Revise os grupos ou escolha arquivos individuais. **Comparar** alterna entre a imagem original e a proposta com opção de ampliar. Capas mantêm as dimensões. A compressão JPEG e WebP pode mudar detalhes. Retratos fotográficos podem ser reduzidos a 1.440 px no lado maior.
+2. Confira o espaço temporário indicado e toque em **Otimizar Seleção**. Use um aparelho por vez com o Obsidian em primeiro plano. Suspenda outros conversores no mesmo diretório. **Pausar** preserva a etapa na sessão. Após reiniciar o aplicativo, analise novamente. As cópias já gravadas continuam disponíveis.
+3. Confira o resultado na Estante. **Desfazer Otimização** restaura as imagens correspondentes. **Liberar Espaço** apaga somente as cópias temporárias verificadas da otimização, após confirmação. A economia líquida aparece depois dessa liberação. Arquivos divergentes ficam protegidos.
+
+A opção automática vem ativa para novas imagens processadas pelo Phantasmagoria. Arquivos copiados por fora entram na análise manual. JPEGs novos podem usar WebP quando o aparelho permite e o fluxo aceita a extensão. A análise retroativa preserva caminhos e formatos. Imagens pequenas, animadas, incompatíveis, protegidas por reversões ou sem ganho suficiente permanecem intactas. PNG exige pixels idênticos após decodificação. A conversão depende dos recursos do aparelho e exige pelo menos 12% de redução.
+
+Para testar com dados sintéticos, use `CHROME=/caminho/do/chromium node tools/testar-830-imagens.cjs main.js phantasmagoria.css` com Playwright.
 
 ## 8.2.3 · 28/12/2026 — Vínculos do GitHub Sync
 

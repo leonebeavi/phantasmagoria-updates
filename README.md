@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **8.3.5** chega pelo atualizador da **8.3.4**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.0.0** chega pelo atualizador da **8.3.5**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.0.0 · 28/12/2026 — Curadoria Inteligente
+
+- Em Sistema → Comprar, escolha Dinâmico ou Inteligente por perfil. O novo modo mostra oportunidades verificadas do Flick, seis cartões inicialmente e Ver Mais sem limite total. Afinidade prioriza a pesquisa e a ordenação, sem excluir oportunidades.
+- No Recomendado, o shine suave amarelo, o brilho da cor do cartão e o filtro identificam oportunidades sem alterar a ordem habitual. Preço verde-água, referência riscada quando comprovada, links de ofertas no menu de compra.
+- Curadoria externa, diária às 08:00 (Brasília), via GitHub Sync; o catálogo e os links originais permanecem intactos. A ausência ou expiração de um lote válido retorna ao Comprar dinâmico. Consulte [CURADORIA.md](CURADORIA.md) para o protocolo, fontes, validação, privacidade e cobertura.
 
 ## 8.3.5 · 28/12/2026 — Histórico consistente
 

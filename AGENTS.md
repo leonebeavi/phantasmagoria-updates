@@ -1,4 +1,4 @@
-# Phantasmagoria · 8.3.5
+# Phantasmagoria · 9.0.0
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -21,3 +21,5 @@
 - Separe mudanças do plugin de operações de catálogo. Preserve o fluxo do atualizador, as preferências, o visual e o uso por toque. Reutilize o Diagnóstico, a prévia, a seleção e a reversão.
 - Atualize versão e documentação. Teste regressões antes de publicar. Para imagens use `tools/testar-820-assets.cjs`, `tools/testar-820-interface.cjs` e `tools/testar-822-diagnostico.cjs` com a versão instalada de `main.js` e dados sintéticos. Confira os pedidos com `tools/testar-822-pedido.cjs`.
 - Para otimização de imagens, rode também `tools/testar-830-imagens.cjs`, `tools/testar-831-imagens.cjs` e `tools/testar-831-sistema.cjs` com o núcleo e o CSS. Respeite os limites de resolução da 8.3.1, a recuperação e a proteção contra recompressão. Para mudanças no Sync, execute também os testes de integração, exportação, datas, Registro Rápido e interface descritos na [auditoria da 8.2.1](GITHUB-SYNC.md#auditoria-de-integração--821).
+
+- **Curadoria diária:** leia [CURADORIA.md](CURADORIA.md) para pesquisar e publicar somente `curation/daily.json` e `curation/observations.json` no mesmo repositório. Não modifique `sync/`, afinidades derivadas nem links cadastrados nesta operação. Para mudanças de Curadoria, execute `tools/testar-900-curadoria.cjs` além dos testes de Sync e interface.

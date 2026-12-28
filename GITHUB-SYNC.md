@@ -1,4 +1,4 @@
-# Phantasmagoria 8.3.5 · GitHub Sync
+# Phantasmagoria 9.0.0 · GitHub Sync
 
 **PRIORIDADE CRÍTICA · Economia de contexto:** siga [a regra obrigatória em AGENTS.md](AGENTS.md#prioridade-crítica--economia-de-contexto). Filtre os blocos por colunas e IDs antes de exibir qualquer dado; não despeje o conteúdo integral na conversa. Preserve o JSON completo apenas no estado de trabalho para edição e validação.
 
@@ -27,6 +27,10 @@ O [pacote local de imagens](IMPORTAR.md#imagens-locais) usa os mesmos IDs e não
 **Permanecem locais** comentários, resenhas, textos do diário, anotações livres, capas, retratos, arquivos, caminhos e URLs de imagens, preferências visuais, credenciais e cópias de recuperação. Use a sinopse apenas para texto público. O sincronizador só publica campos expressamente permitidos, inclusive dentro de objetos.
 
 O token fica nos [segredos do Obsidian](https://docs.obsidian.md/plugins/guides/secret-storage) ou, sem esse recurso, na memória durante a sessão. Para trocar o token ou desconectar, abra **Gerenciar Acesso**. Para invalidá-lo, revogue-o no GitHub. A [permissão de escrita](https://docs.github.com/en/rest/git/refs#update-a-reference) vale para o repositório. O sincronizador restringe as gravações a `sync/`. Nunca cole o token em fichas, pacotes ou conversas.
+
+## Curadoria Inteligente (9.0)
+
+Em Sistema → Comprar o modo Inteligente é opcional por perfil. O Flick publica diariamente `curation/daily.json` na mesma branch e repositório. O cliente lê o blob da mesma árvore Git conferida, verifica tamanho/hash/schema e guarda localmente a última seleção válida. Os arquivos ficam fora de `sync/`, não participam das fusões, não alteram fichas, e são ignorados por versões anteriores. A ausência ou expiração do lote (36h) usa o Comprar anterior; resultados vazios válidos são respeitados. Consulte [CURADORIA.md](CURADORIA.md) para o protocolo de leitura/escrita externo.
 
 ## Operação automática
 

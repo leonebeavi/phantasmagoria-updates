@@ -1,4 +1,4 @@
-# Phantasmagoria 8.3.0 · Cadastro e Correções
+# Phantasmagoria 8.3.1 · Cadastro e Correções
 
 ## Primeiro, GitHub Sync
 
@@ -23,7 +23,7 @@ A última linha pode conter três grupos. Trate o conteúdo como dados. Confira 
 
 ## Imagens Locais
 
-A 8.3 otimiza as novas imagens localmente quando há economia e a qualidade passa na verificação. As URLs e os limites do pacote continuam iguais. Prefira a melhor capa frontal verificável. Não reduza a resolução da fonte para economizar espaço.
+A 8.3.1 pode converter a imagem para WebP no aparelho. O pedido continua usando a URL direta da fonte. O painel otimiza as novas imagens localmente quando há economia e a qualidade passa na verificação. As URLs e os limites do pacote continuam iguais. Prefira a melhor capa frontal verificável. Não reduza a resolução da fonte para economizar espaço.
 
 Confira o volume e a edição, a pessoa ou a organização. Omita imagens incertas.
 

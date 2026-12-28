@@ -1,4 +1,4 @@
-# Phantasmagoria 8.3.0 · GitHub Sync
+# Phantasmagoria 8.3.1 · GitHub Sync
 
 Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantasmagoria-updates`. O painel incorpora mudanças remotas válidas e publica campos selecionados das fichas. O instalador continua usando `updates/` e `version.json` separadamente.
 
@@ -6,7 +6,7 @@ Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantas
 
 ## Metadados e Imagens
 
-A otimização 8.3 é local. Imagens, cópias temporárias, identificadores de arquivos otimizados e preferências de armazenamento ficam fora do GitHub Sync. Para imagens compartilhadas pelo armazenamento do vault, trabalhe em um aparelho por vez.
+A conversão, a quarentena e a revisão de vínculos da 8.3.1 são locais. O Sync mantém os IDs das fichas. Imagens, cópias temporárias, identificadores de arquivos otimizados e preferências de armazenamento ficam fora do GitHub Sync. Para imagens compartilhadas pelo armazenamento do vault, trabalhe em um aparelho por vez.
 
 O [fluxo de cadastro](IMPORTAR.md#primeiro-github-sync) prioriza o Sync para dados estruturados autorizados. No Registro Rápido, **Copiar Pedido** prepara a solicitação. Copiar não altera o repositório. **Corrigir Fichas** e o **Diagnóstico** separam no mesmo pedido as fichas com ID confirmado na última base válida e as correções que dependem de JSON local. Para um novo cadastro com alterações pendentes, ou se estiver offline ou com falhas, o pedido indica o fluxo local. Para usar o remoto, conclua a sincronização e gere outro pedido. Confira sempre a revisão de `main` antes de gravar.
 

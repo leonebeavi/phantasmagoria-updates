@@ -1,6 +1,15 @@
 # Phantasmagoria · Diário
 
-A versão **8.3.0** chega pelo atualizador da **8.2.3**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.3.1** chega pelo atualizador da **8.3.0**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.3.1 · 28/12/2026 — Sistema e armazenamento
+
+- **Sistema → Otimizar Armazenamento → Revisar Vínculos** lê as notas e confere o índice, inclusive links abreviados, aliases e endereços codificados. A revisão é independente da compressão. Confira as miniaturas e use **Vincular** para escolher uma ficha sem imagem do tipo correto. A seleção sugere nomes parecidos sem atribuição automática. A confirmação substitui o último lote de Desfazer do Registro Rápido.
+- Selecione imagens sem uso e use **Mover para Quarentena**. É possível restaurar ou enviar à lixeira após confirmação. Arquivos em quarentena ainda ocupam espaço. Referências externas podem não aparecer. A pasta Originais e os backups de atualização são preservados.
+- **Analisar Imagens** compara arquivos um por vez. A prévia mostra o formato e a resolução de saída. Metas no lado maior de 1.600 px para capas (qualidade 90), 1.000 px para retratos (85) e 800 px para logotipos identificados (codificação sem perdas após redimensionamento). Cada proposta exige economia de ao menos 12% e verificação visual automatizada. Imagens já otimizadas ficam protegidas contra novas compressões.
+- Conversão local para WebP em fichas com caminhos explícitos que permitem migração. A operação verifica a cópia, o destino e os vínculos antes de remover o arquivo anterior. Em casos ambíguos mantém a extensão. Use **Desfazer Otimização** para restaurar imagens e vínculos antes de liberar espaço. Não edite as notas em outro aparelho durante o processo.
+- Catálogo, atualização, recuperação, exportação, links, diagnóstico e GitHub Sync compartilham o padrão visual de Sistema. O relatório por editora aparece na consulta do catálogo. O Diagnóstico mostra a fila e as opções de recuperação diretamente.
+- Testes com Chromium em `tools/testar-831-imagens.cjs` e `tools/testar-831-sistema.cjs`, com o núcleo e o CSS. O pacote incorpora o codificador local de @jsquash/webp 1.5.0 e os avisos de licença de jSquash e libwebp.
 
 ## 8.3.0 · 28/12/2026 — Otimizar Armazenamento
 

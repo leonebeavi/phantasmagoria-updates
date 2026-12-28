@@ -31,7 +31,7 @@ window.init830=async()=>{
  j.pause=true;await audit830(d,j,()=>{});verify(!j.complete,'pausa')
  j.pause=false;await audit830(d,j,()=>{})
  verify(j.rows.length===2&&j.dupes.length===1,'análise')
- verify(j.rows[0].height===1800&&j.rows[1].height===1440,'resolução')
+ verify(j.rows[0].height===(typeof index831==='function'?1600:1800)&&j.rows[1].height===(typeof index831==='function'?1000:1440),'resolução')
  const item=j.rows[0],withRow=()=>change830(d,[item],j,()=>{})
  const fail=async fn=>{try{await fn()}catch{return}throw Error('gravação indevida')}
  const write=ad.writeBinary
@@ -82,7 +82,7 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   await p.getByText('Revisar capas',{exact:true}).tap()
   await tap('Comparar')
   await tap('Ver resultado');await tap('Ampliar')
-  await p.evaluate(()=>fixture.opened.at(-1).close())
+  await p.evaluate(()=>{fixture.opened.at(-1).close();if(fixture.opened.length>1)fixture.opened.at(-1).close()})
   assert(await p.locator('.storage830').evaluate(x=>x.scrollWidth<=x.clientWidth+1))
   await tap('Otimizar Seleção');await tap('Confirmar')
   await tap('Liberar Espaço');await tap('Confirmar')

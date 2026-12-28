@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **9.0.1** chega pelo atualizador da **9.0.0**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.0.2** chega pelo atualizador da **9.0.1**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.0.2 · 28/12/2026 — Hover temático e preço máximo
+
+- Dica de temas única em desktop e iPadOS, ancorada ao cartão, normalmente abaixo (ou acima quando não há espaço), sem seguir o cursor, com a paleta oficial e atualização da capa em destaque. A animação de capas permanece a mesma.
+- Em Sistema → Preferências → Início, no modo Inteligente, Preço Máximo (R$) é um campo opcional. Filtra ofertas por preço, inclusive usado vantajoso, tanto em Curadoria quanto no Recomendado, sem suprimir raridade, reposição ou pré-venda. Em branco, sem limite; não modifica a seleção diária nem links permanentes.
+- Teste sintético: `node tools/testar-902-hover-preco.cjs main.js`.
 
 ## 9.0.1 · 28/12/2026 — Preferências do Início
 

@@ -1,4 +1,4 @@
-# Phantasmagoria 9.0.1 · GitHub Sync
+# Phantasmagoria 9.0.2 · GitHub Sync
 
 **PRIORIDADE CRÍTICA · Economia de contexto:** siga [a regra obrigatória em AGENTS.md](AGENTS.md#prioridade-crítica--economia-de-contexto). Filtre os blocos por colunas e IDs antes de exibir qualquer dado; não despeje o conteúdo integral na conversa. Preserve o JSON completo apenas no estado de trabalho para edição e validação.
 
@@ -30,7 +30,7 @@ O token fica nos [segredos do Obsidian](https://docs.obsidian.md/plugins/guides/
 
 ## Curadoria Inteligente (9.0)
 
-Em Sistema → Preferências → Início → Comprar o modo Inteligente é uma preferência global; o coração inclui o perfil dela. O Flick publica diariamente `curation/daily.json` na mesma branch e repositório. O cliente lê o blob da mesma árvore Git conferida, verifica tamanho/hash/schema e guarda localmente a última seleção válida. Os arquivos ficam fora de `sync/`, não participam das fusões, não alteram fichas, e são ignorados por versões anteriores. A ausência ou expiração do lote (36h) usa o Comprar anterior; resultados vazios válidos são respeitados. Consulte [CURADORIA.md](CURADORIA.md) para o protocolo de leitura/escrita externo.
+Em Sistema → Preferências → Início → Comprar o modo Inteligente é uma preferência global; o coração inclui o perfil dela. O preço máximo opcional é um filtro local, aplicado às oportunidades motivadas por preço, sem editar o lote recebido. O Flick publica diariamente `curation/daily.json` na mesma branch e repositório. O cliente lê o blob da mesma árvore Git conferida, verifica tamanho/hash/schema e guarda localmente a última seleção válida. Os arquivos ficam fora de `sync/`, não participam das fusões, não alteram fichas, e são ignorados por versões anteriores. A ausência ou expiração do lote (36h) usa o Comprar anterior; resultados vazios válidos são respeitados. Consulte [CURADORIA.md](CURADORIA.md) para o protocolo de leitura/escrita externo.
 
 ## Operação automática
 

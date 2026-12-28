@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **8.3.4** chega pelo atualizador da **8.3.3**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.3.5** chega pelo atualizador da **8.3.4**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.3.5 · 28/12/2026 — Histórico consistente
+
+- Horário obrigatório no histórico, inclusive em edição manual, Registro Rápido/importação e GitHub Sync. Pacotes legados são normalizados; horários inválidos são recusados.
+- O consumo histórico sem horário usa 18:00 e sua avaliação ocorre na mesma data, um minuto depois (18:01). Horários conhecidos e reavaliações posteriores permanecem intactos.
+- O Diagnóstico oferece revisão reversível de horários ausentes. O Sync normaliza registros legados antes da gravação e impede publicar eventos sem horário. Teste sintético: `node tools/testar-835-horarios.cjs main.js`.
 
 ## 8.3.4 · 28/12/2026 — Aviso de sincronização
 

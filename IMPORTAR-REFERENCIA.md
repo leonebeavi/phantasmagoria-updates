@@ -1,4 +1,4 @@
-# Phantasmagoria 7.0.0 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria 8.3.5 · Referência de campos e protocolo phantasmagoria/1
 
 ## Edições da mesma obra · 7.0
 
@@ -239,7 +239,7 @@ Consumo opcional por obra • status aceita "pending", "in_progress", "completed
 
 Datas de consumo • siga Regras de data abaixo. Use started e finished para dias exatos, consumedMonth para mês e ano ou consumedYear para o ano. O painel completa datas de consumo ausentes.
 
-Histórico opcional • records é uma lista cronológica de até 500 registros fornecidos por obra. Cada novo registro enviado exige date em AAAA-MM-DD, status e time em HH:MM válido; progress no mesmo formato e text simples são opcionais. Preserve o horário conhecido; para consumo histórico sem hora, use 18:00. Para avaliações associadas, a data deve coincidir com a do consumo e a ordem é um minuto depois (normalmente 18:01, limitado a 23:59). A convenção é obrigatória na criação de pacotes; leitores de versões anteriores podem aceitar registros legados sem horário. Se só houver situação ou posição atual, omita records. Desde a 4.5.0, o painel grava um registro datado da situação de consumo informada quando não houver registro correspondente. Avaliações e mudanças de nota também geram eventos editáveis, distintos de sessões de consumo; não envie campos internos para esses eventos.
+Histórico opcional • records é uma lista cronológica de até 500 registros fornecidos por obra. Cada novo registro enviado exige date em AAAA-MM-DD, status e time em HH:MM válido; progress no mesmo formato e text simples são opcionais. Preserve o horário conhecido; para consumo histórico sem hora, use 18:00. Para avaliações associadas, a data deve coincidir com a do consumo e a ordem é um minuto depois (normalmente 18:01, limitado a 23:59). A convenção é obrigatória na criação de pacotes; a 8.3.5 aplica o horário convencional ao importar registros legados sem hora e recusa horários inválidos antes de gravar. Se só houver situação ou posição atual, omita records. Desde a 4.5.0, o painel grava um registro datado da situação de consumo informada quando não houver registro correspondente. Avaliações e mudanças de nota também geram eventos editáveis, distintos de sessões de consumo; não envie campos internos para esses eventos.
 
 Capas • procure a frente plana, nítida, em proporção natural, preenchendo a imagem. Confira edição, ISBN, idioma e volume. Prefira uma frente confirmada de outra fonte confiável a um mockup da editora. Evite perspectiva, lombada, contracapa, margens, fundo e publicidade. Nunca gere ou redesenhe a arte. Use coverQuality "front" quando houver conferência visual ou "limited" quando só houver alternativa inadequada. Se não houver imagem utilizável, omita cover e marque "limited" na obra. Para recorte opcional, consulte coverCorners em IMPORTAR.md.
 

@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:09:54.471Z",
-  "sourceRevision": "73c573f860d7b3d3e401ec31353c17ed0df8daec",
+  "generatedAt": "2026-12-28T21:17:12.669Z",
+  "sourceRevision": "cbd64292ba16f4ceb4b256d94855f36a09a3f201",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 384,
+      "checked": 393,
       "complete": false,
       "rows": [
         {
@@ -462,6 +462,34 @@
             "https://www.estantevirtual.com.br/livro/made-in-abyss-volume-06-066-2591-000-BK"
           ],
           "checkedAt": "2026-12-28T21:09:54.471Z"
+        },
+        {
+          "id": "w6cafe4193c3c945f",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T21:16:50.272Z",
+          "sources": [
+            "https://www.travessa.com.br/a-pianista/artigo/e8a99785-988d-422a-b58f-78f21fbb3859",
+            "https://www.magazineluiza.com.br/livro-a-pianista/p/kad8c56jgd/li/llit/",
+            "https://www.estantevirtual.com.br/livro/a-pianista-0Z3-9396-000-BK"
+          ]
+        },
+        {
+          "id": "w2045ee5a03daea2b",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T21:16:50.272Z",
+          "sources": [
+            "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=2d2dcb8e-3cee-4c24-aeb2-720d447e9682",
+            "https://www.estantevirtual.com.br/livro/balada-para-sophie-graphic-novel-volume-unico-EMQ-9471-000-BK"
+          ]
+        },
+        {
+          "id": "we11c903e94ce2ad1",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T21:16:50.272Z",
+          "sources": [
+            "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=da7c68a9-de7a-4416-8219-d5a3cc6b50fe",
+            "https://www.estantevirtual.com.br/livro/satsuma-gishiden-cronicas-dos-leais-guerreiros-de-satsuma-vol-1-E76-3146-000-BK"
+          ]
         }
       ]
     },

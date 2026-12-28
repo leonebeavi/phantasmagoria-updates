@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.0.2
+# Phantasmagoria · 9.0.3
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -25,3 +25,5 @@
 - **Curadoria diária:** leia [CURADORIA.md](CURADORIA.md) para pesquisar e publicar somente `curation/daily.json` e `curation/observations.json` no mesmo repositório. Não modifique `sync/`, afinidades derivadas nem links cadastrados nesta operação. Para mudanças de Curadoria, execute `tools/testar-900-curadoria.cjs` além dos testes de Sync e interface.
 
 - Para alterações de hover de temas ou do limite local da Curadoria, execute também `tools/testar-902-hover-preco.cjs`. Preserve a paleta, a animação de capas e o tooltip único.
+
+- Para mudanças de confiança, links equivalentes, preço/motivo e ordem das abas, execute também `tools/testar-903-curadoria.cjs`. Antes de publicar a curadoria, verifique e registre a comparação com o destino de compra padrão; não aceite lojas fora da lista aprovada.

@@ -6,7 +6,7 @@ const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:cl
 const api=Function('require','module',source+'\nreturn {themeTipPosition902,themeTipParts902,themePalette30,watchThemeHold443,parseCurationMax902,curationMax902,curationPriceLimit902,curationContext900,curationMode900}')((n)=>n==='obsidian'?obs:require(n),{exports:{}})
 for(const [s,n] of [['',null],['100',10000],['100,50',10050],['100.50',10050],['R$ 1.234,56',123456],['0',0]])assert.equal(api.parseCurationMax902(s),n)
 for(const bad of ['-10','10,123','foo','10000000','NaN'])assert.throws(()=>api.parseCurationMax902(bad))
-const now=Date.now(),time=new Date(now).toISOString(),offer=(price)=>({price,checkedAt:time})
+const now=Date.now(),time=new Date(now).toISOString(),offer=(price)=>({price,checkedAt:time,url:'https://www.amazon.com.br/dp/1234567890'})
 const row={reason:'deal',offers:[offer(10001),offer(10000),offer(9999)]}
 assert.deepEqual(api.curationPriceLimit902(row,{curationMax902:10000},now).map(o=>o.price),[10000,9999])
 assert.equal(api.curationPriceLimit902(row,{},now).length,3)

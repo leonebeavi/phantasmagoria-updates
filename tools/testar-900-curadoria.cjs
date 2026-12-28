@@ -6,7 +6,7 @@ const source=fs.readFileSync(process.argv[2]||'main.js','utf8')
 const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
 const api=Function('require','module',source+'\nreturn {validateCuration900,curationContext900,curationOrder900,curationFresh900,curationPriceLine900,curationShine900,curationCSS900,curationMode900,GitHub800,Sync800,homeQueue292}')((n)=>n==='obsidian'?obs:require(n),{exports:{}})
 const at=Date.now(),stamp=new Date(at).toISOString(),ids=Array.from({length:42},(_,i)=>'w'+i)
-const item=(id,opportunity=80)=>({id,reason:'deal',opportunity,exceptional:false,offers:[{store:'Loja Teste',url:'https://example.com/produto/'+id,price:2000,referencePrice:3500,referenceKind:'observed',condition:'new',checkedAt:stamp}]})
+const item=(id,opportunity=80)=>({id,reason:'deal',opportunity,exceptional:false,offers:[{store:'Loja Teste',url:'https://www.estantevirtual.com.br/livro/'+id,price:2000,referencePrice:3500,referenceKind:'observed',condition:'new',checkedAt:stamp}]})
 const doc={schema:'phantasmagoria/curation/1',generatedAt:stamp,sourceRevision:'a'.repeat(40),profiles:{me:{eligible:42,checked:42,complete:true,rows:ids.map(id=>item(id))},partner:{eligible:1,checked:1,complete:true,rows:[item('wP')]}}}
 const cp=structuredClone
 assert.equal(api.validateCuration900(doc),doc)

@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-A versão **9.0.2** chega pelo atualizador da **9.0.1**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.0.3** chega pelo atualizador da **9.0.2**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.0.3 · 28/12/2026 — Curadoria e navegação
+
+- Preferências de aba abrem em Início e seguem a ordem da navegação; Recomendado precede Diário.
+- Menu omite o link de compra padrão quando ele aponta para a mesma página de produto da Curadoria (incluindo ASIN e aplicativo Steam equivalentes), sem alterar o cadastro. Curadoria aceita somente domínios comerciais aprovados e o Flick compara primeiro o preço e disponibilidade do link padrão. Preço, motivo e separador sólido na mesma linha, com espaçamento simétrico.
+- Pesquisa por identificadores, lotes por mídia, prioridade por afinidade e rodízio por última verificação; sem teto total de oportunidades. A rotina e seus limites estão em CURADORIA.md.
+- Teste sintético: `node tools/testar-903-curadoria.cjs main.js`.
 
 ## 9.0.2 · 28/12/2026 — Hover temático e preço máximo
 

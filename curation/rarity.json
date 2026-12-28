@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T20:29:59.879Z",
-  "sourceRevision": "60223ebe5202d7f14837c75f1682338cc6994dee",
+  "generatedAt": "2026-12-28T20:34:24.745Z",
+  "sourceRevision": "05b7a86c7245b119169f55a3be51f36f13a3c91f",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 23,
+      "checked": 163,
       "complete": false,
       "rows": [
         {
@@ -70,6 +70,66 @@
           "checkedAt": "2026-12-28T20:29:48.996Z",
           "sources": [
             "https://www.lego.com/en-au/product/poinsettia-10370"
+          ]
+        },
+        {
+          "id": "we1f635b52053c8a9",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:34:07.894Z",
+          "sources": [
+            "https://www.lojanewpop.com.br/helter-skelter",
+            "https://www.estantevirtual.com.br/livro/helter-skelter-0V5-3249-000-BK?condition=usado&page=1",
+            "https://www.travessa.com.br/helter-skelter/artigo/290ef610-dad3-4e9e-9b39-d1917a6e01fe"
+          ]
+        },
+        {
+          "id": "wbf495e2831742417",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:34:07.894Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/neurocomic-a-caverna-das-memorias/p",
+            "https://www.estantevirtual.com.br/livro/neurocomic-0L7-9543-000-BK",
+            "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=76f5c9f8-ec96-4695-8a2c-509bc2887942"
+          ]
+        },
+        {
+          "id": "w67743e3d07dd2eb7",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:34:07.894Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/hell-house-a-casa-do-inferno--brinde-exclusivo/p",
+            "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=e0399f70-7669-4f03-8d54-b69528051b83",
+            "https://www.estantevirtual.com.br/livro/hell-house-a-casa-do-inferno-09N-9293-000-BK"
+          ]
+        },
+        {
+          "id": "wc9681eeed05cc70f",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:34:07.894Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/o-silencio-da-casa-fria-drk-x/p",
+            "https://www.estantevirtual.com.br/livro/o-silencio-da-casa-fria-03Q-2568-000-BK",
+            "https://www.livrariadavila.com.br/724404-o-silencio-da-casa-fria/p"
+          ]
+        },
+        {
+          "id": "w29fb1a40f2a5f61c",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:34:07.894Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/30-dias-de-noite--edicao-comemorativa-drk-x/p",
+            "https://www.livrariadavila.com.br/713174-30-dias-de-noite-edicao-comemorativa/p",
+            "https://www.estantevirtual.com.br/livro/30-dias-de-noite-edicao-comemorativa-0V4-0872-000-BK",
+            "https://www.travessa.com.br/30-dias-de-noite-edicao-comemorativa/artigo/5c4232bb-a546-48eb-8147-54bbb8b5ee6b"
+          ]
+        },
+        {
+          "id": "we52ad9724bd8a8cc",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:34:07.894Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/a-noiva-fantasma--brinde-exclusivo/p",
+            "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=f0423b35-bf36-4946-a774-f2b87b3368e7"
           ]
         }
       ]

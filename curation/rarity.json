@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:00:17.437Z",
-  "sourceRevision": "18d15426e9652444e9231e1889c9ba061bf3c435",
+  "generatedAt": "2026-12-28T21:07:10.356Z",
+  "sourceRevision": "f7611878f585ca5524562010566dc13a3b722c74",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 341,
+      "checked": 369,
       "complete": false,
       "rows": [
         {
@@ -354,6 +354,69 @@
             "https://www.darksidebooks.com.br/a-danca-das-marionetes/p",
             "https://www.estantevirtual.com.br/livro/a-danca-das-marionetes-0I7-7898-000-BK"
           ]
+        },
+        {
+          "id": "w3f266d936667ae11",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/helena/artigo/5cc1843a-5ed6-4339-9012-8a9b93a97859",
+            "https://www.estantevirtual.com.br/livro/helena-0I6-6851-000-BK"
+          ],
+          "checkedAt": "2026-12-28T21:07:10.356Z"
+        },
+        {
+          "id": "w1e865f060c9288eb",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/advogado-do-diabo/p",
+            "https://www.travessa.com.br/advogado-do-diabo/artigo/3d3866e5-b0db-4706-a1fe-b462f8b1056b"
+          ],
+          "checkedAt": "2026-12-28T21:07:10.356Z"
+        },
+        {
+          "id": "w956438b507c5c089",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/aurora-nas-sombras-drk-x/p",
+            "https://www.travessa.com.br/aurora-nas-sombras/artigo/32750dba-1a73-4757-bf74-ab12b4c96161"
+          ],
+          "checkedAt": "2026-12-28T21:07:10.356Z"
+        },
+        {
+          "id": "w7c0b6ad594e00a09",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/coracao-satanico/p",
+            "https://www.travessa.com.br/coracao-satanico/artigo/3034885f-880d-468c-bcb8-aed4b4d244f6"
+          ],
+          "checkedAt": "2026-12-28T21:07:10.356Z"
+        },
+        {
+          "id": "w21d5c25c9ea388d4",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/elementais/p",
+            "https://www.travessa.com.br/elementais/artigo/60378e2b-49ff-4e11-b387-08fb3a5a3f78"
+          ],
+          "checkedAt": "2026-12-28T21:07:10.356Z"
+        },
+        {
+          "id": "wd07f45c42c36a0d3",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/francis-1/p",
+            "https://www.travessa.com.br/francis/artigo/79ba41f5-dd2f-460c-839b-fbd4d5bff43b"
+          ],
+          "checkedAt": "2026-12-28T21:07:10.356Z"
+        },
+        {
+          "id": "w65093c3c6588c144",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/legiao/p",
+            "https://www.travessa.com.br/legiao/artigo/54478925-9b89-4719-bb1c-8066f634a0aa"
+          ],
+          "checkedAt": "2026-12-28T21:07:10.356Z"
         }
       ]
     },

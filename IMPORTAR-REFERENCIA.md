@@ -239,7 +239,7 @@ Consumo opcional por obra • status aceita "pending", "in_progress", "completed
 
 Datas de consumo • siga Regras de data abaixo. Use started e finished para dias exatos, consumedMonth para mês e ano ou consumedYear para o ano. O painel completa datas de consumo ausentes.
 
-Histórico opcional • records é uma lista cronológica de até 500 registros fornecidos por obra. Cada registro exige date em AAAA-MM-DD e status. Pode conter time em HH:MM, progress no mesmo formato e text simples. Se só houver situação ou posição atual, omita records. Desde a 4.5.0, o painel grava um registro datado da situação de consumo informada quando não houver registro correspondente. Avaliações e mudanças de nota também geram eventos editáveis, distintos de sessões de consumo; não envie campos internos para esses eventos.
+Histórico opcional • records é uma lista cronológica de até 500 registros fornecidos por obra. Cada novo registro enviado exige date em AAAA-MM-DD, status e time em HH:MM válido; progress no mesmo formato e text simples são opcionais. Preserve o horário conhecido; para consumo histórico sem hora, use 18:00. Para avaliações associadas, a data deve coincidir com a do consumo e a ordem é um minuto depois (normalmente 18:01, limitado a 23:59). A convenção é obrigatória na criação de pacotes; leitores de versões anteriores podem aceitar registros legados sem horário. Se só houver situação ou posição atual, omita records. Desde a 4.5.0, o painel grava um registro datado da situação de consumo informada quando não houver registro correspondente. Avaliações e mudanças de nota também geram eventos editáveis, distintos de sessões de consumo; não envie campos internos para esses eventos.
 
 Capas • procure a frente plana, nítida, em proporção natural, preenchendo a imagem. Confira edição, ISBN, idioma e volume. Prefira uma frente confirmada de outra fonte confiável a um mockup da editora. Evite perspectiva, lombada, contracapa, margens, fundo e publicidade. Nunca gere ou redesenhe a arte. Use coverQuality "front" quando houver conferência visual ou "limited" quando só houver alternativa inadequada. Se não houver imagem utilizável, omita cover e marque "limited" na obra. Para recorte opcional, consulte coverCorners em IMPORTAR.md.
 
@@ -257,7 +257,7 @@ O painel calcula cadastrados, adquiridos e concluídos pelas fichas locais. Toqu
 
 - “Li este ano” indica conclusão no ano local da conversa. Se o pedido foi feito em 2026, use `"status":"completed","consumedYear":2026` em cada obra concluída. Resolva o ano ao preparar o JSON. Uma obra iniciada ou parcial continua em andamento. Não estenda a conclusão aos volumes em pré-venda.
 - Para “parei na metade”, divida o total confirmado por dois e arredonde para a página inteira mais próxima. Em uma edição de 320 páginas, envie `"status":"in_progress","progress":{"units":160}`. A prévia mostra a posição que será salva. Se não há posição, basta a situação. Em filme ou outra mídia sem unidade de progresso, use só a situação.
-- Inclua sessões explícitas como `"records":[{"date":"2025-04-10","status":"in_progress","progress":{"units":32}}]`. Preserve as datas reais. Se o último registro já representar a posição atual, o importador o reutiliza.
+- Inclua sessões explícitas como `"records":[{"date":"2025-04-10","time":"18:00","status":"in_progress","progress":{"units":32}}]`. Preserve as datas reais. Se o último registro já representar a posição atual, o importador o reutiliza.
 - O Histórico, a Cronologia e as estatísticas usam os mesmos registros da inclusão manual. Confira a prévia antes de confirmar. Na reimportação, o painel pode completar uma ficha pendente intacta ou converter uma posição compatível da 2.6.1 sem histórico. Se já houver registros pessoais, eles prevalecem.
 
 ### Regras de data
@@ -268,7 +268,7 @@ Todo consumo informado deve ter data. Em add e edit (também works e personal de
 - Se só lembra mês e ano, envie `"consumedMonth":"2024-02"`. Para só o ano, envie `"consumedYear":2024`. O painel escolhe um dia dentro do período.
 - Sem período pessoal, omita esses campos. A partir de 2015, o painel usa o lançamento (um dia compatível se a precisão for parcial). Para obras anteriores ou de data desconhecida, escolhe um dia entre 2015 e 2025.
 - Início, histórico anterior e disponibilidade dos episódios limitam a escolha, mesmo que exijam uma data posterior à janela padrão. Nunca use o futuro. Períodos impossíveis exigem correção.
-- A data fictícia fica no Histórico como data comum editável e pode aparecer na exportação. Não invente horários, sessões ou datas de lançamento. Uma obra pendente ou uma nota isolada não gera consumo. Preserve classificações e notas das temporadas.
+- A data fictícia fica no Histórico como data comum editável e pode aparecer na exportação. Preserve horários conhecidos; sem hora de consumo, use a convenção autorizada de 18:00 e, na avaliação associada, um minuto depois. Não invente sessões ou datas de lançamento. Uma obra pendente ou uma nota isolada não gera consumo. Preserve classificações e notas das temporadas.
 
 - Para séries, animes e minisséries, um registro com data explícita pode informar progresso acumulado, sem criar um registro por episódio com datas inventadas. Não registre episódios ainda não lançados.
 - A disponibilidade e a consistência de datas continuam sendo verificadas. Datas de lançamento (ano, mês ou dia) e estimativas de duração audiovisual são independentes e permanecem intactas.
@@ -407,7 +407,7 @@ Corrigir a posse de uma única edição, sem alterar o consumo:
 Substituir a sequência de registros e estabelecer datas pessoais explícitas:
 
 ```json
-{"schema":"phantasmagoria/1","personal":[{"target":{"kind":"work","title":"Livro Fictício","format":"Livro","owner":"me","publisher":"Editora Fictícia"},"set":{"started":"2025-04-10","finished":"2025-04-12","history":{"mode":"replace","records":[{"date":"2025-04-10","status":"in_progress","progress":{"percent":25}},{"date":"2025-04-12","status":"completed","progress":{"percent":100}}]}}}]}
+{"schema":"phantasmagoria/1","personal":[{"target":{"kind":"work","title":"Livro Fictício","format":"Livro","owner":"me","publisher":"Editora Fictícia"},"set":{"started":"2025-04-10","finished":"2025-04-12","history":{"mode":"replace","records":[{"date":"2025-04-10","time":"18:00","status":"in_progress","progress":{"percent":25}},{"date":"2025-04-12","time":"18:00","status":"completed","progress":{"percent":100}}]}}}]}
 ```
 
 O validador de linha de comando verifica a estrutura; a prévia no vault confere correspondências, vínculos, totais, registros existentes e conflitos efetivos.

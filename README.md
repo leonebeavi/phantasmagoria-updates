@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **8.3.2** chega pelo atualizador da **8.3.1**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.3.3** chega pelo atualizador da **8.3.2**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.3.3 · 28/12/2026 — GitHub Sync no Diagnóstico
+
+O status e a prévia do último lote ficam à esquerda, com as ações alinhadas à direita. Os vínculos compartilham um título e os nomes longos podem ocupar mais de uma linha.
 
 ## 8.3.2 · 28/12/2026 — Botões de Sistema
 

@@ -1,4 +1,4 @@
-# Phantasmagoria 8.3.2 · GitHub Sync
+# Phantasmagoria 8.3.3 · GitHub Sync
 
 Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantasmagoria-updates`. O painel incorpora mudanças remotas válidas e publica campos selecionados das fichas. O instalador continua usando `updates/` e `version.json` separadamente.
 

@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:20:58.047Z",
-  "sourceRevision": "e8930442c810a316fabe4b071c795fe44faa4868",
+  "generatedAt": "2026-12-28T21:22:53.498Z",
+  "sourceRevision": "68621c2a28b390eb2b53bd8f713f5357ce8c33e5",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 431,
+      "checked": 453,
       "complete": false,
       "rows": [
         {
@@ -590,6 +590,70 @@
             "https://www.estantevirtual.com.br/livro/os-sofrimentos-do-jovem-werther-0RW-2228-000-BK?condition=usado&page=1"
           ],
           "checkedAt": "2026-12-28T21:20:36.296Z"
+        },
+        {
+          "id": "wf22536ebacf203c5",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/o-processo/artigo/0b88024e-5864-410d-9e56-a39705fc50a1",
+            "https://www.estantevirtual.com.br/livro/o-processo-0G1-7627-000-BK?condition=usado&page=1"
+          ],
+          "checkedAt": "2026-12-28T21:22:42.332Z"
+        },
+        {
+          "id": "wff902f66747a0228",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/quincas-borba/artigo/c6fd3b52-a436-465e-8bda-027720b7b027",
+            "https://www.magazineluiza.com.br/livro-quincas-borba/p/bcff42k4fh/li/llit/"
+          ],
+          "checkedAt": "2026-12-28T21:22:42.332Z"
+        },
+        {
+          "id": "we2389a5f1ae22a8b",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/madame-bovary/artigo/d3d0de4e-d135-4645-988d-89d025a15281",
+            "https://www.magazineluiza.com.br/livro-madame-bovary/p/jeek4ea3g7/li/llit/"
+          ],
+          "checkedAt": "2026-12-28T21:22:42.332Z"
+        },
+        {
+          "id": "we1d9d472e3788ede",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=9be2640c-9887-4fb6-ac86-0727b8490456",
+            "https://www.magazineluiza.com.br/livro-frankenstein/p/dgg3ah7837/li/llit/"
+          ],
+          "checkedAt": "2026-12-28T21:22:42.332Z"
+        },
+        {
+          "id": "wf769480aaf3b6986",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/frankenstein-monster-edition/p",
+            "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=0f7410ad-4e18-44df-afcc-52e824ee3316",
+            "https://www.magazineluiza.com.br/livro-frankenstein-monster-edition/p/je66f7c6da/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:22:42.332Z"
+        },
+        {
+          "id": "w13da65276db11c66",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/a-lenda-de-musashi-acompanha-4-cards-exclusivos/artigo/1804c135-d4c5-4e2c-aae5-1c9166c78215",
+            "https://www.magazineluiza.com.br/livro-a-lenda-de-musashi-com-4-cards-exclusivos/p/ah0c19ffha/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:22:42.332Z"
+        },
+        {
+          "id": "w9db46e098e3fe65e",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/a-estrada-graphic-novel-volume-unico/artigo/5bdeaf9b-fb21-4454-9576-d5f379740d8e",
+            "https://www.magazineluiza.com.br/livro-a-estrada/p/kg777g03h2/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:22:42.332Z"
         }
       ]
     },

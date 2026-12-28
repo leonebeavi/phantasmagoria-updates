@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:34:51.902Z",
-  "sourceRevision": "c6bd343ab5384897e1631a9188ff1f3e6d6842c6",
+  "generatedAt": "2026-12-28T21:45:19.572Z",
+  "sourceRevision": "80158245c38dd1acf5de55949280dd816476cbbc",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 545,
+      "checked": 559,
       "complete": false,
       "rows": [
         {
@@ -792,6 +792,51 @@
             "https://www.travessa.com.br/monster-kanzenban-vol-7/artigo/7afb24ec-c627-4d3e-9140-e28173d0f67e"
           ],
           "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "wadb5bfaf5ffd2795",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.lojanewpop.com.br/happiness-volume-09",
+            "https://www.magazineluiza.com.br/livro-happiness-volume-09/p/jeakf8b09b/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:44:36.689Z"
+        },
+        {
+          "id": "w9863ef6dd7581c95",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.lojanewpop.com.br/akunohana01",
+            "https://www.magazineluiza.com.br/livro-as-flores-do-mal-aku-no-hana-volume-01/p/hjc9h5bc79/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:44:36.689Z"
+        },
+        {
+          "id": "wdda6a0167ab55b71",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/o-que-tera-acontecido-a-baby-jane/artigo/55b9e18e-0f54-4658-8375-319a176e89b9",
+            "https://www.magazineluiza.com.br/livro-o-que-tera-acontecido-a-baby-jane/p/224358500/li/llit/"
+          ],
+          "checkedAt": "2026-12-28T21:44:36.689Z"
+        },
+        {
+          "id": "w73a506e60a392fb5",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/porco-de-raca/artigo/c78719d3-a133-4418-a05e-b179f4629b65",
+            "https://www.magazineluiza.com.br/livro-porco-de-raca/p/gg898dk73g/li/llit/"
+          ],
+          "checkedAt": "2026-12-28T21:44:36.689Z"
+        },
+        {
+          "id": "w8a8aeb090111520b",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.darksidebooks.com.br/antologia-dark-drkx/p",
+            "https://www.travessa.com.br/antologia-dark-stephen-king/artigo/99c467a0-f7aa-44f7-be18-101a65b5ceb4"
+          ],
+          "checkedAt": "2026-12-28T21:44:36.689Z"
         }
       ]
     },

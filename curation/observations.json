@@ -1,0 +1,164 @@
+{
+  "schema": "phantasmagoria/curation-observations/1",
+  "rows": [
+    {
+      "id": "wf04be7aeb35e25d7",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Steam",
+      "url": "https://store.steampowered.com/app/2114740/Blasphemous_2/",
+      "available": true,
+      "price": 2725,
+      "condition": "new"
+    },
+    {
+      "id": "w860cca2e67f9d5e6",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Steam",
+      "url": "https://store.steampowered.com/app/19000/Silent_Hill_Homecoming/?cc=br&l=brazilian",
+      "available": true,
+      "price": 699,
+      "condition": "new"
+    },
+    {
+      "id": "we8ca3a68585b8c4f",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Steam",
+      "url": "https://store.steampowered.com/app/3764200/?cc=br&l=brazilian",
+      "available": true,
+      "price": 17043,
+      "condition": "new"
+    },
+    {
+      "id": "wfc53d9e9fcc121e6",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Steam",
+      "url": "https://store.steampowered.com/app/1262350/SIGNALIS/",
+      "available": true,
+      "price": 4199,
+      "condition": "new"
+    },
+    {
+      "id": "wcd4486e2d128bc03",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Estante Virtual",
+      "url": "https://www.estantevirtual.com.br/livro/a-sala-de-aula-que-derreteu-E2N-8300-000-BK?condition=novo&page=1",
+      "available": true,
+      "price": 8000,
+      "condition": "used"
+    },
+    {
+      "id": "wc19cb11c6d21d94f",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Estante Virtual",
+      "url": "https://www.estantevirtual.com.br/livro/o-encanamento-que-geme-manga-volume-unico-E1W-9553-000-BK",
+      "available": true,
+      "price": 13000,
+      "condition": "used"
+    },
+    {
+      "id": "w2090e69b0980ce49",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Azuos Metal",
+      "url": "https://azuosmetal.com.br/produtos/cidade-das-lapides-junji-ito-manga-pipoca-e-nanquim/",
+      "available": true,
+      "price": 6796,
+      "condition": "new"
+    },
+    {
+      "id": "w6e7aba0ea5ad8e9d",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Magazine Luiza",
+      "url": "https://m.magazineluiza.com.br/lego-bonsai-de-bordo-japones-vermelho-10348-474-pecas/p/240381100/br/mleg/?seller_id=magazineluiza",
+      "available": true,
+      "price": 39499,
+      "condition": "new"
+    },
+    {
+      "id": "w44354c78614981cb",
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Ri Happy",
+      "url": "https://www.rihappy.com.br/lego-flores-de-cerejeira-40725/p",
+      "available": true,
+      "price": 12499,
+      "condition": "new"
+    },
+    {
+      "id": "w6e1c66354990156d",
+      "store": "O Sebo Cultural",
+      "url": "https://lojasebocultural.com.br/produto/gyo-horror-em-convulsao/",
+      "price": 7000,
+      "condition": "used",
+      "available": true,
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z"
+    },
+    {
+      "id": "w44e2b8a98a8fefb6",
+      "store": "Grupo Literatta",
+      "url": "https://grupoliteratta.com.br/livro/frankenstein-e-outras-historias-de-horror-pipoca-e-nanquim-junji-ito-9786589912415",
+      "price": 8541,
+      "condition": "new",
+      "available": true,
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z"
+    },
+    {
+      "id": "web97f3895e0d2631",
+      "store": "O Sebo Cultural",
+      "url": "https://lojasebocultural.com.br/produto/morada-do-desertor-2/",
+      "available": false,
+      "profile": "me",
+      "checkedAt": "2026-12-28T19:16:01.192Z"
+    },
+    {
+      "id": "w86786fd18335185b",
+      "profile": "partner",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "Gibitek",
+      "url": "https://www.gibitek.com.br/produtos/tartarugas-ninja-colecao-idw-vol-4/",
+      "available": true,
+      "price": 16142,
+      "condition": "new"
+    },
+    {
+      "id": "wb396a6c1437c1cbb",
+      "profile": "partner",
+      "checkedAt": "2026-12-28T19:16:01.192Z",
+      "store": "NewPOP Shop",
+      "url": "https://www.lojanewpop.com.br/a-pessoa-amada",
+      "available": true,
+      "price": 1120,
+      "condition": "new"
+    }
+  ],
+  "coverage": {
+    "me": {
+      "wf04be7aeb35e25d7": "2026-12-28",
+      "w860cca2e67f9d5e6": "2026-12-28",
+      "we8ca3a68585b8c4f": "2026-12-28",
+      "wfc53d9e9fcc121e6": "2026-12-28",
+      "wcd4486e2d128bc03": "2026-12-28",
+      "wc19cb11c6d21d94f": "2026-12-28",
+      "w2090e69b0980ce49": "2026-12-28",
+      "w6e7aba0ea5ad8e9d": "2026-12-28",
+      "w44354c78614981cb": "2026-12-28",
+      "w6e1c66354990156d": "2026-12-28",
+      "w44e2b8a98a8fefb6": "2026-12-28",
+      "web97f3895e0d2631": "2026-12-28"
+    },
+    "partner": {
+      "w86786fd18335185b": "2026-12-28",
+      "wb396a6c1437c1cbb": "2026-12-28"
+    }
+  },
+  "notified": []
+}

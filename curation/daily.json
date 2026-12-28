@@ -1,0 +1,204 @@
+{
+  "schema": "phantasmagoria/curation/1",
+  "generatedAt": "2026-12-28T19:16:01.192Z",
+  "sourceRevision": "5e80ab35c4f4ba0d55aaee1998df831241043613",
+  "profiles": {
+    "me": {
+      "eligible": 909,
+      "checked": 12,
+      "complete": false,
+      "rows": [
+        {
+          "id": "wf04be7aeb35e25d7",
+          "reason": "deal",
+          "opportunity": 97,
+          "exceptional": true,
+          "offers": [
+            {
+              "store": "Steam",
+              "url": "https://store.steampowered.com/app/2114740/Blasphemous_2/",
+              "price": 2725,
+              "referencePrice": 10900,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "w860cca2e67f9d5e6",
+          "reason": "deal",
+          "opportunity": 95,
+          "exceptional": true,
+          "offers": [
+            {
+              "store": "Steam",
+              "url": "https://store.steampowered.com/app/19000/Silent_Hill_Homecoming/?cc=br&l=brazilian",
+              "price": 699,
+              "referencePrice": 3499,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "we8ca3a68585b8c4f",
+          "reason": "deal",
+          "opportunity": 91,
+          "exceptional": true,
+          "offers": [
+            {
+              "store": "Steam",
+              "url": "https://store.steampowered.com/app/3764200/?cc=br&l=brazilian",
+              "price": 17043,
+              "referencePrice": 29900,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "wfc53d9e9fcc121e6",
+          "reason": "deal",
+          "opportunity": 73,
+          "exceptional": false,
+          "offers": [
+            {
+              "store": "Steam",
+              "url": "https://store.steampowered.com/app/1262350/SIGNALIS/",
+              "price": 4199,
+              "referencePrice": 5999,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "wcd4486e2d128bc03",
+          "reason": "rare",
+          "opportunity": 88,
+          "exceptional": true,
+          "offers": [
+            {
+              "store": "Estante Virtual",
+              "url": "https://www.estantevirtual.com.br/livro/a-sala-de-aula-que-derreteu-E2N-8300-000-BK?condition=novo&page=1",
+              "price": 8000,
+              "condition": "used",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "wc19cb11c6d21d94f",
+          "reason": "rare",
+          "opportunity": 68,
+          "exceptional": false,
+          "offers": [
+            {
+              "store": "Estante Virtual",
+              "url": "https://www.estantevirtual.com.br/livro/o-encanamento-que-geme-manga-volume-unico-E1W-9553-000-BK",
+              "price": 13000,
+              "condition": "used",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "w2090e69b0980ce49",
+          "reason": "deal",
+          "opportunity": 75,
+          "exceptional": false,
+          "offers": [
+            {
+              "store": "Azuos Metal",
+              "url": "https://azuosmetal.com.br/produtos/cidade-das-lapides-junji-ito-manga-pipoca-e-nanquim/",
+              "price": 6796,
+              "referencePrice": 8690,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "w6e7aba0ea5ad8e9d",
+          "reason": "deal",
+          "opportunity": 82,
+          "exceptional": false,
+          "offers": [
+            {
+              "store": "Magazine Luiza",
+              "url": "https://m.magazineluiza.com.br/lego-bonsai-de-bordo-japones-vermelho-10348-474-pecas/p/240381100/br/mleg/?seller_id=magazineluiza",
+              "price": 39499,
+              "referencePrice": 55999,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "w44354c78614981cb",
+          "reason": "deal",
+          "opportunity": 68,
+          "exceptional": false,
+          "offers": [
+            {
+              "store": "Ri Happy",
+              "url": "https://www.rihappy.com.br/lego-flores-de-cerejeira-40725/p",
+              "price": 12499,
+              "referencePrice": 14999,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        }
+      ]
+    },
+    "partner": {
+      "eligible": 8,
+      "checked": 2,
+      "complete": false,
+      "rows": [
+        {
+          "id": "w86786fd18335185b",
+          "reason": "preorder",
+          "opportunity": 68,
+          "exceptional": false,
+          "offers": [
+            {
+              "store": "Gibitek",
+              "url": "https://www.gibitek.com.br/produtos/tartarugas-ninja-colecao-idw-vol-4/",
+              "price": 16142,
+              "referencePrice": 18990,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        },
+        {
+          "id": "wb396a6c1437c1cbb",
+          "reason": "lowPrice",
+          "opportunity": 66,
+          "exceptional": false,
+          "offers": [
+            {
+              "store": "NewPOP Shop",
+              "url": "https://www.lojanewpop.com.br/a-pessoa-amada",
+              "price": 1120,
+              "referencePrice": 1292,
+              "referenceKind": "verifiedComparison",
+              "condition": "new",
+              "checkedAt": "2026-12-28T19:16:01.192Z"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

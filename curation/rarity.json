@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T20:34:24.745Z",
-  "sourceRevision": "05b7a86c7245b119169f55a3be51f36f13a3c91f",
+  "generatedAt": "2026-12-28T20:36:44.670Z",
+  "sourceRevision": "7c66a6fdcfd7a1566012342a94d3c809b348bee5",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 163,
+      "checked": 220,
       "complete": false,
       "rows": [
         {

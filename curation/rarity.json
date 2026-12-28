@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:26:15.292Z",
-  "sourceRevision": "777ee1279f8b8e4e89374feb2bedc4308d1d71b4",
+  "generatedAt": "2026-12-28T21:34:51.902Z",
+  "sourceRevision": "c6bd343ab5384897e1631a9188ff1f3e6d6842c6",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 471,
+      "checked": 545,
       "complete": false,
       "rows": [
         {
@@ -682,12 +682,122 @@
             "https://www.magazineluiza.com.br/livro-confins-de-um-sonho-manga-volume-unico/p/agfdc5dgfg/li/hqlv/"
           ],
           "checkedAt": "2026-12-28T21:26:02.595Z"
+        },
+        {
+          "id": "we8382c7070725184",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/a-lanterna-de-nix-vol-3.html",
+            "https://www.magazineluiza.com.br/lanterna-de-nix-a-vol-03-pipoca-e-nanquim/p/efk3c2b2dj/li/hqlv/?seller_id=mrbooks"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "wdbf9e1aab5a1ab8b",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/borgia-edicao-integral.html",
+            "https://www.travessa.com.br/borgia-graphic-novel-volume-unico/artigo/ee953a1a-f251-492f-b8bc-052215e765bb"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "w9b2275204957f018",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/contos-esmagadores-com-4-cards.html",
+            "https://www.estantevirtual.com.br/livro/contos-esmagadores-com-4-cards-E1X-3129-000-BK?condition=novo&page=1"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "wc19cb11c6d21d94f",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/o-encanamento-que-geme.html",
+            "https://www.estantevirtual.com.br/livro/o-encanamento-que-geme-manga-volume-unico-E1W-9553-000-BK",
+            "https://www.magazineluiza.com.br/livro-o-encanamento-que-geme-manga-volume-unico/p/jc5f6ae5ad/li/hqlv/"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "wbd5196ffca3ac891",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/o-beco.html",
+            "https://www.travessa.com.br/o-beco/artigo/c0459474-b34c-4f63-8420-7fd0c3b1b766"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "w5829f3bc222f3133",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/zona-fantasma-com-4-cards-deck-box.html",
+            "https://www.travessa.com.br/zona-fantasma-com-4-cards-deck-box/artigo/fba8f5bf-d567-4cde-84a7-aecbcc3f5cb9"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "wa8b26392a0797e0f",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/alack-sinner-vol-02-a-era-do-desencanto.html",
+            "https://www.estantevirtual.com.br/livro/alack-sinner-a-era-do-desencanto-vol-2-de-2-E6L-7379-000-BK",
+            "https://www.magazineluiza.com.br/livro-alack-sinner-a-era-do-desencanto-vol-2-de-2/p/hcg50217cf/li/hqlv/?seller_id=leituraestacaobh"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "w6e5d4eb8c9472f92",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://panini.com.br/chainsaw-man-vol-13",
+            "https://www.magazineluiza.com.br/livro-chainsaw-man-vol-13/p/fjkajghhdh/li/hqlv/?seller_id=paninibrasil"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "wca94d72396147bf2",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://panini.com.br/20th-century-boys-edicao-definitiva-07",
+            "https://www.magazineluiza.com.br/20th-century-boys-vol-07-edicao-definitiva-panini-brasil/p/dek1c437c2/li/hqlv/?seller_id=mrbooks"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "w3c2e205ea2d70ed9",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://panini.com.br/chainsaw-man-vol-23",
+            "https://www.magazineluiza.com.br/chainsaw-man-23-panini-brasil/p/ja89ej025j/li/hqlv/?seller_id=mrbooks"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "w6811bb6a26d61ed7",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://panini.com.br/monster-kanzenban-vol-2--",
+            "https://www.travessa.com.br/monster-kanzenban-vol-2/artigo/3937b887-b226-4ceb-aedb-2501a8c37372"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
+        },
+        {
+          "id": "w83b703470aad281c",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://panini.com.br/monster-kanzenban-vol-7-ammok007r2",
+            "https://www.travessa.com.br/monster-kanzenban-vol-7/artigo/7afb24ec-c627-4d3e-9140-e28173d0f67e"
+          ],
+          "checkedAt": "2026-12-28T21:33:49.445Z"
         }
       ]
     },
     "partner": {
       "eligible": 8,
-      "checked": 3,
+      "checked": 4,
       "complete": false,
       "rows": []
     }

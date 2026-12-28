@@ -1,0 +1,76 @@
+{
+  "schema": "phantasmagoria/rarity/1",
+  "generatedAt": "2026-12-28T20:22:53.037Z",
+  "sourceRevision": "36a4134a6a727e678593b5e00d1fbd040026098b",
+  "profiles": {
+    "me": {
+      "eligible": 909,
+      "checked": 15,
+      "complete": false,
+      "rows": [
+        {
+          "id": "w14db6f0566d945d9",
+          "reason": "discontinued",
+          "checkedAt": "2026-12-28T20:22:21.797Z",
+          "sources": [
+            "https://www.lego.com/en-de/product/daffodils-40646"
+          ]
+        },
+        {
+          "id": "w44898ea73652dcb6",
+          "reason": "discontinued",
+          "checkedAt": "2026-12-28T20:22:21.797Z",
+          "sources": [
+            "https://www.lego.com/en-us/product/bird-of-paradise-10289"
+          ]
+        },
+        {
+          "id": "w65ef72f1ded4074e",
+          "reason": "discontinued",
+          "checkedAt": "2026-12-28T20:22:21.797Z",
+          "sources": [
+            "https://www.lego.com/en-nz/product/lotus-flowers-40647"
+          ]
+        },
+        {
+          "id": "w7bd90fd26cc6762d",
+          "reason": "discontinued",
+          "checkedAt": "2026-12-28T20:22:21.797Z",
+          "sources": [
+            "https://www.lego.com/en-gb/product/flower-bouquet-10280"
+          ]
+        },
+        {
+          "id": "w41752348e3687cd0",
+          "reason": "discontinued",
+          "checkedAt": "2026-12-28T20:22:21.797Z",
+          "sources": [
+            "https://www.lego.com/en-us/product/dried-flower-centrepiece-10314"
+          ]
+        },
+        {
+          "id": "weeb67084b8698ecb",
+          "reason": "discontinued",
+          "checkedAt": "2026-12-28T20:22:21.797Z",
+          "sources": [
+            "https://www.lego.com/en-pt/product/daffodils-40747"
+          ]
+        },
+        {
+          "id": "w1b3260bbb2659825",
+          "reason": "discontinued",
+          "checkedAt": "2026-12-28T20:22:21.797Z",
+          "sources": [
+            "https://www.lego.com/en-us/product/tulips-40461"
+          ]
+        }
+      ]
+    },
+    "partner": {
+      "eligible": 8,
+      "checked": 0,
+      "complete": false,
+      "rows": []
+    }
+  }
+}

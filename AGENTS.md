@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.1.5
+# Phantasmagoria · 9.1.6
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 

@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.5** chega pelo atualizador da **9.1.4**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.6** chega pelo atualizador da **9.1.5**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.6 · 28/12/2026 — Menu único em Recomendado
+
+- O menu Afinidades agora inclui Maior Preço e Menor Preço, depois de Sem Afinidade. Selecione Afinidades para voltar à ordem habitual. O seletor separado de ordem foi removido da barra e das preferências.
+- Se havia uma faixa específica e uma ordem de preço salvas juntas, a faixa tem prioridade. O preço máximo continua restrito ao Início.
 
 ## 9.1.5 · 28/12/2026 — Curadoria por coleção
 

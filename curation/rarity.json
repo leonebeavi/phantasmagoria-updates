@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T20:22:53.037Z",
-  "sourceRevision": "36a4134a6a727e678593b5e00d1fbd040026098b",
+  "generatedAt": "2026-12-28T20:29:59.879Z",
+  "sourceRevision": "60223ebe5202d7f14837c75f1682338cc6994dee",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 15,
+      "checked": 23,
       "complete": false,
       "rows": [
         {
@@ -63,12 +63,20 @@
           "sources": [
             "https://www.lego.com/en-us/product/tulips-40461"
           ]
+        },
+        {
+          "id": "w5ee4c6021e22a7aa",
+          "reason": "discontinued",
+          "checkedAt": "2026-12-28T20:29:48.996Z",
+          "sources": [
+            "https://www.lego.com/en-au/product/poinsettia-10370"
+          ]
         }
       ]
     },
     "partner": {
       "eligible": 8,
-      "checked": 0,
+      "checked": 2,
       "complete": false,
       "rows": []
     }

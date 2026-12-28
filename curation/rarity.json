@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:45:19.572Z",
-  "sourceRevision": "80158245c38dd1acf5de55949280dd816476cbbc",
+  "generatedAt": "2026-12-28T21:48:48.592Z",
+  "sourceRevision": "e8a50ef17cab522e08398ce00592e02aa2592268",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 559,
+      "checked": 575,
       "complete": false,
       "rows": [
         {
@@ -837,6 +837,60 @@
             "https://www.travessa.com.br/antologia-dark-stephen-king/artigo/99c467a0-f7aa-44f7-be18-101a65b5ceb4"
           ],
           "checkedAt": "2026-12-28T21:44:36.689Z"
+        },
+        {
+          "id": "w268c93cca1ba085f",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/o-reformatorio-nickel/artigo/c5627aaa-0a83-4f88-8940-91842d0ed367",
+            "https://www.magazineluiza.com.br/livro-o-reformatorio-nickel-obra-que-inspirou-nickel-boys-indicado-ao-oscar-2025-de-melhor-filme/p/ah28c67gbj/li/llit/?seller_id=leituraportoalegre"
+          ],
+          "checkedAt": "2026-12-28T21:48:24.110Z"
+        },
+        {
+          "id": "w3be1fdf925c29e5a",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/a-ilha-do-tesouro/artigo/54bd8cbc-be4d-4739-81f0-71952df2b7e9",
+            "https://www.magazineluiza.com.br/livro-a-ilha-do-tesouro/p/dj854deb0a/li/llit/"
+          ],
+          "checkedAt": "2026-12-28T21:48:24.110Z"
+        },
+        {
+          "id": "wa988d1b137d1885e",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/vlad-dracula.html",
+            "https://www.travessa.com.br/vlad-dracula-graphic-novel-volume-unico/artigo/06b423c4-c862-414c-a9fd-d9372d7a620a"
+          ],
+          "checkedAt": "2026-12-28T21:48:24.110Z"
+        },
+        {
+          "id": "we9397bb58aaef701",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/a-torre-do-elefante.html",
+            "https://www.travessa.com.br/a-torre-do-elefante-graphic-novel-volume-unico/artigo/6bf13387-7bcd-4512-9698-fc341efeaaf0"
+          ],
+          "checkedAt": "2026-12-28T21:48:24.110Z"
+        },
+        {
+          "id": "w8829d6f3601d06bc",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://pipocaenanquim.com.br/infiel.html",
+            "https://www.travessa.com.br/infiel-graphic-novel-volume-unico/artigo/54d0b591-fb55-4f3b-ba19-bbcfdcc30593"
+          ],
+          "checkedAt": "2026-12-28T21:48:24.110Z"
+        },
+        {
+          "id": "w7db39b6bafe49534",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://www.travessa.com.br/delta-de-venus-historias-eroticas/artigo/b694cdc6-5eed-4b94-96a9-4a3954cb2ba5",
+            "https://www.livrariadavila.com.br/7368-delta-de-venus/p"
+          ],
+          "checkedAt": "2026-12-28T21:48:24.110Z"
         }
       ]
     },

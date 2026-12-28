@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.0.3
+# Phantasmagoria · 9.0.4
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -22,8 +22,10 @@
 - Atualize versão e documentação. Teste regressões antes de publicar. Para imagens use `tools/testar-820-assets.cjs`, `tools/testar-820-interface.cjs` e `tools/testar-822-diagnostico.cjs` com a versão instalada de `main.js` e dados sintéticos. Confira os pedidos com `tools/testar-822-pedido.cjs`.
 - Para otimização de imagens, rode também `tools/testar-830-imagens.cjs`, `tools/testar-831-imagens.cjs` e `tools/testar-831-sistema.cjs` com o núcleo e o CSS. Respeite os limites de resolução da 8.3.1, a recuperação e a proteção contra recompressão. Para mudanças no Sync, execute também os testes de integração, exportação, datas, Registro Rápido e interface descritos na [auditoria da 8.2.1](GITHUB-SYNC.md#auditoria-de-integração--821).
 
-- **Curadoria diária:** leia [CURADORIA.md](CURADORIA.md) para pesquisar e publicar somente `curation/daily.json` e `curation/observations.json` no mesmo repositório. Não modifique `sync/`, afinidades derivadas nem links cadastrados nesta operação. Para mudanças de Curadoria, execute `tools/testar-900-curadoria.cjs` além dos testes de Sync e interface.
+- **Curadoria diária:** leia [CURADORIA.md](CURADORIA.md) para pesquisar e publicar somente `curation/daily.json`, `curation/observations.json` e, com evidência independente de alteração de raridade, `curation/rarity.json` no mesmo repositório. Não modifique `sync/`, afinidades derivadas nem links cadastrados nesta operação. Para mudanças de Curadoria, execute `tools/testar-900-curadoria.cjs` além dos testes de Sync e interface.
 
 - Para alterações de hover de temas ou do limite local da Curadoria, execute também `tools/testar-902-hover-preco.cjs`. Preserve a paleta, a animação de capas e o tooltip único.
 
 - Para mudanças de confiança, links equivalentes, preço/motivo e ordem das abas, execute também `tools/testar-903-curadoria.cjs`. Antes de publicar a curadoria, verifique e registre a comparação com o destino de compra padrão; não aceite lojas fora da lista aprovada.
+
+- **Raridade mensal e cobertura diária:** siga [CURADORIA.md](CURADORIA.md), classifique apenas edições exatas com evidência forte, use `curation/rarity.json` e nunca trate baixa afinidade como motivo para excluir da fila. A rotina diária tem por meta verificar 100% dos IDs elegíveis, com contagem real por perfil e indicação explícita das lacunas. Para mudanças no filtro e no protocolo de raridade, execute `tools/testar-904-raridade.cjs`.

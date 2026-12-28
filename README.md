@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **9.0.3** chega pelo atualizador da **9.0.2**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.0** chega pelo atualizador da **9.0.5**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.0 · 28/12/2026 — Cobertura da Curadoria
+
+- A rotina externa persiste o progresso por perfil e edição e retoma pendências em lotes. Consulte [CURADORIA.md](CURADORIA.md).
+- Em Sistema → Diagnóstico, confira quantos itens foram verificados do total elegível em cada perfil. As linhas de Curadoria diária (modo Inteligente) e Raridade usam as datas dos últimos lotes sincronizados, no horário de São Paulo. Dados anteriores, expirados e leituras com falha ficam sinalizados. A tela usa o cache do Sync, sem novas pesquisas no aparelho.
+- Teste sintético com `node tools/testar-910-cobertura.cjs main.js`.
 
 ## 9.0.3 · 28/12/2026 — Curadoria e navegação
 

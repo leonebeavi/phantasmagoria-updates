@@ -1,0 +1,225 @@
+'use strict'
+
+// Regras determinísticas depois da avaliação da edição e das páginas pelo Flick.
+// Domínios do cliente 9.0.3. Os aliases abaixo representam a mesma origem.
+const stores = [
+  'amazon.com.br', 'mercadolivre.com.br', 'estantevirtual.com.br', 'shopee.com.br',
+  'magazineluiza.com.br', 'rihappy.com.br', 'lego.com', 'lego.com.br', 'store.steampowered.com',
+  'gog.com', 'store.playstation.com', 'xbox.com', 'nintendo.com', 'store.epicgames.com',
+  'nuuvem.com', 'pipocaenanquim.com.br', 'darksidebooks.com.br', 'panini.com.br',
+  'editorajbc.com.br', 'jbc.com.br', 'lojanewpop.com.br', 'newpop.com.br', 'devir.com.br',
+  'comix.com.br', 'travessa.com.br', 'livrariadavila.com.br'
+]
+const marketplace = new Set(['amazon.com.br', 'mercadolivre.com.br', 'estantevirtual.com.br', 'shopee.com.br', 'magazineluiza.com.br'])
+const aliases = new Map([['editorajbc.com.br', 'jbc.com.br'], ['lojanewpop.com.br', 'newpop.com.br'], ['lego.com.br', 'lego.com']])
+const official = new Set(['lego.com', 'store.steampowered.com', 'gog.com', 'store.playstation.com', 'xbox.com',
+  'nintendo.com', 'store.epicgames.com', 'pipocaenanquim.com.br', 'darksidebooks.com.br', 'panini.com.br',
+  'jbc.com.br', 'newpop.com.br', 'devir.com.br'])
+const stamp = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' })
+const day = t => stamp.format(new Date(t))
+const hour = 3600000
+const money = x => Number.isSafeInteger(x) && x >= 0 && x <= 100000000
+const optionalMoney = x => x === undefined || money(x)
+const editionCondition = x => ['new', 'used'].includes(x)
+const name = x => typeof x === 'string' && /^[^<>\x00-\x1f\x7f]{1,80}$/u.test(x) && x === x.trim() && !/https?:|@|github_pat_|gh[pousr]_/i.test(x)
+const has = (o, k) => Object.hasOwn(o, k)
+const object = o => !!o && typeof o === 'object' && !Array.isArray(o)
+const list = (a, min = 1, max = 8) => Array.isArray(a) && a.length >= min && a.length <= max
+function check(ok, why) {
+  if (!ok) throw new Error('Curadoria 9.1 · ' + why)
+}
+function fields(o, required, optional = []) {
+  check(object(o) && required.every(k => has(o, k)) &&
+    Object.keys(o).every(k => required.includes(k) || optional.includes(k)), 'campos ausentes ou desconhecidos')
+}
+function time(s) {
+  check(typeof s === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(s) &&
+    Number.isFinite(Date.parse(s)) && new Date(s).toISOString() === (s.includes('.') ? s : s.slice(0, -1) + '.000Z'), 'data UTC inválida')
+  return Date.parse(s)
+}
+function source(url, allowExternal = false) {
+  check(typeof url === 'string' && url.length <= 2048 && /^https:\/\//.test(url) && !/[\s<>#\\]/.test(url), 'URL não pública')
+  const u = new URL(url)
+  const host = u.hostname
+  const path = decodeURIComponent(u.pathname)
+  check(!u.username && !u.password && !u.port && /^[a-z\d.-]+\.[a-z]{2,}$/i.test(host) &&
+    !/(?:^|\.)(?:localhost|local|internal|invalid|test)$/.test(host) &&
+    path.replace(/\//g, '') && !/\.(?:jpe?g|png|webp|gif|svg|avif)(?:$|\/)/i.test(path) &&
+    !/(?:^|\/)(?:s|search|pesquisa|busca|buscar|resultados|catalogsearch|login|checkout|perfil|carrinho|cart|account|wishlist)(?:\/|$)/i.test(path) &&
+    !/(?:^|\.)(?:lista|busca|search|images?)\./.test(host) &&
+    !/(?:github_pat_|gh[pousr]_|[\x00-\x1f<>])/.test(decodeURIComponent(url)) &&
+    ![...u.searchParams.keys()].some(k => /token|secret|password|credential|signature|session|authorization|api.?key|email|user.?id|^utm_|^(?:q|query|busca|search|keyword|tag|ref|gclid|fbclid|auth|key)$/i.test(k)),
+  'use uma página comercial específica, sem credencial, busca, imagem ou rastreamento')
+  const domain = stores.find(d => host === d || host.endsWith('.' + d))
+  check(domain || allowExternal, 'domínio não aprovado')
+  return aliases.get(domain) || domain || host.replace(/^www\./, '')
+}
+function matchEdition(item, url, domain) {
+  const u = new URL(url)
+  const ids = item.identifiers || {}
+  if (domain === 'store.steampowered.com') {
+    const app = u.pathname.match(/^\/app\/(\d+)(?:\/|$)/)?.[1]
+    check(app && (!ids.steamAppId || app === String(ids.steamAppId)) &&
+      (!u.searchParams.has('cc') || u.searchParams.get('cc').toLowerCase() === 'br'), 'Steam App ID ou região divergente')
+  }
+  if (domain === 'amazon.com.br') {
+    const asin = s => s.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([a-z0-9]{10})(?:[/?]|$)/i)?.[1].toUpperCase()
+    const code = asin(u.pathname)
+    const known = (item.defaults || []).filter(s => /^https:\/\/(?:www\.)?amazon\.com\.br\//i.test(s)).map(asin).filter(Boolean)
+    if (ids.asin) known.push(ids.asin.toUpperCase())
+    check(code && (!known.length || known.includes(code)), 'ASIN ausente ou divergente')
+  }
+}
+function evidenceFor(item, d, daily) {
+  check(list(d.evidence, 1, 64), 'faltam evidências individuais')
+  const byURL = new Map()
+  for (const e of d.evidence) {
+    fields(e, ['url', 'signal', 'exact'], ['official', 'sellerVerified', 'retailStock', 'goodCondition', 'monitor', 'specialPreorder'])
+    const ext = daily && (item.defaults.includes(e.url) || d.defaultChecks?.some(c => c?.source === e.url && e.monitor === true))
+    const domain = source(e.url, ext)
+    if (!e.monitor) matchEdition(item, e.url, domain)
+    check(!byURL.has(e.url) && e.exact === true &&
+      ['normal', 'restricted', 'outOfPrint', 'discontinued', 'available', 'unavailable'].includes(e.signal), 'edição incerta, evidência duplicada ou sinal inválido')
+    for (const k of ['official', 'sellerVerified', 'retailStock', 'goodCondition', 'monitor', 'specialPreorder']) {
+      if (has(e, k)) check(e[k] === true, 'confirmação inválida')
+    }
+    if (e.monitor) check(ext && !e.official && d.defaultChecks.some(c => c.source === e.url && c.url !== e.url && c.status !== 'unknown'), 'monitor sem comparação')
+    if (e.official) check(official.has(domain), 'origem não oficial')
+    if (['outOfPrint', 'discontinued'].includes(e.signal)) check(e.official, 'falta declaração oficial')
+    if (!e.monitor && marketplace.has(domain) && e.signal !== 'unavailable') check(e.sellerVerified, 'procedência ou vendedor não verificado')
+    if (e.signal === 'normal') {
+      check(!e.specialPreorder && !e.goodCondition && !e.monitor, 'pré-venda, usado ou monitor não comprovam distribuição regular')
+      if (marketplace.has(domain)) check(e.retailStock, 'anúncio isolado não comprova estoque regular de varejo')
+    }
+    byURL.set(e.url, { ...e, domain })
+  }
+  return byURL
+}
+function scarcity(evidence, reason) {
+  check(!evidence.some(e => e.signal === 'normal' || e.monitor), 'circulação normal ou fonte indireta')
+  const notices = evidence.filter(e => e.official && ['outOfPrint', 'discontinued'].includes(e.signal))
+  if (reason === 'outOfPrint' || reason === 'discontinued') {
+    check(notices.some(e => e.signal === reason), 'motivo sem declaração oficial correspondente')
+  } else {
+    const groups = new Set(evidence.filter(e => e.signal === 'restricted').map(e => e.domain))
+    check(notices.length || groups.size >= 2, 'restrição sem duas origens independentes')
+  }
+}
+function rarity(d, sources) {
+  const es = [...sources.values()]
+  if (d.verdict === 'common') {
+    check(!has(d, 'row') && es.some(e => e.signal === 'normal') &&
+      !es.some(e => ['restricted', 'outOfPrint', 'discontinued'].includes(e.signal)), 'circulação regular não demonstrada ou contraditória')
+    return
+  }
+  check(d.verdict === 'rare', 'classificação de raridade inválida')
+  const r = d.row
+  fields(r, ['id', 'reason', 'checkedAt', 'sources'])
+  check(r.id === d.id && r.checkedAt === d.checkedAt && list(r.sources) && new Set(r.sources).size === r.sources.length &&
+    r.sources.every(url => sources.has(url)) && ['outOfPrint', 'limitedAvailability', 'discontinued', 'limitedEdition', 'importScarcity'].includes(r.reason),
+  'linha de raridade inválida')
+  check(!es.some(e => e.signal === 'normal'), 'circulação ampla contradiz raridade')
+  scarcity(r.sources.map(url => sources.get(url)), r.reason)
+}
+function daily(item, d, sources, at) {
+  const fresh = s => time(s) <= at && day(s) === day(at)
+  const observed = new Map()
+  const defaults = new Map()
+  const expected = new Set(item.defaults)
+  check(Array.isArray(d.defaultChecks) && d.defaultChecks.length === expected.size && list(d.observations, 1, 64), 'padrões ou observações ausentes')
+  for (const c of d.defaultChecks) {
+    fields(c, ['url', 'status', 'checkedAt'], ['price', 'condition', 'source'])
+    const domain = source(c.url, true)
+    check(expected.has(c.url) && !defaults.has(c.url) && fresh(c.checkedAt) &&
+      ['available', 'unavailable', 'unknown'].includes(c.status), 'padrão omitido, repetido ou desatualizado')
+    defaults.set(c.url, c)
+    if (c.status === 'unknown') {
+      check(!has(c, 'price') && !has(c, 'condition') && !has(c, 'source'), 'lacuna com informação não confirmada')
+      continue
+    }
+    matchEdition(item, c.url, domain)
+    const e = sources.get(c.source ?? c.url)
+    check(e && (!has(c, 'source') || e.monitor) && (c.status === 'available'
+      ? ['normal', 'available'].includes(e.signal) && money(c.price) && editionCondition(c.condition)
+      : e.signal === 'unavailable' && !has(c, 'price') && (!has(c, 'condition') || editionCondition(c.condition))), 'comparação sem evidência compatível')
+  }
+  for (const o of d.observations) {
+    fields(o, ['url', 'store', 'available', 'checkedAt'], ['condition', 'price', 'shipping'])
+    const c = defaults.get(o.url)
+    const e = sources.get(c?.source || o.url)
+    check(e && !observed.has(o.url) && name(o.store) && fresh(o.checkedAt), 'observação ausente, duplicada ou inválida')
+    if (o.available === true) {
+      check(['normal', 'available'].includes(e.signal) && money(o.price) && optionalMoney(o.shipping) && editionCondition(o.condition), 'preço, condição ou estoque não verificado')
+    } else {
+      check(o.available === false && e.signal === 'unavailable' && !has(o, 'price') && !has(o, 'shipping') &&
+        (!has(o, 'condition') || editionCondition(o.condition)), 'indisponibilidade não confirmada')
+    }
+    if (c) check(c.status === (o.available ? 'available' : 'unavailable') && c.price === o.price &&
+      (!c.condition || c.condition === o.condition), 'observação diverge do padrão')
+    observed.set(o.url, o)
+  }
+  if (!has(d, 'row')) return
+  const r = d.row
+  fields(r, ['id', 'reason', 'opportunity', 'exceptional', 'offers'])
+  check(r.id === d.id && ['deal', 'lowPrice', 'rare', 'restock', 'preorder', 'used'].includes(r.reason) && list(r.offers) &&
+    typeof r.exceptional === 'boolean' && Number.isInteger(r.opportunity) && r.opportunity >= 0 && r.opportunity <= 100 &&
+    d.termsMatched === true, 'oferta, prioridade ou equivalência de pagamento inválida')
+  const current = [...observed.values(), ...defaults.values()]
+  const history = (item.history || []).filter(o => o.profile === d.profile && o.id === d.id && Date.parse(o.checkedAt) < at &&
+    Date.parse(o.checkedAt) >= at - 90 * 24 * hour)
+  const seen = new Set()
+  for (const a of r.offers) {
+    fields(a, ['store', 'url', 'price', 'condition', 'checkedAt'], ['shipping', 'referencePrice', 'referenceKind'])
+    source(a.url)
+    const o = observed.get(a.url)
+    const e = sources.get(a.url)
+    check(o?.available && !seen.has(a.url) && e && !e.monitor && !defaults.get(a.url)?.source &&
+      ['store', 'price', 'shipping', 'condition', 'checkedAt'].every(k => a[k] === o[k]), 'destino sem estoque direto ou divergente')
+    seen.add(a.url)
+    check(a.condition !== 'used' || e.goodCondition, 'estado de conservação não confirmado')
+    if (r.reason === 'used') check(a.condition === 'used', 'condição incompatível')
+    if (r.reason === 'rare') scarcity([...sources.values()].filter(x => !x.monitor && stores.includes(x.domain)))
+    if (r.reason === 'restock') check(history.some(h => h.available === false && h.url === a.url) ||
+      [...sources.values()].some(x => x.official && ['restricted', 'unavailable', 'outOfPrint', 'discontinued'].includes(x.signal)), 'reposição sem referência')
+    if (r.reason === 'preorder') check(e.specialPreorder && [...sources.values()].some(x => x.official && x.specialPreorder), 'pré-venda especial não confirmada')
+    for (const c of defaults.values()) {
+      if (c.status === 'unknown') check(['rare', 'restock', 'preorder'].includes(r.reason), 'preço sem comparação integral')
+      if (c.status !== 'available' || c.condition !== a.condition) continue
+      const shipping = observed.get(c.url)?.shipping
+      const both = money(shipping) && money(a.shipping)
+      check(a.price + (both ? a.shipping : 0) <= c.price + (both ? shipping : 0), 'padrão equivalente mais barato')
+    }
+    if (has(a, 'referencePrice')) {
+      const past = a.referenceKind === 'observed'
+      check((past || a.referenceKind === 'verifiedComparison') && money(a.referencePrice) && a.referencePrice > a.price &&
+        (past ? history : current).some(x => (past ? x.available === true : x.url !== a.url) &&
+          x.condition === a.condition && x.price === a.referencePrice), 'referência não comprovada')
+    } else {
+      check(!has(a, 'referenceKind') && !['deal', 'lowPrice'].includes(r.reason), 'oferta de preço sem referência verificável')
+    }
+  }
+}
+function validate(item, d, kind, now) {
+  const base = ['profile', 'id', 'identity', 'status', 'checkedAt']
+  check(['rarity', 'daily'].includes(kind) && object(item) && object(d) && ['me', 'partner'].includes(item.profile) &&
+    typeof item.id === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(item.id) && !['__proto__', 'constructor', 'prototype'].includes(item.id) &&
+    typeof item.identity === 'string' && item.identity && ['id', 'profile', 'identity'].every(k => item[k] === d[k]), 'perfil, ID ou edição divergente')
+  const at = time(d.checkedAt)
+  const clock = time(now)
+  check(at <= clock && clock - at <= 36 * hour && (kind !== 'daily' || day(at) === day(clock)), 'marcação futura ou fora do ciclo')
+  if (d.status !== 'verified') {
+    fields(d, base)
+    check(['blocked', 'notFound', 'inconclusive'].includes(d.status), 'estado inválido')
+    return d
+  }
+  if (kind === 'rarity') {
+    fields(d, [...base, 'verdict', 'evidence'], ['row'])
+    rarity(d, evidenceFor(item, d, false))
+  } else {
+    fields(d, [...base, 'defaultChecks', 'observations', 'evidence'], ['row', 'termsMatched'])
+    check(Array.isArray(item.defaults) && Array.isArray(d.defaultChecks) && (!has(d, 'termsMatched') || d.termsMatched === true), 'padrões inválidos')
+    daily(item, d, evidenceFor(item, d, true), at)
+  }
+  return d
+}
+module.exports = { validate }

@@ -1,0 +1,33 @@
+# Avaliação do Flick · Curadoria 9.1
+
+Envie ao motor um array JSON de decisões. Cada objeto começa pelos campos `profile`, `id` e `identity` **copiados da fila**, `status` e `checkedAt` (instante real UTC ISO 8601 da análise). Não publique estes exemplos sintéticos.
+
+Se a tentativa não resolver o caso, use **somente** esses cinco campos, com `blocked` para acesso impedido, `notFound` para ausência de correspondência exata ou `inconclusive` para evidências insuficientes ou conflitantes. Uma busca vazia não comprova falta de estoque.
+
+## Decisões verificadas
+
+Para `status:"verified"`, acrescente `evidence`, uma lista de objetos `{url,exact:true,signal}`. Cada URL HTTPS corresponde à página específica examinada, sem busca, rastreadores, imagem ou credenciais. Verifique de fato os dados da edição, idioma, ISBN/ASIN, volume, código ou plataforma. Marque `sellerVerified:true` quando confirmar vendedor, reputação, procedência e originalidade em marketplace. Uma oferta usada exige também `goodCondition:true` após verificar a conservação. Os campos booleanos são atestados do Flick. O validador confere a consistência da decisão sem visitar páginas.
+
+### Raridade
+
+Considere a circulação da **edição exata**. Compare variedade de vendedores independentes, estoque comprável novo, distribuição oficial e sinais de descontinuação. Preço alto, edição limitada, importação, pré-venda ou um exemplar avulso não bastam para decidir. Consolide anúncios repetidos do mesmo vendedor e desconsidere meras variações de domínio como confirmação independente. Para jogos digitais, exija um impedimento real de distribuição, como retirada oficial.
+
+- Use `verdict:"common"` sem `row` se houver circulação normal demonstrada por `signal:"normal"`. Reserve esse sinal para distribuição regular com estoque verificável, por exemplo loja da editora vendendo a edição ou Steam oferecendo o jogo para compra no Brasil. Um sebo isolado ou anúncio de terceiro em marketplace não demonstra distribuição regular. Em Amazon, Mercado Livre, Estante Virtual, Shopee e Magalu, `normal` exige também `sellerVerified:true` e `retailStock:true`, este último certificando estoque regular novo direto da loja, editora ou fabricante. Se só houver anúncios de terceiros, busque comprovação em outro canal.
+- Use `verdict:"rare"` e uma `row` do protocolo de raridade /1. Exija declaração oficial explícita com `official:true` e sinal `outOfPrint` ou `discontinued`, ou ao menos duas fontes comerciais independentes com `restricted` por evidência concreta de circulação restrita. Uma loja sem estoque não é automaticamente uma fonte de restrição. Os motivos específicos de retirada exigem a declaração correspondente. Os demais motivos possíveis são `limitedAvailability`, `limitedEdition` e `importScarcity`. Liste na linha as fontes comprobatórias e repita o horário da decisão. Se as evidências de distribuição atual contradisserem a escassez, investigue antes de decidir.
+
+```json
+[{"profile":"me","id":"wExemplo","identity":"identidadeDaFila","status":"verified","checkedAt":"2026-12-28T15:00:00Z","verdict":"rare","evidence":[{"url":"https://panini.com.br/exemplo.html","exact":true,"signal":"outOfPrint","official":true}],"row":{"id":"wExemplo","reason":"outOfPrint","checkedAt":"2026-12-28T15:00:00Z","sources":["https://panini.com.br/exemplo.html"]}}]
+```
+
+### Diária
+
+Use horários do dia corrente em São Paulo. Acrescente `defaultChecks` e `observations` conforme CURADORIA.md, sem repetir ID ou perfil nas observações. Todos os preços e fretes são em centavos de BRL.
+
+- Registre uma comparação por URL de `defaults` (array vazio se não houver). Use `status:"available"` com preço e condição `new` ou `used`, `unavailable` com falta de estoque comprovada, ou `unknown` sem preço/condição para lacunas. Cada verificação tem `url` e `checkedAt`. Para monitor confiável atualizado no dia, indique a URL específica em `source` e inclua essa fonte em `evidence` com `monitor:true`. Não a ofereça como destino de compra.
+- Exija pelo menos uma observação comprovada. Use `signal:"available"` (ou `normal`) com estoque, preço e condição, ou `signal:"unavailable"` quando a página confirmar que ficou indisponível. Registre apenas fatos. Um preço comum ou indisponibilidade confirmada permite verificação **sem** indicar uma oportunidade.
+- Somente para uma oportunidade genuína, acrescente `termsMatched:true` após comparar formas de pagamento equivalentes e `row` do protocolo diário /1, com as ofertas ordenadas. Cada destino exige observação direta idêntica. Descarte a alternativa se um padrão equivalente for mais barato, considerando frete quando confirmado em ambos. Para `deal` e `lowPrice`, use `referencePrice` com `referenceKind` igual a `observed` (histórico real) ou `verifiedComparison` (outra URL comparável nesta rodada). Nunca publique oferta de preço ou usado com padrão desconhecido.
+- `rare` exige os mesmos indícios de raridade da auditoria. `restock` exige indisponibilidade anterior do destino ou confirmação oficial independente de restrição. `preorder` exige `specialPreorder:true` tanto para a oferta quanto para a evidência oficial que comprova sua relevância, marcada com `official:true`. Omitir preço de referência sem comparação comprovada.
+
+```json
+[{"profile":"me","id":"wExemplo","identity":"identidadeDaFila","status":"verified","checkedAt":"2026-12-28T15:00:00Z","evidence":[{"url":"https://panini.com.br/exemplo.html","exact":true,"signal":"available"}],"defaultChecks":[{"url":"https://panini.com.br/exemplo.html","checkedAt":"2026-12-28T15:00:00Z","status":"available","price":4200,"condition":"new"}],"observations":[{"url":"https://panini.com.br/exemplo.html","store":"Panini","checkedAt":"2026-12-28T15:00:00Z","available":true,"price":4200,"condition":"new"}]}]
+```

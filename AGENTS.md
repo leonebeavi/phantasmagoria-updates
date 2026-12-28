@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.0.5
+# Phantasmagoria · 9.1.0
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -22,7 +22,7 @@
 - Atualize versão e documentação. Teste regressões antes de publicar. Para imagens use `tools/testar-820-assets.cjs`, `tools/testar-820-interface.cjs` e `tools/testar-822-diagnostico.cjs` com a versão instalada de `main.js` e dados sintéticos. Confira os pedidos com `tools/testar-822-pedido.cjs`.
 - Para otimização de imagens, rode também `tools/testar-830-imagens.cjs`, `tools/testar-831-imagens.cjs` e `tools/testar-831-sistema.cjs` com o núcleo e o CSS. Respeite os limites de resolução da 8.3.1, a recuperação e a proteção contra recompressão. Para mudanças no Sync, execute também os testes de integração, exportação, datas, Registro Rápido e interface descritos na [auditoria da 8.2.1](GITHUB-SYNC.md#auditoria-de-integração--821).
 
-- **Curadoria diária:** leia [CURADORIA.md](CURADORIA.md) para pesquisar e publicar somente `curation/daily.json`, `curation/observations.json` e, com evidência independente de alteração de raridade, `curation/rarity.json` no mesmo repositório. Não modifique `sync/`, afinidades derivadas nem links cadastrados nesta operação. Para mudanças de Curadoria, execute `tools/testar-900-curadoria.cjs` além dos testes de Sync e interface.
+- **Curadoria diária:** leia [CURADORIA.md](CURADORIA.md) e [Retomada 9.1](tools/RETOMADA-910.md). O motor persiste `curation/queue-daily.json` e `curation/queue-rarity.json` junto das publicações pertinentes (`daily.json`, `observations.json` e, com evidência de raridade, `rarity.json`). Preserve a migração das pesquisas em andamento e os dois perfis. Publique apenas as saídas validadas. A rotina 9.0.5 já iniciada pode terminar no seu protocolo original. Não modifique `sync/`, afinidades derivadas nem links cadastrados nesta operação. Para mudanças de Curadoria, execute `tools/testar-900-curadoria.cjs` além dos testes de Sync e interface.
 
 - Para alterações de hover de temas ou do limite local da Curadoria, execute também `tools/testar-902-hover-preco.cjs`. Preserve a paleta, a animação de capas e o tooltip único.
 

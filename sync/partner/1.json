@@ -1,7 +1,7 @@
 {"columns":["$id","addedAt360","affinityRatedAt312","checked22","date","emptyHistory","owned","platinum","position","ratedAt625","rating","season","seasonPositions","seasonRatings230","status","wishlist"],"rows":[
 ["c8f4e14cc7ee45ca7",null,null,null,"2026-12-21",null,null,null,null,null,null,null,null,null,null,null],
 ["w2309e64c4dafd06f",null,null,null,"2026-12-21",null,true,null,null,null,null,null,null,null,"Pendente",false],
-["w25dff159288da4ee",null,null,null,"2026-12-21",null,true,null,null,null,null,null,null,null,"Pendente",false],
+["w25dff159288da4ee",null,null,null,"2026-12-28",null,true,null,157,null,null,null,null,null,"Em andamento",false],
 ["w2a6c6a38c4c0a057",null,null,null,"2026-12-21",null,true,false,216,1797898715240,4,null,null,null,"Concluído",false],
 ["w38a27ad32a1ce7d1",null,null,{"1":[1,2,3,4,5,6,7,8,9,10,11,12,13],"2":[1,2,3,4,5,6,7,8,9,10,11,12]},"2026-03-29",null,false,false,12,1797878655439,3.5,2,{"1":13,"2":12},{"1":3.5,"2":3.5},"Concluído",false],
 ["w40cdf824797d05c1",null,null,null,"2017-07-14",null,true,null,200,1798036188459,4,null,null,null,"Concluído",false],

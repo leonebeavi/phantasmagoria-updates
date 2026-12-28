@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.4** chega pelo atualizador da **9.1.3**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.5** chega pelo atualizador da **9.1.4**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.5 · 28/12/2026 — Curadoria por coleção
+
+Em toda a Curadoria, por perfil e série, selecione o volume 1 se nada estiver adquirido. Com volumes adquiridos, inclua todas as lacunas anteriores ao maior e o volume imediatamente seguinte. Entre 1, 3 e 7 adquiridos, entram 2, 4, 5, 6 e 8. Nunca pule para volumes seguintes por falta de oferta. Admita também volumes com raridade comprovada vigente. Preserve os requisitos de desejo e não aquisição, trate coleções independentes individualmente e audite todos os volumes na raridade. Apenas no Início, após aplicar preferências, mostre o LEGO mais barato e a Figure mais barata, além de todos os raros elegíveis, sem duplicar itens.
+
+Use Amazon Brasil, Mercado Livre, Shopee e Estante Virtual. Pesquise fora dessas lojas só diante de indícios de raridade excepcional, apenas como fonte complementar. Nunca ofereça links externos, inclusive Magalu ou Ri Happy. Mantenha os registros históricos e os links cadastrados. Confirme vendedor, reputação, procedência, condição e edição. Em jogos, a única loja digital é Steam. Havendo Steam, use apenas a Steam. Para títulos sem Steam, procure mídia física para a plataforma correta, priorizando Amazon e Mercado Livre. Desconsidere jogos muito antigos mais acessíveis por emulação, com análise individual e sem corte automático por ano. Para decisões diárias de jogos em mídia física, confirme disco ou cartucho original e inclua physical=true. Exclua códigos, contas e aluguéis. O menu de compra mostra o preço da Curadoria uma vez por destino Steam.
 
 ## 9.1.4 · 28/12/2026 — Preços em Recomendado
 

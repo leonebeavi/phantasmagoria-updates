@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.1.4
+# Phantasmagoria · 9.1.5
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -31,3 +31,11 @@
 - **Raridade mensal e cobertura diária:** siga [CURADORIA.md](CURADORIA.md), classifique apenas edições exatas com evidência forte, use `curation/rarity.json` e nunca trate baixa afinidade como motivo para excluir da fila. A rotina diária tem por meta verificar 100% dos IDs elegíveis, com contagem real por perfil e indicação explícita das lacunas. Para mudanças no filtro e no protocolo de raridade, execute `tools/testar-904-raridade.cjs`.
 
 - Para mudanças nos cards e filtros de Recomendado, execute `node tools/testar-911-recomendado.cjs main.js` com Chromium e Playwright.
+
+## Regras globais de Curadoria 9.1.5
+
+Em toda a Curadoria, por perfil e série, selecione o volume 1 se nada estiver adquirido. Com volumes adquiridos, inclua todas as lacunas anteriores ao maior e o volume imediatamente seguinte. Entre 1, 3 e 7 adquiridos, entram 2, 4, 5, 6 e 8. Nunca pule para volumes seguintes por falta de oferta. Admita também volumes com raridade comprovada vigente. Preserve os requisitos de desejo e não aquisição, trate coleções independentes individualmente e audite todos os volumes na raridade. Apenas no Início, após aplicar preferências, mostre o LEGO mais barato e a Figure mais barata, além de todos os raros elegíveis, sem duplicar itens.
+
+Use Amazon Brasil, Mercado Livre, Shopee e Estante Virtual. Pesquise fora dessas lojas só diante de indícios de raridade excepcional, apenas como fonte complementar. Nunca ofereça links externos, inclusive Magalu ou Ri Happy. Mantenha os registros históricos e os links cadastrados. Confirme vendedor, reputação, procedência, condição e edição. Em jogos, a única loja digital é Steam. Havendo Steam, use apenas a Steam. Para títulos sem Steam, procure mídia física para a plataforma correta, priorizando Amazon e Mercado Livre. Desconsidere jogos muito antigos mais acessíveis por emulação, com análise individual e sem corte automático por ano. Para decisões diárias de jogos em mídia física, confirme disco ou cartucho original e inclua physical=true. Exclua códigos, contas e aluguéis.
+
+Execute também `node tools/testar-915-curadoria.cjs main.js`.

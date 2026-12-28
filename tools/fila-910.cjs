@@ -123,6 +123,7 @@ function collectionInfo(profile,person,works,collections) {
   for(const info of out.values()) {
     const volumes=[...info.wanted].sort((a,b)=>a-b)
     info.next=volumes.find(v=>!info.volumes.get(v))
+    info.maxOwned=Math.max(0,...Array.from(info.volumes).filter(([,owned])=>owned).map(([v])=>v))
   }
   return out
 }
@@ -205,10 +206,11 @@ async function buildQueue(read,options={}) {
       const rank=prediction?.rank
       const serial=group?.wanted.has(Number(w.volume))&&/^\d+$/.test(w.volume)
       const next=serial&&Number(w.volume)===group.next
+      if(options.daily&&serial&&!rare.has(id)&&(group.volumes.get(Number(w.volume))||Number(w.volume)>group.maxOwned+1))continue
       const seriesPriority=serial?(exceptional(rare.get(id))?3:next?2:group.volumes.get(Number(w.volume))?0:1):0
       const priority=(rare.has(id)&&(!serial||seriesPriority>=2)?1000:0)+(x.favorite?200:0)+(next?150:0)+(group?.owned?40:0)+
         (Number.isFinite(rank)&&!['LEGO','Figures'].includes(w.format)?Math.round(100*rank):0)
-      queue.push({profile,id,identity,priority,...(serial?{seriesKey:w.collection,seriesPriority}:{}),media:w.format,title:w.title,identifiers,defaults:defaults(w),
+      queue.push({profile,id,identity,priority,...(serial?{seriesKey:w.collection,seriesPriority}:{}),media:w.format,title:w.title,identifiers,defaults:options.daily?defaults(w).filter(url=>require('./evidencias-910.cjs').allowed915({media:w.format,identifiers},url)):defaults(w),
         ...(w.subtitle?{subtitle:w.subtitle}:{}),...(w.original?{original:w.original}:{}),
         ...(group?{collection:group.title}:{}),...(w.release?{release:w.release}:{}),...(w.releaseStatus?{releaseStatus:w.releaseStatus}:{})})
     }

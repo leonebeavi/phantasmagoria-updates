@@ -199,6 +199,15 @@ function daily(item, d, sources, at) {
     }
   }
 }
+function allowed915(item,url){
+  try{
+    const u=new URL(url), h=u.hostname, ids=item.identifiers||{}
+    if(u.protocol!=='https:')return false
+    if(h==='store.steampowered.com')return item.media==='Jogo'&&/^\/app\/[1-9]\d*(?:\/|$)/.test(u.pathname)
+    if(item.media==='Jogo'&&(ids.steamAppId||/\bsteam\b/i.test([ids.platform,ids.platforms].join(' '))||item.defaults?.some(x=>x.startsWith('https://store.steampowered.com/app/'))))return false
+    return ['amazon.com.br','mercadolivre.com.br','shopee.com.br','estantevirtual.com.br'].some(d=>h===d||h.endsWith('.'+d))
+  }catch{return false}
+}
 function validate(item, d, kind, now) {
   const base = ['profile', 'id', 'identity', 'status', 'checkedAt']
   check(['rarity', 'daily'].includes(kind) && object(item) && object(d) && ['me', 'partner'].includes(item.profile) &&
@@ -216,10 +225,13 @@ function validate(item, d, kind, now) {
     fields(d, [...base, 'verdict', 'evidence'], ['row'])
     rarity(d, evidenceFor(item, d, false))
   } else {
-    fields(d, [...base, 'defaultChecks', 'observations', 'evidence'], ['row', 'termsMatched'])
+    const physical=item.media==='Jogo'&&d.observations?.some(o=>!o.url.startsWith('https://store.steampowered.com/'))
+    fields(d, [...base, 'defaultChecks', 'observations', 'evidence',...(physical?['physical']:[])], ['row', 'termsMatched'])
+    if(physical)check(d.physical===true,'confirme mídia física e plataforma')
+    if(item.media)check(d.observations.every(o=>allowed915(item,o.url))&&(!d.row||d.row.offers.every(o=>allowed915(item,o.url))),'destino fora das lojas de Curadoria')
     check(Array.isArray(item.defaults) && Array.isArray(d.defaultChecks) && (!has(d, 'termsMatched') || d.termsMatched === true), 'padrões inválidos')
     daily(item, d, evidenceFor(item, d, true), at)
   }
   return d
 }
-module.exports = { validate }
+module.exports = { validate, allowed915 }

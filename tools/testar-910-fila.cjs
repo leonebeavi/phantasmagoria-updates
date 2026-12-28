@@ -51,23 +51,52 @@ const run=(change,options)=>buildQueue(read(fixture(change)),{now,...options})
 const get=(rows,id)=>rows.find(x=>x.id===id)
 async function main(){
   const q=await run()
-  assert.equal(q.length,5)
+  assert.equal(q.length,4)
   assert.equal(q[0].id,'next')
   assert.deepEqual(get(q,'next').defaults,['https://www.amazon.com.br/dp/0000000000','https://test.invalid/livro/2'])
   assert.equal(get(q,'later').defaults[0],'https://www.amazon.com.br/dp/B00000000A')
   assert.equal(get(q,'later').releaseStatus,'announced')
   assert.equal(get(q,'next').identifiers.editionId,'e2')
   assert.equal(get(q,'toy').priority,0)
-  assert.deepEqual(get(q,'film').defaults,['https://test.invalid/filme'])
+  assert.equal(get(q,'film'),undefined)
+  const links=await run(d=>{ d.works.film.format='Quadrinho' })
+  assert.deepEqual(get(links,'film').defaults,['https://test.invalid/filme'])
+  for(const profile of ['me','partner']) for(const format of ['Anime','Série','Filme']){
+    const mixed=await run(d=>{
+      d.works.video={owner:profile,title:'Vídeo de teste',format}
+      d[profile].video={wishlist:true,favorite:true}
+    },{rarity:{profiles:{[profile]:{rows:[{id:'video',checkedAt:now}]}}}})
+    assert.deepEqual(mixed,q)
+  }
   assert.deepEqual(get(q,'game').defaults,['https://store.steampowered.com/app/123/'])
   assert.equal(get(q,'game').profile,'partner')
   assert.equal(new Set(q.map(x=>x.identity)).size,q.length)
-  const rarity={profiles:{me:{rows:[{id:'later',checkedAt:now},{id:'film',checkedAt:'2026-01-01T15:00:00Z'}]}}}
+  const rarity={profiles:{me:{rows:[{id:'later',checkedAt:now},{id:'toy',checkedAt:'2026-01-01T15:00:00Z'}]}}}
   const flagged=await run(undefined,{rarity})
-  assert.equal(flagged[0].id,'later')
-  assert.equal(get(flagged,'film').priority,get(q,'film').priority)
+  assert.equal(flagged[0].id,'next')
+  assert.equal(get(flagged,'film'),undefined)
+  assert.equal(get(flagged,'toy').priority,get(q,'toy').priority)
+  const series=async (mutate,reason,sources=[])=>{
+    const entries=await run(d=>{
+      d.works.later.volume='10'
+      d.me.later.favorite=true
+      d.affinity_me.later.rank=5
+      mutate(d)
+    },{rarity:{profiles:{me:{rows:reason?[{id:'later',reason,sources,checkedAt:now}]:[]}}}})
+    return entries.filter(x=>x.seriesKey).map(x=>x.id)
+  }
+  const plain=()=>{}, two=['https://panini.com.br/p','https://www.estantevirtual.com.br/p']
+  assert.deepEqual(await series(plain,'limitedAvailability',two),['next','later'])
+  assert.deepEqual(await series(plain,'limitedAvailability',[...two,'https://www.magazineluiza.com.br/p']),['next','later'])
+  assert.deepEqual(await series(plain,'limitedAvailability',[...two,'https://www.travessa.com.br/p']),['later','next'])
+  assert.deepEqual(await series(plain,'outOfPrint'),['later','next'])
+  assert.deepEqual(await series(d=>{d.me.owned.owned=false}),['owned','next','later'])
+  assert.deepEqual(await series(d=>{d.me.next.owned=true}),['later'])
+  assert.deepEqual(await series(d=>{d.collections.group.collectionMode='independent'}),[])
+  assert.deepEqual(await series(d=>{delete d.collections.group.collectionMode}),['next','later'])
   const adjusted=await run(d=>{d.me.later.favorite=true;d.works.later.shopLinks639=['https://test.invalid/livro/3']})
-  assert.equal(adjusted[0].id,'later')
+  assert.equal(adjusted[0].id,'next')
+  assert.ok(get(adjusted,'later').priority>get(q,'later').priority)
   assert.equal(get(q,'later').identity,get(adjusted,'later').identity)
   const switched=await run(d=>{d.works.later.edition='B';d.me.next.owned=true})
   assert.notEqual(get(q,'later').identity,get(switched,'later').identity)

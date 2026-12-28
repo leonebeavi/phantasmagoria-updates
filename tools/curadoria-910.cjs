@@ -113,6 +113,10 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
   open.sort((a,b)=>Number(b.urgent)-Number(a.urgent)||Number(!!a.e.last)-Number(!!b.e.last)||
     (a.e.last||'').localeCompare(b.e.last||'')||(a.e.previousAttempt||'').localeCompare(b.e.previousAttempt||'')||b.item.priority-a.item.priority||key(a.item).localeCompare(key(b.item)))
   carry.sort((a,b)=>Date.parse(a.e.at)-Date.parse(b.e.at)||b.item.priority-a.item.priority)
+  // Conservar a primeira passagem à frente das retentativas, inclusive nas séries.
+  const {orderSeries}=require('./fila-910.cjs')
+  orderSeries(open,x=>x.item)
+  orderSeries(carry,x=>x.item)
   const queue={schema,kind,cycle:period,sourceRevision:revision,updatedAt:now,outputHash,...(migration?{migration}:{}),...(state?.managed?{managed:true}:{}),profiles:report(entries),entries}
   return {queue,lookup,validIds,published,obs,ready:[...open,...carry].map(x=>x.item)}
 }
@@ -206,6 +210,7 @@ function apply(plan,decisions,refresh=false){
     output={schema:published.schema,generatedAt:verified?now:published.generatedAt,sourceRevision,profiles:mapProfiles(p=>{
       const {eligible,checked,complete}=queue.profiles[p]
       const list=Array.from(rows[p].values())
+      if(daily)require('./fila-910.cjs').orderSeries(list,row=>lookup.get(p+'/'+row.id))
       assert(list.length<=(daily?checked:eligible))
       if(!daily)for(const [k,e] of Object.entries(entries)){
         if(!k.startsWith(p+'/')||e.status!=='verified')continue

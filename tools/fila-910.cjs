@@ -1,4 +1,4 @@
-// Phantasmagoria 9.1 · leitor de fila para Node.js, sem dependências externas.
+// Phantasmagoria 9.1.1 · leitor de fila para Node.js, sem dependências externas.
 // read(path) deve ler JSON da mesma árvore Git verificada, fixada pelo chamador.
 // O retorno contém metadados de trabalho. Nunca publique o retorno integral.
 'use strict'
@@ -110,18 +110,53 @@ function collectionInfo(profile,person,works,collections) {
     if(!w?.collection||w.owner!==profile)continue
     const c=collections.get(w.collection)
     if(!c||c.owner!==profile)continue
-    if(!out.has(w.collection))out.set(w.collection,{owned:false,volumes:new Map(),title:c.title})
+    if(!out.has(w.collection))out.set(w.collection,{owned:false,volumes:new Map(),wanted:new Set(),title:c.title})
     const info=out.get(w.collection)
     if(x.owned)info.owned=true
-    if(c.collectionMode==='independent'||['Figures','LEGO'].includes(w.format)||!/^\d+$/.test(w.volume))continue
+    const serial=c.collectionMode==='serial'||(!c.collectionMode&&['Livro','Mangá','Quadrinho','Graphic novel'].includes(w.format))
+    if(!serial||['Figures','LEGO'].includes(w.format)||!/^\d+$/.test(w.volume))continue
     const v=Number(w.volume)
+    if(!Number.isSafeInteger(v)||v<1)continue
+    if(x.wishlist&&!x.owned)info.wanted.add(v)
     info.volumes.set(v,!!x.owned||info.volumes.get(v)||false)
   }
   for(const info of out.values()) {
-    const volumes=[...info.volumes.keys()].sort((a,b)=>a-b)
-    info.next=volumes.find(v=>!info.volumes.get(v)&&(v<=1||info.volumes.get(v-1)))
+    const volumes=[...info.wanted].sort((a,b)=>a-b)
+    info.next=volumes.find(v=>!info.volumes.get(v))
   }
   return out
+}
+// Reordena apenas as posições da mesma série, sem comparar títulos nem cruzar perfis.
+// A exceção exige retirada explícita ou restrição corroborada por três grupos distintos.
+function exceptional(row) {
+  if(!row)return false
+  if(['outOfPrint','discontinued'].includes(row.reason))return true
+  const groups=new Set()
+  for(const url of row.sources||[]) {
+    let host
+    try{host=new URL(url).hostname.replace(/^www\./,'')}catch{continue}
+    const group=['magazineluiza.com.br','estantevirtual.com.br','jbc.com.br','editorajbc.com.br','newpop.com.br','lojanewpop.com.br','lego.com.br','lego.com','amazon.com.br','mercadolivre.com.br','panini.com.br','devir.com.br','darksidebooks.com.br','pipocaenanquim.com.br','comix.com.br','travessa.com.br','livrariadavila.com.br','shopee.com.br'].find(d=>host===d||host.endsWith('.'+d))
+    if(group)groups.add(({'estantevirtual.com.br':'magazineluiza.com.br','editorajbc.com.br':'jbc.com.br','lojanewpop.com.br':'newpop.com.br','lego.com.br':'lego.com'})[group]||group)
+  }
+  return groups.size>=3
+}
+function orderSeries(rows,get=x=>x){
+  const groups=new Map()
+  rows.forEach((row,i)=>{
+    const x=get(row)
+    if(!x?.seriesKey)return
+    const key=x.profile+'/'+x.seriesKey
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key).push(i)
+  })
+  for(const indices of groups.values()){
+    const ordered=indices.map(i=>rows[i]).sort((a,b)=>{
+      const x=get(a),y=get(b)
+      return y.seriesPriority-x.seriesPriority||Number(x.identifiers.volume)-Number(y.identifiers.volume)
+    })
+    indices.forEach((idx,i)=>{rows[idx]=ordered[i]})
+  }
+  return rows
 }
 async function buildQueue(read,options={}) {
   const counts=manifest(await read('sync/manifest.json'))
@@ -143,13 +178,15 @@ async function buildQueue(read,options={}) {
   for(const profile of profiles) {
     const person=people[profile],scores=profile==='me'?a:b
     const groups=collectionInfo(profile,person,works,collections)
-    const rare=new Set((options.rarity?.profiles?.[profile]?.rows||[]).filter(x=>{
+    const rare=new Map((options.rarity?.profiles?.[profile]?.rows||[]).filter(x=>{
       const age=now-Date.parse(x.checkedAt)
       return age>=0&&age<45*86400000
-    }).map(x=>x.id))
+    }).map(x=>[x.id,x]))
     for(const id of eligible[profile]) {
       const w=works.get(id),x=person.get(id),e=editions.get(id)
       check(w?.owner===profile&&typeof w.title==='string'&&w.title.trim()&&typeof w.format==='string'&&w.format.trim(),'sync/works (vínculo do perfil)')
+      // Regra global de compra do motor 9.1.1. Não muda a lista de desejos.
+      if (['Filme','Série','Anime'].includes(w.format)) continue
       const group=groups.get(w.collection)
       check(!w.collection||group,'sync/collections (vínculo do perfil)')
       check(!e||stable(e.edition700)&&stable(e.work700),'sync/editions')
@@ -166,14 +203,16 @@ async function buildQueue(read,options={}) {
       const identity=createHash('sha256').update(JSON.stringify(key)).digest('hex')
       // rank já incorpora o interesse recente. Nunca estimar afinidade ausente.
       const rank=prediction?.rank
-      const next=group?.next!=null&&Number(w.volume)===group.next
-      const priority=(rare.has(id)?1000:0)+(x.favorite?200:0)+(next?150:0)+(group?.owned?40:0)+
+      const serial=group?.wanted.has(Number(w.volume))&&/^\d+$/.test(w.volume)
+      const next=serial&&Number(w.volume)===group.next
+      const seriesPriority=serial?(exceptional(rare.get(id))?3:next?2:group.volumes.get(Number(w.volume))?0:1):0
+      const priority=(rare.has(id)&&(!serial||seriesPriority>=2)?1000:0)+(x.favorite?200:0)+(next?150:0)+(group?.owned?40:0)+
         (Number.isFinite(rank)&&!['LEGO','Figures'].includes(w.format)?Math.round(100*rank):0)
-      queue.push({profile,id,identity,priority,media:w.format,title:w.title,identifiers,defaults:defaults(w),
+      queue.push({profile,id,identity,priority,...(serial?{seriesKey:w.collection,seriesPriority}:{}),media:w.format,title:w.title,identifiers,defaults:defaults(w),
         ...(w.subtitle?{subtitle:w.subtitle}:{}),...(w.original?{original:w.original}:{}),
         ...(group?{collection:group.title}:{}),...(w.release?{release:w.release}:{}),...(w.releaseStatus?{releaseStatus:w.releaseStatus}:{})})
     }
   }
-  return queue.sort((x,y)=>y.priority-x.priority||x.profile.localeCompare(y.profile)||x.id.localeCompare(y.id))
+  return orderSeries(queue.sort((x,y)=>y.priority-x.priority||x.profile.localeCompare(y.profile)||x.id.localeCompare(y.id)))
 }
-module.exports={buildQueue}
+module.exports={buildQueue,orderSeries}

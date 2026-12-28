@@ -1,4 +1,4 @@
-# Phantasmagoria · 8.3.1
+# Phantasmagoria · 8.3.2
 
 ## Consultas e cadastro
 

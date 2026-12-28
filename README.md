@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **8.3.1** chega pelo atualizador da **8.3.0**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.3.2** chega pelo atualizador da **8.3.1**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.3.2 · 28/12/2026 — Botões de Sistema
+
+Os botões de Sistema voltam ao formato compacto da 8.3.0, com rótulos em texto. As janelas mantêm os ícones nos títulos e as funções da 8.3.1.
 
 ## 8.3.1 · 28/12/2026 — Sistema e armazenamento
 

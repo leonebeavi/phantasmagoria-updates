@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T20:48:05.790Z",
-  "sourceRevision": "a3920b15ee22422c4627dfe163f6d2cea7a84b52",
+  "generatedAt": "2026-12-28T20:57:28.214Z",
+  "sourceRevision": "0717b3116a2584ea69f8256e086d4e06b61d1c67",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 278,
+      "checked": 305,
       "complete": false,
       "rows": [
         {
@@ -189,6 +189,51 @@
             "https://www.lego.com/en-au/product/cherry-blossoms-40725",
             "https://www.lego.com.br/40725-lego-flores-de-cerejeira/p",
             "https://www.magazineluiza.com.br/lego-iconic-flores-de-cerejeira-40725-438-pecas/p/238040800/br/mleg/?seller_id=magazineluiza"
+          ]
+        },
+        {
+          "id": "wb1a77a107cabf02e",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:57:10.440Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/evangelho-de-sangue-79/p",
+            "https://www.estantevirtual.com.br/livro/evangelho-de-sangue-06D-1822-000-BK"
+          ]
+        },
+        {
+          "id": "w1e40fdec18f8c3ae",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:57:10.440Z",
+          "sources": [
+            "https://www.estantevirtual.com.br/livro/o-grande-gatsby-08V-3138-000-BK",
+            "https://www.travessa.com.br/o-grande-gatsby/artigo/86c399a5-9e2b-45ac-b89c-c2280d1bdec0"
+          ]
+        },
+        {
+          "id": "wc7ad189461ebdf35",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:57:10.440Z",
+          "sources": [
+            "https://www.estantevirtual.com.br/livro/deathdisco-v1-095-0219-000-BK",
+            "https://www.travessa.com.br/deathdisco-vol-1/artigo/f15955ec-119f-4826-9f28-1a5439d18c7e"
+          ]
+        },
+        {
+          "id": "w5c5048b45f2ff14d",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:57:10.440Z",
+          "sources": [
+            "https://www.estantevirtual.com.br/livro/o-rei-de-amarelo--hq-090-4264-000-BK",
+            "https://www.darksidebooks.com.br/o-rei-de-amarelo-hq--brinde-exclusivo/p"
+          ]
+        },
+        {
+          "id": "w7f0fc3949393a995",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:57:10.440Z",
+          "sources": [
+            "https://www.estantevirtual.com.br/livro/chainsaw-man-vol-15-0IK-0511-000-BK",
+            "https://www.travessa.com.br/chainsaw-man-vol-15/artigo/04c08a3c-522d-4e48-b42d-b0b2dc113ad0"
           ]
         }
       ]

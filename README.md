@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **8.3.3** chega pelo atualizador da **8.3.2**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.3.4** chega pelo atualizador da **8.3.3**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.3.4 · 28/12/2026 — Aviso de sincronização
+
+Um ponto na engrenagem de Sistema substitui o botão separado do GitHub Sync. Amarelo indica lotes pendentes. Vermelho indica falha ou conflito e tem prioridade. O ponto desaparece quando não há pendências. Consulte os detalhes em Sistema → Diagnóstico.
 
 ## 8.3.3 · 28/12/2026 — GitHub Sync no Diagnóstico
 

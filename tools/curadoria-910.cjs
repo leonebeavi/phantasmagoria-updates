@@ -86,10 +86,18 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
     const seed=parseLegacy(legacy,published,items,now)
     migration=seed.commit; imported=seed.records
   } else imported=legacyDaily(published,obs,now)
+  // Exceções explícitas por edição de jogo. Não deduza emulação por ano ou marca.
+  const skipped=state?.excludedGames??[]
+  assert(Array.isArray(skipped)&&skipped.every(v=>/^[a-f0-9]{64}$/.test(v)),'Exceções inválidas')
+  const gameExceptions=new Set(skipped), excludedGames=[]
   const open=[], carry=[],validIds=new Set()
   for(const item of items){
     const k=key(item), fp=fingerprint(item)
     assert(profiles.includes(item.profile)&&validId(item.id)&&!lookup.has(k)&&item.identity,'Identidade inválida')
+    if(item.media==='Jogo'&&gameExceptions.has(fp)){
+      excludedGames.push(fp)
+      continue
+    }
     lookup.set(k,item)
     let prev=state?.entries[k]||imported?.[k]
     if(prev?.fp&&prev.fp!==fp)prev=undefined
@@ -118,6 +126,7 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
   orderSeries(open,x=>x.item)
   orderSeries(carry,x=>x.item)
   const queue={schema,kind,cycle:period,sourceRevision:revision,updatedAt:now,outputHash,...(migration?{migration}:{}),...(state?.managed?{managed:true}:{}),profiles:report(entries),entries}
+  if(excludedGames.length)queue.excludedGames=excludedGames.sort()
   return {queue,lookup,validIds,published,obs,ready:[...open,...carry].map(x=>x.item)}
 }
 function attempts(entries,period){

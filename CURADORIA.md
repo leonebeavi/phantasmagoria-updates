@@ -4,7 +4,7 @@ Leia a regra de economia de contexto em [AGENTS.md](AGENTS.md) e apenas as seç�
 
 ## Motor persistente 9.1.1
 
-A fila de compras exclui os formatos Filme, Série e Anime nos dois perfis, tanto na auditoria mensal de raridade quanto na curadoria diária. Eles não entram nos totais elegíveis e continuam no acervo e em Recomendado. Mangás, quadrinhos e jogos continuam elegíveis. A regra está no motor externo e é compatível com o plugin 9.1.0.
+A fila de compras exclui os formatos Filme, Série e Anime nos dois perfis, tanto na auditoria mensal de raridade quanto na curadoria diária. Eles não entram nos totais elegíveis e continuam no acervo e em Recomendado. Mangás, quadrinhos e jogos continuam elegíveis, com exceções explícitas de jogos que não são de interesse de compra. Cada fila preserva apenas as impressões digitais dessas edições em `excludedGames`. A regra não se estende a outros jogos por idade ou plataforma. Uma edição com nova identidade volta à análise. Na auditoria mensal, mantenha anúncios e pré-vendas pendentes até que haja estoque ou prova de raridade. A regra está no motor externo e é compatível com o plugin 9.1.0.
 
 Dentro de cada série e perfil, dê prioridade ao volume 1 e depois ao menor volume desejado ainda não adquirido. Preserve lacunas e mantenha os demais volumes na pesquisa. Um volume posterior só passa à frente por dificuldade excepcional comprovada, com retirada oficial de circulação ou restrição confirmada por ao menos três grupos comerciais independentes. Valem apenas marcações vigentes. Um selo de raridade comum, preço alto ou anúncio avulso não basta. A regra organiza as pesquisas e a ordem enviada pela rotina diária. O plugin aplica sua própria ordenação visual. Coleções independentes ficam de fora dessa ordenação.
 

@@ -18,6 +18,19 @@ const legacy=[header,...raw].map(x=>JSON.stringify(x)).join('\n')
 const input={now,kind:'rarity',published:doc,revision,items,legacy}
 const p=makePlan(input)
 assert.deepEqual(p.ready,[b,a,c])
+{
+  const state=structuredClone(p.queue)
+  state.excludedGames=[state.entries['me/wA'].fp]
+  const game={...a,media:'Jogo'}, opts={...input,state,items:[game,b,c]}
+  const filtered=makePlan(opts)
+  assert.deepEqual(filtered.ready,[b,c])
+  assert.equal(filtered.queue.profiles.me.eligible,1)
+  assert.equal(filtered.queue.profiles.partner.eligible,1)
+  assert.deepEqual(filtered.queue.excludedGames,state.excludedGames)
+  assert.deepEqual(makePlan({...opts,state:filtered.queue}).ready,[b,c])
+  assert.deepEqual(makePlan({...opts,items:[{...game,identity:'new'},b,c]}).ready.map(x=>x.id).sort(),['wA','wB','wC'])
+  assert.deepEqual(makePlan({...opts,items:[{...game,media:'Livro'},b,c]}).ready.map(x=>x.id).sort(),['wA','wB','wC'])
+}
 assert.equal(p.queue.profiles.me.checked,0)
 assert.throws(()=>parseLegacy(legacy,doc,[a,c],now))
 assert.throws(()=>parseLegacy(legacy+'\n'+JSON.stringify(raw[0]),doc,items,now))

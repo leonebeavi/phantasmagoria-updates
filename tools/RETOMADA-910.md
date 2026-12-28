@@ -1,5 +1,12 @@
 # Execução automática da Curadoria 9.1
 
+## Conclusão por ciclo · 9.1.7
+
+Depois de conferir a edição em fontes distintas, encerre também os casos sem resultado comercial seguro. Use os campos de identidade e data habituais, status `notFound`, `closed: true` e um `outcome` justificado pela análise. Use `noMatch` para nenhuma correspondência exata, `noReliableOffer` para ausência de oferta confiável, `notReleased` para circulação ainda não iniciada, `insufficientEvidence` para evidência insuficiente depois de esgotadas as fontes aplicáveis, `conflictingEvidence` se houver indicação contraditória e `unavailable` apenas com indisponibilidade comprovada. Não acrescente preço, selo ou veredito. Falha de acesso sem alternativas examinadas é `blocked`. Não repita a mesma página sem nova razão.
+
+`checked` conta análises encerradas, incluindo negativas. `verified` e `closed` na fila discriminam os totais quando há conclusões negativas. O campo `notFound` sozinho continua provisório por compatibilidade. Os desfechos sem classificação não são confirmações de estoque, preço nem raridade. Aplique esta regra também aos lotes manuais. O próximo ciclo reabre a pesquisa.
+
+
 O agendador do Flick chama a rotina externamente. O motor local (Node 18+, sem dependências) não acessa rede nem precisa de token. O agente pesquisa e interpreta o mercado. Os módulos determinísticos selecionam, conferem e preparam os arquivos. Cada rodada termina sozinha e a próxima se orienta pelos dados persistentes, mesmo em conversa nova. O iPad pode estar desligado.
 
 ## Início rápido por rodada

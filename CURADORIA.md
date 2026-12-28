@@ -13,7 +13,7 @@ Siga [Retomada](tools/RETOMADA-910.md) e [Evidências](tools/EVIDENCIAS-910.md) 
 
 `curation/queue-daily.json` e `curation/queue-rarity.json` são os checkpoints públicos do motor, schema `phantasmagoria/queue/1`. Cada entrada usa perfil e ID, hash da identidade comercial, estado, datas e evidências comerciais permitidas. Sem títulos, afinidades, notas, buscas brutas, textos livres ou credenciais. O hash da publicação identifica gravações concorrentes. A fila não faz parte do Sync nem é baixada pelo plugin. O Diagnóstico mostra a cobertura publicada por perfil e ciclo conforme os lotes sincronizados. Os schemas de consumo e os filtros permanecem compatíveis.
 
-Cada rotina mira 100% de verificações em seu ciclo. 90% também é parcial. Itens sem evidência nunca se tornam verificados por esgotamento de tentativas. Um estado pendente pode já ter buscas na auditoria antiga, indicado por `legacyAttempted`. No diário, inconclusivos pertencem a attempted sem serem contados em verified. Em falha total, registre tentativas e mantenha a última publicação válida.
+O objetivo de cada ciclo é concluir a pesquisa de 100% dos itens elegíveis. Conte separadamente resultados confirmados e buscas encerradas sem determinação comercial. Uma conclusão negativa exige pesquisa específica da edição e avaliação das alternativas permitidas. Um erro de acesso isolado, tentativas esgotadas ou uma busca genérica vazia não encerram um item. Nunca registre uma oferta, ausência de estoque, raridade ou circulação normal sem comprovação. Não reabra uma conclusão no mesmo ciclo salvo mudança de identidade ou nova evidência concreta. Verifique primeiro a raridade, depois a diária.
 
 ## Rotina diária do Flick — 08:00, America/Sao_Paulo
 

@@ -208,6 +208,9 @@ function allowed915(item,url){
     return ['amazon.com.br','mercadolivre.com.br','shopee.com.br','estantevirtual.com.br'].some(d=>h===d||h.endsWith('.'+d))
   }catch{return false}
 }
+// Conclusão explícita da análise no ciclo. Não atesta estoque nem circulação.
+const outcomes = new Set(['noMatch','noReliableOffer','notReleased','insufficientEvidence','conflictingEvidence','unavailable'])
+const closed = e => e.status === 'notFound' && e.closed === true && outcomes.has(e.outcome)
 function validate(item, d, kind, now) {
   const base = ['profile', 'id', 'identity', 'status', 'checkedAt']
   check(['rarity', 'daily'].includes(kind) && object(item) && object(d) && ['me', 'partner'].includes(item.profile) &&
@@ -217,6 +220,10 @@ function validate(item, d, kind, now) {
   const clock = time(now)
   check(at <= clock && clock - at <= 36 * hour && (kind !== 'daily' || day(at) === day(clock)), 'marcação futura ou fora do ciclo')
   if (d.status !== 'verified') {
+    if (closed(d)) {
+      fields(d, [...base, 'closed', 'outcome'])
+      return d
+    }
     fields(d, base)
     check(['blocked', 'notFound', 'inconclusive'].includes(d.status), 'estado inválido')
     return d
@@ -234,4 +241,4 @@ function validate(item, d, kind, now) {
   }
   return d
 }
-module.exports = { validate, allowed915 }
+module.exports = { validate, allowed915, closed }

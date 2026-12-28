@@ -3,6 +3,8 @@
 // Sem rede. Entrada: cópia seletiva de uma revisão. Saída: somente deltas de curadoria.
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto')
 const assert=require('node:assert/strict')
+const {closed}=require('./evidencias-910.cjs')
+const resolved=e=>e.status==='verified'||closed(e)
 const profiles=['me','partner'], hour=3600000, day=24*hour
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const key=x=>x.profile+'/'+x.id
@@ -63,8 +65,9 @@ function report(entries){
   return mapProfiles(p=>{
     const list=Object.entries(entries).filter(([k])=>k.startsWith(p+'/')).map(([,x])=>x)
     const count=status=>list.filter(x=>x.status===status).length
-    const checked=count('verified'), eligible=list.length
-    return {eligible,checked,remaining:eligible-checked,complete:checked===eligible,pending:count('pending'),blocked:count('blocked'),notFound:count('notFound'),inconclusive:count('inconclusive')}
+    const verified=count('verified'), finished=list.filter(closed).length
+    const checked=verified+finished, eligible=list.length
+    return {eligible,checked,...(finished?{verified,closed:finished}:{}),remaining:eligible-checked,complete:checked===eligible,pending:count('pending'),blocked:count('blocked'),notFound:count('notFound'),inconclusive:count('inconclusive')}
   })
 }
 function makePlan({kind,items,revision,now,published,obs,state,legacy}){
@@ -109,7 +112,7 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
     const e=entries[k]=fresh?{...prev,fp}:{fp,status:'pending',...(last?{last}:{}),...(prev?.at?{previousAttempt:prev.at}:prev?.previousAttempt?{previousAttempt:prev.previousAttempt}:{})}
     if(prev?.legacyAttempted)e.legacyAttempted=true
     if(suppress)e.suppress=true
-    if(e.status==='verified')continue
+    if(resolved(e))continue
     if(e.retryAt&&Date.parse(e.retryAt)>time)continue
     const prior=published.profiles[item.profile].rows.find(row=>row.id===item.id)
     const urgent=validIds.has(k)&&prior&&(kind==='daily'?prior.offers.some(x=>time-Date.parse(x.checkedAt)<=ttl(kind)):time-Date.parse(prior.checkedAt)<=ttl(kind))
@@ -164,7 +167,7 @@ function apply(plan,decisions,refresh=false){
   const obs=daily?structuredClone(plan.obs):null
   const rows=mapProfiles(p=>new Map())
   const batch=new Set()
-  let verified=0
+  let completed=0
   assert(Array.isArray(decisions))
   for(const p of profiles){
     for(const row of published.profiles[p].rows){
@@ -186,16 +189,23 @@ function apply(plan,decisions,refresh=false){
     const k=key(d),item=lookup.get(k),e=entries[k]
     assert(item&&!batch.has(k),'Decisão duplicada ou ID fora da fila')
     batch.add(k)
-    assert(e.status!=='verified'&&(!e.at||Date.parse(e.at)<Date.parse(d.checkedAt)),'Já verificado ou decisão anterior ao estado salvo')
+    assert(!resolved(e)&&(!e.at||Date.parse(e.at)<Date.parse(d.checkedAt)),'Já concluído ou decisão anterior ao estado salvo')
     const history=obs?.rows.filter(r=>key(r)===k&&validIds.has(k)&&time-Date.parse(r.checkedAt)<=90*day)||[]
     validate({...item,history},d,kind,now)
     assert(cycle(kind,d.checkedAt)===period,'Mudança de ciclo durante o lote')
     const n=(e.attempts||0)+1
+    if(closed(d)){
+      // Manter histórico, horários de ofertas e raridades vigentes. Não fabricar observações.
+      entries[k]={fp:e.fp,status:'notFound',closed:true,outcome:d.outcome,at:d.checkedAt,attempts:n,...(e.last?{last:e.last}:{})}
+      if(daily)rows[d.profile].delete(d.id)
+      completed++
+      continue
+    }
     if(d.status!=='verified'){
       entries[k]={fp:e.fp,...(e.suppress?{suppress:true}:{}),status:d.status,at:d.checkedAt,attempts:n,retryAt:new Date(Date.parse(d.checkedAt)+hour*Math.min(2**(n-1),daily?6:24)).toISOString(),...(e.last?{last:e.last}:{})}
       continue
     }
-    verified++
+    completed++
     entries[k]={fp:e.fp,status:'verified',at:d.checkedAt,attempts:n,result:daily?'checked':d.verdict}
     if(daily&&!validIds.has(k))obs.rows=obs.rows.filter(r=>key(r)!==k)
     if(!daily)entries[k].sources=d.evidence.map(({url,signal})=>({url,signal}))
@@ -215,8 +225,8 @@ function apply(plan,decisions,refresh=false){
     assert(!batch.size&&profiles.every(p=>queue.profiles[p].complete),'Não fechar uma fila incompleta')
     assert(profiles.some(p=>published.profiles[p].eligible!==queue.profiles[p].eligible),'Nenhuma mudança de elegibilidade')
   }
-  if(verified||refresh){
-    output={schema:published.schema,generatedAt:verified?now:published.generatedAt,sourceRevision,profiles:mapProfiles(p=>{
+  if(completed||refresh){
+    output={schema:published.schema,generatedAt:completed?now:published.generatedAt,sourceRevision,profiles:mapProfiles(p=>{
       const {eligible,checked,complete}=queue.profiles[p]
       const list=Array.from(rows[p].values())
       if(daily)require('./fila-910.cjs').orderSeries(list,row=>lookup.get(p+'/'+row.id))
@@ -250,7 +260,7 @@ function reconcileLegacy(plan,text,prior,baseItems,now){
   for(const item of baseItems){
     const k=key(item),old=seed.records[k],e=next.entries[k]
     if(!e||!old?.at||cycle('rarity',old.at)!==queue.cycle||item.identity!==lookup.get(k).identity)continue
-    if(e.status==='verified'&&Date.parse(e.at)>=Date.parse(old.at)){
+    if(resolved(e)&&Date.parse(e.at)>=Date.parse(old.at)){
       if(Date.parse(e.at)===Date.parse(old.at))assert(e.result===old.result,'Conflito de evidências simultâneas')
       continue
     }
@@ -276,9 +286,13 @@ function verifySnapshot(queue,published,obs){
     const [p,id,...rest]=k.split('/')
     assert(profiles.includes(p)&&validId(id)&&!rest.length&&/^[a-f0-9]{64}$/.test(e.fp))
     assert(['pending','verified','inconclusive','notFound','blocked'].includes(e.status))
-    if(e.status==='verified'){
+    if(Object.hasOwn(e,'closed')||Object.hasOwn(e,'outcome')){
+      assert(closed(e)&&!['retryAt','result','sources'].some(field=>Object.hasOwn(e,field)),'Conclusão inválida')
+      if(queue.kind==='daily')assert(!published.profiles[p].rows.some(r=>r.id===id),'Oferta sem verificação')
+    }
+    if(resolved(e)){
       assert(isoTime(e.at)&&cycle(queue.kind,e.at)===queue.cycle&&Date.parse(e.at)<=Date.parse(queue.updatedAt))
-      if(queue.kind==='rarity'){
+      if(queue.kind==='rarity'&&e.status==='verified'){
         const row=published.profiles[p].rows.find(r=>r.id===id)
         assert(['common','rare'].includes(e.result)&&(e.result==='rare'?row?.checkedAt===e.at:!row))
       }
@@ -358,4 +372,4 @@ async function main(args){
   console.log(JSON.stringify({kind,cycle:queue.cycle,profiles:(files[queuePath(kind)]||queue).profiles,...(op==='plan'?{ready:ready.length}:{}),files:Object.keys(files)}))
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e.message.slice(0,250));process.exitCode=1})
-module.exports={makePlan,apply,parseLegacy,verifySnapshot,reconcileLegacy,loadPlan,cycle,queuePath}
+module.exports={resolved,makePlan,apply,parseLegacy,verifySnapshot,reconcileLegacy,loadPlan,cycle,queuePath}

@@ -2,7 +2,7 @@
 'use strict'
 // O relógio determina a rodada. O coletor do Flick decide o que as páginas demonstram.
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict')
-const {cycle,queuePath,verifySnapshot}=require('./curadoria-910.cjs')
+const {cycle,queuePath,verifySnapshot,resolved}=require('./curadoria-910.cjs')
 const clock=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hourCycle:'h23',hour:'2-digit'})
 function inspect(read,now){
   const h=Number(clock.format(new Date(now))), local=cycle('daily',now)
@@ -23,7 +23,7 @@ function inspect(read,now){
       continue
     }
     if(before&&q.cycle!==status.period){jobs.push({...status,action:'aguardar-ciclo'});continue}
-    const due=q.cycle!==status.period||Object.values(q.entries).some(e=>e.status!=='verified'&&(!e.retryAt||Date.parse(e.retryAt)<=Date.parse(now)))
+    const due=q.cycle!==status.period||Object.values(q.entries).some(e=>!resolved(e)&&(!e.retryAt||Date.parse(e.retryAt)<=Date.parse(now)))
     const complete=Object.values(q.profiles).every(p=>p.complete)
     jobs.push({...status,action:due?'pesquisar':complete?'conferir-catalogo':'aguardar-repeticao',coverage:q.profiles})
   }

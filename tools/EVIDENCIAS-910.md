@@ -1,5 +1,12 @@
 # Avaliação do Flick · Curadoria 9.1
 
+## Conclusão por ciclo · 9.1.7
+
+Depois de conferir a edição em fontes distintas, encerre também os casos sem resultado comercial seguro. Use os campos de identidade e data habituais, status `notFound`, `closed: true` e um `outcome` justificado pela análise. Use `noMatch` para nenhuma correspondência exata, `noReliableOffer` para ausência de oferta confiável, `notReleased` para circulação ainda não iniciada, `insufficientEvidence` para evidência insuficiente depois de esgotadas as fontes aplicáveis, `conflictingEvidence` se houver indicação contraditória e `unavailable` apenas com indisponibilidade comprovada. Não acrescente preço, selo ou veredito. Falha de acesso sem alternativas examinadas é `blocked`. Não repita a mesma página sem nova razão.
+
+`checked` conta análises encerradas, incluindo negativas. `verified` e `closed` na fila discriminam os totais quando há conclusões negativas. O campo `notFound` sozinho continua provisório por compatibilidade. Os desfechos sem classificação não são confirmações de estoque, preço nem raridade. Aplique esta regra também aos lotes manuais. O próximo ciclo reabre a pesquisa.
+
+
 Envie ao motor um array JSON de decisões. Cada objeto começa pelos campos `profile`, `id` e `identity` **copiados da fila**, `status` e `checkedAt` (instante real UTC ISO 8601 da análise). Não publique estes exemplos sintéticos.
 
 Se a tentativa não resolver o caso, use **somente** esses cinco campos, com `blocked` para acesso impedido, `notFound` para ausência de correspondência exata ou `inconclusive` para evidências insuficientes ou conflitantes. Uma busca vazia não comprova falta de estoque.

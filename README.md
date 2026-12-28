@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.1** chega pelo atualizador da **9.1.0**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.2** chega pelo atualizador da **9.1.1**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.2 · 28/12/2026 — Verificações no Diagnóstico
+
+- Em Sistema → Diagnóstico, Curadoria e Raridade exibem a data completa da última publicação no horário de São Paulo, o total verificado e o percentual de cobertura. Cada cartão soma os dois perfis somente para exibição. As filas e os dados continuam separados.
+- Em telas estreitas, os cartões ficam um abaixo do outro. Avisos de cache, expiração e falha de leitura continuam visíveis.
 
 ## 9.1.1 · 28/12/2026 — Afinidades em Recomendado
 

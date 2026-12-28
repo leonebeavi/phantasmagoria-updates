@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.2** chega pelo atualizador da **9.1.1**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.3** chega pelo atualizador da **9.1.2**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.3 · 28/12/2026 — Estrela de Curadoria e Raridade
+
+- Em Recomendado, a estrela do card indica Curadoria em dourado, Raridade em roxo e ambas com o mesmo degradê do filtro combinado. A cor reflete os destaques do item, independentemente do filtro selecionado.
 
 ## 9.1.2 · 28/12/2026 — Verificações no Diagnóstico
 

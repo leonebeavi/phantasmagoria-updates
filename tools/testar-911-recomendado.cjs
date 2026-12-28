@@ -21,6 +21,16 @@ const curationContext900=()=>({map:new Map()}),rarityContext904=()=>({map:new Ma
 const cover=()=>{},markedTitle240=()=>{},title=x=>x.m.title,display674=()=>'',action=host=>host.createEl('button'),scrollKey24=x=>x,localScroll24=(r,fn)=>fn(),fits=()=>true
 `
 const checks=`
+window.stars=state=>{
+ for(const x of [book,comic,toy])cur900.map.set(x.f.path,{x,offers:[{price:100,store:'Teste'}]})
+ p.recommendBand372='Afinidades';p.curationFilter904=state;paint()
+ return [...root.querySelectorAll('.curationShine900')].map(mark=>{
+  const g=mark.querySelector('linearGradient'),fill=mark.querySelector('path').getAttribute('fill')
+  if(!g)return getComputedStyle(mark).color==='rgb(225, 183, 103)'?'gold':getComputedStyle(mark).color==='rgb(169, 138, 224)'?'purple':'invalid'
+  const colors=[...g.children].map(s=>s.getAttribute('stop-color')).join(',')
+  return document.getElementById(g.id)===g&&fill==='url(#'+g.id+')'&&colors==='#e1b767,#e1b767,#a98ae0,#a98ae0'?'both':'invalid'
+ })
+}
 window.check=(band,state)=>{
  p.recommendBand372=band;p.curationFilter904=state;paint()
  return [...root.querySelectorAll('.recommend370>div')].map(el=>[el.querySelector('strong').textContent,getComputedStyle(el.querySelector('.recommendReason370')).color,!!el.querySelector('.recommendScore370')])
@@ -43,6 +53,11 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
   assert.deepEqual(await check('Sem Afinidade','curation'),[])
   assert.deepEqual(await check('Baixa','rarity'),[all[1]])
   assert.deepEqual(await check('Baixa','off'),all.slice(0,2))
+  for(const state of ['off','both','curation','rarity']){
+   const stars=await page.evaluate(state=>window.stars(state),state)
+   const expected=['gold','both','both','purple']
+   assert.deepEqual(stars,state==='curation'?expected.slice(0,3):state==='rarity'?expected.slice(1):expected)
+  }
   await page.close()
   console.log(width,'OK')
  }

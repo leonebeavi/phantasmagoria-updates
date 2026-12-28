@@ -1,4 +1,4 @@
-# Phantasmagoria 8.2.2 · Cadastro e Correções
+# Phantasmagoria 8.2.3 · Cadastro e Correções
 
 ## Primeiro, GitHub Sync
 

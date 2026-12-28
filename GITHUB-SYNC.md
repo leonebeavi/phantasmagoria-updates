@@ -1,4 +1,4 @@
-# Phantasmagoria 8.2.2 · GitHub Sync
+# Phantasmagoria 8.2.3 · GitHub Sync
 
 Edite o acervo no Obsidian ou em `sync/` na branch `main` de `leonebeavi/phantasmagoria-updates`. O painel incorpora mudanças remotas válidas e publica campos selecionados das fichas. O instalador continua usando `updates/` e `version.json` separadamente.
 
@@ -33,6 +33,10 @@ O Obsidian continua utilizável offline. O iPadOS pode suspender o aplicativo. O
 Na barra superior, a nuvem com seta indica lote pendente, a bifurcação indica conflito e a nuvem riscada indica falha. Toque no ícone para abrir a ocorrência no **Diagnóstico**. Sem pendências, o ícone desaparece. Consulte a última sincronização em **Sistema → GitHub Sync**.
 
 ## Diagnóstico e recuperação
+
+Na 8.2.3, **Sincronizar Agora** oferece uma prévia quando um ID local novo corresponde a um livro no GitHub pelo ISBN válido, perfil, formato, título, editora, edição, volume e créditos compatíveis. Se a autoria também mudou de ID, a prévia agrupa os vínculos. Confira a direção local → GitHub. **Confirmar** preserva os IDs remotos e segue com a comparação por campo. **Voltar** mantém as alterações pendentes. Em **Recuperar**, confira o lote inteiro antes de desfazê-lo. A reversão pode trazer a divergência de volta.
+
+A rotina automática aguarda revisão. Se o acervo ou a revisão mudar durante a prévia, faça outra conferência. A troca de token continua em **Gerenciar Acesso**. A verificação da conexão não resolve vínculos. Teste com `node tools/testar-823-vinculos.cjs main.js`.
 
 O painel compara a última base comum, o vault e a revisão remota. Uma correção de editora no GitHub e uma nova nota no vault podem entrar juntas. Se os dois lados mudarem a mesma nota de formas incompatíveis, cada um conserva sua versão até a escolha. O painel compara objetos por campo, listas como um valor único e registros de histórico por ID.
 

@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-A versão **8.2.2** chega pelo atualizador da **8.2.1**. Versões anteriores seguem a cadeia de atualizações.
+A versão **8.2.3** chega pelo atualizador da **8.2.2**. Versões anteriores seguem a cadeia de atualizações.
+
+## 8.2.3 · 28/12/2026 — Vínculos do GitHub Sync
+
+- Se um livro e sua autoria ganharem outros IDs em um aparelho, toque em **Sistema → GitHub Sync → Sincronizar Agora** para revisar o grupo. Confira os títulos e os IDs antes de confirmar. **Voltar** mantém a fila. **Recuperar** permite desfazer o lote.
+- A versão preserva o bloqueio para edições incertas, perfis diferentes e vínculos ambíguos. A sincronização automática não decide pela pessoa.
 
 ## 8.2.2 · 27/12/2026 — Diagnóstico
 

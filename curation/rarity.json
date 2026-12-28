@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T21:48:48.592Z",
-  "sourceRevision": "e8a50ef17cab522e08398ce00592e02aa2592268",
+  "generatedAt": "2026-12-28T21:52:46.153Z",
+  "sourceRevision": "24873cd3ee341e664b7fa79e4cab4360dc71de22",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 575,
+      "checked": 586,
       "complete": false,
       "rows": [
         {
@@ -891,6 +891,15 @@
             "https://www.livrariadavila.com.br/7368-delta-de-venus/p"
           ],
           "checkedAt": "2026-12-28T21:48:24.110Z"
+        },
+        {
+          "id": "w17893355ae3f1d40",
+          "reason": "limitedAvailability",
+          "sources": [
+            "https://panini.com.br/20th-century-boys-edicao-definitiva-06",
+            "https://www.livrariadavila.com.br/950690-20th-century-boys---edicao-definitiva/p"
+          ],
+          "checkedAt": "2026-12-28T21:52:20.295Z"
         }
       ]
     },

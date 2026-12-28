@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T20:36:44.670Z",
-  "sourceRevision": "7c66a6fdcfd7a1566012342a94d3c809b348bee5",
+  "generatedAt": "2026-12-28T20:48:05.790Z",
+  "sourceRevision": "a3920b15ee22422c4627dfe163f6d2cea7a84b52",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 220,
+      "checked": 278,
       "complete": false,
       "rows": [
         {
@@ -130,6 +130,65 @@
           "sources": [
             "https://www.darksidebooks.com.br/a-noiva-fantasma--brinde-exclusivo/p",
             "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=f0423b35-bf36-4946-a774-f2b87b3368e7"
+          ]
+        },
+        {
+          "id": "w7af07abfd51c97c3",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:47:50.625Z",
+          "sources": [
+            "https://www.travessa.com.br/autoridade/artigo/3cf3c36e-d8da-41a9-a390-a2ae23f6b5c3",
+            "https://www.magazineluiza.com.br/livro-autoridade/p/628724800/li/llit/",
+            "https://www.estantevirtual.com.br/livro/autoridade-0V5-5469-000-BK?campaign=ev"
+          ]
+        },
+        {
+          "id": "w290e9ce8480268e3",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:47:50.625Z",
+          "sources": [
+            "https://www.livrariadavila.com.br/376670-aniquilacao/p",
+            "https://www.travessa.com.br/aniquilacao/artigo/67802a7a-792e-4583-ac5f-97f3745335ff",
+            "https://www.estantevirtual.com.br/livro/aniquilacao-0LB-9498-000-BK?condition=usado&page=1"
+          ]
+        },
+        {
+          "id": "w680dbc396a639408",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:47:50.625Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/lady-killer-hq---drk-x/p",
+            "https://www.magazineluiza.com.br/livro-lady-killer-graphic-novel/p/ghcd291jh1/li/hqlv/?seller_id=livrarialeituraboulevarddf",
+            "https://www.estantevirtual.com.br/livro/lady-killer-graphic-novel-08N-0898-000-BK"
+          ]
+        },
+        {
+          "id": "w03d983dd05713603",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:47:50.625Z",
+          "sources": [
+            "https://www.lojanewpop.com.br/happiness-volume-08",
+            "https://www.estantevirtual.com.br/livro/happiness-volume-08-0JI-4656-000-BK"
+          ]
+        },
+        {
+          "id": "w3dee8b57a883a28e",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:47:50.625Z",
+          "sources": [
+            "https://www.travessa.com.br/o-sonho-de-um-homem-ridiculo/artigo/fa16faf7-442d-49be-97a7-4a31dfcd652c",
+            "https://www.magazineluiza.com.br/livro-o-sonho-de-um-homem-ridiculo/p/fg2dbaa6kc/li/llit/",
+            "https://www.estantevirtual.com.br/livro/o-sonho-de-um-homem-ridiculo-09L-5087-000-BK"
+          ]
+        },
+        {
+          "id": "w44354c78614981cb",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:47:50.625Z",
+          "sources": [
+            "https://www.lego.com/en-au/product/cherry-blossoms-40725",
+            "https://www.lego.com.br/40725-lego-flores-de-cerejeira/p",
+            "https://www.magazineluiza.com.br/lego-iconic-flores-de-cerejeira-40725-438-pecas/p/238040800/br/mleg/?seller_id=magazineluiza"
           ]
         }
       ]

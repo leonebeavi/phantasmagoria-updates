@@ -1,11 +1,11 @@
 {
   "schema": "phantasmagoria/rarity/1",
-  "generatedAt": "2026-12-28T20:57:28.214Z",
-  "sourceRevision": "0717b3116a2584ea69f8256e086d4e06b61d1c67",
+  "generatedAt": "2026-12-28T20:59:43.489Z",
+  "sourceRevision": "684c5fc6689ae86b4387db1b84530320b6677c16",
   "profiles": {
     "me": {
       "eligible": 909,
-      "checked": 305,
+      "checked": 340,
       "complete": false,
       "rows": [
         {
@@ -234,6 +234,125 @@
           "sources": [
             "https://www.estantevirtual.com.br/livro/chainsaw-man-vol-15-0IK-0511-000-BK",
             "https://www.travessa.com.br/chainsaw-man-vol-15/artigo/04c08a3c-522d-4e48-b42d-b0b2dc113ad0"
+          ]
+        },
+        {
+          "id": "wcc6d812ce40d0af9",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/o-circo-mecanico-tresaulti-limited-edition/p",
+            "https://www.travessa.com.br/o-circo-mecanico-tresaulti/artigo/edafd2a3-a6cb-4d1b-a48e-cb3f8bbce5ce"
+          ]
+        },
+        {
+          "id": "w63e535b4a231497a",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/o-menino-que-desenhava-monstros/p",
+            "https://www.estantevirtual.com.br/livro/o-menino-que-desenhava-monstros-09I-9742-000-BK"
+          ]
+        },
+        {
+          "id": "w07aaee7ce16ab736",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/imaginario-coletivo/p",
+            "https://www.estantevirtual.com.br/livro/imaginario-coletivo-0UO-4745-000-BK"
+          ]
+        },
+        {
+          "id": "w04bb555048e3eda8",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/o-corvo-edicao-definitiva/p",
+            "https://www.travessa.com.br/o-corvo-edicao-definitiva/artigo/96679832-81fb-4474-9345-46bbdc85424f",
+            "https://www.estantevirtual.com.br/livro/o-corvo-edicao-definitiva-08D-1834-000-BK"
+          ]
+        },
+        {
+          "id": "wdc2882682324186f",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/edgar-allan-poe-medo-classico-vol-2/p",
+            "https://www.estantevirtual.com.br/livro/edgar-allan-poe-vol-2-04H-3246-000-BK"
+          ]
+        },
+        {
+          "id": "w7eb5632825907773",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/hex-por-thomas-olde-heuvelt/p",
+            "https://www.estantevirtual.com.br/livro/hex-093-9175-000-BK"
+          ]
+        },
+        {
+          "id": "wbaa0c0825bbb3d7c",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/paraiso-perdido/p",
+            "https://www.estantevirtual.com.br/livro/paraiso-perdido-07S-0262-000-BK"
+          ]
+        },
+        {
+          "id": "wd064d4df6a685175",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.travessa.com.br/happiness-1/artigo/50270059-8b9b-4d5f-a6fa-7f11a895ab61",
+            "https://www.estantevirtual.com.br/livro/happiness-volume-01-0AP-2666-000-BK"
+          ]
+        },
+        {
+          "id": "w5b0edf047238b7b6",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/exorcismo--o-ritual-romano-drk-x/p",
+            "https://www.estantevirtual.com.br/livro/exorcismo-o-ritual-romano-0V4-4639-000-BK"
+          ]
+        },
+        {
+          "id": "we7d626aecbc5ec99",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/big-baby/p",
+            "https://www.travessa.com.br/big-baby/artigo/25df3950-d80d-4b17-8eb3-456235d12b9b"
+          ]
+        },
+        {
+          "id": "w9a014c5310a96401",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/antologia-macabra-1/p",
+            "https://www.travessa.com.br/antologia-macabra/artigo/8734053a-e4d3-42c7-9e9a-b965baae1945",
+            "https://www.estantevirtual.com.br/livro/antologia-macabra-09S-2192-000-BK"
+          ]
+        },
+        {
+          "id": "wff90be7eef7b6d58",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/psicopata-americano--brinde-exclusivo/p",
+            "https://www.estantevirtual.com.br/livro/psicopata-americano-0QE-3538-000-BK"
+          ]
+        },
+        {
+          "id": "w0f948ed7861613da",
+          "reason": "limitedAvailability",
+          "checkedAt": "2026-12-28T20:59:43.399Z",
+          "sources": [
+            "https://www.darksidebooks.com.br/a-danca-das-marionetes/p",
+            "https://www.estantevirtual.com.br/livro/a-danca-das-marionetes-0I7-7898-000-BK"
           ]
         }
       ]

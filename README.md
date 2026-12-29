@@ -1,6 +1,13 @@
 # Phantasmagoria · Diário
 
-A versão **9.2.1** chega pelo atualizador da **9.2.0**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.2.2** chega pelo atualizador da **9.2.1**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.2.2 · 28/12/2026 — Histórico de Platina
+
+- Depois de zerar um jogo com a meta **Platinar 100%**, a situação aparece como **Platina** na cor de **Em Andamento**. Aos 100%, volta a **Concluído** e a sequência pode ser sugerida.
+- Use **Registrar Progresso** para informar a data e o novo percentual. A linha **Concluído** conserva a data da campanha. Cada novo avanço ganha uma linha **Platina** no histórico e no Diário. O lápis edita a linha selecionada.
+- A platina conta como atividade. A campanha conta uma vez, no mês em que foi concluída. Se um novo registro concluir a campanha e atingir os 100% ao mesmo tempo, os dois eventos terão a mesma data e hora.
+- O Sync mantém o formato atual. Os novos eventos de platina têm IDs próprios com o prefixo `platina-` e situação canônica de conclusão. O perfil mantém a data da campanha em `finished` e a última atividade em `date`. Não há migração de registros anteriores.
 
 ## 9.2.1 · 28/12/2026 — Dicas do Diagnóstico
 

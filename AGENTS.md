@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.2.1
+# Phantasmagoria · 9.2.2
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -23,6 +23,8 @@ Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#
 - Sem acesso, informe a limitação. Para uso offline, versões anteriores ou pedido explícito, mantenha a importação tradicional. O índice privado de exportação não é um pacote de escrita. Nunca publique conteúdo privado, credenciais, cópias de vault, dados de teste reais ou relatórios pessoais.
 
 ## Desenvolvimento
+
+- Histórico de jogos — preserve os IDs de eventos de platina (prefixo `platina-`), a data da campanha em `finished` e a última atividade em `date`. Teste com dois vaults sintéticos em `node tools/testar-platina-sync.cjs main.js`.
 
 - Jogos e ordem das coleções (9.2.0) — campanha concluída e meta de platina são independentes. Teste de regressão com Chromium e Playwright em `node tools/testar-920-jogos.cjs main.js phantasmagoria.css`.
 

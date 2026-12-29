@@ -12,7 +12,7 @@ const select={
   editions:'edition700 work700',
   preferences:'v',
   person:'wishlist owned favorite',
-  prediction:'profile interest rank score'
+  prediction:'profile interest rank'
 }
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
 const stable=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id)&&id!=='prototype'&&!Object.hasOwn(Object.prototype,id)
@@ -142,13 +142,6 @@ function exceptional(row) {
   return groups.size>=3
 }
 // O prazo pertence à edição, nunca à geração do lote ou ao início do mês.
-// Intervalos aprovados pelo usuário. O score é o mesmo das faixas do painel;
-// rank serve apenas para ordenar. A raridade vigente pode encurtar o prazo.
-function cadenceDays(score,rare){
-  const byAffinity=Number.isFinite(score)?score>=4.3?1:score>=4?2:score>=3.5?3:7:7
-  const byRarity={outOfPrint:1,discontinued:1,limitedEdition:1,importScarcity:2,limitedAvailability:3}
-  return Math.min(byAffinity,byRarity[rare?.reason]??7)
-}
 function currentRare(row,now){
   const checked=row?.checkedAt
   if(typeof checked!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(checked))return false
@@ -221,11 +214,11 @@ async function buildQueue(read,options={}) {
       const seriesPriority=serial?(exceptional(rare.get(id))?3:next?2:group.volumes.get(Number(w.volume))?0:1):0
       const priority=(rare.has(id)&&(!serial||seriesPriority>=2)?1000:0)+(x.favorite?200:0)+(next?150:0)+(group?.owned?40:0)+
         (Number.isFinite(rank)&&!['LEGO','Figures'].includes(w.format)?Math.round(100*rank):0)
-      queue.push({profile,id,identity,priority,...(options.daily||options.adaptive?{cadenceDays:cadenceDays(prediction?.score,rare.get(id))}:{}),...(serial?{seriesKey:w.collection,seriesPriority}:{}),media:w.format,title:w.title,identifiers,defaults:options.daily?defaults(w).filter(url=>require('./evidencias-910.cjs').allowed915({media:w.format,identifiers},url)):defaults(w),
+      queue.push({profile,id,identity,priority,...(serial?{seriesKey:w.collection,seriesPriority}:{}),media:w.format,title:w.title,identifiers,defaults:options.daily?defaults(w).filter(url=>require('./evidencias-910.cjs').allowed915({media:w.format,identifiers},url)):defaults(w),
         ...(w.subtitle?{subtitle:w.subtitle}:{}),...(w.original?{original:w.original}:{}),
         ...(group?{collection:group.title}:{}),...(w.release?{release:w.release}:{}),...(w.releaseStatus?{releaseStatus:w.releaseStatus}:{})})
     }
   }
   return orderSeries(queue.sort((x,y)=>y.priority-x.priority||x.profile.localeCompare(y.profile)||x.id.localeCompare(y.id)))
 }
-module.exports={buildQueue,orderSeries,currentRare,cadenceDays}
+module.exports={buildQueue,orderSeries,currentRare}

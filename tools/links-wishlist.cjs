@@ -100,77 +100,15 @@ function build(items,receipts,daily,now,options={}){
  }
  return {schema:'phantasmagoria/links/1',generatedAt:now,profiles}
 }
-// Publicação incremental da rodada adaptativa. O documento de links conserva
-// seu schema público; os dias das inspeções ficam na fila diária. A data de
-// montagem não é a data de inspeção individual. Uma pesquisa parcial não
-// transforma destinos antigos em novas verificações nem elimina destinos de
-// uma identidade ainda válida indiscriminadamente.
-function buildAdaptive(items,receipts,daily,now,options={}){
- const prev=options.previous||{profiles:{me:{},partner:{}}}, oldQueue=options.previousQueue, rarityQueue=options.previousRarityQueue
- const period=cycle('daily',now), profiles={me:{},partner:{}}, notes={}, coverage={me:{due:0,completed:0,pending:0,deferred:0},partner:{due:0,completed:0,pending:0,deferred:0}}
- const excluded=new Set(options.excludedGames||[])
- const catalog=new Map(items.filter(t=>t.media!=='Jogo'||!excluded.has(createHash('sha256').update(JSON.stringify([t.identity])).digest('hex'))).map(t=>[k(t),t]))
- const checked=new Set((options.checks||[]).map(k))
- const settled=new Set((options.checks||[]).filter(c=>Object.values(c.stores||{}).every(x=>!['blocked','insufficientEvidence'].includes(x.outcome))).map(k))
- const dueDaily=new Set(options.dueDailyKeys||[])
- const confirmed=new Set(receipts.filter(r=>r.status==='confirmed'&&prev.profiles?.[r.profile]?.[r.id]?.includes(r.url)).map(k))
- const highlights=new Set(Object.entries(daily.profiles).flatMap(([p,d])=>d.rows.map(r=>p+'/'+r.id)))
- const previousHighlights=new Set(Object.entries(options.previousDaily?.profiles||{}).flatMap(([p,d])=>d.rows.map(r=>p+'/'+r.id)))
- const selected=new Set([...checked,...confirmed,...highlights])
- const selectedItems=[...selected].map(id=>catalog.get(id)).filter(Boolean)
- const selectedReceipts=receipts.filter(r=>selected.has(k(r)))
- const strict=build(selectedItems,selectedReceipts,daily,now,{...options,checks:(options.checks||[]).filter(c=>selected.has(k(c)))})
- const strictCompleted=new Set([...settled,...confirmed])
- const heldSteam=new Set([...highlights].filter(id=>!strictCompleted.has(id)&&!selectedReceipts.some(r=>k(r)===id)&&!checked.has(id)))
- const migration=oldQueue&&rarityQueue&&oldQueue.sourceRevision===rarityQueue.sourceRevision&&
-  Date.parse(prev.generatedAt)>=Date.parse(oldQueue.updatedAt)&&Date.parse(prev.generatedAt)-Date.parse(oldQueue.updatedAt)<600000
- for(const [id,t] of catalog){
-  const fp=createHash('sha256').update(JSON.stringify([t.identity])).digest('hex')
-  const old=oldQueue?.linksCadence?.[id]
-  const saved=old?.fp===fp&&/^\d{4}-\d{2}-\d{2}$/.test(old.day)&&old.day<=period
-  const legacy=!old&&migration&&rarityQueue.entries[id]?.fp===fp
-  let day=saved?old.day:legacy?cycle('daily',prev.generatedAt):null
-  const oldUrls=(saved||legacy)?(prev.profiles?.[t.profile]?.[t.id]||[]).filter(url=>allowed915({media:t.media,identifiers:t.identifiers},url)):[]
-  const interval=[1,2,3,7].includes(t.cadenceDays)?t.cadenceDays:1
-  const age=day?(Date.parse(period)-Date.parse(day))/86400000:Infinity
-  const due=day!==period&&(age>=interval||previousHighlights.has(id)||highlights.has(id)||dueDaily.has(id))
-  const progress=coverage[t.profile]
-  if(due){
-   progress.due++
-   if(strictCompleted.has(id)){progress.completed++;day=period}
-   else if(heldSteam.has(id)){progress.completed++;progress.retainedSteam=(progress.retainedSteam||0)+1}
-   else progress.pending++
-  }else if(day===period){progress.due++;progress.completed++}
-  else progress.deferred++
-  const urls=strict.profiles[t.profile][t.id]||[]
-  const keep=strictCompleted.has(id)?urls:[...new Set([...urls,...oldUrls])].slice(0,12)
-  if(keep.length)profiles[t.profile][t.id]=keep
-  if(day)notes[id]={fp,day}
- }
- return {links:{schema:'phantasmagoria/links/1',generatedAt:now,profiles},notes,coverage}
-}
-module.exports={build,buildAdaptive}
+module.exports={build}
 if(require.main===module)(async()=>{
- const [dir,receipts,daily,out,checks,mode,queueOut]=process.argv.slice(2)
+ const [dir,receipts,daily,out,checks]=process.argv.slice(2)
  const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),readRepo=f=>read(path.join(dir,f))
  const now=new Date().toISOString()
- const items=await require('./fila-910.cjs').buildQueue(readRepo,{daily:false,adaptive:mode==='--adaptive',now,rarity:readRepo('curation/rarity.json')})
+ const items=await require('./fila-910.cjs').buildQueue(readRepo,{daily:false,now,rarity:readRepo('curation/rarity.json')})
  const previous=fs.existsSync(path.join(dir,'curation/links.json'))?readRepo('curation/links.json'):{profiles:{me:{},partner:{}}}
  const excludedGames=readRepo('curation/queue-rarity.json').excludedGames
- const options={previous,excludedGames,checks:checks?read(checks):[],
-  previousQueue:readRepo('curation/queue-daily.json'),previousDaily:readRepo('curation/daily.json'),
-  previousRarityQueue:readRepo('curation/queue-rarity.json')}
- const doc=read(daily)
- let links
- if(mode==='--adaptive'){
-  assert(queueOut,'Indique a fila diária gerada')
-  const q=read(queueOut)
-  const result=buildAdaptive(items,read(receipts),doc,now,{...options,dueDailyKeys:Object.keys(q.entries)})
-  q.linksCadence=result.notes;q.linkCoverage=result.coverage
-  require('./curadoria-910.cjs').verifySnapshot(q,doc,read(path.join(path.dirname(daily),'observations.json')))
-  fs.writeFileSync(queueOut,JSON.stringify(q)+'\n')
-  links=result.links
-  console.log(JSON.stringify(result.coverage))
- }else links=build(items,read(receipts),doc,now,options)
+ const links=build(items,read(receipts),read(daily),now,{previous,excludedGames,checks:checks?read(checks):[],
+  previousQueue:readRepo('curation/queue-daily.json'),previousDaily:readRepo('curation/daily.json')})
  fs.writeFileSync(out,JSON.stringify(links)+'\n',{flag:'wx'})
 })().catch(e=>{console.error(e.message.slice(0,180));process.exitCode=1})

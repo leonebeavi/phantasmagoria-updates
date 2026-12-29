@@ -41,9 +41,18 @@ class Element {
 let closes=0
 const root=new Element,box={onClose(){closes++}}
 diagnoseCoverage910(core,root,box)
-const panel=root.children[0],card=()=>panel.children[0],percent=()=>card().children[0].children[1].text
-const parts=()=>card().children[2].children
-assert.equal(panel.children.length,2)
+const panel=root.children[0],card=()=>panel.children.find(c=>c.cls==='check912'),percent=()=>card().children[0].children[1].text
+const parts=()=>card().children.find(c=>c.cls==='track912').children
+const label=el=>{
+ assert.equal(el['aria-label'],undefined)
+ assert.equal(el.title,undefined)
+ const ref=el.children.find(c=>c.id&&c.id===el['aria-labelledby'])
+ assert.ok(ref?.hidden)
+ return ref.text
+}
+assert.equal(panel.children.filter(c=>c.cls==='check912').length,2)
+assert.equal(label(panel),'Cobertura da wishlist')
+assert.match(label(parts()[0]),/Curadoria · Concluídos · 5 de 8/)
 assert.equal(card().children[1].children[0].text,'11/05/2026')
 assert.equal(percent(),'62,5%')
 assert.equal(parts()[0].style.width,5*100/8+'%')
@@ -52,11 +61,11 @@ assert.ok(!card().children.some(c=>c.cls==='count912'))
 sync.curation900=validateCuration900(doc('curation',now,[1,7],[2,2]),now)
 refreshSync800(core)
 assert.equal(percent(),'33,3%')
-assert.match(card()['aria-label'],/6 itens pendentes/)
+assert.match(label(card()),/6 itens pendentes/)
 sync.curation900=null;sync.curationError900=true
 refreshSync800(core)
 assert.equal(percent(),'—')
-assert.match(card()['aria-label'],/Falha na leitura/)
+assert.match(label(card()),/Falha na leitura/)
 box.onClose()
 assert.equal(closes,1)
 sync.curation900=validateCuration900(doc('curation',now,[7,7],[2,2]),now)

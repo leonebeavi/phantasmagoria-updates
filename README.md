@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **9.2.0** chega pelo atualizador da **9.1.11**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.2.1** chega pelo atualizador da **9.2.0**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.2.1 · 28/12/2026 — Dicas do Diagnóstico
+
+Em Curadoria e Raridade, os cartões deixam de repetir o resumo ao passar o cursor. Cada faixa da barra mostra uma única dica com a quantidade e o total. O toque e a navegação por teclado continuam disponíveis, com identificação para leitores de tela.
 
 ## 9.2.0 · 28/12/2026 — Campanha e Platina
 

@@ -33,10 +33,23 @@ async function render(page){
    assert.deepEqual(await page.locator('.percent912').allTextContents(),['60%','80%'])
    assert.doesNotMatch(await cards.first().innerText(),/ de 100|70\s*\/|analisados/)
    assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+   // No Obsidian um aria-label em qualquer ancestral vira outra dica no hover.
+   const native=page.locator('.coverage910:is([title],[aria-label]),.coverage910 :is([title],[aria-label])')
+   assert.equal(await native.count(),0)
+   assert.equal(await page.getByRole('group',{name:'Cobertura da wishlist',exact:true}).count(),1)
+   assert.equal(await page.getByRole('group',{name:/^Curadoria · .*60%/}).count(),1)
+   assert.equal(await page.getByRole('img',{name:/Curadoria · Fora da análise · 40 de 100/}).count(),1)
+   for(const selector of ['.label912','.line912 small','.percent912']){
+    for(const node of await page.locator(selector).all()){
+     await (touch?node.tap():node.hover())
+     assert.equal(await tip.count(),0)
+    }
+   }
    if(process.env.BAR_PREVIEW)await page.screenshot({path:'bars'+width+'.png'})
    for(const [i,key,count] of [[0,'ok',60],[0,'off',40],[1,'ok',80],[1,'off',20]]){
     const part=cards.nth(i).locator('[data-key='+key+']')
     await (touch?part.tap():part.hover())
+    assert.equal(await native.count(),0)
     assert.equal(await tip.count(),1)
     assert.ok((await tip.innerText()).includes(count+' de 100'))
     if(i===0&&key==='off'){
@@ -46,11 +59,13 @@ async function render(page){
     let bounds=await tip.boundingBox()
     assert.ok(bounds.y>=0&&bounds.x>=0&&bounds.x+bounds.width<=width)
    }
-   if(touch)await page.touchscreen.tap(5,5);else await page.mouse.move(5,5)
+   const title=cards.last().locator('.label912')
+   await (touch?title.tap():title.hover())
    assert.equal(await tip.count(),0)
    await page.evaluate(()=>window.partial())
    const pending=cards.first().locator('[data-key=pending]')
    await pending.focus()
+   assert.equal(await native.count(),0)
    assert.match(await tip.innerText(),/Pendentes · 20 de 100/)
    await page.keyboard.press('Escape')
    assert.equal(await tip.count(),0)

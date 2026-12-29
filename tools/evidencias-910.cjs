@@ -74,7 +74,8 @@ function evidenceFor(item, d, daily) {
   check(list(d.evidence, 1, 64), 'faltam evidências individuais')
   const byURL = new Map()
   for (const e of d.evidence) {
-    fields(e, ['url', 'signal', 'exact'], ['official', 'sellerVerified', 'retailStock', 'goodCondition', 'monitor', 'specialPreorder', 'standardPrice'])
+    fields(e, ['url', 'signal', 'exact'], ['official', 'sellerVerified', 'retailStock', 'goodCondition', 'monitor', 'specialPreorder', 'standardPrice',
+      ...(daily ? ['steamEndsAt', 'steamEndDateBR', 'steamEndConfirmed'] : [])])
     const ext = daily && (item.defaults.includes(e.url) || d.defaultChecks?.some(c => c?.source === e.url && e.monitor === true))
     const domain = source(e.url, ext)
     if (!e.monitor) matchEdition(item, e.url, domain)
@@ -202,6 +203,57 @@ function daily(item, d, sources, at) {
     }
   }
 }
+// A mesma regra vale na entrada e na leitura de uma oferta já publicada.
+function steamDeal(offer, item) {
+  if (offer?.store !== 'Steam' || offer.condition !== 'new' ||
+      (has(offer, 'shipping') && offer.shipping !== 0) ||
+      offer.referenceKind !== 'verifiedComparison' || !money(offer.price) ||
+      !money(offer.referencePrice) || offer.referencePrice <= offer.price) return false
+  try {
+    const app = offer.url.match(/^https:\/\/store\.steampowered\.com\/app\/([1-9]\d{0,9})(?:\/[^/?#\\\s]+)?\/?(?:\?[^#\s]*)?$/)?.[1]
+    if (!app || +app > 4294967295 || source(offer.url) !== 'store.steampowered.com') return false
+    const url = new URL(offer.url)
+    const path = url.pathname.match(/^\/app\/([1-9]\d*)(?:\/([^/]+))?\/?$/)
+    if (path?.[1] !== app || /[\\/]/.test(decodeURIComponent(path[2] || ''))) return false
+    for (const [k, v] of url.searchParams) {
+      if (k.toLowerCase() === 'cc' && v.toLowerCase() !== 'br') return false
+    }
+    const known = item?.identifiers?.steamAppId
+    const ids = (item?.defaults || []).map(s => s.match(/^https:\/\/store\.steampowered\.com\/app\/(\d+)(?:[/?]|$)/)?.[1]).filter(Boolean)
+    return (!item || item.media === 'Jogo') && (!known || String(known) === app) && (!ids.length || ids.includes(app))
+  } catch { return false }
+}
+// Se a Steam só informar o dia no Brasil, a dispensa termina assim que
+// esse dia começa em São Paulo. Não atribuir à loja um horário não anunciado.
+function startOfFinalDay(date) {
+  check(typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date), 'data brasileira da promoção inválida')
+  const midnight = time(date + 'T00:00:00Z')
+  const local = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' })
+  let lo = midnight - 12 * hour, hi = midnight + 12 * hour
+  while (hi - lo > 1) {
+    const t = Math.floor((lo + hi) / 2)
+    if (local.format(t) < date) lo = t
+    else hi = t
+  }
+  check(local.format(hi) === date, 'dia final não identificado')
+  return hi
+}
+// Só após daily() validar edição, estoque, observação e referência da oferta.
+// validUntil é exclusivamente uma saída. A decisão recebida permanece imutável.
+function withSteamDeadline(item, d, sources, clock) {
+  const timed = [...sources.values()].filter(e => has(e, 'steamEndsAt') || has(e, 'steamEndDateBR') || has(e, 'steamEndConfirmed'))
+  if (!timed.length) return d
+  const [e] = timed
+  const offer = d.row?.offers[0]
+  check(timed.length === 1 && e.steamEndConfirmed === true && has(e, 'standardPrice') &&
+    d.row?.reason === 'deal' && d.row.offers.length === 1 && offer.url === e.url &&
+    offer.referencePrice === e.standardPrice && steamDeal(offer, item),
+    'fim sem promoção oficial da Steam no Brasil')
+  check(has(e, 'steamEndsAt') !== has(e, 'steamEndDateBR'), 'informe um único término confirmado')
+  const end = has(e, 'steamEndsAt') ? time(e.steamEndsAt) : startOfFinalDay(e.steamEndDateBR)
+  check(end > clock, 'promoção Steam vencida')
+  return { ...d, row: { ...d.row, offers: [{ ...offer, validUntil: new Date(end).toISOString() }] } }
+}
 function steamOnly(item){
   const ids=item.identifiers||{}
   return Boolean(item.media==='Jogo'&&(ids.steamAppId||/\bsteam\b/i.test([ids.platform,ids.platforms].join(' '))||item.defaults?.some(x=>x.startsWith('https://store.steampowered.com/app/'))))
@@ -244,8 +296,10 @@ function validate(item, d, kind, now) {
     if(physical)check(d.physical===true,'confirme mídia física e plataforma')
     if(item.media)check(d.observations.every(o=>allowed915(item,o.url))&&(!d.row||d.row.offers.every(o=>allowed915(item,o.url))),'destino fora das lojas de Curadoria')
     check(Array.isArray(item.defaults) && Array.isArray(d.defaultChecks) && (!has(d, 'termsMatched') || d.termsMatched === true), 'padrões inválidos')
-    daily(item, d, evidenceFor(item, d, true), at)
+    const sources = evidenceFor(item, d, true)
+    daily(item, d, sources, at)
+    return withSteamDeadline(item, d, sources, clock)
   }
   return d
 }
-module.exports = { validate, allowed915, closed, steamOnly }
+module.exports = { validate, allowed915, closed, steamOnly, steamDeal }

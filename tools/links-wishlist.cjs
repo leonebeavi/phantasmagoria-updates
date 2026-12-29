@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {createHash}=require('node:crypto')
 const {allowed915,steamOnly}=require('./evidencias-910.cjs')
-const {cycle}=require('./curadoria-910.cjs')
+const {cycle,activeDeal,liveSteam,dailyFingerprint}=require('./curadoria-910.cjs')
 const k=x=>x.profile+'/'+x.id
 // Protocolo local 2. Resultado por loja, sem enviar consultas ou motivos ao plugin.
 const sources={'amazon.com.br':'amazon','mercadolivre.com.br':'ml','shopee.com.br':'shopee','estantevirtual.com.br':'ev'}
@@ -78,6 +78,22 @@ function build(items,receipts,daily,now,options={}){
   if(!urls.includes(r.url))urls.push(r.url)
   assert(urls.length<=12)
  }
+ // Conserva somente o mesmo link já conferido para o mesmo destaque.
+ // Uma checagem nova (inclusive negativa) sempre impede a reutilização.
+ const touched=new Set([...receipts,...(options.checks||[])].map(k))
+ for(const p of Object.keys(profiles))for(const row of daily.profiles[p].rows){
+  const id=p+'/'+row.id, t=catalog.get(id), offer=row.offers[0]
+  if(!offer?.validUntil)continue
+  assert(t&&activeDeal(row,Date.parse(now),t),'Prazo inválido ou vencido')
+  if(current(offer.checkedAt,now)||touched.has(id))continue
+  const entry=options.previousQueue?.entries?.[id]
+  const original=options.previousDaily?.profiles[p].rows.find(r=>r.id===row.id)
+  const fp=dailyFingerprint({...t,defaults:t.defaults.filter(url=>allowed915({media:t.media,identifiers:t.identifiers},url))})
+  assert(entry?.fp===fp&&liveSteam(original,entry,Date.parse(now),t)&&
+   options.previous?.profiles[p][row.id]?.includes(offer.url),'Falta destino anterior da Steam para a mesma edição')
+  assert.deepEqual(row,original,'Oferta Steam alterada sem nova confirmação')
+  profiles[p][row.id]=[offer.url]
+ }
  checkCoverage(catalog,profiles,now,options)
  for(const p of Object.keys(profiles))for(const row of daily.profiles[p].rows)for(const offer of row.offers){
   assert(profiles[p][row.id]?.includes(offer.url),'Oferta sem verificação do destino')
@@ -92,6 +108,7 @@ if(require.main===module)(async()=>{
  const items=await require('./fila-910.cjs').buildQueue(readRepo,{daily:false,now,rarity:readRepo('curation/rarity.json')})
  const previous=fs.existsSync(path.join(dir,'curation/links.json'))?readRepo('curation/links.json'):{profiles:{me:{},partner:{}}}
  const excludedGames=readRepo('curation/queue-rarity.json').excludedGames
- const links=build(items,read(receipts),read(daily),now,{previous,excludedGames,checks:checks?read(checks):[]})
+ const links=build(items,read(receipts),read(daily),now,{previous,excludedGames,checks:checks?read(checks):[],
+  previousQueue:readRepo('curation/queue-daily.json'),previousDaily:readRepo('curation/daily.json')})
  fs.writeFileSync(out,JSON.stringify(links)+'\n',{flag:'wx'})
 })().catch(e=>{console.error(e.message.slice(0,180));process.exitCode=1})

@@ -45,3 +45,14 @@ Use horários do dia corrente em São Paulo. Acrescente `defaultChecks` e `obser
 - Uma edição já comprovada na auditoria mensal vigente permite motivo `rare` quando houver oportunidade real de compra. O estoque e a conservação precisam de confirmação na rodada atual.
 - Na revisão integral, o menor preço de um LEGO ou Figure novo na respectiva categoria e perfil pode aparecer com `lowPrice` sem preço riscado. A comparação exige o menor valor verificado da categoria. O limite de uma amostra de cada tipo e as exceções de raridade se aplicam somente ao Início.
 - Produza o arquivo de destinos segundo a seção Destinos de compra em CURADORIA.md. Nenhuma oferta pode ficar sem destino correspondente.
+
+## Término de promoção na Steam
+
+Para dispensar uma nova consulta, confira o término específico da oferta na página oficial da Steam Brasil, na mesma opção de compra do jogo base. A linha deve ter motivo `deal` e uma única oferta nova, com o preço integral em `referencePrice` igual ao `standardPrice` da evidência, `referenceKind` igual a `verifiedComparison` e preço promocional menor. A URL é da página `/app/` do jogo. Confira o AppID e os valores em reais. Uma data geral da loja, outro país ou um pacote diferente não comprovam o prazo.
+
+Na evidência local dessa URL, acrescente `steamEndConfirmed: true` com **um** destes campos.
+
+- `steamEndsAt` recebe o instante confirmado convertido para UTC, por exemplo `2027-01-02T18:00:00Z`.
+- `steamEndDateBR` recebe apenas a data brasileira confirmada, por exemplo `2027-01-02`, quando faltar o horário. A dispensa termina no início desse dia em São Paulo. O horário comercial permanece desconhecido.
+
+Sem término inequívoco ou se o dia final sem horário já começou, omita todos os campos de prazo e faça a verificação diária. Em caso de término já ocorrido consulte a página de novo antes de qualquer decisão. Nunca informe `validUntil` na entrada. O motor calcula esse limite para a publicação. Se chegar prova de mudança antes do vencimento, use uma decisão verificada posterior com observação nova da mesma URL e a oferta corrigida ou sem destaque. Não repita a decisão para renovar a data.

@@ -3,7 +3,7 @@
 // Sem rede. Entrada: cópia seletiva de uma revisão. Saída: somente deltas de curadoria.
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto')
 const assert=require('node:assert/strict')
-const {closed}=require('./evidencias-910.cjs')
+const {closed,steamDeal}=require('./evidencias-910.cjs')
 const resolved=e=>e.status==='verified'||closed(e)
 const profiles=['me','partner'], hour=3600000, day=24*hour
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex')
@@ -61,19 +61,35 @@ function legacyDaily(daily,obs,now){
   }
   return records
 }
+// O término vem da mesma decisão validada que gravou a oferta e a fila.
+// Não basta encontrar uma data em uma publicação solta ou em outra edição.
+function activeDeal(row,time,item){
+  const a=row?.offers?.[0], end=a?.validUntil
+  return !!end&&isoTime(end)&&new Date(end).toISOString()===end&&Date.parse(end)>time&&
+    isoTime(a.checkedAt)&&Date.parse(a.checkedAt)<=time&&row.reason==='deal'&&
+    row.offers.length===1&&steamDeal(a,item)
+}
+function liveSteam(row,e,time,item){
+  return e?.status==='verified'&&activeDeal(row,time,item)&&e.validUntil===row.offers[0].validUntil&&
+    isoTime(e.at)&&Date.parse(row.offers[0].checkedAt)<=Date.parse(e.at)&&Date.parse(e.at)<=time
+}
+function dailyFingerprint(item){
+  return digest([item.identity,...[...item.defaults].sort()])
+}
 function report(entries){
   return mapProfiles(p=>{
     const list=Object.entries(entries).filter(([k])=>k.startsWith(p+'/')).map(([,x])=>x)
     const count=status=>list.filter(x=>x.status===status).length
     const verified=count('verified'), finished=list.filter(closed).length
+    const retainedSteam=list.filter(e=>e.result==='steam').length
     const checked=verified+finished, eligible=list.length
-    return {eligible,checked,...(finished?{verified,closed:finished}:{}),remaining:eligible-checked,complete:checked===eligible,pending:count('pending'),blocked:count('blocked'),notFound:count('notFound'),inconclusive:count('inconclusive')}
+    return {eligible,checked,...(retainedSteam?{retainedSteam}:{}),...(finished?{verified,closed:finished}:{}),remaining:eligible-checked,complete:checked===eligible,pending:count('pending'),blocked:count('blocked'),notFound:count('notFound'),inconclusive:count('inconclusive')}
   })
 }
 function makePlan({kind,items,revision,now,published,obs,state,legacy}){
   assert(['daily','rarity'].includes(kind)&&isoTime(now)&&codeRev(revision))
   const time=Date.parse(now),period=cycle(kind,now),entries={},lookup=new Map()
-  const fingerprint=(item)=>digest([item.identity,...(kind==='daily'?[...item.defaults].sort():[])])
+  const fingerprint=kind==='daily'?dailyFingerprint:item=>digest([item.identity])
   assert(published.schema===(kind==='daily'?'phantasmagoria/curation/1':'phantasmagoria/rarity/1'))
   for(const p of profiles){
     const x=published.profiles[p]
@@ -107,15 +123,21 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
     if(prev?.at)assert(isoTime(prev.at)&&Date.parse(prev.at)<=time)
     const suppress=!!state&&(!prev||prev.suppress===true)
     if(!suppress)validIds.add(k)
-    const fresh=prev?.at&&cycle(kind,prev.at)===period&&time-Date.parse(prev.at)<=ttl(kind)
+    const prior=published.profiles[item.profile].rows.find(row=>row.id===item.id)
+    const timed=kind==='daily'&&prev?.validUntil!==undefined
+    const held=timed&&!suppress&&liveSteam(prior,prev,time,item)
+    const fresh=timed?held:prev?.at&&cycle(kind,prev.at)===period&&time-Date.parse(prev.at)<=ttl(kind)
     const last=prev?.status==='verified'?prev.at:prev?.last
     const e=entries[k]=fresh?{...prev,fp}:{fp,status:'pending',...(last?{last}:{}),...(prev?.at?{previousAttempt:prev.at}:prev?.previousAttempt?{previousAttempt:prev.previousAttempt}:{})}
+    if(held&&cycle(kind,prev.at)!==period)e.result='steam'
     if(prev?.legacyAttempted)e.legacyAttempted=true
     if(suppress)e.suppress=true
     if(resolved(e))continue
+    // A publicação parcial já retirou as linhas antigas. A fila preserva a
+    // prioridade desses destaques até haver uma decisão para cada um.
+    if(kind==='daily'&&validIds.has(k)&&(prior||prev?.recheck))e.recheck=true
     if(e.retryAt&&Date.parse(e.retryAt)>time)continue
-    const prior=published.profiles[item.profile].rows.find(row=>row.id===item.id)
-    const urgent=validIds.has(k)&&prior&&(kind==='daily'?prior.offers.some(x=>time-Date.parse(x.checkedAt)<=ttl(kind)):time-Date.parse(prior.checkedAt)<=ttl(kind))
+    const urgent=e.recheck||validIds.has(k)&&prior&&time-Date.parse(prior.checkedAt)<=ttl(kind)
     const q={item,e,urgent:!!urgent}
     if(e.status==='pending')open.push(q)
     else carry.push(q)
@@ -135,7 +157,7 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
 function attempts(entries,period){
   return {day:period,profiles:mapProfiles(p=>{
     const out={attempted:[],verified:[],blocked:[],notFound:[]}
-    for(const [k,e] of Object.entries(entries))if(k.startsWith(p+'/')&&e.status!=='pending'){
+    for(const [k,e] of Object.entries(entries))if(k.startsWith(p+'/')&&e.status!=='pending'&&e.result!=='steam'){
       const id=k.split('/')[1];out.attempted.push(id)
       if(e.status!=='inconclusive')out[e.status].push(id)
     }
@@ -185,7 +207,10 @@ function apply(plan,decisions,refresh=false){
       if(!validIds.has(k))continue
       if(daily){
         if(entries[k].status!=='verified')continue
-        const offers=row.offers.filter(o=>(!lookup.get(k).media||require('./evidencias-910.cjs').allowed915(lookup.get(k),o.url))&&dateSP(o.checkedAt)===period&&time-Date.parse(o.checkedAt)<=ttl(kind))
+        const item=lookup.get(k)
+        const offers=row.offers.filter(o=>o.validUntil!==undefined
+          ? liveSteam(row,entries[k],time,item)
+          : (!item.media||require('./evidencias-910.cjs').allowed915(item,o.url))&&dateSP(o.checkedAt)===period&&time-Date.parse(o.checkedAt)<day)
         if(offers.length)rows[p].set(row.id,{...row,offers})
       }else if(time-Date.parse(row.checkedAt)<=ttl(kind))rows[p].set(row.id,row)
     }
@@ -199,9 +224,16 @@ function apply(plan,decisions,refresh=false){
     const k=key(d),item=lookup.get(k),e=entries[k]
     assert(item&&!batch.has(k),'Decisão duplicada ou ID fora da fila')
     batch.add(k)
-    assert(!resolved(e)&&(!e.at||Date.parse(e.at)<Date.parse(d.checkedAt)),'Já concluído ou decisão anterior ao estado salvo')
+    const correction=daily&&e.validUntil&&d.status==='verified'
+    assert((!resolved(e)||correction)&&(!e.at||Date.parse(e.at)<Date.parse(d.checkedAt)),'Já concluído ou decisão anterior ao estado salvo')
     const history=obs?.rows.filter(r=>key(r)===k&&validIds.has(k)&&time-Date.parse(r.checkedAt)<=90*day)||[]
-    validate({...item,history,monthlyRare:plan.monthlyRare?.has(k),collectionMinimum:min.get(item.profile+'/'+item.media)},d,kind,now)
+    const decision=validate({...item,history,monthlyRare:plan.monthlyRare?.has(k),collectionMinimum:min.get(item.profile+'/'+item.media)},d,kind,now)
+    if(correction){
+      const old=rows[d.profile].get(d.id)?.offers[0], offer=decision.row?.offers[0]
+      assert(old&&decision.observations.some(o=>o.url===old.url&&Date.parse(o.checkedAt)>Date.parse(e.at))&&
+        (!offer||offer.url!==old.url||offer.price!==old.price||offer.validUntil!==old.validUntil),
+        'Já concluído. Falta evidência nova de alteração na promoção')
+    }
     assert(cycle(kind,d.checkedAt)===period,'Mudança de ciclo durante o lote')
     const n=(e.attempts||0)+1
     if(closed(d)){
@@ -212,7 +244,7 @@ function apply(plan,decisions,refresh=false){
       continue
     }
     if(d.status!=='verified'){
-      entries[k]={fp:e.fp,...(e.suppress?{suppress:true}:{}),status:d.status,at:d.checkedAt,attempts:n,retryAt:new Date(Date.parse(d.checkedAt)+hour*Math.min(2**(n-1),daily?6:24)).toISOString(),...(e.last?{last:e.last}:{})}
+      entries[k]={fp:e.fp,...(e.suppress?{suppress:true}:{}),...(e.recheck?{recheck:true}:{}),status:d.status,at:d.checkedAt,attempts:n,retryAt:new Date(Date.parse(d.checkedAt)+hour*Math.min(2**(n-1),daily?6:24)).toISOString(),...(e.last?{last:e.last}:{})}
       continue
     }
     completed++
@@ -220,7 +252,9 @@ function apply(plan,decisions,refresh=false){
     if(daily&&!validIds.has(k))obs.rows=obs.rows.filter(r=>key(r)!==k)
     if(!daily)entries[k].sources=d.evidence.map(({url,signal})=>({url,signal}))
     rows[d.profile].delete(d.id)
-    if(d.row)rows[d.profile].set(d.id,structuredClone(d.row))
+    if(decision.row)rows[d.profile].set(d.id,structuredClone(decision.row))
+    const deadline=daily&&decision.row?.offers[0]?.validUntil
+    if(deadline)entries[k].validUntil=deadline
     if(daily){
       obs.coverage[d.profile][d.id]=d.checkedAt.slice(0,10)
       obs.defaultChecks[d.profile][d.id]=d.defaultChecks
@@ -233,10 +267,11 @@ function apply(plan,decisions,refresh=false){
   let output=published
   if(refresh){
     assert(!batch.size&&profiles.every(p=>queue.profiles[p].complete),'Não fechar uma fila incompleta')
-    assert(profiles.some(p=>published.profiles[p].eligible!==queue.profiles[p].eligible),'Nenhuma mudança de elegibilidade')
+    const renewal=daily&&cycle('daily',published.generatedAt)!==period&&profiles.some(p=>queue.profiles[p].retainedSteam)
+    assert(renewal||profiles.some(p=>published.profiles[p].eligible!==queue.profiles[p].eligible),'Nenhuma mudança de elegibilidade')
   }
   if(completed||refresh){
-    output={schema:published.schema,generatedAt:completed?now:published.generatedAt,sourceRevision,profiles:mapProfiles(p=>{
+    output={schema:published.schema,generatedAt:completed||(daily&&refresh&&profiles.some(p=>queue.profiles[p].retainedSteam))?now:published.generatedAt,sourceRevision,profiles:mapProfiles(p=>{
       const {eligible,checked,complete}=queue.profiles[p]
       const list=Array.from(rows[p].values())
       if(daily)require('./fila-910.cjs').orderSeries(list,row=>lookup.get(p+'/'+row.id))
@@ -301,7 +336,14 @@ function verifySnapshot(queue,published,obs){
       if(queue.kind==='daily')assert(!published.profiles[p].rows.some(r=>r.id===id),'Oferta sem verificação')
     }
     if(resolved(e)){
-      assert(isoTime(e.at)&&cycle(queue.kind,e.at)===queue.cycle&&Date.parse(e.at)<=Date.parse(queue.updatedAt))
+      assert(isoTime(e.at)&&Date.parse(e.at)<=Date.parse(queue.updatedAt))
+      const carried=e.result==='steam'
+      if(carried||Object.hasOwn(e,'validUntil')){
+        const row=published.profiles[p].rows.find(r=>r.id===id)
+        assert(queue.kind==='daily'&&liveSteam(row,e,Date.parse(queue.updatedAt)),'Prazo Steam sem oferta confirmada')
+      }
+      const period=cycle(queue.kind,e.at)
+      assert(carried?period<queue.cycle:period===queue.cycle)
       if(queue.kind==='rarity'&&e.status==='verified'){
         const row=published.profiles[p].rows.find(r=>r.id===id)
         assert(['common','rare'].includes(e.result)&&(e.result==='rare'?row?.checkedAt===e.at:!row))
@@ -390,4 +432,4 @@ async function main(args){
   console.log(JSON.stringify({kind,cycle:queue.cycle,profiles:(files[queuePath(kind)]||queue).profiles,...(op==='plan'?{ready:ready.length}:{}),files:Object.keys(files)}))
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e.message.slice(0,250));process.exitCode=1})
-module.exports={resolved,makePlan,apply,parseLegacy,verifySnapshot,reconcileLegacy,loadPlan,cycle,queuePath}
+module.exports={activeDeal,liveSteam,dailyFingerprint,resolved,makePlan,apply,parseLegacy,verifySnapshot,reconcileLegacy,loadPlan,cycle,queuePath}

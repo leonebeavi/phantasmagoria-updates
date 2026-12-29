@@ -10026,9 +10026,26 @@ function destinations917(core,profile,id,m,now=Date.now()){
  }
  return items
 }
-function verifiedOffers917(row,settings,view,items,now){
- return visibleOffers914(row,settings,view,now).flatMap(o=>{
+function verifiedOffers917(row,core,view,items,now,m,profile){
+ const links=core.sync800?.links917
+ return visibleOffers914(row,core.settings,view,now).flatMap(o=>{
   const dest=items.get(curationShopKey903(o.url))
+  if(o.validUntil){
+   // A promoção tem seu próprio prazo. Nunca redirecionar para outro produto ou país.
+   if(m.format!=='Jogo')return []
+   const app=steamProduct917(o.url),known=steamId202(m.steamAppId)
+   const listed=urls639(m).map(steamProduct917).filter(Boolean)
+   if(known&&known!==app||listed.length&&!listed.includes(app))return []
+   if(curationFresh900(links,now)){
+    if(!known)return dest?.url===o.url?[o]:[]
+    return [...items.values()].some(d=>steamDealApp935(d.url)===app)?[o]:[]
+   }
+   // A URL da oferta basta com o AppID confirmado, salvo remoção posterior na lista.
+   if(!known)return []
+   if(curationTime900(links?.generatedAt)>=curationTime900(o.checkedAt)&&
+      !links.profiles?.[profile]?.[row.id]?.some(url=>steamDealApp935(url)===app))return []
+   return [o]
+  }
   return dest?[{...o,url:dest.url}]:[]
  })
 }
@@ -10055,14 +10072,15 @@ function missingShop919(response){
  return /\b404\b.{0,30}\b(error|erro|not found)|page not found|document not found|página (?:não encontrada|inexistente)|não (?:foi possível encontrar (?:esta|essa) página|encontramos (?:esta|essa) página)|produto não encontrado|anúncio (?:finalizado|encerrado|inexistente)/i.test(headings)
 }
 const openingShop919=new Set()
-async function openShop919(core,file,m,url){
+async function openShop919(core,file,m,url,flag=null){
  if(openingShop919.has(url))return
  openingShop919.add(url)
  let timer
  try{
-  const profile=file&&partnerScope240(core).full.has(file.path)?'partner':'me'
-  const id=file&&assetId820(file,m,core.settings)
-  const verified=()=>destinations917(core,profile,id,m).get(curationShopKey903(url))?.url===url
+  const profile=!flag&&file&&partnerScope240(core).full.has(file.path)?'partner':'me'
+  const id=!flag&&file&&assetId820(file,m,core.settings)
+  const verified=()=>flag?shopMenu917(core,file,m,flag).offers.some(o=>o.url===url):
+   destinations917(core,profile,id,m).get(curationShopKey903(url))?.url===url
   let broken=!verified()
   if(!broken){
    try{
@@ -10083,8 +10101,8 @@ function shopMenu917(core,file,m,flag,now=Date.now()){
  const profile=partnerScope240(core).full.has(file.path)?'partner':'me'
  const id=assetId820(file,m,core.settings),items=destinations917(core,profile,id,m,now)
  const doc=core.sync800?.curation900
- const live=flag&&flag.profile===profile&&flag.id===id&&curationFresh900(doc,now)&&doc.profiles[profile]?.rows.find(r=>r.id===id)
- const offers=live?unique915(m,verifiedOffers917(live,core.settings,flag.view914,items,now)):[]
+ const live=flag&&flag.profile===profile&&flag.id===id&&curationTime900(doc?.generatedAt)<=now+300000&&doc.profiles[profile]?.rows.find(r=>r.id===id)
+ const offers=live?unique915(m,verifiedOffers917(live,core,flag.view914,items,now,m,profile)):[]
  const options=items.size?unique915(m,[...items.values()],offers):searchOptions917(m)
  return {offers,options}
 }
@@ -10116,7 +10134,7 @@ async function menu639(a,core,file,m,curation900=null){
    const prefix=search?(name==='Mercado Livre'?'Buscar no ':'Buscar na '):(name==='Mercado Livre'?'Comprar no ':'Comprar na ')
    return [prefix+name+(i>1?' · '+i:''),search?'search':'shopping-bag',()=>search?window.open(url,'_blank','noopener,noreferrer'):openShop919(core,file,m,url)]
   })
-  const offers=currentOffers.map(o=>['Curadoria · '+o.store+' · '+curationPrice900(o.price)+(o.condition==='used'?' · Usado':'')+(o.shipping!==undefined?' · Frete '+curationPrice900(o.shipping):''),'sparkles',()=>openShop919(core,file,m,o.url)])
+  const offers=currentOffers.map(o=>['Curadoria · '+o.store+' · '+curationPrice900(o.price)+(o.condition==='used'?' · Usado':'')+(o.shipping!==undefined?' · Frete '+curationPrice900(o.shipping):''),'sparkles',()=>openShop919(core,file,m,o.url,curation900)])
   popup([['Marcar como Tenho','bookmark-check',own],...offers,...items])
  }catch{new Notice('Confira os links de compra da ficha.')}
  finally{a.removeAttribute('aria-busy')}
@@ -11383,7 +11401,7 @@ function precise29(old,next){
 // BEGIN TRANSPORT800
 // Camada de transporte. Só recebe a projeção pública validada pelo adaptador.
 // 9.0 · Remote buying curation. A read-only sibling of sync/ preserves older clients.
-const curationSchema900='phantasmagoria/curation/1',curationTTL900=36*60*60*1000
+const curationSchema900='phantasmagoria/curation/1',curationTTL900=36*60*60*1000,curationDay935=24*60*60*1000
 const curationReasons900={deal:'Boa Oferta',rare:'Edição Rara',restock:'Disponível Novamente',preorder:'Pré-Venda',used:'Edição Usada',lowPrice:'Preço Vantajoso'}
 const curationProfiles900=['me','partner']
 const curationObject900=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
@@ -11394,6 +11412,28 @@ const curationText900=(x,max)=>typeof x==='string'&&x.length>0&&x.length<=max&&!
 function curationURL900(value){
  if(!curationText900(value,2048)||/\b(?:github_pat_|gh[pousr]_)[a-zA-Z0-9_]{20,}/.test(value))return false
  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&/\./.test(u.hostname)&&!/(?:^|\.)(?:localhost|local|internal)$/.test(u.hostname)&&!/^\d+(?:\.\d+){3}$/.test(u.hostname)&&!u.hostname.includes(':')&&!/\.(?:jpg|jpeg|png|webp|gif|svg)(?:$|\/)/i.test(u.pathname)&&![...u.searchParams.keys()].some(k=>/token|secret|password|credential|signature|session|authorization|api.?key/i.test(k))}catch{return false}
+}
+// O fim confirmado vale apenas para a promoção daquela página da Steam Brasil.
+function steamDealApp935(raw){
+ try{
+  const id=steamId202(raw.match(/^https:\/\/store\.steampowered\.com\/app\/([1-9]\d{0,9})(?:\/[^/?#\\\s]+)?\/?(?:\?[^#\s]*)?$/)?.[1])
+  if(!id||!curationURL900(raw)||steamProduct917(raw)!==id)return ''
+  const u=new URL(raw)
+  if(/[\\/]/.test(decodeURIComponent(u.pathname.split('/')[3]||'')))return ''
+  for(const [k,v] of u.searchParams)if(k.toLowerCase()==='cc'&&v.toLowerCase()!=='br')return ''
+  return id
+ }catch{return ''}
+}
+function offerEnd935(row,o){
+ const checked=curationTime900(o.checkedAt)
+ if(!Object.hasOwn(o,'validUntil'))return checked+curationDay935
+ const end=curationTime900(o.validUntil)
+ return row.reason==='deal'&&row.offers.length===1&&o.store==='Steam'&&o.condition==='new'&&
+  (o.shipping===undefined||o.shipping===0)&&o.referenceKind==='verifiedComparison'&&
+  curationMoney900(o.price)&&curationMoney900(o.referencePrice)&&o.referencePrice>o.price&&
+  end>checked&&new Date(end).toISOString()===o.validUntil&&
+  new Date(checked).toISOString().replace('.000Z','Z')===o.checkedAt.replace('.000Z','Z')&&
+  steamDealApp935(o.url)?end:NaN
 }
 function validateCuration900(s,now=Date.now()){
  const ok=v=>{if(!v)throw Error('Curadoria inválida. A última seleção válida foi preservada.')}
@@ -11409,7 +11449,9 @@ function validateCuration900(s,now=Date.now()){
    seen.add(r.id)
    const urls=new Set()
    for(const a of r.offers){
-    ok(curationKeys900(a,['store','url','price','referencePrice','referenceKind','condition','shipping','checkedAt'])&&curationText900(a.store,80)&&curationURL900(a.url)&&!urls.has(a.url)&&curationMoney900(a.price)&&['new','used'].includes(a.condition)&&Number.isFinite(curationTime900(a.checkedAt))&&curationTime900(a.checkedAt)<=at+300000&&curationTime900(a.checkedAt)>=at-curationTTL900)
+    ok(curationKeys900(a,['store','url','price','referencePrice','referenceKind','condition','shipping','checkedAt','validUntil'])&&curationText900(a.store,80)&&curationURL900(a.url)&&!urls.has(a.url)&&curationMoney900(a.price)&&['new','used'].includes(a.condition)&&Number.isFinite(curationTime900(a.checkedAt))&&curationTime900(a.checkedAt)<=at+300000)
+    // Documentos anteriores continuam legíveis. A exibição aplica o limite diário por oferta.
+    ok(Object.hasOwn(a,'validUntil')?offerEnd935(r,a)>at:curationTime900(a.checkedAt)>=at-curationTTL900)
     ok(a.shipping===undefined||curationMoney900(a.shipping))
     ok(a.referencePrice===undefined?a.referenceKind===undefined:curationMoney900(a.referencePrice)&&a.referencePrice>a.price&&['observed','verifiedComparison'].includes(a.referenceKind))
     urls.add(a.url)
@@ -11440,7 +11482,7 @@ function validateLinks917(s,now=Date.now()){
 }
 function curationFresh900(s,now=Date.now()){
  const at=curationTime900(s?.generatedAt)
- return Number.isFinite(at)&&at<=now+300000&&now<at+curationTTL900
+ return Number.isFinite(at)&&at<=now+300000&&now<at+(s.schema===curationSchema900?curationDay935:curationTTL900)
 }
 function curationMode900(settings){const v=settings?.curation900;return typeof v==='boolean'?v:v?.me===true||v?.partner===true}
 function curationMax902(settings){const n=settings?.curationMax902;return curationMoney900(n)?n:null}
@@ -11537,16 +11579,17 @@ function curationShopKey903(raw){
 }
 function curationPriceLimit902(row,settings,now=Date.now()){
  const max=curationMax902(settings),priceBased=['deal','lowPrice','used'].includes(row.reason)
- return row.offers.filter(o=>store915(o.url)&&now<curationTime900(o.checkedAt)+curationTTL900&&(!priceBased||max===null||o.price<=max))
+ return row.offers.filter(o=>store915(o.url)&&now<offerEnd935(row,o)&&(!priceBased||max===null||o.price<=max))
 }
 function visibleOffers914(row,settings,view,now=Date.now()){
  return curationPriceLimit902(row,view==='Recomendado'?{}:settings,now)
 }
 function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
  const data=core.sync800?.curation900,enabled=curationMode900(core.settings)?curationProfiles900.filter(p=>p==='me'||scope.include):[]
- const active=enabled.length>0&&curationFresh900(data,now)
+ const at=curationTime900(data?.generatedAt),current=enabled.length>0&&now<at+curationDay935&&at<=now+300000
  const map=new Map()
- if(active){
+ // Após o ciclo, percorrer o acervo apenas se ainda existir uma oferta no prazo.
+ if(current||at<=now+300000&&enabled.some(p=>data.profiles[p].rows.some(r=>r.offers.some(o=>now<offerEnd935(r,o))))){
   const byOwner=Object.fromEntries(enabled.map(p=>[p,new Map(data.profiles[p].rows.map(r=>[r.id,r]))]))
   const eligible=series915(scope,editions),rare=rarityContext904(core,scope,editions,now).map
   for(const x of editions){
@@ -11555,12 +11598,18 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
    const id=assetId820(x.f,x.m,core.settings)
    const hit=byOwner[p]?.get(id),rare915=rare.has(x.f.path)
    if(hit&&(rare915||eligible(x))){
-    const offers=verifiedOffers917(hit,core.settings,view,destinations917(core,p,id,x.m,now),now)
+    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,id,x.m,now),now,x.m,p)
     if(offers.length)map.set(x.f.path,{...hit,offers,x,profile:p,view914:view,rare915})
    }
   }
  }
- return {active,map,expires:active?Math.min(curationFresh900(core.sync800?.links917,now)?curationTime900(core.sync800.links917.generatedAt)+curationTTL900:Infinity,curationTime900(data.generatedAt)+curationTTL900,...[...map.values()].flatMap(r=>r.offers.map(o=>curationTime900(o.checkedAt)+curationTTL900))):null,enabled}
+ const active=current||map.size>0
+ const expires=active?Math.min(
+  curationFresh900(core.sync800?.links917,now)?curationTime900(core.sync800.links917.generatedAt)+curationTTL900:Infinity,
+  current?at+curationDay935:Infinity,
+  ...[...map.values()].flatMap(r=>r.offers.map(o=>offerEnd935(r,o)))
+ ):null
+ return {active,map,expires,enabled}
 }
 const raritySchema904='phantasmagoria/rarity/1',rarityTTL904=45*24*60*60*1000
 const rarityReasons904={outOfPrint:'Fora de Catálogo',limitedAvailability:'Disponibilidade Limitada',discontinued:'Descontinuada',limitedEdition:'Edição Limitada',importScarcity:'Importação Difícil'}
@@ -28055,7 +28104,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.3.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.3.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

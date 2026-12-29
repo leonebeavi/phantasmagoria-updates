@@ -25,10 +25,14 @@ function summarize(read) {
     const payload = daily ? [out, read('observations')] : out
     check(createHash('sha256').update(JSON.stringify(payload)).digest('hex') === q.outputHash)
     if (!daily) monthly = q.entries
+    const retained = []
     const counts = profiles.map(p => {
       const entries = Object.entries(q.entries).filter(([k]) => k.startsWith(p + '/'))
       check(entries.every(([, e]) => ['pending', 'verified', 'notFound', 'blocked', 'inconclusive'].includes(e.status)))
       const verified = entries.filter(([, e]) => e.status === 'verified').length
+      const steam = entries.filter(([, e]) => e.status === 'verified' && e.result === 'steam').length
+      check(steam === (q.profiles[p].retainedSteam || 0) && (!steam || daily))
+      if (steam) retained.push(p + ' ' + steam)
       const done = entries.filter(([, e]) => closed(e)).length
       const total = entries.length
       check(entries.every(([, e]) => e.status !== 'notFound' || closed(e)))
@@ -40,7 +44,7 @@ function summarize(read) {
       check(q.profiles[p].remaining === total - checked)
       check(Array.isArray(pub.rows) && new Set(pub.rows.map(row => row.id)).size === pub.rows.length)
       check(pub.rows.every(row => typeof row.id === 'string' && q.entries[p + '/' + row.id]))
-      return [checked, total, verified, done, total - checked, pub.rows.length]
+      return [checked, total, verified - steam, done, total - checked, pub.rows.length]
     })
     const sum = counts[0].map((v, i) => v + counts[1][i])
     check(sum[1] === Object.keys(q.entries).length)
@@ -49,6 +53,7 @@ function summarize(read) {
       const [n, total, ...rest] = counts[i] || sum
       lines.push(label + ' ' + n + '/' + total + ' · ' + rest.join(' · '))
     }
+    if (retained.length) lines.push('Steam vigente sem nova consulta · ' + retained.join(' · '))
   }
   const links = read('links')
   check(links.schema === 'phantasmagoria/links/1')

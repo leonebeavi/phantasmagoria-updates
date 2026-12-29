@@ -23,7 +23,9 @@ function inspect(read,now){
       continue
     }
     if(before&&q.cycle!==status.period){jobs.push({...status,action:'aguardar-ciclo'});continue}
-    const due=q.cycle!==status.period||Object.values(q.entries).some(e=>!resolved(e)&&(!e.retryAt||Date.parse(e.retryAt)<=Date.parse(now)))
+    const due=q.cycle!==status.period||Object.values(q.entries).some(e=>
+      (kind==='daily'&&e.validUntil&&Date.parse(e.validUntil)<=Date.parse(now))||
+      (!resolved(e)&&(!e.retryAt||Date.parse(e.retryAt)<=Date.parse(now))))
     const complete=Object.values(q.profiles).every(p=>p.complete)
     jobs.push({...status,action:due?'pesquisar':complete?'conferir-catalogo':'aguardar-repeticao',coverage:q.profiles})
   }

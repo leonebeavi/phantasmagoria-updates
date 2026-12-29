@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.6.5, a janela Tags da ficha permite criar um conceito diretamente da busca, inclusive com Enter. O nome vem preenchido; a definição é necessária. Nomes e sinônimos existentes reutilizam a tag canônica, e os temas não viram tags duplicadas. A nova tag entra na seleção como rascunho e, ao salvar, é gravada junto com os vínculos por uma única transação semântica. Fechar sem salvar não altera o vocabulário; obras com tags herdadas continuam a respeitar a coleção e as partes individuais.
+
 Na 9.6.4, o selo da ficha retoma o tamanho de Recomendado e os três selos compartilham a animação de hover. A data do Oráculo realça o círculo lunar sem fundo retangular. Em Comprar/Curadoria e nos filtros do Início, Todos os Volumes segue a mesma convenção de Recomendado: apagado por padrão (primeiro, próximo e lacunas), aceso para liberar os demais volumes.
 
 Na 9.6.3, as obras culturais sem avaliação exibem a previsão de afinidade na ficha. Os cartões de Compra/Curadoria do Início usam o mesmo selo em tamanho reduzido, no canto inferior esquerdo. O controle de sequência dos Filtros do Início é compacto; em Recomendado, o botão de lista numerada fica apagado por padrão (primeiro volume, próximo e lacunas) e aceso para mostrar todos os volumes. O motor de afinidade e as verificações comerciais permanecem inalterados.

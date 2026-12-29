@@ -9277,6 +9277,10 @@ const visualCSS520=`
  .ph-home.workBar520.p7-docked button.pd-control.ph-action{--hit521:clamp(24px,calc(12.5cqw - 7px),28px)}
  @media(pointer:coarse){.ph-home .workBar520:not(.p7-docked) button.pd-control.ph-action{--hit521:clamp(24px,calc(12.5cqw - 7px),36px)}}
 }
+.modal.tagQuick965{width:min(410px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px);overflow-y:auto}
+.modal .tagPanel811 .tagCreate965[hidden]{display:none!important}
+.modal .tagPanel811 .tagCreate965 button.pd-control{display:inline-flex!important;align-items:center;gap:6px;max-width:100%;min-height:29px!important;padding:4px 10px!important;font-size:12px!important;white-space:normal;color:#71bba8!important;border-color:#71bba860!important}
+.modal .tagPanel811 .tagCreate965 button svg{width:14px;height:14px;flex:none}
 .modal.tagWindow814{width:min(720px,95vw)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto;overscroll-behavior:contain}
 .modal.tagWindow814 .modal-title{display:flex;align-items:baseline;gap:9px;padding-inline-end:32px;min-width:0}
 .modal.tagWindow814 .modal-title small{color:var(--text-muted);font-size:12px;font-weight:400;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -14625,6 +14629,38 @@ function tagCommit810(host,dlg,label,save){
  },true)
  return b
 }
+// Quick creation is a local draft. Only the work's Save publishes the new
+// concept and its reference together, using the existing semantic transaction.
+function exactConcept965(registry,label){
+ const wanted=normTag810(label)
+ if(!wanted)return null
+ for(const [id,r] of Object.entries(registry))if([r.name,...(r.aliases||[])].some(term=>normTag810(term)===wanted))return canonical810(id,registry)
+ return null
+}
+function themeConcept965(label){return themeNames30.some(t=>normTag810(t)===normTag810(label))}
+function newConcept965(registry,name,definition){
+ const label=String(name||'').trim(),existing=exactConcept965(registry,label)
+ if(existing)return {id:existing,record:null}
+ require800(!themeConcept965(label),'Este nome já é um tema.')
+ const id=tagID810(),record={name:label,definition:String(definition||'').trim()}
+ validateRegistry810({...registry,[id]:record})
+ return {id,record}
+}
+function usedConcepts965(registry,pending,meta){
+ const used=new Set([...(meta.semanticIds||[]),...Object.values(meta.semanticParts||{}).flat()])
+ return {...registry,...Object.fromEntries(Object.entries(pending).filter(([id])=>used.has(id)))}
+}
+function quickConcept965(core,query,registry,created){
+ const {dlg,host}=tagDialog810(core,'Nova Tag')
+ dlg.modalEl.addClass('tagQuick965')
+ const name=tagInput810(host,'Nome',titleCase252(query.trim())),definition=tagInput810(host,'Definição','',null,'textarea')
+ name.maxLength=90;definition.maxLength=800;definition.rows=3
+ const foot=host.createDiv({cls:'flow810 actions810'})
+ button(foot,'Cancelar',()=>dlg.close())
+ tagCommit810(foot,dlg,'Adicionar',()=>created(newConcept965(registry(),name.value,definition.value)))
+ dlg.open()
+ definition.focus()
+}
 function conceptForm810(core,id,saved){
  const reg=core.settings.semantic810||{},current=reg[id]||{},original=JSON.stringify(reg[id]),options=tagList810(reg).filter(([key])=>key!==id).map(([key,r])=>[key,titleCase252(r.name)])
  const {dlg,host}=tagDialog810(core,id?'Editar Tag':'Nova Tag')
@@ -14809,11 +14845,11 @@ async function openTags814(core,file,origin){
   dlg.modalEl.addClass('tagWindow814')
   dlg.titleEl.createEl('small',{text:titleCase252(m.title||file.basename)})
   const panel=host.createDiv({cls:'actions510'}).createDiv({cls:'tagPanel811'})
-  const editor=tagEditor810({modal:dlg,m,work,core,ctx,file,group:{value:m.collection||''},
+  const editor=tagEditor810({modal:dlg,m,work,core,ctx,file,registry965:registry,group:{value:m.collection||''},
    mode:{value:m.themeMode||''},compositionMode:{value:m.collectionMode||''}})
   editor.open(panel)
   const shared=editor.inherited()
-  const canEdit=(!shared||series(m.format))&&!!(tagList810(registry).length||m.semanticParts)
+  const canEdit=!shared||series(m.format)
   const foot=host.createDiv({cls:'flow810 actions810'})
   const jump=shared?button(foot,'Editar Coleção',()=>{
    if(editor.read()){new Notice('Salve ou descarte as alterações da série antes de editar a coleção.');return}
@@ -14828,11 +14864,16 @@ async function openTags814(core,file,origin){
     if(jump)jump.disabled=true
     try{
      for(const r of revisions)if(r.file.path!==r.path||await vault.read(r.file)!==r.source)throw Error('A coleção mudou. Reabra as tags.')
-     await vault.process(file,current=>{
+     if(!eq800(registry,core.settings.semantic810||{}))throw Error('O vocabulário mudou. Reabra as tags.')
+     const meta={...m}
+     editor.save(meta)
+     const nextRegistry=editor.registry965(meta)
+     if(!eq800(registry,nextRegistry)){
+      if(path!==file.path||await vault.read(file)!==raw)throw Error('A ficha mudou. Reabra as tags.')
+      await commitSemantic810(core,nextRegistry,[{path,before:raw,after:updateText260(raw,meta),label:'Tags · '+titleCase252(m.title||file.basename)}],registry)
+     }else await vault.process(file,current=>{
       if(current!==raw||path!==file.path)throw Error('A ficha mudou. Reabra as tags.')
       if(!eq800(registry,core.settings.semantic810||{}))throw Error('O vocabulário mudou. Reabra as tags.')
-      const meta={...m}
-      editor.save(meta)
       return updateText260(current,meta)
      })
      if(dlg.modalEl.isConnected)dlg.close()
@@ -14851,7 +14892,8 @@ async function openTags814(core,file,origin){
   return dlg
  }catch(err){new Notice(err.message||'Não foi possível abrir as tags.')}
 }
-function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,mode}){
+function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,mode,registry965}){
+ const pending965={},registryNow965=()=>registry965?{...registry965,...pending965}:core.settings.semantic810||{}
  const edition=!!(modal.addEdition700||m.work700&&!m.hub700)
  const isSeries=()=>work&&series(format?.value||m.format)
  const serial=()=>!work&&composition352({...m,format:format?.value||m.format,themeMode:mode.value,collectionMode:compositionMode.value},ctx.get(file?.path)?.members||[])==='serial'
@@ -14867,7 +14909,7 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
  for(const el of [group,format?.element||format])el?.addEventListener?.('change',paint)
  function open(host){
   host.empty()
-  const reg=core.settings.semantic810||{},all=tagList810(reg)
+  const reg=registryNow965(),all=tagList810(reg)
   const root=edition?(modal.addEdition700?.m||core.rows().find(x=>x.m.work700===m.work700&&x.m.hub700)?.m):null
   const g=edition?(root&&parent(root)):inherited()
   const value=draft||original
@@ -14915,11 +14957,13 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
   }
   const bar=host.createDiv({cls:'tagFind811'})
   const find=tagSearch810(bar,'Buscar Tag ou Sinônimo',query)
+  if(registry965)find.placeholder='Buscar ou Criar Tag'
     const accepts=tagFacets940(bar,all,()=>{list.scrollTop=0;render()})
   const reset=button(bar,'Voltar a Herdar',()=>{delete parts[scope];stage();render()})
   glyph520(reset,'rotate-ccw')
   const caption=host.createEl('small')
   const selected=host.createDiv({cls:'picked811'})
+  const creation=registry965?host.createDiv({cls:'tagCreate965'}):null
   const list=host.createDiv({cls:'choices811'})
   const status=host.createEl('small')
   function render(){
@@ -14930,7 +14974,7 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
    const locked=!!(edition||g&&!scope)
    const removeOverride=!!(scope&&parts[scope])
    host.classList.toggle('many811',!locked&&all.length>20)
-   bar.hidden=locked||(!all.length&&!removeOverride)
+   bar.hidden=locked||(!all.length&&!removeOverride&&!registry965)
    reset.hidden=!removeOverride
    const label=locked?(g?'Herdadas de '+titleCase252(g.title):'Tags da Obra'+(root?.title?' · '+titleCase252(root.title):'')):
     scope&&!removeOverride?(episodeKey&&parts['s'+seasonKey]?'Herdadas da Temporada':'Herdadas da Série'):''
@@ -14953,28 +14997,46 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
     }
    }
    selected.hidden=!active.length
+   const exact965=registry965&&exactConcept965(reg,query)
+   const candidate965=!!(registry965&&!locked&&validTagText810(query.trim(),90)&&!exact965&&!themeConcept965(query))
+   if(creation){
+    creation.empty();creation.hidden=!candidate965
+    if(candidate965){
+     const add=button(creation,'',()=>{
+      if(active.length>=64){new Notice('A seleção permite até 64 tags.');return}
+      quickConcept965(core,query,registryNow965,({id,record})=>{
+       if(!modal.modalEl.isConnected)throw Error('A ficha de tags foi fechada.')
+       if(record)pending965[id]=record
+       if(!active.includes(id)){const next=[...active,id];if(scope)parts[scope]=next;else base=next;stage()}
+       query='';open(host);host.querySelector('.tagFind811 input')?.focus()
+      })
+     })
+     setIcon(add.createSpan(),'plus');add.createSpan({text:'Criar '+titleCase252(query.trim())})
+    }
+   }
    let count=0
    if(!locked)for(const entry of all){
     const [id,r]=entry
-    if(active.includes(id)||!accepts(id)||!tagMatch810(query,entry))continue
+    if(active.includes(id)||id!==exact965&&(!accepts(id)||!tagMatch810(query,entry)))continue
     const b=button(list,titleCase252(r.name),()=>toggle(id))
     b.setAttribute('aria-pressed','false')
     count++
    }
    list.hidden=!count
-   const hint=locked&&!active.length?'Sem tags atribuídas.':!locked&&!all.length?'Crie a primeira tag na aba Tags.':
-    !locked&&!count&&!all.some(t=>accepts(t[0])&&active.includes(t[0])&&tagMatch810(query,t))?'Nenhuma tag encontrada.':''
+   const hint=locked&&!active.length?'Sem tags atribuídas.':candidate965||registry965&&!all.length&&!query.trim()?'':registry965&&query.trim()&&themeConcept965(query)&&!exact965?'Este nome já é um tema.':!locked&&!all.length&&!registry965?'Crie a primeira tag na aba Tags.':
+    !locked&&!count&&!all.some(t=>active.includes(t[0])&&(t[0]===exact965||accepts(t[0])&&tagMatch810(query,t)))?'Nenhuma tag encontrada.':''
    status.hidden=!hint;status.setText(hint)
    list.scrollTop=previous
   }
   find.oninput=()=>{query=find.value;list.scrollTop=0;render()}
+  find.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&creation&&!creation.hidden){e.preventDefault();creation.querySelector('button')?.click()}}
   if(season){
    const key=episodeKey
    season.onchange()
    if(key&&[...episode.options].some(o=>o.value===key)){episode.value=key;episode.onchange()}
   }else render()
  }
- return {open,inherited,bind:fn=>{showTab=fn;paint()},paint,read:()=>draft,restore:t=>{
+ return {open,inherited,registry965:meta=>usedConcepts965(registry965||core.settings.semantic810||{},pending965,meta),bind:fn=>{showTab=fn;paint()},paint,read:()=>draft,restore:t=>{
   draft=t&&Array.isArray(t.semanticIds)?t:null;paint()
  },save:meta=>{
   if(edition)return
@@ -14995,7 +15057,7 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
    if(Object.keys(draft.semanticParts).length)meta.semanticParts=draft.semanticParts
    else delete meta.semanticParts
   }
-  validateRefs810(meta,core.settings.semantic810||{})
+  validateRefs810(meta,registryNow965())
  }}
 }
 // A leitura do calendário já seleciona as fichas e conhece o período.
@@ -29360,7 +29422,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

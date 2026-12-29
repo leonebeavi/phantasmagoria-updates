@@ -92,6 +92,10 @@ body.theme-dark,body.theme-dark.minimal-flexoki-dark{--bg1:#100f0f;--background-
 .ph-form label,.ph-rating>div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;color:var(--dim);font-size:12px}
 .ph-form :is(input,textarea,select){width:100%!important;min-width:0!important;max-width:100%!important;height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:16px/1.35 -apple-system,sans-serif;text-overflow:ellipsis;box-shadow:none}
 .ph-form select{font-size:14px;padding-right:8px}
+/* O editor livre conserva uma única superfície; os atalhos Mod+B e Mod+I funcionam no texto. */
+.ph-form .ph-diary-paper>label{width:100%!important;min-width:0;max-width:100%;align-self:stretch;text-align:left}
+.ph-form .ph-diary-paper:focus-within{border-color:var(--interactive-accent)!important}
+.ph-form .ph-diary-paper :is(input,textarea):focus{outline:none!important}
 .ph-form textarea{height:auto;min-height:72px;resize:vertical;overflow-wrap:anywhere;white-space:pre-wrap;overflow-x:hidden}
 .ph-form input[type=date]{appearance:none;-webkit-appearance:none;display:block;font-size:14px}
 .ph-form input::-webkit-date-and-time-value{min-width:0;text-align:left;margin:0}

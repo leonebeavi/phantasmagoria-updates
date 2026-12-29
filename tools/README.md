@@ -53,3 +53,5 @@ Para `testar-NNN-regressao.cjs`, os números à direita conservam as verificaç�
 ## Publicação do painel
 
 `node tools/testar-publicacao.mjs` simula a geração em um diretório temporário com dados fictícios. Verifica versão, sintaxe, alterações de estilo, integridade e falta de pacotes. Para publicar, siga [Manutenção](../README.md#manutenção).
+
+O teste `node tools/testar-grupo.cjs diario` verifica o editor de Pensamento e Ideia em larguras de desktop, iPad e celular, o contador e os atalhos de formatação.

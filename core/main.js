@@ -10389,7 +10389,8 @@ function collectionData658(m,base={}){
 function diary176(modal,title,day,body,k){
  modal.titleEl.setText('Nova Entrada')
  const top=title.parentElement.parentElement,paper=body.parentElement.parentElement
- const tabs=top.createDiv(),bar=paper.createDiv()
+ const tabs=top.createDiv()
+ paper.addClass('ph-diary-paper')
  top.prepend(tabs);paper.prepend(title.parentElement)
  top.style.cssText='display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px'
  tabs.style.cssText='display:flex;gap:5px;align-items:center'
@@ -10399,7 +10400,7 @@ function diary176(modal,title,day,body,k){
  quietField657(field,label)
  }
  title.placeholder='Título Opcional'
- paper.style.cssText='display:flex!important;flex-direction:column;gap:6px;padding:12px 14px 8px;border:1px solid var(--background-modifier-border);border-radius:10px;background:linear-gradient(145deg,var(--wash176),transparent 60%)'
+ paper.style.cssText='display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px 8px;border:1px solid var(--background-modifier-border);border-radius:10px;background:linear-gradient(145deg,var(--wash176),transparent 60%)'
  const flat='background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;width:100%!important;'
  title.style.cssText=flat+'font-size:18px!important;font-weight:600;height:32px!important'
  body.style.cssText=flat+'font-size:16px!important;line-height:1.65!important;height:clamp(130px,27vh,300px)!important;min-height:110px!important;resize:vertical'
@@ -10420,13 +10421,8 @@ function diary176(modal,title,day,body,k){
  setIcon(i,icon);b.prepend(i);buttons.push([b,t,color])
  }
  choose(k)
- bar.style.cssText='display:flex;align-items:center;gap:6px;border-top:1px solid var(--background-modifier-border);padding-top:7px'
- for(const [key,icon,label] of [['b','bold','Negrito'],['i','italic','Itálico']]){
- const b=button(bar,'',()=>{body.focus();styleText(body,key)})
- b.onmousedown=e=>e.preventDefault();setIcon(b,icon);quiet657(b,label)
- }
- const count=bar.createEl('small')
- count.style.cssText='margin-left:auto;color:var(--text-muted);font-size:12px'
+ const count=paper.createEl('small',{cls:'ph-diary-count'})
+ count.style.cssText='align-self:flex-end;color:var(--text-muted);font-size:12px'
  function update(){const n=(body.value.match(/\S+/g)||[]).length;count.setText(n+(n===1?' palavra':' palavras'))}
  body.addEventListener('input',update)
  queueMicrotask(()=>{update();if(body.isConnected)body.focus()})
@@ -29064,7 +29060,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.4.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.4.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

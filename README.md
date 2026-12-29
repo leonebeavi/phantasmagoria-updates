@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -12,6 +12,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.2** m
 | Instalar uma atualização ou recuperar o painel | [Atualizar](#atualizar) · [Recuperar](#recuperar) |
 | Investigar um defeito do plugin | [Manutenção](#manutenção) · [Testes](tools/README.md) |
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
+
+## Editor do Diário · 9.4.3
+
+Pensamento e Ideia usam a largura útil do modal, com título opcional e texto alinhados à esquerda. O contador permanece discreto; os botões de negrito e itálico foram removidos, conservando os atalhos Ctrl/Cmd+B e Ctrl/Cmd+I.
 
 ## Tags de coleções serializadas · 9.4.2
 

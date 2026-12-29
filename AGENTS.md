@@ -32,6 +32,10 @@ Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#
 - No [pedido do robô do Diagnóstico](IMPORTAR.md#pedido-do-diagnóstico), respeite a seleção e separe `sync`, `fixes` e `assets`. Divida as imagens em arquivos de até 20 linhas. Oriente a importar correções locais antes das imagens. Use o ID permanente confirmado na tabela remota para o Sync. Reserve referências de correção locais para o importador. No índice privado, interprete as tabelas pelos nomes das colunas e diferencie a classificação efetiva da declarada.
 - Sem acesso, informe a limitação. Para uso offline, versões anteriores ou pedido explícito, mantenha a importação tradicional. O índice privado de exportação não é um pacote de escrita. Nunca publique conteúdo privado, credenciais, cópias de vault, dados de teste reais ou relatórios pessoais.
 
+## Tags para descoberta · 9.4.0
+
+Ao cadastrar ou revisar tags, identifique os traços verificáveis que diferenciam a obra de outras com os mesmos temas. Consulte [Descoberta por tags](GITHUB-SYNC.md#descoberta-por-tags). Inclua subgênero, tropo, ambientação, atmosfera, relações, experiência, conteúdo, público editorial e mecânicas quando forem distintivos. Respeite o vocabulário, os escopos e a autorização para editar. Confira as duas formas de afinidade automática e a busca em mudanças pertinentes com o grupo `afinidade`.
+
 ## Desenvolvimento
 
 - Consulte a versão em [version.json](version.json) e confirme o [manifesto do núcleo](core/manifest.json) na mesma revisão. Edite o núcleo em `core/` e siga [Manutenção](README.md#manutenção). Use [os grupos de testes](tools/README.md) para cobrir as mudanças sem executar a mesma suíte duas vezes. O comando `node tools/publicar-core.mjs X.Y.Z` compara os arquivos com a base em HEAD, troca as versões, simula a atualização e gera o pacote, o recibo e o índice localmente. Confira o resultado. Mantenha esses arquivos no mesmo commit da publicação e teste antes de enviá-lo.

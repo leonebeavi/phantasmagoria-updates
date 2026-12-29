@@ -36,6 +36,7 @@ const reg={
 const subjects=['Arquitetura','Arte','Busca','Cultura','Descoberta','Exploração','Experiência','História','Imagem','Literatura','Música','Pesquisa','Pintura','Tecnologia','Travessia','Viagem']
 const contexts=['da cidade','do futuro','no espaço','em família','na infância','na literatura','no mar','da natureza','na televisão','do tempo']
 for(let i=0;i<156;i++)reg['d'+i]={name:subjects[Math.floor(i/10)]+' '+contexts[i%10],definition:'Exemplo '+i+'.'}
+reg.d90.name='Romantasia'
 reg.d50.name='Exploração das fronteiras entre memória, sonho e imaginação na infância'
 reg.z={name:'Zona de silêncio',definition:'Um espaço em que nenhum som pode ser ouvido.'}
 const work=(title,tags,meta={})=>({f:{path:'Obras/'+title+'.md',basename:title,stat:{mtime:100}},m:{type:'work',title,format:'Livro',total:200,tags:['tema/drama'],status:states[1],date:date(),semanticIds:tags,...meta}})
@@ -161,6 +162,12 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   const close=()=>act(modal.locator('.modal-close-button'))
   const position=()=>p.evaluate(()=>window.scrollY)
   const title=modal.locator('.modal-title')
+  assert.equal(await cards.count(),160)
+  const facet940=bar.getByLabel('Dimensão da Tag')
+  await facet940.selectOption('Subgênero')
+  assert.equal(await cards.count(),1)
+  assert.equal(await cards.first().locator('strong').innerText(),'Romantasia')
+  await facet940.selectOption('')
   assert.equal(await cards.count(),160)
   assert.equal(await host.getByText(/^(Tags|Vocabulário.*|Ver Mais)$/i).filter({visible:true}).count(),0)
   assert.equal(await cards.first().locator('strong').innerText(),'Arquitetura da Cidade')

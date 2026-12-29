@@ -6871,6 +6871,56 @@ function semanticSignal810(model,d){
  }
  return {parts,value:sum/(mass+1),mass}
 }
+// 9.4 · Preferências específicas. Cada família é uma incidência distinta
+// no treino deste perfil. Usa só o erro que sobrou após ajustar os demais
+// atributos. Não há voto adicional por sinônimo, tema ou volume repetido.
+const discoveryCache940=new WeakMap()
+function discoverySignal940(model,d){
+  const empty={parts:[],value:0,mass:0}
+  if(!d.concepts810?.length||model.samples.length<3)return empty
+  const {families,stats}=semanticIndex815(model)
+  let cache=discoveryCache940.get(model)
+  if(!cache){
+    cache=new Map()
+    discoveryCache940.set(model,cache)
+    const N=model.samples.length,total=model.residual.reduce((a,v)=>a+v,0)
+    for(const family of new Set(families.values())){
+      let mass=0,sum=0
+      for(const {i} of family){
+        const fraction=1/model.samples[i].rows.length
+        mass+=fraction;sum+=fraction*model.residual[i]
+      }
+      // Comparação com o restante do perfil. Encolhe diferenças pequenas,
+      // onipresentes ou apoiadas por poucas narrativas independentes.
+      const rest=N-mass
+      if(mass<1.5||rest<1.5)continue
+      const confidence=mass/(mass+3)*rest/(rest+3)
+      const contrast=sum/mass-(total-sum)/rest
+      // Evidência no conjunto de treino. Uma preferência isolada e
+      // consistente não deve ser diluída por descritores pouco informativos.
+      const weight=confidence*Math.log1p(N/mass)*Math.min(4,contrast**2)
+      if(!weight)continue
+      const delta=confidence*contrast*rest/N
+      cache.set(family,{delta,weight})
+    }
+  }
+  const matched=new Map()
+  for(const id of new Set(d.concepts810)){
+    const key=families.get(id)
+    if(!cache.has(key))continue
+    if(!matched.has(key))matched.set(key,[])
+    matched.get(key).push(id)
+  }
+  let mass=0,value=0
+  const parts=[]
+  for(const key of matched.keys())mass+=cache.get(key).weight
+  for(const [key,ids] of matched){
+    const t=cache.get(key),v=t.delta*t.weight/mass
+    value+=v
+    for(const id of ids)parts.push({id,n:stats.get(id).n,delta:v/ids.length})
+  }
+  return {parts,value,mass}
+}
 function semanticEffect815(before,signal,strength){
  const delta=clamp400(before+strength*signal.value)-before
  if(!delta)return null
@@ -6936,16 +6986,22 @@ function semanticCalibration810(model){
   const cold={staticValidation:true,semanticOff810:true}
   const rows=ordered.map(s=>({...s,rating:mean400(s.rows.map(r=>r.rating)),weight:.65,
    rows:s.rows.map(d=>({...d,timing:{historyWeight:.65,weight:0}}))}))
-  const items=[]
+  const items=[],specific=[]
   for(let fold=0;fold<5;fold++){
    const train=rows.filter((_,i)=>i%5!==fold),test=rows.filter((_,i)=>i%5===fold),fit=fit400(train)
    for(const sample of test){
     const parts=sample.rows.map(d=>({pred:predictions410(fit,{...d,rating:null},cold).result,x:semanticSignal810(fit,d).value}))
     const pred=Object.fromEntries(all600.map(k=>[k,mean400(parts.map(p=>p.pred[k].score))]))
     items.push({fold,x:mean400(parts.map(p=>p.x)),pred,y:sample.rating,parts})
+      const single=sample.rows.map((d,i)=>({pred:parts[i].pred,x:discoverySignal940(fit,d).value}))
+      specific.push({fold,x:mean400(single.map(p=>p.x)),pred,y:sample.rating,parts:single})
    }
   }
-  value=Object.fromEntries(all600.map(k=>[k,selectStrength810(items,k)]))
+  value=Object.fromEntries(all600.map(k=>{
+      const combined=selectStrength810(items,k),single=selectStrength810(specific,k)
+      // Validação nas mesmas narrativas retidas. Empate preserva o cálculo anterior.
+      return [k,single.strength&&single.mae+1e-9<combined.mae?{...single,discovery940:true}:combined]
+    }))
   if(calibrationCache810.size>=16)calibrationCache810.delete(calibrationCache810.keys().next().value)
   calibrationCache810.set(key,value)
  }
@@ -6956,14 +7012,15 @@ function applySemantic810(model,d,options,result){
  // predictions410 calcula alternativas automáticas mesmo durante o uso
  // do modo manual. A pontuação manual exibida passa direto por predict400.
  if(options.semanticOff810||!d.concepts810?.length)return
- const signal=semanticSignal810(model,d)
- if(!signal.value)return
  const calibration=semanticCalibration810(model)
- for(const [k,p] of Object.entries(result)){
-  const c=calibration[k]
-  if(!c?.strength)continue
-  const effect=semanticEffect815(p.score,signal,c.strength)
-  if(!effect)continue
+  let combined,specific
+  for(const [k,p] of Object.entries(result)){
+    const c=calibration[k]
+    if(!c?.strength)continue
+    const signal=c.discovery940?(specific??=discoverySignal940(model,d)):(combined??=semanticSignal810(model,d))
+    if(!signal.value)continue
+    const effect=semanticEffect815(p.score,signal,c.strength)
+    if(!effect)continue
   p.semantic810={...effect,rankWithout:p.rank}
   p.score+=effect.delta
   p.rank=clamp400(p.rank+effect.delta)
@@ -7685,7 +7742,7 @@ function tagReason815(info){
  if(info.mode==='manual')return 'O percentual regula a correção da nota e preserva os quatro pesos de base.'
  if(!info.calibration)return 'A calibração automática das tags requer pelo menos 10 amostras independentes.'
  if(!info.weight)return 'A calibração não encontrou redução consistente do erro. As tags estão neutras neste perfil.'
- return 'Na calibração interna, o erro médio passou de '+info.calibration.base.toFixed(3)+' para '+info.calibration.mae.toFixed(3)+' estrelas.'
+ return (info.calibration.discovery940?'Preferências por tag. ':'Combinações de tags. ')+'Na calibração interna, o erro médio passou de '+info.calibration.base.toFixed(3)+' para '+info.calibration.mae.toFixed(3)+' estrelas.'
 }
 function tagTests815(host,pair,info,history,real){
  const head=host.createDiv({cls:'themeHead611'})
@@ -13369,6 +13426,9 @@ const uiCSS810=`
 .semanticUI810 .actions810{justify-content:flex-end}
 .semanticUI810 .actions810>strong{margin-right:auto;color:var(--mint810);font-weight:550}
 .tagLibrary811{gap:12px;align-content:start}
+.tagLibrary811 .tagBar811 select.axis940,.modal .tagPanel811 .tagFind811 select.axis940{width:auto!important;max-width:100%!important;min-width:0!important;font-size:13px!important;align-self:center;line-height:1.25;height:30px!important;border-radius:6px}
+.modal .tagPanel811 .tagFind811:has(select.axis940),.tagLibrary811 .tagBar811:has(select.axis940){flex-wrap:wrap}
+@container(max-width:520px){.tagLibrary811 .tagBar811 select.axis940{grid-column:1/-1;width:100%!important}}
 .tagLibrary811 .tagBar811{display:flex;align-items:stretch;gap:6px;min-width:0}
 .tagLibrary811 .tagBar811 input{flex:1 1 126px!important;width:0!important;min-width:0!important;font-size:13px!important}
 .ph-home .tagBar811 button.pd-control,.ph-util618 .semanticUI810 button.pd-control{
@@ -13477,6 +13537,86 @@ const uiCSS810=`
 @media(max-width:460px){.modal.cloudDetail811 .index810{grid-template-columns:1fr!important}}
 .tagCard811:focus-visible,.semanticUI810 button.word810:focus-visible{outline:1px solid var(--lilac810);outline-offset:-2px}
 `
+// 9.4 · Dimensões de descoberta. Projeção para navegação, sem novos
+// campos no Sync. O ID e os vínculos canônicos continuam na origem.
+const tagAxes940=new Map()
+for(const [axis,names] of Object.entries({
+  'Subgênero':["Boys’ Love|Comédia de Costumes|Comédia de Terror|Comédia Romântica|Conto de Fadas Sombrio|Cyberpunk",
+    "Dark Academia|Divulgação Científica|Drama de Época|Drama Familiar|Eco-Horror|Espada e Feitiçaria",
+    "Fantasia de Portal|Fantasia Épica|Fantasia Heroica|Fantasia Histórica|Fantasia Militar|Fantasia Sombria",
+    "Fantasia Urbana|Faroeste|Faroeste Contemporâneo|Ficção Científica Filosófica|Ficção Científica Militar|Ficção Científica Social",
+    "Garotas Mágicas|Gekiga|Gótico Sulista|História Alternativa|Horror Adolescente|Horror Animal",
+    "Horror Corporal|Horror Cósmico|Horror de Época|Horror de Expedição|Horror de Ficção Científica|Horror Erótico",
+    "Horror Folclórico|Horror Gótico|Horror Psicológico|Horror Religioso|Horror Sobrenatural|Horror Social",
+    "Isekai|Kaiju|Metroidvania|Neo-Noir|Noir|Ópera Espacial",
+    "Paródia|Policial|Realismo Mágico|Roguelite|Romance de Formação|Romance Gótico",
+    "Romance Paranormal|Romantasia|RPG de Ação|Soulslike|Steampunk|Survival Horror",
+    "Suspense de Ficção Científica|Suspense Doméstico|Suspense Erótico|Suspense Policial|Suspense Psicológico|Thriller Científico",
+    "Weird Fiction"].join('|'),
+  'Tropo':["Amor Interdito|Anti-Herói|Aprendizado da Magia|Busca de Artefatos|Caça a Monstros|Caça às Bruxas",
+    "Ciclos Temporais|Conspiração|Desaparecimento|Duplo|Enemies to Lovers|Família Escolhida",
+    "Femme Fatale|Intriga Política|Invasão Alienígena|Invasão Domiciliar|Investigação Criminal|Investigação Paranormal",
+    "Jogos de Morte|Jogos Psicológicos|Pactos Sobrenaturais|Perseguição|Possessão|Primeiro Contato",
+    "Segredos do Passado|Segunda Chance|Slow Burn|Torneio de Lutas|Troca de Corpos|Viagem de Formação",
+    "Viagem no Tempo|Vida Dupla|Vingança"].join('|'),
+  'Ambientação':["Academia Militar|Ambientação Hospitalar|Ambiente Escolar|Ambiente Rural|Casa Assombrada|Cidade Pequena",
+    "Circo|Comunidade Fechada|Cultura Samurai|Era Vitoriana|Espaços Liminares|Floresta",
+    "Futuro Distante|Idade Média|Internato|Japão Feudal|Mundo da Moda|Mundo Subterrâneo",
+    "Mundos Paralelos|Natureza Hostil|Pós-Apocalipse|Realidade Virtual|Regiões Polares|Renascimento",
+    "Revolução Francesa|São Paulo|Segunda Guerra Mundial|Subúrbio Estadunidense|Vikings"].join('|'),
+  'Atmosfera':["Absurdo|Claustrofóbico|Contemplativo|Humor Ácido|Humor Negro|Magia Cotidiana",
+    "Melancólico|Onírico|Psicodélico|Surreal"].join('|'),
+  'Relações':["Amizade|Amizade Feminina|Amor e Perda|Amor Não Correspondido|Amor Obsessivo|Conflito Geracional",
+    "Crise Conjugal|Desejo Transgressor|Diferença de Idade|Família Disfuncional|Intimidade Afetiva|Irmandade",
+    "Manipulação do Desejo|Maternidade|Mentoria|Paternidade|Poder e Desejo|Repressão do Desejo",
+    "Rivalidade|Romance Adolescente|Romance entre Homens|Romance na Maturidade|Romance Queer|Romance Sáfico",
+    "Segredos Familiares|Tensão Sexual|Trauma Geracional|Vínculos Familiares"].join('|'),
+  'Experiência':["Animação em Stop Motion|Antologia|Biografia Dramatizada|Diário Íntimo|Ensaio Gráfico|Falso Documentário",
+    "Fluxo de Consciência|Found Footage|História Oral|Intertextualidade|Investigação Documental|Memórias Autobiográficas",
+    "Múltiplas Perspectivas|Narrador Não Confiável|Narrativa Coral|Narrativa de Estrada|Narrativa Encaixada|Narrativa Epistolar",
+    "Narrativa Fragmentada|Narrativa Não Linear|Narrativa sem Palavras|Saga Familiar"].join('|'),
+  'Conteúdo':["Abuso Psicológico|BDSM|Bullying|Canibalismo|Erotismo Grotesco|Gore",
+    "Repulsa e Tabu|Sexo Explícito|Tortura|Trabalho Sexual|Violência Coletiva|Violência de Gênero",
+    "Violência Doméstica|Violência Gráfica|Violência Sexual|Violência Urbana"].join('|'),
+  'Público':["Josei|New Adult|Seinen|Shojo|Shonen|Young Adult"].join('|'),
+  'Mecânicas':["Combate por Turnos|Escolhas com Consequências|Exploração de Masmorras|Furtividade|Multijogador Cooperativo|Mundo Aberto",
+    "Plataforma|Primeira Pessoa nos Jogos|Quebra-Cabeças|RPG em Grupo|Tiro em Terceira Pessoa"].join('|')
+}))for(const name of names.split('|'))tagAxes940.set(normTag810(name),axis)
+function tagAxis940(r){
+  for(const name of [r.name,...(r.aliases||[])]){
+    const axis=tagAxes940.get(normTag810(name))
+    if(axis)return axis
+  }
+  return 'Elementos'
+}
+function tagFacets940(host,all,onchange){
+  const options=new Map(all.map(([id,r])=>[id,tagAxis940(r)]))
+  const axes=[...new Set(options.values())].sort(collator214.compare)
+  if(axes.length<2)return ()=>true
+  const field=host.createEl('select',{cls:'axis940'})
+  field.setAttribute('aria-label','Dimensão da Tag')
+  for(const axis of ['',...axes]){
+    const item=field.createEl('option',{text:axis||'Todas'})
+    item.value=axis
+  }
+  field.onchange=onchange
+  return id=>!field.value||options.get(id)===field.value
+}
+function tagLookup940(works,groups,reg){
+  const map=semanticMap810(works,groups,reg),labels=new Map()
+  for(const [id,t] of tagList810(reg))labels.set(id,[t.name,...(t.aliases||[])])
+  const memo=new Map()
+  return x=>{
+    const path=x?.f?.path
+    if(!memo.has(path))memo.set(path,(map.get(path)||[]).flatMap(id=>labels.get(id)||[]))
+    return memo.get(path)
+  }
+}
+function tagOnly940(terms,labels){
+  const names=new Set(labels.map(normTag810))
+  const required=terms.split(/[+,]/).map(normTag810).filter(Boolean)
+  return required.length>0&&required.every(t=>names.has(t))
+}
 function tagList810(reg){
  return Object.entries(reg).filter(([,r])=>r&&typeof r.name==='string'&&!r.mergedInto).sort((a,b)=>collator214.compare(a[1].name,b[1].name))
 }
@@ -13574,6 +13714,7 @@ function manageTags810(root,core,p,works,groups,open,redraw){
  for(const [id,list] of linked)linked.set(id,grouped(list,[id]))
  const host=root.createDiv({cls:'semanticUI810 tagLibrary811'}),tools=host.createDiv({cls:'tagBar811'})
  const search=tagSearch810(tools,'Buscar Tag ou Sinônimo',p.tagQ810)
+  const accepts=tagFacets940(tools,all,()=>draw())
  const saved=()=>redraw()
  const create=button(tools,'Nova Tag',()=>conceptForm810(core,'',saved))
  glyph520(create,'plus')
@@ -13648,7 +13789,7 @@ function manageTags810(root,core,p,works,groups,open,redraw){
   paint(first);dlg.open()
  }
  function draw(){
-  const found=all.filter(entry=>tagMatch810(search.value,entry))
+  const found=all.filter(entry=>accepts(entry[0])&&tagMatch810(search.value,entry))
   index.empty()
   if(!found.length){
    index.createEl('small',{text:all.length?'Nenhuma tag encontrada.':'Crie uma tag ou abra um pacote em Classificar.'})
@@ -13796,6 +13937,7 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
   }
   const bar=host.createDiv({cls:'tagFind811'})
   const find=tagSearch810(bar,'Buscar Tag ou Sinônimo',query)
+    const accepts=tagFacets940(bar,all,()=>{list.scrollTop=0;render()})
   const reset=button(bar,'Voltar a Herdar',()=>{delete parts[scope];stage();render()})
   glyph520(reset,'rotate-ccw')
   const caption=host.createEl('small')
@@ -13836,14 +13978,14 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
    let count=0
    if(!locked)for(const entry of all){
     const [id,r]=entry
-    if(active.includes(id)||!tagMatch810(query,entry))continue
+    if(active.includes(id)||!accepts(id)||!tagMatch810(query,entry))continue
     const b=button(list,titleCase252(r.name),()=>toggle(id))
     b.setAttribute('aria-pressed','false')
     count++
    }
    list.hidden=!count
    const hint=locked&&!active.length?'Sem tags atribuídas.':!locked&&!all.length?'Crie a primeira tag na aba Tags.':
-    !locked&&query&&!count&&!all.some(t=>active.includes(t[0])&&tagMatch810(query,t))?'Nenhuma tag encontrada.':''
+    !locked&&!count&&!all.some(t=>accepts(t[0])&&active.includes(t[0])&&tagMatch810(query,t))?'Nenhuma tag encontrada.':''
    status.hidden=!hint;status.setText(hint)
    list.scrollTop=previous
   }
@@ -15906,7 +16048,15 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  const available209=abandoned209.size?works.filter(x=>!abandoned209.has(x.m.collection)):works
  const active=available209.filter(x=>x.m.status==='Em andamento'&&!seriesWaiting320(x.m)&&!wish25(x.m)&&!future261(collectionMeta272.get(x.m.collection),x.m,date()));
  const norm9=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- const fits=(x,q,extras=false,group)=>matches30(x,q,group)&&matchesText(queryThemes30(q).text,title(x),x.m.creator,authorsOf(x.m.creator).map(display674).join(' '),x.m.format,x.m.platform,x.m.volume,x.m.productCode,x.m.isbn,x.m.publisher,x.m.language,x.m.translation700,x.m.credits700,x.m.asin,x.m.issn,x.m.release,x.m.aliases,x.m.original,lookup(x.m.collection)?.m.title,...(extras?extra22(x.m).map(a=>lookup(a.path)?.m.title):[]));
+  let lookupTags940
+  const fits=(x,q,extras=false,group)=>{
+    if(!matches30(x,q,group))return false
+    const term=queryThemes30(q).text.trim()
+    if(!term)return true
+    const labels=(lookupTags940??=tagLookup940(works,groups,this.settings.semantic810||{}))(x)
+    if(/^tag:/i.test(term))return tagOnly940(term.slice(4),labels)
+    return matchesText(term,...labels,title(x),x.m.creator,authorsOf(x.m.creator).map(display674).join(' '),x.m.format,x.m.platform,x.m.volume,x.m.productCode,x.m.isbn,x.m.publisher,x.m.language,x.m.translation700,x.m.credits700,x.m.asin,x.m.issn,x.m.release,x.m.aliases,x.m.original,lookup(x.m.collection)?.m.title,...(extras?extra22(x.m).map(a=>lookup(a.path)?.m.title):[]));
+  }
  const search9=(host,name,val='')=>{const e=host.createEl('input',{cls:'p9-search'});e.type='search';e.placeholder=present(name);e.value=val;
  const d=host.createEl('datalist');d.style.display='none';d.id='theme30-'+(++labelId657);e.setAttribute('list',d.id)
  e.addEventListener('input',()=>{d.empty();const m=e.value.match(/#([\p{L}-]*)$/u);if(m)for(const t of themeNames30.filter(t=>norm30(t).startsWith(norm30(m[1]))))d.createEl('option',{value:e.value.slice(0,m.index)+'#'+norm30(t),text:t})});return e};
@@ -28187,7 +28337,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.3.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.4.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -13,6 +13,14 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.7** m
 | Investigar um defeito do plugin | [Manutenção](#manutenção) · [Testes](tools/README.md) |
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
+## Descoberta por tags · 9.4.0
+
+Para encontrar obras, procure uma tag ou um sinônimo no Acervo, em Coleções ou em Comprar. A busca aceita termos do título, autoria e tags na mesma consulta. Para exigir duas tags exatas, use `tag:romantasia + dragões`. Acentos e maiúsculas são opcionais. Os filtros atuais de tema, mídia e perfil continuam valendo.
+
+Em Tags e no editor, selecione uma dimensão para explorar o vocabulário. A opção Todas restaura a lista. A organização é uma ajuda visual para os nomes reconhecidos. Uma tag nova ou sem dimensão reconhecida fica em Elementos. O painel considera os nomes e sinônimos canônicos, as coleções compartilhadas, as edições e as partes, sem copiar vínculos.
+
+No modo automático, cada perfil testa a afinidade por combinações de tags e por preferências específicas. Ambos os cálculos usam o que ainda falta explicar na nota depois dos demais atributos. Tags que sempre aparecem juntas contam uma vez. Uma única narrativa não basta para estabelecer preferência. A calibração compara o erro das duas alternativas e a previsão sem tags em cinco partições, com pelo menos dez amostras independentes. O cálculo por tag só vence se melhorar o erro em relação à alternativa e passar pelo critério de consistência. Quando nenhuma alternativa passa, as tags continuam disponíveis para busca com peso automático zero. O ajuste manual permanece independente.
+
 ## Sincronização
 
 Se aparecer um aviso, abra **Sistema → Diagnóstico → GitHub Sync**. Confira a mensagem e quais fichas ou campos estão envolvidos. Preserve as alterações locais. Em caso de conflito, compare a base comum, o vault e o GitHub antes de confirmar a seleção.

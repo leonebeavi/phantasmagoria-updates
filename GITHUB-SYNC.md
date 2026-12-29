@@ -138,6 +138,16 @@ A classificação faz parte do cadastro pelo assistente. Reserve a pesquisa para
 
 Para pedidos restritos a consumo, avaliação, aquisição, progresso ou outro campo isolado, preserve temas, tags e herança. Não reclassifique retroativamente o acervo durante uma sincronização.
 
+### Descoberta por tags
+
+Desde a versão 9.4.0, procure diferenças que possam orientar a descoberta ou a escolha entre obras de temas semelhantes. Combine a apresentação da editora, do estúdio ou do fabricante com fontes críticas específicas quando o atributo for interpretativo. Busque subgênero, tropo, relações, ambientação, atmosfera, experiência narrativa, conteúdo, público editorial e mecânicas de jogo. Use só as dimensões pertinentes. Preserve os 19 temas e reserve os demais descritores para tags.
+
+- Não deduza intenção de compra, classificação ou rejeição a partir da nota. Uma característica pode atrair uma pessoa e afastar outra. Não use selos promocionais, elogios, preço ou popularidade como tags.
+- Evite spoilers, relações passageiras, sinônimos repetidos e inferências de gênero editorial só pela idade dos personagens. Exija base própria para termos como Romantasia. A mera combinação de Fantasia e Romance não basta.
+- Registre nomes de descoberta alternativos como aliases apenas para equivalências. Uma preferência por subgênero não implica a mesma preferência por toda a categoria. A dimensão do filtro é uma projeção de interface e não deve ser enviada em `concepts`.
+- Para uma coleção compartilhada, avalie o arco. Nos demais casos confira volume, versão, temporada e episódio. Uma novidade de um volume ou temporada não se propaga ao restante. Preserve a edição principal, os dois perfis e os vínculos existentes fora do escopo. LEGO e Figures ficam fora da classificação narrativa.
+- A afinidade automática é recalculada pelo painel. Não grave pontuações derivadas nem use pesos fixos por dimensão. Para desfazer uma revisão isolada do catálogo, restaure somente seu delta, verificando conflitos e o uso posterior de conceitos novos antes de removê-los.
+
 ### Campos e vínculos
 
 - Toda ficha exige `title`. Obras exigem `format`. Obras e coleções usam `owner` igual a `me` ou `partner`. Para uma autoria, use `organization` para distinguir empresas. Cada item de `credits` é `{"id":"ID_DA_AUTORIA"}` ou, quando não houver ficha, `{"name":"Nome público"}`.

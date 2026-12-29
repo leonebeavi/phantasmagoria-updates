@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.5.8, os botões de Sistema foram reordenados, as abas mantêm larguras estáveis e os filtros de Recomendado respeitam a largura disponível. Os preços regulares dos cartões usam uma tonalidade suavizada da cor do cartão.
+
 Na 9.5.7, com a Curadoria ativada, itens da Wishlist sem destaque mostram o último preço verificado e a loja em **Comprar**, em **Recomendado** e na página da obra. Passe o mouse sobre o preço ou mantenha o dedo nele para ver a data da verificação. O preço regular não recebe estrela nem muda a ordem das sugestões. Se a última verificação indicar indisponibilidade, o valor anterior fica oculto.
 
 A [Curadoria diária](CURADORIA.md#confirmação-diária-dos-destaques) começa pelos destaques da rodada anterior nos dois perfis. Uma oferta comum sai do painel em até 24 horas se faltar nova confirmação. Só uma promoção oficial da Steam Brasil com término confirmado pode permanecer até o prazo informado. Se a loja publicar apenas o dia, a oferta volta para conferência no começo desse dia em São Paulo.

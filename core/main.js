@@ -11868,14 +11868,19 @@ const curationCSS900=`
 .ph-home .recommendControls370 .curationFilter900[data-filter904="rarity"]{color:#a98ae0!important;border-color:#a98ae0!important}
 .ph-home .recommendControls370 .curationFilter900[data-filter904="both"]{color:#a98ae0!important;border-color:transparent!important;background:linear-gradient(var(--background-primary,#111),var(--background-primary,#111)) padding-box,linear-gradient(90deg,#e1b767 0%,#e1b767 40%,#a98ae0 60%,#a98ae0 100%) border-box!important}
 .ph-home .recommendControls370 .curationFilter900 svg{width:15px;height:15px}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313{display:grid!important;grid-template-columns:var(--recommendTool370) minmax(0,1fr) minmax(92px,110px) minmax(122px,132px) repeat(2,var(--recommendTool370))!important;align-items:center;gap:5px!important;margin-block:5px 8px!important;--recommendTool370:26px}
 .ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313{grid-template-columns:var(--recommendTool370) minmax(0,1fr) minmax(92px,110px) minmax(122px,132px) repeat(3,var(--recommendTool370))!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313>select{padding-inline:6px 20px!important;font-size:12px!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search,.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select,.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>button.ph-action{width:100%!important;min-width:0!important;max-width:none!important;height:var(--recommendTool370)!important;min-height:var(--recommendTool370)!important;max-height:none!important;margin:0!important;grid-area:auto!important;box-sizing:border-box}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search{grid-column:2!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>button.ph-action{display:grid!important;place-items:center;padding:0!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select{padding-inline:6px 20px!important;font-size:12px!important}
 @container(max-width:500px){
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313{--recommendTool370:36px;grid-template-columns:var(--recommendTool370) calc(50% - 43.5px) minmax(0,1fr) repeat(3,var(--recommendTool370))!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313>input.p9-search{grid-column:2/4!important;grid-row:1!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313>button.ph-action{grid-row:1!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313>select{grid-column:1/3!important;grid-row:2!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313>select.recommendBand372{grid-column:3/-1!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313{--recommendTool370:36px;grid-template-columns:var(--recommendTool370) minmax(0,1fr) minmax(0,1fr) repeat(2,var(--recommendTool370))!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313{grid-template-columns:var(--recommendTool370) minmax(0,1fr) minmax(0,1fr) repeat(3,var(--recommendTool370))!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search{grid-column:2/4!important;grid-row:1!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>button.ph-action{grid-row:1!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select{grid-column:1/3!important;grid-row:2!important}
+.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select.recommendBand372{grid-column:3/-1!important}
 }
 `
 function redrawCuration900(core){
@@ -16392,10 +16397,10 @@ module.exports=class Diary extends Plugin{
  sheet.textContent+=`
 /* Phantasmagoria 2.4 */
 .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240){
- display:grid!important;grid-template-columns:24px repeat(4,minmax(max-content,1fr)) minmax(max-content,1.3fr) minmax(max-content,1fr) repeat(5,24px)!important;gap:5px!important;align-items:center}
+ display:grid!important;grid-template-columns:24px repeat(4,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1fr) repeat(5,24px)!important;gap:5px!important;align-items:center}
 .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control{
  width:100%!important;min-width:0!important;max-width:none!important;padding-inline:1px!important;grid-area:auto!important;white-space:nowrap!important;letter-spacing:0!important;min-height:26px!important;height:26px!important}
-.ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control:not(.ph-action){font-size:clamp(10px,1.73cqi,11.5px)!important;padding-inline:4px!important;overflow:visible!important;text-overflow:clip!important}
+.ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control:not(.ph-action){font-size:clamp(10px,1.73cqi,11.5px)!important;padding-inline:2px!important;overflow:hidden!important;text-overflow:ellipsis!important}
 @container(max-width:605px){
  .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240){grid-template-columns:repeat(18,minmax(0,1fr))!important}
  .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control{grid-column:span 3!important;min-height:32px!important;height:32px!important}
@@ -17463,25 +17468,25 @@ root.createEl('style',{text:`
  .ph-home .ph-bar.shelfTabs21{margin-block:5px 4px}
  ${mediaCSS347}
 .ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.shelfFields21,.shelfTabs21){width:100%!important;max-width:none!important;min-width:0;box-sizing:border-box}
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21){
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370){
  display:flex!important;justify-content:stretch!important;align-items:stretch;flex-wrap:wrap!important;gap:5px!important;margin-block:5px!important
 }
 .ph-home.ph-home.ph-home .stats31 .statControls313 .filterWide313{margin-block:0!important}
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21)>select{
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>select{
  flex:1 1 105px!important;max-width:none!important;min-width:0!important;width:auto!important;margin:0!important
 }
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21)>button:not(.ph-action){
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>button:not(.ph-action){
  flex:1 1 auto!important;min-width:0!important;max-width:none!important;width:auto!important;margin:0!important;white-space:normal!important;overflow-wrap:anywhere
 }
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21)>input{
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>input{
  flex:1 0 100%!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box
 }
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21)>button.ph-action{
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>button.ph-action{
  flex:0 0 26px!important;min-width:26px!important;max-width:26px!important;width:26px!important;margin:0!important;align-self:center
 }
 @container(max-width:430px){
- .ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21)>select{flex-basis:90px!important}
- .ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21)>button.ph-action{width:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}
+ .ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>select{flex-basis:90px!important}
+ .ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>button.ph-action{width:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}
 }
 
 .ph-home.ph-home .ph-bar.shelfTools21,.ph-home.ph-home .ph-bar.shelfFields21{
@@ -19144,11 +19149,6 @@ if(tab==='Estatísticas'){
  }
  activityStyle252()
  root.createEl('style',{text:`
- .ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313{display:grid!important;grid-template-columns:var(--recommendTool370) minmax(0,1fr) minmax(92px,110px) minmax(122px,132px) var(--recommendTool370) var(--recommendTool370)!important;align-items:center;gap:5px!important;margin-block:5px 8px!important;--recommendTool370:26px}
- .ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search,.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select,.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>button.ph-action{width:100%!important;min-width:0!important;max-width:none!important;height:var(--recommendTool370)!important;min-height:var(--recommendTool370)!important;max-height:none!important;margin:0!important;grid-column:auto!important;box-sizing:border-box}
- .ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search{grid-column:2!important}
- .ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>button.ph-action{display:grid!important;place-items:center;padding:0!important}
- @media(max-width:600px){.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313{--recommendTool370:36px}}
  .ph-home .resume650.recommend370{gap:25px 8px;margin-block-start:18px!important}
  .ph-home .resume650.recommend370>div{position:relative;grid-template-columns:minmax(0,1fr) 1px 36px;min-height:72px;overflow:visible}
  .ph-home .recommend370 .recommendScore370{position:absolute;z-index:2;display:grid;place-items:center;right:-4px;top:-10px;width:43px;height:43px;isolation:isolate;color:var(--score370);font-size:17px;font-variant-numeric:tabular-nums;font-weight:400;line-height:1;letter-spacing:-.35px;transform:rotate(5deg);filter:drop-shadow(0 2px 3px #000b);pointer-events:auto;cursor:pointer;--edge372:color-mix(in srgb,var(--score370) 70%,#202020);--face372:color-mix(in srgb,var(--score370) 12%,#151515)}
@@ -19164,12 +19164,7 @@ if(tab==='Estatísticas'){
  .ph-home .recommend370>div>.other918{grid-area:1/3;place-self:end center;display:grid;place-items:center;width:36px;height:32px;color:var(--ink650);pointer-events:none}
  .ph-home .recommend370>div>:is(.other918,.buyAction290) svg{width:15px!important;height:15px!important;stroke-width:1.6}
  .ph-home .recommend370 .other918 svg{color:inherit}
- @container(max-width:480px){
- .ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313{grid-template-columns:var(--recommendTool370) minmax(0,1fr) minmax(0,1fr) var(--recommendTool370) var(--recommendTool370)!important}
- .ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search{grid-column:2/-1!important}
- .ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select{grid-column:1/3!important}
- .ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select.recommendBand372{grid-column:3!important}
- }
+
  `})
  const result=root.createDiv({cls:'recommendResults370'})
  const card=(host,r)=>{
@@ -19884,7 +19879,7 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
  const install=this.app.vault.getMarkdownFiles().filter(f=>/^Phantasmagoria-[0-9.]+-Instalador\.md$/.test(f.path)).sort((a,b)=>b.path.localeCompare(a.path,'en',{numeric:true}))[0];
  if(install)button(opts,'Instalador',()=>this.openNative(install));
  const tools140=bar();tools140.addClass('ph-options')
- for(const title of ['Atualizar Catálogo','Verificar Atualizações','Backup e Recuperação'])button(tools140,title,()=>panel140(this,title))
+ for(const title of ['Verificar Atualizações','Atualizar Catálogo','Backup e Recuperação'])button(tools140,title,()=>panel140(this,title))
  button(tools140,'Otimizar Armazenamento',()=>storage830(this))
  section3(root,'Preferências');preferences630(this,works,root,groups)
  section3(root,'Temas')
@@ -29214,7 +29209,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

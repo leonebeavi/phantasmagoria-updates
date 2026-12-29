@@ -34,6 +34,15 @@ Se mudar a troca de títulos nas coleções, execute também `node tools/testar-
 
 A partir da 9.7.0, a pasta `tools/` mantém apenas as suítes ativas do [seletor](testar-grupo.cjs), `testar-publicacao.mjs`, `bench-afinidade.cjs` e os testes internos legados extraídos do núcleo em `selfcheck-legado.cjs`. Suítes anteriores fora do seletor foram removidas e permanecem acessíveis no histórico Git quando necessário.
 
+## Estrutura modular (`src/`) e build
+
+O código-fonte do núcleo fica dividido em 10 módulos por domínio em [src/](../src/) (ordenados em [src/manifest.json](../src/manifest.json)). Ao editar qualquer módulo em `src/`, gere o artefato final com:
+
+```sh
+node tools/build-core.mjs          # remonta core/main.js e valida sintaxe
+node tools/build-core.mjs --check  # verifica correspondência byte a byte (CI)
+```
+
 ## Publicação do painel
 
 `node tools/testar-publicacao.mjs` simula a geração em um diretório temporário com dados fictícios. Verifica versão, sintaxe, alterações de estilo, integridade e falta de pacotes. Para publicar, siga [Manutenção](../README.md#manutenção).

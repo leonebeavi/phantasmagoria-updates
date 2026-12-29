@@ -1,0 +1,45 @@
+{
+  "target": "core/main.js",
+  "modules": [
+    {
+      "file": "01-catalog-editions.js",
+      "domain": "Constantes base, formatos, datas, coleções, edições (view700), acervo, homePlan290 e regras de séries/jogos"
+    },
+    {
+      "file": "02-affinity-engine.js",
+      "domain": "Temas (applyThemes330), Motor Unificado de Afinidade 9.7 (Huber-Ridge + Tags TF-IDF), validação, prospectivo e Diagnóstico Preditivo"
+    },
+    {
+      "file": "03-modals-entry.js",
+      "domain": "Modais Review, Entry e edição de fichas de obras e coleções"
+    },
+    {
+      "file": "04-curation-transport.js",
+      "domain": "Camada de transporte remoto (TRANSPORT800) e leitura de Curadoria e Raridade"
+    },
+    {
+      "file": "05-github-sync.js",
+      "domain": "Fronteira pública do GitHub Sync 8.0 (preferences800, predictionRow800, derive800), resolução de conflitos e Sync800"
+    },
+    {
+      "file": "06-semantic-tags.js",
+      "domain": "Sistema semântico de Tags (tagAxesById941, tagLookup940, tagFacets940, semanticMap810), nuvem e editor de tags"
+    },
+    {
+      "file": "07-diary-plugin.js",
+      "domain": "Classe principal Diary (Obsidian Plugin), visualizações de Início, Estante, Estatísticas, Diário, Autores e Configurações"
+    },
+    {
+      "file": "08-diagnostic-export.js",
+      "domain": "Snapshot do catálogo, exportação, Diagnóstico do acervo, pedidos de correção e selfCheck rápido"
+    },
+    {
+      "file": "09-catalog-lookup.js",
+      "domain": "Busca externa de metadados e capas (request552, catalog, online) e utilitários de autoria/imagens"
+    },
+    {
+      "file": "10-updater-vendors.js",
+      "domain": "VERSION140, atualizador incremental, hashes de documentação e bibliotecas embarcadas (js-sha256, fflate)"
+    }
+  ]
+}

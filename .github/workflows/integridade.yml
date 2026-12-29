@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'src/**'
       - 'core/**'
       - 'version.json'
       - 'updates/**'
@@ -25,11 +26,13 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /src/
             /core/
             /tools/
             /updates/
             /sync/
             /version.json
+      - run: node tools/build-core.mjs --check
       - run: node tools/verificar.mjs --completo
       - run: node tools/testar-publicacao.mjs
       - run: node tools/testar-grupo.cjs afinidade sync estante jogos diario --sem-interface

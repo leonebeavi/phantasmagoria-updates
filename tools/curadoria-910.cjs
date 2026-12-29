@@ -138,10 +138,11 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
       const age=lastAt?(Date.parse(period)-Date.parse(cycle('daily',lastAt)))/86400000:Infinity
       if(!sameRound&&!unfinished&&!highlight&&!prev?.suppress&&age<item.cadenceDays){
         deferred[item.profile]++
+        validIds.add(k)
         continue
       }
     }
-    const suppress=!!state&&(!prev||prev.suppress===true)
+    const suppress=!!state&&((!prev&&!cadence[k])||prev?.suppress===true)
     if(!suppress)validIds.add(k)
     const prior=previous[item.profile].get(item.id)
     const timed=kind==='daily'&&prev?.validUntil!==undefined
@@ -233,7 +234,7 @@ function apply(plan,decisions,refresh=false){
       const k=p+'/'+row.id
       if(!validIds.has(k))continue
       if(daily){
-        if(entries[k].status!=='verified')continue
+        if(entries[k]?.status!=='verified')continue
         const item=lookup.get(k)
         const offers=row.offers.filter(o=>o.validUntil!==undefined
           ? liveSteam(row,entries[k],time,item)
@@ -243,7 +244,7 @@ function apply(plan,decisions,refresh=false){
     }
     if(daily){
       obs.defaultChecks??={}
-      obs.defaultChecks[p]=Object.fromEntries(Object.entries(obs.defaultChecks[p]||{}).filter(([id,v])=>validIds.has(p+'/'+id)&&entries[p+'/'+id].status==='verified'&&v.every(x=>dateSP(x.checkedAt)===period)))
+      obs.defaultChecks[p]=Object.fromEntries(Object.entries(obs.defaultChecks[p]||{}).filter(([id,v])=>validIds.has(p+'/'+id)&&entries[p+'/'+id]?.status==='verified'&&v.every(x=>dateSP(x.checkedAt)===period)))
       obs.coverage[p]=Object.fromEntries(Object.entries(obs.coverage[p]).filter(([id])=>validIds.has(p+'/'+id)))
     }
   }

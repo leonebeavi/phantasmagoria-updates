@@ -9,9 +9,9 @@ const DAY = 24 * HOUR
 
 // Janelas de frescor por Tier (ms)
 const TIER_WINDOWS = {
-  T0: 48 * HOUR,       // Crítico: destaques ativos, raros, favoritos, próximo vol, Steam, lançamentos ±14d (~117/dia)
-  T1: 60 * HOUR,       // Alta: alta afinidade, coleções iniciadas, LEGO/Figures, voláteis (~28/dia)
-  T2: 72 * HOUR,       // Média: restante da fila diária estável (~92/dia; todos os 579 ativos giram em 2–3d)
+  T0: 54 * HOUR,       // Crítico: destaques ativos, raros, favoritos, próximo vol, Steam (~204/dia)
+  T1: 72 * HOUR,       // Alta: janela de lançamento (-3d a +7d), alta afinidade, voláteis ou recém-esgotados
+  T2: 84 * HOUR,       // Média: restante da fila diária estável (todos os ativos giram em ~2,2–3,5d)
   T3: 30 * DAY         // Cauda longa: volumes futuros fora da sequência / ainda não lançados
 }
 
@@ -93,10 +93,9 @@ function classifyTier(item, ctx) {
   // Lançamento distante ainda sem venda
   if (isFuture && !activeHighlight) return 'T3'
 
-  // Alta relevância: janela de lançamento (-3d a +7d), alta afinidade, colecionáveis, volatilidade recente ou recém-esgotado
+  // Alta relevância: janela de lançamento (-3d a +7d), alta afinidade, volatilidade recente ou recém-esgotado
   if (releaseNear(item.release, nowMs)) return 'T1'
   if (item.priority >= 400) return 'T1'
-  if (['LEGO', 'Figures'].includes(item.media)) return 'T1'
   if (hist && (hist.volatility >= 0.08 || (hist.consecutiveOosDays > 0 && hist.consecutiveOosDays <= 30))) return 'T1'
 
   return 'T2'

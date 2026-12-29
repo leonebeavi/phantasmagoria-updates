@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+'use strict'
+
+// Apenas suítes compatíveis com core/. As históricas não entram por glob.
+const { spawnSync } = require('node:child_process')
+const { existsSync } = require('node:fs')
+const path = require('node:path')
+const root = path.resolve(__dirname, '..')
+const core = path.join(root, 'core')
+const fromRoot = new Set(['auditoria-sync', '930-sync'])
+const browser = new Set([
+  '704-ficha', '705-capas', '706-capas', '800-interface', '810-interface', '811-editor', '814-atalho', '814-barra',
+  '815-diagnostico', '815-manual', '820-interface', '821-interface',
+  '821-rapido', '822-diagnostico', '830-imagens', '831-imagens', '831-sistema',
+  '911-recomendado', '917-guia', '920-jogos', 'abandono', 'barras', 'cliques-imagens'
+])
+const groups = new Map([
+  ['sync', [
+    '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
+    '821-datas', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,
+    '821-rapido', '821-interface'
+  ]],
+  ['imagens', [
+    '820-assets', '822-pedido', '820-interface', '822-diagnostico',
+    '830-imagens', '831-imagens', '831-sistema', 'cliques-imagens'
+  ]],
+  ['afinidade', [
+    '800-afinidade', '810-afinidade', '810-classificacao', '811-temas',
+    '812-afinidade', '812-frequencia', '812-listas', '815-afinidade',
+    '810-interface', '811-editor', '917-guia'
+  ]],
+  ['curadoria', [
+    '900-curadoria', '902-hover-preco', '903-curadoria', '904-raridade',
+    '910-cobertura', '910-evidencias', '910-fila', '910-retomada',
+    '915-curadoria', '917-conclusao', 'links', 'pesquisa-wishlist',
+    'resumo-curadoria', '911-recomendado', 'barras'
+  ]],
+  ['estante', [
+    'capas-quadradas', 'expansao', 'lancamentos', 'sort-356', '704-ficha',
+    '705-capas', '706-capas', 'cliques-imagens', 'abandono'
+  ]],
+  ['jogos', ['platina-sync', '835-horarios', '920-jogos', 'abandono']],
+  ['interface', [...browser]]
+])
+
+function main(args) {
+  const list = !args.length || args.includes('--listar')
+  const noUI = args.includes('--sem-interface')
+  const names = args.filter(v => v !== '--listar' && v !== '--sem-interface' && v !== '--todos')
+  const unknown = names.filter(v => !groups.has(v))
+  if (unknown.length || (!names.length && !list && !args.includes('--todos'))) {
+    console.error('Informe um grupo válido ou --todos. Consulte --listar.', ...unknown)
+    return 2
+  }
+  const chosen = names.length && !args.includes('--todos') ? names : [...groups.keys()]
+  if (list) {
+    for (const name of chosen) console.log(name + ' — ' + groups.get(name).join(', '))
+    return 0
+  }
+  const selected = [...new Set(chosen.flatMap(name => groups.get(name)))]
+  const tests = selected.filter(t => !noUI || !browser.has(t))
+  if (!tests.length) {
+    console.error('Nenhum teste selecionado. Remova --sem-interface.')
+    return 2
+  }
+  const env = { ...process.env }
+  if (tests.some(t => browser.has(t))) {
+    const chrome = env.CHROMIUM_PATH || env.CHROME
+    if (chrome) env.CHROME = path.resolve(chrome)
+    if (chrome && !existsSync(env.CHROME)) {
+      console.error('O caminho do Chromium não existe. Confira CHROMIUM_PATH ou CHROME.')
+      return 2
+    }
+    for (const dep of ['playwright', 'lucide']) {
+      try { require.resolve(dep) } catch {
+        console.error('Dependência de interface ausente — ' + dep + '. Consulte tools/README.md.')
+        return 2
+      }
+    }
+  }
+
+  const failed = []
+  for (const name of tests) {
+    const file = path.join(__dirname, 'testar-' + name + '.cjs')
+    const local = !fromRoot.has(name)
+    const run = spawnSync(process.execPath, local ? [file, 'main.js', 'phantasmagoria.css'] : [file], {
+      cwd: local ? core : root, env, encoding: 'utf8', timeout: 120000, maxBuffer: 4 * 1024 * 1024
+    })
+    if (run.status === 0 && !run.error) continue
+    failed.push(name)
+    const detail = run.error?.message || run.stderr || run.stdout || run.signal || String(run.status)
+    console.error('Falha em ' + name + ' — ' + detail.trim().slice(0, 420))
+  }
+  console.log((tests.length - failed.length) + '/' + tests.length + ' passaram.' +
+    (noUI ? ' Fora da execução por --sem-interface — ' + (selected.length - tests.length) + '.' : ''))
+  return failed.length ? 1 : 0
+}
+process.exitCode = main(process.argv.slice(2))

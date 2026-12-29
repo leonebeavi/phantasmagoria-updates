@@ -1,4 +1,5 @@
-# Phantasmagoria 9.2.5 · Curadoria Inteligente e Raridade
+# Phantasmagoria · Curadoria Inteligente e Raridade
+<a name="phantasmagoria-925--curadoria-inteligente-e-raridade"></a>
 
 ## Consulta de situação
 
@@ -45,7 +46,7 @@ O quinto argumento do gerador é o caminho para um array JSON privado de pesquis
 
 Em cada diária verifique também os links da wishlist completa. Consulte cada destino uma vez por ciclo e reutilize o resultado apenas para a mesma edição. Confira o produto aberto, inclusive após redirecionamentos. Uma resposta HTTP 200 pode conter uma tela de erro. Exclua páginas ausentes, genéricas, bloqueadas, sem identificação suficiente, de outra variante ou sabidamente sem estoque. Uma falha de acesso não comprova indisponibilidade. Links manuais e URLs deduzidas de ISBN ou ASIN passam pelas mesmas regras. Separe a cobertura da wishlist da elegibilidade da curadoria. Não transforme um volume futuro em destaque por ter um link válido.
 
-Para gerar o arquivo, prepare um array local de comprovantes. Cada endereço confirmado usa `profile`, `id`, `identity` da fila integral de raridade, `url`, `checkedAt` UTC da inspeção, `status: "confirmed"`, `exact: true`, `public: true` e `success: true`. Jogos físicos exigem `physical: true`. Registre o destino específico, sem rastreamento. Uma oferta exige ainda preço efetivo, vendedor confiável, condição e disponibilidade conforme as regras abaixo. Execute `node tools/links-wishlist.cjs BASE COMPROVANTES DIARIA SAIDA PESQUISAS`. BASE aponta para os blocos da revisão conferida, DIARIA para o daily.json recém-validado e SAIDA para o novo curation/links.json. PESQUISAS contém as linhas por loja do protocolo de destinos 2. Os dois conjuntos de evidências ficam locais. Execute também `node tools/testar-pesquisa-wishlist.cjs` e `node tools/testar-links.cjs main.js` antes da publicação.
+Para gerar o arquivo, prepare um array local de comprovantes. Cada endereço confirmado usa `profile`, `id`, `identity` da fila integral de raridade, `url`, `checkedAt` UTC da inspeção, `status: "confirmed"`, `exact: true`, `public: true` e `success: true`. Jogos físicos exigem `physical: true`. Registre o destino específico, sem rastreamento. Uma oferta exige ainda preço efetivo, vendedor confiável, condição e disponibilidade conforme as regras abaixo. Execute `node tools/links-wishlist.cjs BASE COMPROVANTES DIARIA SAIDA PESQUISAS`. BASE aponta para os blocos da revisão conferida, DIARIA para o daily.json recém-validado e SAIDA para o novo curation/links.json. PESQUISAS contém as linhas por loja do protocolo de destinos 2. Os dois conjuntos de evidências ficam locais. Execute também `node tools/testar-pesquisa-wishlist.cjs` e `node tools/testar-links.cjs core/main.js` antes da publicação.
 
 Publique `curation/links.json` junto com a diária e suas filas. O formato `phantasmagoria/links/1` contém apenas `schema`, `generatedAt` UTC e `profiles` com mapas de ID para até 12 URLs por ficha em `me` e `partner`. Omita IDs sem destino confirmado. Nenhum link de busca entra no arquivo. Reavalie a lista a cada ciclo, preservando os dados originais em `sync/`. O plugin ignora a lista após 36 horas e mostra opções de busca quando faltar uma página confirmada. No clique, 404, 410 e avisos reconhecidos de página removida levam à busca. Uma resposta inconclusiva mantém o destino anteriormente conferido dentro da validade.
 
@@ -142,8 +143,8 @@ Uma passada diária também registra `attempts` no arquivo de observações, com
 
 ## Verificação
 
-Na 9.1 rode também os testes de fila, retomada, evidências e cobertura listados no guia de retomada.
+Use o [índice de testes](tools/README.md) conforme a área alterada. Os testes do painel usam dados sintéticos.
 
-Na 9.0.4 execute também `node tools/testar-904-raridade.cjs /caminho/main.js`; teste o ciclo de quatro estados, sincronização e integridade independente, expiração por edição, perfil e largura responsiva de todas as abas.
-
-`node tools/testar-900-curadoria.cjs /caminho/main.js` (dados sintéticos). Execute também a bateria de Sync, integração, interface e horários. Execute também `node tools/testar-903-curadoria.cjs /caminho/main.js`. A atualização não exige migração de catálogo nem altera os campos estruturados em `sync/`. O padrão permanece Dinâmico até a ativação em Sistema → Preferências → Início → Comprar.
+- **Diária e raridade** — rode `node tools/testar-900-curadoria.cjs core/main.js`, `node tools/testar-903-curadoria.cjs core/main.js` e `node tools/testar-904-raridade.cjs core/main.js`. Confira os quatro estados do filtro, a integridade de cada arquivo, a expiração por edição, a seleção de perfil e a largura das abas.
+- **Fila e cobertura** — confira os testes de retomada, evidências e cobertura no [guia de retomada](tools/RETOMADA-910.md).
+- **Integração** — confira também os testes de Sync, interface e horários. Mantenha os resultados em `curation/`, separados do catálogo em `sync/`.

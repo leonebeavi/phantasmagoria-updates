@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.2.6
+# Phantasmagoria · 9.3.0
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -9,6 +9,14 @@
 - Agrupe tarefas repetitivas em código. Guarde dados e resultados intermediários no estado de trabalho. Em lotes, registre o progresso no mecanismo autorizado existente e retome só as pendências, sem recarregar conversas. Não repita buscas idênticas nem registre tentativas como verificações.
 
 Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#consulta-de-situação) sem iniciar pesquisa comercial. Aplique esses limites também em cadastros, correções e desenvolvimento.
+
+## Comece pela revisão atual
+
+- Fixe o SHA de `main` uma vez. Confira o que mudou antes de publicar. Se só outros caminhos mudaram, preserve-os e repita apenas as verificações afetadas.
+- Para falha do Sync, siga [Diagnóstico e recuperação](GITHUB-SYNC.md#diagnóstico-e-recuperação). Identifique primeiro o erro e a etapa. Para uma auditoria integral solicitada, `node tools/auditar-sync.cjs --revisao HEAD` valida a cópia da revisão sem gravar dados.
+- Para o painel, consulte diretamente [core/](core/) na revisão fixada. Leia apenas os trechos pertinentes. `core/main.js`, `core/manifest.json` e `core/phantasmagoria.css` são as fontes atuais. Confira os hashes com `node tools/verificar.mjs`. O verificador normal usa o índice e o pacote que chega à versão publicada.
+- Não percorra versões antigas, commits, notas de lançamento ou todos os testes para reconstruir a versão atual. O histórico interessa quando a falha envolve uma migração ou uma regressão específica. Se o núcleo divergir do índice, identifique os arquivos divergentes e confira a revisão antes de continuar. Não aplique pacotes em sequência como tentativa de diagnóstico.
+- Com os mesmos arquivos e o mesmo erro, reutilize a verificação anterior. Só repita uma etapa se mudar um dado, a hipótese, o estado do serviço ou o procedimento. Relate bloqueios concretos sem reiniciar a investigação.
 
 ## Consultas e cadastro
 
@@ -23,6 +31,9 @@ Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#
 - Sem acesso, informe a limitação. Para uso offline, versões anteriores ou pedido explícito, mantenha a importação tradicional. O índice privado de exportação não é um pacote de escrita. Nunca publique conteúdo privado, credenciais, cópias de vault, dados de teste reais ou relatórios pessoais.
 
 ## Desenvolvimento
+
+- Edite o núcleo em `core/` e siga [Manutenção](README.md#manutenção). Use [os grupos de testes](tools/README.md) para cobrir as mudanças sem executar a mesma suíte duas vezes. O comando `node tools/publicar-core.mjs X.Y.Z` compara os arquivos com a base em HEAD, troca as versões, simula a atualização e gera o pacote, o recibo e o índice localmente. Confira o resultado. Mantenha esses arquivos no mesmo commit da publicação e teste antes de enviá-lo.
+- Nunca copie o vault, pastas de usuário, credenciais ou dados do acervo para o código ou para os testes. Preserve as rotas de instalação referenciadas em `version.json`.
 
 - Histórico de jogos — preserve os IDs de eventos de platina (prefixo `platina-`), a data da campanha em `finished` e a última atividade em `date`. Teste com dois vaults sintéticos em `node tools/testar-platina-sync.cjs main.js`.
 

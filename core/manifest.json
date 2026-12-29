@@ -1,0 +1,9 @@
+{
+  "id": "phantasmagoria-core",
+  "name": "Phantasmagoria · Diário",
+  "version": "9.3.0",
+  "minAppVersion": "1.5.0",
+  "description": "Painel e registro de obras, ideias e pensamentos.",
+  "author": "Pandemonium",
+  "isDesktopOnly": false
+}

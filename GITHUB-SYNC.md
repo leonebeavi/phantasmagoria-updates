@@ -1,4 +1,5 @@
-# Phantasmagoria 9.0.2 · GitHub Sync
+# Phantasmagoria · GitHub Sync
+<a name="phantasmagoria-902--github-sync"></a>
 
 **PRIORIDADE CRÍTICA · Economia de contexto:** siga [a regra obrigatória em AGENTS.md](AGENTS.md#prioridade-crítica--economia-de-contexto). Filtre os blocos por colunas e IDs antes de exibir qualquer dado; não despeje o conteúdo integral na conversa. Preserve o JSON completo apenas no estado de trabalho para edição e validação.
 
@@ -36,15 +37,22 @@ Em Sistema → Preferências → Início → Comprar o modo Inteligente é uma p
 
 Com **Automática** ativa, o painel consulta o GitHub ao iniciar, ao retomar a atividade e a cada cinco minutos. Aguarda 15 segundos após a última alteração local para agrupar mudanças, inclusive as do Registro Rápido. Mantém a fila entre sessões, evita execuções simultâneas e espaça novas tentativas. A sincronização manual funciona mesmo com a automação desligada.
 
+A partir da 9.3.0, alternar entre janelas preserva a espera após uma falha. Uma disputa pela revisão começa com 2,5 segundos e dobra até 5 minutos. Erros de integridade, formato ou duplicação aguardam de 5 a 15 minutos. Falhas de autenticação aguardam 15 minutos. O limite informado pelo GitHub tem prioridade se for maior. Ao recuperar a conexão, apenas a espera por erro de rede é antecipada. **Sincronizar Agora** continua disponível.
+
 O Obsidian continua utilizável offline. O iPadOS pode suspender o aplicativo. O painel retoma a sincronização quando volta a executar com rede disponível.
 
 Na barra superior, a nuvem com seta indica lote pendente, a bifurcação indica conflito e a nuvem riscada indica falha. Toque no ícone para abrir a ocorrência no **Diagnóstico**. Sem pendências, o ícone desaparece. Consulte a última sincronização em **Sistema → GitHub Sync**.
 
 ## Diagnóstico e recuperação
 
-Na 8.2.3, **Sincronizar Agora** oferece uma prévia quando um ID local novo corresponde a um livro no GitHub pelo ISBN válido, perfil, formato, título, editora, edição, volume e créditos compatíveis. Se a autoria também mudou de ID, a prévia agrupa os vínculos. Confira a direção local → GitHub. **Confirmar** preserva os IDs remotos e segue com a comparação por campo. **Voltar** mantém as alterações pendentes. Em **Recuperar**, confira o lote inteiro antes de desfazê-lo. A reversão pode trazer a divergência de volta.
+1. Registre a mensagem exata, a versão instalada e a revisão de `main`. Separe uma recusa de acesso, uma divergência de dados e um erro de execução. A tabela abaixo indica a próxima ação em cada caso.
+2. Para um erro de dados, confira o manifesto e os blocos indicados na mesma revisão, conforme a [consulta remota](#consulta-remota). Para validar o conjunto de `sync/`, use a auditoria abaixo. Uma consulta à situação de um item dispensa essa auditoria.
+3. Se os dados forem válidos e houver indício de defeito do painel, confira a versão do [núcleo](core/manifest.json) e examine o trecho responsável em [main.js](core/main.js). Uma instalação antiga pode exigir a consulta à revisão correspondente. Reserve a cadeia de pacotes para problemas do instalador.
+4. Se a mesma verificação falhar sem mudança de entrada, identifique o arquivo, o campo ou a permissão que falta. Retome após corrigir a causa, mudar a revisão ou cumprir o intervalo indicado pelo GitHub. Evite repetir a consulta inteira.
 
-A rotina automática aguarda revisão. Se o acervo ou a revisão mudar durante a prévia, faça outra conferência. A troca de token continua em **Gerenciar Acesso**. A verificação da conexão não resolve vínculos. Teste com `node tools/testar-823-vinculos.cjs main.js`.
+**Sincronizar Agora** oferece uma prévia quando um ID local novo corresponde a um livro no GitHub pelo ISBN válido, perfil, formato, título, editora, edição, volume e créditos compatíveis. Se a autoria também mudou de ID, a prévia agrupa os vínculos. Confira a direção local → GitHub. **Confirmar** preserva os IDs remotos e segue com a comparação por campo. **Voltar** mantém as alterações pendentes. Em **Recuperar**, confira o lote inteiro antes de desfazê-lo. A reversão pode trazer a divergência de volta.
+
+A rotina automática aguarda revisão. Se o acervo ou a revisão mudar durante a prévia, faça outra conferência. A troca de token continua em **Gerenciar Acesso**. A verificação da conexão não resolve vínculos. Teste com `node tools/testar-823-vinculos.cjs core/main.js`.
 
 O painel compara a última base comum, o vault e a revisão remota. Uma correção de editora no GitHub e uma nova nota no vault podem entrar juntas. Se os dois lados mudarem a mesma nota de formas incompatíveis, cada um conserva sua versão até a escolha. O painel compara objetos por campo, listas como um valor único e registros de histórico por ID.
 
@@ -52,16 +60,28 @@ O painel compara a última base comum, o vault e a revisão remota. Uma correç�
 | --- | --- |
 | Conflito | Em **Diagnóstico → GitHub Sync**, compare a base com **Vault** e **GitHub**. Escolha por campo ou use **Tudo do vault** ou **Tudo do GitHub**. Confira a quantidade e toque em **Aplicar seleção**. |
 | Prévia alterada | Confira os valores e selecione novamente. Campos sem escolha continuam pendentes. Os demais avançam se os vínculos forem válidos. |
-| Ausência inesperada | Confira se o vault terminou de carregar. Revise ausências sem exclusão confirmada. No GitHub, restaure a linha ausente. |
+| Ausência inesperada | Confira se o vault terminou de carregar. Revise ausências sem exclusão confirmada. Se a perda for confirmada, revise o ID, os vínculos e a última revisão íntegra antes de autorizar a restauração. |
 | Conteúdo divergente da revisão Git | Na 8.0.0 e 8.0.1, atualize para 8.0.2 ou posterior e reinicie o Obsidian. Toque em **Sincronizar Agora**. Se persistir, preserve os arquivos e confira a integridade da revisão remota. |
 | Acesso recusado | Confira validade e permissões do token e regras da branch. Verificar a conexão testa a leitura. A branch ainda pode recusar uma gravação. |
 | Rede ou limite da API | Aguarde a reconexão ou o intervalo indicado pelo GitHub. |
-| ID duplicado, vínculo inválido, arquivo incompleto ou schema incompatível | Corrija a origem ou restaure os arquivos afetados de uma revisão íntegra em **novo commit**. Preserve o histórico e as demais alterações. |
+| ID duplicado, vínculo inválido, arquivo incompleto ou schema incompatível | Confirme a compatibilidade do schema e identifique o campo ou vínculo afetado. Com a correção autorizada, restaure só os valores necessários em **novo commit**. Preserve o histórico e as demais alterações. |
 | Interrupção | Volte ao painel para retomar a recuperação. Preserve os arquivos de controle e confira o Diagnóstico. |
 
 Quando houver um lote disponível, toque em **Recuperar** na seção GitHub Sync. Confira as fichas afetadas antes de **Desfazer lote**. A reversão local mantém o lote inteiro para preservar vínculos. A próxima troca poderá levá-la ao GitHub.
 
 Ao retirar um registro, o painel mantém os comentários na própria ficha, fora da sequência de consumo. O painel envia fichas retiradas à lixeira do vault. Antes de retirar uma ficha ou um registro do histórico, preserva uma cópia local do lote em `phantasmagoria-sync-800-arquivo-*.json`. Na pasta de configuração do vault, os demais arquivos `phantasmagoria-sync-800-*` guardam a fila, duas revisões locais alternadas e a operação pendente. Esses arquivos podem conter conteúdo privado. Mantenha-os fora do GitHub e preserve um backup do vault. Restaurar os dados públicos não recompõe os textos privados.
+
+### Auditoria local de integridade
+
+Use a raiz de uma cópia de trabalho com Node.js 18 ou posterior, Git, `core/main.js`, `tools/auditar-sync.cjs` e os arquivos do escopo selecionado. A verificação é local e dispensa token.
+
+| Situação | Comando |
+| --- | --- |
+| Conferir `sync/` contra a revisão atual | `node tools/auditar-sync.cjs --somente-sync --revisao HEAD` |
+| Conferir também `curation/` na mesma revisão | `node tools/auditar-sync.cjs --revisao HEAD` |
+| Validar alterações locais antes do commit | `node tools/auditar-sync.cjs` ou `node tools/auditar-sync.cjs --somente-sync` |
+
+Use `HEAD` se ele corresponder à revisão que você fixou. Para testar o verificador com dados sintéticos, rode `node tools/testar-auditoria-sync.cjs`.
 
 ## Consulta remota
 
@@ -152,9 +172,11 @@ Para mudar uma previsão, corrija os dados de origem. Aguarde o painel recalcula
 
 ### Verificação reproduzível
 
-Use Node com Git local, uma cópia instalada de `main.js` e os testes em `tools/`. O servidor Git e os vaults de teste ficam em memória. Não é preciso fornecer token. Rode `node tools/testar-821-integracao.cjs main.js` e repita com `testar-821-datas.cjs`, `testar-821-exportar.cjs` e `testar-821-rapido.cjs`. Com Playwright e Chromium, defina `CHROME` para testar toque e desktop no Registro Rápido e execute `node tools/testar-821-interface.cjs main.js phantasmagoria.css`. A simulação de toque não cobre a suspensão real do iPadOS.
+Para testar mudanças gerais no sincronizador, execute `node tools/testar-grupo.cjs sync`. Se o pedido do Diagnóstico ou a importação de imagens também mudou, use `node tools/testar-grupo.cjs sync imagens` numa única execução. Para uma investigação pontual, escolha apenas o teste relevante abaixo.
 
-Na 8.2.2, rode `node tools/testar-822-pedido.cjs main.js` para conferir os IDs e a prévia offline. Para a interface, com Playwright e Chromium, use `node tools/testar-822-diagnostico.cjs main.js phantasmagoria.css`. O teste simula a área de transferência, inclusive quando a escrita é bloqueada.
+Use Node, Git local, [core/](core/) e os [testes em tools/](tools/README.md) na mesma revisão. O servidor Git e os vaults de teste ficam em memória. Não é preciso fornecer token. Rode `node tools/testar-821-integracao.cjs core/main.js` e repita com `testar-821-datas.cjs`, `testar-821-exportar.cjs` e `testar-821-rapido.cjs`. Para os testes de interface e do Registro Rápido, use Playwright e defina `CHROME` com o caminho do executável do Chromium. Para testar toque e desktop, execute `node tools/testar-821-interface.cjs core/main.js core/phantasmagoria.css`. A simulação de toque não cobre a suspensão real do iPadOS.
+
+Confira os IDs e a prévia offline do pedido do Diagnóstico com `node tools/testar-822-pedido.cjs core/main.js`. Para a interface, com Playwright e Chromium, use `node tools/testar-822-diagnostico.cjs core/main.js core/phantasmagoria.css`. O teste simula a área de transferência, inclusive quando a escrita é bloqueada.
 
 ## Arquitetura e limites
 
@@ -179,7 +201,6 @@ A definição, os nomes e as justificativas são metadados públicos. Reserve ob
 
 Na consulta, resolva a edição principal antes da coleção. Use os vínculos da primeira coleção compartilhada ou os da obra se a coleção for individual. O modo semântico explícito prevalece. Na ausência dele, sequências narrativas com temas compartilhados seguem a coleção. A parte individual segue episódio, temporada e série, nessa ordem. Para a visão global da série, considere a união sem repetições das tags gerais e das exceções ativas. As associações conceituais e os ancestrais não ampliam essa união.
 
-## Roadmap 8.x
+<a name="roadmap-8x"></a>
 
-1. **GitHub Sync · 8.0** — Sincronização bidirecional de catálogo, perfis culturais e afinidades.
-2. **Motor de Tags · 8.1** — Vocabulário, herança, prévia, revisão, afinidade por perfil e estatísticas.
+Consulte o [histórico da série 8.x](docs/historico/8.md) para localizar a introdução do GitHub Sync e do Motor de Tags.

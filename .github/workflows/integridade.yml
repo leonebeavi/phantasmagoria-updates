@@ -1,0 +1,38 @@
+name: Integridade da publicação
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'core/**'
+      - 'version.json'
+      - 'updates/**'
+      - 'tools/lib/versao.mjs'
+      - 'tools/verificar.mjs'
+      - 'tools/publicar-core.mjs'
+      - 'tools/testar-publicacao.mjs'
+      - '.github/workflows/integridade.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publicacao-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /core/
+            /tools/lib/
+            /tools/verificar.mjs
+            /tools/publicar-core.mjs
+            /tools/testar-publicacao.mjs
+            /updates/
+            /version.json
+      - run: node tools/verificar.mjs --completo
+      - run: node tools/testar-publicacao.mjs

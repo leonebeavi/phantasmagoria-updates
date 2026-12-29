@@ -1,4 +1,5 @@
-# Phantasmagoria 8.3.5 · Cadastro e Correções
+# Phantasmagoria · Cadastro e Correções
+<a name="phantasmagoria-835--cadastro-e-correções"></a>
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -141,4 +142,4 @@ Para obras culturais, aplique a [taxonomia oficial](IMPORTAR-REFERENCIA.md#taxon
 
 No Diagnóstico, selecione os avisos e confira a prévia antes de confirmar a herança compartilhada proposta. Em shared envie themes apenas na coleção. A sincronização grava esses temas em todos os volumes, substituindo classificações anteriores. Curto e Longo são automáticos por volume. Em individual cada obra conserva os próprios temas. Para divergências de conteúdo, use edição ou correção direcionada com fonte.
 
-O rascunho local de /2 permite retomar uma prévia interrompida no Registro Rápido. Cancelar ou concluir remove o rascunho correspondente. Em uma importação parcial de imagens, permanecem apenas as pendências quando o rascunho está disponível. Não compartilhe o arquivo de rascunho. Valide com `node tools/validar-importacao.cjs pacote.json caminho/main.js` da versão instalada. A prévia local verifica conflitos que o validador de formato não conhece.
+O rascunho local de /2 permite retomar uma prévia interrompida no Registro Rápido. Cancelar ou concluir remove o rascunho correspondente. Em uma importação parcial de imagens, permanecem apenas as pendências quando o rascunho está disponível. Não compartilhe o arquivo de rascunho. [Valide o formato](IMPORTAR-REFERENCIA.md#validação) com `node tools/validar-importacao.cjs pacote.json core/main.js` quando o núcleo corresponder à versão instalada. Se as versões divergirem, passe o caminho do `main.js` do aparelho como segundo argumento. A prévia local verifica conflitos que o validador de formato não conhece.

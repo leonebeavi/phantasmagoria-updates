@@ -1,0 +1,6 @@
+# O instalador confere os bytes exatos, inclusive ao trabalhar no Windows.
+/core/* text eol=lf
+/version.json text eol=lf
+/updates/*.json -text
+/sync/** -text
+/curation/** -text

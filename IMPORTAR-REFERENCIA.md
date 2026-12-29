@@ -1,4 +1,5 @@
-# Phantasmagoria 8.3.5 · Referência de campos e protocolo phantasmagoria/1
+# Phantasmagoria · Referência de campos e protocolo phantasmagoria/1
+<a name="phantasmagoria-835--referência-de-campos-e-protocolo-phantasmagoria1"></a>
 
 ## Edições da mesma obra · 7.0
 
@@ -155,7 +156,7 @@ A precedência é episódio > temporada > obra. A duração prevista corresponde
 
 Nas correções via fixes[].set, os campos de duração só são preenchidos quando solicitados e compatíveis com o formato. Use seasons com números explícitos, incluindo apenas os episódios pertinentes. O preenchimento normal não substitui valores existentes; alterações direcionadas devem usar o identificador de substituição fornecido pela interface e replace: true. Não altere histórico, status de consumo, avaliações ou datas pessoais. Não envie mapas internos, duração calculada nem metatemas Curto/Longo. Não divida um total anterior para criar durações confirmadas.
 
-O validador local usa a mesma implementação do importador. A partir da raiz do vault, execute node Sistema/Ferramentas/validar-importacao.cjs arquivo.json (Node.js). Também aceita o caminho do main.js como segundo argumento. A prévia do plugin confere campos, identidade e conflitos.
+O [validador local](#validação) usa a mesma implementação do importador. A prévia no plugin confere campos, identidade e conflitos.
 
 ## Novidades da versão 3.0.0 (histórico)
 
@@ -365,7 +366,9 @@ Exemplo de estrutura com identificador ilustrativo.
 
 ## Validação
 
-Use `node tools/validar-importacao.cjs pacote.json` com Node.js 18 ou posterior ou passe o JSON pela entrada padrão. A ferramenta usa o validador de produção instalado, incluindo a taxonomia e os valores permitidos de `themeMode`. A compatibilidade do ID com obra ou coleção, a herança e a versão da ficha são verificadas pela prévia no vault. Ela não consulta a internet nem lê o vault. Confira separadamente o conteúdo, as fontes, as imagens e o escopo de cada correção.
+Use Node.js 18 ou posterior e a versão do painel instalada no aparelho de destino. Na raiz do repositório, quando essa versão coincidir com [core/manifest.json](core/manifest.json), execute `node tools/validar-importacao.cjs pacote.json core/main.js`. Caso contrário, passe o caminho do `main.js` instalado no segundo argumento. Para ler o JSON da entrada padrão, defina `PHANTASMAGORIA_MAIN` com esse caminho e execute `node tools/validar-importacao.cjs` sem argumentos.
+
+A ferramenta usa o validador de produção, incluindo a taxonomia e os valores permitidos de `themeMode`. A compatibilidade do ID com obra ou coleção, a herança e a versão da ficha são verificadas pela prévia no vault. Ela não consulta a internet nem lê o vault. Confira separadamente o conteúdo, as fontes, as imagens e o escopo de cada correção.
 
 O painel confere a disponibilidade e a decodificação das imagens necessárias, as fichas existentes e os vínculos antes de gravar. Cada imagem deve ter ao menos 64 pixels em cada dimensão, no máximo 24 megapixels e até 20 MB. O limite conjunto é 64 MB. Divida lotes grandes se necessário. O painel pede confirmação adicional para transferências.
 
@@ -412,7 +415,7 @@ Substituir a sequência de registros e estabelecer datas pessoais explícitas:
 
 O validador de linha de comando verifica a estrutura; a prévia no vault confere correspondências, vínculos, totais, registros existentes e conflitos efetivos.
 
-Para executar os testes de regressão com dados sintéticos: `node tools/testar-correcao-pessoal.cjs /caminho/para/main.js` (núcleo 2.8.0).
+O teste histórico `tools/testar-correcao-pessoal.cjs` corresponde ao núcleo 2.8.0. Para testar a versão atual, use o [índice de testes](tools/README.md).
 
 ## 2.10.0 · Anúncios e ordem de coleções
 
@@ -605,7 +608,7 @@ O importador valida o cadastro completo e prepara as imagens antes de realizar q
 
 O marcador de recuperação e a cópia de segurança ficam no dispositivo/vault, não no GitHub. Em falha, o mesmo mecanismo de transação reverte as gravações; se interrompida, use Recuperar Importação. Após sucesso, use Desfazer Última Importação no Registro Rápido para recuperar fichas, anexos removidos e preferências, desde que os arquivos não tenham mudado desde a operação. Uma repetição do mesmo pacote após sucesso é bloqueada porque os IDs da edição excluída não existem mais. Revise conflitos antes de tentar novamente. Não publique os pedidos reais, dados pessoais ou cópias de segurança no GitHub.
 
-Validação: `node tools/validar-importacao.cjs pacote.json`. Teste de regressão isolado: `node tools/testar-exclusao.cjs main.js`.
+Confira a [validação do pacote](#validação). O teste isolado da versão original está em `tools/testar-exclusao.cjs`.
 
 
 

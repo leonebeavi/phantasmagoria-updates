@@ -1,0 +1,8 @@
+# Cópias locais de trabalho e dependências
+node_modules/
+.obsidian/
+.env
+.env.*
+*.zip
+*.log
+.DS_Store

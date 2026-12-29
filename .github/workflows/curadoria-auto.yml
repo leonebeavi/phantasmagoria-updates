@@ -15,6 +15,7 @@ on:
         options:
           - daily
           - rarity
+          - discover-asins
       budget:
         description: 'Orçamento máximo de consultas Amazon BR (Apify) nesta execução'
         type: string
@@ -53,7 +54,11 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
             echo "budget=${{ inputs.budget }}" >> "$GITHUB_OUTPUT"
-            echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
+            if [ "${{ inputs.mode }}" = "discover-asins" ]; then
+              echo "dry_run=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
+            fi
           elif [ "${{ github.event.schedule }}" = "0 7 * * 0" ]; then
             echo "mode=rarity" >> "$GITHUB_OUTPUT"
             echo "budget=30" >> "$GITHUB_OUTPUT"
@@ -70,6 +75,10 @@ jobs:
           APIFY_AMAZON_ACTOR: ${{ vars.APIFY_AMAZON_ACTOR }}
           APIFY_MONTHLY_CAP: ${{ vars.APIFY_MONTHLY_CAP }}
         run: |
+          if [ "${{ steps.params.outputs.mode }}" = "discover-asins" ]; then
+            node tools/curadoria-auto.cjs discover-asins --limit "${{ steps.params.outputs.budget }}" --summary-file "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           ARGS=("run" "--mode" "${{ steps.params.outputs.mode }}" "--budget" "${{ steps.params.outputs.budget }}" "--summary-file" "$GITHUB_STEP_SUMMARY")
           if [ "${{ steps.params.outputs.dry_run }}" = "true" ]; then
             ARGS+=("--dry-run")

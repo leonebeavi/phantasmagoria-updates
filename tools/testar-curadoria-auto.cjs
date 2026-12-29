@@ -261,3 +261,29 @@ test('opportunities + rarity + publish: gera lote completo íntegro em verifySna
   assert.equal(restock.reason, 'restock')
   assert.equal(restock.exceptional, true)
 })
+
+test('amazon-search-apify: ignora brindes GWP/anúncios e pontua candidatos válidos', async () => {
+  const { isNonRetailItem, buildSearchQuery, scoreCandidate, discoverMissingAsins } = require('./curadoria/collectors/amazon-search-apify.cjs')
+  const gwp = { media: 'LEGO', title: 'Vaso', productCode: '40762', isSteam: false, asin: null, inDaily: true, members: [{ id: 'wGwp', profile: 'me', identifiers: {} }] }
+  const lego = { media: 'LEGO', title: 'Guirlanda', productCode: '10340', isSteam: false, asin: null, inDaily: true, members: [{ id: 'wLego', profile: 'me', identifiers: {} }] }
+  const game = { media: 'Jogo', title: 'Demon’s Souls', isSteam: false, asin: null, inDaily: true, members: [{ id: 'wPs5', profile: 'me', identifiers: { platform: 'PlayStation' } }] }
+
+  assert.equal(isNonRetailItem(gwp), true)
+  assert.equal(isNonRetailItem(lego), false)
+  assert.equal(buildSearchQuery(lego), 'LEGO 10340')
+  assert.equal(scoreCandidate(lego, { asin: 'B0D1234567', title: 'Kit de luz LED para LEGO 10340' }), -1)
+  assert.ok(scoreCandidate(lego, { asin: 'B0D9999999', title: 'LEGO Botanicals Guirlanda 10340' }) >= 90)
+  assert.ok(scoreCandidate(game, { asin: 'B08JH7M6MN', title: "Demon's Souls - PlayStation 5" }) >= 80)
+
+  const mockFetch = async () => ({
+    ok: true,
+    json: async () => [
+      { keyword: 'LEGO 10340', asin: 'B0D9999999', title: 'LEGO Botanicals Guirlanda 10340', price: 699.9 },
+      { keyword: "Demon's Souls PS5 mídia física", asin: 'B08JH7M6MN', title: "Demon's Souls - PlayStation 5", price: 199.9 }
+    ]
+  })
+  const out = await discoverMissingAsins({ groups: [gwp, lego, game] }, { token: 'fake', fetch: mockFetch })
+  assert.equal(out.skippedNonRetail.length, 1)
+  assert.equal(out.proposals.length, 2)
+  assert.equal(out.proposals[0].asin, 'B0D9999999')
+})

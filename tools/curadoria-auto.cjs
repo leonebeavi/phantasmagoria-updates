@@ -14,11 +14,12 @@ const { loadOrBootstrapState, recordObservation, recordFailure } = require('./cu
 const { fetchSteamBatch } = require('./curadoria/collectors/steam.cjs')
 const { fetchAmazonApifyBatch } = require('./curadoria/collectors/amazon-apify.cjs')
 const { fetchPublisherSignals } = require('./curadoria/collectors/publishers.cjs')
+const { discoverMissingAsins } = require('./curadoria/collectors/amazon-search-apify.cjs')
 const { buildPublications } = require('./curadoria/publish.cjs')
 
 function parseArgs(argv) {
   const cmd = argv[0] || 'status'
-  const opts = { dir: '.', mode: 'daily', budget: 40, pubBudget: 50, dryRun: false, skipPublishers: false, summaryFile: null }
+  const opts = { dir: '.', mode: 'daily', budget: 40, pubBudget: 50, limit: 25, dryRun: false, skipPublishers: false, summaryFile: null }
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dry-run') opts.dryRun = true
@@ -27,6 +28,7 @@ function parseArgs(argv) {
     else if (a === '--mode') opts.mode = argv[++i]
     else if (a === '--budget') opts.budget = Math.max(0, Number(argv[++i] || 0))
     else if (a === '--pub-budget') opts.pubBudget = Math.max(0, Number(argv[++i] || 0))
+    else if (a === '--limit') opts.limit = Math.max(1, Number(argv[++i] || 25))
     else if (a === '--summary-file') opts.summaryFile = argv[++i]
   }
   return { cmd, opts }
@@ -123,8 +125,25 @@ async function runCli(argv) {
     return
   }
 
+  if (cmd === 'discover-asins') {
+    const out = await discoverMissingAsins(plan, { limit: opts.limit })
+    if (opts.summaryFile) {
+      const md = [
+        '## Descoberta de ASINs na Amazon Brasil (para revisão)',
+        `- **Buscados:** ${out.meta.requested} · **Encontrados:** ${out.proposals.length} · **Não encontrados:** ${out.notFound.length} · **Ignorados (não-varejo/futuros):** ${out.skippedNonRetail.length}`,
+        '',
+        '| ID | Mídia | Título na ficha | ASIN | Título na Amazon BR | Preço |',
+        '|---|---|---|---|---|---:|',
+        ...out.proposals.map(p => `| \`${p.id}\` | ${p.media} | ${p.title} | [\`${p.asin}\`](${p.url}) | ${p.amazonTitle.replace(/\|/g, '/')} | ${p.priceCents ? 'R$ ' + (p.priceCents / 100).toFixed(2) : '-'} |`)
+      ].join('\n') + '\n'
+      fs.writeFileSync(opts.summaryFile, md, 'utf8')
+    }
+    console.log(JSON.stringify(out, null, 2))
+    return
+  }
+
   if (cmd !== 'run') {
-    throw new Error('Comando desconhecido: ' + cmd + ' (use status ou run)')
+    throw new Error('Comando desconhecido: ' + cmd + ' (use status, run ou discover-asins)')
   }
 
   const currentMonth = nowIso.slice(0, 7)

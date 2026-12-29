@@ -202,12 +202,16 @@ function daily(item, d, sources, at) {
     }
   }
 }
+function steamOnly(item){
+  const ids=item.identifiers||{}
+  return Boolean(item.media==='Jogo'&&(ids.steamAppId||/\bsteam\b/i.test([ids.platform,ids.platforms].join(' '))||item.defaults?.some(x=>x.startsWith('https://store.steampowered.com/app/'))))
+}
 function allowed915(item,url){
   try{
-    const u=new URL(url), h=u.hostname, ids=item.identifiers||{}
+    const u=new URL(url), h=u.hostname
     if(u.protocol!=='https:')return false
     if(h==='store.steampowered.com')return item.media==='Jogo'&&/^\/app\/[1-9]\d*(?:\/|$)/.test(u.pathname)
-    if(item.media==='Jogo'&&(ids.steamAppId||/\bsteam\b/i.test([ids.platform,ids.platforms].join(' '))||item.defaults?.some(x=>x.startsWith('https://store.steampowered.com/app/'))))return false
+    if(steamOnly(item))return false
     return ['amazon.com.br','mercadolivre.com.br','shopee.com.br','estantevirtual.com.br'].some(d=>h===d||h.endsWith('.'+d))
   }catch{return false}
 }
@@ -244,4 +248,4 @@ function validate(item, d, kind, now) {
   }
   return d
 }
-module.exports = { validate, allowed915, closed }
+module.exports = { validate, allowed915, closed, steamOnly }

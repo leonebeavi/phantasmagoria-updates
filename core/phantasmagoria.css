@@ -200,6 +200,7 @@ body.theme-dark,body.theme-dark.minimal-flexoki-dark{--bg1:#100f0f;--background-
 .ph-home .ph-hero.workHero520 .workPriceLine960:hover .workPriceAmount960{text-decoration:underline;text-underline-offset:3px}
 .ph-home .ph-hero.workHero520 .workPriceLine960>s{font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ph-home .ph-hero.workHero520 .workPriceAmount960{color:color-mix(in srgb,var(--workTint520,var(--text-muted)) 65%,var(--text-muted) 35%);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.ph-home .resume650 .copy650>small.regularPrice957.manualPrice968,.ph-home small.regularPrice957.detail957.manualPrice968,.ph-home .ph-hero.workHero520 .workPriceManual968{color:var(--text-muted);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ph-home .ph-hero.workHero520 .workPriceAmount960.promoted960{color:var(--mint,#71bba8);font-weight:600}
 .ph-home .ph-hero.workHero520 .workPriceStore960,.ph-home .ph-hero.workHero520 .workPriceUnavailable960{color:var(--text-muted);font-size:11px;overflow-wrap:anywhere}
 .ph-home .ph-hero.workHero520 .workPriceRare960{color:#a98ae0;font-size:11px;white-space:normal}

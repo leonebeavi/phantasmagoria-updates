@@ -11844,9 +11844,50 @@ function regularWorkPrice9510(core,scope,x,detail=false){
  const row=workObservation960(core,scope,x,detail)
  return row?.available?row:null
 }
+// Referências de orçamento somente para exibição; nunca entram nas observações ou na ordenação.
+function manualPriceCache968(value){
+ if(!value||typeof value.blob!=='string'||! /^[a-f0-9]{40}$/.test(value.blob))throw Error('Referências inválidas')
+ const doc=value.document,groups=doc?.profiles
+ if(doc?.schema!=='phantasmagoria/manual-price-references/1'||doc.currency!=='BRL'||doc.unit!=='centavos'||!groups||typeof groups!=='object'||Array.isArray(groups)||Object.keys(groups).some(p=>!curationProfiles900.includes(p)))throw Error('Referências inválidas')
+ if(typeof doc.researchDate!=='string'||! /^\d{4}-\d{2}-\d{2}$/.test(doc.researchDate))throw Error('Data das referências inválida')
+ const index={me:new Map(),partner:new Map()}
+ for(const profile of curationProfiles900){
+  const rows=groups[profile]?.rows??[]
+  if(!Array.isArray(rows)||rows.length>10000)throw Error('Referências inválidas')
+  for(const row of rows){
+   if(!row||typeof row.id!=='string'||! /^[a-zA-Z0-9:_-]{1,128}$/.test(row.id)||index[profile].has(row.id)||!['historical','reference','estimate'].includes(row.kind)||!Number.isSafeInteger(row.price)||row.price<=0)throw Error('Referência inválida')
+   if(row.condition!==undefined&&!['new','used'].includes(row.condition))throw Error('Condição inválida')
+   index[profile].set(row.id,{price:row.price,kind:row.kind,condition:row.condition,checkedAt:typeof row.checkedAt==='string'?row.checkedAt:null,method:typeof row.method==='string'?row.method.slice(0,500):null,researchDate:doc.researchDate})
+  }
+ }
+ return {blob:value.blob,document:doc,index}
+}
+function manualWorkPrice968(core,scope,x,detail=false){
+ const sync=core.sync800,m=x.m
+ if(!curationMode900(core.settings)||!wish25(m)||m.owned||m.phExample161)return null
+ const profile=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,m,core.settings)
+ if(!id||detail&&sync?.curation900?.profiles?.[profile]?.rows.some(r=>r.id===id))return null
+ return sync?.manualPrices968?.index[profile]?.get(id)??null
+}
+function manualPriceText968(row){return '≈ '+curationPrice900(row.price)}
+function manualPriceTip968(row){
+ const kind=row.kind==='historical'?'Preço histórico':row.kind==='reference'?'Preço de referência':'Preço estimado'
+ const at=row.checkedAt?curationTime900(row.checkedAt):Date.parse(row.researchDate+'T12:00:00')
+ const date=Number.isFinite(at)?new Date(at).toLocaleDateString('pt-BR'):''
+ return [kind,row.condition==='used'?'Usado':row.condition==='new'?'Novo':'',date,row.method,'Não é uma oferta atual'].filter(Boolean).join(' · ')
+}
 function regularPriceLine957(host,core,scope,x,detail=false){
  const row=regularWorkPrice9510(core,scope,x,detail)
- if(!row)return
+ if(!row){
+  const manual=manualWorkPrice968(core,scope,x,detail)
+  if(!manual)return
+  const text=manualPriceText968(manual),tip=manualPriceTip968(manual)
+  const line=host.createEl('small',{cls:(detail?'regularPrice957 detail957':'regularPrice957')+' manualPrice968',text})
+  line.setAttribute('data-theme-tip443',tip)
+  line.setAttribute('data-theme-tip-kind902','title')
+  quiet657(line,text+' · '+tip)
+  return
+ }
  const store=store915(row.url),name=store==='amazon.com.br'?'Amazon':storeNames917[store]
  const text=curationPrice900(row.price)+' · '+name+(row.used?' · Usado':'')
  const tip='Verificado em '+new Date(row.at).toLocaleDateString('pt-BR')
@@ -11899,15 +11940,17 @@ function workCommerce960(core,scope,editions,x,now=Date.now()){
  const context=candidate&&curationMode900(core.settings)?curationContext900(core,scope,editions,now,'Recomendado'):null
  const flag=context?.map.get(x.f.path),offer=flag?.offers[0]
  const observation=offer?null:workObservation960(core,scope,x)
- if(!offer&&!observation&&!rare)return null
+ const manual=offer||observation?.available===true?null:manualWorkPrice968(core,scope,x)
+ if(!offer&&!observation&&!rare&&!manual)return null
  const expires=Math.min(flag?context.expires??Infinity:Infinity,rarity.expires??Infinity)
- return {profile,id,flag,offer,observation,rare,expires:Number.isFinite(expires)?expires:null}
+ return {profile,id,flag,offer,observation,rare,manual,expires:Number.isFinite(expires)?expires:null}
 }
 let workPriceId960=0
 function workPriceStrip960(host,core,x,data,signal){
  if(!data)return null
  const {flag,offer,observation,rare,profile,id}=data
  const row=offer||observation,available=!!offer||observation?.available===true
+ const manual=available?null:data.manual
  const storeKey=row?store915(row.url):null
  const store=storeKey==='amazon.com.br'?'Amazon':storeNames917[storeKey]||offer?.store||''
  const used=offer?offer.condition==='used':observation?.used===true
@@ -11924,6 +11967,7 @@ function workPriceStrip960(host,core,x,data,signal){
  if(reference)line.createEl('s',{text:curationPrice900(offer.referencePrice)})
  if(available)line.createSpan({cls:'workPriceAmount960'+(flag?' promoted960':''),text:curationPrice900(row.price)})
  else if(observation)line.createSpan({cls:'workPriceUnavailable960',text:'Indisponível'})
+ if(manual)line.createSpan({cls:'workPriceManual968',text:manualPriceText968(manual)})
  if(store)line.createSpan({cls:'workPriceStore960',text:store+(available&&used?' · Usado':'')})
  if(rare)line.createSpan({cls:'workPriceRare960',text:'Edição Rara'})
  const label=[...line.children].map(el=>el.textContent.trim()).filter(Boolean).join(' · ')
@@ -11936,6 +11980,7 @@ function workPriceStrip960(host,core,x,data,signal){
  const condition=offer?.condition||observation?.condition
  if(store)panel.createEl('strong',{text:store+(available&&['new','used'].includes(condition)?' · '+(condition==='used'?'Usado':'Novo'):'')})
  if(observation&&!available)panel.createEl('span',{text:'Indisponível na loja verificada'})
+ if(manual)panel.createEl('span',{text:manualPriceTip968(manual)})
  if(row){
   const checked=day(offer?offer.checkedAt:observation.at)
   if(checked)panel.createEl('span',{text:'Verificado em '+checked})
@@ -12195,6 +12240,25 @@ const GitHub800 = (()=>{
    }
    guard(has(files,'manifest.json')&&total<=50000000)
    return files
+  }
+  // Leitura independente de um arquivo de consulta da interface; não consulta o motor.
+  async readManualPrices968(tree,previous){
+   const root=await this.#call('/git/trees/'+sha(tree))
+   guard(root?.sha===tree&&root.truncated===false&&Array.isArray(root.tree))
+   const folder=root.tree.find(f=>f.path==='references')
+   if(!folder)return null
+   guard(folder.type==='tree'&&folder.mode==='040000')
+   const sub=await this.#call('/git/trees/'+sha(folder.sha))
+   guard(sub?.sha===folder.sha&&sub.truncated===false&&Array.isArray(sub.tree))
+   const f=sub.tree.find(f=>f.path==='manual-prices.json')
+   if(!f)return null
+   guard(f.type==='blob'&&f.mode==='100644'&&Number.isSafeInteger(f.size)&&f.size>0)
+   contentLimit(f.size)
+   const blob=sha(f.sha)
+   if(previous?.blob===blob)return previous
+   const raw=await this.#call('/git/blobs/'+blob,'GET',undefined,true)
+   await verifyBlob({sha:blob,size:f.size},raw)
+   return manualPriceCache968({blob,document:JSON.parse(raw.replace(/^\uFEFF/,''))})
   }
   async readCuration900(tree,kind="daily",progress=null){
    guard(kind==="daily"||kind==="rarity"||kind==="links")
@@ -13252,6 +13316,7 @@ class Sync800{
   this.state={seq:0,conflicts:[]};this.queue={pending:0,removed:[],auto:false}
   this.needsScan=true;this.memory=new Map();this.tick=0;this.failures=0;this.busy=false;this.error='';this.configured=false
   this.curation900=null;this.curationError900=false;this.rarity904=null;this.rarityError904=false;this.links917=null;this.linksTree917=null
+  this.manualPrices968=null;this.manualPriceTree968=null;this.manualPriceTarget968=null;this.manualPriceBusy968=false
  }
  path(key){return root140(this.core)+'/phantasmagoria-sync-800-'+key+'.json'}
  get auto(){return !!this.queue.auto}
@@ -13346,6 +13411,8 @@ class Sync800{
   this.onSave(this.core.settings)
   try{const saved=await file140(this.ad,this.path('links917'));if(saved)this.links917=validateLinks917(JSON.parse(saved))}
   catch{this.links917=null}
+  try{const saved=await file140(this.ad,this.path('referencias968'));if(saved)this.manualPrices968=manualPriceCache968(JSON.parse(saved))}
+  catch{this.manualPrices968=null}
   try{const saved=await file140(this.ad,this.path('curadoria900'));if(saved)this.curation900=validateCuration900(JSON.parse(saved))}
   catch{this.curation900=null;this.curationError900=true}
   try{const saved=await file140(this.ad,this.path('raridade904'));if(saved)this.rarity904=validateRarity904(JSON.parse(saved))}
@@ -13516,6 +13583,31 @@ class Sync800{
    if(!curationFresh900(this.links917))this.links917=null
   }
  }
+ // Cache opcional, em segundo plano. Erros não alteram resultados ou estado do Sync/Curadoria.
+ async refreshManualPrices968(api,tree){
+  if(this.stopped||this.manualPriceTree968===tree)return
+  this.manualPriceTarget968={api,tree}
+  if(this.manualPriceBusy968)return
+  this.manualPriceBusy968=true
+  try{
+   while(this.manualPriceTarget968&&!this.stopped){
+    const target=this.manualPriceTarget968;this.manualPriceTarget968=null
+    if(this.manualPriceTree968===target.tree)continue
+    try{
+     const previous=this.manualPrices968
+     const parsed=await target.api.readManualPrices968(target.tree,previous)
+     if(this.stopped||this.manualPriceTarget968&&this.manualPriceTarget968.tree!==target.tree)continue
+     if(parsed!==previous){
+      await verified140(this.ad,this.path('referencias968'),parsed===null?null:JSON.stringify({blob:parsed.blob,document:parsed.document}))
+      if(this.stopped)continue
+      this.manualPrices968=parsed
+      redrawCuration900(this.core)
+     }
+     this.manualPriceTree968=target.tree
+    }catch{/* Referências opcionais não bloqueiam a sincronização. */}
+   }
+  }finally{this.manualPriceBusy968=false}
+ }
  async refreshCuration900(api,tree){
   if(!curationMode900(this.core.settings)||this.curationTree900===tree)return
   try{
@@ -13558,6 +13650,7 @@ class Sync800{
   await this.refreshLinks917(api,remote.tree)
   await this.refreshCuration900(api,remote.tree)
   await this.refreshRarity904(api,remote.tree)
+  void this.refreshManualPrices968(api,remote.tree)
   if(this.timeAudit835&&remote===prev.cache&&!this.pending&&!this.conflicts.length&&!this.needsScan&&prev.day===date()&&!['history_me','history_partner'].some(t=>Object.values(remote.rows?.[t]||{}).some(e=>!e.deleted&&emptyHistoryTime835(e.time)))){
    this.checked=Date.now();return
   }
@@ -29378,7 +29471,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

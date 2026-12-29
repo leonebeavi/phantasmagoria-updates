@@ -34,7 +34,7 @@ Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#
 
 ## Tags para descoberta · 9.4.0
 
-Ao cadastrar ou revisar tags, identifique os traços verificáveis que diferenciam a obra de outras com os mesmos temas. Consulte [Descoberta por tags](GITHUB-SYNC.md#descoberta-por-tags). Inclua subgênero, tropo, ambientação, atmosfera, relações, experiência, conteúdo, público editorial e mecânicas quando forem distintivos. Respeite o vocabulário, os escopos e a autorização para editar. Confira as duas formas de afinidade automática e a busca em mudanças pertinentes com o grupo `afinidade`.
+Ao cadastrar ou revisar tags, identifique os traços verificáveis que diferenciam a obra de outras com os mesmos temas. Consulte [Descoberta por tags](GITHUB-SYNC.md#descoberta-por-tags). Antes de criar ou atribuir uma tag, aplique os [critérios de relevância e consolidação](GITHUB-SYNC.md#relevância-e-consolidação). Prefira um conceito já usado quando ele responde à mesma pergunta de busca. Subgêneros, tropos, relações, ambientação, atmosfera, conteúdo, público editorial e mecânicas são pistas para pesquisa, sem obrigação de preencher cada dimensão. Descarte detalhes incidentais e evite recriar termos retirados. Respeite o vocabulário, os escopos e a autorização para editar. Confira as duas formas de afinidade automática e a busca em mudanças pertinentes com o grupo `afinidade`.
 
 ## Desenvolvimento
 

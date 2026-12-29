@@ -150,6 +150,19 @@ Desde a versão 9.4.0, procure diferenças que possam orientar a descoberta ou a
 - Para uma coleção compartilhada, avalie o arco. Nos demais casos confira volume, versão, temporada e episódio. Uma novidade de um volume ou temporada não se propaga ao restante. Preserve a edição principal, os dois perfis e os vínculos existentes fora do escopo. LEGO e Figures ficam fora da classificação narrativa.
 - A afinidade automática é recalculada pelo painel. Não grave pontuações derivadas nem use pesos fixos por dimensão. Para desfazer uma revisão isolada do catálogo, restaure somente seu delta, verificando conflitos e o uso posterior de conceitos novos antes de removê-los.
 
+#### Relevância e consolidação
+
+Antes de gravar, pergunte se a característica ajuda a escolher entre obras de temas parecidos, se organiza a obra e se pode ser reconhecida em outras obras com o mesmo critério. Exija evidência específica e uma resposta clara às três perguntas. Não há meta de tags por obra, por dimensão ou por acervo. Uma ocorrência pode justificar um conceito útil. A frequência sozinha não decide.
+
+1. Consulte os nomes, definições, sinônimos e redirecionamentos de `concepts`. Resolva `mergedInto` até o ID ativo e descarte registros com `deleted`. Reutilize o destino canônico e elimine repetições na mesma lista. Antes de propor um conceito novo, explique qual busca o atual deixa de atender.
+2. Agrupe variações que atendem à mesma busca. Neste catálogo, **Romance Sáfico** reúne também Yuri e Girls’ Love. **Romance entre Homens** reúne Boys’ Love e BL. Preserve os termos editoriais como nomes de busca e use um único vínculo. Não deduza um romance da identidade de alguém. Representação, desejo e gênero editorial exigem evidência própria.
+3. Para práticas, história e dilemas da profissão, use **Medicina**. Casos Clínicos e Cirurgia não exigem tags paralelas. Um hospital, uma doença ou uma cirurgia incidental não bastam. Se o medo provocado pela intervenção médica estrutura o horror, avalie **Horror Médico** pelo subgênero. Não acrescente Medicina automaticamente.
+4. Evite inventariar objetos, locais, efeitos gráficos, composição de duplas e ações pontuais. Não recrie Castelo, Cor Expressiva, Cor Seletiva ou Dupla de Investigadores sob outros nomes. Se o cenário impede a saída ou o socorro e isso rege a trama, avalie **Isolamento**. Se o enigma conduz uma investigação criminal, use **Investigação Criminal**. Omita o detalhe quando o eixo mais amplo não estiver comprovado.
+5. Uma associação não torna os conceitos sinônimos. Não replique uma tag genérica para cada subtipo nem transfira um termo específico para todos os usos de uma categoria ampla. Só adicione aliases equivalentes para fins de busca. Se uma troca vale apenas para as obras atuais, reclassifique os vínculos autorizados sem declarar equivalência geral.
+6. Confira a edição principal, a composição da coleção e a origem efetiva da tag. Em uma sequência, classifique o arco sem copiar a união dos volumes. Preserve as diferenças nas obras independentes e as exceções por parte. Confira que o resultado aparece no escopo correto, inclusive quando a composição é automática.
+
+Para corrigir o acervo existente, apresente a prévia por conceito, o destino e o impacto em cada perfil. Respeite a seleção. Preserve os IDs de origem, marque as fusões com `mergedInto` e as retiradas com `deleted`, remova autorreferências e confira os vínculos antes e depois. Para desfazer, restaure só os campos alterados que não receberam outra edição e resolva conflitos com a pessoa responsável. Não altere as afinidades calculadas.
+
 ### Campos e vínculos
 
 - Toda ficha exige `title`. Obras exigem `format`. Obras e coleções usam `owner` igual a `me` ou `partner`. Para uma autoria, use `organization` para distinguir empresas. Cada item de `credits` é `{"id":"ID_DA_AUTORIA"}` ou, quando não houver ficha, `{"name":"Nome público"}`.

@@ -5,7 +5,7 @@
 const crypto = require('node:crypto')
 const assert = require('node:assert/strict')
 const { cycle, dailyFingerprint, verifySnapshot, liveSteam, resolved } = require('../curadoria-910.cjs')
-const { orderSeries, currentRare } = require('../fila-910.cjs')
+const { orderSeries, currentRare, isUnreleased } = require('../fila-910.cjs')
 const { allowed915, closed, steamOnly } = require('../evidencias-910.cjs')
 const { evaluateOpportunity, collectSecondaryTriggers } = require('./opportunities.cjs')
 const { updateContinuousRarity } = require('./rarity-engine.cjs')
@@ -314,6 +314,7 @@ function buildPublications({
   // Garantir fingerprints corretos de raridade (digest([item.identity])) e consistência com verifySnapshot
   const rarityEntries = {}
   for (const item of plan.allItems) {
+    if (isUnreleased(item, nowMs)) continue
     const pid = item.profileId
     const fp = digest([item.identity])
     const raw = rarityUpdate.nextEntries[pid] || { fp, status: 'pending' }

@@ -9,6 +9,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 
+const { isUnreleased } = require('./fila-910.cjs')
 const { buildAdaptivePlan, selectBatches, tierSummary } = require('./curadoria/tiers.cjs')
 const { loadOrBootstrapState, recordObservation, recordFailure } = require('./curadoria/history.cjs')
 const { fetchSteamBatch } = require('./curadoria/collectors/steam.cjs')
@@ -153,11 +154,27 @@ async function runCli(argv) {
     : 3200
   const effectiveBudget = Math.max(0, Math.min(opts.budget, monthlyCap - usedMonth))
 
-  const batches = selectBatches(plan, {
-    mode: opts.mode,
+  let batches = selectBatches(plan, {
+    mode: opts.mode === 'audit-undecided' ? 'rarity' : opts.mode,
     amazonBudget: effectiveBudget,
     publisherBudget: opts.skipPublishers ? 0 : opts.pubBudget
   })
+
+  if (opts.mode === 'audit-undecided') {
+    const nowMs = Date.parse(nowIso)
+    const undecidedOutcomes = new Set(['insufficientEvidence', 'conflictingEvidence', 'noMatch', 'notReleased'])
+    const targets = plan.groups.filter(g => g.members.some(m => {
+      if (isUnreleased(m, nowMs)) return false
+      const prev = prevQueueRarity?.entries?.[m.profileId]
+      return !prev || prev.status === 'pending' || (prev.status === 'notFound' && prev.closed && undecidedOutcomes.has(prev.outcome))
+    }))
+    batches = {
+      steam: [],
+      amazon: targets.filter(g => g.asin).slice(0, effectiveBudget),
+      publishers: opts.skipPublishers ? [] : targets.filter(g => g.isbn),
+      needsSecondary: targets.filter(g => !g.asin)
+    }
+  }
 
   // Guardar dias consecutivos sem estoque antes desta rodada (para detectar restock real!)
   const previousOosDaysByKey = new Map()
@@ -260,6 +277,25 @@ async function runCli(argv) {
     fs.writeFileSync(opts.summaryFile, renderMarkdownSummary(report), 'utf8')
   }
 
+  const auditResults = opts.mode === 'audit-undecided'
+    ? batches.amazon.map(g => {
+        const res = freshAmazon.get(g.commerceKey)
+        const m = g.members[0]
+        return {
+          pid: m?.profileId,
+          title: m?.title,
+          media: m?.media,
+          asin: g.asin,
+          isbn: g.isbn || null,
+          status: res?.status || 'none',
+          avail: Boolean(res?.available),
+          retail: Boolean(res?.retailStock),
+          price: res?.price ?? null,
+          list: res?.listPrice ?? null
+        }
+      })
+    : undefined
+
   console.log(JSON.stringify({
     mode: report.mode,
     dryRun: report.dryRun,
@@ -274,7 +310,8 @@ async function runCli(argv) {
       expiringRare: report.pub.auditQueue.expiringRare.length,
       scarcityCandidates: report.pub.auditQueue.scarcityCandidates.length,
       reprintCandidates: report.pub.auditQueue.reprintCandidates.length
-    }
+    },
+    ...(auditResults ? { auditResults } : {})
   }, null, 2))
 }
 

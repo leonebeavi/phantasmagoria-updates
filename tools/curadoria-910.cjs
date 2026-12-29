@@ -362,7 +362,7 @@ function verifySnapshot(queue,published,obs){
 async function loadPlan(dir,kind,revision,now,seedPath,matching,absorb=false){
   const read=file=>JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'))
   const rarity=read(fileName('rarity'))
-  const items=await require('./fila-910.cjs').buildQueue(read,{rarity,now,daily:kind==='daily'})
+  const items=await require('./fila-910.cjs').buildQueue(read,{rarity,now,daily:kind==='daily',excludeUnreleased:kind==='rarity'})
   const published=kind==='daily'?read(fileName(kind)):matching?JSON.parse(fs.readFileSync(matching,'utf8')):rarity
   const obs=kind==='daily'?read('curation/observations.json'):undefined
   const state=fs.existsSync(path.join(dir,queuePath(kind)))?read(queuePath(kind)):undefined

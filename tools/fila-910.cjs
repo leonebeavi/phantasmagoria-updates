@@ -166,6 +166,16 @@ function orderSeries(rows,get=x=>x){
   }
   return rows
 }
+function isUnreleased(w,nowMs) {
+  if(w?.releaseStatus==='announced')return true
+  if(typeof w?.release!=='string'||!w.release.trim())return false
+  const s=w.release.trim()
+  let target=NaN
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))target=Date.parse(s+'T00:00:00-03:00')
+  else if(/^\d{4}-\d{2}$/.test(s))target=Date.parse(s+'-01T00:00:00-03:00')
+  else if(/^\d{4}$/.test(s))target=Date.parse(s+'-01-01T00:00:00-03:00')
+  return Number.isFinite(target)&&target>nowMs
+}
 async function buildQueue(read,options={}) {
   const counts=manifest(await read('sync/manifest.json'))
   const now=new Date(options.now??Date.now()).getTime()
@@ -192,6 +202,8 @@ async function buildQueue(read,options={}) {
       check(w?.owner===profile&&typeof w.title==='string'&&w.title.trim()&&typeof w.format==='string'&&w.format.trim(),'sync/works (vínculo do perfil)')
       // Regra global de compra do motor 9.1.1. Não muda a lista de desejos.
       if (['Filme','Série','Anime'].includes(w.format)) continue
+      // Obras ainda não lançadas não entram na auditoria de raridade.
+      if (options.excludeUnreleased && isUnreleased(w, now)) continue
       const group=groups.get(w.collection)
       check(!w.collection||group,'sync/collections (vínculo do perfil)')
       check(!e||stable(e.edition700)&&stable(e.work700),'sync/editions')
@@ -221,4 +233,4 @@ async function buildQueue(read,options={}) {
   }
   return orderSeries(queue.sort((x,y)=>y.priority-x.priority||x.profile.localeCompare(y.profile)||x.id.localeCompare(y.id)))
 }
-module.exports={buildQueue,orderSeries,currentRare}
+module.exports={buildQueue,orderSeries,currentRare,isUnreleased}

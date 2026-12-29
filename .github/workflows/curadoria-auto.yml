@@ -16,6 +16,7 @@ on:
           - daily
           - rarity
           - discover-asins
+          - audit-undecided
       budget:
         description: 'Orçamento máximo de consultas Amazon BR (Apify) nesta execução'
         type: string

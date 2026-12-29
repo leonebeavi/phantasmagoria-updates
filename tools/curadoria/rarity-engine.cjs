@@ -4,7 +4,7 @@
 // - Preserva todos os selos ativos vigentes (< 45 dias) sem inventar raridade por falta de acesso.
 // - Sinaliza candidatos reais para auditoria cirúrgica (scarcity >= 21 dias sem estoque, raros >= 35 dias perto de vencer, possível reimpressão).
 
-const { currentRare } = require('../fila-910.cjs')
+const { currentRare, isUnreleased } = require('../fila-910.cjs')
 const { cycle } = require('../curadoria-910.cjs')
 
 const DAY_MS = 86400000
@@ -51,6 +51,10 @@ function updateContinuousRarity(plan, state, prevRarity, prevQueueRarity, freshA
     const oosDays = hist.consecutiveOosDays || 0
 
     for (const m of g.members) {
+      if (isUnreleased(m, nowMs)) {
+        rarityRowsByProfile[m.profile].delete(m.id)
+        continue
+      }
       const pid = m.profileId
       const existingRare = rarityRowsByProfile[m.profile].get(m.id)
       const prevEntry = prevQueueRarity?.entries?.[pid]

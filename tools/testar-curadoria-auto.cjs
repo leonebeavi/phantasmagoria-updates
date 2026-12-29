@@ -8,7 +8,7 @@ const crypto = require('node:crypto')
 const { commerceKey, classifyTier, extractAsin, extractSteamAppId } = require('./curadoria/tiers.cjs')
 const { emptyState, recordObservation, recordFailure, computeStats, pruneState } = require('./curadoria/history.cjs')
 const { fetchSteamBatch, parseSteamDeadline, startOfDayBR } = require('./curadoria/collectors/steam.cjs')
-const { parseBrlCents, normalizeApifyRow, fetchAmazonApifyBatch } = require('./curadoria/collectors/amazon-apify.cjs')
+const { parseBrlCents, normalizeApifyRow, fetchAmazonApifyBatch, fetchAmazonApifyPool } = require('./curadoria/collectors/amazon-apify.cjs')
 const { fetchPublisherSignals } = require('./curadoria/collectors/publishers.cjs')
 const { evaluateOpportunity } = require('./curadoria/opportunities.cjs')
 const { updateContinuousRarity } = require('./curadoria/rarity-engine.cjs')
@@ -287,3 +287,72 @@ test('amazon-search-apify: ignora brindes GWP/anúncios e pontua candidatos vál
   assert.equal(out.proposals.length, 2)
   assert.equal(out.proposals[0].asin, 'B0D9999999')
 })
+
+test('amazon-apify pool: usa saldo/ciclo real, margem de segurança e divide entre duas contas sem vazar tokens', async () => {
+  const groups = [
+    { commerceKey: 'asin:B000000001', asin: 'B000000001' },
+    { commerceKey: 'asin:B000000002', asin: 'B000000002' },
+    { commerceKey: 'asin:B000000003', asin: 'B000000003' },
+    { commerceKey: 'asin:B000000004', asin: 'B000000004' }
+  ]
+  const seenCalls = []
+  const mockFetch = async (url, init) => {
+    const auth = init?.headers?.authorization || ''
+    const isLimits = String(url).includes('/users/me/limits')
+    seenCalls.push({ url: String(url), auth, isLimits })
+    if (isLimits) {
+      if (auth === 'Bearer tok-primary') {
+        return {
+          ok: true,
+          json: async () => ({
+            data: {
+              limits: { maxMonthlyUsageUsd: 5.0 },
+              current: { monthlyUsageUsd: 4.935 }, // sobra $0.065 -> com margem $0.06 => $0.005 => 3 itens
+              monthlyUsageCycle: { startAt: '2026-12-29T00:00:00.000Z', endAt: '2027-01-28T23:59:59.999Z' }
+            }
+          })
+        }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          data: {
+            limits: { maxMonthlyUsageUsd: 5.0 },
+            current: { monthlyUsageUsd: 4.939 }, // sobra $0.061 -> com margem $0.06 => $0.001 => 0 itens
+            monthlyUsageCycle: { startAt: '2026-12-10T00:00:00.000Z', endAt: '2027-01-09T23:59:59.999Z' }
+          }
+        })
+      }
+    }
+    const body = JSON.parse(init.body)
+    return {
+      ok: true,
+      json: async () => body.asins.map(asin => ({ asin, price: 'R$ 50,00', availability: 'Em estoque' }))
+    }
+  }
+
+  const { results, meta } = await fetchAmazonApifyPool(groups, {
+    accounts: [
+      { label: 'primary', token: 'tok-primary' },
+      { label: 'partner', token: 'tok-partner' }
+    ],
+    safetyMarginUsd: 0.06,
+    fetch: mockFetch,
+    nowIso: NOW
+  })
+
+  // primary tem capacidade para 3 itens, partner 0 -> 1 item barrado pelo saldo real
+  assert.equal(results.size, 3)
+  assert.equal(meta.requested, 3)
+  assert.equal(meta.succeeded, 3)
+  assert.equal(meta.cappedByBilling, 1)
+  assert.equal(meta.accounts.length, 2)
+  assert.equal(meta.accounts[0].requested, 3)
+  assert.equal(meta.accounts[0].cycleEndAt, '2027-01-28T23:59:59.999Z')
+  assert.equal(meta.accounts[1].requested, 0)
+  // Nunca vaza tokens em meta
+  const metaJson = JSON.stringify(meta)
+  assert.equal(metaJson.includes('tok-primary'), false)
+  assert.equal(metaJson.includes('tok-partner'), false)
+})
+

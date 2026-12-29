@@ -13,14 +13,14 @@ const { isUnreleased } = require('./fila-910.cjs')
 const { buildAdaptivePlan, selectBatches, tierSummary } = require('./curadoria/tiers.cjs')
 const { loadOrBootstrapState, recordObservation, recordFailure } = require('./curadoria/history.cjs')
 const { fetchSteamBatch } = require('./curadoria/collectors/steam.cjs')
-const { fetchAmazonApifyBatch } = require('./curadoria/collectors/amazon-apify.cjs')
+const { fetchAmazonApifyPool, resolveApifyAccounts } = require('./curadoria/collectors/amazon-apify.cjs')
 const { fetchPublisherSignals } = require('./curadoria/collectors/publishers.cjs')
 const { discoverMissingAsins } = require('./curadoria/collectors/amazon-search-apify.cjs')
 const { buildPublications } = require('./curadoria/publish.cjs')
 
 function parseArgs(argv) {
   const cmd = argv[0] || 'status'
-  const opts = { dir: '.', mode: 'daily', budget: 40, pubBudget: 50, limit: 25, dryRun: false, skipPublishers: false, summaryFile: null }
+  const opts = { dir: '.', mode: 'daily', budget: 125, pubBudget: 50, limit: 25, dryRun: false, skipPublishers: false, summaryFile: null }
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dry-run') opts.dryRun = true
@@ -147,12 +147,19 @@ async function runCli(argv) {
     throw new Error('Comando desconhecido: ' + cmd + ' (use status, run ou discover-asins)')
   }
 
+  const accounts = resolveApifyAccounts()
+  const accountCount = Math.max(1, accounts.length)
   const currentMonth = nowIso.slice(0, 7)
   const usedMonth = state.metrics?.month === currentMonth ? (state.metrics.totalAmazonCallsMonth || 0) : 0
-  const monthlyCap = Number.isFinite(Number(process.env.APIFY_MONTHLY_CAP)) && Number(process.env.APIFY_MONTHLY_CAP) > 0
-    ? Number(process.env.APIFY_MONTHLY_CAP)
-    : 3700
-  const effectiveBudget = Math.max(0, Math.min(opts.budget, monthlyCap - usedMonth))
+  const envMonthlyCap = Number(process.env.APIFY_MONTHLY_CAP)
+  const perAccountFallbackCap = 3850
+  const monthlyCap = Number.isFinite(envMonthlyCap) && envMonthlyCap > 0
+    ? envMonthlyCap
+    : perAccountFallbackCap * accountCount
+  // Quando há token(s) configurado(s), fetchAmazonApifyPool aplica o saldo REAL em USD de cada conta via /users/me/limits.
+  const effectiveBudget = accounts.length > 0
+    ? opts.budget
+    : Math.max(0, Math.min(opts.budget, monthlyCap - usedMonth))
 
   let batches = selectBatches(plan, {
     mode: opts.mode === 'audit-undecided' ? 'rarity' : opts.mode,
@@ -196,8 +203,13 @@ async function runCli(argv) {
     }
   }
 
-  // 2. Coleta Amazon BR via Apify (respeitando orçamento)
-  const { results: freshAmazon, meta: amazonMeta } = await fetchAmazonApifyBatch(batches.amazon, { nowIso })
+  // 2. Coleta Amazon BR via Apify Pool (saldo e ciclo real de cada conta em USD)
+  const { results: freshAmazon, meta: amazonMeta } = await fetchAmazonApifyPool(batches.amazon, {
+    nowIso,
+    fallbackCapPerAccount: Number.isFinite(envMonthlyCap) && envMonthlyCap > 0
+      ? Math.max(0, Math.floor((envMonthlyCap - usedMonth) / accountCount))
+      : perAccountFallbackCap
+  })
   if (amazonMeta.requested > 0) {
     state.metrics ??= { totalAmazonCallsMonth: 0, month: nowIso.slice(0, 7) }
     state.metrics.totalAmazonCallsMonth = (state.metrics.totalAmazonCallsMonth || 0) + amazonMeta.requested

@@ -228,12 +228,216 @@ async function fetchAmazonApifyBatch(groups, options = {}) {
   return { results, meta }
 }
 
+const DEFAULT_SAFETY_MARGIN_USD = 0.06
+
+function unitCostForActor(actorId) {
+  return String(actorId || DEFAULT_ACTOR).includes('siteacs') ? 0.00128 : 0.001
+}
+
+// Consulta o ciclo real de cobrança e o saldo em USD diretamente na API do Apify (grátis, somente leitura).
+async function getApifyAccountUsage(token, options = {}) {
+  const fetchFn = options.fetch || globalThis.fetch
+  const endpoint = 'https://api.apify.com/v2/users/me/limits'
+  const res = await fetchFn(endpoint, {
+    method: 'GET',
+    headers: { authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(15000)
+  })
+  if (!res.ok) {
+    throw new Error(`Apify limits HTTP ${res.status}`)
+  }
+  const body = await res.json()
+  const data = body?.data || body || {}
+  const maxUsd = Number(data?.limits?.maxMonthlyUsageUsd)
+  const usedUsd = Number(data?.current?.monthlyUsageUsd ?? 0)
+  const cycleStartAt = data?.monthlyUsageCycle?.startAt || null
+  const cycleEndAt = data?.monthlyUsageCycle?.endAt || null
+  if (!Number.isFinite(maxUsd) || maxUsd <= 0 || !Number.isFinite(usedUsd)) {
+    throw new Error('Resposta de limites da Apify incompleta')
+  }
+  return {
+    maxUsd: Math.round(maxUsd * 10000) / 10000,
+    usedUsd: Math.round(usedUsd * 10000) / 10000,
+    remainingUsd: Math.round(Math.max(0, maxUsd - usedUsd) * 10000) / 10000,
+    cycleStartAt,
+    cycleEndAt
+  }
+}
+
+function resolveApifyAccounts(options = {}) {
+  if (Array.isArray(options.accounts)) {
+    return options.accounts.filter(a => a && a.token).map((a, idx) => ({
+      label: a.label || `account_${idx + 1}`,
+      token: String(a.token).trim()
+    }))
+  }
+  const out = []
+  const primary = options.token || process.env.APIFY_TOKEN
+  const partner = process.env.APIFY_TOKEN_PARTNER
+  if (primary && String(primary).trim()) out.push({ label: 'primary', token: String(primary).trim() })
+  if (partner && String(partner).trim() && String(partner).trim() !== String(primary || '').trim()) {
+    out.push({ label: 'partner', token: String(partner).trim() })
+  }
+  return out
+}
+
+// Distribui as consultas Amazon BR entre uma ou duas contas Apify usando o ciclo e saldo REAL de cada uma.
+async function fetchAmazonApifyPool(groups, options = {}) {
+  const actorId = (options.actorId || process.env.APIFY_AMAZON_ACTOR || DEFAULT_ACTOR).replace('/', '~')
+  const fetchFn = options.fetch || globalThis.fetch
+  const nowIso = options.nowIso || new Date().toISOString()
+  const unitCost = unitCostForActor(actorId)
+  const safetyMarginUsd = Number.isFinite(Number(options.safetyMarginUsd ?? process.env.APIFY_SAFETY_MARGIN_USD))
+    ? Math.max(0, Number(options.safetyMarginUsd ?? process.env.APIFY_SAFETY_MARGIN_USD))
+    : DEFAULT_SAFETY_MARGIN_USD
+  const fallbackCapPerAccount = Number.isFinite(Number(options.fallbackCapPerAccount))
+    ? Math.max(0, Number(options.fallbackCapPerAccount))
+    : 3850
+
+  const valid = groups.filter(g => g.asin)
+  const accounts = resolveApifyAccounts(options)
+  const results = new Map()
+  const meta = {
+    actorId,
+    requested: 0,
+    succeeded: 0,
+    unavailable: 0,
+    blocked: 0,
+    estimatedCostUsd: 0,
+    circuitTripped: false,
+    accounts: []
+  }
+
+  if (!valid.length || !accounts.length) {
+    if (!accounts.length && valid.length) meta.skippedReason = 'APIFY_TOKEN ausente'
+    return { results, meta }
+  }
+
+  // 1. Consultar saldo real de cada conta em paralelo (nunca expõe tokens em meta)
+  const states = await Promise.all(accounts.map(async acc => {
+    try {
+      const usage = await getApifyAccountUsage(acc.token, { fetch: fetchFn })
+      const usableUsd = Math.max(0, usage.remainingUsd - safetyMarginUsd)
+      const capacity = Math.floor(usableUsd / unitCost)
+      return { ...acc, usage, capacity, usageSource: 'live' }
+    } catch (e) {
+      return {
+        ...acc,
+        usage: null,
+        capacity: fallbackCapPerAccount,
+        usageSource: 'fallback',
+        usageError: String(e.message || e).slice(0, 80)
+      }
+    }
+  }))
+
+  // 2. Calcular alocação proporcional ao saldo disponível em cada conta
+  const totalCap = states.reduce((sum, s) => sum + s.capacity, 0)
+  const targetTotal = Math.min(valid.length, totalCap)
+  const allocations = states.map(() => 0)
+
+  if (targetTotal > 0 && totalCap > 0) {
+    let assigned = 0
+    for (let i = 0; i < states.length; i++) {
+      const share = Math.floor((states[i].capacity / totalCap) * targetTotal)
+      allocations[i] = Math.min(states[i].capacity, share)
+      assigned += allocations[i]
+    }
+    let rem = targetTotal - assigned
+    // Distribuir sobras para contas com capacidade restante (maior saldo primeiro)
+    const order = states.map((s, idx) => ({ idx, left: s.capacity - allocations[idx] }))
+      .sort((a, b) => b.left - a.left)
+    while (rem > 0) {
+      let progressed = false
+      for (const o of order) {
+        if (rem <= 0) break
+        if (allocations[o.idx] < states[o.idx].capacity) {
+          allocations[o.idx]++
+          rem--
+          progressed = true
+        }
+      }
+      if (!progressed) break
+    }
+  }
+
+  // 3. Fatiar o lote e executar cada fatia na sua conta
+  let offset = 0
+  for (let i = 0; i < states.length; i++) {
+    const st = states[i]
+    const count = allocations[i]
+    const slice = valid.slice(offset, offset + count)
+    offset += count
+
+    if (!slice.length) {
+      meta.accounts.push({
+        label: st.label,
+        requested: 0,
+        succeeded: 0,
+        unavailable: 0,
+        blocked: 0,
+        estimatedCostUsd: 0,
+        capacity: st.capacity,
+        usageSource: st.usageSource,
+        ...(st.usage ? { usedUsd: st.usage.usedUsd, maxUsd: st.usage.maxUsd, remainingUsd: st.usage.remainingUsd, cycleEndAt: st.usage.cycleEndAt } : {}),
+        ...(st.usageError ? { usageError: st.usageError } : {})
+      })
+      continue
+    }
+
+    const { results: subRes, meta: subMeta } = await fetchAmazonApifyBatch(slice, {
+      ...options,
+      token: st.token,
+      actorId,
+      fetch: fetchFn,
+      nowIso
+    })
+
+    for (const [k, v] of subRes) results.set(k, v)
+    meta.requested += subMeta.requested
+    meta.succeeded += subMeta.succeeded
+    meta.unavailable += subMeta.unavailable
+    meta.blocked += subMeta.blocked
+    meta.estimatedCostUsd = Math.round((meta.estimatedCostUsd + subMeta.estimatedCostUsd) * 10000) / 10000
+    if (subMeta.circuitTripped) {
+      meta.circuitTripped = true
+      meta.circuitError = meta.circuitError || `[${st.label}] ${subMeta.circuitError || 'circuit breaker'}`
+    }
+
+    meta.accounts.push({
+      label: st.label,
+      requested: subMeta.requested,
+      succeeded: subMeta.succeeded,
+      unavailable: subMeta.unavailable,
+      blocked: subMeta.blocked,
+      estimatedCostUsd: subMeta.estimatedCostUsd,
+      capacity: st.capacity,
+      usageSource: st.usageSource,
+      ...(st.usage ? { usedUsd: st.usage.usedUsd, maxUsd: st.usage.maxUsd, remainingUsd: st.usage.remainingUsd, cycleEndAt: st.usage.cycleEndAt } : {}),
+      ...(st.usageError ? { usageError: st.usageError } : {}),
+      ...(subMeta.circuitError ? { circuitError: subMeta.circuitError } : {})
+    })
+  }
+
+  if (valid.length > targetTotal) {
+    meta.cappedByBilling = valid.length - targetTotal
+  }
+
+  return { results, meta }
+}
+
 module.exports = {
   DEFAULT_ACTOR,
   ALT_ACTOR,
+  DEFAULT_SAFETY_MARGIN_USD,
+  unitCostForActor,
   parseBrlCents,
   isUnavailableText,
   normalizeApifyRow,
   buildActorInput,
-  fetchAmazonApifyBatch
+  getApifyAccountUsage,
+  resolveApifyAccounts,
+  fetchAmazonApifyBatch,
+  fetchAmazonApifyPool
 }
+

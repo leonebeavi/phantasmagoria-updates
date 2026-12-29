@@ -104,6 +104,44 @@
       null
     ],
     [
+      "c08cf3f7827e85dd1",
+      [
+        "O Senhor dos Anéis"
+      ],
+      null,
+      "serial",
+      [
+        {
+          "id": "af9604994a6b5e0e1"
+        }
+      ],
+      null,
+      "Livro",
+      "en",
+      null,
+      "me",
+      "ended",
+      "HarperCollins",
+      "2013",
+      [
+        "t04519af4a05c5d4d",
+        "t4073898f79e8d0d6",
+        "t903847e8f9670c63",
+        "tbb2154274a92d55e"
+      ],
+      "shared",
+      "Na Terra-média, um hobbit recebe a missão de destruir um anel capaz de devolver a Sauron seu poder. A jornada envolve os povos livres em uma guerra contra a ascensão das trevas.",
+      "shared",
+      [
+        "Ação",
+        "Aventura",
+        "Fantasia"
+      ],
+      null,
+      "The Lord of the Rings",
+      3
+    ],
+    [
       "c09f1c7453f531f73",
       null,
       null,
@@ -313,6 +351,41 @@
       null,
       "A Menina do Outro Lado",
       12
+    ],
+    [
+      "c29131e607f8d8577",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a23a02fda3cd17e63"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Rocco",
+      "2020-04-15",
+      [
+        "t301635eda8cf4f1a",
+        "t4fb067a17844232b",
+        "t711b6dc0a4b8b0aa"
+      ],
+      "shared",
+      "Romances góticos de Anne Rice sobre a existência, a memória, o desejo e as relações de poder de vampiros que atravessam séculos.",
+      "shared",
+      [
+        "Existencial",
+        "Gótico",
+        "Terror"
+      ],
+      null,
+      "Crônicas Vampirescas",
+      null
     ],
     [
       "c3175c248f94378ad",
@@ -726,6 +799,42 @@
       ],
       null,
       "Elden Ring",
+      null
+    ],
+    [
+      "c67e4753648458af0",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a2cd04fbdb4625166"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Galera Record",
+      "2022-03-28",
+      [
+        "t5a7c2b989b8ca2ef",
+        "t6e6a57936cc830c7",
+        "t7b4374d75bf34ac4",
+        "t82f4d22346f7fb38"
+      ],
+      "shared",
+      "Em um universo de magia e conflitos políticos, a caçadora Dimitria e a princesa Aurora enfrentam ameaças e maldições que põem seu relacionamento à prova.",
+      "shared",
+      [
+        "Aventura",
+        "Fantasia",
+        "Romance"
+      ],
+      null,
+      "Duologia Boreal",
       null
     ],
     [
@@ -1566,6 +1675,41 @@
       2
     ],
     [
+      "cd390aae1cb31f107",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a3e625d4e755a2327"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Aleph",
+      "2016-08-19",
+      [
+        "t3bb3af78adfe28b7",
+        "tb8ee349937e5c0b7",
+        "teb4d75c3484ba890"
+      ],
+      "shared",
+      "Três romances cyberpunk ambientados numa sociedade dominada por corporações, redes virtuais e inteligências artificiais autônomas.",
+      "shared",
+      [
+        "Distopia",
+        "Sci-Fi",
+        "Suspense"
+      ],
+      null,
+      "Trilogia do Sprawl",
+      null
+    ],
+    [
       "cde2254c2d27575ea",
       null,
       3,
@@ -1758,44 +1902,6 @@
       null,
       "Dragon Age Series",
       4
-    ],
-    [
-      "c08cf3f7827e85dd1",
-      [
-        "O Senhor dos Anéis"
-      ],
-      null,
-      "serial",
-      [
-        {
-          "id": "af9604994a6b5e0e1"
-        }
-      ],
-      null,
-      "Livro",
-      "en",
-      null,
-      "me",
-      "ended",
-      "HarperCollins",
-      "2013",
-      [
-        "t04519af4a05c5d4d",
-        "t4073898f79e8d0d6",
-        "t903847e8f9670c63",
-        "tbb2154274a92d55e"
-      ],
-      "shared",
-      "Na Terra-média, um hobbit recebe a missão de destruir um anel capaz de devolver a Sauron seu poder. A jornada envolve os povos livres em uma guerra contra a ascensão das trevas.",
-      "shared",
-      [
-        "Ação",
-        "Aventura",
-        "Fantasia"
-      ],
-      null,
-      "The Lord of the Rings",
-      3
     ]
   ]
 }

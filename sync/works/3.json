@@ -7535,7 +7535,7 @@
       null,
       null,
       "Literatura",
-      null,
+      "cd390aae1cb31f107",
       [
         {
           "id": "a3e625d4e755a2327"
@@ -7570,11 +7570,7 @@
       null,
       null,
       null,
-      [
-        "t3bb3af78adfe28b7",
-        "tb8ee349937e5c0b7",
-        "teb4d75c3484ba890"
-      ],
+      null,
       null,
       null,
       null,
@@ -7587,7 +7583,7 @@
       "Neuromancer",
       320,
       null,
-      "",
+      "1",
       null
     ],
     [

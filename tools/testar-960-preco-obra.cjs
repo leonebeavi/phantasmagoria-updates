@@ -38,7 +38,7 @@ window.render960=(width,id)=>{
  if(!strip)return {strip:false,children:info.children.length}
  const line=strip.querySelector('button'),mark=strip.querySelector('.workPriceStar960'),panel=strip.querySelector('.workPriceDetails960')
  const a=line.getBoundingClientRect(),b=strip.getBoundingClientRect()
- return {strip:true,text:line.textContent,children:info.children.length,sequence:Array.from(info.children).map(x=>x.className),color:mark&&getComputedStyle(mark).color,fill:mark?.querySelector('path').getAttribute('fill'),panel:panel.textContent,hidden:panel.hidden,bounds:a.left>=b.left-1&&a.right<=b.right+1&&a.width>0,fit:line.scrollWidth<=line.clientWidth+1}
+ return {strip:true,text:line.textContent,children:info.children.length,sequence:Array.from(info.children).map(x=>x.className),color:mark&&getComputedStyle(mark).color,fill:mark?.querySelector('path').getAttribute('fill'),panel:panel.textContent,hidden:panel.hidden,quiet:[line,panel].every(el=>!el.hasAttribute('aria-label')&&!el.hasAttribute('title')&&!el.hasAttribute('data-theme-tip443')&&!!el.ownerDocument.getElementById(el.getAttribute('aria-labelledby'))?.hidden),bounds:a.left>=b.left-1&&a.right<=b.right+1&&a.width>0,fit:line.scrollWidth<=line.clientWidth+1}
 }
 core.settings.curation900=false
 const disabled=workCommerce960(core,scope,rows,rows[3],now)
@@ -61,7 +61,7 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
   for(const width of [640,480,390,280])for(let id=1;id<=11;id++){
    const r=await page.evaluate(([w,id])=>window.render960(w,id),[width,id])
    if([7,8].includes(id)){assert(!r.strip);assert.equal(r.children,2);continue}
-   assert(r.strip&&r.bounds&&r.fit&&r.hidden)
+   assert(r.strip&&r.bounds&&r.fit&&r.hidden&&r.quiet)
    assert.deepEqual(r.sequence,['ph-stats157 p7-fields','workPriceStrip960','p7-summary'])
    if(id===4){assert(r.fill.startsWith('url(#'));assert(r.text.includes('89,90')&&r.text.includes('27,45')&&r.text.includes('Edição Rara'))}
    if([3,6,10,11].includes(id))assert.equal(r.color,'rgb(169, 138, 224)')

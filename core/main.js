@@ -11919,10 +11919,10 @@ function workPriceStrip960(host,core,x,data,signal){
  if(store)line.createSpan({cls:'workPriceStore960',text:store+(available&&used?' · Usado':'')})
  if(rare)line.createSpan({cls:'workPriceRare960',text:'Edição Rara'})
  const label=[...line.children].map(el=>el.textContent.trim()).filter(Boolean).join(' · ')
- line.setAttribute('aria-label',label+' · Ver detalhes de preço e disponibilidade')
+ quiet657(line,label+' · Ver detalhes de preço e disponibilidade')
  const panel=strip.createDiv({cls:'workPriceDetails960'})
  panel.id='ph-work-price-'+(++workPriceId960)
- panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','Detalhes de preço e disponibilidade')
+ panel.hidden=true;panel.setAttribute('role','region');quiet657(panel,'Detalhes de preço e disponibilidade')
  line.setAttribute('aria-expanded','false');line.setAttribute('aria-controls',panel.id)
  const day=value=>{const at=typeof value==='number'?value:curationTime900(value);return Number.isFinite(at)?new Date(at).toLocaleDateString('pt-BR'):''}
  const condition=offer?.condition||observation?.condition
@@ -29304,7 +29304,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

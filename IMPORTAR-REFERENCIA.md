@@ -174,7 +174,7 @@ O Registro Rápido lê um documento JSON por vez. As operações são independen
 
 ## Taxonomia definitiva de temas (obrigatória na classificação)
 
-Esta é a referência normativa para novos pacotes `phantasmagoria/1`, preenchimento inteligente, revisão e correção de temas. Aplique os critérios à obra efetivamente cadastrada, não apenas ao título, à autoria, à editora, ao público ou à classificação de uma loja. As categorias são transversais a todas as mídias.
+Esta é a referência normativa para cadastros e classificações pelo [GitHub Sync](GITHUB-SYNC.md#curadoria-de-temas-e-tags), novos pacotes `phantasmagoria/1`, preenchimento inteligente, revisão e correção de temas. Aplique os critérios à obra efetivamente cadastrada, não apenas ao título, à autoria, à editora, ao público ou à classificação de uma loja. As categorias são transversais a todas as mídias.
 
 | Tema (valor exato de `themes`) | Critério de inclusão e limites |
 |---|---|

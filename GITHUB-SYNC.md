@@ -117,12 +117,26 @@ Cada arquivo de dados contém `columns` e `rows`. A primeira coluna é `$id`. As
 
 ## Edição remota
 
+Antes de gravar novas obras ou coleções elegíveis, aplique a [curadoria de temas e tags](#curadoria-de-temas-e-tags). Em fichas existentes, faça a revisão quando a classificação fizer parte do pedido.
+
 Edite apenas as tabelas de origem. Preserve os IDs e os campos alheios à alteração. Para uma correção de título, por exemplo, localize a linha de `works` pelo ID, mude a célula `title` e grave o arquivo. O painel atualiza o índice. A identidade e os vínculos permanecem mesmo que o nome mude.
 
 - Para **alterar um campo**, encontre a posição pelo nome em `columns`. Se faltar, acrescente o nome e uma célula `null` em cada linha antes de preencher a célula desejada. Ao substituir um nulo explícito, remova o campo correspondente de `nulls`.
 - Para **criar uma ficha**, use um ID novo e permanente, como um UUID. O ID aceita de 1 a 100 caracteres ASCII entre letras, números, `_` e `-`, exceto nomes reservados de objetos JavaScript e possíveis credenciais. Calcule o arquivo, inclua a linha e atualize a contagem em `manifest.json`. Crie o arquivo se a contagem anterior era zero. Não altere o comprimento dos vetores.
 - Grave os arquivos relacionados em **um único commit** com a revisão lida como pai. Preserve a árvore existente e use `force: false`. Se a branch avançar, leia os novos valores e compare-os antes de refazer a edição.
 - Para **excluir**, mantenha o ID, defina a coluna `deleted` como `true`, deixe as outras células nulas e retire a entrada de `nulls`. A contagem permanece igual. Corrija também as referências dependentes. Não remova a linha ou o arquivo. Para recuperar, restaure os valores e os vínculos com o mesmo ID e remova a marca de exclusão.
+
+### Curadoria de temas e tags
+
+A classificação faz parte do cadastro pelo assistente. Reserve a pesquisa para as obras do pedido. Uma sincronização automática entre aparelhos transporta os campos existentes. A validação de formato e vínculos, sozinha, não avalia o conteúdo da obra.
+
+1. **Identidade e evidência.** Confirme mídia, autoria, edição, volume e arco em fontes específicas. Identifique o que estrutura a obra, independentemente de notas, afinidade e interesse de compra. Uma palavra na sinopse, uma categoria da loja ou o nome do autor, isoladamente, não justificam a classificação.
+2. **Temas.** Aplique a [taxonomia oficial](IMPORTAR-REFERENCIA.md#taxonomia-definitiva-de-temas-obrigatória-na-classificação). Em `themes`, use de um a quatro dos 19 temas com evidência estrutural, preferencialmente dois ou três, em ordem alfabética, sem duplicatas. Curto e Longo são automáticos. Para LEGO e Figures, omita temas conforme as regras de colecionáveis. Quando a evidência for insuficiente, omita o campo no novo cadastro e registre a pendência na resposta.
+3. **Tags.** Consulte o vocabulário de `concepts` da revisão uma vez por lote. Compare definições, nomes, aliases e redirecionamentos antes de decidir os [vínculos diretos](#tags-no-github-sync--81). Reutilize IDs canônicos. Separe equivalência, hierarquia e associação. Evite duplicar temas. Use apenas conceitos relevantes e sustentados, sem cota mínima. Se faltar um conceito e não houver autorização para criá-lo, informe a proposta.
+4. **Herança e escopo.** Confira `themeMode` da coleção e `semanticMode` separadamente. Em `shared`, classifique o arco na coleção e confira o resultado nos volumes. Em `individual`, avalie cada obra. Confira edições vinculadas e diferenças por temporada ou episódio. Grave somente vínculos diretos em `semanticIds` e `semanticParts`. Não copie tags herdadas para os volumes. Preserve listas explícitas, exceções e escolhas manuais. Alterações que afetem fichas existentes fora do pedido exigem autorização própria.
+5. **Conferência.** Antes do commit, confira cada ID, perfil, campos autorizados, referências e classificação efetiva. Inclua no mesmo commit os novos conceitos autorizados e os vínculos que dependem deles. Depois, confira os campos na revisão gravada. Informe lacunas reais e diferencie uma classificação herdada ou sem tags pertinentes de uma obra que ainda exige pesquisa. Uma ficha gravada com pendências continua pendente de curadoria.
+
+Para pedidos restritos a consumo, avaliação, aquisição, progresso ou outro campo isolado, preserve temas, tags e herança. Não reclassifique retroativamente o acervo durante uma sincronização.
 
 ### Campos e vínculos
 

@@ -7,6 +7,10 @@
 
 ## Primeiro, GitHub Sync
 
+**Prioridade máxima no cadastro.** Antes de gravar cada nova obra ou coleção elegível, aplique a [curadoria de temas e tags](GITHUB-SYNC.md#curadoria-de-temas-e-tags) no mesmo lote. Avalie os dois campos separadamente, confira a herança e preserve o que estiver fora do pedido. Em alterações de consumo, nota, posse ou progresso, mantenha a classificação existente.
+
+**Para investigar ou atualizar o plugin**, siga [a revisão atual](AGENTS.md#comece-pela-revisão-atual) e [o fluxo de publicação](AGENTS.md#desenvolvimento). Consulte diretamente `core/` no SHA fixado de `main`. A versão vigente está em `version.json`.
+
 - **Consulta ou recomendação** — Use a [consulta remota](GITHUB-SYNC.md#consulta-remota). Leia o manifesto, o índice se necessário e apenas os blocos pertinentes na mesma revisão. Não grave nada.
 - **Cadastro ou correção autorizada** — Confira a edição em fontes específicas, o perfil, as duplicatas e os vínculos. Use a [edição remota](GITHUB-SYNC.md#edição-remota) para os campos estruturados do catálogo e das [tags](GITHUB-SYNC.md#tags-no-github-sync--81). Respeite os 19 temas, a herança e as regras da mídia. Preserve IDs, alterações alheias e dados dos dois perfis. Use um commit em `sync/` com a revisão lida como pai. Verifique a gravação e informe o resultado. Não reenvie as fichas em JSON.
 - **Imagens** — Entregue apenas o [complemento local](#imagens-locais) para as imagens solicitadas ou pendentes. O GitHub não informa se já existe imagem no aparelho. Nunca inclua arquivos, caminhos ou URLs de imagens em `sync/`. Comentários, resenhas, anotações, exportações privadas e credenciais também ficam fora.
@@ -56,7 +60,7 @@ Os formatos a seguir continuam disponíveis para operações locais explícitas,
 
 ## Classificação semântica · 8.1
 
-Para classificar fichas existentes, use `{"schema":"phantasmagoria/2","op":"semantic","rows":[{"id":"ID_ATUAL","semanticIds":["ID_CANONICO"]}]}`. O ID identifica a ficha no Sync ou a ref da exportação vigente. `title` opcional protege contra renomeações. Até 5.000 linhas de objetos, sem `columns`. Novas obras entram primeiro pelo fluxo normal.
+Para classificar fichas pelo GitHub Sync, siga a [curadoria de temas e tags](GITHUB-SYNC.md#curadoria-de-temas-e-tags). No fluxo local explícito, para classificar fichas existentes, use `{"schema":"phantasmagoria/2","op":"semantic","rows":[{"id":"ID_ATUAL","semanticIds":["ID_CANONICO"]}]}`. O ID identifica a ficha no Sync ou a ref da exportação vigente. `title` opcional protege contra renomeações. Até 5.000 linhas de objetos, sem `columns`. Essa ordem de operações vale para o JSON local. No Sync, inclua os vínculos confirmados no próprio commit do cadastro.
 
 Consulte [os conceitos](GITHUB-SYNC.md#tags-no-github-sync--81) ou `semantic.concepts` da exportação. Reutilize IDs e sinônimos, independentemente das notas. Se necessário, inclua `concepts` no topo, chaveado por novos IDs estáveis, com `name`, `definition`, `aliases` opcionais e relações justificadas. Use a ficha principal de cada obra, a coleção para herança e `semanticMode` para escolher `shared` ou `individual`. `semanticParts` aceita listas por temporada ou episódio.
 

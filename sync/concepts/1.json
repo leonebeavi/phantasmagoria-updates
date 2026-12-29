@@ -1,251 +1,90 @@
-{
-  "columns": [
-    "$id",
-    "aliases",
-    "definition",
-    "name",
-    "related"
-  ],
-  "rows": [
-    [
-      "t04519af4a05c5d4d",
-      null,
-      "O vínculo de amizade e suas provas dão forma ao percurso.",
-      "Amizade",
-      null
-    ],
-    [
-      "t0720385007d7a910",
-      null,
-      "A existência além da morte ou o encontro com os mortos organiza o percurso.",
-      "Vida após a morte",
-      null
-    ],
-    [
-      "t092b2e0dd1f69dcc",
-      [
-        "Epidemias"
-      ],
-      "A propagação de uma condição transforma as relações e a ordem coletiva.",
-      "Contágio",
-      null
-    ],
-    [
-      "t1056e8ac2b094907",
-      [
-        "Prostituição"
-      ],
-      "Experiências, relações de poder, condições de trabalho ou representações de pessoas que exercem trabalho sexual são exploradas substancialmente.",
-      "Trabalho sexual",
-      null
-    ],
-    [
-      "t105b6ca2b9ad36c2",
-      null,
-      "Um conjunto de gestos codificados produz ou pretende produzir efeitos sobre o mundo.",
-      "Rituais",
-      null
-    ],
-    [
-      "t11be3d669f99da57",
-      [
-        "Serial killers"
-      ],
-      "Crimes recorrentes e a lógica de seu autor movem a trama.",
-      "Assassinos em série",
-      null
-    ],
-    [
-      "t2024dd2d0d35b796",
-      [
-        "Clausura"
-      ],
-      "Um espaço fechado restringe a possibilidade de fuga e intensifica o conflito.",
-      "Confinamento",
-      null
-    ],
-    [
-      "t347486e3d04123a7",
-      [
-        "Doppelgänger"
-      ],
-      "Uma cópia, contraparte ou figura especular desestabiliza a singularidade de alguém.",
-      "Duplo",
-      {
-        "t1b0a978331183765": "O encontro com uma cópia pode colocar em questão a identidade de quem a encontra."
-      }
-    ],
-    [
-      "t37961941b1a6fdea",
-      null,
-      "Normas morais, familiares ou sociais forçam o desejo a permanecer oculto.",
-      "Repressão do desejo",
-      null
-    ],
-    [
-      "t39bb239469bdd4fc",
-      null,
-      "O desejo desafia um interdito social, moral ou íntimo.",
-      "Desejo transgressor",
-      null
-    ],
-    [
-      "t3deec4c0d8ee9934",
-      null,
-      "A ação individual confronta um caminho aparentemente predeterminado.",
-      "Destino e livre-arbítrio",
-      null
-    ],
-    [
-      "t4257225af35150d2",
-      null,
-      "Consumir carne humana é um conflito, tabu ou prática estruturante.",
-      "Canibalismo",
-      null
-    ],
-    [
-      "t5a62c772464f6c57",
-      null,
-      "Regras locais e a fronteira com os de fora governam um grupo isolado.",
-      "Comunidade fechada",
-      null
-    ],
-    [
-      "t663355124a638a64",
-      null,
-      "Uma ruptura inexplicável das regras habituais transforma situações ou espaços familiares em fonte de estranhamento.",
-      "Insólito cotidiano",
-      null
-    ],
-    [
-      "t67a3477962838418",
-      null,
-      "A vulnerabilidade infantil diante de violência, abandono ou ameaça é central.",
-      "Infância ameaçada",
-      null
-    ],
-    [
-      "t721addf298b57389",
-      null,
-      "A experiência de uma perda e o trabalho de viver com ela conduzem a história.",
-      "Luto",
-      null
-    ],
-    [
-      "t7b4374d75bf34ac4",
-      null,
-      "Construir ou sustentar a proximidade emocional com outra pessoa envolve negociar vulnerabilidade, silêncios e expectativas.",
-      "Intimidade afetiva",
-      null
-    ],
-    [
-      "t7d9640c7827744e7",
-      [
-        "Seitas"
-      ],
-      "Uma comunidade organizada em torno de uma crença exige devoção ou submissão.",
-      "Cultos e seitas",
-      null
-    ],
-    [
-      "t7e424800f9c6a73a",
-      null,
-      "O adoecimento e a relação com o cuidado transformam a experiência de vida.",
-      "Doença",
-      null
-    ],
-    [
-      "t7f18f064b3a7251c",
-      null,
-      "Suspeita e sensação de perseguição dominam a interpretação do mundo.",
-      "Paranoia",
-      null
-    ],
-    [
-      "t8ef0c57edbf7c1bd",
-      null,
-      "Instituições religiosas exercem autoridade sobre corpos, consciência ou vida pública.",
-      "Poder religioso",
-      null
-    ],
-    [
-      "t903847e8f9670c63",
-      null,
-      "Uma renúncia ou imolação é exigida em troca de um bem, poder ou sobrevivência.",
-      "Sacrifício",
-      null
-    ],
-    [
-      "t9392bd4de376d3c8",
-      null,
-      "Uma ação coordenada em segredo é o foco do perigo ou da investigação.",
-      "Conspiração",
-      null
-    ],
-    [
-      "ta467a3f0e28a4271",
-      null,
-      "O deslocamento entre épocas transforma a causalidade ou a experiência pessoal.",
-      "Viagem no tempo",
-      null
-    ],
-    [
-      "taa963fef6511af2a",
-      null,
-      "Indivíduos ou coletivos enfrentam uma ordem política opressiva.",
-      "Resistência política",
-      null
-    ],
-    [
-      "tb2a30f5e11a2365a",
-      [
-        "Relações familiares"
-      ],
-      "A dinâmica de parentesco ou convivência doméstica sustenta a narrativa.",
-      "Vínculos familiares",
-      null
-    ],
-    [
-      "tbb2154274a92d55e",
-      null,
-      "O conflito militar ou suas consequências orientam a experiência narrada.",
-      "Guerra",
-      null
-    ],
-    [
-      "tc5ea62d908356199",
-      null,
-      "Fantasias e representações do desejo são exploradas como linguagem ou experiência subjetiva.",
-      "Imaginação erótica",
-      null
-    ],
-    [
-      "tcdd640ef84f213fb",
-      null,
-      "A intimidação sistemática entre pares e suas consequências são centrais.",
-      "Bullying",
-      null
-    ],
-    [
-      "tcea22c5ac5572824",
-      null,
-      "Uma entidade assume ou disputa o controle de outro ser.",
-      "Possessão",
-      null
-    ],
-    [
-      "tcf8dfe2eef973364",
-      null,
-      "Manipular a vida, o corpo ou a hereditariedade gera consequências decisivas.",
-      "Experimentação biológica",
-      null
-    ],
-    [
-      "tdddf8a2e766edf62",
-      null,
-      "Obras, técnicas ou trajetórias nas artes visuais são o objeto do relato.",
-      "Artes visuais",
-      null
-    ]
-  ]
-}
+{"columns":["$id","aliases","definition","name","related"],"rows":[
+["t04519af4a05c5d4d",null,"O vínculo de amizade e suas provas dão forma ao percurso.","Amizade",null],
+["t06ce2fe9c4d51ed0",["Ambiente Polar"],"A geografia e as condições extremas do Ártico ou da Antártida organizam a ação.","Regiões Polares",null],
+["t0720385007d7a910",null,"A existência além da morte ou o encontro com os mortos organiza o percurso.","Vida após a morte",null],
+["t082cf2f3e51e96e8",["Detetive Particular"],"Profissionais independentes conduzem investigações centrais para a narrativa.","Detetives Particulares",null],
+["t092b2e0dd1f69dcc",["Epidemias"],"A propagação de uma condição transforma as relações e a ordem coletiva.","Contágio",null],
+["t098b265bedb3a5f2",["História Dentro da História"],"Uma história contada dentro de outra funciona como peça essencial da estrutura narrativa.","Narrativa Encaixada",null],
+["t0e6be16c92ded9ab",["Stop Motion"],"Objetos físicos animados quadro a quadro dão forma à encenação.","Animação em Stop Motion",null],
+["t1056e8ac2b094907",["Prostituição"],"Experiências, relações de poder, condições de trabalho ou representações de pessoas que exercem trabalho sexual são exploradas substancialmente.","Trabalho sexual",null],
+["t105b6ca2b9ad36c2",null,"Um conjunto de gestos codificados produz ou pretende produzir efeitos sobre o mundo.","Rituais",null],
+["t11be3d669f99da57",["Serial killers"],"Crimes recorrentes e a lógica de seu autor movem a trama.","Assassinos em série",null],
+["t13c4e1120a10f871",["Terror Gótico","Gothic Horror"],"Tradições decadentes, passados assombrados e espaços opressivos produzem o horror.","Horror Gótico",null],
+["t13f0ba411794faaa",["Witch Hunt"],"Acusações de feitiçaria motivam perseguição e punição coletiva.","Caça às Bruxas",null],
+["t1529ee956631c349",["Inglaterra Vitoriana"],"A sociedade britânica do reinado de Vitória orienta o cenário e os costumes.","Era Vitoriana",null],
+["t1825b0573b180b46",["Surrealista"],"Imagens ou acontecimentos impossíveis rompem de modo persistente a lógica do real.","Surreal",null],
+["t186be6e6359ef809",["Platformer"],"Deslocamento preciso, saltos e travessia de obstáculos constituem desafios recorrentes.","Plataforma",null],
+["t1ad17b73bba13c71",["Neurociências"],"O funcionamento do cérebro e do sistema nervoso é objeto central de estudo.","Neurociência",null],
+["t2024dd2d0d35b796",["Clausura"],"Um espaço fechado restringe a possibilidade de fuga e intensifica o conflito.","Confinamento",null],
+["t220ed89a9fd9b076",null,"Mangá da linha editorial japonesa destinada principalmente ao público masculino adulto.","Seinen",null],
+["t2343069d47f59150",["Puzzles","Resolução de Enigmas"],"Resolver desafios de lógica, espaço ou manipulação do ambiente é recorrente e necessário para avançar.","Quebra-Cabeças",null],
+["t23c75367eb04c95f",["Nonlinear Narrative"],"A ordem de apresentação dos acontecimentos altera de modo decisivo a compreensão da história.","Narrativa Não Linear",null],
+["t2d0d8e4c977b156e",["Narrativa Diarística"],"O texto se estrutura como registros pessoais de acontecimentos e reflexões do dia a dia.","Diário Íntimo",null],
+["t2f79b570d0a9c649",["Romantasy","Fantasia Romântica","Fantasy Romance"],"O enredo fantástico e a trajetória amorosa conduzem juntos a experiência central da obra.","Romantasia",null],
+["t315b596e46a4b81f",["Dark Fantasy"],"O fantástico se combina com horror, ameaça persistente ou uma visão profundamente sombria de seu mundo.","Fantasia Sombria",null],
+["t33762a8c271e109d",["Turn-Based Combat"],"A resolução dos combates é organizada em turnos de ação.","Combate por Turnos",null],
+["t347486e3d04123a7",["Doppelgänger"],"Uma cópia, contraparte ou figura especular desestabiliza a singularidade de alguém.","Duplo",{"t1b0a978331183765":"O encontro com uma cópia pode colocar em questão a identidade de quem a encontra."}],
+["t34e2482f5daaf210",["Poderes Paranormais"],"Telepatia, precognição ou outras capacidades mentais extraordinárias movem a trama.","Poderes Psíquicos",null],
+["t37961941b1a6fdea",null,"Normas morais, familiares ou sociais forçam o desejo a permanecer oculto.","Repressão do desejo",null],
+["t391e79b994420a47",["Thriller Psicológico","Psychological Thriller"],"Manipulação, conflito mental ou percepção instável sustentam a tensão.","Suspense Psicológico",null],
+["t39bb239469bdd4fc",null,"O desejo desafia um interdito social, moral ou íntimo.","Desejo transgressor",null],
+["t3deec4c0d8ee9934",null,"A ação individual confronta um caminho aparentemente predeterminado.","Destino e livre-arbítrio",null],
+["t416325d3b242210c",null,"A ironia expõe os comportamentos e as convenções de um grupo social por meio de seus conflitos cotidianos.","Comédia de Costumes",null],
+["t4237168b5d4294ed",null,"A história contrasta a sociedade contemporânea com um futuro situado séculos ou milênios adiante.","Futuro Distante",null],
+["t4257225af35150d2",null,"Consumir carne humana é um conflito, tabu ou prática estruturante.","Canibalismo",null],
+["t54c999cf7a539eb4",["Terror Erótico","Erotic Horror"],"Erotismo e medo se alimentam mutuamente e organizam a narrativa.","Horror Erótico",null],
+["t593771a78140c147",["Stream of Consciousness"],"Pensamentos, sensações e associações mentais encadeiam a narrativa por uma lógica subjetiva.","Fluxo de Consciência",null],
+["t5a62c772464f6c57",null,"Regras locais e a fronteira com os de fora governam um grupo isolado.","Comunidade fechada",null],
+["t5d9f071eaf351fb7",["Matadores de Aluguel"],"O assassinato por encomenda é uma ocupação central da trama.","Assassinos de Aluguel",null],
+["t607668678ab58846",["Conteúdo Sexual Explícito","Explicit Sex"],"A atividade sexual é descrita ou mostrada em detalhe como parte relevante da experiência da obra.","Sexo Explícito",null],
+["t621673f94f8bd12e",null,"Uma exploração organizada em território desconhecido se transforma em confronto com ameaças aterradoras.","Horror de Expedição",null],
+["t62c2e1b1685422b3",null,"A fixação amorosa domina escolhas e compromete a autonomia de quem deseja ou é desejado.","Amor Obsessivo",null],
+["t65075fa3f7e30161",["Protagonistas Animais"],"A história é conduzida pela experiência de personagens animais.","Animais Protagonistas",null],
+["t663355124a638a64",null,"Uma ruptura inexplicável das regras habituais transforma situações ou espaços familiares em fonte de estranhamento.","Insólito cotidiano",null],
+["t67a3477962838418",null,"A vulnerabilidade infantil diante de violência, abandono ou ameaça é central.","Infância ameaçada",null],
+["t6c93c27569f5a8e8",["Thriller Erótico","Erotic Thriller"],"Desejo e sedução sustentam uma situação de perigo ou manipulação.","Suspense Erótico",null],
+["t721addf298b57389",null,"A experiência de uma perda e o trabalho de viver com ela conduzem a história.","Luto",null],
+["t74158e2b6a60196a",null,"Pequenos fenômenos mágicos ou criaturas fantásticas convivem com experiências familiares do dia a dia.","Magia Cotidiana",null],
+["t76449c8d29f5c52c",null,"O embate de valores entre gerações orienta as escolhas e tensões dos personagens.","Conflito Geracional",null],
+["t7b4374d75bf34ac4",null,"Construir ou sustentar a proximidade emocional com outra pessoa envolve negociar vulnerabilidade, silêncios e expectativas.","Intimidade afetiva",null],
+["t7d9640c7827744e7",["Seitas"],"Uma comunidade organizada em torno de uma crença exige devoção ou submissão.","Cultos e seitas",null],
+["t7e424800f9c6a73a",null,"O adoecimento e a relação com o cuidado transformam a experiência de vida.","Doença",null],
+["t7f18f064b3a7251c",null,"Suspeita e sensação de perseguição dominam a interpretação do mundo.","Paranoia",null],
+["t82c098381b83ad4f",["Action RPG","ARPG"],"Combate em tempo real e desenvolvimento de atributos ou habilidades do personagem se combinam no jogo.","RPG de Ação",null],
+["t869218fb03cf2314",["Horror de Sobrevivência","Terror de Sobrevivência"],"O jogador precisa sobreviver ao horror administrando recursos, riscos ou rotas de fuga.","Survival Horror",null],
+["t89999b001acd48f5",["Amor na Maturidade"],"A vida afetiva de pessoas maduras e os desafios dessa fase movem o romance.","Romance na Maturidade",null],
+["t8c19049b2d188397",["Unrequited Love"],"O sentimento romântico unilateral e a falta de reciprocidade movem o conflito.","Amor Não Correspondido",null],
+["t8eac0441eca87bb4",["Dupla Identidade"],"Uma personagem concilia duas existências que precisam permanecer separadas.","Vida Dupla",null],
+["t8ef0c57edbf7c1bd",null,"Instituições religiosas exercem autoridade sobre corpos, consciência ou vida pública.","Poder religioso",null],
+["t903847e8f9670c63",null,"Uma renúncia ou imolação é exigida em troca de um bem, poder ou sobrevivência.","Sacrifício",null],
+["t9392bd4de376d3c8",null,"Uma ação coordenada em segredo é o foco do perigo ou da investigação.","Conspiração",null],
+["t9d117e1068c460c0",["Memórias Pessoais"],"O autor revisita experiências da própria vida e seus significados a partir da memória.","Memórias Autobiográficas",null],
+["ta18d3932cea2f03a",null,"A obra imita e subverte convenções reconhecíveis para produzir humor ou crítica.","Paródia",null],
+["ta269d8983a850613",["Sexual Tension"],"A atração persistente entre personagens produz expectativa e influencia suas escolhas e interações.","Tensão Sexual",null],
+["ta296c669a5f483c0",["Narrador Não Fiável","Unreliable Narrator"],"Contradições ou distorções deliberadas da voz narrativa exigem questionar a versão apresentada.","Narrador Não Confiável",null],
+["ta3732e37c8dde15e",["Social Science Fiction","Sci-Fi Social"],"Uma premissa científica ou tecnológica permite investigar uma forma de organização da sociedade.","Ficção Científica Social",null],
+["ta467a3f0e28a4271",null,"O deslocamento entre épocas transforma a causalidade ou a experiência pessoal.","Viagem no tempo",null],
+["taa963fef6511af2a",null,"Indivíduos ou coletivos enfrentam uma ordem política opressiva.","Resistência política",null],
+["tabed96f3a4645e03",["Heroic Fantasy"],"As aventuras de heróis e seus feitos extraordinários organizam um mundo fantástico.","Fantasia Heroica",null],
+["tb0f331750034a1df",null,"Práticas eróticas de dominação, submissão ou troca de poder ocupam lugar central na intimidade retratada.","BDSM",null],
+["tb2a30f5e11a2365a",["Relações familiares"],"A dinâmica de parentesco ou convivência doméstica sustenta a narrativa.","Vínculos familiares",null],
+["tba0e604b6c6a9993",["Cinebiografia","Biopic"],"A vida de uma pessoa real é dramatizada em uma narrativa ficcionalizada.","Biografia Dramatizada",null],
+["tbb2154274a92d55e",null,"O conflito militar ou suas consequências orientam a experiência narrada.","Guerra",null],
+["tc0e5f9686098032d",["Segunda Guerra","WWII"],"O conflito mundial de 1939 a 1945 molda diretamente a narrativa.","Segunda Guerra Mundial",null],
+["tc1ffb78710654b64",["Investigação Sobrenatural"],"A investigação procura esclarecer fenômenos ou ameaças sobrenaturais.","Investigação Paranormal",null],
+["tc5ea62d908356199",null,"Fantasias e representações do desejo são exploradas como linguagem ou experiência subjetiva.","Imaginação erótica",null],
+["tcdd640ef84f213fb",null,"A intimidação sistemática entre pares e suas consequências são centrais.","Bullying",null],
+["tcea22c5ac5572824",null,"Uma entidade assume ou disputa o controle de outro ser.","Possessão",null],
+["tcf8dfe2eef973364",null,"Manipular a vida, o corpo ou a hereditariedade gera consequências decisivas.","Experimentação biológica",null],
+["td9315d1f81553098",["Shinobi"],"Práticas, tradições ou organizações de shinobi conduzem a ação.","Ninjas",null],
+["td9f705a1dd42e0bf",null,"Mangá da linha editorial japonesa destinada principalmente ao público feminino adulto.","Josei",null],
+["tdddf8a2e766edf62",null,"Obras, técnicas ou trajetórias nas artes visuais são o objeto do relato.","Artes visuais",null],
+["te11c73bca042882d",["Magical Realism"],"Acontecimentos extraordinários integram a vida comum com a naturalidade de fatos cotidianos.","Realismo Mágico",null],
+["te53854a9b466fbdb",["Atmosfera Claustrofóbica"],"A sensação de espaço restrito e de impossibilidade de fuga domina a obra.","Claustrofóbico",null],
+["tee693abd8322d92e",null,"Dinossauros vivos, extintos ou recriados são o foco da investigação ou da ação.","Dinossauros",null],
+["tee9c9bd1d6db13bf",["Fragmentação Narrativa"],"Fragmentos descontínuos obrigam o público a reconstruir conexões entre acontecimentos e vozes.","Narrativa Fragmentada",null],
+["tef3fa76b1e34337d",["Ucronia","Alternate History"],"A narrativa altera acontecimentos históricos e desenvolve as consequências dessa mudança.","História Alternativa",null],
+["tf5d98b9241ed7628",["Terror Religioso"],"Crenças, instituições ou práticas religiosas são fontes centrais do horror.","Horror Religioso",null],
+["tfb5512f305a18dd7",["Boarding School"],"A rotina de uma instituição de ensino com residência organiza a convivência e os conflitos.","Internato",null],
+["tfbc5291754f8e2f7",["Romance de Desenvolvimento Lento"],"O desenvolvimento amoroso é intencionalmente gradual, com aproximação sustentada antes da concretização.","Slow Burn",null]
+]}

@@ -1,310 +1,110 @@
-{
-  "columns": [
-    "$id",
-    "aliases",
-    "definition",
-    "name"
-  ],
-  "rows": [
-    [
-      "t013c915c173425a0",
-      [
-        "Apocalipse"
-      ],
-      "A ameaça ou realidade de extinção define a escala do enredo.",
-      "Fim do mundo"
-    ],
-    [
-      "t1192d896ad7ce6a9",
-      null,
-      "A violência opera dentro de relações familiares ou íntimas.",
-      "Violência doméstica"
-    ],
-    [
-      "t12664dfedadbb201",
-      null,
-      "A descoberta de uma realidade perturbadora desfaz a visão infantil de mundo.",
-      "Fim da inocência"
-    ],
-    [
-      "t15151b50ba29dae8",
-      null,
-      "Ironia e exagero expõem costumes ou contradições sociais.",
-      "Sátira social"
-    ],
-    [
-      "t262ecb70d1791ff3",
-      null,
-      "A concentração de poder e a supressão da liberdade são centrais.",
-      "Autoritarismo"
-    ],
-    [
-      "t28f82571eb614d67",
-      [
-        "Seres angélicos"
-      ],
-      "Seres angélicos e suas naturezas, vínculos ou conflitos organizam parte central da obra.",
-      "Anjos"
-    ],
-    [
-      "t323c905e1617d342",
-      null,
-      "A vivência ou percepção do gênero desafia papéis e expectativas.",
-      "Identidade de gênero"
-    ],
-    [
-      "t355f37d9447571bd",
-      null,
-      "A obra interroga sua própria construção e os limites entre ficção e realidade.",
-      "Metaficção"
-    ],
-    [
-      "t39cbab0fb676bc86",
-      null,
-      "O desejo, a experiência ou a recusa de ser mãe organiza o conflito.",
-      "Maternidade"
-    ],
-    [
-      "t3eb7b948e14a6dcb",
-      null,
-      "A criação ou experiência musical determina vínculos e trajetórias.",
-      "Música"
-    ],
-    [
-      "t4073898f79e8d0d6",
-      null,
-      "A busca ou manutenção do poder produz deterioração moral.",
-      "Corrupção pelo poder"
-    ],
-    [
-      "t421f4cf3444ac786",
-      null,
-      "Obrigações de lealdade ou códigos de honra entram em conflito com escolhas pessoais.",
-      "Honra e dever"
-    ],
-    [
-      "t47eea30f949113ee",
-      null,
-      "Práticas médicas, suas transformações e crenças são objeto de investigação histórica.",
-      "História da medicina"
-    ],
-    [
-      "t4d65a33cb51ea5e5",
-      null,
-      "A natureza da experiência subjetiva, sua cópia ou seus limites estão em questão.",
-      "Consciência"
-    ],
-    [
-      "t4f92f8aa3346c5fe",
-      null,
-      "O gênero estrutura a violência sofrida ou as condições que a permitem.",
-      "Violência de gênero"
-    ],
-    [
-      "t510237d5a2d915fc",
-      null,
-      "Verdades ocultas sobre a história familiar afetam o presente.",
-      "Segredos familiares"
-    ],
-    [
-      "t5dd9540a668af4a8",
-      null,
-      "Lendas populares, aparições e seres tradicionais do Japão organizam a narrativa.",
-      "Folclore japonês"
-    ],
-    [
-      "t5f9d825fa16c0e4c",
-      null,
-      "A deterioração dos ecossistemas e a responsabilidade humana movem o conflito.",
-      "Crise ecológica"
-    ],
-    [
-      "t5febf89ad63c2bf2",
-      null,
-      "Papéis de gênero limitam o destino, os direitos ou a liberdade das personagens.",
-      "Opressão de gênero"
-    ],
-    [
-      "t67e5278b8d3575c9",
-      null,
-      "Uma experiência violenta ou extrema continua moldando a percepção e as relações.",
-      "Trauma"
-    ],
-    [
-      "t76391997e1f402d7",
-      null,
-      "Decisões de tratamento, pesquisa ou cuidado trazem dilemas de responsabilidade.",
-      "Ética médica"
-    ],
-    [
-      "t7734c08ba51ed06b",
-      null,
-      "O deslocamento entre mundos ou a permanência no espaço condiciona a experiência.",
-      "Viagem espacial"
-    ],
-    [
-      "t853ef76dbd84d985",
-      null,
-      "Um acordo com força sobrenatural exige um preço ou compromisso decisivo.",
-      "Pactos sobrenaturais"
-    ],
-    [
-      "t885f548c0ce1458e",
-      null,
-      "A criação, o uso ou os efeitos de tecnologia nuclear determinam o conflito.",
-      "Ameaça nuclear"
-    ],
-    [
-      "t9457129b2e360267",
-      null,
-      "Vidas sucessivas do mesmo ser conectam histórias e consequências.",
-      "Reencarnação"
-    ],
-    [
-      "t978aa4664660db31",
-      null,
-      "O medo compartilhado se amplifica e transforma a conduta de um grupo.",
-      "Histeria coletiva"
-    ],
-    [
-      "t9839e942222444e6",
-      null,
-      "Entidades demoníacas e a relação humana com elas orientam o conflito.",
-      "Demônios"
-    ],
-    [
-      "t9b6dde1857557482",
-      null,
-      "A passagem da idade e seus efeitos físicos e sociais ocupam o centro.",
-      "Envelhecimento"
-    ],
-    [
-      "ta3b221e015a9d800",
-      null,
-      "A ausência ou impossibilidade de conexão afetiva é uma experiência central.",
-      "Solidão"
-    ],
-    [
-      "ta41aec09c9ea0e6a",
-      null,
-      "O uso de uma tecnologia reorganiza a vida coletiva e as relações de poder.",
-      "Tecnologia e sociedade"
-    ],
-    [
-      "tab9853982d270064",
-      null,
-      "A manutenção imediata da vida em condições extremas organiza a ação.",
-      "Sobrevivência"
-    ],
-    [
-      "taed49f0eb088bcfc",
-      null,
-      "A disputa das mulheres por conduzir a própria trajetória orienta o relato.",
-      "Agência feminina"
-    ],
-    [
-      "taed63c53317df93a",
-      null,
-      "Uma ausência inexplicada mobiliza a busca por pessoas ou respostas.",
-      "Desaparecimento"
-    ],
-    [
-      "tb03ccdcbd0ea36b5",
-      null,
-      "O deslocamento por territórios transforma o modo de compreender a si ou aos outros.",
-      "Viagem de formação"
-    ],
-    [
-      "tb7ac6d1baa3de2ff",
-      [
-        "Zumbis"
-      ],
-      "A reanimação de mortos ou a perda de humanidade em hordas é o foco da ameaça.",
-      "Mortos-vivos"
-    ],
-    [
-      "tc6bd9f6b98c2848d",
-      null,
-      "A caçada continuada entre perseguidor e alvo organiza a tensão.",
-      "Perseguição"
-    ],
-    [
-      "tc6ca89a540e1a66e",
-      null,
-      "A convivência, dependência ou tensão entre humanidade e meio natural é central.",
-      "Relação com a natureza"
-    ],
-    [
-      "tc8fa9186719c65d5",
-      null,
-      "Imagens, documentos gráficos ou pistas visuais precisam ser decifrados.",
-      "Enigmas visuais"
-    ],
-    [
-      "tc97f19664af49cbd",
-      [
-        "Tradução"
-      ],
-      "A linguagem, a tradução ou a comunicação entre idiomas estrutura relações, conhecimento ou conflitos narrativos.",
-      "Linguagem e tradução"
-    ],
-    [
-      "tcafc6dc51b5210ce",
-      null,
-      "Reparar uma falta ou recuperar dignidade motiva o percurso.",
-      "Redenção"
-    ],
-    [
-      "td768e77bc1357fc0",
-      [
-        "Realidades paralelas"
-      ],
-      "A coexistência ou travessia de realidades alternativas organiza o enredo.",
-      "Mundos paralelos"
-    ],
-    [
-      "td908256d166663d0",
-      null,
-      "Desgaste, ciúme, infidelidade ou ruptura colocam o vínculo de casal em questão.",
-      "Crise conjugal"
-    ],
-    [
-      "td9a13d336df7179d",
-      null,
-      "Seres, lendas e tradições orais brasileiras dão forma à narrativa.",
-      "Folclore brasileiro"
-    ],
-    [
-      "tda229a6d0071f876",
-      null,
-      "Grupos se organizam para perseguir, punir ou eliminar outras pessoas.",
-      "Violência coletiva"
-    ],
-    [
-      "te037715e3b647e7c",
-      null,
-      "Hierarquias econômicas e de classe determinam o acesso a poder, segurança ou oportunidades.",
-      "Desigualdade social"
-    ],
-    [
-      "te25ccfb0e3a13fc0",
-      null,
-      "A separação de uma comunidade ou do mundo exterior determina as condições de vida.",
-      "Isolamento"
-    ],
-    [
-      "teed733808afad6dc",
-      null,
-      "Investiga-se a legitimidade de julgar, condenar ou punir.",
-      "Justiça e punição"
-    ],
-    [
-      "tf8fa839c55a67615",
-      [
-        "Alienígenas"
-      ],
-      "O contato com seres ou inteligências de outros mundos é determinante.",
-      "Vida extraterrestre"
-    ]
-  ]
-}
+{"columns":["$id","aliases","definition","name"],"rows":[
+["t013c915c173425a0",["Apocalipse"],"A ameaça ou realidade de extinção define a escala do enredo.","Fim do mundo"],
+["t0405fd2f56012f21",null,"Máquinas de grande porte pilotadas ou controladas por personagens estruturam a ação.","Mecha"],
+["t05e084409dc72878",["Contemplação"],"A obra privilegia observação, pausas e reflexão sobre a experiência.","Contemplativo"],
+["t0691369b9c839752",["Filmagens Encontradas"],"A narrativa é apresentada como registros audiovisuais produzidos no universo da história.","Found Footage"],
+["t069279c98ca36f7a",null,"A ironia mordaz e o desconforto provocado pelas piadas definem o tom da obra.","Humor Ácido"],
+["t1192d896ad7ce6a9",null,"A violência opera dentro de relações familiares ou íntimas.","Violência doméstica"],
+["t12664dfedadbb201",null,"A descoberta de uma realidade perturbadora desfaz a visão infantil de mundo.","Fim da inocência"],
+["t14ce303c5ef09c6b",["Histórias Bíblicas"],"Episódios, figuras ou textos bíblicos dão base à narrativa.","Tradição Bíblica"],
+["t15151b50ba29dae8",null,"Ironia e exagero expõem costumes ou contradições sociais.","Sátira social"],
+["t162004c7a1bd9644",["Period Drama"],"A reconstrução dos costumes e relações sociais de uma época passada molda o conflito dramático.","Drama de Época"],
+["t19a6f2fb1e29cf74",["Burnout"],"A sobrecarga no trabalho e a exaustão decorrente orientam o conflito.","Esgotamento Profissional"],
+["t1d7d3b288e3297d5",["Thriller Policial"],"A busca por esclarecer ou interromper um crime conduz a tensão narrativa.","Suspense Policial"],
+["t1dd00b1a49713850",["Zines"],"A produção e a circulação de publicações independentes são centrais.","Fanzines"],
+["t1ff9cad4b74e34fe",null,"A narrativa acompanha uma mesma família através de múltiplas gerações.","Saga Familiar"],
+["t262ecb70d1791ff3",null,"A concentração de poder e a supressão da liberdade são centrais.","Autoritarismo"],
+["t28f82571eb614d67",["Seres angélicos"],"Seres angélicos e suas naturezas, vínculos ou conflitos organizam parte central da obra.","Anjos"],
+["t2ee97dc0e729affe",["Amizade entre Mulheres"],"A amizade entre mulheres organiza a trama e as escolhas do grupo.","Amizade Feminina"],
+["t3183615bbefc681f",null,"A vida mercantil, as trocas ou a circulação de produtos organizam as relações da obra.","Comércio"],
+["t323c905e1617d342",null,"A vivência ou percepção do gênero desafia papéis e expectativas.","Identidade de gênero"],
+["t355f37d9447571bd",null,"A obra interroga sua própria construção e os limites entre ficção e realidade.","Metaficção"],
+["t36e02d4c85cb5e01",["Suspense Científico"],"Uma descoberta, pesquisa ou tecnologia desencadeia uma crise que exige ação ou investigação urgente.","Thriller Científico"],
+["t375c26e8f843381b",["YA","Literatura Young Adult"],"A obra é apresentada editorialmente ao público adolescente ou jovem adulto da categoria YA.","Young Adult"],
+["t38452481165466e6",["Terror Animal"],"O medo nasce de ataques ou comportamentos ameaçadores de animais.","Horror Animal"],
+["t39cbab0fb676bc86",null,"O desejo, a experiência ou a recusa de ser mãe organiza o conflito.","Maternidade"],
+["t3eb7b948e14a6dcb",null,"A criação ou experiência musical determina vínculos e trajetórias.","Música"],
+["t4073898f79e8d0d6",null,"A busca ou manutenção do poder produz deterioração moral.","Corrupção pelo poder"],
+["t421f4cf3444ac786",null,"Obrigações de lealdade ou códigos de honra entram em conflito com escolhas pessoais.","Honra e dever"],
+["t42bd8bddf1e8e9d0",["Second Chance Romance","Segunda Chance no Amor"],"Um reencontro oferece a um antigo par amoroso a possibilidade de retomar a relação.","Segunda Chance"],
+["t47eea30f949113ee",null,"Práticas médicas, suas transformações e crenças são objeto de investigação histórica.","História da medicina"],
+["t494317a13fc9cd24",["BL"],"Tradição editorial centrada em relações afetivas ou eróticas entre homens.","Boys’ Love"],
+["t4a1463d07ea0e27d",["Philosophical Science Fiction"],"Uma premissa especulativa investiga questões filosóficas sobre existência, consciência ou humanidade.","Ficção Científica Filosófica"],
+["t4d65a33cb51ea5e5",null,"A natureza da experiência subjetiva, sua cópia ou seus limites estão em questão.","Consciência"],
+["t4e293cfaca99a0ee",null,"Novas habilidades permitem revisitar e abrir caminhos em um mapa interligado.","Metroidvania"],
+["t4f92f8aa3346c5fe",null,"O gênero estrutura a violência sofrida ou as condições que a permitem.","Violência de gênero"],
+["t510237d5a2d915fc",null,"Verdades ocultas sobre a história familiar afetam o presente.","Segredos familiares"],
+["t558324841dbed7ff",["Souls-like"],"Combates de precisão exigentes, aprendizagem pela derrota e recuperação de recursos ou progresso estruturam o jogo.","Soulslike"],
+["t565a454f77f2d147",["Exorcismos"],"Ritos para expulsar entidades espirituais constituem parte central da obra.","Exorcismo"],
+["t5dd9540a668af4a8",null,"Lendas populares, aparições e seres tradicionais do Japão organizam a narrativa.","Folclore japonês"],
+["t5f9d825fa16c0e4c",null,"A deterioração dos ecossistemas e a responsabilidade humana movem o conflito.","Crise ecológica"],
+["t5febf89ad63c2bf2",null,"Papéis de gênero limitam o destino, os direitos ou a liberdade das personagens.","Opressão de gênero"],
+["t60b55e29a912da77",["Teen Horror"],"A adolescência, seus medos e transformações conduzem a experiência de horror.","Horror Adolescente"],
+["t62657b0a82c402c5",["Rivais"],"Uma disputa persistente entre personagens orienta suas escolhas e trajetórias.","Rivalidade"],
+["t67e5278b8d3575c9",null,"Uma experiência violenta ou extrema continua moldando a percepção e as relações.","Trauma"],
+["t68349bae3f78f4bb",["Southern Gothic"],"O passado violento, as tensões sociais e a decadência do sul dos Estados Unidos sustentam a atmosfera gótica.","Gótico Sulista"],
+["t6b4360192377348a",["Youkai"],"Seres do folclore japonês conhecidos como yōkai têm papel decisivo na história.","Yokai"],
+["t70be443cfae3e710",["Dungeon Crawling","Dungeon Crawl"],"A exploração de complexos interligados com desafios, recursos e caminhos a descobrir é recorrente.","Exploração de Masmorras"],
+["t76391997e1f402d7",null,"Decisões de tratamento, pesquisa ou cuidado trazem dilemas de responsabilidade.","Ética médica"],
+["t7723dfa601e1e484",["Sapphic Romance","Romance entre Mulheres"],"O vínculo amoroso entre mulheres é central na narrativa.","Romance Sáfico"],
+["t7734c08ba51ed06b",null,"O deslocamento entre mundos ou a permanência no espaço condiciona a experiência.","Viagem espacial"],
+["t77a53721a4815783",["Open World"],"O jogador pode explorar livremente amplas regiões e escolher a ordem de parte dos objetivos.","Mundo Aberto"],
+["t7cb9eea9e701dc8c",["Magical Girl","Mahou Shoujo"],"Jovens assumem identidades heroicas ligadas a poderes e transformações mágicas.","Garotas Mágicas"],
+["t7d2786dbd7884371",["Medieval"],"A narrativa se passa em sociedades medievais historicamente reconhecíveis.","Idade Média"],
+["t84a1445433d54525",["Military Fantasy"],"Campanhas, táticas e vida militar estruturam os conflitos em um universo fantástico.","Fantasia Militar"],
+["t853ef76dbd84d985",null,"Um acordo com força sobrenatural exige um preço ou compromisso decisivo.","Pactos sobrenaturais"],
+["t885f548c0ce1458e",null,"A criação, o uso ou os efeitos de tecnologia nuclear determinam o conflito.","Ameaça nuclear"],
+["t8e7fcf22173aac41",null,"O processo revolucionário francês iniciado em 1789 orienta os conflitos e a ambientação.","Revolução Francesa"],
+["t9457129b2e360267",null,"Vidas sucessivas do mesmo ser conectam histórias e consequências.","Reencarnação"],
+["t9585710d7c95d82a",["Narrativa Polifônica"],"Diferentes personagens ou vozes compartilham o protagonismo de histórias que se entrecruzam.","Narrativa Coral"],
+["t978aa4664660db31",null,"O medo compartilhado se amplifica e transforma a conduta de um grupo.","Histeria coletiva"],
+["t9839e942222444e6",null,"Entidades demoníacas e a relação humana com elas orientam o conflito.","Demônios"],
+["t986576d6897f901c",null,"A estrutura de uma família mafiosa, seus códigos e disputas de poder conduzem a narrativa.","Máfia"],
+["t9b6dde1857557482",null,"A passagem da idade e seus efeitos físicos e sociais ocupam o centro.","Envelhecimento"],
+["t9cda5959c7df01bb",["Road Movie","Road Trip"],"A trama progride pelos lugares e encontros de uma viagem por terra.","Narrativa de Estrada"],
+["ta0f4646f6f44e33b",["Mind Games"],"O confronto depende de manipular a percepção, as decisões ou as emoções do adversário.","Jogos Psicológicos"],
+["ta12b6635d4db5c13",["Epistolar"],"Cartas e outras formas de correspondência constituem o principal veículo da narrativa.","Narrativa Epistolar"],
+["ta29b6facff77b259",["Dark Fairy Tale"],"A linguagem de contos de fadas é atravessada por horror, crueldade ou perda.","Conto de Fadas Sombrio"],
+["ta3b221e015a9d800",null,"A ausência ou impossibilidade de conexão afetiva é uma experiência central.","Solidão"],
+["ta41aec09c9ea0e6a",null,"O uso de uma tecnologia reorganiza a vida coletiva e as relações de poder.","Tecnologia e sociedade"],
+["ta49c5b85640bc851",["Melancolia"],"A narrativa é marcada de modo persistente por tristeza, perda ou saudade.","Melancólico"],
+["ta7d975c830b7d848",["Period Horror"],"O medo depende da reconstrução das crenças, costumes ou violências de uma época passada.","Horror de Época"],
+["taa059295d050ea0a",["Historical Fantasy"],"Elementos fantásticos intervêm em uma sociedade ou período histórico real e reconhecível.","Fantasia Histórica"],
+["tab9853982d270064",null,"A manutenção imediata da vida em condições extremas organiza a ação.","Sobrevivência"],
+["taca0ab15354d50d3",["Neonoir"],"Releitura moderna do noir marcada por crime, ambiguidade moral e fatalismo.","Neo-Noir"],
+["taed49f0eb088bcfc",null,"A disputa das mulheres por conduzir a própria trajetória orienta o relato.","Agência feminina"],
+["taed63c53317df93a",null,"Uma ausência inexplicada mobiliza a busca por pessoas ou respostas.","Desaparecimento"],
+["tb03ccdcbd0ea36b5",null,"O deslocamento por territórios transforma o modo de compreender a si ou aos outros.","Viagem de formação"],
+["tb0dbcda786263073",["Thriller de Ficção Científica"],"Uma premissa científica ou tecnológica organiza o perigo e as incertezas do enredo.","Suspense de Ficção Científica"],
+["tb773d2e445b2d308",["Urban Legends"],"O surgimento, a circulação ou a concretização de uma lenda urbana conduz a trama.","Lendas Urbanas"],
+["tb7ac6d1baa3de2ff",["Zumbis"],"A reanimação de mortos ou a perda de humanidade em hordas é o foco da ameaça.","Mortos-vivos"],
+["tb897ba6faa85edc4",["Paranormal Romance"],"Um vínculo romântico é estruturado por personagens ou condições sobrenaturais.","Romance Paranormal"],
+["tbd5247bf4d4fa759",["Ambiente Circense"],"A vida em uma trupe circense e seus espetáculos molda a narrativa.","Circo"],
+["tc6bd9f6b98c2848d",null,"A caçada continuada entre perseguidor e alvo organiza a tensão.","Perseguição"],
+["tc6ca89a540e1a66e",null,"A convivência, dependência ou tensão entre humanidade e meio natural é central.","Relação com a natureza"],
+["tc8fa9186719c65d5",null,"Imagens, documentos gráficos ou pistas visuais precisam ser decifrados.","Enigmas visuais"],
+["tc97f19664af49cbd",["Tradução"],"A linguagem, a tradução ou a comunicação entre idiomas estrutura relações, conhecimento ou conflitos narrativos.","Linguagem e tradução"],
+["tcafc6dc51b5210ce",null,"Reparar uma falta ou recuperar dignidade motiva o percurso.","Redenção"],
+["td0a37bfa86f0f046",["Artes Cênicas"],"A criação ou apresentação de espetáculos teatrais organiza a narrativa.","Teatro"],
+["td768e77bc1357fc0",["Realidades paralelas"],"A coexistência ou travessia de realidades alternativas organiza o enredo.","Mundos paralelos"],
+["td882fc98483ca108",["Stealth"],"Esconder-se, evitar a detecção ou se aproximar sem ser percebido é parte recorrente do jogo.","Furtividade"],
+["td908256d166663d0",null,"Desgaste, ciúme, infidelidade ou ruptura colocam o vínculo de casal em questão.","Crise conjugal"],
+["td93bdaf6f9253f7e",null,"Ambientes de estudo, erudição e poder institucional se ligam a obsessões, segredos e perigos.","Dark Academia"],
+["td9a13d336df7179d",null,"Seres, lendas e tradições orais brasileiras dão forma à narrativa.","Folclore brasileiro"],
+["tda229a6d0071f876",null,"Grupos se organizam para perseguir, punir ou eliminar outras pessoas.","Violência coletiva"],
+["tdbe81fabb28d2c5c",null,"Os dilemas do núcleo familiar e seus efeitos sobre a convivência sustentam o conflito dramático.","Drama Familiar"],
+["te037715e3b647e7c",null,"Hierarquias econômicas e de classe determinam o acesso a poder, segurança ou oportunidades.","Desigualdade social"],
+["te25ccfb0e3a13fc0",null,"A separação de uma comunidade ou do mundo exterior determina as condições de vida.","Isolamento"],
+["te9ce4b88b0ebfdc4",["Era Viking"],"A narrativa se organiza em torno das comunidades e viagens dos povos nórdicos da Era Viking.","Vikings"],
+["teb6fa13b1ea74176",["Coletânea de Contos"],"Narrativas com relativa autonomia são reunidas em uma mesma obra.","Antologia"],
+["tec3506bcb33e8dd2",["Indústria da Moda"],"A indústria da moda, suas profissões e pressões moldam a trama.","Mundo da Moda"],
+["teed733808afad6dc",null,"Investiga-se a legitimidade de julgar, condenar ou punir.","Justiça e punição"],
+["teedbfcd6c06eaa6a",["Inspirado em Fatos Reais","Baseado em Fatos Reais"],"Eventos ou pessoas reais identificáveis fornecem a base específica de uma narrativa ficcional.","Ficção Baseada em Fatos"],
+["tf062ed143b45d0ff",["Home Invasion"],"A violação de uma residência por invasores organiza o perigo e o confronto.","Invasão Domiciliar"],
+["tf3c8766f9ff39c6e",["Cyber Punk"],"Alta tecnologia, poder corporativo e marginalização social moldam um futuro urbano desigual.","Cyberpunk"],
+["tf4e92b5648e1230b",["Party-Based RPG"],"O jogador forma e desenvolve um grupo de personagens com papéis complementares e progressão própria.","RPG em Grupo"],
+["tf8fa839c55a67615",["Alienígenas"],"O contato com seres ou inteligências de outros mundos é determinante.","Vida extraterrestre"],
+["tfa8382562d7578bf",null,"A pirataria marítima e suas tripulações têm participação decisiva no enredo.","Piratas"],
+["tff2e1a6a1b466663",["Mulher Fatal"],"Uma mulher enigmática conduz outras personagens ao risco por meio de sua influência ou sedução.","Femme Fatale"],
+["tffa6822b513a6054",["Monstros Gigantes"],"Monstros gigantes e seu impacto sobre a sociedade conduzem a ação.","Kaiju"]
+]}

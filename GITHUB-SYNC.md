@@ -140,6 +140,8 @@ Para pedidos restritos a consumo, avaliação, aquisição, progresso ou outro c
 
 ### Descoberta por tags
 
+Na 9.4.1, o painel identifica a dimensão pelo ID do conceito e usa nomes e sinônimos como alternativa. O filtro é local. Preserve os IDs e mantenha o esquema de `concepts` sem campos de dimensão. Ao revisar o vocabulário do filtro, confira tanto o editor quanto a lista de tags com `node tools/testar-940-descoberta.cjs`.
+
 Desde a versão 9.4.0, procure diferenças que possam orientar a descoberta ou a escolha entre obras de temas semelhantes. Combine a apresentação da editora, do estúdio ou do fabricante com fontes críticas específicas quando o atributo for interpretativo. Busque subgênero, tropo, relações, ambientação, atmosfera, experiência narrativa, conteúdo, público editorial e mecânicas de jogo. Use só as dimensões pertinentes. Preserve os 19 temas e reserve os demais descritores para tags.
 
 - Não deduza intenção de compra, classificação ou rejeição a partir da nota. Uma característica pode atrair uma pessoa e afastar outra. Não use selos promocionais, elogios, preço ou popularidade como tags.

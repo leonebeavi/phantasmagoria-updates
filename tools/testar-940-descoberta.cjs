@@ -3,9 +3,9 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const code=fs.readFileSync(process.argv[2]||'core/main.js','utf8')
 const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{}}
-const {discoverySignal940,semanticCalibration810,semanticSignal810,semanticIndex815,tagLookup940,tagOnly940,tagAxis940,tagFacets940,tag30,
+const {discoverySignal940,semanticCalibration810,semanticSignal810,semanticIndex815,tagLookup940,tagOnly940,tagAxis940,tagAxesById941,tagFacets940,tag30,
        predictionSettings400,tasteProfile400,semanticSummary815}=new Function('require','module',code+
-  '\nreturn {discoverySignal940,semanticCalibration810,semanticSignal810,semanticIndex815,tagLookup940,tagOnly940,tagAxis940,tagFacets940,tag30,predictionSettings400,tasteProfile400,semanticSummary815}')(n=>n==='obsidian'?obs:require(n),{exports:{}})
+  '\nreturn {discoverySignal940,semanticCalibration810,semanticSignal810,semanticIndex815,tagLookup940,tagOnly940,tagAxis940,tagAxesById941,tagFacets940,tag30,predictionSettings400,tasteProfile400,semanticSummary815}')(n=>n==='obsidian'?obs:require(n),{exports:{}})
 const row=(...ids)=>({concepts810:ids}),unit=(...ids)=>({rows:[row(...ids)],rating:4})
 const model={samples:[unit('x','y','u'),unit('x','y','u'),unit('x','y','u'),unit('z','u'),unit('z','u'),unit('u','single')],residual:[1,1,1,-1,-1,-1]}
 const signal=(m,...ids)=>discoverySignal940(m,row(...ids))
@@ -40,6 +40,23 @@ const host={createEl(){return field={setAttribute(){},createEl(){return {}}}}}
 const accepts=tagFacets940(host,Object.entries(reg),()=>{})
 field.value='Subgênero'
 assert(accepts('a')&&!accepts('c'))
+// Cobertura das dimensões e uso com etiquetas locais, renomeadas ou importadas.
+assert.equal(tagAxesById941.size,708)
+assert.equal(new Set(tagAxesById941.values()).size,13)
+for(const [id,axis] of tagAxesById941){
+  assert.match(id,/^t[0-9a-f]{16}$/)
+  assert.equal(tagAxis940({name:'Outro nome'},id),axis)
+}
+assert.equal(tagAxis940({name:'Desconhecida',aliases:['protagonista com deficiencia']}),'Personagens')
+assert.equal(tagAxis940({name:'FANTASIA MILITAR'}),'Subgênero')
+assert.equal(tagAxis940({name:'Folclore Japonês'}),'Tradições')
+assert.equal(tagAxis940({name:'Etiqueta sem correspondência'}),'Elementos')
+const id941=[...tagAxesById941].find(([,a])=>a==='Assuntos')[0]
+const pick941=tagFacets940(host,[[id941,reg.a],['local',reg.c]],()=>{})
+field.value='Assuntos'
+assert(pick941(id941)&&!pick941('local'))
+field.value=''
+assert(pick941(id941)&&pick941('local'))
 // Preferências fortes em uma tag com combinatórias muito variadas.
 const day=n=>new Date(Date.UTC(2026,0,n)).toISOString().slice(0,10)
 const registry=Object.fromEntries(Array.from({length:22},(_,i)=>['t'+i,{name:'Teste '+i,definition:'Exemplo sintético '+i}]))

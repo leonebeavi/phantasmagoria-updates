@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -21,7 +21,13 @@ O Sync usa os dados estruturados de `sync/`. O instalador usa `version.json` e o
 
 ## Início · Continuar e Comprar
 
-**Continuar** indica a próxima obra disponível de uma sequência iniciada, respeitando as lacunas de leitura. **Comprar** tem filtros próprios. Para conferir quais volumes entram nas pesquisas de preço, consulte as [regras da Curadoria](CURADORIA.md).
+**Continuar** indica a próxima obra disponível de uma sequência iniciada, respeitando as lacunas de leitura. Em **Continuar**, a legenda **Platina** fica em cinza e a cor da barra e do percentual acompanha o card.
+
+Em **Comprar** e **Curadoria**, a bolinha cinza **Sem Afinidade** seleciona LEGO, Figures e obras sem pontuação. Você pode combinar essa opção com as demais faixas. **Todas** limpa a seleção de afinidade e preserva os filtros de mídia. Para conferir quais volumes entram nas pesquisas de preço, consulte as [regras da Curadoria](CURADORIA.md).
+
+## Estatísticas
+
+Ao abrir Estatísticas, **Meu Perfil** vem selecionado. Com os dois perfis habilitados, a ordem é **Meu Perfil → Ambos → Perfil Dela**. Você pode alternar entre eles sem sair da tela.
 
 ## Registro Rápido e ChatGPT
 

@@ -12,7 +12,7 @@ const browser = new Set([
   '704-ficha', '705-capas', '706-capas', '800-interface', '810-interface', '811-editor', '814-atalho', '814-barra',
   '815-diagnostico', '815-manual', '820-interface', '821-interface',
   '821-rapido', '822-diagnostico', '830-imagens', '831-imagens', '831-sistema',
-  '911-recomendado', '917-guia', '920-jogos', 'abandono', 'barras', 'cliques-imagens'
+  '911-recomendado', '917-guia', '920-jogos', '931-inicio', 'abandono', 'barras', 'cliques-imagens'
 ])
 const groups = new Map([
   ['sync', [
@@ -27,13 +27,13 @@ const groups = new Map([
   ['afinidade', [
     '800-afinidade', '810-afinidade', '810-classificacao', '811-temas',
     '812-afinidade', '812-frequencia', '812-listas', '815-afinidade',
-    '810-interface', '811-editor', '917-guia'
+    '810-interface', '811-editor', '917-guia', '931-inicio'
   ]],
   ['curadoria', [
     '900-curadoria', '902-hover-preco', '903-curadoria', '904-raridade',
     '910-cobertura', '910-evidencias', '910-fila', '910-retomada',
     '915-curadoria', '917-conclusao', 'links', 'pesquisa-wishlist',
-    'resumo-curadoria', '911-recomendado', 'barras'
+    'resumo-curadoria', '911-recomendado', 'barras', '931-inicio'
   ]],
   ['estante', [
     'capas-quadradas', 'expansao', 'lancamentos', 'sort-356', '704-ficha',

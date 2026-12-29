@@ -49,6 +49,7 @@ window.testGame=(changes={},second={},group={},single=false)=>{
    fill:card.querySelector('.track158>div')?.style.width,overflow:row.scrollWidth>row.clientWidth+1||
     !!value&&Math.abs(value.getBoundingClientRect().top-row.querySelector('.p7-state').getBoundingClientRect().top)>7,
    hero:info.textContent,resume:dest.querySelector('.copy650')?.textContent,
+   resumeLabel:dest.querySelector('.copy650 .consumed291')?.textContent,
    bar:dest.querySelector('.track650>i')?.style.width,
    next:next?.f.path,queue:paths(plan.resume.map(r=>r.x)),buy:paths(plan.buy.map(r=>r.x)),
    recommendations:paths(rec.map(r=>r.x)),oracle:paths(oracle201(rows,day,new Map(groups.map(g=>['g',g.m])))),
@@ -147,6 +148,7 @@ const program=harness+'\nobs.parseYaml=JSON.parse;'+'\nreturn (()=>{\n'+source+'
    if(n<100){
     assert.equal(r.bar,n+'%')
     assert(r.resume.includes('Platina')&&r.resume.includes(n+'%'))
+    assert.equal(r.resumeLabel,'Platina')
    }
   }
   assert.deepEqual(await page.evaluate(()=>window.art()),['2','3'])

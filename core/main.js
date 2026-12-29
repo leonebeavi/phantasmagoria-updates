@@ -2034,7 +2034,7 @@ function restored211(tab,p,settings,works,groups){
 }
 function resetState313(tab,p,settings,works,groups){
  const base={...restored211(tab,p,settings,works,groups),theme30:[]}
- if(tab==='Estatísticas')Object.assign(base,{since:'',until:'',annual:false,year7:null,statsStock31:'Acervo',statsOwner31:'both'})
+ if(tab==='Estatísticas')Object.assign(base,{since:'',until:'',annual:false,year7:null,statsStock31:'Acervo',statsOwner31:'me'})
  return base
 }
 function resetFilters313(core,p,works,groups){
@@ -2474,14 +2474,15 @@ function splitScreen430(settings){
  f.profiles18=profiles;settings.filters630=f;settings.screenSplit430=true
  return true
 }
-function bands582(raw){
- return Array.isArray(raw)?affinityOptions372.slice(1).filter(name=>raw.includes(name)):[]
+function bands582(raw,kind){
+ if(!Array.isArray(raw))return []
+ const choices=kind==='buy'?allAffinityBands931:affinityBands372
+ return choices.map(([name])=>name).filter(name=>raw.includes(name))
 }
 function matches582(x,bands,taste){
  if(!bands?.length)return true
- if(!cultural570(x))return false
- const score=taste.evaluate(x).score
- return Number.isFinite(score)&&bands.includes(affinityBand372(score).name)
+ const score=cultural570(x)?taste.evaluate(x).score:null
+ return bands.includes(affinityName931(score))
 }
 function queuePrefs291(settings,kind,now=Date.now()){
  const raw=settings?.home291?.[kind],seen=new Set(),deferred=[]
@@ -2489,7 +2490,7 @@ function queuePrefs291(settings,kind,now=Date.now()){
   if(typeof item?.path!=='string'||!item.path||seen.has(item.path)||!(item.until===null||Number.isFinite(item.until)&&item.until>now))continue
   seen.add(item.path);deferred.push({path:item.path,until:item.until})
  }
- return {bands:bands582(raw?.bands),media:oracleSelection206(raw?.media),deferred,themes:(Array.isArray(raw?.themes)?raw.themes:[]).filter(t=>themeNames30.includes(t))}
+ return {bands:bands582(raw?.bands,kind),media:oracleSelection206(raw?.media),deferred,themes:(Array.isArray(raw?.themes)?raw.themes:[]).filter(t=>themeNames30.includes(t))}
 }
 // Cards in the home queues are individual works, not collection cards.
 // Affinity may use a collection length, but an explicit filter must match the work’s labels.
@@ -2796,6 +2797,7 @@ function oracle201(works,today=date(),collectionMeta=new Map()){
 // Full actionable inventory, independent of the home shortlist, rotation and snoozes.
 const affinityBands372=[['Muito Alta',4.3,'#82cc72'],['Alta',4,'#b7d477'],['Moderada',3.5,'#e6b561'],['Baixa',0,'#e28288']]
 const affinityOptions372=['Afinidades',...affinityBands372.map(a=>a[0])]
+const allAffinityBands931=[...affinityBands372,['Sem Afinidade',-1,'#999999']]
 const priceOrders916=['Maior Preço','Menor Preço']
 const recommendBands911=[...affinityOptions372,'Sem Afinidade',...priceOrders916]
 function mergeRecommendationPrefs916(settings){
@@ -2819,8 +2821,9 @@ function orderRecommendations914(rows,offers,order){
   return direction*(x-y)
  })
 }
+function affinityName931(score){return Number.isFinite(score)?affinityBand372(score).name:'Sem Afinidade'}
 function matchesBand911(score,band){
- return band===recommendBands911[0]||priceOrders916.includes(band)||band===(Number.isFinite(score)?affinityBand372(score).name:'Sem Afinidade')
+ return band===recommendBands911[0]||priceOrders916.includes(band)||band===affinityName931(score)
 }
 function scoredFirst911(a,b){return Number(Number.isFinite(b.score))-Number(Number.isFinite(a.score))}
 function cardColor911(m){return (mediaTone213(m)||oracleTypes206.Outros)[1]}
@@ -2834,14 +2837,14 @@ function selection580(rows,display=x=>x){
  const clean=s=>String(s||'').normalize('NFC').replace(/[\u0000-\u0020\u007f-\u009f\s]+/g,' ').trim()
  const groups=new Map()
  for(const {x,mode,score} of [...rows].sort((a,b)=>b.score-a.score)){
-  const band=Number.isFinite(score)?affinityBand372(score).name:'Sem Afinidade',media=authorSection203(x.m)
+  const band=affinityName931(score),media=authorSection203(x.m)
   if(!groups.has(band))groups.set(band,new Map())
   const sections=groups.get(band)
   if(!sections.has(media))sections.set(media,[])
   const author=authorsOf(x.m.creator).map(n=>clean(display(n))).filter(Boolean).join(', ')
   sections.get(media).push({name:clean(displayTitle252(x)),author,mode:collect(x.m.format)?mode:''})
  }
- return [...affinityBands372,['Sem Afinidade',-1,'#999999']].filter(([name])=>groups.has(name)).map(([name,,color])=>({
+ return allAffinityBands931.filter(([name])=>groups.has(name)).map(([name,,color])=>({
   name,color,sections:authorSections203.filter(media=>groups.get(name).has(media)).map(media=>({media,items:groups.get(name).get(media)}))
  }))
 }
@@ -6003,7 +6006,7 @@ function initialDashboard341(core,p,t,works,groups,{ongoing=false,override}={}){
  if(t==='Estante'&&ongoing)Object.assign(base,preset630(t,works),{status:states[0]})
  if(override?.query9!==undefined)base.query9=override.query9
  if(t==='Estante'&&!grouped207(core.settings)&&base.status===current209)base.status=''
- if(t==='Estatísticas')Object.assign(base,{since:'',until:'',annual:false,year7:null,statsView31:'Visão Geral',statsStock31:'Acervo',statsOwner31:'both'})
+ if(t==='Estatísticas')Object.assign(base,{since:'',until:'',annual:false,year7:null,statsView31:'Visão Geral',statsStock31:'Acervo',statsOwner31:'me'})
  delete p.person160;delete p.seek;delete p.expanded
  Object.assign(p,base,{tab:t,path:null,sub:'Visão Geral',stack:[],limit:core.size,theme30:[],skipPrefs30:true,scrollView24:null})
  p.prefKey30=prefKey30(p)
@@ -8239,7 +8242,7 @@ function statThemeRows31(rows,metric='quantidade',includeLength=false){
   return {name,value,rows:metric==='nota'?rated:list,color:themePalette30[name]}
  }).filter(r=>r.value).sort((a,b)=>b.value-a.value||collator214.compare(a.name,b.name))
 }
-function statsOwner313(showPartner,owner){return !showPartner?'me':owner==='me'||owner==='partner'?owner:'both'}
+function statsOwner313(showPartner,owner){return showPartner&&(owner==='both'||owner==='partner')?owner:'me'}
 function statsOwnerRows312(works,groups,showPartner,owner){
  const scope=statsOwner313(showPartner,owner),owns=identities240([...groups,...works])
  return scope==='both'?works:works.filter(x=>owns(x.m)===(scope==='partner'))
@@ -8810,7 +8813,7 @@ function changeMedia346(core,p,works,groups,next){
 }
 function restorePrefs30(core,p,works,groups,skip=false){
  const key=prefKey30(p)
- if(key!==p.prefKey30){p.prefKey30=key;p.theme30=[];if(p.tab==='Estatísticas')Object.assign(p,{since:'',until:'',annual:false,year7:null,statsStock31:'Acervo',statsOwner31:'both'});if(key&&!skip){Object.assign(p,core.settings.viewPrefs30?.[key]||{});const search=searchFields319[p.tab],shared=core.settings.viewSearch319?.[p.tab];if(search&&typeof shared==='string')p[search]=shared}}
+ if(key!==p.prefKey30){p.prefKey30=key;p.theme30=[];if(p.tab==='Estatísticas')Object.assign(p,{since:'',until:'',annual:false,year7:null,statsStock31:'Acervo',statsOwner31:'me'});if(key&&!skip){Object.assign(p,core.settings.viewPrefs30?.[key]||{});const search=searchFields319[p.tab],shared=core.settings.viewSearch319?.[p.tab];if(search&&typeof shared==='string')p[search]=shared}}
 }
 
 
@@ -9454,7 +9457,8 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  d.modalEl.addClass('oracleModal206');c.addClass('oracleBody206')
  d.titleEl.setText(queue291?'Filtros · '+homeLabels291[queue291.kind]:'Filtros do Oráculo')
  const selected=new Set(oracleSelection206(queue291?queue291.media:core.settings.oracleMedia206))
- const bands=new Set(bands582(queue291?queue291.bands:core.settings.oracleBands582))
+ const kind=queue291?.kind
+ const bands=new Set(bands582(queue291?queue291.bands:core.settings.oracleBands582,kind))
  const present=new Set(works.filter(x=>!x.m.phExample161).map(x=>oracleType206(x.m)))
  const options=Object.keys(oracleTypes206).filter(k=>present.has(k)||selected.has(k))
  c.createEl('style',{text:`
@@ -9473,6 +9477,7 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  .oracleBody206 .oracleFoot206 button.pd-control{--tone618:#71bba8;min-height:36px!important;min-width:85px!important}
  .oracleBody206 .oracleHint206,.oracleBody206 .oracleFoot206 small{color:var(--text-muted);font-size:12px}
  .oracleBody206 .bands582{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 15px}
+ .oracleBody206 .bands582.buyBands931{grid-template-columns:repeat(5,auto)}
  .oracleBody206 .bands582 button.pd-control{min-width:0!important;width:100%;padding:5px 2px!important;min-height:35px!important}
  .oracleBody206 .bands582 button.pd-control[aria-pressed=true]{color:var(--tone618)!important;border-color:var(--tone618)!important;background:color-mix(in srgb,var(--tone618) 11%,transparent)!important}
  .oracleBody206 .bands582 button:before{content:'';display:inline-block;background:var(--tone618);width:5px;height:5px;border-radius:50%;margin:0 4px 2px 0}
@@ -9480,6 +9485,10 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  .oracleBody206 .divider582:after{content:'';height:1px;flex:1;background:var(--background-modifier-border)}
  .oracleBody206 .divider582 button.pd-control{order:1;padding:2px 9px!important;min-height:26px!important;font-size:11px!important}
  @container(max-width:354px){.oracleBody206 .bands582{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @container(max-width:379px){
+  .oracleBody206 .bands582.buyBands931{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .oracleBody206 .buyBands931 button:last-child{grid-column:1/-1}
+ }
  @container(max-width:304px){.oracleBody206.ph-util618 .oracleOptions206 button.pd-control{padding-inline:5px!important;gap:3px;font-size:12px!important;grid-template-columns:16px minmax(0,1fr) 15px}}
  @container(max-width:246px){.oracleBody206 .oracleOptions206{grid-template-columns:1fr}}
  `})
@@ -9507,7 +9516,8 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  const all=button(heading,'Todas',()=>{bands.clear();paint()})
  const bar=c.createDiv({cls:'bands582'}),chips=[[null,all]]
  bar.setAttribute('role','group');bar.setAttribute('aria-label','Afinidade')
- for(const [name,,color] of affinityBands372){
+ if(kind==='buy')bar.addClass('buyBands931')
+ for(const [name,,color] of kind==='buy'?allAffinityBands931:affinityBands372){
   const b=button(bar,name,()=>{
    if(bands.has(name))bands.delete(name);else bands.add(name)
    paint()
@@ -9529,7 +9539,7 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
   if(queue291){const n=queue291.count([...selected],[...bands]);hint.setText(n===1?'1 recomendação':n+' recomendações')}
   else{const count=oracleBag206(works,focus.f.path,[...selected],date(),collectionMeta,[...bands],taste,core.settings.oracleThemes30).length;hint.setText(count===0?'Nenhuma outra obra disponível.':count===1?'1 opção para sortear':count+' opções para sortear')}
  }
- const apply=button(foot,'Aplicar',()=>{d.close();commit([...selected],bands582([...bands]))})
+ const apply=button(foot,'Aplicar',()=>{d.close();commit([...selected],bands582([...bands],kind))})
  apply.addClass('ph-selected')
  paint();d.open()
 }
@@ -17962,7 +17972,7 @@ if(tab==='Estatísticas'){
  const controls313=stats.createDiv({cls:'statControls313'}),tabs=controls313.createDiv({cls:'statTabs31'})
  for(const name of statsViews31){const b=button(tabs,name,()=>{p.statsView31=name;redraw()},view===name);b.setAttribute('aria-pressed',String(view===name))}
  const owner313=statsOwner313(scope240.include,p.statsOwner31)
- if(scope240.include){const owners=controls313.createDiv({cls:'statSwitch31 statOwners31'});for(const [id,name] of [['both','Ambos'],['me','Meu Perfil'],['partner','Perfil Dela']]){const active=owner313===id;const b=button(owners,name,()=>{p.statsOwner31=id;redraw()},active);b.setAttribute('aria-pressed',String(active))}}
+ if(scope240.include){const owners=controls313.createDiv({cls:'statSwitch31 statOwners31'});for(const [id,name] of [['me','Meu Perfil'],['both','Ambos'],['partner','Perfil Dela']]){const active=owner313===id;const b=button(owners,name,()=>{p.statsOwner31=id;redraw()},active);b.setAttribute('aria-pressed',String(active))}}
  const now=date(),range=p.period??'',periods=view==='Visão Geral'||view==='Atividade'?controls313.createDiv({cls:'statPeriods314'}):null
  const filter=controls313.createDiv({cls:'ph-bar statFilters31'})
  if(view==='Visão Geral'||view==='Atividade'){
@@ -18258,10 +18268,10 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
   if(pct!=null){
    const line=copy.createDiv({cls:'resumeProgress291'})
    const at=platinum?'Platina':pr.u!=='%'?[pr.season?'T'+pr.season:'',String(pr.n??0)+'/'+pr.t].filter(Boolean).join(' · '):''
-   if(at){const label=line.createEl('small',{cls:'consumed291',text:at});if(platinumPending920(m))label.style.color=col}
+   if(at)line.createEl('small',{cls:'consumed291',text:at})
    line.createDiv({cls:'track650'}).createEl('i').style.width=pct+'%'
    line.createEl('small',{cls:'percent291',text:pct+'%'})
-  }else{const label=copy.createEl('small',{cls:'buyReason290',text:platinum?'Platina':present(states[0])});if(platinumPending920(m))label.style.color=col}
+  }else copy.createEl('small',platinum?{cls:'consumed291',text:'Platina'}:{cls:'buyReason290',text:present(states[0])})
  }else if(suggested290.has(x.f.path))copy.createEl('small',{cls:'buyReason290',text:present(suggested290.get(x.f.path))})
  defer291(r,'resume',x)
  action(r,'list-plus','Registrar Progresso · '+title(x),()=>log9(x))
@@ -28044,7 +28054,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.3.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.3.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -31829,7 +31839,7 @@ function guides240(){
  docs['Guia de uso'][1]+="\n\n## Comprar · 5.7.1\n\nEm Links de Compra, informe uma página HTTPS por linha. Comprar apresenta as lojas cadastradas. Na ausência de link da Amazon Brasil ou ASIN, a busca usa o código do set ou fabricante, código e título da miniatura. Sem código, usa o título e, para Figures, a coleção disponível. Use Corrigir Fichas para substituir ASIN ou a lista de links."
  docs['Guia de uso'][1]+="\n\n## Produtos · 5.7.5\n\nComprar considera favoritos, notas e itens adquiridos por coleção, ou fabricante para avulsos, separadamente em cada perfil. LEGO e Figures têm uma vaga cada em Comprar, inclusive em Ver Mais e ao combinar perfis. Consulte a Wishlist na Estante para ver todos os itens. A barra Acervo mede posse, sem gerar consumo ou amostras temáticas. O enquadramento visual mantém o arquivo original."
  docs['Guia de uso'][1]+="\n\n## Exportar Recomendado · 5.8.1\n\nUse o ícone à esquerda da busca. A prévia inclui todos os resultados dos filtros ativos, inclusive os de Ver Mais. Cada faixa de afinidade separa as mídias e ordena as obras pela nota decrescente sem exibir a pontuação. Só formatos adquiríveis exibem Comprar ou Consumir. Copiar Lista envia o texto para a área de transferência. Salvar PDF gera um arquivo A4 em Sistema/Exportações. Cada faixa começa em uma nova página. Só a primeira página traz o título Recomendado.\n"
- docs['Guia de uso'][1]+="\n\n## Filtros do Início · 5.8.2\n\nNo seletor de mídias do Oráculo, Continuar, Comprar e Lançamentos, marque uma ou mais faixas de afinidade e toque em Aplicar. Todas remove apenas o filtro de afinidade. Cada seção guarda sua seleção. O contador considera mídias, temas e afinidade. LEGO e Figures não recebem nota de afinidade e ficam disponíveis com Todas.\n"
+ docs['Guia de uso'][1]+="\n\n## Filtros do Início · 5.8.2\n\nNo seletor de mídias do Oráculo, Continuar, Comprar e Lançamentos, marque uma ou mais faixas de afinidade e toque em Aplicar. Todas remove apenas o filtro de afinidade. Cada seção guarda sua seleção. O contador considera mídias, temas e afinidade. Em Comprar e Curadoria, Sem Afinidade inclui LEGO, Figures e obras sem pontuação. Você pode combinar essa opção com as outras faixas.\n"
 
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 6.1.2 · 26/12/2026\n\n- Estante agrupa apenas as obras que atendem a todos os filtros. Um único resultado abre a ficha da obra.\n\n')
  docs['Guia de uso'][1]+='\n\n## Coleções na Estante · 6.1.2\n\nCada obra precisa atender a todos os filtros. Uma obra aparece sozinha. Duas ou mais podem ser agrupadas, com capas e indicadores dos resultados visíveis. Abra o grupo para consultar a coleção completa. Em dia continua sendo uma situação da coleção.'
@@ -31868,6 +31878,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.1.8 · Ícone de Outros\n\n- Em Recomendado, os cards de compra sem selo de afinidade exibem o ícone de Outros na cor do card, acima da sacola.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.2.6 · Capas, Retratos e Abandono\n\n- A capa de uma obra ou coleção abandonada e o retrato de um autor falecido mantêm as cores originais na própria ficha. Nas outras páginas, continuam em cinza.\n- O progresso de uma obra abandonada aparece em vermelho com um X no lugar do círculo. O histórico mantém o X no registro de abandono mesmo depois de uma retomada.\n\n## 9.2.5 · Cobertura da Curadoria\n\n- O amarelo inclui os volumes fora da rodada por regra de sequência. A dica separa esses volumes dos itens verificados. O cinza indica casos sem resultado seguro.\n\n## 9.2.3 · Dicas das barras\n\n- As dicas aparecem abaixo de cada cartão, com o título amarelo em Curadoria e violeta em Raridade.\n\n## 9.2.2 · Histórico de Platina\n\n- A data da campanha fica preservada ao registrar o progresso da platina. Cada atualização ganha uma linha própria no histórico e no Diário.\n- Enquanto a meta estiver aberta, a situação aparece como Platina na cor de Em Andamento. Aos 100%, volta a Concluído.\n\n## 9.2.1 · Dicas do Diagnóstico\n\n- Em Curadoria e Raridade, apenas as faixas das barras exibem uma dica com a quantidade e o total.\n\n## 9.2.0 · Campanha e Platina\n\n- Os cards de jogos exibem o percentual registrado, mesmo depois de concluir a campanha. O troféu identifica a Platina.\n- Com o objetivo Platinar 100%, o jogo continua disponível para retomar até alcançar 100%. Com Zerar, concluir a campanha libera a sequência.\n\n## 9.1.11 · Cobertura da wishlist\n\n- Curadoria e Raridade usam a mesma base. A cor indica a porcentagem verificada, o cinza reúne itens fora da rodada e casos sem resultado seguro. Listras indicam pendências. Passe o cursor ou toque em cada faixa para ver as quantidades.\n\n## 9.1.10 · Links de compra\n\n- Compras diretas usam páginas conferidas da edição. O menu oferece uma busca quando não há página confirmada. O Diagnóstico conta análises concluídas, inclusive sem oferta.\n\n## 9.1.9 · Ícones de Recomendado\n\n- O ícone de Outros segue o tamanho e a espessura do traço da sacola.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.3.0 · GitHub Sync\n\n- Voltar à janela respeita o intervalo entre tentativas. Revisões concorrentes passam a ter uma espera progressiva. Sincronizar Agora continua disponível.\n- O diagnóstico identifica unidades inválidas no histórico.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.3.1 · Início e Estatísticas\n\n- Comprar e Curadoria ganham a opção Sem Afinidade, com uma bolinha cinza.\n- Estatísticas abre em Meu Perfil, com Ambos entre os dois perfis.\n- Em Continuar, o texto Platina fica cinza. A barra e o percentual mantêm a cor do card.\n\n')
  docs['Guia de uso'][1]+='\n\n## Jogos · Campanha e Platina\n\nEm Objetivo, escolha Zerar ou Platinar 100%. Ao terminar a campanha, registre Concluído com o percentual que você atingiu. A campanha já conta na coleção. Se a meta for a platina, use Registrar Progresso para atualizar o percentual. A próxima obra da coleção em ordem é liberada aos 100%. Se decidir parar na campanha, escolha Zerar. A troca do objetivo preserva o histórico. Para atualizar a platina depois da campanha, use Registrar Progresso com a data e o percentual da nova sessão. O lápis corrige o registro selecionado. A platina conta como atividade e a conclusão da campanha permanece no mês original.'
  docs['Guia de uso'][1]=docs['Guia de uso'][1].replace('Em Sistema → Diagnóstico → Completar Imagens, selecione as fichas e copie o pedido de até 20 imagens por lote.', 'Em Sistema → Diagnóstico, toque no robô para copiar um pedido com os campos verificáveis de todos os avisos visíveis ou só dos marcados. Use o filtro Imagens para pedir apenas capas, retratos e logotipos. Receba as imagens em lotes de até 20. Se houver correções locais, importe-as antes das imagens. Resolver Tudo executa as correções automáticas após a confirmação.')
  docs['Guia de uso'][1]+='\n\n## GitHub Sync · 8.0\n\nNo fim de Sistema, em GitHub Sync, conecte um token granular com leitura e escrita de conteúdo apenas em phantasmagoria-updates. Use Sincronizar Agora ou ative Automática. Para trocar o token ou desconectar, abra Gerenciar Acesso. O catálogo estruturado, ambos os perfis e as previsões ficam públicos. Imagens, comentários e resenhas ficam no vault. Compare conflitos no Diagnóstico e confira a prévia em Recuperar para desfazer um lote. No iPad, retome o Obsidian para concluir a fila. [Guia de sincronização](https://github.com/leonebeavi/phantasmagoria-updates/blob/main/GITHUB-SYNC.md)\n'

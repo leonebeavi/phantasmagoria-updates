@@ -79,7 +79,7 @@ Object.assign(api,{
    return '---\n{}\n---\n'+(m?.date?'### '+m.date+' · '+m.status+'\n':'')
   }
   d.settings.includePartner240=true
-  Object.assign(fixturePanel,{tab:'Estatísticas',statsView31:'Visão Geral',statsOwner31:'both',cat7:'Todas',period:'',skipPrefs30:true})
+  Object.assign(fixturePanel,{tab:'Estatísticas',statsView31:'Visão Geral',cat7:'Todas',period:'',skipPrefs30:true})
   api.redraw()
   return previous.slice(0,7)
  },
@@ -258,6 +258,8 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   const previous=await p.evaluate(()=>fixture.statistics())
   const panel=host.locator('.statCard31.tagCloud812'),canvas=panel.locator('.cloudCanvas812'),words=canvas.locator('button.cloudWord812')
   const tabs=host.locator('.statTabs31'),owners=host.locator('.statOwners31'),periods=host.locator('.statPeriods314')
+  assert.equal(await pick(owners,'Meu Perfil').getAttribute('aria-pressed'),'true')
+  await act(pick(owners,'Ambos'))
   const detail=p.locator('.modal.cloudDetail811'),ranking=p.locator('.modal.cloudRanking812')
   const word=name=>words.filter({hasText:name})
   const centered=el=>el.evaluate(e=>e.scrollIntoView({block:'center'}))

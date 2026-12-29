@@ -1,6 +1,15 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.11** chega pelo atualizador da **9.1.10**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.2.0** chega pelo atualizador da **9.1.11**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.2.0 · 28/12/2026 — Campanha e Platina
+
+- Concluir a campanha mantém a situação **Concluído** e conta uma obra na coleção. Os cards mostram a barra e o percentual registrado. Um troféu identifica a Platina.
+- Com **Objetivo → Platinar 100%**, o jogo permanece em **Continuar** ou no destaque do Início até atingir 100%. Registrar Progresso permite atualizar a platina depois de terminar a campanha. Sem percentual informado, a meta continua aberta.
+- Em coleções com ordem definida, a próxima obra é sugerida depois de cumprir a meta. O Oráculo, Recomendado e o atalho de registro da coleção seguem a mesma ordem. Jogos iniciados manualmente continuam acessíveis. A capa automática prioriza o jogo em andamento e depois a platina pendente.
+- Com **Objetivo → Zerar**, concluir a campanha já libera a sequência. Jogos sem objetivo de platina continuam com essa regra. A atualização dispensa migração e preserva avaliações, datas e histórico.
+
+Teste de regressão com dados sintéticos em Chromium e Playwright, usando `node tools/testar-920-jogos.cjs main.js phantasmagoria.css`.
 
 ## 9.1.11 · 28/12/2026 — Cobertura da wishlist
 

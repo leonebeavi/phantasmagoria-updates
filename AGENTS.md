@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.1.11
+# Phantasmagoria · 9.2.0
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -23,6 +23,8 @@ Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#
 - Sem acesso, informe a limitação. Para uso offline, versões anteriores ou pedido explícito, mantenha a importação tradicional. O índice privado de exportação não é um pacote de escrita. Nunca publique conteúdo privado, credenciais, cópias de vault, dados de teste reais ou relatórios pessoais.
 
 ## Desenvolvimento
+
+- Jogos e ordem das coleções (9.2.0) — campanha concluída e meta de platina são independentes. Teste de regressão com Chromium e Playwright em `node tools/testar-920-jogos.cjs main.js phantasmagoria.css`.
 
 - Ao alterar o Diagnóstico de Curadoria e Raridade, rode `tools/testar-910-cobertura.cjs` e `tools/testar-barras.cjs` com o núcleo instalado. Separe conclusão da fila e proporção verificada da wishlist.
 

@@ -71,15 +71,15 @@ function scoreCandidate(group, row) {
     const code = String(group.productCode || '').trim()
     if (!/\blego\b/.test(t)) return -1
     if (code && !t.includes(code.toLowerCase())) return -1
-    if (/\b(led|luz|light kit|iluminacao|acrilico|display case|vitrine)\b/.test(t)) return -1
+    if (/\b(led|luz|light|light kit|iluminacao|acrilico|display case|vitrine|brickbling|briksmax|lightailing|yeabricks|compatible with|compativel com)\b/.test(t)) return -1
     return 95
   }
 
   if (group.media === 'Figures') {
     const nameToken = normText(group.title)
     if (!t.includes(nameToken)) return -1
+    if (/\b(funko|pop!|pelucia|plush|carta|card|tcg|camiseta|caneca|chaveiro|candide)\b/.test(t)) return -1
     if (!/\b(pokemon|pok mon|select|vinyl|vinil|jazwares|sunny|boneco|figura|figure)\b/.test(t)) return -1
-    if (/\b(pelucia|plush|carta|card|tcg|camiseta|caneca|chaveiro)\b/.test(t)) return -1
     let score = 70
     if (/\b(select|vinyl|vinil|jazwares|sunny)\b/.test(t)) score += 20
     const code = normText(group.productCode || '')

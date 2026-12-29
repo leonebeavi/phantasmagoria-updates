@@ -1,6 +1,11 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.6** chega pelo atualizador da **9.1.5**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.7** chega pelo atualizador da **9.1.6**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.7 · 28/12/2026 — Guia de Estrelinhas
+
+- O Início usa a data e a hora da última avaliação no histórico para ordenar as capas de cada faixa. Corrigir um evento pelo Sync atualiza a posição da capa ao recarregar o Início. Se o evento estiver ausente, o guia recorre aos dados da ficha.
+- Cada faixa mantém até três exemplos do perfil pessoal e uma capa por sequência. A leitura é compartilhada com Atualizações Recentes e não altera registros.
 
 ## 9.1.6 · 28/12/2026 — Menu único em Recomendado
 

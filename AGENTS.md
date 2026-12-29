@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.1.6
+# Phantasmagoria · 9.1.7
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -39,3 +39,5 @@ Em toda a Curadoria, por perfil e série, selecione o volume 1 se nada estiver a
 Use Amazon Brasil, Mercado Livre, Shopee e Estante Virtual. Pesquise fora dessas lojas só diante de indícios de raridade excepcional, apenas como fonte complementar. Nunca ofereça links externos, inclusive Magalu ou Ri Happy. Mantenha os registros históricos e os links cadastrados. Confirme vendedor, reputação, procedência, condição e edição. Em jogos, a única loja digital é Steam. Havendo Steam, use apenas a Steam. Para títulos sem Steam, procure mídia física para a plataforma correta, priorizando Amazon e Mercado Livre. Desconsidere jogos muito antigos mais acessíveis por emulação, com análise individual e sem corte automático por ano. Para decisões diárias de jogos em mídia física, confirme disco ou cartucho original e inclua physical=true. Exclua códigos, contas e aluguéis.
 
 Execute também `node tools/testar-915-curadoria.cjs main.js`.
+
+Para o Guia de Estrelinhas, execute `node tools/testar-917-guia.cjs main.js` com Chromium e Playwright.

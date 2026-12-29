@@ -96,6 +96,7 @@
 ["works","w0f0db2e63a64e2e7",2,"Silvestre","Graphic novel"],
 ["works","w0f15c5cbb162a94c",5,"T.A.T.T.O.O. – À Flor da Pele","Graphic novel"],
 ["works","w0f3273592d5b20bd",4,"Annihilation","Filme"],
+["works","w0f6295818156f128",2,"O Espadachim de Carvão","Livro"],
 ["works","w0f948ed7861613da",5,"A Dança das Marionetes","Livro"],
 ["works","w0fb9237999026acd",0,"A Casa dos Muitos Caminhos","Livro"],
 ["works","w0fede26904898ac7",1,"Your Name","Filme"],
@@ -2121,6 +2122,7 @@
 ["authors","adfbc01c815a91847",1,"A. M. Burrage",""],
 ["authors","adff018b1fd8f1bab",0,"William Ian Miller",""],
 ["authors","ae09d9661466b5bd3",2,"Park Chan-wook",""],
+["authors","ae0f718ca81536b40",0,"Affonso Solano",""],
 ["authors","ae14b5c00ca74f132",3,"Steve Niles",""],
 ["authors","ae1c0033a3d95985a",2,"Henry James",""],
 ["authors","ae24d5e124c1e8682",1,"Kiyoshi Kurosawa",""],
@@ -2476,6 +2478,7 @@
 ["concepts","tefdcbc17a1a69190",0,"Reanimação",""],
 ["concepts","tf3529c15c7f9f1cd",0,"Casa assombrada",""],
 ["concepts","tf8fa839c55a67615",3,"Vida extraterrestre",""],
+["concepts","tf97ec2d65b90f7c5",0,"Divindades",""],
 ["concepts","tfc36e4290235ac8e",0,"Alienação",""],
 ["concepts","tfd2a1cb0acc13f38",0,"Transformação física",""]
 ]}

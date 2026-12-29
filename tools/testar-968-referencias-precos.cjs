@@ -22,8 +22,10 @@ const manual=manualPriceCache968({blob:${JSON.stringify(blob)},document:${payloa
 core.sync800.manualPrices968=manual
 const host=document.body.createDiv({cls:'ph-home'}),controller=new AbortController()
 const get=i=>workCommerce960(core,scope,rows,rows[i-1],now)
-const card=i=>{const h=host.createDiv();regularPriceLine957(h,core,scope,rows[i-1]);const el=h.querySelector('small');return {text:el?.textContent??null,manual:!!el?.classList.contains('manualPrice968')}}
-const page=i=>{const h=host.createDiv({cls:'ph-hero workHero520'}),d=get(i);workPriceStrip960(h,core,rows[i-1],d,controller.signal);return {fallback:h.querySelector('.workPriceManual968')?.textContent??null,actual:h.querySelector('.workPriceAmount960')?.textContent??null,unavailable:!!h.querySelector('.workPriceUnavailable960'),offer:!!h.querySelector('.workPriceShop960'),rare:!!h.querySelector('.workPriceRare960')}}
+host.style.setProperty('--text-muted','#999')
+const appearance=el=>{if(!el)return null;const v=getComputedStyle(el);return [v.color,v.fontSize,v.fontWeight,v.lineHeight,v.fontFamily,v.whiteSpace,v.overflowWrap,v.fontVariantNumeric]}
+const card=i=>{const r=host.createDiv({cls:'resume650'});r.style.setProperty('--ink650','#d86697');const h=r.createDiv({cls:'copy650'});regularPriceLine957(h,core,scope,rows[i-1]);const el=h.querySelector('small');return {text:el?.textContent??null,manual:!!el?.classList.contains('manualPrice968'),style:appearance(el)}}
+const page=i=>{const h=host.createDiv({cls:'ph-hero workHero520'}),d=get(i);h.style.setProperty('--workTint520','#d86697');workPriceStrip960(h,core,rows[i-1],d,controller.signal);const fallback=h.querySelector('.workPriceManual968'),actual=h.querySelector('.workPriceAmount960:not(.workPriceManual968)');return {fallback:fallback?.textContent??null,actual:actual?.textContent??null,style:appearance(fallback||actual),unavailable:!!h.querySelector('.workPriceUnavailable960'),offer:!!h.querySelector('.workPriceShop960'),rare:!!h.querySelector('.workPriceRare960')}}
 const initial={card1:card(1),card5:card(5),page1:page(1),page2:page(2),page5:page(5),page6:page(6),page7:page(7),page8:page(8),page11:page(11),sortFallback:regularWorkPrice9510(core,scope,rows[4])}
 core.sync800.observations957.index=observations957({defaultChecks:{me:{w5:[check(5,12990)]}}},now)
 const found={card:card(5),page:page(5)}
@@ -56,11 +58,14 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
  assert.equal(sync.manualPrices968,parsed);assert.equal(sync.curationError900,false)
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox']})
  try{
-  const page=await browser.newPage();const v=await page.evaluate(p=>Function('icons','touch',p)({},false),program)
+  const page=await browser.newPage();await page.addStyleTag({content:css});const v=await page.evaluate(p=>Function('icons','touch',p)({},false),program)
   const i=v.initial
   assert(!i.card1.manual&&i.card1.text.includes('65,90'));assert(i.card5.manual&&i.card5.text.includes('150,00'))
   assert(i.page1.actual.includes('65,90')&&!i.page1.fallback);assert(i.page2.actual.includes('27,45')&&!i.page2.fallback)
   assert(i.page5.unavailable&&i.page5.fallback.includes('150,00')&&!i.page5.offer)
+  assert.deepEqual(i.card5.style,i.card1.style,'A referência deve herdar exatamente o estilo do preço regular no card')
+  assert.deepEqual(i.page5.style,i.page1.style,'A referência deve usar exatamente o estilo do preço regular na ficha')
+  assert.notEqual(i.card5.style[0],'rgb(153, 153, 153)','O preço deve usar a cor do card, não cinza puro')
   assert(i.page6.rare&&i.page6.fallback.includes('160,00'));assert(i.page7.fallback.includes('170,00'));assert(!i.page8.fallback)
   assert(i.page11.fallback.includes('210,00')&&!i.page11.fallback.includes('99,00'))
   assert.equal(i.sortFallback,null)

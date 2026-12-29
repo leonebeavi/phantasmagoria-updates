@@ -2,7 +2,13 @@
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
-**Obrigatório antes de qualquer tarefa.** O limite de conversa já prejudicou operações simples. Trate o contexto como recurso escasso: obtenha apenas a revisão, os arquivos e as seções pertinentes; filtre por colunas/IDs *antes* de retornar resultados de ferramentas. Mantenha JSONs/patches integrais no estado de trabalho, jamais no texto da conversa. Não imprima índice, blocos, histórico, respostas brutas de API, Base64, HTML, logs ou código extenso. Retorne somente campos solicitados, contagens, diferenças e erros; como padrão, limite cada saída a 2.000 caracteres. Reutilize leituras, resultados e revisão; faça validações e cálculos programaticamente. Não acumule pesquisas repetidas e não abra grandes arquivos sem necessidade. Se um lote exceder o orçamento, processe-o em etapas internamente, com resumos compactos. A regra vale para consulta, cadastro, correção e desenvolvimento.
+**Antes de qualquer tarefa, limite o retorno na origem.** Para conversa ou print isolado, interprete o pedido primeiro. Só abra repositório, acervo, navegador ou histórico se a resposta depender deles. Para dados remotos, fixe a revisão e filtre por seção, coluna e ID. Reutilize o que já leu.
+
+- Configure o teto da ferramenta antes de consultar. Em chamadas de código com suporte a `@exec`, use na primeira linha `// @exec: {"max_output_tokens": 350}`. Limite também cada comando. Nunca imprima arquivos, índices, blocos, histórico, patches, HTML, Base64, logs nem respostas brutas, inclusive em erros.
+- Projete apenas os campos necessários. Conte mapas de IDs com `Object.keys(mapa).length`. Meça o texto final antes de emitir. Padrão por chamada, somando todos os resultados, de até 1.000 caracteres. Se exceder, emita só contagens e reduza a seleção internamente. Não despeje o restante em chamadas sucessivas.
+- Agrupe tarefas repetitivas em código. Guarde dados e resultados intermediários no estado de trabalho. Em lotes, registre o progresso no mecanismo autorizado existente e retome só as pendências, sem recarregar conversas. Não repita buscas idênticas nem registre tentativas como verificações.
+
+Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#consulta-de-situação) sem iniciar pesquisa comercial. Aplique esses limites também em cadastros, correções e desenvolvimento.
 
 ## Consultas e cadastro
 

@@ -2,7 +2,7 @@
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
-**Regra inegociável de execução:** leia [Economia de contexto em AGENTS.md](AGENTS.md#prioridade-crítica--economia-de-contexto) antes de qualquer consulta ou cadastro. Nunca devolva ao contexto arquivos brutos, índices, blocos, histórico, Base64 ou respostas completas de ferramentas. Processe-os internamente e exiba somente o necessário. Esta regra tem precedência sobre conveniências de pesquisa e apresentação.
+**Limite antes de consultar.** Leia [Economia de contexto em AGENTS.md](AGENTS.md#prioridade-crítica--economia-de-contexto). Restrinja cada retorno de ferramenta a 350 tokens quando possível. Processe os dados internamente e confira o tamanho antes de emitir até 1.000 caracteres no total por chamada. Nunca emita arquivos brutos, índices, blocos, histórico, Base64 ou respostas completas. Um print isolado não exige abrir o acervo.
 
 ## Primeiro, GitHub Sync
 

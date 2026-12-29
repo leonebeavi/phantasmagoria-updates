@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.6.2, o Início oferece o filtro opcional Sequência da Coleção em cada caixa de Filtros, e Recomendado inclui o mesmo filtro à esquerda da busca. A aquisição segue o primeiro volume, as lacunas e o volume seguinte ao último adquirido, sem alterar a Curadoria, a Raridade ou as sugestões de consumo. Restaurar Filtros fica no extremo direito.
+
 Na 9.6.1, a faixa de preço da obra não exibe mais dicas redundantes ao passar o mouse; os detalhes continuam acessíveis pelo clique/toque e a rotulagem acessível é preservada.
 
 Na 9.6.0, a página da obra desejada apresenta uma faixa discreta entre os indicadores e a sinopse: o preço validado de Curadoria ou o último preço regular, loja, condição e Raridade vigente. A indisponibilidade observada é específica da loja; quando não há dados, a faixa não aparece. Toque no preço para consultar os detalhes e, quando houver destino confirmado, abrir a oferta. Nenhuma alteração no motor de pesquisa, API, resultados de Curadoria ou Raridade.

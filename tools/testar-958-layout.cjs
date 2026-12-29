@@ -25,16 +25,16 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
    for(const label of ['Início','Estante','Autores','Coleções','Recomendado','Diário'])add(nav,label)
    for(let i=0;i<5;i++)add(nav,'•','ph-action')
    for(const label of ['Todas','Livros','Quadrinhos','Mangás','Anime','Séries','Filmes','Jogos','Outros']){const b=add(media,label);b.dataset.media346=label}
-   add(controls,'↓','export580 ph-action')
+   add(controls,'↓','export580 ph-action');add(controls,'▥','recommendSequence962 ph-action')
    const input=document.createElement('input');input.className='p9-search';controls.append(input)
    for(const [name,cls] of [['Todos',''],['Afinidades','recommendBand372']]){const el=document.createElement('select');el.className=cls;el.add(new Option(name));controls.append(el)}
-   add(controls,'#','ph-action');add(controls,'↺','ph-action')
-   const star=add(controls,'★','ph-action curationFilter900')
+   add(controls,'#','ph-action')
+   const star=add(controls,'★','ph-action curationFilter900'),reset=add(controls,'↺','ph-action')
    window.layout=(width,selected,curation)=>{
     root.style.width=width+'px'
     Array.from(nav.children).forEach((b,i)=>b.classList.toggle('ph-selected',i===selected))
     controls.classList.toggle('curationTools900',curation)
-    if(curation&&!star.isConnected)controls.append(star);else if(!curation)star.remove()
+    if(curation&&!star.isConnected)controls.insertBefore(star,reset);else if(!curation)star.remove()
     const rect=el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(n=>Math.round(n*100)/100)}
     const specs=el=>({display:getComputedStyle(el).display,box:rect(el),children:Array.from(el.children,rect)})
     const regular=root.querySelector('.regularPrice957'),probe=document.createElement('span');probe.style.color='color-mix(in srgb,#d35b97 65%,#999 35%)';root.append(probe);const expected=getComputedStyle(probe).color;probe.remove()
@@ -54,8 +54,11 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
    for(const k of ['nav','media','controls'])verify(a[k],width+' '+k)
    assert.deepEqual(a.nav,b.nav,'Navegação não depende da seleção')
    assert.deepEqual(a.media,b.media,'Mídias não dependem da seleção')
-   assert.equal(a.controls.children[0][1],a.controls.children[1][1],'Exportar e busca na mesma linha')
-   assert.equal(a.controls.children[2][1],a.controls.children[3][1],'Seletores alinhados')
+   assert.equal(a.controls.children[0][1],a.controls.children[2][1],'Exportar e busca na mesma linha')
+   assert.equal(a.controls.children[1][1],a.controls.children[2][1],'Sequência e busca na mesma linha')
+   assert(a.controls.children[1][0]+a.controls.children[1][2]<=a.controls.children[2][0],'Sequência à esquerda da busca')
+   assert.equal(a.controls.children.at(-1)[0],Math.max(...a.controls.children.filter(r=>r[1]===a.controls.children[0][1]).map(r=>r[0])),'Refresh à direita')
+   assert.equal(a.controls.children[3][1],a.controls.children[4][1],'Seletores alinhados')
    assert.equal(a.price,a.expected,'Preço regular deve usar cor suavizada do cartão')
   }
   console.log('9.5.8 · botões, geometria responsiva e preço regular OK')

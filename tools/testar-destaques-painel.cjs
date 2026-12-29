@@ -42,8 +42,8 @@ assert.equal(cards(at).map.size, 2)
 assert.equal(cards(at).expires, at + 23 * hour)
 assert.equal(cards(at + 23 * hour).map.size, 1)
 assert.equal(api.curationFresh900(doc, at + 24 * hour), false)
-assert.equal(api.curationFresh900(links, at + 35 * hour), true)
-assert.equal(api.curationFresh900(links, at + 36 * hour), false)
+assert.equal(api.curationFresh900(links, at + 167 * hour), true)
+assert.equal(api.curationFresh900(links, at + 168 * hour), false)
 for (const view of ['Início', 'Recomendado']) {
   const live = cards(now, view)
   assert.equal(live.active, true)
@@ -84,6 +84,7 @@ for (const mutate of [r => { r.reason = 'rare' }, r => r.offers.push(ordinary)])
 }
 
 // Sem vínculo vigente, exigir o mesmo AppID no jogo. Respeitar remoções e perfis.
+links.generatedAt = stamp(now - 8 * 24 * hour)
 m.steamAppId = '456'
 assert.deepEqual(menu(now), [])
 delete m.steamAppId

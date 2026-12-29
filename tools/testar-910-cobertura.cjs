@@ -97,6 +97,15 @@ assert.equal(result()[1].percent,100)
 sync.dailyBreakdown9111={...saved,at:'2001-11-11T00:00:00.000Z'}
 assert.equal(result()[0].closed,0)
 assert.equal(result()[0].segments[0].extra,'4 concluídos · 4 fora da rodada')
+// 9.5.0 · Cobertura adaptativa por Tier: itens em dia entram na cobertura sólida e não como pendentes.
+const adaptiveSaved=summarizeQueue9111({...queue,adaptiveFresh:{me:1,partner:0}},daily,'daily',hash)
+assert.equal(adaptiveSaved.me.fresh,1)
+sync.dailyBreakdown9111=adaptiveSaved
+const ad=result()[0]
+assert.deepEqual([ad.fresh,ad.remaining,ad.note,ad.percent],[1,0,'Cobertura em dia',88.9])
+assert.equal(ad.segments[0].title,'Cobertura · 8 de 9')
+assert.equal(ad.segments[0].extra,'3 verificados hoje · 1 em dia no ciclo · 4 fora da rodada')
+sync.dailyBreakdown9111=saved
 const crypto=require('node:crypto'),tree='a'.repeat(40),folder='b'.repeat(40)
 const blob=(path,o)=>{
  const bytes=JSON.stringify(o),size=Buffer.byteLength(bytes)

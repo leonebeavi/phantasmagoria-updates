@@ -373,6 +373,18 @@ function buildPublications({
     obs.rows = obs.rows.slice(0, 500)
   }
 
+  // Calcular itens pendentes hoje que ainda estão em dia na janela do seu Tier (para o Diagnóstico 9.5.0)
+  const groupByKey = new Map(plan.groups.map(g => [g.commerceKey, g]))
+  const adaptiveFresh = { me: 0, partner: 0 }
+  for (const item of dailyItems) {
+    const entry = dailyEntries[item.profileId]
+    if (!entry || entry.status !== 'pending') continue
+    const g = groupByKey.get(item.commerceKey)
+    if (g && !g.due && !g.inBackoff && g.lastCheckedAt) {
+      adaptiveFresh[item.profile]++
+    }
+  }
+
   const queueDaily = {
     schema: 'phantasmagoria/queue/1',
     kind: 'daily',
@@ -381,6 +393,7 @@ function buildPublications({
     updatedAt: nowIso,
     outputHash: digest([dailyOut, obs]),
     managed: true,
+    adaptiveFresh,
     profiles: dailyProfilesReport,
     entries: dailyEntries,
     ...(excludedGames.length ? { excludedGames } : {})

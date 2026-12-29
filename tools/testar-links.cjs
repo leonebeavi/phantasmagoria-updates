@@ -4,7 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const source=fs.readFileSync(process.argv[2]||'main.js','utf8')
 const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
 const {shopMenu917,curationContext900}=Function('require','module',source+'\nreturn {shopMenu917,curationContext900}')(n=>n==='obsidian'?obs:require(n),{exports:{}})
-const now=Date.now(),generatedAt=new Date(now).toISOString(),ttl=36*3600000
+const now=Date.now(),generatedAt=new Date(now).toISOString(),ttl=7*24*3600000
 const f={path:'teste.md'},m={title:'Exemplo',type:'work',format:'Livro',volume:'3',wishlist:true,isbn:'9780000000002'}
 const id='wTeste',scope={full:new Set(),include:true,rows:[{f,m}]}
 const amazon='https://www.amazon.com.br/dp/0000000000',seller=amazon+'?smid=A',other=amazon+'?smid=B'

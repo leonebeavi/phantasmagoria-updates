@@ -98,9 +98,10 @@ function normalizeApifyRow(row, actorId, expectedAsin, nowIso) {
 
   const amazonDirect = isAmazonRetailSeller(soldBy, fulfilledBy)
   const sellerKnown = Boolean(soldBy || fulfilledBy)
-  // Actors sem campo de vendedor (como siteacs) ainda trazem Buy Box Amazon BR novo;
-  // sinalizamos retailStock=true apenas quando há confirmação positiva ou Buy Box padrão da Amazon BR.
-  const retailStock = actorId.includes('siteacs') ? !preorder : (amazonDirect && !preorder)
+  // Actors sem campo de vendedor (como siteacs) só sinalizam estoque regular de varejo quando o preço
+  // é compatível com varejo normal (tem listPrice maior ou <= R$ 150), evitando falsos positivos de revenda inflada.
+  const plausibleRetailPrice = Boolean(listPriceCents && listPriceCents > priceCents) || priceCents <= 15000
+  const retailStock = actorId.includes('siteacs') ? (!preorder && plausibleRetailPrice) : (amazonDirect && !preorder)
 
   return {
     status: 'available',

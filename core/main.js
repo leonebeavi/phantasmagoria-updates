@@ -11454,7 +11454,7 @@ function precise29(old,next){
 // BEGIN TRANSPORT800
 // Camada de transporte. Só recebe a projeção pública validada pelo adaptador.
 // 9.0 · Remote buying curation. A read-only sibling of sync/ preserves older clients.
-const curationSchema900='phantasmagoria/curation/1',curationTTL900=36*60*60*1000,curationDay935=24*60*60*1000
+const curationSchema900='phantasmagoria/curation/1',curationTTL900=36*60*60*1000,curationDay935=24*60*60*1000,linksTTL950=7*24*60*60*1000
 const curationReasons900={deal:'Boa Oferta',rare:'Edição Rara',restock:'Disponível Novamente',preorder:'Pré-Venda',used:'Edição Usada',lowPrice:'Preço Vantajoso'}
 const curationProfiles900=['me','partner']
 const curationObject900=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
@@ -11535,7 +11535,7 @@ function validateLinks917(s,now=Date.now()){
 }
 function curationFresh900(s,now=Date.now()){
  const at=curationTime900(s?.generatedAt)
- return Number.isFinite(at)&&at<=now+300000&&now<at+(s.schema===curationSchema900?curationDay935:curationTTL900)
+ return Number.isFinite(at)&&at<=now+300000&&now<at+(s.schema===curationSchema900?curationDay935:s.schema==='phantasmagoria/links/1'?linksTTL950:curationTTL900)
 }
 function curationMode900(settings){const v=settings?.curation900;return typeof v==='boolean'?v:v?.me===true||v?.partner===true}
 function curationMax902(settings){const n=settings?.curationMax902;return curationMoney900(n)?n:null}
@@ -11663,7 +11663,7 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
  }
  const active=current||map.size>0
  const expires=active?Math.min(
-  curationFresh900(core.sync800?.links917,now)?curationTime900(core.sync800.links917.generatedAt)+curationTTL900:Infinity,
+  curationFresh900(core.sync800?.links917,now)?curationTime900(core.sync800.links917.generatedAt)+linksTTL950:Infinity,
   current?at+curationDay935:Infinity,rareExpiry936,
   ...[...map.values()].flatMap(r=>r.offers.map(o=>offerEnd935(r,o)))
  ):null
@@ -15286,7 +15286,7 @@ function validBreakdown9111(data,doc,kind){
  if(!data||!doc||data.kind!==kind||data.revision!==doc.sourceRevision||data.at!==doc.generatedAt||!/^[a-f0-9]{40}$/.test(data.blob))return false
  return curationProfiles900.every(p=>{
   const t=data[p],v=doc.profiles?.[p]
-  return !!t&&!!v&&t.eligible===v.eligible&&t.checked===v.checked&&Number.isSafeInteger(t.closed)&&t.closed>=0&&t.closed<=v.checked
+  return !!t&&!!v&&t.eligible===v.eligible&&t.checked===v.checked&&Number.isSafeInteger(t.closed)&&t.closed>=0&&t.closed<=v.checked&&(t.fresh===undefined||Number.isSafeInteger(t.fresh)&&t.fresh>=0&&t.fresh<=v.eligible-v.checked)
  })
 }
 // A publicação pode conter selos de ciclos anteriores, inclusive em itens pendentes.
@@ -15330,6 +15330,10 @@ function summarizeQueue9111(queue,doc,kind,blob){
  for(const p of curationProfiles900){
   const t=data[p],q=queue.profiles?.[p]
   if(!q||q.eligible!==t.eligible||q.checked!==t.checked||(q.closed??q.notFound??0)!==t.closed)return null
+  if(kind==='daily'&&curationObject900(queue.adaptiveFresh)){
+   const f=queue.adaptiveFresh[p]
+   if(Number.isSafeInteger(f)&&f>=0&&f<=t.eligible-t.checked)t.fresh=f
+  }
  }
  if(!validBreakdown9111(data,doc,kind))return null
  if(kind==='rarity')data.monthly936=monthlyBreakdown936(queue,doc,data)
@@ -15378,17 +15382,18 @@ function coverage910(core,now=Date.now()){
   const valid=profiles.every(Boolean)
   const sum=field=>profiles.reduce((total,p)=>total+p[field],0)
   const checked=valid?sum('checked'):null,eligible=valid?sum('eligible'):null
-  const remaining=eligible-checked
-  const note=!valid?'Sem dados':!eligible?'Sem itens elegíveis':!remaining?'Cobertura completa':remaining===1?'1 item pendente':remaining+' itens pendentes'
   const kind=daily?'daily':'rarity'
   const detail=sync[kind+'Breakdown9111']
   const reliable=valid&&validBreakdown9111(detail,doc,kind)
   const closed=reliable?curationProfiles900.reduce((n,p)=>n+detail[p].closed,0):0
+  const fresh=daily&&reliable?curationProfiles900.reduce((n,p)=>n+(detail[p].fresh||0),0):0
+  const remaining=valid?Math.max(0,eligible-checked-fresh):null
+  const note=!valid?'Sem dados':!eligible?'Sem itens elegíveis':!remaining?(fresh?'Cobertura em dia':'Cobertura completa'):remaining===1?'1 item pendente':remaining+' itens pendentes'
   // Uma base por perfil. A diária pode ser menor que a mensal por causa da sequência de volumes.
   const total=valid?curationProfiles900.reduce((n,p)=>n+Math.max(doc.profiles[p].eligible,sync.rarity904?.profiles?.[p]?.eligible||0,active?sync.curation900?.profiles?.[p]?.eligible||0:0),0):null
   const skipped=total-eligible,verified=checked-closed
   // A regra de sequência resolve a elegibilidade diária sem consultar o preço do volume.
-  const byRule=daily?skipped:0,covered=verified+byRule,off=closed+skipped-byRule
+  const byRule=daily?skipped:0,covered=verified+fresh+byRule,off=closed+skipped-byRule
   const percent=total?Math.min(covered<total?99.9:100,Math.round(covered*1000/total)/10):null
   const segments=[]
   const monthly=!daily&&reliable?monthlyHint936(detail,doc,now,checked,eligible,closed,remaining):null
@@ -15399,14 +15404,15 @@ function coverage910(core,now=Date.now()){
     segments.push({key,count,title,extra,...(monthly?{lines:monthly}:{})})
    }
    const label=monthly?'Classificados':reliable?'Verificados':'Concluídos'
-   const detail=verified+' '+(reliable?(verified===1?'verificado':'verificados'):(verified===1?'concluído':'concluídos'))
-   add('ok',covered,byRule?'Cobertura':label,byRule?detail+' · '+byRule+' fora da rodada':'')
+   const verifiedDetail=verified+' '+(reliable?(verified===1?'verificado':'verificados'):(verified===1?'concluído':'concluídos'))
+   const adaptiveExtra=fresh?[verified?verified+(verified===1?' verificado hoje':' verificados hoje'):'',fresh+' em dia no ciclo',byRule?byRule+' fora da rodada':''].filter(Boolean).join(' · '):''
+   add('ok',covered,fresh||byRule?'Cobertura':label,fresh?adaptiveExtra:byRule?verifiedDetail+' · '+byRule+' fora da rodada':'')
    add('pending',remaining,'Pendentes')
    if(daily)add('off',off,'Sem resultado seguro')
    else if(monthly)add('off',off,skipped?'Fora da análise':'Sem veredito',skipped?skipped+' fora da rodada':'')
    else add('off',off,'Fora da análise',[skipped?skipped+' fora da rodada':'',closed?closed+' sem resultado seguro':''].filter(Boolean).join(' · '))
   }
-  result.push({name,stamp,status,checked,eligible,note,percent,total,remaining,skipped,closed,segments})
+  result.push({name,stamp,status,checked,eligible,note,percent,total,remaining,skipped,closed,fresh,segments})
  }
  return result
 }
@@ -29060,7 +29066,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.4.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

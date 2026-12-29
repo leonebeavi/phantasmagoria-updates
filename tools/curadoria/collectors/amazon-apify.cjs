@@ -361,30 +361,23 @@ async function fetchAmazonApifyPool(groups, options = {}) {
     }
   }
 
-  // 3. Fatiar o lote e executar cada fatia na sua conta
+  // 3. Fatiar o lote e executar as contas em paralelo (reduz o tempo total pela metade)
   let offset = 0
-  for (let i = 0; i < states.length; i++) {
-    const st = states[i]
+  const slices = states.map((st, i) => {
     const count = allocations[i]
     const slice = valid.slice(offset, offset + count)
     offset += count
+    return { st, slice }
+  })
 
+  const settled = await Promise.all(slices.map(async ({ st, slice }) => {
     if (!slice.length) {
-      meta.accounts.push({
-        label: st.label,
-        requested: 0,
-        succeeded: 0,
-        unavailable: 0,
-        blocked: 0,
-        estimatedCostUsd: 0,
-        capacity: st.capacity,
-        usageSource: st.usageSource,
-        ...(st.usage ? { usedUsd: st.usage.usedUsd, maxUsd: st.usage.maxUsd, remainingUsd: st.usage.remainingUsd, cycleEndAt: st.usage.cycleEndAt } : {}),
-        ...(st.usageError ? { usageError: st.usageError } : {})
-      })
-      continue
+      return {
+        st,
+        subRes: new Map(),
+        subMeta: { requested: 0, succeeded: 0, unavailable: 0, blocked: 0, estimatedCostUsd: 0, circuitTripped: false }
+      }
     }
-
     const { results: subRes, meta: subMeta } = await fetchAmazonApifyBatch(slice, {
       ...options,
       token: st.token,
@@ -392,7 +385,10 @@ async function fetchAmazonApifyPool(groups, options = {}) {
       fetch: fetchFn,
       nowIso
     })
+    return { st, subRes, subMeta }
+  }))
 
+  for (const { st, subRes, subMeta } of settled) {
     for (const [k, v] of subRes) results.set(k, v)
     meta.requested += subMeta.requested
     meta.succeeded += subMeta.succeeded

@@ -24,7 +24,7 @@ let selected580
 const works=[],groups=[],today370=date(),scope240={},editions700=[],favorite=()=>false,taste={evaluate:x=>({score:0})}
 const recommendRows370=()=>[{x:book,score:3.1,reason:'Obras semelhantes',mode:'Comprar'}]
 const curationContext900=()=>({map:new Map()}),rarityContext904=()=>({map:new Map([toy,comic,fig].map(x=>[x.f.path,{x}]))})
-const cover=()=>{},markedTitle240=()=>{},title=x=>x.m.title,display674=()=>'',action=(host,key)=>{const b=host.createEl('button',{cls:'ph-action'});setIcon(b,key);return b},scrollKey24=x=>x,localScroll24=(r,fn)=>fn(),fits=()=>true
+const cover=()=>{},markedTitle240=()=>{},title=x=>x.m.title,display674=()=>'',action=(host,key)=>{const b=host.createEl('button',{cls:'ph-action'});setIcon(b.createSpan({cls:'ph-icon'}),key);return b},scrollKey24=x=>x,localScroll24=(r,fn)=>fn(),fits=()=>true
 `
 const checks=`
 const saved={filters630:{recommendOrder914:'Maior Preço',profiles18:{Recomendado:{Todas:{recommendBand372:'Alta',recommendOrder914:'Menor Preço'}}}},viewPrefs30:{'Recomendado|Livros':{recommendOrder914:'Menor Preço'}}}
@@ -66,7 +66,10 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
    const icon=row.querySelector('.other918'),bag=row.querySelector('.buyAction290')
    if(!icon)return !!row.querySelector('.recommendScore370')
    const a=icon.getBoundingClientRect(),b=bag.getBoundingClientRect()
-   return !row.querySelector('.recommendScore370')&&icon.dataset.icon==='shapes'&&icon.getAttribute('aria-hidden')==='true'&&
+   const styleOf=host=>getComputedStyle(host.querySelector('svg'))
+   const shape=styleOf(icon),purchase=styleOf(bag)
+   return ['width','height','strokeWidth'].every(k=>shape[k]===purchase[k])&&
+    shape.width==='15px'&&parseFloat(shape.strokeWidth)===1.6&&!row.querySelector('.recommendScore370')&&icon.dataset.icon==='shapes'&&icon.getAttribute('aria-hidden')==='true'&&
     getComputedStyle(icon).pointerEvents==='none'&&getComputedStyle(icon).color===getComputedStyle(bag).color&&
     a.bottom<=b.top&&Math.abs(a.left+a.width/2-b.left-b.width/2)<1
   })),[true,true,true,true])

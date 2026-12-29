@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.8** chega pelo atualizador da **9.1.7**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.9** chega pelo atualizador da **9.1.8**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.9 · 28/12/2026 — Ícones de Recomendado
+
+- O ícone de Outros e a sacola compartilham o tamanho de 15 px e a mesma espessura de traço.
 
 ## 9.1.8 · 28/12/2026 — Ícone de Outros
 

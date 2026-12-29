@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.6** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.7** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -47,7 +47,7 @@ Ao abrir Estatísticas, **Meu Perfil** vem selecionado. Com os dois perfis habil
 
 Em **+ → Registro Rápido**, use **Copiar Pedido**. O pedido identifica quais alterações podem seguir pelo GitHub Sync e quais dependem de importação local. Para um pacote local, use **Abrir JSON**, confira a prévia e confirme a seleção. Evite reenviar por JSON uma ficha que já chegou pelo Sync.
 
-Para resolver pendências em conjunto, use [Copiar Pedido no Diagnóstico](IMPORTAR.md#pedido-do-diagnóstico). A [referência de campos](IMPORTAR-REFERENCIA.md) detalha o formato local e a [edição em lote](IMPORTAR-REFERENCIA.md#correção-pessoal-e-edição-em-lote-280).
+Para resolver pendências em conjunto, use [Copiar Pedido no Diagnóstico](IMPORTAR.md#pedido-do-diagnóstico). Nas correções locais, você pode preencher só os dados confirmados. Para autorias e estúdios, a prévia também aceita a marca de nascimento ou fundação desconhecida. A [referência de campos](IMPORTAR-REFERENCIA.md) detalha o formato local e a [edição em lote](IMPORTAR-REFERENCIA.md#correção-pessoal-e-edição-em-lote-280).
 
 ## Situação das coleções
 

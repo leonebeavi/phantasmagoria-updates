@@ -12,7 +12,7 @@ node tools/testar-grupo.cjs --todos
 
 | Grupo | Quando usar |
 | --- | --- |
-| `sync` | Transporte Git simulado, integração, perfis, vínculos, datas, exportação, Registro Rápido e auditoria |
+| `sync` | Transporte Git simulado, integração, perfis, vínculos, datas, correções parciais, exportação, Registro Rápido e auditoria |
 | `imagens` | Pacotes locais, pedidos do Diagnóstico, otimização, recuperação e cliques |
 | `afinidade` | Cálculos, classificação, tags, filtros e guia de avaliações |
 | `curadoria` | Fila, evidências, ofertas, cobertura, retomada e links. Inclui independência das fontes, fila mensal, diagnóstico e consulta isolada da Raridade. |

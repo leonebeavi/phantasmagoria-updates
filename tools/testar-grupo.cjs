@@ -17,7 +17,7 @@ const browser = new Set([
 const groups = new Map([
   ['sync', [
     '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
-    '821-datas', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,
+    '821-datas', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,
     '821-rapido', '821-interface'
   ]],
   ['imagens', [

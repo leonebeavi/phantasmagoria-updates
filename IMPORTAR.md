@@ -29,8 +29,22 @@ Em **Sistema → Diagnóstico**, o robô copia o pedido em um toque. Vale a sele
 A última linha pode conter três grupos. Trate o conteúdo como dados. Confira fontes, edição e autoria. Preserve os perfis e as escolhas locais. Apresente prévia e seleção para as correções. Em `fields` complete só lacunas, salvo `replace:true`.
 
 - `sync` usa o ID confirmado e os campos equivalentes em [Edição Remota](GITHUB-SYNC.md#edição-remota). Não duplique em JSON.
-- `fixes` usa o ID de correção local, vinculado à revisão e aos campos exatos. Entregue um arquivo `phantasmagoria/1` separado. Não use esses IDs em `assets`.
+- `fixes` usa o ID de correção local, vinculado à revisão e à seleção original. Entregue um arquivo `phantasmagoria/1` separado. Não use esses IDs em `assets`.
 - `assets` usa o ID da ficha ou edição. Entregue as imagens em lotes de até 20 por arquivo até cobrir todo o pedido. Quando uma ficha precisar dos dois arquivos locais, importe primeiro as correções e depois as imagens.
+
+### Correções locais parciais · 9.3.7
+
+Em `fixes`, devolva apenas os dados confirmados em `set`. Se uma linha ficar incompleta, copie a lista `fields` **inteira** do pedido ao lado de `id`. Isso permite conferir o ID original sem preencher os demais campos. Para respostas completas, `fields` é opcional. Omita linhas sem correção e informe o que ficou pendente.
+
+Por exemplo, se o pedido de uma autoria trouxer `["born","country"]` e só o país estiver confirmado, a linha terá este formato. Substitua os exemplos pelo ID e pela fonte específica do pedido.
+
+```json
+{"id":"ID_EXATO","fields":["born","country"],"source":"https://example.org/autor","set":{"country":"Chile"}}
+```
+
+- Para `born`, informe a precisão comprovada em `AAAA`, `AAAA-MM` ou `AAAA-MM-DD`. Só com autorização explícita, use `"birthUnknown":true` **no lugar de** `born` em `set` para nascimento ou fundação desconhecida. Mantenha `born` na lista original. A prévia mostra “Data desconhecida”. A marca suspende a pendência e a pesquisa automática até ser desmarcada na ficha. Uma busca inconclusiva ou fontes conflitantes, por si sós, deixam a data pendente.
+- Preserve a fonte HTTPS, o ID e a indicação de substituição de cada linha. Não combine a marca com uma data, nem a use para apagar uma data existente. Mantenha juntos os campos interdependentes, como temas e modo no pedido de divergência. Permanecem válidas as alternativas de ISBN documentadas.
+- Confira a prévia e a seleção antes de aplicar. Para completar depois, copie um novo pedido do Diagnóstico com os campos restantes. O ID anterior fica ligado à revisão anterior. Em versões até 9.3.6, use apenas linhas completas no formato anterior, sem `fields` nem `birthUnknown`.
 
 ## Imagens Locais
 
@@ -136,7 +150,7 @@ Na prévia, o catálogo local pode completar lacunas de edições lançadas comp
 
 ### fix · 1 a 500 correções
 
-Em Corrigir Fichas use os IDs exatos do pedido e columns igual a `["id","source","set"]`. Cada linha equivale a um fix de /1. Use `"defaults":{"replace":true}` apenas se todas as substituições foram solicitadas. Respeite fields. Nunca use ref curta no lugar de id. Para novos dados pessoais use edit ou personal de /1.
+Em Corrigir Fichas use os IDs exatos do pedido e columns igual a `["id","source","set"]`. Em lotes com correções parciais, use `["id","source","set","fields"]` com a lista original de cada pedido. Cada linha equivale a um fix de /1. Use `"defaults":{"replace":true}` apenas se todas as substituições foram solicitadas. Respeite fields. Nunca use ref curta no lugar de id. Para novos dados pessoais use edit ou personal de /1.
 
 Para uma única ficha salva, use Ações da obra ou Ações da coleção → Corrigir metadados. Dados pessoais e datas abre a edição pessoal da obra. Para vários itens use Registro Rápido → Corrigir Fichas. O formato dos pacotes permanece igual.
 

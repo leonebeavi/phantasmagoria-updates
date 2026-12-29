@@ -18,11 +18,11 @@ function sequence(name,tags,m={}){
  return {group,volumes}
 }
 const inherited=sequence('Primeira',Array.from({length:11},()=>[]),{semanticMode:'shared',semanticIds:['a','b']})
-const explicit=sequence('Segunda',[['a','b'],['a'],['a','b']])
+const explicit=sequence('Segunda',[['a','b'],['a'],['a','b']],{semanticIds:['a']})
 const loose=Array.from({length:5},(_,i)=>entry('Avulso '+i,{semanticIds:['a']}))
-const partial=sequence('Terceira',[['c'],[],['c']])
+const partial=sequence('Terceira',[['c'],[],['c']],{collectionMode:'independent'})
 const editorial=sequence('Quarta',[['c'],['c']],{collectionMode:'independent'})
-const merged=sequence('Quinta',[['c'],['old']])
+const merged=sequence('Quinta',[['c'],['old']],{semanticIds:['old']})
 const missing=entry('Desvinculada',{collection:'Ausente.md',semanticIds:['c']})
 const snapshot=JSON.stringify({works,groups,reg})
 const mapped=api.semanticMap810(works,groups,reg)
@@ -33,12 +33,13 @@ function lookup(...ids){
 }
 assert.equal(works.filter(x=>mapped.get(x.f.path).includes('a')).length,19)
 assert.deepEqual(lookup('a'),[inherited.group,explicit.group,...loose])
-assert.deepEqual(lookup('a','b'),[inherited.group,explicit.volumes[0],explicit.volumes[2]])
+assert.deepEqual(lookup('a','b'),[inherited.group])
 assert.deepEqual(lookup('c'),[partial.volumes[0],partial.volumes[2],...editorial.volumes,merged.group,missing])
 // Período com apenas um volume consumido. A elegibilidade usa a série inteira.
 assert.deepEqual(group([inherited.volumes[8]],['a']),[inherited.group])
 assert.deepEqual(group([partial.volumes[2]],['c']),[partial.volumes[2]])
-assert.deepEqual(group([explicit.volumes[2]],['a','b']),[explicit.volumes[2]])
+assert.deepEqual(mapped.get(explicit.volumes[2].f.path),['a'])
+assert.deepEqual(group([explicit.volumes[2]],['a']),[explicit.group])
 assert.deepEqual(group([...loose,...loose],['a']),loose)
 assert.deepEqual(group([],['b']),[])
 assert.equal(JSON.stringify({works,groups,reg}),snapshot)

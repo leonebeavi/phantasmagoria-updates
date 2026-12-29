@@ -26,6 +26,8 @@ async function run(){
  const optional={id:id(q),semanticIds:['tA'],review:true}
  const first=plan([r,optional,{id:'wOld',semanticIds:['tC']}])
  assert.equal(first.items[0].linked.length,1)
+ assert(plan([{...r,semanticMode:'individual'}]).items[0].locked)
+ assert(plan([{id:id(p),semanticIds:['tA'],replace:true}]).items[0].locked)
  assert.equal(first.items[1].review,true)
  assert(first.items[2].locked)
  assert(!plan([{...r,title:'Outro título'}]).items[0].edit)
@@ -69,6 +71,18 @@ async function run(){
  const root=example('principal',{work700:'id',hub700:['a','b'],semanticIds:['tA','tB']})
  const second=example('secundária',{work700:'id',semanticIds:['tC']})
  const series=example('série',{format:'Série',semanticIds:['tC'],semanticMode:'individual',semanticParts:{s1:['tB'],s1e1:['tA']}})
+ const saga=example('Saga',{type:'collection',format:'Mangá',collectionMode:'serial',semanticMode:'individual',themeMode:'individual',semanticIds:['tA']})
+ const volumes=[example('vol1',{collection:'Saga',semanticIds:['tB']}),example('vol2',{collection:'Saga',semanticIds:['tC']})]
+ const episode={...series,m:{...series.m,collection:'Saga'}}
+ for(const mode of ['individual','shared',undefined]){
+  const group={...saga,m:{...saga.m,semanticMode:mode}}
+  const map=api.semanticMap810([...volumes,episode],[group],reg)
+  for(const row of [...volumes,episode])assert.deepEqual(map.get(row.f.path),['tA'])
+ }
+ assert.deepEqual(episode.m.semanticParts.s1,['tB'])
+ const separate=api.semanticMap810(volumes,[{...saga,m:{...saga.m,collectionMode:'independent'}}],reg)
+ assert.deepEqual(separate.get('vol1'),['tB'])
+ assert.deepEqual(separate.get('vol2'),['tC'])
  const keys=api.semanticMap810([second,root,series],[],redirect)
  assert.deepEqual(keys.get('secundária'),['tA']);assert.deepEqual(keys.get('série'),['tC','tA'])
  series.m.semanticMode='shared'

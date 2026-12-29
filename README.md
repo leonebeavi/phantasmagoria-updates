@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -12,6 +12,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.1** m
 | Instalar uma atualização ou recuperar o painel | [Atualizar](#atualizar) · [Recuperar](#recuperar) |
 | Investigar um defeito do plugin | [Manutenção](#manutenção) · [Testes](tools/README.md) |
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
+
+## Tags de coleções serializadas · 9.4.2
+
+Em **Sequência Narrativa**, edite as tags na coleção. A lista é a mesma em todas as obras, mesmo quando os temas variam. A regra vale também para sequências detectadas automaticamente. A busca, as estatísticas e a afinidade usam os vínculos da coleção.
+
+Em **Obras Independentes**, cada ficha mantém as próprias tags por padrão. Uma escolha explícita de compartilhamento continua válida nesse modo. A classificação de temporadas e episódios permanece disponível ao consultar essas partes. A atualização não apaga os registros individuais antigos.
 
 ## Descoberta por tags · 9.4.1
 

@@ -14585,9 +14585,12 @@ async function openTags814(core,file,origin){
 function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,mode}){
  const edition=!!(modal.addEdition700||m.work700&&!m.hub700)
  const isSeries=()=>work&&series(format?.value||m.format)
- const shared=(meta,members)=>sharedGroup810({g:{m:meta},mode:composition352(meta,members)})
- const inherited=()=>work&&paths222({...m,collection:group?.value||'',additionalCollections22:group?.value===m.collection?m.additionalCollections22:[]})
-  .map(path=>ctx.get(path)).find(g=>g&&shared(g.x.m,g.members))
+ const serial=()=>!work&&composition352({...m,format:format?.value||m.format,themeMode:mode.value,collectionMode:compositionMode.value},ctx.get(file?.path)?.members||[])==='serial'
+ const parent=meta=>tagParent942(paths222(meta).map(path=>{
+  const entry=ctx.get(path)
+  return entry&&{g:entry.x,mode:composition352(entry.x.m,entry.members),entry}
+ }))?.entry
+ const inherited=()=>work&&parent({...m,collection:group?.value||'',additionalCollections22:group?.value===m.collection?m.additionalCollections22:[]})
  const canonical=(ids,reg)=>[...new Set((Array.isArray(ids)?ids:[]).map(id=>{try{return canonical810(id,reg)}catch{return id}}))]
  const original={semanticIds:m.semanticIds||[],semanticMode:m.semanticMode||'',semanticParts:m.semanticParts||{}}
  let draft=null,showTab,query='',seasonKey='',episodeKey=''
@@ -14597,7 +14600,7 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
   host.empty()
   const reg=core.settings.semantic810||{},all=tagList810(reg)
   const root=edition?(modal.addEdition700?.m||core.rows().find(x=>x.m.work700===m.work700&&x.m.hub700)?.m):null
-  const g=edition?(root&&paths222(root).map(path=>ctx.get(path)).find(v=>v&&shared(v.x.m,v.members))):inherited()
+  const g=edition?(root&&parent(root)):inherited()
   const value=draft||original
   let base=canonical(g?g.x.m.semanticIds:edition?root?.semanticIds:value.semanticIds,reg)
   const parts=Object.fromEntries(Object.entries(value.semanticParts).map(([k,v])=>[k,canonical(v,reg)]))
@@ -14615,8 +14618,9 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
    return input
   }
   if(!work){
-   const auto=shared({...m,semanticMode:'',themeMode:mode.value,collectionMode:compositionMode.value},ctx.get(file?.path)?.members||[])
-   how=field(host,'Classificação',value.semanticMode,[['','Automática · '+(auto?'Compartilhada':'Individual')],['shared','Compartilhada'],['individual','Individual']])
+   const fixed=serial()
+   how=field(host,'Classificação',fixed?'shared':value.semanticMode,fixed?[['shared','Compartilhada']]:[['','Automática · Individual'],['shared','Compartilhada'],['individual','Individual']])
+   how.disabled=fixed
    how.onchange=()=>{stage();render()}
   }else if(isSeries()&&!edition){
    const seasons=seasonStats174(m).rows
@@ -14704,13 +14708,18 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
  return {open,inherited,bind:fn=>{showTab=fn;paint()},paint,read:()=>draft,restore:t=>{
   draft=t&&Array.isArray(t.semanticIds)?t:null;paint()
  },save:meta=>{
-  if(!draft||edition)return
+  if(edition)return
+  if(!draft){
+   if(!work&&compositionMode.value!==(m.collectionMode||'')&&serial()&&meta.semanticMode==='individual')meta.semanticMode='shared'
+   return
+  }
   if(!inherited()){
    if(draft.semanticIds.length)meta.semanticIds=draft.semanticIds
    else delete meta.semanticIds
   }
   if(!work||series(meta.format)){
-   if(draft.semanticMode)meta.semanticMode=draft.semanticMode
+   if(!work&&serial())meta.semanticMode='shared'
+   else if(draft.semanticMode)meta.semanticMode=draft.semanticMode
    else delete meta.semanticMode
   }
   if(work&&series(meta.format)){
@@ -15713,7 +15722,12 @@ function validateRefs810(m,registry){
 
 // O conjunto efetivo não é gravado nas edições nem nas fichas de volumes.
 function sharedGroup810(e){
- return e.g.m.semanticMode?e.g.m.semanticMode==='shared':e.mode==='serial'&&e.g.m.themeMode!=='individual'
+ // A sequência compartilha as tags mesmo com temas individuais ou um modo legado.
+ return e.mode==='serial'||e.g.m.semanticMode==='shared'
+}
+function tagParent942(entries){
+ // Priorize a sequência sobre vínculos editoriais adicionais de cadastros antigos.
+ return entries.find(e=>e?.mode==='serial')||entries.find(e=>e&&sharedGroup810(e))
 }
 function semanticMap810(works,groups,registry,{index=compositionIndex352(works,groups),includeParts=true}={}){
  const result=new Map(),hubs=new Map()
@@ -15726,9 +15740,10 @@ function semanticMap810(works,groups,registry,{index=compositionIndex352(works,g
  for(const x of works){
   const {m,f}=x
   if(m.hub700&&m.work700)hubs.set(m.work700,f.path)
-  const group=paths222(m).map(path=>index.get(path)).find(e=>e&&sharedGroup810(e))
+  const group=tagParent942(paths222(m).map(path=>index.get(path)))
   const tags=group?result.get(group.g.f.path):ids(m.semanticIds)
-  const parts=includeParts&&m.semanticMode==='individual'&&m.semanticParts?Object.values(m.semanticParts).flatMap(ids):[]
+  // Partes continuam disponíveis na temporada e no episódio, sem alterar a ficha da sequência.
+  const parts=includeParts&&group?.mode!=='serial'&&m.semanticMode==='individual'&&m.semanticParts?Object.values(m.semanticParts).flatMap(ids):[]
   result.set(f.path,[...new Set([...tags,...parts])])
  }
  for(const x of works)if(x.m.work700&&!x.m.hub700&&hubs.has(x.m.work700))result.set(x.f.path,result.get(hubs.get(x.m.work700)))
@@ -15812,6 +15827,7 @@ function planSemantic810(raw,rows,settings){
  publicRegistry810(registry)
  require800(p.rows.length||Object.keys(p.concepts||{}).length,'O pacote está vazio.')
  const index=new Map(),seen=new Set(),items=[],hubs=new Map(),members=new Map()
+ const composition=compositionIndex352(rows.filter(x=>x.table==='works'),rows.filter(x=>x.table==='collections'))
  for(const x of rows){
   const {m,f,id}=x
   if(x.table==='authors')continue
@@ -15845,6 +15861,12 @@ function planSemantic810(raw,rows,settings){
   if(x.table==='collections')item.linked=(members.get(key)||[]).map(v=>v.m.title)
   else if(m.hub700)item.linked=(hubs.get(m.work700)||[]).map(v=>[v.m.title,v.m.publisher,v.m.language].filter(Boolean).join(' · '))
   item.group=x.table==='collections'
+  if(item.group&&fields.semanticMode==='individual'&&composition.get(f.path)?.mode==='serial'){
+   item.locked='Coleções serializadas compartilham as tags';continue
+  }
+  if(!item.group&&fields.semanticIds?.length&&serialPath352(m,composition)){
+   item.locked='Classifique as tags na coleção serializada';continue
+  }
   item.format=m.format
   item.next=describe(meta)
   if(!item.group&&own800(fields,'semanticMode')&&!series(m.format)){item.locked='Modo disponível em coleções e séries';continue}
@@ -29042,7 +29064,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.4.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.4.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

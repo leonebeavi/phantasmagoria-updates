@@ -225,7 +225,9 @@ Sem vocabulário, a sincronização continua a publicar o formato 8.0.2. Ao sinc
 
 A definição, os nomes e as justificativas são metadados públicos. Reserve observações pessoais para o diário. Não inclua imagens, URLs, HTML ou credenciais. A sincronização de conjuntos de IDs combina inclusões e remoções independentes desde a última base. Os demais campos seguem a resolução de conflitos comum. Uma alteração de nome mantém o ID, e o nome anterior pode ser conservado em `aliases`.
 
-Na consulta, resolva a edição principal antes da coleção. Use os vínculos da primeira coleção compartilhada ou os da obra se a coleção for individual. O modo semântico explícito prevalece. Na ausência dele, sequências narrativas com temas compartilhados seguem a coleção. A parte individual segue episódio, temporada e série, nessa ordem. Para a visão global da série, considere a união sem repetições das tags gerais e das exceções ativas. As associações conceituais e os ancestrais não ampliam essa união.
+Na consulta, resolva a edição principal antes da coleção. Desde a 9.4.2, a primeira sequência narrativa vinculada tem prioridade para as tags da obra. Isso inclui a composição automática resolvida como `serial`, mesmo com temas individuais ou um antigo `semanticMode: "individual"`. Sem sequência, use a primeira coleção com compartilhamento explícito ou, na ausência dela, as tags da ficha.
+
+Para uma temporada ou episódio, consulte a classificação da parte, da temporada e da série, nessa ordem. Na visão geral de uma obra em sequência prevalecem somente as tags da coleção. Nas séries fora de uma sequência, a visão geral reúne as tags gerais e as exceções ativas sem repetições. Associações e ancestrais não ampliam o conjunto. Para migrar vínculos antigos, apresente prévia, respeite a seleção e mantenha uma reversão isolada. Não junte automaticamente todas as tags dos volumes.
 
 <a name="roadmap-8x"></a>
 

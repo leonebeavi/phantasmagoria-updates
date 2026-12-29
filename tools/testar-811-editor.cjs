@@ -89,6 +89,12 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
     assert.equal(await panel.count(),0)
    }
    await edit(3);await click(tabs,'Tags')
+   assert(await field('Classificação').isDisabled())
+   assert.equal(await field('Classificação').inputValue(),'shared')
+   await click(tabs,'Ficha')
+   await p.locator('.compositionRow352 select').last().selectOption('independent')
+   await click(tabs,'Tags')
+   assert(await field('Classificação').isEnabled())
    await field('Classificação').selectOption('individual')
    assert.equal((await draft()).semanticMode,'individual')
    await check()

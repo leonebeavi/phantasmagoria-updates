@@ -41,7 +41,7 @@ reg.d50.name='Exploração das fronteiras entre memória, sonho e imaginação n
 reg.z={name:'Zona de silêncio',definition:'Um espaço em que nenhum som pode ser ouvido.'}
 const work=(title,tags,meta={})=>({f:{path:'Obras/'+title+'.md',basename:title,stat:{mtime:100}},m:{type:'work',title,format:'Livro',total:200,tags:['tema/drama'],status:states[1],date:date(),semanticIds:tags,...meta}})
 const rows=[work('Caderno Azul',['a','b'],{collection:'Saga.md'}),work('Caderno Branco',['a'],{collection:'Saga.md'}),work('Caderno Cinza',['a','b']),work('Outra ficha',['c'],{partner240:true}),work('Título D',['c'],{format:'Série',seasons:{1:4,2:4},total:4,season:1})]
-const groups=[{f:{path:'Saga.md',basename:'Saga',stat:{mtime:1}},m:{title:'Saga',type:'collection',format:'Livro',collectionMode:'serial',semanticMode:'individual'}}]
+const groups=[{f:{path:'Saga.md',basename:'Saga',stat:{mtime:1}},m:{title:'Saga',type:'collection',format:'Livro',collectionMode:'serial',semanticMode:'individual',semanticIds:['a','b']}}]
 const formats=['Livro','Mangá','Filme','Série','Jogo']
 const linked=Array.from({length:43},(_,i)=>{
  const tags=Array.from({length:1+i%12},(_,j)=>'d'+((i*7+j)%156))
@@ -224,7 +224,7 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   await act(pick(modal,'Relações · 1'))
   await act(pick(modal,'Esquecimento'))
   assert.equal(await title.innerText(),'Esquecimento · 2')
-  assert.deepEqual(await linkedTitles(),['Caderno Azul','Caderno Cinza'])
+  assert.deepEqual(await linkedTitles(),['Caderno Cinza','Saga'])
   await act(pick(modal,'Voltar'))
   assert.equal(await title.locator('.tagAlias813').innerText(),'Recordação')
   assert.equal(await title.locator('.statDrillCount313').innerText().then(t=>t.trim()),'· 2')
@@ -356,7 +356,7 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   await fits(modal);await shot('frequency')
   await openWorks()
   await act(detail.locator('.index810 button').first())
-  assert.deepEqual(await linkedTitles(),['Caderno Azul','Caderno Cinza'])
+  assert.deepEqual(await linkedTitles(),['Caderno Cinza','Saga'])
   await fits(modal);await shot('connections')
   await close()
   assert.equal(await modalCount(),1)

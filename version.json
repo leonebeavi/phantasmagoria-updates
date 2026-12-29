@@ -1,6 +1,6 @@
 {
   "id": "phantasmagoria-core",
-  "version": "9.5.2",
+  "version": "9.5.3",
   "updates": {
     "1.4.1": {
       "to": "1.4.2",
@@ -1641,6 +1641,10 @@
     "9.5.1": {
       "to": "9.5.2",
       "sha256": "d618ca398d0e00ed3a2dda4b9488296993d3a6cf5ffafdd782eef3fd9daa7826"
+    },
+    "9.5.2": {
+      "to": "9.5.3",
+      "sha256": "04387bff6473c74dfb97cae2697151927f2579cb1c0bb603c1afce5dbaf52778"
     }
   }
 }

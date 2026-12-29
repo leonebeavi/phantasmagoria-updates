@@ -11671,6 +11671,10 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
 }
 const raritySchema904='phantasmagoria/rarity/1',rarityTTL904=45*24*60*60*1000
 const rarityReasons904={outOfPrint:'Fora de Catálogo',limitedAvailability:'Disponibilidade Limitada',discontinued:'Descontinuada',limitedEdition:'Edição Limitada',importScarcity:'Importação Difícil'}
+const rarityImportDomains953=new Set(['superanius.com','walmart.com','ebay.com','amazon.com','jazwarespokemon.fandom.com','kodansha.us'])
+function rarityImportSource953(raw){
+ try{const host=new URL(raw).hostname.replace(/^www\./,'');return [...rarityImportDomains953].some(d=>host===d||host.endsWith('.'+d))}catch{return false}
+}
 function validateRarity904(doc,now=Date.now()){
  const ok=v=>{if(!v)throw Error('Avaliação de raridade inválida. A última avaliação válida foi preservada.')}
  ok(curationKeys900(doc,['schema','generatedAt','sourceRevision','profiles'])&&doc.schema===raritySchema904&&/^[a-f0-9]{40}$/.test(doc.sourceRevision))
@@ -11683,7 +11687,7 @@ function validateRarity904(doc,now=Date.now()){
   for(const r of v.rows){
    ok(curationKeys900(r,['id','reason','checkedAt','sources'])&&typeof r.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(r.id)&&!['__proto__','prototype','constructor'].includes(r.id)&&!seen.has(r.id)&&Object.hasOwn(rarityReasons904,r.reason)&&Number.isFinite(curationTime900(r.checkedAt))&&curationTime900(r.checkedAt)<=at+300000&&Array.isArray(r.sources)&&r.sources.length>=1&&r.sources.length<=8)
    const urls=new Set()
-   for(const v of r.sources){ok(curationURL900(v)&&curationTrusted903(v)&&!urls.has(v));urls.add(v)}
+   for(const v of r.sources){ok(curationURL900(v)&&(curationTrusted903(v)||(r.reason==='importScarcity'&&rarityImportSource953(v)))&&!urls.has(v));urls.add(v)}
    seen.add(r.id)
   }
  }
@@ -15389,8 +15393,9 @@ function coverage910(core,now=Date.now()){
   const fresh=daily&&reliable?curationProfiles900.reduce((n,p)=>n+(detail[p].fresh||0),0):0
   const remaining=valid?Math.max(0,eligible-checked-fresh):null
   const note=!valid?'Sem dados':!eligible?'Sem itens elegíveis':!remaining?(fresh?'Cobertura em dia':'Cobertura completa'):remaining===1?'1 item pendente':remaining+' itens pendentes'
-  // Uma base por perfil. A diária pode ser menor que a mensal por causa da sequência de volumes.
-  const total=valid?curationProfiles900.reduce((n,p)=>n+Math.max(doc.profiles[p].eligible,sync.rarity904?.profiles?.[p]?.eligible||0,active?sync.curation900?.profiles?.[p]?.eligible||0:0),0):null
+  // Uma base por perfil. A diária pode ser menor que a mensal por causa da sequência de volumes;
+  // a mensal usa a própria base de itens lançados, sem somar pré-vendas futuras da diária.
+  const total=valid?(daily?curationProfiles900.reduce((n,p)=>n+Math.max(doc.profiles[p].eligible,sync.rarity904?.profiles?.[p]?.eligible||0),0):eligible):null
   const skipped=total-eligible,verified=checked-closed
   // A regra de sequência resolve a elegibilidade diária sem consultar o preço do volume.
   const byRule=daily?skipped:0,covered=verified+fresh+byRule,off=closed+skipped-byRule
@@ -29086,7 +29091,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

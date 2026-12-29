@@ -90,13 +90,17 @@ function monthlyProof(item, e, domain) {
     check(name(e.stockKey) && /^e[1-9]\d*$/.test(e.stockKey), 'identifique o estoque com uma chave local')
   }
 }
+const importRefDomains = ['superanius.com', 'walmart.com', 'ebay.com', 'amazon.com', 'jazwarespokemon.fandom.com', 'kodansha.us']
 function evidenceFor(item, d, daily) {
   check(list(d.evidence, 1, 64), 'faltam evidências individuais')
+  const allowImportRef = !daily && d.verdict === 'rare' && d.row?.reason === 'importScarcity'
   const byURL = new Map()
   for (const e of d.evidence) {
     fields(e, ['url', 'signal', 'exact'], ['official', 'sellerVerified', 'retailStock', 'goodCondition', 'monitor', 'specialPreorder', 'standardPrice',
       ...(daily ? ['steamEndsAt', 'steamEndDateBR', 'steamEndConfirmed'] : ['restriction', 'sellerKey', 'stockKey'])])
-    const ext = daily && (item.defaults.includes(e.url) || d.defaultChecks?.some(c => c?.source === e.url && e.monitor === true))
+    const host = (() => { try { return new URL(e.url).hostname.replace(/^www\./, '') } catch { return '' } })()
+    const isImportRef = allowImportRef && importRefDomains.some(dom => host === dom || host.endsWith('.' + dom))
+    const ext = isImportRef || (daily && (item.defaults.includes(e.url) || d.defaultChecks?.some(c => c?.source === e.url && e.monitor === true)))
     const domain = source(e.url, ext)
     if (!e.monitor) matchEdition(item, e.url, domain)
     check(!byURL.has(e.url) && e.exact === true &&
@@ -137,6 +141,8 @@ function scarcity(evidence, reason, all = evidence) {
   const notices = evidence.filter(e => e.official && ['outOfPrint', 'discontinued'].includes(e.signal))
   if (reason === 'outOfPrint' || reason === 'discontinued') {
     check(notices.some(e => e.signal === reason), 'motivo sem declaração oficial correspondente')
+  } else if (reason === 'importScarcity' && evidence.every(e => e.signal === 'restricted' && e.restriction === 'importOnly')) {
+    check(commercialGroups(evidence, all) >= 1, 'escassez de importação sem origem comprovada')
   } else if (reason) {
     check(commercialGroups(evidence, all) >= 2, 'escassez sem duas origens comerciais independentes')
   } else {

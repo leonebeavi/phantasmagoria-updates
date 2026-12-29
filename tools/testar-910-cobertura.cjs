@@ -14,7 +14,7 @@ const result=()=>coverage910(core,now)
 assert.equal(result()[0].stamp,'11/05/2026')
 assert.equal(result()[0].status,'Data anterior')
 assert.equal(result()[1].stamp,'12/05/2026')
-assert.deepEqual(result().map(x=>[x.checked,x.eligible,x.percent,x.note]),[[5,7,75,'2 itens pendentes'],[6,7,75,'1 item pendente']])
+assert.deepEqual(result().map(x=>[x.checked,x.eligible,x.percent,x.note]),[[5,7,75,'2 itens pendentes'],[6,7,85.7,'1 item pendente']])
 const combined=(a,b)=>coverage910({...core,sync800:{curation900:doc('curation',now,a,b)}},now)[0]
 assert.equal(combined([0,0],[0,0]).percent,null)
 assert.equal(combined([0,10],[0,1]).percent,0)

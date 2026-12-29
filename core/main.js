@@ -11845,6 +11845,14 @@ function curationShine900(host,state='curation'){
  }
  svg.appendChild(path);host.appendChild(svg)
 }
+function curationCardMark959(row,flag900,rare){
+ if(!flag900&&!rare)return
+ row.addClass('curationHighlight900')
+ const mark=row.createSpan({cls:'curationShine900'})
+ mark.dataset.rarity904=String(!flag900&&!!rare)
+ mark.setAttribute('aria-label',[flag900?'Na Curadoria':'',rare?'Difícil de Encontrar · '+rarityReasons904[rare.reason]:''].filter(Boolean).join(' · '))
+ curationShine900(mark,flag900&&rare?'both':rare?'rarity':'curation')
+}
 function curationPriceLine900(host,row){
  const offer=row.offers[0],line=host.createEl('small',{cls:'buyReason290 curationPrice900'})
  if(offer.referencePrice!==undefined)line.createEl('s',{text:curationPrice900(offer.referencePrice)})
@@ -11855,15 +11863,16 @@ function curationPriceLine900(host,row){
  line.setAttribute('title',[curationReason900(row),offer.store,offer.condition==='used'?'Usado':'Novo',curationPrice900(offer.price),offer.referencePrice!==undefined?'Referência '+curationPrice900(offer.referencePrice):'',offer.shipping!==undefined?'Frete '+curationPrice900(offer.shipping):''].filter(Boolean).join(' · '))
 }
 const curationCSS900=`
+.ph-home .resume650>div.curationHighlight900{position:relative;overflow:visible}
 .ph-home .resume650.recommend370>div.curationHighlight900{box-shadow:0 0 20px color-mix(in srgb,var(--ink650) 18%,transparent)!important}
-.ph-home .recommend370 .curationShine900{position:absolute;z-index:3;left:-12px;top:-12px;width:24px;height:24px;color:#e1b767;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 1.5px 2px #0009)}
-.ph-home .recommend370 .curationShine900 svg{width:24px;height:24px;display:block;fill:currentColor}
+.ph-home .resume650 .curationShine900{position:absolute;z-index:3;left:-12px;top:-12px;width:24px;height:24px;color:#e1b767;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 1.5px 2px #0009)}
+.ph-home .resume650 .curationShine900 svg{width:24px;height:24px;display:block;fill:currentColor}
 .ph-home.ph-home .resume650 .copy650>small.curationPrice900{display:flex!important;align-items:center!important;min-width:0;max-width:100%;gap:.5em!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.25!important}
 .ph-home.ph-home .resume650 .copy650>small.curationPrice900>s,.ph-home.ph-home .resume650 .copy650>small.curationPrice900>span{font-size:inherit!important;font-family:inherit!important;line-height:inherit!important;margin:0!important;padding:0!important;align-self:center!important}
 .ph-home .resume650 .curationPrice900 s{color:var(--text-muted)!important;font-weight:400;flex:none;text-decoration-line:line-through}
 .ph-home .resume650 .curationPrice900 .curationCurrent900{color:#71bba8!important;font-weight:600;flex:none}
 .ph-home .resume650 .curationPrice900 .curationReason900{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink650);font-weight:500}
-.ph-home .recommend370 .curationShine900[data-rarity904="true"]{color:#a98ae0}
+.ph-home .resume650 .curationShine900[data-rarity904="true"]{color:#a98ae0}
 .ph-home .recommendControls370 .curationFilter900[data-filter904="curation"]{color:#e1b767!important;border-color:#e1b767!important}
 .ph-home .recommendControls370 .curationFilter900[data-filter904="rarity"]{color:#a98ae0!important;border-color:#a98ae0!important}
 .ph-home .recommendControls370 .curationFilter900[data-filter904="both"]{color:#a98ae0!important;border-color:transparent!important;background:linear-gradient(var(--background-primary,#111),var(--background-primary,#111)) padding-box,linear-gradient(90deg,#e1b767 0%,#e1b767 40%,#a98ae0 60%,#a98ae0 100%) border-box!important}
@@ -18131,7 +18140,7 @@ const activityCard252=(out,event,owner,timeline=false)=>{
   else activityNotes252.set(event,flow)
  }
 }
-const launches121=({section291,pref,taste31,defer291,log9})=>{
+const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  const today=date(),releases=internalLaunches320(editions700,today,groups)
  if(!releases.length)return
  section291('launch',releases,releases)
@@ -18165,6 +18174,7 @@ const launches121=({section291,pref,taste31,defer291,log9})=>{
  const m=x.m,info=x.launchInfo320,sub=x.launch320
  const col=(mediaTone213(m)||kinds.work)[1]
  const row=scrollKey24(out.createDiv(),'launch',queueIdentity320(x));hoverThemes30(row,x)
+ homeRarity959(row,x)
  row.style.setProperty('--ink650',col)
  const go=row.createEl('button',{cls:'open650'})
  go.onclick=()=>open(x)
@@ -19187,13 +19197,7 @@ if(tab==='Estatísticas'){
   }
   const flag900=cur900.map.get(x.f.path)
   const rare=rare904.map.get(x.f.path)
-  if(flag900||rare){
-   row.addClass('curationHighlight900')
-   const mark=row.createSpan({cls:'curationShine900'})
-   mark.dataset.rarity904=String(!flag900&&!!rare)
-   mark.setAttribute('aria-label',[flag900?'Na Curadoria':'',rare?'Difícil de Encontrar · '+rarityReasons904[rare.reason]:''].filter(Boolean).join(' · '))
-   curationShine900(mark,flag900&&rare?'both':rare?'rarity':'curation')
-  }
+  curationCardMark959(row,flag900,rare)
   if(r.mode==='Comprar'){
    if(!Number.isFinite(r.score)){
     const other=row.createSpan({cls:'other918'})
@@ -19318,7 +19322,8 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  }
  const suggested290=new Map(home290.resume.map(r=>[r.x.f.path,r.reason]))
  const resumeRows291=[...new Map([...active,...home290.resume.map(r=>r.x)].map(x=>[x.f.path,x])).values()].filter(w=>w.f.path!==focus?.f.path)
- const cur900=curationContext900(this,scope240,editions700)
+ const cur900=curationContext900(this,scope240,editions700),rare959=rarityContext904(this,scope240,editions700)
+ const homeRarity959=(row,x)=>curationCardMark959(row,null,rare959.map.get(x.f.path))
  const buyRows291=cur900.active?[...cur900.map.values()].map(r=>r.x):home290.buy.map(r=>r.x),reason291=new Map(home290.buy.map(r=>[r.x.f.path,r.reason]))
  const prefs291=Object.fromEntries(homeKinds291.map(k=>[k,queuePrefs291(this.settings,k)]))
  const rotation325=buyRotation325(this.settings,today325),next=queueVisible291(resumeRows291,prefs291.resume,taste31),recommended31=cur900.active?[]:curatedBuys31(home290.buy,prefs291.buy,taste31,18,rotation325),paired325=pairedBuys324(recommended31,prefs291.buy.bands),buyNext291=cur900.active?curationOrder900(cur900,prefs291.buy,taste31,home290.buy).map(r=>r.x):paired325.map(r=>r.x)
@@ -19326,7 +19331,7 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  activityStyle252()
  const redraw291=()=>{if(this.panels.has(p)&&p.tab==='Início'&&!p.path)redraw();for(const other of this.panels)if(other!==p&&other.tab==='Início')this.queue24(other)}
  const tomorrow2120=new Date();tomorrow2120.setHours(24,0,0,0)
- const expiry291=[+tomorrow2120,...(cur900.expires?[cur900.expires]:[]),...homeKinds291.flatMap(k=>prefs291[k].deferred).filter(x=>x.until!==null).map(x=>x.until)]
+ const expiry291=[+tomorrow2120,...(cur900.expires?[cur900.expires]:[]),...(rare959.expires?[rare959.expires]:[]),...homeKinds291.flatMap(k=>prefs291[k].deferred).filter(x=>x.until!==null).map(x=>x.until)]
  if(expiry291.length)p.homeTimer291=setTimeout(()=>{if(this.panels.has(p)&&p.tab==='Início'&&!p.path)this.queue24(p)},Math.min(2147483000,Math.max(50,Math.min(...expiry291)-Date.now()+50)))
  const section291=(kind,rows,available)=>{
   const pref=prefs291[kind],name=kind==='buy'&&cur900.active?'Curadoria':homeLabels291[kind],h=section3(root,name)
@@ -19360,6 +19365,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
  homeQueue292(root,dest,next,x=>{
  const r=gray160(scrollKey24(dest.createDiv(),'resume',x.f.path),x),m=x.m,nextEp=nextEpisode200(m),sr=nextEp&&seasonStats174(m).rows.find(a=>a.id===nextEp.sn),pr=sr?{n:sr.n,t:sr.available,u:'Episódios',season:sr.id}:progress(m),col=platinumPending920(m)?tone(states[0]):(mediaTone213(m)||kinds.work)[1]
  r.style.setProperty('--ink650',col)
+ homeRarity959(r,x)
  const go=r.createEl('button',{cls:'open650'})
  go.onclick=()=>open(x)
  cover(go.createDiv(),x)
@@ -19389,6 +19395,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const reason=reason291.get(x.f.path)
    const m=x.m,c=cardColor911(m)
    const row=scrollKey24(buy.createDiv(),'buy',x.f.path);hoverThemes30(row,x)
+   homeRarity959(row,x)
    row.style.setProperty('--ink650',c)
    const go=row.createEl('button',{cls:'open650'})
    go.onclick=()=>open(x)
@@ -19410,7 +19417,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
   if(!cur900.active&&recordBuyRotation325(this.settings,rotation325.day,paired325))void this.save()
  }
 const launchStart2121=root.childElementCount
-try{launches121({section291,taste31,pref:prefs291.launch,defer291,log9})}
+try{launches121({section291,taste31,pref:prefs291.launch,defer291,log9,homeRarity959})}
 catch(err){
  // Descarte apenas o painel parcial; uma falha não interrompe o restante do Início.
  while(root.childElementCount>launchStart2121)root.lastElementChild.remove()
@@ -29209,7 +29216,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

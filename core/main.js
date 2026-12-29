@@ -9513,6 +9513,7 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  const d=new Modal(core.app),c=d.contentEl
  utility618(d)
  d.modalEl.addClass('oracleModal206');c.addClass('oracleBody206')
+ if(queue291?.kind==='buy')d.modalEl.addClass('buyModal931')
  d.titleEl.setText(queue291?'Filtros · '+homeLabels291[queue291.kind]:'Filtros do Oráculo')
  const selected=new Set(oracleSelection206(queue291?queue291.media:core.settings.oracleMedia206))
  const kind=queue291?.kind
@@ -9521,6 +9522,7 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  const options=Object.keys(oracleTypes206).filter(k=>present.has(k)||selected.has(k))
  c.createEl('style',{text:`
  .modal.oracleModal206{width:min(424px,calc(100vw - 24px))!important;max-height:calc(100dvh - 28px);overflow-y:auto}
+ .modal.oracleModal206.buyModal931{width:min(484px,calc(100vw - 24px))!important}
  .oracleBody206{container-type:inline-size}
  .oracleBody206 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
  .oracleBody206 .oracleOptions206{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-block:12px}
@@ -9536,15 +9538,21 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  .oracleBody206 .oracleHint206,.oracleBody206 .oracleFoot206 small{color:var(--text-muted);font-size:12px}
  .oracleBody206 .bands582{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 15px}
  .oracleBody206 .bands582.buyBands931{grid-template-columns:repeat(5,auto)}
- .oracleBody206 .bands582 button.pd-control{min-width:0!important;width:100%;padding:5px 2px!important;min-height:35px!important}
+ .oracleBody206 .bands582 button.pd-control{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:0!important;width:100%;box-sizing:border-box;padding:5px 9px!important;min-height:35px!important;white-space:nowrap!important}
  .oracleBody206 .bands582 button.pd-control[aria-pressed=true]{color:var(--tone618)!important;border-color:var(--tone618)!important;background:color-mix(in srgb,var(--tone618) 11%,transparent)!important}
- .oracleBody206 .bands582 button:before{content:'';display:inline-block;background:var(--tone618);width:5px;height:5px;border-radius:50%;margin:0 4px 2px 0}
+ .oracleBody206 .bands582 button:before{content:'';display:inline-block;background:var(--tone618);width:5px;height:5px;flex:0 0 5px;border-radius:50%;margin:0}
  .oracleBody206 .divider582{display:flex;align-items:center;gap:9px;color:var(--text-muted);font-size:12px}
  .oracleBody206 .divider582:after{content:'';height:1px;flex:1;background:var(--background-modifier-border)}
  .oracleBody206 .divider582 button.pd-control{order:1;padding:2px 9px!important;min-height:26px!important;font-size:11px!important}
- @container(max-width:354px){.oracleBody206 .bands582{grid-template-columns:repeat(2,minmax(0,1fr))}}
- @container(max-width:379px){
+ @container(max-width:380px){.oracleBody206 .bands582{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @container(max-width:430px){
+  .oracleBody206 .bands582.buyBands931{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .oracleBody206 .buyBands931 button{grid-column:span 2}
+  .oracleBody206 .buyBands931 button:nth-child(n+4){grid-column:span 3}
+ }
+ @container(max-width:340px){
   .oracleBody206 .bands582.buyBands931{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .oracleBody206 .buyBands931 button:nth-child(n){grid-column:auto}
   .oracleBody206 .buyBands931 button:last-child{grid-column:1/-1}
  }
  @container(max-width:304px){.oracleBody206.ph-util618 .oracleOptions206 button.pd-control{padding-inline:5px!important;gap:3px;font-size:12px!important;grid-template-columns:16px minmax(0,1fr) 15px}}
@@ -29089,7 +29097,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

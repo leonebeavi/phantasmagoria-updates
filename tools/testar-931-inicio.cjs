@@ -62,6 +62,7 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    for(const width of [1024,768,436,415,390,320]){
     await page.setViewportSize({width,height:850})
     assert(await bands.evaluateAll(bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1 && b.getBoundingClientRect().right<=innerWidth)),String(width))
+    assert(await bands.evaluateAll(bs=>bs.every(b=>{const s=getComputedStyle(b),dot=getComputedStyle(b,'::before');return parseFloat(s.paddingLeft)>=9&&parseFloat(s.paddingRight)>=9&&parseFloat(s.gap)>=6&&dot.width==='5px'&&dot.flexShrink==='0'})), 'Espaçamento interno '+width)
    }
    await click('Sem Afinidade')
    assert.equal(await modal.locator('[role=status]').textContent(),'3 recomendações')

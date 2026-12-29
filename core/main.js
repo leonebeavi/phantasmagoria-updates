@@ -21437,8 +21437,20 @@ async function crop(app,blob,info,done){
  const W=800
  let H=unitArt270(shape)?800:1120
  const canvas=root.createEl('canvas');canvas.width=W;canvas.height=H
- const ctx=canvas.getContext('2d'),w=im.naturalWidth,h=im.naturalHeight
+ const ctx=canvas.getContext('2d'),originalW=im.naturalWidth,originalH=im.naturalHeight
+ let turns=0,w=originalW,h=originalH
+ function drawOriented(target,left,top,width,height){
+  if(!turns){target.drawImage(im,left,top,width,height);return}
+  target.save()
+  target.translate(left+width/2,top+height/2)
+  target.rotate(turns*Math.PI/2)
+  const iw=turns%2?height:width,ih=turns%2?width:height
+  target.drawImage(im,-iw/2,-ih/2,iw,ih)
+  target.restore()
+ }
  const shapeBar=root.createDiv({cls:'cropChoices270 cropShapes270'}),modeBar=root.createDiv({cls:'cropChoices270'})
+ const rotateBar=root.createDiv({cls:'cropChoices270'})
+ rotateBar.setAttribute('role','group');rotateBar.setAttribute('aria-label','Rotação da imagem')
  const controls=root.createDiv({cls:'cropControls270'})
  function slider(name,min,max,val){
   const label=controls.createEl('label',{text:name}),input=label.createEl('input')
@@ -21457,7 +21469,7 @@ async function crop(app,blob,info,done){
   if(r!==cachedRadius){
    const c=backdrop.getContext('2d'),s=1.1*Math.max(bw/w,bh/h)
    c.fillStyle='#14121a';c.fillRect(0,0,bw,bh)
-   c.imageSmoothingQuality='high';c.drawImage(im,(bw-w*s)/2,(bh-h*s)/2,w*s,h*s)
+   c.imageSmoothingQuality='high';drawOriented(c,(bw-w*s)/2,(bh-h*s)/2,w*s,h*s)
    const image=c.getImageData(0,0,bw,bh),pixels=image.data,tmp=new Uint8ClampedArray(pixels.length)
    function pass(src,dst,length,lines,step,stride){
     for(let line=0;line<lines;line++)for(let channel=0;channel<4;channel++){
@@ -21488,7 +21500,7 @@ async function crop(app,blob,info,done){
   const [a,b]=sizes(),left=(W-a)*+x.value/100,top=(H-b)*+y.value/100
   ctx.clearRect(0,0,W,H);if(info.portrait){ctx.fillStyle='#100f0f';ctx.fillRect(0,0,W,H)}ctx.imageSmoothingQuality='high'
   if(soft)softBackground()
-  ctx.drawImage(im,left,top,a,b)
+  drawOriented(ctx,left,top,a,b)
  }
  let drag
  canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,+x.value,+y.value]}
@@ -21497,6 +21509,14 @@ async function crop(app,blob,info,done){
   if(Math.abs(W-a)>1)x.value=drag[2]+(e.clientX-drag[0])*100*s/(W-a)
   if(Math.abs(H-b)>1)y.value=drag[3]+(e.clientY-drag[1])*100*s/(H-b)
   paint()}
+ function rotate(delta){
+  turns=(turns+delta+4)%4;w=turns%2?originalH:originalW;h=turns%2?originalW:originalH
+  const oldX=+x.value,oldY=+y.value
+  x.value=delta>0?100-oldY:oldY;y.value=delta>0?oldX:100-oldX
+  cachedRadius=0;paint()
+ }
+ button(rotateBar,'↶ Girar 90°',()=>rotate(-1)).setAttribute('aria-label','Girar 90° à esquerda')
+ button(rotateBar,'↷ Girar 90°',()=>rotate(1)).setAttribute('aria-label','Girar 90° à direita')
  function reset(){zoom.min=soft?70:clear?50:100;zoom.value=100;x.value=y.value=50;mark();paint()}
  function chooseShape(key){
   shape=artShape270(key);H=unitArt270(shape)?800:1120
@@ -29066,7 +29086,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

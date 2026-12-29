@@ -13,6 +13,8 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.3** m
 | Investigar um defeito do plugin | [Manutenção](#manutenção) · [Testes](tools/README.md) |
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
+O ajuste de capas, retratos e logotipos permite girar a imagem em passos de 90° para ambos os lados, mantendo zoom, enquadramento e prévia. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
 ## Editor do Diário · 9.4.3
 
 Pensamento e Ideia usam a largura útil do modal, com título opcional e texto alinhados à esquerda. O contador permanece discreto; os botões de negrito e itálico foram removidos, conservando os atalhos Ctrl/Cmd+B e Ctrl/Cmd+I.

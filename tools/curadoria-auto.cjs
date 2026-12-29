@@ -20,12 +20,13 @@ const { buildPublications } = require('./curadoria/publish.cjs')
 
 function parseArgs(argv) {
   const cmd = argv[0] || 'status'
-  const opts = { dir: '.', mode: 'daily', budget: 125, pubBudget: 50, limit: 25, dryRun: false, force: false, skipPublishers: false, summaryFile: null }
+  const opts = { dir: '.', mode: 'daily', budget: 125, pubBudget: 0, limit: 25, dryRun: false, force: false, skipPublishers: true, summaryFile: null }
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dry-run') opts.dryRun = true
     else if (a === '--force') opts.force = true
     else if (a === '--skip-publishers') opts.skipPublishers = true
+    else if (a === '--with-publishers') opts.skipPublishers = false
     else if (a === '--dir') opts.dir = argv[++i]
     else if (a === '--mode') opts.mode = argv[++i]
     else if (a === '--budget') opts.budget = Math.max(0, Number(argv[++i] || 0))

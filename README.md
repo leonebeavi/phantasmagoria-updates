@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **9.2.4** chega pelo atualizador da **9.2.3**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.2.5** chega pelo atualizador da **9.2.4**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.2.5 · 28/12/2026 — Cobertura da Curadoria
+
+O amarelo inclui os volumes fora da rodada por regra de sequência. A dica distingue os itens verificados dos volumes fora da rodada. Só os casos sem resultado seguro ficam na faixa cinza da Curadoria. A Raridade mantém o cálculo anterior.
 
 ## 9.2.4 · 28/12/2026 — Cliques em imagens
 

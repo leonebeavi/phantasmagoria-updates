@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.2.4
+# Phantasmagoria · 9.2.5
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -28,7 +28,7 @@ Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#
 
 - Jogos e ordem das coleções (9.2.0) — campanha concluída e meta de platina são independentes. Teste de regressão com Chromium e Playwright em `node tools/testar-920-jogos.cjs main.js phantasmagoria.css`.
 
-- Ao alterar o Diagnóstico de Curadoria e Raridade, rode `tools/testar-910-cobertura.cjs` e `tools/testar-barras.cjs` com o núcleo instalado. Separe conclusão da fila e proporção verificada da wishlist. Use `quiet657` nos cartões e faixas para preservar a identificação acessível e evitar dicas nativas duplicadas.
+- Ao alterar o Diagnóstico de Curadoria e Raridade, rode `tools/testar-910-cobertura.cjs` e `tools/testar-barras.cjs` com o núcleo instalado. Separe conclusão da fila, itens verificados e volumes fora da rodada. Na Curadoria, some estes últimos à cobertura amarela e discrimine-os na dica. Use `quiet657` nos cartões e faixas para preservar a identificação acessível e evitar dicas nativas duplicadas.
 
 - Separe mudanças do plugin de operações de catálogo. Preserve o fluxo do atualizador, as preferências, o visual e o uso por toque. Reutilize o Diagnóstico, a prévia, a seleção e a reversão.
 - Use `panelImage` para imagens do painel. Mantenha o clique e o toque no controle que contém a imagem, inclusive na página da obra. Confira com `node tools/testar-cliques-imagens.cjs main.js phantasmagoria.css`.

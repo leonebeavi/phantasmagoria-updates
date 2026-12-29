@@ -30,15 +30,15 @@ async function render(page){
    await render(page)
    const tip=page.locator('.tip9111:not([hidden])')
    const cards=page.locator('.check912')
-   assert.deepEqual(await page.locator('.percent912').allTextContents(),['60%','80%'])
+   assert.deepEqual(await page.locator('.percent912').allTextContents(),['90%','80%'])
    assert.doesNotMatch(await cards.first().innerText(),/ de 100|70\s*\/|analisados/)
    assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
    // No Obsidian um aria-label em qualquer ancestral vira outra dica no hover.
    const native=page.locator('.coverage910:is([title],[aria-label]),.coverage910 :is([title],[aria-label])')
    assert.equal(await native.count(),0)
    assert.equal(await page.getByRole('group',{name:'Cobertura da wishlist',exact:true}).count(),1)
-   assert.equal(await page.getByRole('group',{name:/^Curadoria · .*60%/}).count(),1)
-   assert.equal(await page.getByRole('img',{name:/Curadoria · Fora da análise · 40 de 100/}).count(),1)
+   assert.equal(await page.getByRole('group',{name:/^Curadoria · .*90%/}).count(),1)
+   assert.equal(await page.getByRole('img',{name:/Curadoria · Cobertura · 90 de 100 · 60 verificados · 30 fora da rodada/}).count(),1)
    for(const selector of ['.label912','.line912 small','.percent912']){
     for(const node of await page.locator(selector).all()){
      await (touch?node.tap():node.hover())
@@ -46,14 +46,15 @@ async function render(page){
     }
    }
    if(process.env.BAR_PREVIEW)await page.screenshot({path:'bars'+width+'.png'})
-   for(const [i,key,count] of [[0,'ok',60],[0,'off',40],[1,'ok',80],[1,'off',20]]){
+   for(const [i,key,count] of [[0,'ok',90],[0,'off',10],[1,'ok',80],[1,'off',20]]){
     const part=cards.nth(i).locator('[data-key='+key+']')
     await (touch?part.tap():part.hover())
     assert.equal(await native.count(),0)
     assert.equal(await tip.count(),1)
     assert.ok((await tip.innerText()).includes(count+' de 100'))
-    if(i===0&&key==='off'){
-     assert.match(await tip.innerText(),/30 fora da rodada.*10 sem resultado seguro/)
+    if(i===0&&key==='off')assert.equal(await tip.innerText(),'Sem resultado seguro · 10 de 100')
+    if(i===0&&key==='ok'){
+     assert.match(await tip.innerText(),/60 verificados · 30 fora da rodada/)
      if(process.env.BAR_PREVIEW)await page.screenshot({path:'tip'+width+'.png'})
     }
     let bounds=await tip.boundingBox()

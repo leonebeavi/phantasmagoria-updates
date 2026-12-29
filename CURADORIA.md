@@ -1,4 +1,4 @@
-# Phantasmagoria 9.1.11 · Curadoria Inteligente e Raridade
+# Phantasmagoria 9.2.5 · Curadoria Inteligente e Raridade
 
 ## Consulta de situação
 
@@ -25,11 +25,11 @@ O objetivo de cada ciclo é concluir a pesquisa de 100% dos itens elegíveis. Co
 
 ## Cobertura no Diagnóstico
 
-As duas barras usam a mesma base da wishlist. A porcentagem e a faixa amarela ou violeta mostram os itens verificados. O cinza reúne os itens fora da rodada e os casos encerrados sem resultado seguro. As listras indicam pendências. Passe o cursor, toque ou use Tab em cada faixa para consultar a quantidade e o total.
+As duas barras usam a mesma base da wishlist. A base soma, para cada perfil, o maior número de elegíveis entre as filas exibidas. Passe o cursor, toque ou use Tab em uma faixa para ver a quantidade e o total.
 
-A base comum soma, para cada perfil, o maior número de elegíveis entre as filas exibidas. A diferença entre essa base e os elegíveis de cada rodada entra no cinza. Dos concluídos, retire da cor apenas os casos `notFound` com encerramento válido. Pendentes, bloqueados e inconclusivos continuam em aberto. O percentual usa uma casa decimal, sem arredondar rodadas parciais para 100%. Os campos de conclusão do motor continuam independentes dessa visualização.
+Na Curadoria, a cobertura amarela soma os itens verificados e os volumes fora da rodada por regra de sequência. O detalhe em cinza separa as duas quantidades. A diferença de elegibilidade entra apenas na visualização. Não registre pesquisa de preço nem altere a fila por esse motivo. A faixa cinza contém apenas casos encerrados sem resultado seguro. Na Raridade, o violeta continua indicando os itens verificados.
 
-Nos lotes antigos ou sem uma fila compatível, o detalhe colorido informa “Concluídos” e o cinza inclui apenas a diferença de elegibilidade conhecida. O plugin não presume uma quantidade de casos sem resultado. Falhas no resumo não invalidam as ofertas.
+As listras indicam pendências, bloqueios e casos inconclusivos em aberto. Só desconte dos concluídos os casos `notFound` com encerramento válido. O percentual usa até uma casa decimal e não arredonda uma cobertura parcial para 100%. Sem uma fila compatível, use “Concluídos” no detalhe sem presumir quantos casos foram encerrados sem resultado. Falhas no resumo não invalidam as ofertas.
 
 ## Destinos de compra
 

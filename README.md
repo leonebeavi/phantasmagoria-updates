@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.7** chega pelo atualizador da **9.1.6**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.8** chega pelo atualizador da **9.1.7**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.8 · 28/12/2026 — Ícone de Outros
+
+- Em Recomendado, os cards de compra sem selo de afinidade exibem o ícone de Outros na cor do card, centralizado acima da sacola.
 
 ## 9.1.7 · 28/12/2026 — Guia de Estrelinhas
 

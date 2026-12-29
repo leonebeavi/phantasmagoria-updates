@@ -9689,6 +9689,7 @@ function watchThemeHold443(root,signal){
  const find=target=>{
   if(!target?.closest||target.closest(action))return null
   let source=target.closest(selector)
+  if(source?.matches('.regularPrice957')&&root.contains(source))return {anchor:source,source}
   const card=target.closest('.ph-card,.ph-tile,.p9-group,.resume650>div,.ratingExample447,.p11-feature')
   if(card&&root.contains(card)){
    if(!source||!card.contains(source))source=card.matches(selector)?card:card.querySelector(selector)
@@ -10061,13 +10062,14 @@ function steamProduct917(url){
   return u.hostname==='store.steampowered.com'?steamId202(u.pathname.match(/^\/app\/(\d+)(?:\/[^/]*)?\/?$/i)?.[1]):''
  }catch{return ''}
 }
+const storeNames917={'amazon.com.br':'Amazon BR','mercadolivre.com.br':'Mercado Livre','shopee.com.br':'Shopee','estantevirtual.com.br':'Estante Virtual',steam:'Steam'}
 function destinations917(core,profile,id,m,now=Date.now()){
  const doc=core.sync800?.links917,items=new Map()
  if(!id||doc?.schema!=='phantasmagoria/links/1'||!curationFresh900(doc,now))return items
  const group=doc.profiles?.[profile]
  const links=group&&Object.hasOwn(group,id)&&group[id]
  if(!Array.isArray(links))return items
- const names={'amazon.com.br':'Amazon BR','mercadolivre.com.br':'Mercado Livre','shopee.com.br':'Shopee','estantevirtual.com.br':'Estante Virtual',steam:'Steam'}
+ const names=storeNames917
  const app=steamId202(m.steamAppId)||urls639(m).map(steamProduct917).find(Boolean)
  const recorded=asin571(m.asin)
  const isbn=isbnBR(m.isbn)
@@ -11736,6 +11738,98 @@ function curationOrder900(ctx,prefs,taste,plan){
 }
 function curationReason900(row){return row.reason==='lowPrice'&&row.offers?.[0]?.referencePrice===undefined?'Menor Preço':curationReasons900[row.reason]||'Curadoria'}
 function curationPrice900(value){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value/100)}
+
+// Preços observados são informativos. Não entram nas ofertas, filtros ou pontuações.
+function productKey957(url){
+ if(!curationURL900(url))return ''
+ const store=store915(url)
+ if(!store)return ''
+ const u=new URL(url)
+ if(u.pathname==='/'||search571(u))return ''
+ if(store==='steam'){
+  const app=steamProduct917(url)
+  return app?'steam:'+app:''
+ }
+ const asin=amazon571(u)
+ return asin?'asin:'+asin:'url:'+curationShopKey903(url)
+}
+function observations957(raw,now=Date.now()){
+ const object=v=>v&&typeof v==='object'&&!Array.isArray(v)
+ if(!object(raw))return null
+ const checks={me:new Map(),partner:new Map()},items=new Map()
+ function record(map,id,url,checkedAt,available,price,condition){
+  const at=curationTime900(checkedAt)
+  if(typeof available!=='boolean'||!Number.isFinite(at)||at>now+300000)return
+  if(new Date(at).toISOString().slice(0,19)!==checkedAt.slice(0,19))return
+  if(available&&(!Number.isSafeInteger(price)||price<=0))return
+  const key=productKey957(url)
+  if(!key)return
+  if(map===items){
+   if(/^(asin|steam):/i.test(id)&&id.toLowerCase()!==key.toLowerCase())return
+   id=key
+  }
+  const prev=map.get(id)
+  if(prev&&(prev.at>at||prev.at===at&&prev.available))return
+  map.set(id,{url,checkedAt,at,available,price:available?price:null,used:condition==='used'})
+ }
+ for(const profile of curationProfiles900){
+  const group=raw.defaultChecks?.[profile]
+  if(!object(group))continue
+  for(const [id,rows] of Object.entries(group)){
+   if(!Array.isArray(rows))continue
+   for(const r of rows){
+    if(r?.status!=='available'&&r?.status!=='unavailable')continue
+    record(checks[profile],id,r.url,r.checkedAt,r.status==='available',r.price,r.condition)
+   }
+  }
+ }
+ const history=raw.adaptive?.items
+ if(object(history))for(const [key,r] of Object.entries(history)){
+  if(object(r))record(items,key,r.lastUrl,r.lastCheckedAt,r.lastAvailable,r.lastPrice,r.lastCondition)
+ }
+ return checks.me.size||checks.partner.size||items.size?{checks,items}:null
+}
+function regularPrice957(index,profile,id,m,links=()=>[]){
+ if(!index||!id||!curationProfiles900.includes(profile))return null
+ // Uma indisponibilidade confirmada também tem precedência sobre o histórico.
+ const direct=index.checks[profile].get(id)
+ if(direct)return direct.available&&allowed915(m,direct.url)?direct:null
+ let hit=null
+ if(index.items.size){
+  const keys=new Set(),asin=asin571(m.asin),app=steamId202(m.steamAppId)
+  if(asin)keys.add('asin:'+asin)
+  if(app)keys.add('steam:'+app)
+  for(const url of [...urls639(m),m.url,...links()]){
+   const key=productKey957(url)
+   if(!key)continue
+   if(asin&&key.startsWith('asin:')&&key!=='asin:'+asin)continue
+   if(app&&key.startsWith('steam:')&&key!=='steam:'+app)continue
+   keys.add(key)
+  }
+  for(const key of keys){
+   const row=index.items.get(key)
+   if(!row||!allowed915(m,row.url))continue
+   if(!hit||row.at>hit.at||row.at===hit.at&&row.available&&!hit.available)hit=row
+  }
+ }
+ return hit?.available?hit:null
+}
+function regularPriceLine957(host,core,scope,x,detail=false){
+ const sync=core.sync800,index=sync?.observations957?.index,m=x.m
+ if(!index||!curationMode900(core.settings)||!wish25(m)||m.owned||m.phExample161)return
+ const profile=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,m,core.settings)
+ if(!id||sync.curation900?.profiles[profile]?.rows.some(r=>r.id===id))return
+ const links=()=>[...destinations917(core,profile,id,m).values()].map(o=>o.url)
+ const row=regularPrice957(index,profile,id,m,links)
+ if(!row)return
+ const store=store915(row.url),name=store==='amazon.com.br'?'Amazon':storeNames917[store]
+ const text=curationPrice900(row.price)+' · '+name+(row.used?' · Usado':'')
+ const tip='Verificado em '+new Date(row.at).toLocaleDateString('pt-BR')
+ const line=host.createEl('small',{cls:detail?'regularPrice957 detail957':'regularPrice957',text})
+ line.setAttribute('data-theme-tip443',tip)
+ line.setAttribute('data-theme-tip-kind902','title')
+ quiet657(line,text+' · '+tip)
+}
 const shinePath900='M12 1 C14.7 1 14.2 6.4 16.2 8.1 C18 9.9 23 9.3 23 12 C23 14.7 18 14.1 16.2 15.9 C14.2 17.6 14.7 23 12 23 C9.3 23 9.8 17.6 7.8 15.9 C6 14.1 1 14.7 1 12 C1 9.3 6 9.9 7.8 8.1 C9.8 6.4 9.3 1 12 1Z'
 let shineId904=0
 function curationShine900(host,state='curation'){
@@ -11785,7 +11879,7 @@ const curationCSS900=`
 }
 `
 function redrawCuration900(core){
- for(const p of core.panels||[])if(['Início','Recomendado'].includes(p.tab)&&!p.path)core.queue24(p)
+ for(const p of core.panels||[])if(p.path?p.pricePage957:['Início','Recomendado'].includes(p.tab))core.queue24(p)
 }
 
 const GitHub800 = (()=>{
@@ -12001,6 +12095,20 @@ const GitHub800 = (()=>{
    guard(folder.type==='tree'&&folder.mode==='040000')
    const sub=await this.#call('/git/trees/'+sha(folder.sha))
    guard(sub?.sha===folder.sha&&sub.truncated===false&&Array.isArray(sub.tree))
+   // A mesma árvore da seleção diária, mesmo quando ainda não há daily.json.
+   if(kind==='daily'&&progress)try{
+    const file=sub.tree.find(f=>f.path==='observations.json')
+    if(file?.type==='blob'&&file.mode==='100644'&&Number.isSafeInteger(file.size)&&file.size>0){
+     contentLimit(file.size)
+     const blob=sha(file.sha)
+     if(progress.prices?.blob===blob)progress.observations=progress.prices
+     else{
+      const raw=await this.#call('/git/blobs/'+blob,'GET',undefined,true)
+      await verifyBlob({sha:blob,size:file.size},raw)
+      progress.observations={blob,index:observations957(JSON.parse(raw.replace(/^\uFEFF/,'')))}
+     }
+    }
+   }catch{} // Histórico opcional: uma falha não invalida os destaques.
    const f=sub.tree.find(f=>f.path===kind+'.json')
    if(!f)return null
    guard(f.type==='blob'&&f.mode==='100644'&&Number.isSafeInteger(f.size)&&f.size>0)
@@ -13301,11 +13409,16 @@ class Sync800{
  async refreshCuration900(api,tree){
   if(!curationMode900(this.core.settings)||this.curationTree900===tree)return
   try{
-   const progress={previous:this.dailyBreakdown9111}
+   const progress={previous:this.dailyBreakdown9111,prices:this.observations957}
    const parsed=await api.readCuration900(tree,'daily',progress)
-   if(JSON.stringify(parsed)!==JSON.stringify(this.curation900)){
+   const changed=JSON.stringify(parsed)!==JSON.stringify(this.curation900)
+   if(changed){
     await verified140(this.ad,this.path('curadoria900'),parsed===null?null:JSON.stringify(parsed))
-    this.curation900=parsed;redrawCuration900(this.core)
+    this.curation900=parsed
+   }
+   if(changed||this.observations957!==progress.observations){
+    this.observations957=progress.observations
+    redrawCuration900(this.core)
    }
    await rememberBreakdown9111(this,'daily',progress.next)
    this.curationTree900=tree;this.curationError900=false
@@ -18717,10 +18830,12 @@ release123(credits,m)
   quiet657(scoreHost.parentElement,'Avaliar temporadas'+(scored230?' · Média '+String(+scored230.toFixed(2)).replace('.',',')+' de 5':''))
  }else if(scored230)stars(scoreHost,m.rating)
 
- if(wish25(m)){
+ p.pricePage957=wish25(m)
+ if(p.pricePage957){
  const val=field(meta,'Acervo','Wishlist',R,e=>menu639(e.currentTarget,this,f,m),'shopping-bag')
  val.parentElement.setAttribute('aria-haspopup','menu')
  quiet657(val.parentElement,'Comprar ou marcar como tenho')
+ regularPriceLine957(info,this,scope240,x,true)
  }else if(collect(m.format))field(meta,'Acervo',m.owned?'Tenho':'Definir',B,edit,m.owned?'bookmark':null)
  if(m.summary){
  const desc=info.createDiv({cls:'p7-summary'})
@@ -19069,6 +19184,7 @@ if(tab==='Estatísticas'){
   const flagged900=cur900.map.get(x.f.path)
   if(flagged900)curationPriceLine900(copy,flagged900)
   else copy.createEl('small',{cls:'recommendReason370',text:present(r.reason)})
+  if(!flagged900&&r.mode==='Comprar')regularPriceLine957(copy,this,scope240,x)
   if(Number.isFinite(r.score)){
   const affinity=affinityBand372(r.score),score=row.createEl('span',{cls:'recommendScore370',text:affinity.text})
   score.setAttribute('role','button');score.setAttribute('tabindex','0');score.setAttribute('aria-label','Afinidade '+affinity.text+' de 5 · '+affinity.name+' · Ver detalhes');score.onclick=e=>{e.stopPropagation();affinityDetails400(this,x,taste.evaluate(x))};score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();affinityDetails400(this,x,taste.evaluate(x))}}
@@ -19288,6 +19404,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const flag900=cur900.map.get(x.f.path)
    if(flag900)curationPriceLine900(copy,flag900)
    else if(!product570(m.format)||reason&&reason!=='Wishlist')copy.createEl('small',{cls:'buyReason290',text:reason||''})
+   if(!flag900)regularPriceLine957(copy,this,scope240,x)
    defer291(row,'buy',x)
    const purchase=action(row,'shopping-bag','Comprar · '+title(x),e=>{
     e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900)
@@ -29097,7 +29214,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

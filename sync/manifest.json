@@ -1,1 +1,69 @@
-{"schema":"phantasmagoria/sync/1","minor":2,"tables":{"works":[186,157,195,191,149,170,198,179],"authors":[182,195,213,200],"collections":[54,56],"editions":[1,7],"me":[344,349,392,374],"partner":[47,27],"history_me":[305,291,282,260],"history_partner":[83,78],"preferences":[3],"affinity_me":[288,287,339,333],"affinity_partner":[42,26],"concepts":[164,195,168,181]}}
+{
+  "schema": "phantasmagoria/sync/1",
+  "minor": 2,
+  "tables": {
+    "works": [
+      186,
+      157,
+      195,
+      191,
+      149,
+      170,
+      198,
+      179
+    ],
+    "authors": [
+      182,
+      195,
+      213,
+      200
+    ],
+    "collections": [
+      54,
+      56
+    ],
+    "editions": [
+      1,
+      7
+    ],
+    "me": [
+      344,
+      349,
+      392,
+      374
+    ],
+    "partner": [
+      47,
+      27
+    ],
+    "history_me": [
+      305,
+      291,
+      282,
+      260
+    ],
+    "history_partner": [
+      83,
+      78
+    ],
+    "preferences": [
+      3
+    ],
+    "affinity_me": [
+      289,
+      289,
+      344,
+      333
+    ],
+    "affinity_partner": [
+      42,
+      26
+    ],
+    "concepts": [
+      164,
+      195,
+      168,
+      181
+    ]
+  }
+}

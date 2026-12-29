@@ -127,9 +127,16 @@ async function runCli(argv) {
     throw new Error('Comando desconhecido: ' + cmd + ' (use status ou run)')
   }
 
+  const currentMonth = nowIso.slice(0, 7)
+  const usedMonth = state.metrics?.month === currentMonth ? (state.metrics.totalAmazonCallsMonth || 0) : 0
+  const monthlyCap = Number.isFinite(Number(process.env.APIFY_MONTHLY_CAP)) && Number(process.env.APIFY_MONTHLY_CAP) > 0
+    ? Number(process.env.APIFY_MONTHLY_CAP)
+    : 3200
+  const effectiveBudget = Math.max(0, Math.min(opts.budget, monthlyCap - usedMonth))
+
   const batches = selectBatches(plan, {
     mode: opts.mode,
-    amazonBudget: opts.budget,
+    amazonBudget: effectiveBudget,
     publisherBudget: opts.skipPublishers ? 0 : opts.pubBudget
   })
 

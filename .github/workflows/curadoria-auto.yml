@@ -6,14 +6,6 @@ on:
     - cron: '0 11,21 * * *'
     # Domingo 04:00 BRT — rodada semanal de sinais de Raridade Contínua
     - cron: '0 7 * * 0'
-  push:
-    branches: [main]
-    paths:
-      - 'sync/me/**'
-      - 'sync/partner/**'
-      - 'sync/works/**'
-      - 'sync/editions/**'
-      - 'sync/collections/**'
   workflow_dispatch:
     inputs:
       mode:
@@ -23,7 +15,6 @@ on:
         options:
           - daily
           - rarity
-          - sync-trigger
       budget:
         description: 'Orçamento máximo de consultas Amazon BR (Apify) nesta execução'
         type: string
@@ -63,10 +54,6 @@ jobs:
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
             echo "budget=${{ inputs.budget }}" >> "$GITHUB_OUTPUT"
             echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "push" ]; then
-            echo "mode=sync-trigger" >> "$GITHUB_OUTPUT"
-            echo "budget=15" >> "$GITHUB_OUTPUT"
-            echo "dry_run=false" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "0 7 * * 0" ]; then
             echo "mode=rarity" >> "$GITHUB_OUTPUT"
             echo "budget=30" >> "$GITHUB_OUTPUT"
@@ -81,6 +68,7 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           APIFY_AMAZON_ACTOR: ${{ vars.APIFY_AMAZON_ACTOR }}
+          APIFY_MONTHLY_CAP: ${{ vars.APIFY_MONTHLY_CAP }}
         run: |
           ARGS=("run" "--mode" "${{ steps.params.outputs.mode }}" "--budget" "${{ steps.params.outputs.budget }}" "--summary-file" "$GITHUB_STEP_SUMMARY")
           if [ "${{ steps.params.outputs.dry_run }}" = "true" ]; then

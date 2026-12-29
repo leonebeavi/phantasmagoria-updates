@@ -1,33 +1,251 @@
-{"columns":["$id","aliases","definition","name","related"],"rows":[
-["t04519af4a05c5d4d",null,"O vínculo de amizade e suas provas dão forma ao percurso.","Amizade",null],
-["t0720385007d7a910",null,"A existência além da morte ou o encontro com os mortos organiza o percurso.","Vida após a morte",null],
-["t092b2e0dd1f69dcc",["Epidemias"],"A propagação de uma condição transforma as relações e a ordem coletiva.","Contágio",null],
-["t105b6ca2b9ad36c2",null,"Um conjunto de gestos codificados produz ou pretende produzir efeitos sobre o mundo.","Rituais",null],
-["t11be3d669f99da57",["Serial killers"],"Crimes recorrentes e a lógica de seu autor movem a trama.","Assassinos em série",null],
-["t2024dd2d0d35b796",["Clausura"],"Um espaço fechado restringe a possibilidade de fuga e intensifica o conflito.","Confinamento",null],
-["t347486e3d04123a7",["Doppelgänger"],"Uma cópia, contraparte ou figura especular desestabiliza a singularidade de alguém.","Duplo",{"t1b0a978331183765":"O encontro com uma cópia pode colocar em questão a identidade de quem a encontra."}],
-["t37961941b1a6fdea",null,"Normas morais, familiares ou sociais forçam o desejo a permanecer oculto.","Repressão do desejo",null],
-["t39bb239469bdd4fc",null,"O desejo desafia um interdito social, moral ou íntimo.","Desejo transgressor",null],
-["t3deec4c0d8ee9934",null,"A ação individual confronta um caminho aparentemente predeterminado.","Destino e livre-arbítrio",null],
-["t4257225af35150d2",null,"Consumir carne humana é um conflito, tabu ou prática estruturante.","Canibalismo",null],
-["t5a62c772464f6c57",null,"Regras locais e a fronteira com os de fora governam um grupo isolado.","Comunidade fechada",null],
-["t663355124a638a64",null,"Uma ruptura inexplicável das regras habituais transforma situações ou espaços familiares em fonte de estranhamento.","Insólito cotidiano",null],
-["t67a3477962838418",null,"A vulnerabilidade infantil diante de violência, abandono ou ameaça é central.","Infância ameaçada",null],
-["t721addf298b57389",null,"A experiência de uma perda e o trabalho de viver com ela conduzem a história.","Luto",null],
-["t7b4374d75bf34ac4",null,"Construir ou sustentar a proximidade emocional com outra pessoa envolve negociar vulnerabilidade, silêncios e expectativas.","Intimidade afetiva",null],
-["t7d9640c7827744e7",["Seitas"],"Uma comunidade organizada em torno de uma crença exige devoção ou submissão.","Cultos e seitas",null],
-["t7e424800f9c6a73a",null,"O adoecimento e a relação com o cuidado transformam a experiência de vida.","Doença",null],
-["t7f18f064b3a7251c",null,"Suspeita e sensação de perseguição dominam a interpretação do mundo.","Paranoia",null],
-["t8ef0c57edbf7c1bd",null,"Instituições religiosas exercem autoridade sobre corpos, consciência ou vida pública.","Poder religioso",null],
-["t903847e8f9670c63",null,"Uma renúncia ou imolação é exigida em troca de um bem, poder ou sobrevivência.","Sacrifício",null],
-["t9392bd4de376d3c8",null,"Uma ação coordenada em segredo é o foco do perigo ou da investigação.","Conspiração",null],
-["ta467a3f0e28a4271",null,"O deslocamento entre épocas transforma a causalidade ou a experiência pessoal.","Viagem no tempo",null],
-["taa963fef6511af2a",null,"Indivíduos ou coletivos enfrentam uma ordem política opressiva.","Resistência política",null],
-["tb2a30f5e11a2365a",["Relações familiares"],"A dinâmica de parentesco ou convivência doméstica sustenta a narrativa.","Vínculos familiares",null],
-["tbb2154274a92d55e",null,"O conflito militar ou suas consequências orientam a experiência narrada.","Guerra",null],
-["tc5ea62d908356199",null,"Fantasias e representações do desejo são exploradas como linguagem ou experiência subjetiva.","Imaginação erótica",null],
-["tcdd640ef84f213fb",null,"A intimidação sistemática entre pares e suas consequências são centrais.","Bullying",null],
-["tcea22c5ac5572824",null,"Uma entidade assume ou disputa o controle de outro ser.","Possessão",null],
-["tcf8dfe2eef973364",null,"Manipular a vida, o corpo ou a hereditariedade gera consequências decisivas.","Experimentação biológica",null],
-["tdddf8a2e766edf62",null,"Obras, técnicas ou trajetórias nas artes visuais são o objeto do relato.","Artes visuais",null]
-]}
+{
+  "columns": [
+    "$id",
+    "aliases",
+    "definition",
+    "name",
+    "related"
+  ],
+  "rows": [
+    [
+      "t04519af4a05c5d4d",
+      null,
+      "O vínculo de amizade e suas provas dão forma ao percurso.",
+      "Amizade",
+      null
+    ],
+    [
+      "t0720385007d7a910",
+      null,
+      "A existência além da morte ou o encontro com os mortos organiza o percurso.",
+      "Vida após a morte",
+      null
+    ],
+    [
+      "t092b2e0dd1f69dcc",
+      [
+        "Epidemias"
+      ],
+      "A propagação de uma condição transforma as relações e a ordem coletiva.",
+      "Contágio",
+      null
+    ],
+    [
+      "t1056e8ac2b094907",
+      [
+        "Prostituição"
+      ],
+      "Experiências, relações de poder, condições de trabalho ou representações de pessoas que exercem trabalho sexual são exploradas substancialmente.",
+      "Trabalho sexual",
+      null
+    ],
+    [
+      "t105b6ca2b9ad36c2",
+      null,
+      "Um conjunto de gestos codificados produz ou pretende produzir efeitos sobre o mundo.",
+      "Rituais",
+      null
+    ],
+    [
+      "t11be3d669f99da57",
+      [
+        "Serial killers"
+      ],
+      "Crimes recorrentes e a lógica de seu autor movem a trama.",
+      "Assassinos em série",
+      null
+    ],
+    [
+      "t2024dd2d0d35b796",
+      [
+        "Clausura"
+      ],
+      "Um espaço fechado restringe a possibilidade de fuga e intensifica o conflito.",
+      "Confinamento",
+      null
+    ],
+    [
+      "t347486e3d04123a7",
+      [
+        "Doppelgänger"
+      ],
+      "Uma cópia, contraparte ou figura especular desestabiliza a singularidade de alguém.",
+      "Duplo",
+      {
+        "t1b0a978331183765": "O encontro com uma cópia pode colocar em questão a identidade de quem a encontra."
+      }
+    ],
+    [
+      "t37961941b1a6fdea",
+      null,
+      "Normas morais, familiares ou sociais forçam o desejo a permanecer oculto.",
+      "Repressão do desejo",
+      null
+    ],
+    [
+      "t39bb239469bdd4fc",
+      null,
+      "O desejo desafia um interdito social, moral ou íntimo.",
+      "Desejo transgressor",
+      null
+    ],
+    [
+      "t3deec4c0d8ee9934",
+      null,
+      "A ação individual confronta um caminho aparentemente predeterminado.",
+      "Destino e livre-arbítrio",
+      null
+    ],
+    [
+      "t4257225af35150d2",
+      null,
+      "Consumir carne humana é um conflito, tabu ou prática estruturante.",
+      "Canibalismo",
+      null
+    ],
+    [
+      "t5a62c772464f6c57",
+      null,
+      "Regras locais e a fronteira com os de fora governam um grupo isolado.",
+      "Comunidade fechada",
+      null
+    ],
+    [
+      "t663355124a638a64",
+      null,
+      "Uma ruptura inexplicável das regras habituais transforma situações ou espaços familiares em fonte de estranhamento.",
+      "Insólito cotidiano",
+      null
+    ],
+    [
+      "t67a3477962838418",
+      null,
+      "A vulnerabilidade infantil diante de violência, abandono ou ameaça é central.",
+      "Infância ameaçada",
+      null
+    ],
+    [
+      "t721addf298b57389",
+      null,
+      "A experiência de uma perda e o trabalho de viver com ela conduzem a história.",
+      "Luto",
+      null
+    ],
+    [
+      "t7b4374d75bf34ac4",
+      null,
+      "Construir ou sustentar a proximidade emocional com outra pessoa envolve negociar vulnerabilidade, silêncios e expectativas.",
+      "Intimidade afetiva",
+      null
+    ],
+    [
+      "t7d9640c7827744e7",
+      [
+        "Seitas"
+      ],
+      "Uma comunidade organizada em torno de uma crença exige devoção ou submissão.",
+      "Cultos e seitas",
+      null
+    ],
+    [
+      "t7e424800f9c6a73a",
+      null,
+      "O adoecimento e a relação com o cuidado transformam a experiência de vida.",
+      "Doença",
+      null
+    ],
+    [
+      "t7f18f064b3a7251c",
+      null,
+      "Suspeita e sensação de perseguição dominam a interpretação do mundo.",
+      "Paranoia",
+      null
+    ],
+    [
+      "t8ef0c57edbf7c1bd",
+      null,
+      "Instituições religiosas exercem autoridade sobre corpos, consciência ou vida pública.",
+      "Poder religioso",
+      null
+    ],
+    [
+      "t903847e8f9670c63",
+      null,
+      "Uma renúncia ou imolação é exigida em troca de um bem, poder ou sobrevivência.",
+      "Sacrifício",
+      null
+    ],
+    [
+      "t9392bd4de376d3c8",
+      null,
+      "Uma ação coordenada em segredo é o foco do perigo ou da investigação.",
+      "Conspiração",
+      null
+    ],
+    [
+      "ta467a3f0e28a4271",
+      null,
+      "O deslocamento entre épocas transforma a causalidade ou a experiência pessoal.",
+      "Viagem no tempo",
+      null
+    ],
+    [
+      "taa963fef6511af2a",
+      null,
+      "Indivíduos ou coletivos enfrentam uma ordem política opressiva.",
+      "Resistência política",
+      null
+    ],
+    [
+      "tb2a30f5e11a2365a",
+      [
+        "Relações familiares"
+      ],
+      "A dinâmica de parentesco ou convivência doméstica sustenta a narrativa.",
+      "Vínculos familiares",
+      null
+    ],
+    [
+      "tbb2154274a92d55e",
+      null,
+      "O conflito militar ou suas consequências orientam a experiência narrada.",
+      "Guerra",
+      null
+    ],
+    [
+      "tc5ea62d908356199",
+      null,
+      "Fantasias e representações do desejo são exploradas como linguagem ou experiência subjetiva.",
+      "Imaginação erótica",
+      null
+    ],
+    [
+      "tcdd640ef84f213fb",
+      null,
+      "A intimidação sistemática entre pares e suas consequências são centrais.",
+      "Bullying",
+      null
+    ],
+    [
+      "tcea22c5ac5572824",
+      null,
+      "Uma entidade assume ou disputa o controle de outro ser.",
+      "Possessão",
+      null
+    ],
+    [
+      "tcf8dfe2eef973364",
+      null,
+      "Manipular a vida, o corpo ou a hereditariedade gera consequências decisivas.",
+      "Experimentação biológica",
+      null
+    ],
+    [
+      "tdddf8a2e766edf62",
+      null,
+      "Obras, técnicas ou trajetórias nas artes visuais são o objeto do relato.",
+      "Artes visuais",
+      null
+    ]
+  ]
+}

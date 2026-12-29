@@ -18,7 +18,7 @@ const row={reason:'rare',offers:[{url:'https://www.estantevirtual.com.br/livro/x
 assert.equal(api.curationPriceLimit902(row,{curationMax902:3000}).length,1)
 const entries=[],node={createEl(t,o){entries.push([t,o]);return this},createSpan(o){entries.push(['span',o]);return this},setAttribute(){}}
 api.curationPriceLine900(node,row)
-assert.deepEqual(entries.map(x=>x[1].cls),['buyReason290 curationPrice900','curationCurrent900','curationDivider903','curationReason900'])
-assert.equal(entries[3][1].text,'Edição Rara')
-assert.match(api.curationCSS900,/align-items:center!important/);assert.match(api.curationCSS900,/gap:6px!important/);assert.match(api.curationCSS900,/width:4px;height:4px/)
+assert.deepEqual(entries.map(x=>x[1].cls),['buyReason290 curationPrice900','curationCurrent900','curationReason900'])
+assert.equal(entries[2][1].text,'Edição Rara')
+assert.match(api.curationCSS900,/align-items:center!important/);assert.match(api.curationCSS900,/gap:\.25em!important/);assert.doesNotMatch(api.curationCSS900,/curationDivider903/)
 console.log('9.0.3 · ordem, padrão, domínio, URL equivalente, confiança e preço/motivo OK')

@@ -11748,7 +11748,6 @@ function curationPriceLine900(host,row){
  if(offer.referencePrice!==undefined)line.createEl('s',{text:curationPrice900(offer.referencePrice)})
  line.createSpan({cls:'curationCurrent900',text:curationPrice900(offer.price)})
  if(offer.referencePrice===undefined||row.reason!=='deal'&&row.reason!=='lowPrice'){
-  const sep=line.createSpan({cls:'curationDivider903'});sep.setAttribute('aria-hidden','true')
   line.createSpan({cls:'curationReason900',text:curationReason900(row)})
  }
  line.setAttribute('title',[curationReason900(row),offer.store,offer.condition==='used'?'Usado':'Novo',curationPrice900(offer.price),offer.referencePrice!==undefined?'Referência '+curationPrice900(offer.referencePrice):'',offer.shipping!==undefined?'Frete '+curationPrice900(offer.shipping):''].filter(Boolean).join(' · '))
@@ -11757,9 +11756,8 @@ const curationCSS900=`
 .ph-home .resume650.recommend370>div.curationHighlight900{box-shadow:0 0 20px color-mix(in srgb,var(--ink650) 18%,transparent)!important}
 .ph-home .recommend370 .curationShine900{position:absolute;z-index:3;left:-12px;top:-12px;width:24px;height:24px;color:#e1b767;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 1.5px 2px #0009)}
 .ph-home .recommend370 .curationShine900 svg{width:24px;height:24px;display:block;fill:currentColor}
-.ph-home.ph-home .resume650 .copy650>small.curationPrice900{display:flex!important;align-items:center!important;min-width:0;max-width:100%;gap:6px!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.25!important}
+.ph-home.ph-home .resume650 .copy650>small.curationPrice900{display:flex!important;align-items:center!important;min-width:0;max-width:100%;gap:.25em!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.25!important}
 .ph-home.ph-home .resume650 .copy650>small.curationPrice900>s,.ph-home.ph-home .resume650 .copy650>small.curationPrice900>span{font-size:inherit!important;font-family:inherit!important;line-height:inherit!important;margin:0!important;padding:0!important;align-self:center!important}
-.ph-home.ph-home .resume650 .copy650>small.curationPrice900>.curationDivider903{display:block!important;width:4px;height:4px;border-radius:50%;flex:0 0 4px;background:var(--ink650,var(--text-muted));opacity:.85}
 .ph-home .resume650 .curationPrice900 s{color:var(--text-muted)!important;font-weight:400;flex:none;text-decoration-line:line-through}
 .ph-home .resume650 .curationPrice900 .curationCurrent900{color:#71bba8!important;font-weight:600;flex:none}
 .ph-home .resume650 .curationPrice900 .curationReason900{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink650);font-weight:500}
@@ -29091,7 +29089,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -25,6 +25,10 @@ on:
         description: 'Simular sem gravar nem fazer commit'
         type: boolean
         default: false
+      force:
+        description: 'Forçar varredura de todos os itens ativos (ignora janela de frescor)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -55,6 +59,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
             echo "budget=${{ inputs.budget }}" >> "$GITHUB_OUTPUT"
+            echo "force=${{ inputs.force }}" >> "$GITHUB_OUTPUT"
             if [ "${{ inputs.mode }}" = "discover-asins" ]; then
               echo "dry_run=true" >> "$GITHUB_OUTPUT"
             else
@@ -63,10 +68,12 @@ jobs:
           elif [ "${{ github.event.schedule }}" = "0 7 * * 0" ]; then
             echo "mode=rarity" >> "$GITHUB_OUTPUT"
             echo "budget=25" >> "$GITHUB_OUTPUT"
+            echo "force=false" >> "$GITHUB_OUTPUT"
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
           else
             echo "mode=daily" >> "$GITHUB_OUTPUT"
             echo "budget=125" >> "$GITHUB_OUTPUT"
+            echo "force=false" >> "$GITHUB_OUTPUT"
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -85,6 +92,9 @@ jobs:
           ARGS=("run" "--mode" "${{ steps.params.outputs.mode }}" "--budget" "${{ steps.params.outputs.budget }}" "--summary-file" "$GITHUB_STEP_SUMMARY")
           if [ "${{ steps.params.outputs.dry_run }}" = "true" ]; then
             ARGS+=("--dry-run")
+          fi
+          if [ "${{ steps.params.outputs.force }}" = "true" ]; then
+            ARGS+=("--force")
           fi
           node tools/curadoria-auto.cjs "${ARGS[@]}"
 

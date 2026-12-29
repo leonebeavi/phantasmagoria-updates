@@ -20,10 +20,11 @@ const { buildPublications } = require('./curadoria/publish.cjs')
 
 function parseArgs(argv) {
   const cmd = argv[0] || 'status'
-  const opts = { dir: '.', mode: 'daily', budget: 125, pubBudget: 50, limit: 25, dryRun: false, skipPublishers: false, summaryFile: null }
+  const opts = { dir: '.', mode: 'daily', budget: 125, pubBudget: 50, limit: 25, dryRun: false, force: false, skipPublishers: false, summaryFile: null }
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dry-run') opts.dryRun = true
+    else if (a === '--force') opts.force = true
     else if (a === '--skip-publishers') opts.skipPublishers = true
     else if (a === '--dir') opts.dir = argv[++i]
     else if (a === '--mode') opts.mode = argv[++i]
@@ -164,7 +165,8 @@ async function runCli(argv) {
   let batches = selectBatches(plan, {
     mode: opts.mode === 'audit-undecided' ? 'rarity' : opts.mode,
     amazonBudget: effectiveBudget,
-    publisherBudget: opts.skipPublishers ? 0 : opts.pubBudget
+    publisherBudget: opts.skipPublishers ? 0 : opts.pubBudget,
+    force: opts.force
   })
 
   if (opts.mode === 'audit-undecided') {

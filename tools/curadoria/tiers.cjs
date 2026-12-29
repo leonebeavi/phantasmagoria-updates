@@ -256,6 +256,7 @@ async function buildAdaptivePlan(read, options = {}) {
 // Seleciona lotes por coletor respeitando orçamento pago (Amazon) e rodando gratuitos (Steam/Editoras) livremente.
 function selectBatches(plan, options = {}) {
   const mode = options.mode || 'daily'
+  const force = Boolean(options.force)
   const amazonBudget = Number.isFinite(options.amazonBudget) ? options.amazonBudget : 40
   const publisherBudget = Number.isFinite(options.publisherBudget) ? options.publisherBudget : 60
 
@@ -269,12 +270,13 @@ function selectBatches(plan, options = {}) {
     if (mode === 'sync-trigger' && !g.neverChecked && g.tier !== 'T0') continue
 
     if (g.isSteam) {
-      if (g.steamAppId && !g.steamHeld && (g.due || mode === 'daily')) steam.push(g)
+      if (g.steamAppId && (force || (!g.steamHeld && (g.due || mode === 'daily')))) steam.push(g)
       continue
     }
 
     if (g.asin) {
-      if (g.due && amazon.length < amazonBudget) {
+      const eligibleByDue = force ? (g.inDaily || g.activeRare) : g.due
+      if (eligibleByDue && amazon.length < amazonBudget) {
         if (mode !== 'rarity' || g.activeRare || g.tier === 'T0' || g.tier === 'T3' || g.overdueRatio >= 1) {
           amazon.push(g)
         }
@@ -285,7 +287,7 @@ function selectBatches(plan, options = {}) {
 
     // Sinais editoriais gratuitos (VTEX) para itens com ISBN em modo rarity ou quando há suspeita/raridade
     if (g.isbn && publishers.length < publisherBudget) {
-      if (mode === 'rarity' || g.activeRare || g.lastStatus === 'unavailable') {
+      if (force || mode === 'rarity' || g.activeRare || g.lastStatus === 'unavailable') {
         publishers.push(g)
       }
     }

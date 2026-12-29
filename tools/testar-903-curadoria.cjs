@@ -20,5 +20,5 @@ const entries=[],node={createEl(t,o){entries.push([t,o]);return this},createSpan
 api.curationPriceLine900(node,row)
 assert.deepEqual(entries.map(x=>x[1].cls),['buyReason290 curationPrice900','curationCurrent900','curationReason900'])
 assert.equal(entries[2][1].text,'Edição Rara')
-assert.match(api.curationCSS900,/align-items:center!important/);assert.match(api.curationCSS900,/gap:\.25em!important/);assert.doesNotMatch(api.curationCSS900,/curationDivider903/)
+assert.match(api.curationCSS900,/align-items:center!important/);assert.match(api.curationCSS900,/gap:\.5em!important/);assert.doesNotMatch(api.curationCSS900,/curationDivider903/)
 console.log('9.0.3 · ordem, padrão, domínio, URL equivalente, confiança e preço/motivo OK')

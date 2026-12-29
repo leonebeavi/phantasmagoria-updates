@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.6.9, os detalhes de afinidade apresentam Combinações Temáticas antes de Tags e Afinidades, sem a descrição redundante da influência e sem exibir 100% no título. Percentuais diferentes continuam visíveis. Os cálculos permanecem inalterados.
+
 Na 9.6.8, os cartões de Compra/Curadoria/Recomendado e a faixa da ficha exibem as referências de orçamento de [references/manual-prices.json](references/manual-prices.json) apenas quando não há preço disponível confirmado. O valor aproximado é cinza e identificado como histórico, referência ou estimativa nos detalhes; é lido por um cache independente, sem alterar observações, estoque, ofertas, ordenação, raridade, filas ou o motor de Curadoria. A sincronização lê o arquivo de forma opcional e preserva o último cache válido em falha. Teste dedicado: `node tools/testar-968-referencias-precos.cjs core/main.js core/phantasmagoria.css`.
 
 Na 9.6.7, a ordenação da Curadoria do Início combina oportunidade (50%), afinidade (40%) e prioridade de aquisição (10%); em Outros, oportunidade (90%) e prioridade de aquisição (10%). A seleção por subtipo e o motor de Curadoria permanecem inalterados.

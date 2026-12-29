@@ -7050,8 +7050,8 @@ function explainSemantic810(body,result,settings){
   return
  }
  const block=body.createDiv({cls:'affinityBlock401'})
- block.createEl('h4',{text:'Tags e Afinidade · '+percent420(result.semantic810.weight)})
- block.createEl('small',{text:'Influência aplicada à correção. As tags em comum dividem a contribuição de cada narrativa.'})
+ const weight=percent420(result.semantic810.weight)
+ block.createEl('h4',{text:'Tags e Afinidades'+(Number.isFinite(result.semantic810.weight)&&weight!=='100%'?' · '+weight:'')})
  for(const t of [...result.semantic810.parts].sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))){
   const line=block.createDiv({cls:'affinityError401'}),left=line.createDiv()
   left.createEl('strong',{text:titleCase252(settings?.semantic810?.[t.id]?.name||t.id)})
@@ -7930,9 +7930,9 @@ function affinityDetails400(core,x,result){
   if(i&&value){const fill=axis.createEl('span');fill.style.background=ink;fill.style.width=(50*Math.abs(value)/max)+'%';if(value>0)fill.style.left='50%';else fill.style.right='50%'}
   row.createEl('strong',{text:i?affinitySigned401(value):value.toFixed(2)}).style.color=ink
  }
- explainSemantic810(body,result,core.settings)
  const pairs=result.entries.filter(e=>e.kind==='pair')
  if(pairs.length){const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Combinações Temáticas'});for(const r of pairs){const line=block.createDiv({cls:'affinityError401'}),left=line.createDiv();left.createEl('strong',{text:r.label});left.createEl('small',{text:r.n+' Amostras'});line.createEl('strong',{text:affinitySigned401(r.delta)}).style.color=affinityInk401(r.delta)}}
+ explainSemantic810(body,result,core.settings)
  if(result.penalty>0||result.purchaseRisk600>0)affinityKpis401(body,[['Prioridade de Compra',(result.purchasePriority600??result.priorityScore).toFixed(2),'#e1b767']])
  box.open()
 }
@@ -29471,7 +29471,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

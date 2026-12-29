@@ -1,8 +1,8 @@
 {
-  "version": "9.6.8",
+  "version": "9.6.9",
   "sha256": {
-    "main.js": "93d1da80cc62ecc24c58cc896a98cd0d8805bf6eace6301270c3af87aca9cf69",
-    "manifest.json": "26e826cb4a36f2b37ba1f7557ccae5a39619a0b1e854fc8adad748473a2bf3cb",
+    "main.js": "25eefef382a306c17f990d9073c05534b05bab04bf0411cd9573a45c01a81af4",
+    "manifest.json": "98188fb604e74973ab0e9b17072f4d68797339d8d42ee1f0761744cdffe6acec",
     "phantasmagoria.css": "2fa08e2d9ae5f60529596fddb7076b296a6ce37e32a474f90e840c5b26260859"
   }
 }

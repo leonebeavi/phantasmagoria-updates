@@ -59,15 +59,17 @@ function releaseNear(release, nowMs) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(release)) return false
   const t = Date.parse(release + 'T12:00:00Z')
   if (!Number.isFinite(t)) return false
-  return Math.abs(t - nowMs) <= 14 * DAY
+  const diff = nowMs - t
+  // De 3 dias antes até 7 dias depois do lançamento
+  return diff >= -3 * DAY && diff <= 7 * DAY
 }
 
 function futureRelease(release, nowMs) {
   if (typeof release !== 'string') return false
-  if (/^\d{4}-\d{2}-\d{2}$/.test(release)) return Date.parse(release + 'T00:00:00Z') > nowMs + 14 * DAY
+  if (/^\d{4}-\d{2}-\d{2}$/.test(release)) return Date.parse(release + 'T00:00:00Z') > nowMs + 3 * DAY
   if (/^\d{4}-\d{2}$/.test(release)) {
     const [y, m] = release.split('-').map(Number)
-    return Date.UTC(y, m - 1, 1) > nowMs + 14 * DAY
+    return Date.UTC(y, m - 1, 1) > nowMs + 3 * DAY
   }
   return false
 }
@@ -83,16 +85,16 @@ function classifyTier(item, ctx) {
   // Steam custa $0 (API oficial em lote) -> sempre T0 (salvo promoção com validUntil ainda ativa)
   if (isSteam) return 'T0'
 
-  // Destaques ativos, raros vigentes, favoritos/próximo volume (priority >= 350 com bônus) ou lançamento iminente
+  // Destaques ativos, raros vigentes, favoritos/próximo volume
   if (activeHighlight || activeRare) return 'T0'
-  if (releaseNear(item.release, nowMs)) return 'T0'
   if (item.seriesPriority >= 2) return 'T0' // próximo volume ou raro excepcional na série
   if (item.priority >= 550) return 'T0'     // favorito + alta afinidade ou combinação forte
 
   // Lançamento distante ainda sem venda
   if (isFuture && !activeHighlight) return 'T3'
 
-  // Alta relevância: alta afinidade, colecionáveis, coleção iniciada, volatilidade recente ou recém-esgotado
+  // Alta relevância: janela de lançamento (-3d a +7d), alta afinidade, colecionáveis, volatilidade recente ou recém-esgotado
+  if (releaseNear(item.release, nowMs)) return 'T1'
   if (item.priority >= 400) return 'T1'
   if (['LEGO', 'Figures'].includes(item.media)) return 'T1'
   if (hist && (hist.volatility >= 0.08 || (hist.consecutiveOosDays > 0 && hist.consecutiveOosDays <= 30))) return 'T1'

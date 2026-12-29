@@ -1,0 +1,1807 @@
+{
+  "schema": "phantasmagoria/manual-price-references/1",
+  "currency": "BRL",
+  "unit": "centavos",
+  "sourceRevision": "c1a9a7f27e23d425ce86beb2e896fa5349eda77e",
+  "researchDate": "2026-12-29",
+  "purpose": "display-only fallback; verified API price always takes precedence; no stock, offer, rarity or API scheduling semantics",
+  "basis": {
+    "select-vinyl-4in": {
+      "median": 20123,
+      "items": [
+        {
+          "name": "Growlithe",
+          "price": 12350,
+          "url": "https://www.amazon.com.br/dp/B0F711V4N7",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Pikachu",
+          "price": 13999,
+          "url": "https://www.amazon.com.br/dp/B0CNDYGNH4",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Chikorita",
+          "price": 16500,
+          "url": "https://www.amazon.com.br/dp/B0GWZJM2Q8",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Pichu",
+          "price": 17999,
+          "url": "https://www.amazon.com.br/dp/B0DLLLN2G4",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Mimikyu",
+          "price": 19082,
+          "url": "https://www.amazon.com.br/dp/B0H6R3K677",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Umbreon",
+          "price": 20123,
+          "url": "https://www.amazon.com.br/dp/B0H7PZX4NJ",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Totodile",
+          "price": 26027,
+          "url": "https://www.amazon.com.br/dp/B0H7PJMB81",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Treecko",
+          "price": 28759,
+          "url": "https://www.amazon.com.br/dp/B0D2664BBJ",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Mew",
+          "price": 31999,
+          "url": "https://www.amazon.com.br/dp/B0CNDZGXX8",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Squirtle",
+          "price": 37999,
+          "url": "https://www.amazon.com.br/dp/B0CNDZKBWZ",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        },
+        {
+          "name": "Cyndaquil",
+          "price": 38473,
+          "url": "https://www.amazon.com.br/dp/B0H7PNM23N",
+          "checkedAt": "2026-12-29T20:34:44.576Z"
+        }
+      ]
+    },
+    "lego-br-us": {
+      "ratio": 9.3,
+      "description": "Parâmetro aproximado de varejo, não taxa de câmbio.",
+      "items": [
+        {
+          "code": "11512",
+          "brl": 55999,
+          "usd": 59.99,
+          "url": "https://www.lego.com.br/11512-lego-botanicos-joboia-suspensa/p",
+          "usSource": "https://www.lego.com/en-us/product/hanging-golden-pothos-11512?age-gate=grown_up"
+        },
+        {
+          "code": "10371",
+          "brl": 21999,
+          "usd": 22.99,
+          "url": "https://trubricks.com.br/lego-10371-cosy-plants",
+          "usSource": "https://jaysbrickblog.com/reviews/review-lego-10371-cosy-plants/"
+        }
+      ]
+    }
+  },
+  "profiles": {
+    "me": {
+      "rows": [
+        {
+          "id": "w9b2275204957f018",
+          "kind": "reference",
+          "price": 13075,
+          "source": "https://www.estantevirtual.com.br/livro/contos-esmagadores-com-4-cards-E1X-3129-000-BK?condition=novo&page=1",
+          "evidence": "indexed",
+          "condition": "new"
+        },
+        {
+          "id": "wa4405dbe80f3fae4",
+          "kind": "historical",
+          "price": 22790,
+          "source": "https://www.amazon.com.br/dp/6525909740",
+          "checkedAt": "2026-12-28T22:41:29.526Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wd064d4df6a685175",
+          "kind": "historical",
+          "price": 4890,
+          "source": "https://www.amazon.com.br/dp/8583621969",
+          "checkedAt": "2026-12-28T23:50:53.170Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wc7ad189461ebdf35",
+          "kind": "historical",
+          "price": 38000,
+          "source": "https://www.amazon.com.br/dp/8594542089",
+          "checkedAt": "2026-12-28T23:50:47.108Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w4ee7169c37f20b4c",
+          "kind": "historical",
+          "price": 33990,
+          "source": "https://www.amazon.com.br/dp/859369523X",
+          "checkedAt": "2026-12-28T23:50:53.425Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w472f9a6d7a758be8",
+          "kind": "historical",
+          "price": 23655,
+          "source": "https://www.amazon.com.br/dp/6589912556",
+          "checkedAt": "2026-12-28T22:41:56.581Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w9863ef6dd7581c95",
+          "kind": "reference",
+          "price": 2690,
+          "source": "https://www.comix.com.br/as-flores-do-mal-aku-no-hana-volume-01.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w47c01faace1bca2c",
+          "kind": "historical",
+          "price": 17955,
+          "source": "https://www.amazon.com.br/dp/8593695035",
+          "checkedAt": "2026-12-28T22:41:12.485Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "we3d63552e0ecf6f2",
+          "kind": "reference",
+          "price": 13990,
+          "source": "https://pipocaenanquim.com.br/a-casta-dos-metabaroes-vol-1.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w7e7e20e8feb1edf6",
+          "kind": "historical",
+          "price": 11400,
+          "source": "https://www.amazon.com.br/dp/6586672228",
+          "checkedAt": "2026-12-28T22:41:56.580Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w8a2bcb8e4e474d13",
+          "kind": "reference",
+          "price": 8990,
+          "source": "https://mangaboom.com.br/serie/borboleta-assassina/1",
+          "evidence": "direct"
+        },
+        {
+          "id": "we11c903e94ce2ad1",
+          "kind": "reference",
+          "price": 6203,
+          "source": "https://mangaboom.com.br/serie/satsuma-gishiden/1",
+          "evidence": "direct"
+        },
+        {
+          "id": "wcd4486e2d128bc03",
+          "kind": "historical",
+          "price": 8000,
+          "source": "https://www.estantevirtual.com.br/livro/a-sala-de-aula-que-derreteu-E2N-8300-000-BK?condition=novo&page=1",
+          "checkedAt": "2026-12-28T19:16:01.192Z",
+          "store": "Estante Virtual",
+          "condition": "used"
+        },
+        {
+          "id": "w1d23bbbc2b497a85",
+          "kind": "reference",
+          "price": 10575,
+          "source": "https://www.estantevirtual.com.br/livro/dismorfos-selecao-de-contos-favoritos-de-junji-ito-E1X-0366-000-BK",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wa3b9cd072361fde4",
+          "kind": "reference",
+          "price": 8990,
+          "source": "https://pipocaenanquim.com.br/as-egocentricas-maldicoes-de-souichi.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w525cdfac70f11af5",
+          "kind": "reference",
+          "price": 2190,
+          "source": "https://blooks.com.br/product/made-in-abyss-vol-03-53897/53897",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w1d1606e0045ce51d",
+          "kind": "historical",
+          "price": 21042,
+          "source": "https://www.amazon.com.br/dp/6589912688",
+          "checkedAt": "2026-12-28T23:52:07.370Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "we1f635b52053c8a9",
+          "kind": "reference",
+          "price": 2990,
+          "source": "https://mangaboom.com.br/serie/helter-skelter/1",
+          "evidence": "direct"
+        },
+        {
+          "id": "w956438b507c5c089",
+          "kind": "reference",
+          "price": 4500,
+          "source": "https://www.estantevirtual.com.br/livro/aurora-nas-sombras-091-6317-000-BK?condition=novo&page=1",
+          "evidence": "indexed",
+          "condition": "new"
+        },
+        {
+          "id": "w3a9a2f058a790454",
+          "kind": "historical",
+          "price": 6990,
+          "source": "https://www.amazon.com.br/dp/859454037X",
+          "checkedAt": "2026-12-28T23:52:20.314Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w3bc451123ca88611",
+          "kind": "reference",
+          "price": 4100,
+          "source": "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=04a728ca-4122-4323-baaf-671e1b7c35c6",
+          "evidence": "direct"
+        },
+        {
+          "id": "wa1570dceaf428dcd",
+          "kind": "reference",
+          "price": 7490,
+          "source": "https://livrariamandarina.com.br/produto/na-colonia-penal-2/",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w48d737d265bb065b",
+          "kind": "reference",
+          "price": 5490,
+          "source": "https://www.livrarialoyola.com.br/produto/creepshow-209247",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wa138bb6a603caf36",
+          "kind": "historical",
+          "price": 19000,
+          "source": "https://www.amazon.com.br/dp/8593695280",
+          "checkedAt": "2026-12-28T23:51:05.488Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wbf495e2831742417",
+          "kind": "historical",
+          "price": 28025,
+          "source": "https://www.amazon.com.br/dp/8594541074",
+          "checkedAt": "2026-12-28T22:41:13.363Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wde2bb377576544a0",
+          "kind": "historical",
+          "price": 10000,
+          "source": "https://www.amazon.com.br/dp/8594540442",
+          "checkedAt": "2026-12-28T23:52:20.318Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wb1a77a107cabf02e",
+          "kind": "reference",
+          "price": 4000,
+          "source": "https://www.estantevirtual.com.br/livro/evangelho-de-sangue-06D-1822-000-BK",
+          "evidence": "indexed",
+          "condition": "used"
+        },
+        {
+          "id": "wdc2882682324186f",
+          "kind": "reference",
+          "price": 7990,
+          "source": "https://lojamonstra.com.br/produto/edgar-allan-poe-vol-ii/",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w21d5c25c9ea388d4",
+          "kind": "reference",
+          "price": 6000,
+          "source": "https://www.bellosebo.com/pagina-de-produto/elementais-michael-mcdowell",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w73a506e60a392fb5",
+          "kind": "reference",
+          "price": 3569,
+          "source": "https://livrariamandarina.com.br/produto/porco-de-raca/",
+          "evidence": "direct"
+        },
+        {
+          "id": "w8829d6f3601d06bc",
+          "kind": "historical",
+          "price": 5750,
+          "source": "https://www.amazon.com.br/dp/6554480498",
+          "checkedAt": "2026-12-28T23:51:18.527Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "wfe3d20c38f57cfa9",
+          "kind": "historical",
+          "price": 19990,
+          "source": "https://www.amazon.com.br/dp/6589912866",
+          "checkedAt": "2026-12-28T23:52:32.636Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w40a88cbbb1debe16",
+          "kind": "reference",
+          "price": 5900,
+          "source": "https://www.estantevirtual.com.br/livro/a-noite-dos-vultos-03F-6119-000-BK",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w9db46e098e3fe65e",
+          "kind": "historical",
+          "price": 19890,
+          "source": "https://www.amazon.com.br/dp/6554481362",
+          "checkedAt": "2026-12-28T23:51:06.152Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wbaa0c0825bbb3d7c",
+          "kind": "reference",
+          "price": 12990,
+          "source": "https://nerdofertas.com/precos/p/paraiso-perdido",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wd0a9f6cd3bd64beb",
+          "kind": "reference",
+          "price": 7490,
+          "source": "https://www.livrariamaori.com.br/product-page/a-lenda-do-cavaleiro-sem-cabe%C3%A7a-e-outras-hist%C3%B3rias",
+          "evidence": "direct"
+        },
+        {
+          "id": "w5b0edf047238b7b6",
+          "kind": "historical",
+          "price": 26600,
+          "source": "https://www.amazon.com.br/dp/8594541678",
+          "checkedAt": "2026-12-28T22:41:20.061Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wff90be7eef7b6d58",
+          "kind": "historical",
+          "price": 61750,
+          "source": "https://www.amazon.com.br/dp/6555980052",
+          "checkedAt": "2026-12-28T22:41:22.074Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wc9681eeed05cc70f",
+          "kind": "historical",
+          "price": 15000,
+          "source": "https://www.amazon.com.br/dp/8594541856",
+          "checkedAt": "2026-12-28T22:41:22.075Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w513f30403a4728db",
+          "kind": "reference",
+          "price": 7012,
+          "source": "https://orelhadelivro.com.br/o-anel-dos-lowenskold-selma-lagerlof",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w67743e3d07dd2eb7",
+          "kind": "reference",
+          "price": 5592,
+          "source": "https://www.livrarialoyola.com.br/produto/hell-house-a-casa-do-inferno-302137",
+          "evidence": "direct"
+        },
+        {
+          "id": "wc991d9cd5744db9a",
+          "kind": "historical",
+          "price": 9022,
+          "source": "https://www.amazon.com.br/dp/6555980257",
+          "checkedAt": "2026-12-28T23:52:20.318Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "w1abef940a3653d92",
+          "kind": "reference",
+          "price": 7899,
+          "source": "https://orelhadelivro.com.br/h-p-lovecraft-medo-classico-cosmic-edition-9786555981407",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wdda6a0167ab55b71",
+          "kind": "reference",
+          "price": 6990,
+          "source": "https://www.livrariamaori.com.br/product-page/o-que-ter%C3%A1-acontecido-a-baby-jane",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wbb5d27571b056af2",
+          "kind": "reference",
+          "price": 6990,
+          "source": "https://www.livrarialoyola.com.br/produto/o-nariz-324512",
+          "evidence": "direct"
+        },
+        {
+          "id": "w04bb555048e3eda8",
+          "kind": "historical",
+          "price": 92000,
+          "source": "https://www.amazon.com.br/dp/859454118X",
+          "checkedAt": "2026-12-28T23:51:18.519Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w29fb1a40f2a5f61c",
+          "kind": "reference",
+          "price": 4950,
+          "source": "https://www.casadaculturalivraria.com.br/produto/9788594541260.html",
+          "evidence": "direct"
+        },
+        {
+          "id": "w89dd149603ab5cab",
+          "kind": "historical",
+          "price": 37990,
+          "source": "https://www.amazon.com.br/dp/6589912025",
+          "checkedAt": "2026-12-28T22:42:49.457Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w48a4dc2a2e944c4e",
+          "kind": "reference",
+          "price": 8290,
+          "source": "https://www.livrarialoyola.com.br/produto/um-bairro-distante-manga-volume-unico-291588",
+          "evidence": "direct"
+        },
+        {
+          "id": "wd07f45c42c36a0d3",
+          "kind": "reference",
+          "price": 5670,
+          "source": "https://www.telemacoborba.pr.gov.br/images/boletim/Edicao1788b.pdf#page=51",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w6cc004ad301caac8",
+          "kind": "historical",
+          "price": 14240,
+          "source": "https://www.amazon.com.br/dp/6555123699",
+          "checkedAt": "2026-12-28T22:44:08.645Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "w78ca14d9a514dde1",
+          "kind": "historical",
+          "price": 64990,
+          "source": "https://www.amazon.com.br/dp/6586490472",
+          "checkedAt": "2026-12-28T23:51:06.343Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w39d49608df0bce50",
+          "kind": "historical",
+          "price": 47990,
+          "source": "https://www.amazon.com.br/dp/6586490103",
+          "checkedAt": "2026-12-28T23:51:18.522Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wdbf9e1aab5a1ab8b",
+          "kind": "reference",
+          "price": 13990,
+          "source": "https://pipocaenanquim.com.br/borgia-edicao-integral.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wdf65931deba36c22",
+          "kind": "reference",
+          "price": 7990,
+          "source": "https://www.book2bx.com.br/dark-home",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w8a8aeb090111520b",
+          "kind": "reference",
+          "price": 2999,
+          "source": "https://orelhadelivro.com.br/antologia-dark-claudia-lemes",
+          "evidence": "direct"
+        },
+        {
+          "id": "w9a014c5310a96401",
+          "kind": "reference",
+          "price": 6990,
+          "source": "https://www.livrariamegafauna.com.br/produto/antologia-macabra-336261",
+          "evidence": "direct"
+        },
+        {
+          "id": "w08013abe39423e0e",
+          "kind": "historical",
+          "price": 7000,
+          "source": "https://www.amazon.com.br/dp/6586672031",
+          "checkedAt": "2026-12-28T23:52:32.637Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w63e535b4a231497a",
+          "kind": "historical",
+          "price": 10440,
+          "source": "https://www.amazon.com.br/dp/8594540019",
+          "checkedAt": "2026-12-28T22:41:26.563Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wd32b412badc604d0",
+          "kind": "reference",
+          "price": 7990,
+          "source": "https://www.livrarialetraselvagem.com.br/product/carta-ao-pai-251167/251167",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w0b644eed68239495",
+          "kind": "reference",
+          "price": 9490,
+          "source": "https://www.martinsfontespaulista.com.br/mestres-do-gotico-botanico-1013011/p",
+          "evidence": "direct"
+        },
+        {
+          "id": "w83312a1f91a3ddb7",
+          "kind": "reference",
+          "price": 8490,
+          "source": "https://www.escariz.com.br/o-pescador",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wf22536ebacf203c5",
+          "kind": "historical",
+          "price": 39990,
+          "source": "https://www.amazon.com.br/dp/6586490375",
+          "checkedAt": "2026-12-28T23:51:30.284Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w4cd26db3b9e54cf7",
+          "kind": "historical",
+          "price": 6500,
+          "source": "https://www.amazon.com.br/dp/8594541864",
+          "checkedAt": "2026-12-28T22:42:57.105Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "we52ad9724bd8a8cc",
+          "kind": "reference",
+          "price": 7990,
+          "source": "https://nerdofertas.com/precos/p/a-noiva-fantasma",
+          "evidence": "direct"
+        },
+        {
+          "id": "w13da65276db11c66",
+          "kind": "historical",
+          "price": 24900,
+          "source": "https://www.amazon.com.br/dp/6589912939",
+          "checkedAt": "2026-12-28T23:51:42.366Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w17f3c8ffe65fe535",
+          "kind": "reference",
+          "price": 6990,
+          "source": "https://www.travessa.com.br/terror-depois-da-ceia/artigo/0d565d9f-fa80-4c25-b80e-17b3d962363e",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w1844676963ddb599",
+          "kind": "reference",
+          "price": 5990,
+          "source": "https://pipocaenanquim.com.br/a-fortaleza-movel-e-o-mundo-subterraneo.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w3be1fdf925c29e5a",
+          "kind": "historical",
+          "price": 34990,
+          "source": "https://www.amazon.com.br/dp/6580210060",
+          "checkedAt": "2026-12-28T23:51:42.832Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w46647a8be81506d8",
+          "kind": "reference",
+          "price": 7490,
+          "source": "https://www.livrariamegafauna.com.br/produto/a-morte-de-ivan-ilitch-284771",
+          "evidence": "direct"
+        },
+        {
+          "id": "w1ec2ef1bebaa45f5",
+          "kind": "reference",
+          "price": 7490,
+          "source": "https://mangaboom.com.br/serie/confins-um-sonho/unico",
+          "evidence": "direct"
+        },
+        {
+          "id": "wc93f9b269f6a8f32",
+          "kind": "reference",
+          "price": 4966,
+          "source": "https://leitura.com.br/produto/diario-de-um-velho-louco-jun-ichiro-tanizaki-9788574480596",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w75bcaaf7f8f898d1",
+          "kind": "historical",
+          "price": 29975,
+          "source": "https://www.amazon.com.br/dp/8593695000",
+          "checkedAt": "2026-12-28T23:51:18.527Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wc2f798a95ac5af20",
+          "kind": "reference",
+          "price": 5000,
+          "source": "https://lojasebocultural.com.br/produto/os-passaros-2/",
+          "evidence": "direct"
+        },
+        {
+          "id": "w084fe188ffdad9bb",
+          "kind": "historical",
+          "price": 7490,
+          "source": "https://www.estantevirtual.com.br/livro/flor-da-neve-e-o-leque-secreto-0V4-2384-000-BK",
+          "checkedAt": "2026-12-28T23:01:31.023Z",
+          "store": "Estante Virtual",
+          "condition": "used"
+        },
+        {
+          "id": "w5c5048b45f2ff14d",
+          "kind": "reference",
+          "price": 7899,
+          "source": "https://orelhadelivro.com.br/o-rei-de-amarelo-hq-robert-w-chambers",
+          "evidence": "direct"
+        },
+        {
+          "id": "w2352577b57d47772",
+          "kind": "historical",
+          "price": 23740,
+          "source": "https://www.amazon.com.br/dp/6586490014",
+          "checkedAt": "2026-12-28T22:43:28.792Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w7eb5632825907773",
+          "kind": "reference",
+          "price": 8490,
+          "source": "https://www.livrariamaori.com.br/product-page/hex",
+          "evidence": "direct"
+        },
+        {
+          "id": "wff902f66747a0228",
+          "kind": "reference",
+          "price": 9490,
+          "source": "https://www.livrarialoyola.com.br/produto/quincas-borba-322813",
+          "evidence": "direct"
+        },
+        {
+          "id": "w1e865f060c9288eb",
+          "kind": "reference",
+          "price": 7990,
+          "source": "https://www.livrarialoyola.com.br/produto/advogado-do-diabo-303932",
+          "evidence": "direct"
+        },
+        {
+          "id": "w05874a1779eb0604",
+          "kind": "historical",
+          "price": 19990,
+          "source": "https://www.amazon.com.br/dp/6580210109",
+          "checkedAt": "2026-12-28T23:51:30.283Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w75946fbc22b50f6a",
+          "kind": "historical",
+          "price": 44990,
+          "source": "https://www.amazon.com.br/dp/6586490111",
+          "checkedAt": "2026-12-28T23:51:42.361Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w7db39b6bafe49534",
+          "kind": "reference",
+          "price": 5990,
+          "source": "https://www.lpm.com.br/site/default.asp?CategoriaID=939077&ID=918051&Template=..%2Flivros%2Flayout_produto.asp",
+          "evidence": "direct"
+        },
+        {
+          "id": "w3aad1928a2be025d",
+          "kind": "reference",
+          "price": 14000,
+          "source": "https://www.gojaba.com.br/livro.asp?codigo=8304709&titulo=Os+Assassinatos+Na+Rua+Morgue+E+Outros+Contos",
+          "evidence": "direct"
+        },
+        {
+          "id": "w680dbc396a639408",
+          "kind": "reference",
+          "price": 2600,
+          "source": "https://orelhadelivro.com.br/lady-killer-graphic-novel-joelle-jones",
+          "evidence": "direct"
+        },
+        {
+          "id": "w6cafe4193c3c945f",
+          "kind": "reference",
+          "price": 2990,
+          "source": "https://orelhadelivro.com.br/a-pianista-elfriede-jelinek",
+          "evidence": "direct"
+        },
+        {
+          "id": "w257517377ea1dbc2",
+          "kind": "historical",
+          "price": 13900,
+          "source": "https://www.amazon.com.br/dp/8566636546",
+          "checkedAt": "2026-12-28T23:51:54.582Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "we2389a5f1ae22a8b",
+          "kind": "historical",
+          "price": 28990,
+          "source": "https://www.amazon.com.br/dp/6586490707",
+          "checkedAt": "2026-12-28T23:51:42.363Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wa6608bb88358ad2a",
+          "kind": "reference",
+          "price": 2240,
+          "source": "https://www.estantevirtual.com.br/busca?editora=realejo-ed-&page=2",
+          "evidence": "direct"
+        },
+        {
+          "id": "wcc6d812ce40d0af9",
+          "kind": "historical",
+          "price": 9990,
+          "source": "https://www.amazon.com.br/dp/8566636805",
+          "checkedAt": "2026-12-28T23:51:30.283Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w3dee8b57a883a28e",
+          "kind": "reference",
+          "price": 7490,
+          "source": "https://www.livrariamaori.com.br/product-page/o-sonho-de-um-homem-rid%C3%ADculo",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w7507e4aac04e4336",
+          "kind": "historical",
+          "price": 3400,
+          "source": "https://www.estantevirtual.com.br/livro/shiro-08Y-8739-000-BK",
+          "checkedAt": "2026-12-28T23:01:31.035Z",
+          "store": "Estante Virtual",
+          "condition": "used"
+        },
+        {
+          "id": "wfa6db0d315ee19dd",
+          "kind": "historical",
+          "price": 35000,
+          "source": "https://www.amazon.com.br/dp/6580210087",
+          "checkedAt": "2026-12-28T23:52:44.162Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wd9c42dc261f976d2",
+          "kind": "reference",
+          "price": 8490,
+          "source": "https://www.livrarialoyola.com.br/produto/ursula-326501",
+          "evidence": "direct"
+        },
+        {
+          "id": "w65093c3c6588c144",
+          "kind": "historical",
+          "price": 5405,
+          "source": "https://www.amazon.com.br/dp/8594540337",
+          "checkedAt": "2026-12-28T22:41:29.746Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "wf0f21d04ca00aef6",
+          "kind": "reference",
+          "price": 9990,
+          "source": "https://www.livrariadatarde.com.br/o-cortico",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wa86cc0f2ffe91692",
+          "kind": "reference",
+          "price": 6500,
+          "source": "https://orelhadelivro.com.br/aqua-tofana-cathryn-kemp",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w3f266d936667ae11",
+          "kind": "historical",
+          "price": 33990,
+          "source": "https://www.amazon.com.br/dp/6586490634",
+          "checkedAt": "2026-12-28T23:51:54.587Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wc5ae347a68b86751",
+          "kind": "reference",
+          "price": 12990,
+          "source": "https://livrariatelaranha.com.br/produto/persuasao-antofagica/",
+          "evidence": "direct"
+        },
+        {
+          "id": "w01a105cc209a4448",
+          "kind": "reference",
+          "price": 5000,
+          "source": "https://www.estantevirtual.com.br/busca/voragem-tag-",
+          "evidence": "indexed",
+          "condition": "used"
+        },
+        {
+          "id": "w0285e70a75dc25ed",
+          "kind": "estimate",
+          "price": 93000,
+          "sources": [
+            "https://www.lego.com/en-us/product/wreath-10340?opt-out-modal=show"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 99.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "w103e9c04a55c5ffc",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "w1e9eebcf59515561",
+          "kind": "historical",
+          "price": 39900,
+          "source": "https://www.mercadolivre.com.br/lego-jardim-borboletas-botanicals-5009408-butterfly-garden/up/MLBU3526122491",
+          "checkedAt": "2026-12-28T23:59:19.987Z",
+          "store": "Mercado Livre",
+          "condition": "new"
+        },
+        {
+          "id": "w37c397c839cd8e2b",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "w44354c78614981cb",
+          "kind": "historical",
+          "price": 14249,
+          "source": "https://www.mercadolivre.com.br/lego-botanicals-flores-de-cerejeira-40725/p/MLB29504025",
+          "checkedAt": "2026-12-29T00:00:59.218Z",
+          "store": "Mercado Livre",
+          "condition": "new"
+        },
+        {
+          "id": "w44898ea73652dcb6",
+          "kind": "reference",
+          "price": 215298,
+          "source": "https://www.magazineluiza.com.br/kit-de-construcao-lego-botanical-collection-bird-of-paradise-10289/p/dc8kjf83kk/br/blmo/",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w6a20daf6a21394fb",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "w7bd90fd26cc6762d",
+          "kind": "historical",
+          "price": 48991,
+          "source": "https://www.mercadolivre.com.br/icones-de-lego-10280-buque-de-flores-numero-de-pecas-756/p/MLB25776503",
+          "checkedAt": "2026-12-29T00:00:59.255Z",
+          "store": "Mercado Livre",
+          "condition": "new"
+        },
+        {
+          "id": "w905e63b23d5e43f4",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "wbd34482740133e02",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "wc31ffef6da823357",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "weeb67084b8698ecb",
+          "kind": "historical",
+          "price": 14999,
+          "source": "https://www.lego.com.br/40747-lego-narcisos/p",
+          "checkedAt": "2026-12-28T22:38:39.384Z",
+          "store": "LEGO",
+          "condition": "new"
+        },
+        {
+          "id": "wa5c980243930bbb1",
+          "kind": "historical",
+          "price": 7500,
+          "source": "https://www.amazon.com.br/dp/8567566665",
+          "checkedAt": "2026-12-28T23:52:20.310Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "wf769480aaf3b6986",
+          "kind": "reference",
+          "price": 10990,
+          "source": "https://www.livrarialoyola.com.br/produto/frankenstein-monster-edition-285351",
+          "evidence": "direct"
+        },
+        {
+          "id": "w9d7274164d9c69ee",
+          "kind": "reference",
+          "price": 4455,
+          "source": "https://tavernadorei.com.br/products/o-verao-em-que-hikaru-morreu-vol-01",
+          "evidence": "direct"
+        },
+        {
+          "id": "w0ba08e6411c15c14",
+          "kind": "reference",
+          "price": 7690,
+          "source": "https://www.livrariamaori.com.br/product-page/mais-forte-que-a-espada-vol-1",
+          "evidence": "direct"
+        },
+        {
+          "id": "wf1ebe2ad36127a99",
+          "kind": "estimate",
+          "price": 5000,
+          "sources": [
+            "https://baueditora.com.br/product-category/manga/"
+          ],
+          "method": "Estimativa para lançamento anunciado, baseada em mangás da mesma editora (R$ 42,90–64,90)."
+        },
+        {
+          "id": "wcae71def9a4a14f4",
+          "kind": "reference",
+          "price": 10990,
+          "source": "https://www.acervobruto.com.br/Obras/Detalhes/10483",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wea8e4d0a5a4a38ae",
+          "kind": "estimate",
+          "price": 4000,
+          "sources": [
+            "https://pedidos.ohmina.com.br/blog/wp-content/uploads/2022/02/Release-Blackout.pdf#page=4"
+          ],
+          "method": "Estimativa arredondada pelo preço divulgado de outro quadrinho nacional da JBC; sem preço próprio anunciado."
+        },
+        {
+          "id": "w193de7e022707832",
+          "kind": "historical",
+          "price": 6056,
+          "source": "https://www.amazon.com.br/dp/859369537X",
+          "checkedAt": "2026-12-28T22:41:56.579Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w89b4be9e34c6ec53",
+          "kind": "historical",
+          "price": 16990,
+          "source": "https://pipocaenanquim.com.br/battle-royale-omnibus-vol-01-com-4-cards-exclusivos.html",
+          "checkedAt": "2026-12-28T23:27:05.123Z",
+          "store": "Pipoca & Nanquim",
+          "condition": "new"
+        },
+        {
+          "id": "w41abcc7859a19f69",
+          "kind": "reference",
+          "price": 8999,
+          "source": "https://abclivro.com.br/preco-desonra-hiroshi",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w44e2b8a98a8fefb6",
+          "kind": "historical",
+          "price": 8541,
+          "source": "https://grupoliteratta.com.br/livro/frankenstein-e-outras-historias-de-horror-pipoca-e-nanquim-junji-ito-9786589912415",
+          "checkedAt": "2026-12-28T19:16:01.192Z",
+          "store": "Grupo Literatta",
+          "condition": "new"
+        },
+        {
+          "id": "we0955babe174a336",
+          "kind": "reference",
+          "price": 8690,
+          "source": "https://pipocaenanquim.com.br/mortos-de-amor-com-4-cards.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wc19cb11c6d21d94f",
+          "kind": "historical",
+          "price": 13000,
+          "source": "https://www.estantevirtual.com.br/livro/o-encanamento-que-geme-manga-volume-unico-E1W-9553-000-BK",
+          "checkedAt": "2026-12-28T19:16:01.192Z",
+          "store": "Estante Virtual",
+          "condition": "used"
+        },
+        {
+          "id": "wbd5196ffca3ac891",
+          "kind": "reference",
+          "price": 8690,
+          "source": "https://pipocaenanquim.com.br/o-beco.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wb1dff9a57a07b987",
+          "kind": "reference",
+          "price": 2190,
+          "source": "https://www.lojanewpop.com.br/made-in-abyss-volume-04",
+          "evidence": "direct"
+        },
+        {
+          "id": "w01f85ba84d17d7ad",
+          "kind": "reference",
+          "price": 3171,
+          "source": "https://www.estantevirtual.com.br/livro/made-in-abyss-volume-05-09J-2368-000-BK?page=1",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w6e5d4eb8c9472f92",
+          "kind": "reference",
+          "price": 2888,
+          "source": "https://m.magazineluiza.com.br/livro-chainsaw-man-vol-13/p/gbg8c923g4/li/hqlv/?seller_id=paninibrasil",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w7f0fc3949393a995",
+          "kind": "reference",
+          "price": 4390,
+          "source": "https://www.quadrin.app/pt/book/chainsaw-man-vol-15-panini",
+          "evidence": "direct"
+        },
+        {
+          "id": "w3c2e205ea2d70ed9",
+          "kind": "reference",
+          "price": 4690,
+          "source": "https://www.quadrin.app/pt/book/chainsaw-man-vol-23-panini",
+          "evidence": "direct"
+        },
+        {
+          "id": "w3f17fce830a9d052",
+          "kind": "historical",
+          "price": 2939,
+          "source": "https://store.steampowered.com/app/2475490/Mouthwashing/",
+          "checkedAt": "2026-12-29T00:01:55.416Z",
+          "store": "Steam",
+          "condition": "new"
+        },
+        {
+          "id": "w856d894739d2b3c2",
+          "kind": "historical",
+          "price": 14699,
+          "source": "https://store.steampowered.com/app/1636440?cc=br",
+          "checkedAt": "2026-12-29T00:01:55.295Z",
+          "store": "Steam",
+          "condition": "new"
+        },
+        {
+          "id": "w9f690c271adb0bbc",
+          "kind": "estimate",
+          "price": 34900,
+          "sources": [
+            "https://goblingoblin.net/pt/app/3764200"
+          ],
+          "method": "Estimativa pela edição padrão de Resident Evil Requiem para PC (referência de R$ 349,00); sem preço próprio anunciado."
+        },
+        {
+          "id": "w95e6c57b3f4b1b0b",
+          "kind": "historical",
+          "price": 8990,
+          "source": "https://www.amazon.com.br/dp/8583621977",
+          "checkedAt": "2026-12-28T23:52:06.981Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w03d983dd05713603",
+          "kind": "historical",
+          "price": 26577,
+          "source": "https://www.amazon.com.br/dp/8583622663",
+          "checkedAt": "2026-12-28T22:42:13.892Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wf8bc8dd78beb9ece",
+          "kind": "estimate",
+          "price": 39950,
+          "sources": [
+            "https://antihype.com.br/jogos/silent-hill-f/"
+          ],
+          "method": "Estimativa pelo preço de lançamento brasileiro de Silent Hill f; sem preço próprio anunciado."
+        },
+        {
+          "id": "w5829f3bc222f3133",
+          "kind": "reference",
+          "price": 9290,
+          "source": "https://pipocaenanquim.com.br/zona-fantasma-com-4-cards-deck-box.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w801f6b172708c4b8",
+          "kind": "historical",
+          "price": 9990,
+          "source": "https://www.livrariadavila.com.br/962588-a-cordeirinha/p",
+          "checkedAt": "2026-12-28T22:41:17.930Z",
+          "store": "Livraria da Vila",
+          "condition": "new"
+        },
+        {
+          "id": "w448b4ab905b4e2eb",
+          "kind": "estimate",
+          "price": 8000,
+          "sources": [
+            "https://www.penguinrandomhouse.com/books/635395/gleipnir-7-by-sun-takeda/",
+            "https://www.amazon.com.br/dp/1646516370"
+          ],
+          "method": "Estimativa arredondada pela mediana histórica dos demais volumes importados e pelo MSRP oficial de US$ 12,99."
+        },
+        {
+          "id": "wbf0bd0344745ff0f",
+          "kind": "estimate",
+          "price": 8000,
+          "sources": [
+            "https://www.penguinrandomhouse.com/books/678316/gleipnir-10-by-sun-takeda/",
+            "https://www.amazon.com.br/dp/1646516370"
+          ],
+          "method": "Estimativa arredondada pela mediana histórica dos demais volumes importados e pelo MSRP oficial de US$ 12,99."
+        },
+        {
+          "id": "wc0debbe13f49b231",
+          "kind": "historical",
+          "price": 69999,
+          "source": "https://www.mercadolivre.com.br/the-legend-of-zelda-skyward-sword-hd-standard-edition-nintendo-switch-fisico/p/MLB18232543",
+          "checkedAt": "2026-12-28T23:41:51.609Z",
+          "store": "Mercado Livre",
+          "condition": "new"
+        },
+        {
+          "id": "w41cc0c978eadb90c",
+          "kind": "historical",
+          "price": 11990,
+          "source": "https://www.amazon.com.br/dp/6555980834",
+          "checkedAt": "2026-12-28T22:42:14.503Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "wfc53d9e9fcc121e6",
+          "kind": "historical",
+          "price": 4199,
+          "source": "https://store.steampowered.com/app/1262350/SIGNALIS/",
+          "checkedAt": "2026-12-29T00:02:10.253Z",
+          "store": "Steam",
+          "condition": "new"
+        },
+        {
+          "id": "w12e3a9710cc8560e",
+          "kind": "reference",
+          "price": 20000,
+          "source": "https://lojasebocultural.com.br/produto/aceitacao/",
+          "evidence": "direct"
+        },
+        {
+          "id": "we4fdc5c850562c39",
+          "kind": "reference",
+          "price": 7990,
+          "source": "https://partilhando.lojaintegrada.com.br/livro-butcher-boy-infancia-sangrenta",
+          "evidence": "direct"
+        },
+        {
+          "id": "w2606320badaac83c",
+          "kind": "historical",
+          "price": 9395,
+          "source": "https://www.amazon.com.br/dp/655448034X",
+          "checkedAt": "2026-12-28T22:42:40.846Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "w09a86ff2151c0746",
+          "kind": "reference",
+          "price": 14990,
+          "source": "https://pipocaenanquim.com.br/druuna-vol-2-reimpressao.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w53746b4624d07f66",
+          "kind": "reference",
+          "price": 8990,
+          "source": "https://abclivro.com.br/terror-inferno-verde",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wd13fd6488f911b66",
+          "kind": "reference",
+          "price": 8000,
+          "source": "https://www.estantevirtual.com.br/livro/o-retrato-de-dorian-gray-ERG-7104-000-BK?condition=novo&page=1",
+          "evidence": "indexed",
+          "condition": "new"
+        },
+        {
+          "id": "wd3dc0b47b64f9ffe",
+          "kind": "reference",
+          "price": 9990,
+          "source": "https://www.travessa.com.br/o-natal-dos-fantasmas/artigo/9f148b4f-fbfc-44e8-bf88-8fac280a16d1",
+          "evidence": "direct"
+        },
+        {
+          "id": "we8382c7070725184",
+          "kind": "historical",
+          "price": 6590,
+          "source": "https://www.amazon.com.br/dp/6589912475",
+          "checkedAt": "2026-12-28T23:52:32.641Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "w4adedc8a6b7f0efa",
+          "kind": "reference",
+          "price": 6792,
+          "source": "https://orelhadelivro.com.br/palavras-magias-e-serpentes-alan-moore",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w1a2f84633a3d6846",
+          "kind": "reference",
+          "price": 4893,
+          "source": "https://www.mercadolivre.com.br/as-coisas-que-perdemos-no-fogo-enriquez-mariana-intrinseca-capa-mole/p/MLB19368498",
+          "evidence": "indexed",
+          "condition": "new"
+        },
+        {
+          "id": "w0d7b29accded8874",
+          "kind": "reference",
+          "price": 17990,
+          "source": "https://pipocaenanquim.com.br/a-casta-dos-metabaroes-vol-3.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w615c23ab5c0a2b67",
+          "kind": "reference",
+          "price": 8590,
+          "source": "https://pipocaenanquim.com.br/o-diario-do-meu-pai.html",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wf61aa4d5c3b9b9bd",
+          "kind": "historical",
+          "price": 7410,
+          "source": "https://www.amazon.com.br/dp/6589912246",
+          "checkedAt": "2026-12-28T22:42:14.505Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "wc875504b5594c4a3",
+          "kind": "historical",
+          "price": 19900,
+          "source": "https://www.amazon.com.br/dp/6586672244",
+          "checkedAt": "2026-12-28T22:20:52.296Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w83b703470aad281c",
+          "kind": "reference",
+          "price": 9990,
+          "source": "https://www.acervobruto.com.br/Obras/Detalhes/10489",
+          "evidence": "direct"
+        },
+        {
+          "id": "w17893355ae3f1d40",
+          "kind": "reference",
+          "price": 7116,
+          "source": "https://www.meulivromegastore.com.br/produtos/20th-century-boys-edicao-definitiva-06-panini/",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wca94d72396147bf2",
+          "kind": "historical",
+          "price": 15105,
+          "source": "https://www.amazon.com.br/dp/6525954525",
+          "checkedAt": "2026-12-28T22:42:48.693Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w598f7bc1c3fc1bf2",
+          "kind": "reference",
+          "price": 7890,
+          "source": "https://www.martinsfontespaulista.com.br/20th-century-boys---edicao-definitiva-11-1225851/p",
+          "evidence": "direct"
+        },
+        {
+          "id": "w729a8d99566930e9",
+          "kind": "historical",
+          "price": 11990,
+          "source": "https://www.livrariadavila.com.br/962603-nunca-assobie-a-noite-antologia-indige/p",
+          "checkedAt": "2026-12-28T22:41:23.816Z",
+          "store": "Livraria da Vila",
+          "condition": "new"
+        },
+        {
+          "id": "w79d5d3f80f60b22b",
+          "kind": "historical",
+          "price": 8571,
+          "source": "https://www.amazon.com.br/dp/6586672120",
+          "checkedAt": "2026-12-28T22:36:48.083Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "wcf82daaa14b78615",
+          "kind": "historical",
+          "price": 14990,
+          "source": "https://www.amazon.com.br/dp/8593695191",
+          "checkedAt": "2026-12-28T23:52:32.637Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "wa5b9dda0083dd13f",
+          "kind": "historical",
+          "price": 11008,
+          "source": "https://www.amazon.com.br/dp/6555981083",
+          "checkedAt": "2026-12-28T23:52:43.730Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "w01985bfbc141aefd",
+          "kind": "reference",
+          "price": 6000,
+          "source": "https://www.estantevirtual.com.br/livro/mw-psicopatia-profana-de-osamu-tezuka-manga-volume-unico-E1X-0409-000-BK",
+          "evidence": "indexed",
+          "condition": "used"
+        },
+        {
+          "id": "wa2ae232049864016",
+          "kind": "historical",
+          "price": 9500,
+          "source": "https://www.amazon.com.br/dp/6580210044",
+          "checkedAt": "2026-12-28T22:42:49.647Z",
+          "store": "Amazon Brasil",
+          "condition": "used"
+        },
+        {
+          "id": "w1986c086373c452b",
+          "kind": "reference",
+          "price": 40000,
+          "source": "https://www.estantevirtual.com.br/livro/conan-o-cimerio-edicao-definitiva-vol-4-EF3-5159-000-BK?condition=novo&page=1",
+          "evidence": "indexed",
+          "condition": "used"
+        },
+        {
+          "id": "wc5e0f3e6a2f4010e",
+          "kind": "historical",
+          "price": 7958,
+          "source": "https://www.amazon.com.br/dp/658021094X",
+          "checkedAt": "2026-12-28T22:44:14.524Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "wdb0a129dda51a8da",
+          "kind": "historical",
+          "price": 9990,
+          "source": "https://www.travessa.com.br/floresta-dos-suicidas/artigo/bd0f2dd9-d877-4312-b9bb-83f69238ae2b",
+          "checkedAt": "2026-12-28T23:31:28.776Z",
+          "store": "Livraria da Travessa",
+          "condition": "new"
+        },
+        {
+          "id": "w70fd5d17ee3c3168",
+          "kind": "reference",
+          "price": 4900,
+          "source": "https://www.estantevirtual.com.br/livro/audicao-09Q-9074-000-BK",
+          "evidence": "indexed",
+          "condition": "new"
+        },
+        {
+          "id": "wc274c28f795b9889",
+          "kind": "reference",
+          "price": 5943,
+          "source": "https://www.livrariadatarde.com.br/triste-fim-de-policarpo-quaresma-barreto-lima-2021-05-06-13-45-06",
+          "evidence": "direct"
+        },
+        {
+          "id": "w318e21c71b8f76c9",
+          "kind": "historical",
+          "price": 7191,
+          "source": "https://www.comix.com.br/tokyo-ghost.html",
+          "checkedAt": "2026-12-28T22:14:21.343Z",
+          "store": "Comix",
+          "condition": "new"
+        },
+        {
+          "id": "wbc8ce5d8a0726c89",
+          "kind": "historical",
+          "price": 10440,
+          "source": "https://www.amazon.com.br/dp/6580210702",
+          "checkedAt": "2026-12-28T22:43:31.217Z",
+          "store": "Amazon Brasil",
+          "condition": "new"
+        },
+        {
+          "id": "we6fc84e58607fc15",
+          "kind": "reference",
+          "price": 5000,
+          "source": "https://mangaboom.com.br/serie/hotel-harbour-view-tokyo-killers/unico",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wdac50534ffd1ee30",
+          "kind": "reference",
+          "price": 7223,
+          "source": "https://mangaboom.com.br/serie/o-novo-preco-da-desonra/1",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wf73602d6063593ad",
+          "kind": "historical",
+          "price": 11561,
+          "source": "https://www.travessa.com.br/orgulho-e-preconceito/artigo/79713470-360a-42bc-875f-262a6b2365fd",
+          "checkedAt": "2026-12-28T23:31:35.967Z",
+          "store": "Livraria da Travessa",
+          "condition": "new"
+        },
+        {
+          "id": "we89dbbb56998c8d0",
+          "kind": "reference",
+          "price": 15990,
+          "source": "https://www.leonardodavinci.com.br/livros/m51843/9788501110367/cem-anos-de-solidao.html",
+          "evidence": "direct"
+        },
+        {
+          "id": "w0406ead4d27b3337",
+          "kind": "historical",
+          "price": 13500,
+          "source": "https://www.mercadolivre.com.br/lirios-de-aguanenufares-da-lego-botanicals-11511-259-nenufares/p/MLB73829417",
+          "checkedAt": "2026-12-29T00:01:13.704Z",
+          "store": "Mercado Livre",
+          "condition": "new"
+        },
+        {
+          "id": "w17090d05ffa844a3",
+          "kind": "estimate",
+          "price": 5000,
+          "sources": [
+            "https://bricksvalue.com/set/11535-sweet-pea-flowers"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 4.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "w22514d39da3fdbea",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "w2d2fbc3563abb71e",
+          "kind": "reference",
+          "price": 34000,
+          "source": "https://www.brickminer.com/store/gonzagacolecoes?category_id=Botanicals+%28Botanical+Collection%29&category_path=Botanicals+%28Botanical+Collection%29&colors%5B0%5D=3&condition=N&filter_submitted=1&limit=50&tab=items&type=S&view=list",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w33808118ad70959c",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "w3c21bd03d74adbe6",
+          "kind": "estimate",
+          "price": 56000,
+          "sources": [
+            "https://bricksleuth.com/en-us/item/11515-peony-bouquet"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 59.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "w48860623ad614a51",
+          "kind": "estimate",
+          "price": 28000,
+          "sources": [
+            "https://shop.brick88.com/set/11516-1"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 29.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "w5073217b9778b6cd",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "w57c6ac7a416cc963",
+          "kind": "estimate",
+          "price": 60000,
+          "sources": [
+            "https://montandohistorias.com.br/lego-botanicals-orquidea-selvagem-11519-chega-em-janeiro-de-2027-com-606-pecas"
+          ],
+          "method": "Estimativa brasileira publicada para 11519, não preço de venda confirmado."
+        },
+        {
+          "id": "w5935c07a0c4f5b69",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "w63ec828cc8519367",
+          "kind": "estimate",
+          "price": 19000,
+          "sources": [
+            "https://www.lego.com/en-us/product/insiders-dragon-fly-garden-5009934"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 19.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "w71f290c3d939f75f",
+          "kind": "reference",
+          "price": 55999,
+          "source": "https://www.lego.com.br/11512-lego-botanicos-joboia-suspensa/p",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w759b2e6a306bad03",
+          "kind": "estimate",
+          "price": 5000,
+          "sources": [
+            "https://app.brickpicker.com/sets/11532-buttercup-flowers"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 4.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "w7aad23f02bc65adb",
+          "kind": "reference",
+          "price": 12591,
+          "source": "https://www.midgardtoys.com.br/produtos/bonecos-colecionaveis/action-figure-eevee-figura-de-vinil-10-cm-pokemon-select-jazwares",
+          "evidence": "indexed"
+        },
+        {
+          "id": "w7fb99071d54b0fe3",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "w87ba4d15c8e3f31c",
+          "kind": "historical",
+          "price": 79999,
+          "source": "https://www.mercadolivre.com.br/parede-floral-aravel-da-colecao-lego-botanicals-18-11503-879/p/MLB67630395",
+          "checkedAt": "2026-12-29T00:01:20.424Z",
+          "store": "Mercado Livre",
+          "condition": "new"
+        },
+        {
+          "id": "w8eaec7c957fc6f64",
+          "kind": "estimate",
+          "price": 28000,
+          "sources": [
+            "https://jaysbrickblog.com/news/lego-11518-lovely-plants-lets-your-love-bloom-in-2027/"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 29.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "w9b71493438ddcfb7",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "waf296b872fd36552",
+          "kind": "estimate",
+          "price": 56000,
+          "sources": [
+            "https://www.lego.com/en-us/product/perfectly-pastel-flower-bouquet-11522?cmp=REF-202611-PasBouquet_Laun"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 59.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "wb26b1eba9b1e20d5",
+          "kind": "reference",
+          "price": 59999,
+          "source": "https://www.listaoferta.com.br/produto/lego-r-botanicos-arranjo-de-flores-escuras-b9377d",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wb597ddd16149a5a0",
+          "kind": "estimate",
+          "price": 35000,
+          "sources": [
+            "https://brickloupe.com/sets/40762-mixed-flowerpot"
+          ],
+          "basis": "lego-br-us",
+          "method": "Valor internacional do mercado secundário, aproximado pelo parâmetro de preços brasileiros; não é oferta nacional."
+        },
+        {
+          "id": "wcac2afbae97dc3d0",
+          "kind": "estimate",
+          "price": 5000,
+          "sources": [
+            "https://www.thebaseplate.com/11537"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 4.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "wcc97f1641984f466",
+          "kind": "estimate",
+          "price": 5000,
+          "sources": [
+            "https://legopricetracker.co.nz/us/sets/11534-1/bluebell-flowers"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 4.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "wd57bfb1c6c7e23b2",
+          "kind": "estimate",
+          "price": 5000,
+          "sources": [
+            "https://shop.brick88.com/set/11533-1"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 4.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "wd6df784adc831dce",
+          "kind": "reference",
+          "price": 14990,
+          "source": "https://shopee.com.br/Pokemon-Select-Figura-de-Vinil-4-Sortido-Jazwares-10cm-i.349440236.23198355432",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wddb6af3f38bb3b60",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "wdf4f593f758ba9e8",
+          "kind": "estimate",
+          "price": 5000,
+          "sources": [
+            "https://legopricetracker.co.nz/us/sets/11536-1/nasturtium-flowers"
+          ],
+          "basis": "lego-br-us",
+          "method": "Referência internacional de US$ 4.99; proporção comercial brasileira de aproximadamente R$ 9,30 por dólar de preço de catálogo, arredondada a R$ 10 (não é câmbio)."
+        },
+        {
+          "id": "we7c777ffacbb1b48",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "wedc39a465c5fc752",
+          "kind": "reference",
+          "price": 19548,
+          "source": "https://www.mercadolivre.com.br/pokemon-snorlax-select-vinyl-figure--4inch/up/MLBU4280551471",
+          "evidence": "indexed",
+          "method": "Total de 6 parcelas sem juros de R$ 32,58."
+        },
+        {
+          "id": "wef3acffa7987dbb3",
+          "kind": "estimate",
+          "price": 20000,
+          "basis": "select-vinyl-4in",
+          "method": "Mediana arredondada de valores reais de figuras Pokémon Select Vinyl 4 polegadas comparáveis; sem preço exato comprovado para a variante."
+        },
+        {
+          "id": "wf339d8f9e65e57b9",
+          "kind": "reference",
+          "price": 21999,
+          "source": "https://trubricks.com.br/lego-10371-cosy-plants",
+          "evidence": "indexed"
+        },
+        {
+          "id": "wf61d8de6148e588e",
+          "kind": "estimate",
+          "price": 33000,
+          "sources": [
+            "https://www.brickinvesting.com/lego/40903"
+          ],
+          "basis": "lego-br-us",
+          "method": "Valor internacional do mercado secundário, aproximado pelo parâmetro de preços brasileiros; não é oferta nacional."
+        }
+      ]
+    }
+  }
+}

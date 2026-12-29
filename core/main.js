@@ -11744,8 +11744,9 @@ function curationOrder900(ctx,prefs,taste,plan){
  const priorities=new Map(plan.map(r=>[r.x.f.path,r]))
  const merit=r=>{
   const p=priorities.get(r.x.f.path),sequence=p?.rank<=3?(4-p.rank)/4:0,bonus=p?.fav?1:0
-  const a=cultural570(r.x)?taste.evaluate(r.x.root700||r.x).score:null
-  return {rank:Number.isFinite(a)?a*10+r.opportunity*.35+Math.max(sequence,bonus*.5)*15:r.opportunity*.75+Math.max(sequence,bonus*.5)*25,affinity:Number.isFinite(a)?a:-1}
+  const cultural=cultural570(r.x),a=cultural?taste.evaluate(r.x.root700||r.x).score:null
+  const acquisition=Math.max(sequence,bonus*.5)*10
+  return {rank:cultural?(Number.isFinite(a)?a:0)*8+r.opportunity*.5+acquisition:r.opportunity*.9+acquisition,affinity:Number.isFinite(a)?a:-1}
  }
  return samples915([...ctx.map.values()].filter(r=>allowed.has(r.x.f.path)).map(r=>({...r,...merit(r)})).sort((a,b)=>b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)))
 }
@@ -29377,7 +29378,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

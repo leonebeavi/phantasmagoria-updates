@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.6.7, a ordenação da Curadoria do Início combina oportunidade (50%), afinidade (40%) e prioridade de aquisição (10%); em Outros, oportunidade (90%) e prioridade de aquisição (10%). A seleção por subtipo e o motor de Curadoria permanecem inalterados.
+
 Na 9.6.6, a afinidade deixa de utilizar características narrativas manuais. A classificação da obra utiliza temas e tags; os dados legados são preservados apenas para compatibilidade.
 
 Na 9.6.5, a janela Tags da ficha permite criar um conceito diretamente da busca, inclusive com Enter. O nome vem preenchido; a definição é necessária. Nomes e sinônimos existentes reutilizam a tag canônica, e os temas não viram tags duplicadas. A nova tag entra na seleção como rascunho e, ao salvar, é gravada junto com os vínculos por uma única transação semântica. Fechar sem salvar não altera o vocabulário; obras com tags herdadas continuam a respeitar a coleção e as partes individuais.

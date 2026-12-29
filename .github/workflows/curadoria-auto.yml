@@ -1,0 +1,116 @@
+name: Curadoria Adaptativa
+
+on:
+  schedule:
+    # 08:00 e 18:00 America/Sao_Paulo (UTC-3)
+    - cron: '0 11,21 * * *'
+    # Domingo 04:00 BRT — rodada semanal de sinais de Raridade Contínua
+    - cron: '0 7 * * 0'
+  push:
+    branches: [main]
+    paths:
+      - 'sync/me/**'
+      - 'sync/partner/**'
+      - 'sync/works/**'
+      - 'sync/editions/**'
+      - 'sync/collections/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Modo de execução'
+        type: choice
+        default: daily
+        options:
+          - daily
+          - rarity
+          - sync-trigger
+      budget:
+        description: 'Orçamento máximo de consultas Amazon BR (Apify) nesta execução'
+        type: string
+        default: '40'
+      dry_run:
+        description: 'Simular sem gravar nem fazer commit'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curadoria-adaptativa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  curadoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
+        with:
+          node-version: '22'
+
+      - name: Definir parâmetros da execução
+        id: params
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+            echo "budget=${{ inputs.budget }}" >> "$GITHUB_OUTPUT"
+            echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            echo "mode=sync-trigger" >> "$GITHUB_OUTPUT"
+            echo "budget=15" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 7 * * 0" ]; then
+            echo "mode=rarity" >> "$GITHUB_OUTPUT"
+            echo "budget=30" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=daily" >> "$GITHUB_OUTPUT"
+            echo "budget=40" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Executar motor adaptativo
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_AMAZON_ACTOR: ${{ vars.APIFY_AMAZON_ACTOR }}
+        run: |
+          ARGS=("run" "--mode" "${{ steps.params.outputs.mode }}" "--budget" "${{ steps.params.outputs.budget }}" "--summary-file" "$GITHUB_STEP_SUMMARY")
+          if [ "${{ steps.params.outputs.dry_run }}" = "true" ]; then
+            ARGS+=("--dry-run")
+          fi
+          node tools/curadoria-auto.cjs "${ARGS[@]}"
+
+      - name: Validar integridade antes de publicar
+        if: steps.params.outputs.dry_run != 'true'
+        run: |
+          node tools/auditar-sync.cjs
+          node tools/resumo-curadoria.cjs .
+
+      - name: Publicar alterações em curation/
+        if: steps.params.outputs.dry_run != 'true'
+        run: |
+          if git diff --quiet -- curation/; then
+            echo "Nenhuma alteração em curation/ para publicar."
+            exit 0
+          fi
+          git config user.name "phantasmagoria-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add curation/daily.json curation/rarity.json curation/links.json curation/observations.json curation/queue-daily.json curation/queue-rarity.json
+          git commit -m "Curadoria adaptativa (${{ steps.params.outputs.mode }})"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Concorrência detectada no push (tentativa $attempt); reconciliando..."
+            git pull --rebase origin main
+            node tools/auditar-sync.cjs
+          done
+          exit 1

@@ -1,4 +1,4 @@
-# Phantasmagoria 9.1.10 · Curadoria Inteligente e Raridade
+# Phantasmagoria 9.1.11 · Curadoria Inteligente e Raridade
 
 ## Consulta de situação
 
@@ -19,9 +19,17 @@ Em toda a Curadoria, por perfil e série, selecione o volume 1 se nada estiver a
 
 Siga [Retomada](tools/RETOMADA-910.md) e [Evidências](tools/EVIDENCIAS-910.md) em cada execução automática. Um agendador externo chama o Flick para pesquisar e interpretar a disponibilidade da edição exata. O código confere as decisões e organiza a próxima rodada. Não há pesquisa no aparelho. A versão anterior já em execução pode finalizar normalmente. A nova rotina aguarda a transição, sem reescrever o checkpoint privado.
 
-`curation/queue-daily.json` e `curation/queue-rarity.json` são os checkpoints públicos do motor, schema `phantasmagoria/queue/1`. Cada entrada usa perfil e ID, hash da identidade comercial, estado, datas e evidências comerciais permitidas. Sem títulos, afinidades, notas, buscas brutas, textos livres ou credenciais. O hash da publicação identifica gravações concorrentes. A fila não faz parte do Sync nem é baixada pelo plugin. O Diagnóstico mostra a cobertura publicada por perfil e ciclo conforme os lotes sincronizados. Os schemas de consumo e os filtros permanecem compatíveis.
+`curation/queue-daily.json` e `curation/queue-rarity.json` são os checkpoints públicos do motor, schema `phantasmagoria/queue/1`. Cada entrada usa perfil e ID, hash da identidade comercial, estado, datas e evidências comerciais permitidas. Sem títulos, afinidades, notas, buscas brutas, textos livres ou credenciais. O hash da publicação identifica gravações concorrentes. As filas ficam fora das tabelas do Sync. O plugin confere o blob da fila na mesma árvore Git ao atualizar o resumo. Reutiliza o cache quando o blob e a publicação correspondem. Do conteúdo da fila, salva localmente apenas contagens por perfil com os identificadores da revisão, da publicação e do blob. Os schemas de consumo e os filtros permanecem compatíveis.
 
 O objetivo de cada ciclo é concluir a pesquisa de 100% dos itens elegíveis. Conte separadamente resultados confirmados e buscas encerradas sem determinação comercial. Uma conclusão negativa exige pesquisa específica da edição e avaliação das alternativas permitidas. Um erro de acesso isolado, tentativas esgotadas ou uma busca genérica vazia não encerram um item. Nunca registre uma oferta, ausência de estoque, raridade ou circulação normal sem comprovação. Não reabra uma conclusão no mesmo ciclo salvo mudança de identidade ou nova evidência concreta. Verifique primeiro a raridade, depois a diária.
+
+## Cobertura no Diagnóstico
+
+As duas barras usam a mesma base da wishlist. A porcentagem e a faixa amarela ou violeta mostram os itens verificados. O cinza reúne os itens fora da rodada e os casos encerrados sem resultado seguro. As listras indicam pendências. Passe o cursor, toque ou use Tab em cada faixa para consultar a quantidade e o total.
+
+A base comum soma, para cada perfil, o maior número de elegíveis entre as filas exibidas. A diferença entre essa base e os elegíveis de cada rodada entra no cinza. Dos concluídos, retire da cor apenas os casos `notFound` com encerramento válido. Pendentes, bloqueados e inconclusivos continuam em aberto. O percentual usa uma casa decimal, sem arredondar rodadas parciais para 100%. Os campos de conclusão do motor continuam independentes dessa visualização.
+
+Nos lotes antigos ou sem uma fila compatível, o detalhe colorido informa “Concluídos” e o cinza inclui apenas a diferença de elegibilidade conhecida. O plugin não presume uma quantidade de casos sem resultado. Falhas no resumo não invalidam as ofertas.
 
 ## Destinos de compra
 

@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.10** chega pelo atualizador da **9.1.9**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.11** chega pelo atualizador da **9.1.10**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.11 · 28/12/2026 — Cobertura da wishlist
+
+As duas barras usam a mesma base da wishlist. A porcentagem e a faixa amarela ou violeta mostram os itens verificados. O cinza reúne os itens fora da rodada e os casos encerrados sem resultado seguro. As listras indicam pendências. Passe o cursor, toque ou use Tab em cada faixa para consultar a quantidade e o total.
+
+A regra da sequência de volumes continua valendo só para a seleção diária. O percentual colorido pode ficar abaixo de 100% mesmo quando a fila terminou. A data indica a publicação recebida.
+
+Teste com `node tools/testar-910-cobertura.cjs main.js` e `node tools/testar-barras.cjs main.js` (Chromium e Playwright).
 
 ## 9.1.10 · 28/12/2026 — Links de compra
 

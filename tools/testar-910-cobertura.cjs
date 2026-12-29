@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const src=fs.readFileSync(process.argv[2]||'main.js','utf8')
 const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
-const {coverage910,diagnoseCoverage910,refreshSync800,validateCuration900,validateRarity904}=Function('require','module',src+'\nreturn {coverage910,diagnoseCoverage910,refreshSync800,validateCuration900,validateRarity904}')(name=>name==='obsidian'?obs:require(name),{exports:{}})
+const {coverage910,diagnoseCoverage910,refreshSync800,validateCuration900,validateRarity904,summarizeQueue9111,GitHub800}=Function('require','module',src+'\nreturn {coverage910,diagnoseCoverage910,refreshSync800,validateCuration900,validateRarity904,summarizeQueue9111,GitHub800}')(name=>name==='obsidian'?obs:require(name),{exports:{}})
 const now=Date.parse('2026-05-12T03:07:00Z'),doc=(type,when,me,partner)=>({
  schema:'phantasmagoria/'+type+'/1',sourceRevision:'a'.repeat(40),generatedAt:new Date(when).toISOString(),
  profiles:Object.fromEntries([['me',me],['partner',partner]].map(([k,[checked,eligible]])=>[k,{checked,eligible,complete:checked===eligible,rows:[]}]))
@@ -14,7 +14,7 @@ const result=()=>coverage910(core,now)
 assert.equal(result()[0].stamp,'11/05/2026')
 assert.equal(result()[0].status,'Data anterior')
 assert.equal(result()[1].stamp,'12/05/2026')
-assert.deepEqual(result().map(x=>[x.checked,x.eligible,x.percent,x.note]),[[5,7,71.4,'2 itens pendentes'],[6,7,85.7,'1 item pendente']])
+assert.deepEqual(result().map(x=>[x.checked,x.eligible,x.percent,x.note]),[[5,7,62.5,'2 itens pendentes'],[6,7,75,'1 item pendente']])
 const combined=(a,b)=>coverage910({...core,sync800:{curation900:doc('curation',now,a,b)}},now)[0]
 assert.equal(combined([0,0],[0,0]).percent,null)
 assert.equal(combined([0,10],[0,1]).percent,0)
@@ -41,24 +41,75 @@ class Element {
 let closes=0
 const root=new Element,box={onClose(){closes++}}
 diagnoseCoverage910(core,root,box)
-const panel=root.children[0],card=()=>panel.children[0],count=()=>card().children[1].children[0].children[0]
+const panel=root.children[0],card=()=>panel.children[0],percent=()=>card().children[0].children[1].text
+const parts=()=>card().children[2].children
 assert.equal(panel.children.length,2)
-assert.equal(card().children[0].children[1].text,'11/05/2026')
-assert.equal(card().children[1].children[1].text,'71,4%')
-assert.equal(card().children.at(-1).children[0].style.width,'71.4%')
-assert.equal(count().text,'5 / 7')
+assert.equal(card().children[1].children[0].text,'11/05/2026')
+assert.equal(percent(),'62,5%')
+assert.equal(parts()[0].style.width,5*100/8+'%')
+assert.equal(parts()[1].dataset.key,'pending')
+assert.ok(!card().children.some(c=>c.cls==='count912'))
 sync.curation900=validateCuration900(doc('curation',now,[1,7],[2,2]),now)
 refreshSync800(core)
-assert.equal(count().text,'3 / 9')
+assert.equal(percent(),'33,3%')
 assert.match(card()['aria-label'],/6 itens pendentes/)
 sync.curation900=null;sync.curationError900=true
 refreshSync800(core)
-assert.equal(count().text,'—')
+assert.equal(percent(),'—')
 assert.match(card()['aria-label'],/Falha na leitura/)
 box.onClose()
 assert.equal(closes,1)
 sync.curation900=validateCuration900(doc('curation',now,[7,7],[2,2]),now)
 refreshSync800(core)
-assert.equal(count().text,'—')
+assert.equal(percent(),'—')
 assert.match(src,/diagnoseCoverage910\(core,root,box\)\s+diagnose700\(core,root,rows,refresh\)/)
-console.log('9.1.2 · cobertura agregada, São Paulo, expiração, cache, troca de dia e ciclo do Diagnóstico OK')
+
+const daily=doc('curation',now,[3,4],[1,1]),rare=doc('rarity',now,[8,8],[1,1])
+const verified={status:'verified'},closed={status:'notFound',closed:true,outcome:'noMatch'}
+const queue={schema:'phantasmagoria/queue/1',sourceRevision:daily.sourceRevision,kind:'daily',
+ profiles:{me:{checked:3,eligible:4,closed:1},partner:{checked:1,eligible:1}},
+ entries:{'me/a':verified,'me/b':closed,'me/c':verified,'me/d':{status:'blocked'},'partner/a':verified}}
+const hash='e'.repeat(40)
+const saved=summarizeQueue9111(queue,daily,'daily',hash)
+assert.equal(saved.me.closed,1)
+assert.ok(!JSON.stringify(saved).includes('me/a'))
+assert.equal(summarizeQueue9111({...queue,kind:'rarity'},daily,'daily',hash),null)
+assert.equal(summarizeQueue9111({...queue,entries:{...queue.entries,'me/b':{status:'notFound'}}},daily,'daily',hash),null)
+Object.assign(sync,{curation900:daily,rarity904:rare,dailyBreakdown9111:saved})
+const a=result()[0]
+assert.deepEqual([a.total,a.skipped,a.closed,a.remaining,a.percent],[9,4,1,1,33.3])
+assert.deepEqual(a.segments.map(x=>x.count),[3,1,5])
+assert.equal(result()[1].percent,100)
+sync.dailyBreakdown9111={...saved,at:'2001-11-11T00:00:00.000Z'}
+assert.equal(result()[0].closed,0)
+assert.equal(result()[0].segments[0].title,'Concluídos · 4 de 9')
+const crypto=require('node:crypto'),tree='a'.repeat(40),folder='b'.repeat(40)
+const blob=(path,o)=>{
+ const bytes=JSON.stringify(o),size=Buffer.byteLength(bytes)
+ const sha=crypto.createHash('sha1').update('blob '+size+'\0'+bytes).digest('hex')
+ return {path,sha,bytes,meta:{type:'blob',mode:'100644',path,size,sha}}
+}
+const file=blob('daily.json',daily),side=blob('queue-daily.json',queue)
+let sideReads=0,broken=false
+const request=async p=>{
+ const path=p.url.split('/git/')[1]
+ if(path==='trees/'+tree)return {status:200,json:{sha:tree,truncated:false,tree:[{path:'curation',type:'tree',mode:'040000',sha:folder}]}}
+ if(path==='trees/'+folder)return {status:200,json:{sha:folder,truncated:false,tree:[file.meta,side.meta]}}
+ if(path==='blobs/'+file.sha)return {status:200,text:file.bytes}
+ if(path==='blobs/'+side.sha){sideReads++;return {status:200,text:broken?'{}':side.bytes}}
+ throw Error('Unexpected request')
+}
+;(async()=>{
+ const api=new GitHub800('synthetic-credential',request),progress={}
+ assert.deepEqual(await api.readCuration900(tree,'daily',progress),daily)
+ assert.equal(progress.next.me.closed,1)
+ const cached={previous:progress.next}
+ await api.readCuration900(tree,'daily',cached)
+ assert.equal(sideReads,1)
+ assert.equal(cached.next,progress.next)
+ broken=true
+ const invalid={}
+ assert.deepEqual(await api.readCuration900(tree,'daily',invalid),daily)
+ assert.equal(invalid.next,undefined)
+ console.log('OK · cobertura, perfis, datas, fila, cache e integridade')
+})().catch(e=>{console.error(e);process.exitCode=1})

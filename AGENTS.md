@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.1.10
+# Phantasmagoria · 9.1.11
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -23,6 +23,8 @@ Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#
 - Sem acesso, informe a limitação. Para uso offline, versões anteriores ou pedido explícito, mantenha a importação tradicional. O índice privado de exportação não é um pacote de escrita. Nunca publique conteúdo privado, credenciais, cópias de vault, dados de teste reais ou relatórios pessoais.
 
 ## Desenvolvimento
+
+- Ao alterar o Diagnóstico de Curadoria e Raridade, rode `tools/testar-910-cobertura.cjs` e `tools/testar-barras.cjs` com o núcleo instalado. Separe conclusão da fila e proporção verificada da wishlist.
 
 - Separe mudanças do plugin de operações de catálogo. Preserve o fluxo do atualizador, as preferências, o visual e o uso por toque. Reutilize o Diagnóstico, a prévia, a seleção e a reversão.
 - Atualize versão e documentação. Teste regressões antes de publicar. Para imagens use `tools/testar-820-assets.cjs`, `tools/testar-820-interface.cjs` e `tools/testar-822-diagnostico.cjs` com a versão instalada de `main.js` e dados sintéticos. Confira os pedidos com `tools/testar-822-pedido.cjs`.

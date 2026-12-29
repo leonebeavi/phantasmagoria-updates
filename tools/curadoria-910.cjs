@@ -111,7 +111,7 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
   const skipped=state?.excludedGames??[]
   assert(Array.isArray(skipped)&&skipped.every(v=>/^[a-f0-9]{64}$/.test(v)),'Exceções inválidas')
   const gameExceptions=new Set(skipped), excludedGames=[]
-  const open=[], carry=[],validIds=new Set()
+  const open=[], carry=[],validIds=new Set(),cadence={},deferred={me:0,partner:0}
   for(const item of items){
     const k=key(item), fp=fingerprint(item)
     assert(profiles.includes(item.profile)&&validId(item.id)&&!lookup.has(k)&&item.identity,'Identidade inválida')
@@ -123,6 +123,24 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
     let prev=state?.entries[k]||imported?.[k]
     if(prev?.fp&&prev.fp!==fp)prev=undefined
     if(prev?.at)assert(isoTime(prev.at)&&Date.parse(prev.at)<=time)
+    // A fila diária contém apenas a rodada devida; o histórico terminal
+    // de quem está no intervalo permanece separado e nunca conta como consulta.
+    const adapted=kind==='daily'&&[1,2,3,7].includes(item.cadenceDays)
+    if(adapted){
+      const old=state?.cadence?.[k]
+      const validOld=old?.fp===fp&&isoTime(old.at)&&Date.parse(old.at)<=time
+      const terminal=prev&&resolved(prev)&&prev.at
+      const lastAt=terminal?prev.at:validOld?old.at:null
+      if(lastAt)cadence[k]={fp,at:lastAt}
+      const sameRound=state?.cycle===period&&!!prev
+      const unfinished=!!prev&&!resolved(prev)
+      const highlight=previous[item.profile].has(item.id)
+      const age=lastAt?(Date.parse(period)-Date.parse(cycle('daily',lastAt)))/86400000:Infinity
+      if(!sameRound&&!unfinished&&!highlight&&!prev?.suppress&&age<item.cadenceDays){
+        deferred[item.profile]++
+        continue
+      }
+    }
     const suppress=!!state&&(!prev||prev.suppress===true)
     if(!suppress)validIds.add(k)
     const prior=previous[item.profile].get(item.id)
@@ -159,6 +177,8 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
   }
   const queue={schema,kind,cycle:period,sourceRevision:revision,updatedAt:now,outputHash,...(migration?{migration}:{}),...(state?.managed?{managed:true}:{}),profiles:report(entries),entries}
   if(excludedGames.length)queue.excludedGames=excludedGames.sort()
+  if(kind==='daily'&&items.some(i=>[1,2,3,7].includes(i.cadenceDays))){queue.cadence=cadence;queue.deferred=deferred}
+  if(kind==='daily'&&state?.linksCadence){queue.linksCadence=structuredClone(state.linksCadence);queue.linkCoverage=structuredClone(state.linkCoverage)}
   return {queue,lookup,validIds,published,obs,ready:[...open,...carry].map(x=>x.item)}
 }
 function attempts(entries,period){
@@ -270,6 +290,9 @@ function apply(plan,decisions,refresh=false){
   }
   const files={}
   if(batch.size)queue.managed=true
+  if(daily&&queue.cadence)for(const [k,e] of Object.entries(entries)){
+    if(resolved(e)&&e.at)queue.cadence[k]={fp:e.fp,at:e.at}
+  }
   queue.profiles=report(entries)
   let output=published
   if(refresh){
@@ -335,6 +358,17 @@ function reconcileLegacy(plan,text,prior,baseItems,now){
 function verifySnapshot(queue,published,obs){
   assert(queue.schema===schema&&queue.outputHash===digest(queue.kind==='daily'?[published,obs]:published),'Fila e publicação de revisões distintas')
   assert.deepEqual(report(queue.entries),queue.profiles)
+  if(queue.cadence!==undefined){
+    assert(queue.kind==='daily'&&queue.cadence&&typeof queue.cadence==='object'&&!Array.isArray(queue.cadence))
+    const deferred={me:0,partner:0}
+    for(const [k,e] of Object.entries(queue.cadence)){
+      const [p,id,...rest]=k.split('/')
+      assert(profiles.includes(p)&&validId(id)&&!rest.length&&e&&Object.keys(e).sort().join(',')==='at,fp'&&/^[a-f0-9]{64}$/.test(e.fp)&&isoTime(e.at)&&Date.parse(e.at)<=Date.parse(queue.updatedAt),'Histórico de cadência inválido')
+      if(!Object.hasOwn(queue.entries,k))deferred[p]++
+    }
+    assert.deepEqual(queue.deferred,deferred)
+  }
+
   for(const [k,e] of Object.entries(queue.entries)){
     const [p,id,...rest]=k.split('/')
     assert(profiles.includes(p)&&validId(id)&&!rest.length&&/^[a-f0-9]{64}$/.test(e.fp))

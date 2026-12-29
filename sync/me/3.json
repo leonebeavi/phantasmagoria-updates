@@ -235,7 +235,7 @@
 ["w9b2275204957f018",null,null,null,null,null,"",true,null,null,null,false,null,null,null,null,null,null,null,null,"Pendente",null,true],
 ["w9ca2d72c7a22ce1c",null,null,null,null,null,"",true,null,null,null,false,null,null,null,null,null,null,null,null,"Pendente",null,true],
 ["w9ead79374db51714",null,null,null,null,null,"",true,null,null,null,false,null,null,null,null,null,null,null,null,"Pendente",null,true],
-["w9edc38d499eff23e",null,null,1750021260000,null,null,"2025-06-15",null,null,null,null,true,false,null,null,1750021260000,0.5,null,null,null,"Abandonado",null,false],
+["w9edc38d499eff23e",null,null,1750021260000,null,null,"2025-06-15",null,null,null,null,true,false,175,null,1750021260000,0.5,null,null,null,"Abandonado",null,false],
 ["w9f690c271adb0bbc",null,null,null,null,null,"",true,null,null,null,false,false,null,null,null,null,null,null,null,"Pendente",null,true],
 ["wa07aea592a097c6b",null,1798066964866,null,null,null,"",true,null,null,null,null,false,null,null,null,null,null,null,null,"Pendente",null,null],
 ["wa0d2ac47bfa9e24f",null,null,1730925300000,null,null,"2024-11-06",null,null,null,null,true,false,320,null,1730925300000,2,null,null,null,"Concluído",null,false],

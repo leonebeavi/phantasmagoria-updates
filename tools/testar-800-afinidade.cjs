@@ -69,6 +69,16 @@ async function crosscheck(rows,settings){
 }
 ;(async()=>{
  const saved=structuredClone(corpus),out=await crosscheck(corpus,settings)
+ // Dados narrativos legados devem ser inertes, mesmo com evidências nos dois polos.
+ const legacy=structuredClone(settings)
+ for(const [i,item] of corpus.entries())if(item.m.type==='work'){
+  setTraits800(legacy,'me',item.f.path,Array(8).fill(i%2?1:-1))
+  setTraits800(legacy,'partner',item.f.path,Array(8).fill(i%2?-1:1))
+ }
+ const clean={...settings,traits600:undefined}
+ assert.deepEqual(await derive800(corpus,legacy,day),await derive800(corpus,clean,day))
+ assert.equal(Object.keys(out.affinity_me).some(id=>'narrative600' in out.affinity_me[id].components),false)
+ assert.doesNotMatch(code,/function traitsEditor600\(/)
  assert.deepEqual(corpus,saved)
  assert.doesNotMatch(JSON.stringify(out),/PRIVADO|Obras\/|review|hearts|\.md|portrait|Exemplo/)
  assert.deepEqual(Object.keys(out.affinity_partner).sort(),['p','p1','p2'])

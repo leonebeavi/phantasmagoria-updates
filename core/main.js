@@ -6506,7 +6506,7 @@ const mean400=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0
 const pair400=ts=>ts.flatMap((t,i)=>ts.slice(i+1).map(u=>[t,u].sort().join(' + ')))
 const key400=(...xs)=>JSON.stringify(xs)
 function predictionSettings400(settings={}){
- return {semantic810:settings.semantic810,semanticIdentity810:{identity500:settings.identity500,syncIds800:settings.syncIds800},traits:settings.traits600,...tasteOptions315(settings),mode:settings.tasteMode400==='manual'?'manual':'auto',manualWeights:manualWeights815(settings.tasteWeights352),learning410:settings.affinityLearning410}
+ return {semantic810:settings.semantic810,semanticIdentity810:{identity500:settings.identity500,syncIds800:settings.syncIds800},...tasteOptions315(settings),mode:settings.tasteMode400==='manual'?'manual':'auto',manualWeights:manualWeights815(settings.tasteWeights352),learning410:settings.affinityLearning410}
 }
 function predictorData400(works,groups,options={}){
  if(works.some(x=>x.m.work700)){works=view700([...works,...groups]).culture.filter(x=>x.m.type==='work'&&(!x.m.work700||x.m.hub700))}
@@ -6526,7 +6526,7 @@ function predictorData400(works,groups,options={}){
   const reliable=!!timing.day
   if(!reliable){timing.historyWeight=.65;timing.weight=0}
   const concepts810=[...new Set(assignments810.get(x.f.path)||[])].sort()
-  return {x,o,concepts810,narrative810:tagged810?(sampleIds810.get(serial)||m.work700||stable810(x)):null,traits:traits600(options.traits,o,x.f.path),md,section:'sec:'+authorSection203(m),sample:sample352(x,index),themes,authors,size:length(x),rating:raw||null,timing,reliable,future:future261(meta.get(paths222(m).find(k=>meta.has(k))),m,today)}
+  return {x,o,concepts810,narrative810:tagged810?(sampleIds810.get(serial)||m.work700||stable810(x)):null,md,section:'sec:'+authorSection203(m),sample:sample352(x,index),themes,authors,size:length(x),rating:raw||null,timing,reliable,future:future261(meta.get(paths222(m).find(k=>meta.has(k))),m,today)}
  }
  const byPath=new Map(),groupsByOwner={me:new Map(),partner:new Map()}
  for(const x of works){
@@ -6557,7 +6557,7 @@ function features400(d){
 }
 const fitMemo500=new Map()
 function fitCached500(samples,owner){
- const signature=hash141(JSON.stringify(samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(r=>[r.md,r.themes,r.authors,r.traits,r.size,r.timing.historyWeight,r.concepts810,r.narrative810])])))
+ const signature=hash141(JSON.stringify(samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(r=>[r.md,r.themes,r.authors,r.size,r.timing.historyWeight,r.concepts810,r.narrative810])])))
  const cached=fitMemo500.get(owner)
  if(cached?.signature===signature)return {...cached.model,samples,observations:cached.model.observations.map((x,i)=>({...x,sample:samples[i]}))}
  const model=fit400(samples)
@@ -6683,16 +6683,6 @@ const candidates410={ridge:0,hybrid:.35,neighbors:.70}
 const default410='hybrid',labels410={adaptive:'Adaptativo',author6:'Autoral',context6:'Contextual',ridge:'Estrutural',hybrid:'Híbrido',neighbors:'Similaridade'}
 const high410=4.25,validCandidate410=k=>all600.includes(k)
 // 6.0 · Profile-local evidence, weighted once per independent narrative.
-const axes600=[
- ['Ritmo','Contemplativo','Acelerado'],['Complexidade narrativa','Simples','Complexa'],
- ['Ambiguidade','Baixa','Alta'],['Atmosfera','Discreta','Dominante'],
- ['Experimentação estética','Convencional','Experimental'],['Psicologia dos personagens','Secundária','Central'],
- ['Intensidade gráfica','Baixa','Alta'],['Densidade filosófica','Baixa','Alta']
-]
-const traits600=(store,o,path)=>axes600.flatMap((_,i)=>{
- const n=store?.[learningKey410(o,path)]?.[i]
- return n===1||n===-1?[i+'|'+n]:[]
-})
 function evidence600(model){
  const stats=new Map(),mean=mean400(model.samples.map(s=>s.rating))
  for(const [i,s] of model.samples.entries()){
@@ -6701,7 +6691,6 @@ function evidence600(model){
    for(const t of [...d.themes,...(d.size?[d.size]:[])])keys.add(key400('theme',t))
    for(const t of d.themes)keys.add(key400('mediumTheme',key400(d.md,t)))
    for(const t of pair400(d.themes))keys.add(key400('pair',t))
-   for(const t of d.traits||[])keys.add(key400('trait',t))
    keys.add(key400('media',d.md))
   }
   for(const k of keys){
@@ -6765,15 +6754,10 @@ function contextual600(model,d,options,nb,declared){
   const a=lookup('mediumTheme',key400(d.md,t))
   if(a?.n>=5&&lookup('theme',t).n-a.n>=3)corrections.push(a.residual)
  }
- const traits=[]
- for(const t of d.traits||[]){
-  const a=lookup('trait',t),other=lookup('trait',t.split('|')[0]+'|'+(-Number(t.split('|')[1])))
-  if(a?.n>=3&&other?.n>=3)traits.push((a.residual-other.residual)/2)
- }
  const limit=(x,max)=>Math.max(-max,Math.min(max,x))
- const context=limit(mean400(corrections),.14),narrative=limit(mean400(traits),.16)
+ const context=limit(mean400(corrections),.14)
  const risk=model.samples.length>=8?nb.risk:null
- return {risk,signs,context,narrative,trust,interest:limit(.035*declared.thematic+.08*trust,.06),penalty:risk===null?0:Math.min(.35,Math.max(0,risk-nb.globalRisk)*1.4)}
+ return {risk,signs,context,trust,interest:limit(.035*declared.thematic+.08*trust,.06),penalty:risk===null?0:Math.min(.35,Math.max(0,risk-nb.globalRisk)*1.4)}
 }
 const engines600=['adaptive','author6','context6'],all600=[...Object.keys(candidates410),...engines600]
 function engine600(p){
@@ -6788,7 +6772,7 @@ function enrich600(model,d,options,nb,declared,raw,strength,result){
  for(const key of engines600){
   const interest=key==='author6'?0:info.interest
   const adjustment=key==='context6'?info.trust:0
-  const extra=key==='author6'?0:info.context+info.narrative
+  const extra=key==='author6'?0:info.context
   const score=clamp400(base+extra+adjustment)
   result[key]={score,rank:clamp400(score+rankBase+interest),delta,interest,adjustment,extra}
  }
@@ -6801,8 +6785,8 @@ function apply600(r,p,info,declared){
  r.entries=r.entries.filter(e=>e.kind!=='preference')
  if(p.adjustment)r.entries.push({kind:'preference',label:'Preferências calibradas',delta:p.adjustment,n:r.samples})
  if(r.engine!=='author6'){
-  r.contributions.context600=info.context;r.contributions.narrative600=info.narrative
-  for(const [label,delta] of [['Contexto da mídia e dos temas',info.context],['Características narrativas',info.narrative]])if(delta)r.entries.push({kind:'context600',label,delta,n:r.samples})
+  r.contributions.context600=info.context
+  if(info.context)r.entries.push({kind:'context600',label:'Contexto da mídia e dos temas',delta:info.context,n:r.samples})
  }
  const best=r.entries.filter(e=>e.delta>.025).sort((a,b)=>b.delta-a.delta)[0]
  r.reason=best?({media:'Histórico da Mídia',author:'Autor Bem Avaliado',favorite:'Autor Favorito',recent:'Interesses Recentes',mediumTheme:'Afinidade Temática',theme:'Afinidade Temática',pair:'Sinergia Temática'}[best.kind]||best.label):'Sem Afinidade Forte'
@@ -7013,7 +6997,7 @@ function semanticCalibration810(model){
   calibrationMemo810.set(model,{});return {}
  }
  const ordered=samples.slice().sort((a,b)=>foldKey810(a).localeCompare(foldKey810(b)))
- const key=hash141(JSON.stringify(ordered.map(s=>[foldKey810(s),s.rows.map(d=>[d.o,d.rating,d.md,d.size,d.themes,d.authors,d.traits,d.concepts810])])))
+ const key=hash141(JSON.stringify(ordered.map(s=>[foldKey810(s),s.rows.map(d=>[d.o,d.rating,d.md,d.size,d.themes,d.authors,d.concepts810])])))
  let value=calibrationCache810.get(key)
  if(!value){
   // Sem favoritos atuais, preferências declaradas ou recência no retrospecto.
@@ -7194,11 +7178,11 @@ function advanceLearning410(data,ledger,options={},now=Date.now()){
   // Recapture forecasts after a change in training concepts or evidence,
   // without treating elapsed time alone as a new observation.
   const training810=data.samples[o].some(s=>s.rows.some(d=>d.concepts810?.length))
-   ?hash141(JSON.stringify(data.samples[o].map(s=>s.rows.map(d=>[d.narrative810,d.rating,d.traits,d.timing.day,d.themes,d.authors,d.md,d.size,d.concepts810])))):null
+   ?hash141(JSON.stringify(data.samples[o].map(s=>s.rows.map(d=>[d.narrative810,d.rating,d.timing.day,d.themes,d.authors,d.md,d.size,d.concepts810])))):null
   let model=null
   for(const {d,group,work} of eligible){
    const prior=pending.get(work),active=validCandidate410(p.active)?p.active:default410
-   const mode=options.mode==='manual'?'manual':'auto',signature=hash141(JSON.stringify([815,d.size,d.traits,mode,active,declared400(d,options),mode==='manual'?options.manualWeights:null,d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
+   const mode=options.mode==='manual'?'manual':'auto',signature=hash141(JSON.stringify([815,d.size,mode,active,declared400(d,options),mode==='manual'?options.manualWeights:null,d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
    // Renew only still-unrated forecasts after material learning or a month.
    // Keep the timestamp/values of the real preceding forecast on resolution.
    if(prior&&prior.group===group&&prior.signature===signature&&now-prior.capturedAt<30*86400000&&modelSize-prior.samples<10){p.pending.push(prior);continue}
@@ -7206,7 +7190,7 @@ function advanceLearning410(data,ledger,options={},now=Date.now()){
    const {result,structural,info}=predictions410(model,d,options)
    const {score:displayed,tagged,supported,rank,without,rankWithout}=pair815(model,d,result,options,active)
    const tagPair815={tagged,supported,rank,without,rankWithout}
-   p.pending.push({work,group,media:d.md,confidence:structural.confidence,risk:info.risk,interest:result[active].interest||0,themeSet:d.themes,themeSigns:info.signs,traits:d.traits,signature,capturedAt:now,samples:modelSize,active,mode,displayed,tagPair815,predictions:Object.fromEntries(Object.entries(result).map(([k,v])=>[k,{score:v.score,rank:v.rank}]))})
+   p.pending.push({work,group,media:d.md,confidence:structural.confidence,risk:info.risk,interest:result[active].interest||0,themeSet:d.themes,themeSigns:info.signs,signature,capturedAt:now,samples:modelSize,active,mode,displayed,tagPair815,predictions:Object.fromEntries(Object.entries(result).map(([k,v])=>[k,{score:v.score,rank:v.rank}]))})
   }
   next.profiles[o]=p
  }
@@ -7225,7 +7209,7 @@ function renameLearning410(ledger,old,path){
 }
 function prospective410(ledger,o){
  const p=learningProfile410(ledger,o),rows=p.resolved.filter(r=>validForecast410(r)&&scoreValid410(r.actual)),active=engine600(p)
- return {active,tags815:prospectivePairs815(rows),years:years600(rows),pending:p.pending.length,validated:p.total||0,checkpoint:p.checkpoint||0,metrics:Object.fromEntries(all600.map(k=>[k,metrics410(rows.filter(r=>r.predictions[k]),r=>r.predictions[k].score,r=>r.predictions[k].rank)])),displayed:metrics410(rows.filter(r=>scoreValid410(r.displayed)),r=>r.displayed),changes:p.changes||[],items:rows.map((r,i)=>({id:'P'+String(i+1).padStart(4,'0'),media:r.media,confidence:r.confidence,risk:r.risk,interest:r.interest,themeSet:r.themeSet,themeSigns:r.themeSigns,traits:r.traits,year:r.year600||new Date(r.ratedAt).getFullYear(),capturedAt:r.capturedAt,ratedAt:r.ratedAt,observedAt:r.observedAt,samples:r.samples,active:r.active,mode:r.mode,displayed:r.displayed,predictions:r.predictions,actual:r.actual}))}
+ return {active,tags815:prospectivePairs815(rows),years:years600(rows),pending:p.pending.length,validated:p.total||0,checkpoint:p.checkpoint||0,metrics:Object.fromEntries(all600.map(k=>[k,metrics410(rows.filter(r=>r.predictions[k]),r=>r.predictions[k].score,r=>r.predictions[k].rank)])),displayed:metrics410(rows.filter(r=>scoreValid410(r.displayed)),r=>r.displayed),changes:p.changes||[],items:rows.map((r,i)=>({id:'P'+String(i+1).padStart(4,'0'),media:r.media,confidence:r.confidence,risk:r.risk,interest:r.interest,themeSet:r.themeSet,themeSigns:r.themeSigns,year:r.year600||new Date(r.ratedAt).getFullYear(),capturedAt:r.capturedAt,ratedAt:r.ratedAt,observedAt:r.observedAt,samples:r.samples,active:r.active,mode:r.mode,displayed:r.displayed,predictions:r.predictions,actual:r.actual}))}
 }
 
 // Observed evidence is a proportion, not a count of positive or negative
@@ -7534,10 +7518,9 @@ async function crossvalidate400(works,groups,options={},o='me',active=()=>true,p
 function affinityStyles400(body){
  body.createEl('style',{text:`
  .modal.affinityModal401{width:min(550px,94vw)!important;max-width:94vw!important}
- .ph-affinity400 .axis600{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px}
  .ph-affinity400 .pane600,.ph-affinity400 .legacy600{min-width:0;display:grid;gap:9px}
  .ph-affinity400 .pane600[hidden],.ph-affinity400 .legacy600[hidden]{display:none!important}
- .ph-affinity400 .bar600 select,.ph-affinity400 .axis600 select{width:100%;max-width:100%;min-width:0;height:32px;font-size:12px}
+ .ph-affinity400 .bar600 select{width:100%;max-width:100%;min-width:0;height:32px;font-size:12px}
  .ph-affinity400 .navigation600 .affinitySwitch401{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
  .ph-affinity400 .navigation600 button.pd-control{padding:4px!important}
  .ph-affinity400 .grid600 :is(td,th):first-child{width:30%}
@@ -7677,33 +7660,6 @@ function affinitySwitch401(host,values,selected,onChange,label){
 function affinityKpis401(host,values){
  const box=host.createDiv({cls:'affinityKpis401'});box.style.setProperty('--affCols402',String(values.length))
  for(const [label,value,ink] of values){const item=box.createDiv({cls:'affinityKpi401'});item.style.setProperty('--affInk401',ink);item.createEl('strong',{text:String(value)});item.createEl('small',{text:label})}return box
-}
-function traitsEditor600(core,host,x,owner,parent){
- const key=learningKey410(owner,x.f.path)
- const open=()=>{
-  const dlg=new Modal(core.app);utility618(dlg);dlg.modalEl.addClass('affinityModal401')
-  const root=dlg.contentEl;root.addClass('ph-affinity400');affinityStyles400(root)
-  dlg.titleEl.setText('Narrativa · '+displayTitle252(x))
-  const before=core.settings.traits600?.[key],inputs=[]
-  for(const [i,[label,left,right]] of axes600.entries()){
-   const line=root.createEl('label',{cls:'axis600'});line.createEl('span',{text:label})
-   const sel=line.createEl('select');sel.setAttribute('aria-label',label)
-   for(const [v,t] of [[0,'Não informado'],[-1,left],[1,right]])sel.createEl('option',{text:t,value:String(v)})
-   sel.value=String(before?.[i]||0);inputs.push(sel)
-  }
-  const save=button(root,'Salvar características',async()=>{
-   if(save.disabled)return
-   if(core.settings.traits600?.[key]!==before){new Notice('As características mudaram. Reabra a ficha.');return}
-   save.disabled=true
-   const old=core.settings.traits600,next={...old},values=inputs.map(el=>Number(el.value)||0)
-   if(values.some(Boolean))next[key]=values;else delete next[key]
-   core.settings.traits600=next
-   try{if(await core.save()===false)throw Error('save')}
-   catch(e){if(core.settings.traits600===next)core.settings.traits600=old;save.disabled=false;new Notice('Não foi possível salvar as características.');return}
-   dlg.close();parent.close();core.scheduleAffinity410?.();core.refresh?.()
-  },true);dlg.open()
- }
- button(host,'Características narrativas',open)
 }
 function table600(host,labels,rows){
  const table=host.createEl('table',{cls:'grid600'})
@@ -7965,7 +7921,7 @@ function affinityDetails400(core,x,result){
  affinityKpis401(body,[['Amostras Relacionadas',result.similar,'#83bbae'],['Amostras Independentes',result.samples,'#b58af9']])
  if(result.engine!=='manual'&&result.risk600!==undefined)affinityKpis401(body,[['Risco de nota ≤ 2.5',percent420(result.risk600),'#e1b767'],['Interesse na ordem',affinitySigned401(result.interest600||0),'#83bbae']])
  const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Composição da Previsão'})
- const contributions=[['Média Aprendida',result.base],['Histórico da Mídia',result.contributions.media],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],['Interesses Recentes',result.contributions.recent],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600],['Narrativa',result.contributions.narrative600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
+ const contributions=[['Média Aprendida',result.base],['Histórico da Mídia',result.contributions.media],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],['Interesses Recentes',result.contributions.recent],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
  if(result.semantic810)contributions.push(['Tags',result.semantic810.delta])
  const max=Math.max(.1,...contributions.slice(1).map(([,v])=>Math.abs(v)))
  for(const [i,[name,value]] of contributions.entries()){
@@ -7978,7 +7934,6 @@ function affinityDetails400(core,x,result){
  const pairs=result.entries.filter(e=>e.kind==='pair')
  if(pairs.length){const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Combinações Temáticas'});for(const r of pairs){const line=block.createDiv({cls:'affinityError401'}),left=line.createDiv();left.createEl('strong',{text:r.label});left.createEl('small',{text:r.n+' Amostras'});line.createEl('strong',{text:affinitySigned401(r.delta)}).style.color=affinityInk401(r.delta)}}
  if(result.penalty>0||result.purchaseRisk600>0)affinityKpis401(body,[['Prioridade de Compra',(result.purchasePriority600??result.priorityScore).toFixed(2),'#e1b767']])
- if(result.owner&&x.f?.path&&core.settings)traitsEditor600(core,body,x,result.owner,box)
  box.open()
 }
 function affinityReport401(result,report,mode){
@@ -8003,7 +7958,7 @@ function affinityDiagnosticSnapshot402(data,owner,options,reports,now=new Date()
  const coefficients=[...model.coefficients].map(([k,value])=>{const [kind,label]=JSON.parse(k);return {kind,label:featureLabel(kind,label),value,support:model.support.get(k)||0}})
  const observed={highThreshold:high410,lowExclusiveThreshold:low420,unit:'independentSequence',componentCoverage:true,overall:evidence420(samples),themes:themeNames30.map(name=>({name,...evidence420(samples,r=>r.themes.includes(name)||r.size===name)})).filter(r=>r.n),authors:authorKeys.map(key=>({id:authors.get(key),...evidence420(samples,r=>r.authors.includes(key))})).filter(r=>r.n),pairs:[...new Set(samples.flatMap(s=>s.rows.flatMap(r=>pair400(r.themes))))].sort().map(name=>({name,...evidence420(samples,r=>pair400(r.themes).includes(name))}))}
  observed.tags815=[...tagIds].map(([key,id])=>{const {n,mean}=evidence815.get(key);return {id,n,mean}})
- const records=samples.map(s=>{const coverage=sampleDate442(s);return {id:ids.get(s.id),day:s.day,datePrecision:coverage.precision,rating:s.rating,weight:s.weight,rows:s.rows.map(r=>({media:r.md,section:r.section,traits:r.traits,themes:r.themes.slice(),tags815:(r.concepts810||[]).map(id=>tagIds.get(id)).filter(Boolean),size:r.size||null,authors:r.authors.map(a=>authors.get(a)),rating:r.rating,day:r.reliable?r.timing.day:null,datePrecision:r.reliable?'confirmed':'unknown',reliable:r.reliable,historyWeight:r.timing.historyWeight,recentWeight:r.timing.weight}))}})
+ const records=samples.map(s=>{const coverage=sampleDate442(s);return {id:ids.get(s.id),day:s.day,datePrecision:coverage.precision,rating:s.rating,weight:s.weight,rows:s.rows.map(r=>({media:r.md,section:r.section,themes:r.themes.slice(),tags815:(r.concepts810||[]).map(id=>tagIds.get(id)).filter(Boolean),size:r.size||null,authors:r.authors.map(a=>authors.get(a)),rating:r.rating,day:r.reliable?r.timing.day:null,datePrecision:r.reliable?'confirmed':'unknown',reliable:r.reliable,historyWeight:r.timing.historyWeight,recentWeight:r.timing.weight}))}})
  const byId=new Map(records.map(s=>[s.id,s]))
  const reportFor=mode=>{
   const r=reports.get(owner+' '+mode);if(!r)return null
@@ -12455,7 +12410,7 @@ function setTraits800(settings,owner,path,values){
  else delete next[key]
  settings.traits600=next
 }
-const contributionKeys800=['media','themes','authors','favoriteAuthors','recent','neighbors','context600','narrative600','semantic810']
+const contributionKeys800=['media','themes','authors','favoriteAuthors','recent','neighbors','context600','semantic810']
 function predictionRow800(result,day){
  const number=n=>{assertModel800(Number.isFinite(n));return Math.round(n*1e6)/1e6}
  const {owner,engine,confidence}=result
@@ -12499,7 +12454,7 @@ async function derive800(rows,settings,day=date()){
  let turn=Date.now()
  for(const owner of ['me','partner']){
   const samples=data.samples[owner],table=tables['affinity_'+owner],old=predictionCache800.get(owner)
-  const input=d=>[d.md,d.themes,d.authors,d.traits,d.size,d.rating,d.timing.weight,d.timing.historyWeight,d.concepts810,d.narrative810]
+  const input=d=>[d.md,d.themes,d.authors,d.size,d.rating,d.timing.weight,d.timing.historyWeight,d.concepts810,d.narrative810]
   const modelKey=hash141(JSON.stringify([day,options.mode,options.manualWeights,activeCandidate410(options,owner),
    options.learning410?.profiles?.[owner]?.resolved,samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(input)])]))
   const cached=old?.modelKey===modelKey?old.rows:null,next=new Map(),training=new Set(samples.map(s=>s.id)),batches=new Map()
@@ -16925,7 +16880,7 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
     if(delays211)snapshot.snoozed661=delays211()
     await this.saveData(snapshot)
     try{this.sync800?.onSave(snapshot)}catch{this.sync800?.dirty()}
-    const prefs410=JSON.stringify([snapshot.semantic810,snapshot.traits600,snapshot.tasteMode400,snapshot.tasteWeights352,snapshot.themeFavorites30,snapshot.themeAvoided315,snapshot.themeFavoritesPartner31,snapshot.themeAvoidedPartner315,snapshot.stars12?.filter(([,kind])=>kind==='ph-author')])
+    const prefs410=JSON.stringify([snapshot.semantic810,snapshot.tasteMode400,snapshot.tasteWeights352,snapshot.themeFavorites30,snapshot.themeAvoided315,snapshot.themeFavoritesPartner31,snapshot.themeAvoidedPartner315,snapshot.stars12?.filter(([,kind])=>kind==='ph-author')])
     if(this.prefs410!==prefs410){this.prefs410=prefs410;this.scheduleAffinity410?.()}
     if(delays211)this.settings.snoozed661=snapshot.snoozed661
     return true
@@ -29422,7 +29377,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -33201,7 +33156,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 4.6.3 · 26/12/2026\n\n- Correção direcionada de temas para obras e fichas de coleções no Registro Rápido. Modos compartilhado e individual por JSON, prévia da herança e pedidos compactos; divergências do Diagnóstico podem ser resolvidas por ID, sem modificar dados pessoais.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 6.1.1 · 26/12/2026\n\n- Diagnóstico Preditivo mais compacto, com cores dos temas, tabelas responsivas e ano integrado aos indicadores do histórico.\n\n## 6.1.0 · 26/12/2026\n\n- Diagnóstico Preditivo unificado com Resumo, Desempenho, Temas, Histórico e guia pesquisável.\n\n## 6.0.0 · 26/12/2026\n\n- Afinidade adaptativa com seis motores, risco de rejeição e interesse separado da nota. Diagnóstico por ano, validação repetida e características narrativas opcionais.\n- Adiadas segue a ordem de leitura por coluna.\n\n## 5.8.9 · 26/12/2026\n\n- Adiadas ajusta de uma a três colunas ao tamanho da lista e da tela e mantém Reativar Todas fora da rolagem.\n- A faixa Moderada começa em 3.5. Baixa vai até 3.4. As previsões, os pesos, as cores de cada faixa e a ordem das sugestões permanecem iguais.\n\n## 5.8.8 · 26/12/2026\n\n- Diagnóstico Preditivo recupera o botão Copiar JSON para o resumo. O ícone à direita copia o diagnóstico completo. Cada ação confirma o conteúdo copiado.\n\n## 5.8.7 · 26/12/2026\n\n- Contagem de páginas e episódios corrigida. Calendário mensal compacto e legendas simplificadas.\n\n## 5.8.6 · 26/12/2026\n\n- Páginas lidas abaixo do calendário na Visão Geral. Ícone neutro para Copiar Resumo no Diagnóstico Preditivo.\n\n## 5.8.5 · 26/12/2026\n\n- Diagnóstico Preditivo com os três indicadores de dados ausentes na mesma linha e ícone para copiar o resumo ao lado de Copiar Completo.\n\n## 5.8.4 · 26/12/2026\n\n- Diagnóstico e Diagnóstico Preditivo exibem a versão em execução. A validação identifica os modelos pelo nome.\n\n## 5.8.3 · 26/12/2026\n\n- Espaçamento mais compacto no PDF do Recomendado, mantendo o tamanho do texto e uma faixa de afinidade por página.\n\n## 5.8.2 · 26/12/2026\n\n- Filtros de afinidade combináveis no Oráculo, Continuar, Comprar e Lançamentos.\n\n## 5.8.1 · 26/12/2026\n\n- Comprar e Consumir só aparecem em formatos adquiríveis no PDF e na lista copiável. Cada faixa de afinidade começa em uma nova página do PDF. Phantasmagoria permanece em todas as páginas e Recomendado aparece só na primeira.\n\n## 5.8.0 · 26/12/2026\n\n- Exportar Recomendado em PDF ou lista copiável com os filtros ativos, por faixa de afinidade e mídia.\n\n## 5.7.5 · 26/12/2026\n\n- Os cards agrupados de LEGO e Figures exibem apenas a contagem e o percentual abaixo da barra.\n\n## 5.7.4 · 26/12/2026\n\n- Pilha de capas restaurada para LEGO e Figures na Estante e em Coleções.\n\n## 5.7.3 · 26/12/2026\n\n- Recortar preserva a transparência da capa em PNG. Para refazer um recorte antigo, use Recortar com o original preservado.\n\n- Comprar mostra no máximo um item por formato de Outros, inclusive em Ver Mais, mesmo com poucas sugestões culturais.\n\n## 5.7.2 · 26/12/2026\n\n- Comprar intercala colecionáveis com obras culturais. Imagens de produtos preservam transparência e ajustam margens. O editor mantém o código ao lado da publicação. Cards individuais usam a sacola sem repetir a posse ou as peças. A Estante mostra a proporção adquirida e percentuais na cor da situação.\n\n## 5.7.1 · 26/12/2026\n\n- Comprar usa links cadastrados e buscas por fabricante e código. Cadastro e correções aceitam ASIN e vários links de compra.\n\n## 5.7.0 · 26/12/2026\n\n- LEGO e Figures em Outros, com fabricante, Código de Produto e peças para LEGO. Estoque e notas independem de consumo.\n\n## 5.6.5 · 26/12/2026\n\n- Lançamentos distingue ausência de data segura, indisponibilidade e novas tentativas.\n\n## 5.6.4 · 26/12/2026\n\n- Contagens de verificação junto aos títulos das consultas. Recuperação seletiva das datas de edição substituídas por sugestões bibliográficas anteriores.\n\n## 5.6.3 · 26/12/2026\n\n- Diagnóstico de impressos por edição. Datas históricas incompatíveis deixam de gerar alertas. A busca de capas não transfere o ano original para a ficha.\n\n## 5.6.2 · 26/12/2026\n\n- Alertas de datas com ações alinhadas e comparação em linha própria. Divergências entre anos passados em impressos com ISBN exigem revisão manual.\n\n## 5.6.1 · 26/12/2026\n\n- Manter minha data no Diagnóstico. Sugestões bibliográficas menos precisas deixam de gerar antecipações.\n\n## 5.6.0 · 26/12/2026\n\n- Diagnóstico contínuo. Fechar a janela mantém as consultas ativas. Fichas disponíveis avançam sem intervalo fixo entre elas. As fontes mantêm seus limites próprios.\n\n## 5.5.9 · 26/12/2026\n\n- As duas consultas de datas do Diagnóstico continuam com a janela minimizada enquanto o sistema permite a execução em segundo plano.\n\n## 5.5.8 · 26/12/2026\n\n- Consultas de datas repetem pendências com intervalos progressivos até concluir ou pausar.\n- Participação parcial em uma coleção mostra apenas as obras creditadas na ficha de autoria.\n\n## 5.5.7 · 26/12/2026\n\n- Data de Autores retoma a consulta de pessoas e estúdios depois de interrupções temporárias.\n\n## 5.5.6 · 26/12/2026\n\n- Datas de Lançamento aguarda o retorno da conexão e da janela ativa, isola falhas e repete tentativas pendentes.\n\n## 5.5.5 · 26/12/2026\n\n- Cadastro e pedidos de importação de filmes, curtas e documentários priorizam a estreia brasileira. Anos internacionais ficam restritos à identificação da obra.\n\n## 5.5.4 · 26/12/2026\n\n- Datas de Lançamento usa a estreia brasileira para cinema. Alertas antigos de outras regiões deixam de aparecer.\n\n## 5.5.3 · 26/12/2026\n\n- Removidas dicas repetidas no Diagnóstico, nas fichas, nos controles de avaliação e nos episódios. Mantidos nomes acessíveis e informações complementares.\n\n## 5.5.2 · 26/12/2026\n\n- Lançamentos já publicados com data completa saem da consulta. Busca por ISBN com fontes alternativas, novas consultas de áudio e controle compartilhado de requisições.\n\n## 5.5.1 · 26/12/2026\n\n- Data de Autores dispensa fichas com as duas datas completas confirmadas, inclusive estúdios de jogos.\n\n## 5.5.0 · 26/12/2026\n\n- Datas de Lançamento no Diagnóstico, com consulta manual, prévia, seleção e desfazer. Cinza Neutro para Péssima e Detestável.\n\n## 5.4.3 · 26/12/2026\n\n- Estúdios de jogos entram na conferência manual. O encerramento acinzenta o cartão e o logotipo e preserva a cor dos corações.\n\n## 5.4.2 · 26/12/2026\n\n- Data de Autores agora começa somente por comando no Diagnóstico. Use Consultar, Pausar ou Retomar.\n\n## 5.4.1 · 26/12/2026\n\n- Consultas de autoria com retomada por ficha, progresso separado de identificação e falhas isoladas. Péssima e Detestável em vermelho escuro dessaturado.\n\n## 5.4.0 · 26/12/2026\n\n- Conferência automática de nascimento e falecimento no Wikidata. Revise divergências no Diagnóstico, em Autores.\n\n## 5.3.1 · 26/12/2026\n\n- Guia e estatísticas usam a mesma faixa de meia estrela. Médias e afinidades preservam a precisão da obra. Datas alinhadas e nota à esquerda. Péssima e Detestável em cinza avermelhado.\n\n## 5.3.0 · 26/12/2026\n\n- Notas por episódio, médias por temporada e série, histórico compacto e limpeza reversível dos pares antigos no Diagnóstico.\n\n## 5.2.1 · 26/12/2026\n\n- A página oculta seções vazias. Use a barra superior para escrever a primeira resenha, anotar ou registrar progresso.\n\n## 5.2.0 · 26/12/2026\n\n- Página única para a obra, com resenha, histórico e anotações. Ver Mais expande cada lista separadamente.\n- Editores com Ficha e Ações, atalhos de capa compactos e Registro Rápido reorganizado.\n- Avaliação direta nas estrelas e ajustes de afinidade pela barra.\n\n## 5.1.0 · 26/12/2026\n\n- Contraste corrigido nas listas de seleção do painel e dos editores.\n- Ações nomeadas nas configurações de obras e coleções. Consulte afinidade, duração e publicação sem depender de cliques em números.\n- Título opcional e controles de registro visíveis. Seleção de meias estrelas e ajuste dos pesos por toque.\n- Registro Rápido identifica separadamente a recuperação de pacotes e o desfazer de lotes antigos.\n\n## 5.0.4 · 26/12/2026\n\n- Datas automáticas de consumo restauradas nas importações. Aceita mês e ano ou somente ano.\n- Diagnóstico propõe datas para consumos sem registro, com seleção, prévia e desfazer.\n\n## 5.0.3 · 26/12/2026\n\n- Notas preservam o progresso. O Diagnóstico não propõe conclusão por nota.\n- Exportações consultam o Histórico sem alterar fichas. O ano isolado é preservado sem inventar um dia.\n- Correções em referências, renomeação, idiomas e resumo de afinidade.\n\n## 5.0.2 · 26/12/2026\n\n- Guia de Estrelinhas mostra uma obra por coleção serializada em cada nota, com até três capas pessoais por faixa.\n\n## 5.0.1 · 26/12/2026\n\n- Compartilhado grava os temas nos volumes. Use o Diagnóstico para sincronizar fichas antigas, com prévia e desfazer.\n\n## 5.0.0 · 26/12/2026\n\n- Importação compacta, coleções com obras existentes, exportação Projeto, resolução temática local e cache de afinidade.\n\n')
  docs['Guia de uso'][1]+="\n\n## Referência histórica · 5.8.4\n\nO Diagnóstico Preditivo compara o Híbrido, que combina estrutura e similaridade, o Estrutural, o método Clássico e a Média das avaliações de treino. Maiores Erros usa o Híbrido na validação retrospectiva. Motor Ativo mostra o método usado no perfil. A versão no título identifica o plugin em execução.\n"
- docs['Guia de uso'][1]+="\n\n## Afinidade · 6.0.0\n\nEm Automático, o Adaptativo começa com o histórico do perfil e combina mídia, temas, autoria, interesses recentes e obras semelhantes. Uma sequência tem o peso de uma amostra. O bônus de autoria favorita continua na previsão. A preferência explícita por um tema atua na ordem de recomendação, com influência moderada pela média, quantidade, dispersão e validações anteriores. A nota do selo estima satisfação. A faixa Moderada começa em 3.5. Manual preserva os pesos e o cálculo estrutural.\n\nEm Comprar, o risco estimado de nota até 2.5 pode reduzir a prioridade sem modificar a nota prevista. O cálculo utiliza a frequência de rejeição entre amostras semelhantes com ajuste pela frequência geral do perfil. Antes de oito amostras, não há estimativa. A probabilidade é experimental. Uma diferença de prioridade não bloqueia a compra nem altera o acervo.\n\nEm Detalhes da afinidade → Características narrativas, indique apenas traços conhecidos. Cada eixo é opcional e pode voltar a Não informado. As seleções ficam nas preferências locais por perfil e obra, separadas dos temas. Adaptativo e Contextual exigem ao menos três amostras em cada polo para aplicar uma correção. As interações por mídia e combinação exigem exemplos em conjunto e em contraste.\n\n### Diagnóstico Preditivo\n\nPor Amostras faz cinco repetições de cinco divisões, mantendo uma sequência inteira no mesmo grupo. O painel mostra a média das repetições. Recortes e Erros usam a primeira divisão completa. Cronológico treina apenas com amostras datadas anteriores a cada alvo, até 48 alvos após pelo menos cinco amostras anteriores. Datas atribuídas ou aproximadas podem limitar a interpretação cronológica.\n\nMotores compara seis opções automáticas nas mesmas amostras. Sem preferências usa a mesma opção automática sem declarações atuais. Preferências e características atuais podem refletir conhecimento posterior à avaliação. As comparações são exploratórias. Referência preserva a comparação histórica, com Híbrido, Estrutural, Clássico e Média. Manual continua disponível e suas previsões reais entram no histórico quando usado.\n\nAdaptativo separa o interesse declarado da satisfação. Autoral combina o histórico híbrido e o bônus de autoria, sem reforço explícito dos temas. Contextual testa ainda uma contribuição temática calibrada na nota. Estrutural, Híbrido e Similaridade preservam as três alternativas anteriores.\n\nErro é a distância média em estrelas. Viés positivo indica otimismo. Os intervalos de 95% são aproximações para o erro médio a partir de dez amostras e não incluem toda a incerteza de treino. AUC compara a ordem de avaliações de pelo menos 4.25 com as demais. Top 20% mede a proporção dessas notas no quinto mais recomendado. Recortes separa mídia, faixa, confiança e risco. Erros mostra diferenças de pelo menos uma estrela.\n\n### Revisão anual\n\nNo Diagnóstico Preditivo, abra Histórico e selecione o ano desejado. A lista aparece após a primeira validação daquele ano. Uma previsão precisa existir antes de uma avaliação local. O ano corresponde à data da avaliação. Importações retroativas e novas notas da mesma sequência não geram evidências independentes. A última previsão elegível permanece disponível se a obra for concluída antes da avaliação. As validações anteriores continuam no histórico e apenas amostras com os seis resultados entram na comparação conjunta.\n\nUma alternativa pode substituir o motor automático após pelo menos 36 resultados comparáveis e melhora tanto nos dados de seleção quanto nos de confirmação. A janela de escolha considera até 120 resultados. O histórico validado permanece disponível por ano, sem o antigo corte de 360. Inclua os dados do plugin no backup do vault. Copiar JSON gera o resumo. O ícone copia o diagnóstico completo e Exportar JSON salva o arquivo local.\n\nEm Adiadas, leia de cima para baixo em cada coluna. O número de colunas acompanha o espaço e o tamanho da lista.\n"
+ docs['Guia de uso'][1]+="\n\n## Afinidade · 6.0.0\n\nEm Automático, o Adaptativo começa com o histórico do perfil e combina mídia, temas, autoria, interesses recentes e obras semelhantes. Uma sequência tem o peso de uma amostra. O bônus de autoria favorita continua na previsão. A preferência explícita por um tema atua na ordem de recomendação, com influência moderada pela média, quantidade, dispersão e validações anteriores. A nota do selo estima satisfação. A faixa Moderada começa em 3.5. Manual preserva os pesos e o cálculo estrutural.\n\nEm Comprar, o risco estimado de nota até 2.5 pode reduzir a prioridade sem modificar a nota prevista. O cálculo utiliza a frequência de rejeição entre amostras semelhantes com ajuste pela frequência geral do perfil. Antes de oito amostras, não há estimativa. A probabilidade é experimental. Uma diferença de prioridade não bloqueia a compra nem altera o acervo.\n\nDesde a 9.6.6, os traços narrativos manuais foram desativados. A classificação utiliza temas e tags; os dados legados são preservados apenas para compatibilidade.\n\n### Diagnóstico Preditivo\n\nPor Amostras faz cinco repetições de cinco divisões, mantendo uma sequência inteira no mesmo grupo. O painel mostra a média das repetições. Recortes e Erros usam a primeira divisão completa. Cronológico treina apenas com amostras datadas anteriores a cada alvo, até 48 alvos após pelo menos cinco amostras anteriores. Datas atribuídas ou aproximadas podem limitar a interpretação cronológica.\n\nMotores compara seis opções automáticas nas mesmas amostras. Sem preferências usa a mesma opção automática sem declarações atuais. Preferências e características atuais podem refletir conhecimento posterior à avaliação. As comparações são exploratórias. Referência preserva a comparação histórica, com Híbrido, Estrutural, Clássico e Média. Manual continua disponível e suas previsões reais entram no histórico quando usado.\n\nAdaptativo separa o interesse declarado da satisfação. Autoral combina o histórico híbrido e o bônus de autoria, sem reforço explícito dos temas. Contextual testa ainda uma contribuição temática calibrada na nota. Estrutural, Híbrido e Similaridade preservam as três alternativas anteriores.\n\nErro é a distância média em estrelas. Viés positivo indica otimismo. Os intervalos de 95% são aproximações para o erro médio a partir de dez amostras e não incluem toda a incerteza de treino. AUC compara a ordem de avaliações de pelo menos 4.25 com as demais. Top 20% mede a proporção dessas notas no quinto mais recomendado. Recortes separa mídia, faixa, confiança e risco. Erros mostra diferenças de pelo menos uma estrela.\n\n### Revisão anual\n\nNo Diagnóstico Preditivo, abra Histórico e selecione o ano desejado. A lista aparece após a primeira validação daquele ano. Uma previsão precisa existir antes de uma avaliação local. O ano corresponde à data da avaliação. Importações retroativas e novas notas da mesma sequência não geram evidências independentes. A última previsão elegível permanece disponível se a obra for concluída antes da avaliação. As validações anteriores continuam no histórico e apenas amostras com os seis resultados entram na comparação conjunta.\n\nUma alternativa pode substituir o motor automático após pelo menos 36 resultados comparáveis e melhora tanto nos dados de seleção quanto nos de confirmação. A janela de escolha considera até 120 resultados. O histórico validado permanece disponível por ano, sem o antigo corte de 360. Inclua os dados do plugin no backup do vault. Copiar JSON gera o resumo. O ícone copia o diagnóstico completo e Exportar JSON salva o arquivo local.\n\nEm Adiadas, leia de cima para baixo em cada coluna. O número de colunas acompanha o espaço e o tamanho da lista.\n"
  docs['Guia de uso'][1]+="\n\n## Diagnóstico Preditivo · 6.1.0\n\n### Primeiro uso\n\n**Executar Validação** — Roda os dois testes do perfil escolhido. Os resultados ficam juntos até fechar a janela. Repetir a análise não treina o motor nem altera notas.\n\n**Resumo** — Acompanhe primeiro as previsões reais. Use as simulações para investigar o que o motor consegue aprender do histórico. Cada teste responde a uma pergunta diferente.\n\n**Desempenho** — Compare motores, veja recortes, examine erros e consulte a referência histórica. Temas e Histórico ficam disponíveis mesmo antes de executar a validação.\n\n### Previsões reais\n\n**Motor ativo** — É o método usado pelo perfil. Manual usa os pesos escolhidos. As simulações comparam alternativas automáticas, inclusive quando o perfil está em Manual.\n\n**Previsões validadas** — Uma previsão existia antes da primeira nota local daquela obra ou sequência. Notas importadas retroativamente não contam. Poucos casos ainda dizem pouco sobre o desempenho futuro.\n\n**Erro prospectivo** — Média da distância entre a nota prevista antes da avaliação e a nota dada, em estrelas. Zero seria perfeito. Não é uma porcentagem. Inclui as previsões de motores anteriores.\n\n**Histórico anual** — O ano é o da avaliação. O resumo usa o valor registrado na época. A comparação entre motores exige que todos os seis tenham feito previsão para o mesmo caso. Uma validação pode aparecer só no resumo.\n\n### Cobertura\n\n**Fichas avaliadas** — Obras com nota elegível, incluindo volumes separados. Obras futuras e colecionáveis ficam de fora.\n\n**Amostras independentes** — Uma obra avulsa ou uma sequência conta uma vez. Antologias e coleções de obras independentes mantêm as avaliações separadas.\n\n**Sem data e datas parciais** — Sem data indica que nenhum componente avaliado tem data utilizável. Em datas parciais, só alguns têm. Ambos entram no teste por amostras. Datas atribuídas podem limitar a leitura cronológica.\n\n**Sem temas e sem autoria** — Número de fichas avaliadas sem essas informações. Zero indica cobertura completa. Um traço nas tabelas significa que falta evidência para calcular o campo.\n\n### Testes e métricas\n\n**Por amostras** — Esconde grupos inteiros e tenta prever suas notas. Faz cinco divisões em cinco repetições. N conta cada amostra uma vez. Recortes e erros usam a primeira repetição completa.\n\n**Cronológico** — Tenta prever até 48 casos datados, treinando só com avaliações de dias anteriores. Exige ao menos cinco amostras anteriores a cada alvo. Os dois testes podem incluir a mesma obra.\n\n**Erro absoluto médio** — Distância média em estrelas. Um erro de 0.62 equivale a pouco mais de meia estrela. Menor é melhor.\n\n**Erro até 0.5** — Parcela das previsões que ficaram no máximo meia estrela acima ou abaixo da nota real. Maior é melhor.\n\n**Ranking · AUC** — Chance de ordenar uma avaliação alta à frente de outra abaixo do corte. Empates valem metade. 50% equivale ao acaso. O corte interno é 4.25, exibido como 4.3. Uma única classe não permite cálculo.\n\n**Top 20%** — Entre as obras no quinto mais recomendado, quantas receberam nota alta. Empates na fronteira são ponderados. Compare com a frequência de notas altas no próprio acervo.\n\n**Viés** — Previsão menos nota real, em média. Positivo indica otimismo e negativo indica subestimação. Erros em sentidos opostos podem se cancelar.\n\n**Variação e intervalo** — A faixa entre repetições mostra o menor e o maior erro médio. O intervalo de 95% é uma aproximação para o erro médio com pelo menos dez amostras. Não é um intervalo de nota para uma obra.\n\n### Desempenho\n\n**Motores** — Compara as mesmas amostras com preferências atuais. Sem preferências retira as declarações atuais do motor automático em análise. As simulações podem refletir informações conhecidas depois da leitura ou sessão.\n\n**Adaptativo, Autoral e Contextual** — O Adaptativo usa o interesse declarado para ordenar. O Autoral preserva o bônus de autoria sem bônus temático explícito. O Contextual testa também esse bônus calibrado na nota.\n\n**Estrutural, Híbrido e Similaridade** — O Estrutural aprende padrões. O Híbrido combina esses padrões com obras semelhantes. Similaridade dá mais peso às obras próximas.\n\n**Recortes** — N é o tamanho do grupo. Mídia separa formatos. Faixa usa a nota prevista arredondada. Confiança reflete a quantidade e a proximidade das evidências. Uma sequência com várias mídias pode aparecer em mais de um grupo.\n\n**Risco de nota baixa** — Chance estimada de nota até 2.5. A coluna Real ≤ 2.5 mostra a proporção observada naquele grupo de risco. Isso é diferente da faixa Baixa de afinidade, que vai até 3.4.\n\n**Erros** — Mostra diferenças de pelo menos uma estrela, com previsão e nota real. Exibe até seis títulos por direção. Investigue padrões em várias obras antes de alterar preferências.\n\n**Referência** — Comparação histórica do Híbrido, Estrutural, Clássico e Média do treino sem preferências declaradas atuais. Acerto ≥ 4.3 mede quantas previsões altas realmente atingiram o corte. Previsões ≥ 4.3 é o total previsto nessa faixa.\n\n### Temas\n\n**Preferência** — Favorito e Evitado são escolhas do perfil. Curto e Longo são indicadores automáticos de extensão. Cada amostra pode ter vários temas.\n\n**N, média e desvio** — Quantidade de amostras com o tema, média de suas notas e dispersão em estrelas. Desvio pequeno indica notas mais parecidas. Uma média alta com poucos exemplos é incerta.\n\n**Influência** — Coeficiente da preferência declarada. Não representa estrelas somadas à obra. Um traço indica preferência não declarada. Zero indica influência calibrada nula ou muito pequena. Um tema ainda pode influenciar o modelo pelo histórico.\n\n**Validações por tema** — Casos anteriores em que foi possível medir a contribuição temática do Contextual. Não equivale ao total de amostras com esse tema.\n\n### Cópia e exportação\n\n**Copiar JSON** — Copia o resumo para colar no projeto. Se necessário, calcula os dois testes antes de copiar.\n\n**Ícone de cópia** — Copia o diagnóstico completo, incluindo amostras e resultados individuais do perfil selecionado.\n\n**Exportar JSON** — Salva o relatório completo em Sistema/Exportações no vault. Os dados são pessoais mesmo com identificadores anônimos."
  docs['Guia de uso'][1]+="\n\n## LEGO e Figures · 5.7.0\n\nEm Outros, escolha o formato no Registro Rápido. Vincule o fabricante como empresa. Informe o código oficial do set e o total de peças para LEGO. Em Figures, o código é opcional. Use Tenho, Wishlist, notas e favoritos. Não há progresso de montagem nem consumo. Na Estante, filtre por LEGO para ordenar por peças. Corrigir Fichas aceita códigos e peças."
  docs['Guia de uso'][1]+="\n\n## Comprar · 5.7.1\n\nEm Links de Compra, informe uma página HTTPS por linha. Comprar apresenta as lojas cadastradas. Na ausência de link da Amazon Brasil ou ASIN, a busca usa o código do set ou fabricante, código e título da miniatura. Sem código, usa o título e, para Figures, a coleção disponível. Use Corrigir Fichas para substituir ASIN ou a lista de links."

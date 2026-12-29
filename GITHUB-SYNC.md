@@ -182,14 +182,14 @@ Em `preferences`, mantenha `v` igual a `1` nas três linhas, inclusive quando n�
 
 Na versão 8.1.5, **Influência das Tags** no modo Manual é uma intensidade local. Mantenha apenas os quatro pesos em `common.weights`. O resultado derivado acompanha a sincronização. Quando existe contribuição, `algorithm` identifica a família `8.1` e `components.semantic810` traz o ajuste em estrelas. Os pares de previsões do Diagnóstico Preditivo permanecem locais. Para obter resultados idênticos em vários aparelhos, use a mesma intensidade manual.
 
-O campo opcional `traits` da obra no perfil contém oito valores na ordem ritmo, complexidade narrativa, ambiguidade, atmosfera, experimentação estética, psicologia dos personagens, intensidade gráfica e densidade filosófica. Use −1 e 1 nos extremos e 0 para desconhecido. Os interesses recentes vêm das evidências datadas e das preferências de cada perfil.
+O campo legado `traits` da obra no perfil é aceito e preservado apenas para retrocompatibilidade (oito valores −1, 0 ou 1). Desde a 9.6.6, não deve ser preenchido em novos cadastros e não influencia nenhuma previsão. Os interesses recentes vêm das evidências datadas e das preferências de cada perfil.
 
 O algoritmo 6.0 agrupa edições, trata a serialização como uma amostra e exclui a própria amostra ao prever uma obra já avaliada. LEGO e Figures ficam fora do cálculo. O diário interno de aprendizado permanece local.
 
 | Campos de afinidade | Leitura |
 | --- | --- |
 | `score`, `rank` | Nota prevista e valor de ordenação, de 0 a 5. |
-| `base`, `components` | Base e contribuições de mídia, temas, autoria, favoritos, interesses recentes, obras próximas, contexto, características narrativas e tags quando disponíveis. |
+| `base`, `components` | Base e contribuições de mídia, temas, autoria, favoritos, interesses recentes, obras próximas, contexto e tags quando disponíveis. |
 | `confidence`, `samples`, `effective`, `similar` | Confiança e quantidade de evidências. |
 | `risk`, `interest` | Quando disponíveis, risco de nota até 2.5 e contribuição de interesse na ordenação. |
 | `profile`, `algorithm`, `engine`, `day` | Perfil, versão do algoritmo, estimador e dia local de referência. |

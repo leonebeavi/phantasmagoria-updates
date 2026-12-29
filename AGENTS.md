@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.2.3
+# Phantasmagoria · 9.2.4
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -31,6 +31,7 @@ Para saber como está a Curadoria, siga a [consulta de situação](CURADORIA.md#
 - Ao alterar o Diagnóstico de Curadoria e Raridade, rode `tools/testar-910-cobertura.cjs` e `tools/testar-barras.cjs` com o núcleo instalado. Separe conclusão da fila e proporção verificada da wishlist. Use `quiet657` nos cartões e faixas para preservar a identificação acessível e evitar dicas nativas duplicadas.
 
 - Separe mudanças do plugin de operações de catálogo. Preserve o fluxo do atualizador, as preferências, o visual e o uso por toque. Reutilize o Diagnóstico, a prévia, a seleção e a reversão.
+- Use `panelImage` para imagens do painel. Mantenha o clique e o toque no controle que contém a imagem, inclusive na página da obra. Confira com `node tools/testar-cliques-imagens.cjs main.js phantasmagoria.css`.
 - Atualize versão e documentação. Teste regressões antes de publicar. Para imagens use `tools/testar-820-assets.cjs`, `tools/testar-820-interface.cjs` e `tools/testar-822-diagnostico.cjs` com a versão instalada de `main.js` e dados sintéticos. Confira os pedidos com `tools/testar-822-pedido.cjs`.
 - Para otimização de imagens, rode também `tools/testar-830-imagens.cjs`, `tools/testar-831-imagens.cjs` e `tools/testar-831-sistema.cjs` com o núcleo e o CSS. Respeite os limites de resolução da 8.3.1, a recuperação e a proteção contra recompressão. Para mudanças no Sync, execute também os testes de integração, exportação, datas, Registro Rápido e interface descritos na [auditoria da 8.2.1](GITHUB-SYNC.md#auditoria-de-integração--821).
 

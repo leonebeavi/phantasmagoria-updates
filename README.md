@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **9.2.3** chega pelo atualizador da **9.2.2**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.2.4** chega pelo atualizador da **9.2.3**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.2.4 · 28/12/2026 — Cliques em imagens
+
+Clicar ou tocar em capas, retratos e miniaturas segue o link ou executa a ação do cartão sem abrir a imagem ampliada. A regra também vale nas páginas de obra e no Diagnóstico. Imagens sem ação ficam estáticas. Os botões de visualização e o recorte manual continuam disponíveis.
+
+Teste com Chromium e Playwright em `node tools/testar-cliques-imagens.cjs main.js phantasmagoria.css`.
 
 ## 9.2.3 · 28/12/2026 — Dicas das barras
 

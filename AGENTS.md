@@ -1,4 +1,4 @@
-# Phantasmagoria · 9.1.9
+# Phantasmagoria · 9.1.10
 
 ## PRIORIDADE CRÍTICA · Economia de contexto
 
@@ -41,3 +41,5 @@ Use Amazon Brasil, Mercado Livre, Shopee e Estante Virtual. Pesquise fora dessas
 Execute também `node tools/testar-915-curadoria.cjs main.js`.
 
 Para o Guia de Estrelinhas, execute `node tools/testar-917-guia.cjs main.js` com Chromium e Playwright.
+
+Em toda publicação da Curadoria, siga a seção Destinos de compra de CURADORIA.md. Renove `curation/links.json` com as páginas de produto conferidas na wishlist dos dois perfis, inclusive fora dos destaques. Use `tools/links-wishlist.cjs` e teste com `node tools/testar-links.cjs main.js`. Preserve as URLs cadastradas no acervo e descarte endereços não confirmados da lista de destinos. Nunca publique comprovantes locais ou renove dados vencidos sem nova verificação.

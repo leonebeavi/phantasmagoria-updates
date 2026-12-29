@@ -38,3 +38,10 @@ Use horários do dia corrente em São Paulo. Acrescente `defaultChecks` e `obser
 ```json
 [{"profile":"me","id":"wExemplo","identity":"identidadeDaFila","status":"verified","checkedAt":"2026-12-28T15:00:00Z","evidence":[{"url":"https://panini.com.br/exemplo.html","exact":true,"signal":"available"}],"defaultChecks":[{"url":"https://panini.com.br/exemplo.html","checkedAt":"2026-12-28T15:00:00Z","status":"available","price":4200,"condition":"new"}],"observations":[{"url":"https://panini.com.br/exemplo.html","store":"Panini","checkedAt":"2026-12-28T15:00:00Z","available":true,"price":4200,"condition":"new"}]}]
 ```
+
+## Comparações e amostras
+
+- Uma promoção na página oficial da Steam pode usar `standardPrice` em centavos na evidência `official` da edição base. Confira a promoção explícita, o preço normal e o preço final em reais na mesma opção de compra, sem misturar pacotes, DLC ou edição especial. A referência usa `verifiedComparison`.
+- Uma edição já comprovada na auditoria mensal vigente permite motivo `rare` quando houver oportunidade real de compra. O estoque e a conservação precisam de confirmação na rodada atual.
+- Na revisão integral, o menor preço de um LEGO ou Figure novo na respectiva categoria e perfil pode aparecer com `lowPrice` sem preço riscado. A comparação exige o menor valor verificado da categoria. O limite de uma amostra de cada tipo e as exceções de raridade se aplicam somente ao Início.
+- Produza o arquivo de destinos segundo a seção Destinos de compra em CURADORIA.md. Nenhuma oferta pode ficar sem destino correspondente.

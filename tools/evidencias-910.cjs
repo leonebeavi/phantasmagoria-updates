@@ -74,7 +74,7 @@ function evidenceFor(item, d, daily) {
   check(list(d.evidence, 1, 64), 'faltam evidências individuais')
   const byURL = new Map()
   for (const e of d.evidence) {
-    fields(e, ['url', 'signal', 'exact'], ['official', 'sellerVerified', 'retailStock', 'goodCondition', 'monitor', 'specialPreorder'])
+    fields(e, ['url', 'signal', 'exact'], ['official', 'sellerVerified', 'retailStock', 'goodCondition', 'monitor', 'specialPreorder', 'standardPrice'])
     const ext = daily && (item.defaults.includes(e.url) || d.defaultChecks?.some(c => c?.source === e.url && e.monitor === true))
     const domain = source(e.url, ext)
     if (!e.monitor) matchEdition(item, e.url, domain)
@@ -84,6 +84,8 @@ function evidenceFor(item, d, daily) {
       if (has(e, k)) check(e[k] === true, 'confirmação inválida')
     }
     if (e.monitor) check(ext && !e.official && d.defaultChecks.some(c => c.source === e.url && c.url !== e.url && c.status !== 'unknown'), 'monitor sem comparação')
+    if (has(e, 'standardPrice')) check(daily && e.official && !e.monitor && domain === 'store.steampowered.com' &&
+      item.media === 'Jogo' && e.signal === 'available' && money(e.standardPrice), 'preço integral exige a oferta oficial do jogo na Steam')
     if (e.official) check(official.has(domain), 'origem não oficial')
     if (['outOfPrint', 'discontinued'].includes(e.signal)) check(e.official, 'falta declaração oficial')
     if (!e.monitor && marketplace.has(domain) && e.signal !== 'unavailable') check(e.sellerVerified, 'procedência ou vendedor não verificado')
@@ -178,7 +180,7 @@ function daily(item, d, sources, at) {
     seen.add(a.url)
     check(a.condition !== 'used' || e.goodCondition, 'estado de conservação não confirmado')
     if (r.reason === 'used') check(a.condition === 'used', 'condição incompatível')
-    if (r.reason === 'rare') scarcity([...sources.values()].filter(x => !x.monitor && stores.includes(x.domain)))
+    if (r.reason === 'rare' && !item.monthlyRare) scarcity([...sources.values()].filter(x => !x.monitor && stores.includes(x.domain)))
     if (r.reason === 'restock') check(history.some(h => h.available === false && h.url === a.url) ||
       [...sources.values()].some(x => x.official && ['restricted', 'unavailable', 'outOfPrint', 'discontinued'].includes(x.signal)), 'reposição sem referência')
     if (r.reason === 'preorder') check(e.specialPreorder && [...sources.values()].some(x => x.official && x.specialPreorder), 'pré-venda especial não confirmada')
@@ -192,10 +194,11 @@ function daily(item, d, sources, at) {
     if (has(a, 'referencePrice')) {
       const past = a.referenceKind === 'observed'
       check((past || a.referenceKind === 'verifiedComparison') && money(a.referencePrice) && a.referencePrice > a.price &&
-        (past ? history : current).some(x => (past ? x.available === true : x.url !== a.url) &&
-          x.condition === a.condition && x.price === a.referencePrice), 'referência não comprovada')
+        ((!past && e.standardPrice === a.referencePrice && a.condition === 'new') ||
+          (past ? history : current).some(x => (past ? x.available === true : x.url !== a.url) &&
+          x.condition === a.condition && x.price === a.referencePrice)), 'referência não comprovada')
     } else {
-      check(!has(a, 'referenceKind') && !['deal', 'lowPrice'].includes(r.reason), 'oferta de preço sem referência verificável')
+      check(!has(a, 'referenceKind') && (r.reason !== 'deal' && (r.reason !== 'lowPrice' || (['Figures', 'LEGO'].includes(item.media) && a.condition === 'new' && a.price === item.collectionMinimum))), 'oferta de preço sem referência verificável')
     }
   }
 }

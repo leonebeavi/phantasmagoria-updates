@@ -169,6 +169,16 @@ function apply(plan,decisions,refresh=false){
   const batch=new Set()
   let completed=0
   assert(Array.isArray(decisions))
+  // Amostra sem desconto somente em reavaliação completa, comparando itens novos por perfil e categoria.
+  const min=new Map()
+  if(daily&&decisions.length===lookup.size){
+    for(const d of decisions){
+      const media=lookup.get(key(d))?.media
+      if(d.status!=='verified'||!['LEGO','Figures'].includes(media))continue
+      const group=d.profile+'/'+media
+      for(const o of d.observations||[])if(o.available&&o.condition==='new')min.set(group,Math.min(min.get(group)??Infinity,o.price))
+    }
+  }
   for(const p of profiles){
     for(const row of published.profiles[p].rows){
       const k=p+'/'+row.id
@@ -191,7 +201,7 @@ function apply(plan,decisions,refresh=false){
     batch.add(k)
     assert(!resolved(e)&&(!e.at||Date.parse(e.at)<Date.parse(d.checkedAt)),'Já concluído ou decisão anterior ao estado salvo')
     const history=obs?.rows.filter(r=>key(r)===k&&validIds.has(k)&&time-Date.parse(r.checkedAt)<=90*day)||[]
-    validate({...item,history},d,kind,now)
+    validate({...item,history,monthlyRare:plan.monthlyRare?.has(k),collectionMinimum:min.get(item.profile+'/'+item.media)},d,kind,now)
     assert(cycle(kind,d.checkedAt)===period,'Mudança de ciclo durante o lote')
     const n=(e.attempts||0)+1
     if(closed(d)){
@@ -309,6 +319,14 @@ async function loadPlan(dir,kind,revision,now,seedPath,matching,absorb=false){
   if(state&&!absorb)verifySnapshot(state,published,obs)
   const legacy=seedPath?fs.readFileSync(seedPath,'utf8'):undefined
   const plan=makePlan({kind,items,revision,now,published,obs,state:absorb?undefined:state,legacy})
+  if(kind==='daily'){
+    const t=Date.parse(now)
+    plan.monthlyRare=new Set()
+    for(const p of profiles)for(const row of rarity.profiles[p].rows){
+      const age=t-Date.parse(row.checkedAt)
+      if(age>=0&&age<45*day)plan.monthlyRare.add(p+'/'+row.id)
+    }
+  }
   if(absorb){
     assert(state&&state.kind===kind&&state.schema===schema&&!state.managed,'Utilizar união por ID para a fila já processada pela 9.1')
     assert.deepEqual(report(state.entries),state.profiles)

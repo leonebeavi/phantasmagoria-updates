@@ -8,6 +8,7 @@ const visible=()=>xs.filter(api.series915(scope,xs)).map(x=>+x.m.volume)
 assert.deepEqual(visible(),[2,4,5,6,8])
 const now=new Date().toISOString(),stamp={checkedAt:now},url='https://www.amazon.com.br/dp/B000000012'
 const core={settings:{curation900:true,syncIds800:Object.fromEntries(xs.map(x=>[x.f.path,x.f.path]))},sync800:{curation900:{generatedAt:now,profiles:{me:{rows:xs.map(x=>({id:x.f.path,offers:[{url,price:300,...stamp}]}))},partner:{rows:[]}}},rarity904:{profiles:{me:{rows:[{id:'p9',...stamp}]}}}}}
+core.sync800.links917={schema:'phantasmagoria/links/1',generatedAt:core.sync800.curation900.generatedAt,profiles:Object.fromEntries(Object.entries(core.sync800.curation900.profiles).map(([profile,group])=>[profile,Object.fromEntries(group.rows.map(row=>[row.id,row.offers.map(o=>o.url)]))]))}
 for(const view of ['Início','Recomendado'])assert.deepEqual([...api.curationContext900(core,scope,xs,Date.now(),view).map.keys()],['p1','p3','p4','p5','p7','p9'])
 xs.forEach(x=>x.m.owned=false)
 assert.deepEqual(visible(),[1])

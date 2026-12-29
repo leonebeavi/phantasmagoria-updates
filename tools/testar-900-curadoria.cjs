@@ -17,6 +17,7 @@ for(const change of [
 ]){const d=cp(doc);change(d);assert.throws(()=>api.validateCuration900(d),/Curadoria inválida/)}
 const rows=[...ids,'wP','wX'].map((id,i)=>({f:{path:'Obras/'+id+'.md',stat:{ctime:i}},m:{type:'work',title:'Exemplo '+i,format:i===2?'LEGO':'Livro',wishlist:true}}))
 const core={settings:{curation900:{me:true,partner:true},syncIds800:Object.fromEntries(rows.map((r,i)=>[r.f.path,[...ids,'wP','wX'][i]]))},sync800:{curation900:doc}}
+core.sync800.links917={schema:'phantasmagoria/links/1',generatedAt:core.sync800.curation900.generatedAt,profiles:Object.fromEntries(Object.entries(core.sync800.curation900.profiles).map(([profile,group])=>[profile,Object.fromEntries(group.rows.map(row=>[row.id,row.offers.map(o=>o.url)]))]))}
 const scope={include:false,full:new Set([rows[42].f.path])}
 const ctx=api.curationContext900(core,scope,rows,at)
 assert.equal(ctx.map.size,42)

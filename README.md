@@ -1,6 +1,12 @@
 # Phantasmagoria · Diário
 
-A versão **9.1.9** chega pelo atualizador da **9.1.8**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.1.10** chega pelo atualizador da **9.1.9**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.1.10 · 28/12/2026 — Links de compra
+
+- A wishlist e o editor mostram links diretos conferidos por perfil e edição. Sem destino válido, o menu oferece uma busca pelo ISBN, título, volume ou código do produto. Jogos digitais usam a Steam.
+- Ao abrir uma compra, o plugin consulta a loja. Se a página tiver sido removida ou devolver um erro 404 ou 410, o plugin abre a busca e avisa. A conferência usa o endereço público do produto. Ela não envia a ficha, o perfil ou as credenciais do Sync à loja.
+- A seleção exclui links repetidos, inclusive variações do mesmo jogo na Steam. A indicação de menor preço de colecionável não exige um desconto fictício. O Diagnóstico distingue análises concluídas de ofertas disponíveis.
 
 ## 9.1.9 · 28/12/2026 — Ícones de Recomendado
 

@@ -16,6 +16,7 @@ assert.equal(api.curationPriceLimit902(row,{},now+36*3600000).length,0)
 const doc={generatedAt:time,profiles:{me:{rows:[{id:'work1',...row}]},partner:{rows:[{id:'work2',...row,reason:'rare'}]}}}
 const one={f:{path:'Obras/1.md'},m:{type:'work',format:'Livro',wishlist:true}},two={f:{path:'Obras/2.md'},m:{type:'work',format:'Livro',wishlist:true}}
 const core={settings:{curation900:true,curationMax902:100,syncIds800:{'Obras/1.md':'work1','Obras/2.md':'work2'}},sync800:{curation900:doc}}
+core.sync800.links917={schema:'phantasmagoria/links/1',generatedAt:core.sync800.curation900.generatedAt,profiles:Object.fromEntries(Object.entries(core.sync800.curation900.profiles).map(([profile,group])=>[profile,Object.fromEntries(group.rows.map(row=>[row.id,row.offers.map(o=>o.url)]))]))}
 const scope={include:true,full:new Set(['Obras/2.md'])}
 assert.equal(api.curationContext900(core,scope,[one,two],now).map.size,1)
 assert.equal(api.curationContext900(core,{...scope,include:false},[one,two],now).map.size,0)

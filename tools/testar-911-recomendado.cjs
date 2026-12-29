@@ -21,8 +21,8 @@ const item=(format,path)=>({m:{format,title:path},f:{path}})
 const book=item('Livro','A'),toy=item('LEGO','B'),comic=item('Mangá','C'),fig=item('Figures','D')
 const p={recommendMode370:'Todos',curationFilter904:'off',recommendBand372:'Afinidades'},q={},exportButton580={}
 let selected580
-const works=[],groups=[],today370=date(),scope240={},editions700=[],favorite=()=>false,taste={evaluate:x=>({score:0})}
-const recommendRows370=()=>[{x:book,score:3.1,reason:'Obras semelhantes',mode:'Comprar'}]
+const works=[],groups=[],today370=date(),scope240={},editions700=[],favorite=()=>false,taste={evaluate:x=>({score:4.2})}
+const recommendRows370=()=>[{x:book,score:2.8,reason:'Obras semelhantes',mode:'Comprar'}]
 const curationContext900=()=>({map:new Map()}),rarityContext904=()=>({map:new Map([toy,comic,fig].map(x=>[x.f.path,{x}]))})
 const cover=()=>{},markedTitle240=()=>{},title=x=>x.m.title,display674=()=>'',action=(host,key)=>{const b=host.createEl('button',{cls:'ph-action'});setIcon(b.createSpan({cls:'ph-icon'}),key);return b},scrollKey24=x=>x,localScroll24=(r,fn)=>fn(),fits=()=>true
 `
@@ -74,20 +74,24 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
     a.bottom<=b.top&&Math.abs(a.left+a.width/2-b.left-b.width/2)<1
   })),[true,true,true,true])
   assert.equal(await page.locator('.other918').count(),2)
-  assert.deepEqual(all,[['A','rgb(181, 138, 249)',true],['C','rgb(239, 128, 173)',true],['B','rgb(180, 167, 201)',false],['D','rgb(180, 167, 201)',false]])
+  assert.deepEqual(all,[['C','rgb(239, 128, 173)',true],['A','rgb(181, 138, 249)',true],['B','rgb(180, 167, 201)',false],['D','rgb(180, 167, 201)',false]])
   for(const state of ['off','both','rarity'])assert.deepEqual(await check('Sem Afinidade',state),all.slice(2))
   assert.deepEqual(await check('Sem Afinidade','curation'),[])
-  assert.deepEqual(await check('Baixa','rarity'),[all[1]])
-  assert.deepEqual(await check('Baixa','off'),all.slice(0,2))
+  assert.deepEqual(await check('Alta','rarity'),[all[0]])
+  assert.deepEqual(await check('Baixa','off'),[all[1]])
   for(const state of ['off','both','curation','rarity']){
    const stars=await page.evaluate(state=>window.stars(state),state)
-   const expected=['gold','both','both','purple']
-   assert.deepEqual(stars,state==='curation'?expected.slice(0,3):state==='rarity'?expected.slice(1):expected)
+   const expected=['both','gold','both','purple']
+   assert.deepEqual(stars,state==='curation'?expected.slice(0,3):state==='rarity'?[expected[0],...expected.slice(2)]:expected)
   }
   assert.equal(await page.evaluate(()=>window.prices('Menor Preço')),'CBAD')
   assert.equal(await page.evaluate(()=>window.prices('Maior Preço')),'ABCD')
   assert.equal(await page.evaluate(()=>window.prices('Maior Preço','rarity')),'BCD')
-  assert.equal(await page.evaluate(()=>window.prices('Afinidades')),'ACBD')
+  // O mangá incluído pela Raridade (4,2) deve preceder o livro da lista inicial (2,8).
+  for(const state of ['off','both','curation','rarity']){
+   const ids=await page.evaluate(s=>window.prices('Afinidades',s),state)
+   assert.equal(ids,({off:'CABD',both:'CABD',curation:'CAB',rarity:'CBD'})[state])
+  }
   await page.close()
   console.log(width,'OK')
  }

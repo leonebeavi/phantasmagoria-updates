@@ -2825,7 +2825,10 @@ function affinityName931(score){return Number.isFinite(score)?affinityBand372(sc
 function matchesBand911(score,band){
  return band===recommendBands911[0]||priceOrders916.includes(band)||band===affinityName931(score)
 }
-function scoredFirst911(a,b){return Number(Number.isFinite(b.score))-Number(Number.isFinite(a.score))}
+function scoredFirst911(a,b){
+ const hasA=Number.isFinite(a.score),hasB=Number.isFinite(b.score)
+ return hasA&&hasB?b.score-a.score:Number(hasB)-Number(hasA)
+}
 function cardColor911(m){return (mediaTone213(m)||oracleTypes206.Outros)[1]}
 function affinityBand372(score){
  const value=Number.isFinite(score)?Math.max(0,Math.min(5,score)):0
@@ -28054,7 +28057,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.3.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.3.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

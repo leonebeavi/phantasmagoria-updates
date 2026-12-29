@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -20,6 +20,8 @@ Se aparecer um aviso, abra **Sistema → Diagnóstico → GitHub Sync**. Confira
 O Sync usa os dados estruturados de `sync/`. O instalador usa `version.json` e os pacotes de `updates/`. Uma falha de sincronização, por si só, não exige percorrer pacotes ou ler as notas de versões anteriores.
 
 ## Início · Continuar e Comprar
+
+Em **Recomendado**, a lista vai da maior para a menor afinidade, inclusive com **Curadoria**, **Raridade** ou ambas selecionadas. Edições e volumes entram na mesma ordem. Itens sem afinidade ficam no fim. **Menor Preço** e **Maior Preço** continuam ordenando pelas ofertas.
 
 **Continuar** indica a próxima obra disponível de uma sequência iniciada, respeitando as lacunas de leitura. Em **Continuar**, a legenda **Platina** fica em cinza e a cor da barra e do percentual acompanha o card.
 

@@ -26,7 +26,7 @@ const groups = new Map([
   ]],
   ['afinidade', [
     '800-afinidade', '810-afinidade', '810-classificacao', '811-temas',
-    '812-afinidade', '812-frequencia', '812-listas', '815-afinidade',
+    '812-afinidade', '812-frequencia', '812-listas', '815-afinidade', 'motivos',
     '810-interface', '811-editor', '917-guia', '931-inicio'
   ]],
   ['curadoria', [

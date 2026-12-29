@@ -3010,7 +3010,7 @@ function recommendRows370(works,groups,taste,isFav=()=>false,today=date()){
  const rows=new Map()
  const add=(x,mode,priority='',buyRow=null)=>{
   if(!eligible(x)||rows.has(x.f.path))return
-  const a=taste.evaluate(x),reason=buyRow&&taste.explainBuy?taste.explainBuy(x,buyRow):priority||a.reason||(isFav(x)?'Favorito':'Sem Afinidade Forte')
+  const a=taste.evaluate(x),reason=buyRow&&taste.explainBuy?taste.explainBuy(x,buyRow):priority||affinityReason420(a)||(isFav(x)?'Favorito':'Sem Afinidade Forte')
   rows.set(x.f.path,{x,mode,reason,score:a.score,rankScore:mode==='Comprar'&&a.purchaseRisk600?clamp400((a.rankScore??a.score)-a.purchaseRisk600):a.rankScore??a.score,qualifies:a.qualifies,priority:!!priority})
  }
  for(const x of oracle201(works,today,meta)){
@@ -7160,21 +7160,15 @@ function similarity420(d,row){
  const overlap=union?d.themes.filter(t=>row.themes.includes(t)).length/union:0
  return .65*overlap+.25*Number(d.authors.some(a=>row.authors.includes(a)))+.10*Number(d.md===row.md)
 }
+// Os cards compartilham o rótulo. O motivo do modelo continua disponível para o rodízio.
 function affinityReason420(result){
  const lead=result.entries?.filter(r=>r.delta>.025).sort((a,b)=>b.delta-a.delta)[0]
- if(!lead)return result.reason||'Sem Afinidade Forte'
- if(lead.kind==='theme')return 'Afinidade Temática · '+lead.label
- if(lead.kind==='pair')return 'Sinergia Temática · '+lead.label
- if(lead.kind==='mediumTheme'){
-  const [md,theme]=JSON.parse(lead.label)
-  return 'Afinidade Temática · '+theme+' em '+md
- }
- return {author:'Autor Bem Avaliado',favorite:'Autor Favorito',recent:'Interesses Recentes',preference:'Temas Favoritos',media:'Histórico da Mídia',neighbors:'Obras Semelhantes',semantic810:'Afinidade por Tags'}[lead.kind]||result.reason||'Afinidade'
+ if(!lead)return result.reason
+ return {theme:'Afinidade Temática',mediumTheme:'Afinidade Temática',preference:'Afinidade Temática',pair:'Sinergia Temática',semantic810:'Afinidade por Tags',favorite:'Autor Favorito',author:'Autor Bem Avaliado',recent:'Interesses Recentes',media:'Histórico da Mídia',neighbors:'Obras Semelhantes'}[lead.kind]||result.reason||'Afinidade'
 }
 function purchaseReason420(row,result){
  if(row.rank<=3)return present(shortBuyReason312(row.reason))
- const label=affinityReason420(result)
- return (/^Primeir/i.test(row.reason)?'Iniciar Coleção · ':'')+label
+ return affinityReason420(result)||'Sem Afinidade Forte'
 }
 
 function tasteProfile400(works,groups,options={}){
@@ -8080,10 +8074,9 @@ function curatedBuys31(plan,prefs,taste,limit=18,rotation=buyRotation325()){
   candidates.splice(candidates.indexOf(r),1);samples.add(group)
   for(const a of t.authorKeys){const key=t.owner+'|'+a;counts.set(key,(counts.get(key)||0)+1)}
   if(k)topics.set(k,(topics.get(k)||0)+1);medias.set(md,(medias.get(md)||0)+1)
-  const hint=t.reason||'Compatibilidade temática'
-  picks.push({...r,reason:(r.reason.startsWith('Primeiro')?'Iniciar coleção · ':'Afinidade · ')+hint})
+  picks.push(r)
  }
- return mix572(priority,picks,rows.filter(r=>!cultural570(r.x)),rotation).map(r=>({...r,reasonText:!cultural570(r.x)?r.reason:taste.explainBuy?taste.explainBuy(r.x,plan.find(p=>p.x.f.path===r.x.f.path)||r):shortBuyReason312(r.reason)}))
+ return mix572(priority,picks,rows.filter(r=>!cultural570(r.x)),rotation).map(r=>({...r,reasonText:!cultural570(r.x)?r.reason:taste.explainBuy?taste.explainBuy(r.x,r):purchaseReason420(r,r.taste31)}))
 }
 // Paridade visual nunca pode esconder uma compra prioritária.
 function pairedBuys324(rows,bands){
@@ -8139,12 +8132,13 @@ function statsProgress31(entries,include,m={}){
 }
 // Cards carry only the primary reason, never ellipsis or an additional hover affordance.
 function shortBuyReason312(reason){
- const s=String(reason||''),[kind,detail]=s.split(' · '),first=detail?.split(' + ')[0]
- if(kind==='Iniciar coleção')return first?(first==='Autor Favorito'?'Iniciar · Favorito':first==='Autor Bem Avaliado'?'Iniciar · Autoria':'Iniciar · '+first):'Iniciar Coleção'
- if(kind==='Fase atual')return first?'Em Alta · '+first:'Em Alta'
- if(kind==='Afinidade')return detail||'Afinidade'
- if(s==='Falta para continuar')return 'Continuar Coleção'
- return s
+ const [kind,detail]=String(reason||'').split(' · ')
+ if(kind==='Iniciar coleção'||kind==='Afinidade')return detail||present(kind)
+ if(kind==='Fase atual')return 'Em Alta'
+ if(kind==='Primeiro volume da coleção'||kind==='Primeira obra da coleção')return 'Iniciar Coleção'
+ if(kind==='Iniciar coleção favorita')return 'Coleção Favorita'
+ if(kind==='Falta para continuar')return 'Continuar Coleção'
+ return kind
 }
 function compactLaunch312(info){
  if(info.days!==null&&info.days!==undefined&&info.days<-1)return 'Lançado há '+Math.abs(info.days)+' dias'
@@ -28057,7 +28051,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.3.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.3.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -31882,6 +31876,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.2.6 · Capas, Retratos e Abandono\n\n- A capa de uma obra ou coleção abandonada e o retrato de um autor falecido mantêm as cores originais na própria ficha. Nas outras páginas, continuam em cinza.\n- O progresso de uma obra abandonada aparece em vermelho com um X no lugar do círculo. O histórico mantém o X no registro de abandono mesmo depois de uma retomada.\n\n## 9.2.5 · Cobertura da Curadoria\n\n- O amarelo inclui os volumes fora da rodada por regra de sequência. A dica separa esses volumes dos itens verificados. O cinza indica casos sem resultado seguro.\n\n## 9.2.3 · Dicas das barras\n\n- As dicas aparecem abaixo de cada cartão, com o título amarelo em Curadoria e violeta em Raridade.\n\n## 9.2.2 · Histórico de Platina\n\n- A data da campanha fica preservada ao registrar o progresso da platina. Cada atualização ganha uma linha própria no histórico e no Diário.\n- Enquanto a meta estiver aberta, a situação aparece como Platina na cor de Em Andamento. Aos 100%, volta a Concluído.\n\n## 9.2.1 · Dicas do Diagnóstico\n\n- Em Curadoria e Raridade, apenas as faixas das barras exibem uma dica com a quantidade e o total.\n\n## 9.2.0 · Campanha e Platina\n\n- Os cards de jogos exibem o percentual registrado, mesmo depois de concluir a campanha. O troféu identifica a Platina.\n- Com o objetivo Platinar 100%, o jogo continua disponível para retomar até alcançar 100%. Com Zerar, concluir a campanha libera a sequência.\n\n## 9.1.11 · Cobertura da wishlist\n\n- Curadoria e Raridade usam a mesma base. A cor indica a porcentagem verificada, o cinza reúne itens fora da rodada e casos sem resultado seguro. Listras indicam pendências. Passe o cursor ou toque em cada faixa para ver as quantidades.\n\n## 9.1.10 · Links de compra\n\n- Compras diretas usam páginas conferidas da edição. O menu oferece uma busca quando não há página confirmada. O Diagnóstico conta análises concluídas, inclusive sem oferta.\n\n## 9.1.9 · Ícones de Recomendado\n\n- O ícone de Outros segue o tamanho e a espessura do traço da sacola.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.3.0 · GitHub Sync\n\n- Voltar à janela respeita o intervalo entre tentativas. Revisões concorrentes passam a ter uma espera progressiva. Sincronizar Agora continua disponível.\n- O diagnóstico identifica unidades inválidas no histórico.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.3.1 · Início e Estatísticas\n\n- Comprar e Curadoria ganham a opção Sem Afinidade, com uma bolinha cinza.\n- Estatísticas abre em Meu Perfil, com Ambos entre os dois perfis.\n- Em Continuar, o texto Platina fica cinza. A barra e o percentual mantêm a cor do card.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.3.3 · Motivos de Afinidade\n\n- Início e Recomendado usam os mesmos motivos curtos para compra e consumo, sem detalhar temas nem acrescentar prefixos de coleção.\n\n')
  docs['Guia de uso'][1]+='\n\n## Jogos · Campanha e Platina\n\nEm Objetivo, escolha Zerar ou Platinar 100%. Ao terminar a campanha, registre Concluído com o percentual que você atingiu. A campanha já conta na coleção. Se a meta for a platina, use Registrar Progresso para atualizar o percentual. A próxima obra da coleção em ordem é liberada aos 100%. Se decidir parar na campanha, escolha Zerar. A troca do objetivo preserva o histórico. Para atualizar a platina depois da campanha, use Registrar Progresso com a data e o percentual da nova sessão. O lápis corrige o registro selecionado. A platina conta como atividade e a conclusão da campanha permanece no mês original.'
  docs['Guia de uso'][1]=docs['Guia de uso'][1].replace('Em Sistema → Diagnóstico → Completar Imagens, selecione as fichas e copie o pedido de até 20 imagens por lote.', 'Em Sistema → Diagnóstico, toque no robô para copiar um pedido com os campos verificáveis de todos os avisos visíveis ou só dos marcados. Use o filtro Imagens para pedir apenas capas, retratos e logotipos. Receba as imagens em lotes de até 20. Se houver correções locais, importe-as antes das imagens. Resolver Tudo executa as correções automáticas após a confirmação.')
  docs['Guia de uso'][1]+='\n\n## GitHub Sync · 8.0\n\nNo fim de Sistema, em GitHub Sync, conecte um token granular com leitura e escrita de conteúdo apenas em phantasmagoria-updates. Use Sincronizar Agora ou ative Automática. Para trocar o token ou desconectar, abra Gerenciar Acesso. O catálogo estruturado, ambos os perfis e as previsões ficam públicos. Imagens, comentários e resenhas ficam no vault. Compare conflitos no Diagnóstico e confira a prévia em Recuperar para desfazer um lote. No iPad, retome o Obsidian para concluir a fila. [Guia de sincronização](https://github.com/leonebeavi/phantasmagoria-updates/blob/main/GITHUB-SYNC.md)\n'

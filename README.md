@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -20,6 +20,8 @@ Se aparecer um aviso, abra **Sistema → Diagnóstico → GitHub Sync**. Confira
 O Sync usa os dados estruturados de `sync/`. O instalador usa `version.json` e os pacotes de `updates/`. Uma falha de sincronização, por si só, não exige percorrer pacotes ou ler as notas de versões anteriores.
 
 ## Início · Continuar e Comprar
+
+Em **Início → Comprar** e **Recomendado**, os cards mostram um motivo curto. **Afinidade Temática** indica um tema e **Sinergia Temática** indica uma combinação de temas. **Afinidade por Tags** e **Autor Favorito** seguem o mesmo padrão. Os motivos aparecem sem nomes de temas, mídias ou prefixos de coleção.
 
 Em **Recomendado**, a lista vai da maior para a menor afinidade, inclusive com **Curadoria**, **Raridade** ou ambas selecionadas. Edições e volumes entram na mesma ordem. Itens sem afinidade ficam no fim. **Menor Preço** e **Maior Preço** continuam ordenando pelas ofertas.
 

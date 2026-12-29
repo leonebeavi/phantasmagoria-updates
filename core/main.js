@@ -2015,7 +2015,7 @@ function preset630(tab,works,saved={},today=date(),collections){
  defaults[key]=values.includes(saved[key])?saved[key]:values[0]
  }
  if(tab==='Autores')defaults.authorQ160=''
- if(tab==='Recomendado')Object.assign(defaults,{recommendQ370:'',sequenceRecommend962:false})
+ if(tab==='Recomendado')Object.assign(defaults,{recommendQ370:'',showVolumes963:false})
  if(tab==='Diário')defaults.dq9=''
  if(tab==='Estatísticas')defaults.period=defaults.period==='Este Ano'?today.slice(0,4):defaults.period==='Este Mês'?today.slice(0,7):''
  if(tab==='Cronologia'){
@@ -2840,6 +2840,29 @@ function affinityBand372(score){
  const [name,,color]=affinityBands372.find(a=>shown>=a[1])||affinityBands372.at(-1)
  return {text,name,color}
 }
+const affinitySealCSS963=`
+ .ph-home .recommendScore370{position:absolute;z-index:2;display:grid;place-items:center;right:-4px;top:-10px;width:43px;height:43px;isolation:isolate;color:var(--score370);font-size:17px;font-variant-numeric:tabular-nums;font-weight:400;line-height:1;letter-spacing:-.35px;transform:rotate(5deg);filter:drop-shadow(0 2px 3px #000b);pointer-events:auto;cursor:pointer;--edge372:color-mix(in srgb,var(--score370) 70%,#202020);--face372:color-mix(in srgb,var(--score370) 12%,#151515)}
+ .ph-home .recommendScore370::before,.ph-home .recommendScore370::after{content:"";position:absolute;z-index:-2;inset:0;background:var(--edge372);clip-path:polygon(98.11% 50.00%,98.36% 51.90%,98.38% 53.81%,98.17% 55.70%,97.76% 57.56%,97.17% 59.38%,96.43% 61.15%,95.58% 62.85%,94.65% 64.51%,93.69% 66.12%,92.70% 67.69%,91.71% 69.23%,90.72% 70.75%,89.73% 72.25%,88.74% 73.74%,87.73% 75.21%,86.68% 76.65%,85.57% 78.04%,84.41% 79.39%,83.18% 80.67%,81.88% 81.88%,80.52% 83.01%,79.10% 84.07%,77.64% 85.06%,76.15% 86.00%,74.66% 86.91%,73.17% 87.81%,71.69% 88.72%,70.21% 89.67%,68.74% 90.65%,67.27% 91.69%,65.78% 92.76%,64.25% 93.86%,62.68% 94.95%,61.04% 95.99%,59.34% 96.94%,57.56% 97.76%,55.73% 98.40%,53.84% 98.83%,51.93% 99.01%,50.00% 98.94%,48.09% 98.62%,46.22% 98.06%,44.40% 97.29%,42.66% 96.35%,40.99% 95.30%,39.39% 94.18%,37.86% 93.05%,36.37% 91.94%,34.91% 90.91%,33.44% 89.97%,31.96% 89.13%,30.44% 88.40%,28.86% 87.75%,27.23% 87.15%,25.56% 86.58%,23.85% 86.00%,22.12% 85.37%,20.40% 84.65%,18.73% 83.83%,17.11% 82.89%,15.59% 81.81%,14.17% 80.60%,12.87% 79.27%,11.70% 77.83%,10.63% 76.30%,9.67% 74.71%,8.81% 73.07%,8.01% 71.39%,7.28% 69.70%,6.59% 67.98%,5.94% 66.25%,5.35% 64.51%,4.80% 62.75%,4.32% 60.97%,3.93% 59.16%,3.65% 57.34%,3.49% 55.50%,3.48% 53.66%,3.62% 51.82%,3.91% 50.00%,4.34% 48.21%,4.88% 46.45%,5.52% 44.74%,6.22% 43.07%,6.94% 41.43%,7.63% 39.83%,8.28% 38.23%,8.85% 36.63%,9.34% 35.00%,9.73% 33.32%,10.06% 31.59%,10.33% 29.79%,10.59% 27.93%,10.88% 26.03%,11.23% 24.09%,11.70% 22.17%,12.31% 20.29%,13.10% 18.49%,14.09% 16.80%,15.27% 15.27%,16.65% 13.92%,18.19% 12.76%,19.88% 11.79%,21.68% 11.02%,23.55% 10.41%,25.45% 9.95%,27.36% 9.58%,29.25% 9.28%,31.10% 9.01%,32.90% 8.73%,34.66% 8.41%,36.37% 8.06%,38.05% 7.65%,39.72% 7.19%,41.39% 6.71%,43.07% 6.22%,44.76% 5.75%,46.48% 5.34%,48.23% 4.99%,50.00% 4.74%,51.78% 4.60%,53.58% 4.57%,55.37% 4.64%,57.16% 4.81%,58.94% 5.07%,60.71% 5.38%,62.48% 5.75%,64.25% 6.14%,66.03% 6.56%,67.81% 7.01%,69.60% 7.49%,71.39% 8.01%,73.18% 8.60%,74.95% 9.29%,76.67% 10.09%,78.32% 11.02%,79.88% 12.10%,81.31% 13.34%,82.60% 14.74%,83.72% 16.28%,84.68% 17.94%,85.48% 19.69%,86.14% 21.51%,86.68% 23.35%,87.13% 25.19%,87.54% 27.00%,87.95% 28.75%,88.40% 30.44%,88.92% 32.06%,89.55% 33.62%,90.30% 35.13%,91.15% 36.63%,92.10% 38.13%,93.12% 39.65%,94.16% 41.22%,95.19% 42.84%,96.14% 44.54%,96.97% 46.30%,97.64% 48.13%)}
+ .ph-home .recommendScore370::after{z-index:-1;inset:1.5px;background:var(--face372)}
+
+ .ph-home .workStats963{position:relative;min-width:0}
+ .ph-home .workStats963>.affinityDetail963{width:34px;height:34px;font-size:13.5px;right:-3px;top:-21px}
+ .ph-home .themeRow30:has(+.workStats963>.affinityDetail963){padding-inline:20px}
+ .ph-home .resume650.buy290:not(.recommend370)>div{position:relative;overflow:visible}
+ .ph-home .buy290>.affinityBuy963,.ph-home .buy290>div>.affinityBuy963{width:33px;height:33px;font-size:13px;inset:auto auto -8px -5px}
+ .ph-home .recommendScore370:focus-visible{outline:1px solid var(--score370);outline-offset:2px;border-radius:40%}
+`
+function affinitySeal963(host,core,x,result,placement='',displayScore=result?.score){
+ if(!cultural570(x)||!Number.isFinite(displayScore))return null
+ const affinity=affinityBand372(displayScore),score=host.createEl('span',{cls:'recommendScore370'+(placement?' '+placement:''),text:affinity.text})
+ score.setAttribute('role','button');score.setAttribute('tabindex','0')
+ quiet657(score,'Afinidade '+affinity.text+' de 5 · Ver detalhes')
+ const open=e=>{e.stopPropagation();affinityDetails400(core,x,result)}
+ score.onclick=open;score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e)}}
+ score.setAttribute('data-affinity372',affinity.name);score.style.setProperty('--score370',affinity.color)
+ return score
+}
+function detailAffinity963(x){return cultural570(x)&&!rating170((x.root700?.m||x.m).rating)}
 function selection580(rows,display=x=>x){
  const clean=s=>String(s||'').normalize('NFC').replace(/[\u0000-\u0020\u007f-\u009f\s]+/g,' ').trim()
  const groups=new Map()
@@ -8819,7 +8842,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
 
 const prefTabs30=configTabs903.filter(tab=>tab!=='Início')
 function prefKey30(p){return p.path||!prefTabs30.includes(p.tab)?'':p.tab+'|'+mediaScope346(p[scope18(p.tab)])}
-function prefFields30(p,works,groups){return [...new Set([...(options630(works,p,groups)[p.tab]||[]).map(a=>a[0]).filter(k=>k!==scope18(p.tab)),'theme30',...({Estante:['query9','author126','finished'],Autores:['authorQ160'],'Coleções':['cg9','groupAuthor252'],'Diário':['dq9'],Recomendado:['recommendQ370','sequenceRecommend962'],Cronologia:['timelineQ','date9','end9','mode9'],'Estatísticas':['since','until','annual','year7','statsView31','statsStock31','statsOwner31']}[p.tab]||[])])]}
+function prefFields30(p,works,groups){return [...new Set([...(options630(works,p,groups)[p.tab]||[]).map(a=>a[0]).filter(k=>k!==scope18(p.tab)),'theme30',...({Estante:['query9','author126','finished'],Autores:['authorQ160'],'Coleções':['cg9','groupAuthor252'],'Diário':['dq9'],Recomendado:['recommendQ370','showVolumes963'],Cronologia:['timelineQ','date9','end9','mode9'],'Estatísticas':['since','until','annual','year7','statsView31','statsStock31','statsOwner31']}[p.tab]||[])])]}
 const searchFields319={Estante:'query9',Autores:'authorQ160',Coleções:'cg9',Diário:'dq9',Recomendado:'recommendQ370',Cronologia:'timelineQ'}
 function savePrefs30(core,p,works,groups){
  const key=prefKey30(p);if(!key)return
@@ -9540,8 +9563,9 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  .oracleOptions206 button[aria-pressed=true] span{color:var(--tone618)}
  .oracleOptions206 button .mark206{visibility:hidden}
  .oracleOptions206 button[aria-pressed=true] .mark206{visibility:visible}
- .oracleBody206 .sequenceFilter962.pd-control{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px!important;margin:0 0 14px;--tone618:#71bba8}
- .oracleBody206 .sequenceFilter962 svg{width:16px;height:16px}
+ .oracleBody206 .sequenceRow962{margin:2px 0 13px!important}
+ .oracleBody206 .sequenceRow962 .sequenceFilter962.pd-control{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;padding:3px 10px!important;min-height:28px!important;font-size:11px!important;--tone618:#71bba8}
+ .oracleBody206 .sequenceFilter962 svg{width:13px;height:13px}
  .oracleBody206 .oracleFoot206{display:flex;align-items:center;justify-content:space-between;gap:10px}
  .oracleBody206 .oracleFoot206 button.pd-control{--tone618:#71bba8;min-height:36px!important;min-width:85px!important}
  .oracleBody206 .oracleHint206,.oracleBody206 .oracleFoot206 small{color:var(--text-muted);font-size:12px}
@@ -9599,11 +9623,12 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
   })
   b.style.setProperty('--tone618',color);chips.push([name,b])
  }
- const sequenceButton962=queue291?button(c,'',()=>{sequence962=!sequence962;paint()}):null
+ const sequenceRow962=queue291?c.createDiv({cls:'divider582 sequenceRow962',text:'Coleções'}):null
+ const sequenceButton962=sequenceRow962?button(sequenceRow962,'',()=>{sequence962=!sequence962;paint()}):null
  if(sequenceButton962){
   sequenceButton962.addClass('sequenceFilter962')
   setIcon(sequenceButton962.createSpan(),'library')
-  sequenceButton962.createSpan({text:'Sequência da Coleção'})
+  sequenceButton962.createSpan({text:'Sequência'})
  }
  const foot=c.createDiv({cls:'oracleFoot206'}),hint=foot.createEl('small')
  hint.setAttribute('role','status')
@@ -18893,7 +18918,7 @@ release123(credits,m)
  workMark668(credits,m)
  if(issn330(m.issn)||m.isbnUnavailable===true){const ids=info.createDiv({cls:'p7-by'});ids.style.cssText='font-size:11px;color:var(--text-muted);margin-top:2px';ids.setText([issn330(m.issn)&&'ISSN '+issn330(m.issn),m.isbnUnavailable===true?'Sem ISBN':''].filter(Boolean).join(' · '))}
  if(!product570(m.format))themeRow30(info,x)
- const meta=info.createDiv({cls:'p7-fields'}),pr=progress(m);
+ const statsAnchor963=detailAffinity963(x)?info.createDiv({cls:'workStats963'}):info,meta=statsAnchor963.createDiv({cls:'p7-fields'}),pr=progress(m);
  meta.addClass('ph-stats157')
  info.createEl('style',{text:`
  .ph-home .ph-hero .ph-stats157{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;padding-block:5px;container-type:inline-size}
@@ -18958,6 +18983,11 @@ release123(credits,m)
   p.homeTimer291=setTimeout(()=>{if(this.panels.has(p)&&p.path===path960)this.queue24(p)},Math.min(2147483000,Math.max(50,commerce960.expires-Date.now()+50)))
  }
  }else if(collect(m.format))field(meta,'Acervo',m.owned?'Tenho':'Definir',B,edit,m.owned?'bookmark':null)
+ if(detailAffinity963(x)){
+  const taste=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(y=>y.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:date()})
+  root.createEl('style',{text:affinitySealCSS963})
+  affinitySeal963(statsAnchor963,this,x,taste.evaluate(x),'affinityDetail963')
+ }
  if(m.summary){
  const desc=info.createDiv({cls:'p7-summary'})
  const summaryTicket=deferScroll24(p)
@@ -19239,14 +19269,14 @@ if(tab==='Estatísticas'){
  const exportButton580=action(controls,'download','Exportar Recomendado',()=>export580(this.app,selected580,display674))
  exportButton580.addClass('export580')
  const sequence962=sequenceFilter962(scope240,editions700)
- const sequenceButton962=action(controls,'library','Sequência da Coleção',()=>{
-  p.sequenceRecommend962=!p.sequenceRecommend962;p.limit=this.size
+ const sequenceButton962=action(controls,'list-ordered','Mostrar Todos os Volumes',()=>{
+  p.showVolumes963=!p.showVolumes963;p.limit=this.size
   redraw()
   root.querySelector('.recommendSequence962')?.focus({preventScroll:true})
  })
  sequenceButton962.addClass('recommendSequence962')
- sequenceButton962.classList.toggle('ph-selected',p.sequenceRecommend962===true)
- sequenceButton962.setAttribute('aria-pressed',String(p.sequenceRecommend962===true))
+ sequenceButton962.classList.toggle('ph-selected',p.showVolumes963===true)
+ sequenceButton962.setAttribute('aria-pressed',String(p.showVolumes963===true))
  const q=search9(controls,'Buscar Obra ou Autoria',p.recommendQ370||'')
  choose9(controls,'Exibir',modes,p.recommendMode370,v=>{p.recommendMode370=v;p.limit=this.size;redraw()},'recommendMode370')
  const band=choose9(controls,'Afinidade ou Preço',recommendBands911,p.recommendBand372,v=>{p.recommendBand372=v;p.limit=this.size;redraw()},'recommendBand372');band.addClass('recommendBand372')
@@ -19277,9 +19307,7 @@ if(tab==='Estatísticas'){
  root.createEl('style',{text:`
  .ph-home .resume650.recommend370{gap:25px 8px;margin-block-start:18px!important}
  .ph-home .resume650.recommend370>div{position:relative;grid-template-columns:minmax(0,1fr) 1px 36px;min-height:72px;overflow:visible}
- .ph-home .recommend370 .recommendScore370{position:absolute;z-index:2;display:grid;place-items:center;right:-4px;top:-10px;width:43px;height:43px;isolation:isolate;color:var(--score370);font-size:17px;font-variant-numeric:tabular-nums;font-weight:400;line-height:1;letter-spacing:-.35px;transform:rotate(5deg);filter:drop-shadow(0 2px 3px #000b);pointer-events:auto;cursor:pointer;--edge372:color-mix(in srgb,var(--score370) 70%,#202020);--face372:color-mix(in srgb,var(--score370) 12%,#151515)}
- .ph-home .recommend370 .recommendScore370::before,.ph-home .recommend370 .recommendScore370::after{content:"";position:absolute;z-index:-2;inset:0;background:var(--edge372);clip-path:polygon(98.11% 50.00%,98.36% 51.90%,98.38% 53.81%,98.17% 55.70%,97.76% 57.56%,97.17% 59.38%,96.43% 61.15%,95.58% 62.85%,94.65% 64.51%,93.69% 66.12%,92.70% 67.69%,91.71% 69.23%,90.72% 70.75%,89.73% 72.25%,88.74% 73.74%,87.73% 75.21%,86.68% 76.65%,85.57% 78.04%,84.41% 79.39%,83.18% 80.67%,81.88% 81.88%,80.52% 83.01%,79.10% 84.07%,77.64% 85.06%,76.15% 86.00%,74.66% 86.91%,73.17% 87.81%,71.69% 88.72%,70.21% 89.67%,68.74% 90.65%,67.27% 91.69%,65.78% 92.76%,64.25% 93.86%,62.68% 94.95%,61.04% 95.99%,59.34% 96.94%,57.56% 97.76%,55.73% 98.40%,53.84% 98.83%,51.93% 99.01%,50.00% 98.94%,48.09% 98.62%,46.22% 98.06%,44.40% 97.29%,42.66% 96.35%,40.99% 95.30%,39.39% 94.18%,37.86% 93.05%,36.37% 91.94%,34.91% 90.91%,33.44% 89.97%,31.96% 89.13%,30.44% 88.40%,28.86% 87.75%,27.23% 87.15%,25.56% 86.58%,23.85% 86.00%,22.12% 85.37%,20.40% 84.65%,18.73% 83.83%,17.11% 82.89%,15.59% 81.81%,14.17% 80.60%,12.87% 79.27%,11.70% 77.83%,10.63% 76.30%,9.67% 74.71%,8.81% 73.07%,8.01% 71.39%,7.28% 69.70%,6.59% 67.98%,5.94% 66.25%,5.35% 64.51%,4.80% 62.75%,4.32% 60.97%,3.93% 59.16%,3.65% 57.34%,3.49% 55.50%,3.48% 53.66%,3.62% 51.82%,3.91% 50.00%,4.34% 48.21%,4.88% 46.45%,5.52% 44.74%,6.22% 43.07%,6.94% 41.43%,7.63% 39.83%,8.28% 38.23%,8.85% 36.63%,9.34% 35.00%,9.73% 33.32%,10.06% 31.59%,10.33% 29.79%,10.59% 27.93%,10.88% 26.03%,11.23% 24.09%,11.70% 22.17%,12.31% 20.29%,13.10% 18.49%,14.09% 16.80%,15.27% 15.27%,16.65% 13.92%,18.19% 12.76%,19.88% 11.79%,21.68% 11.02%,23.55% 10.41%,25.45% 9.95%,27.36% 9.58%,29.25% 9.28%,31.10% 9.01%,32.90% 8.73%,34.66% 8.41%,36.37% 8.06%,38.05% 7.65%,39.72% 7.19%,41.39% 6.71%,43.07% 6.22%,44.76% 5.75%,46.48% 5.34%,48.23% 4.99%,50.00% 4.74%,51.78% 4.60%,53.58% 4.57%,55.37% 4.64%,57.16% 4.81%,58.94% 5.07%,60.71% 5.38%,62.48% 5.75%,64.25% 6.14%,66.03% 6.56%,67.81% 7.01%,69.60% 7.49%,71.39% 8.01%,73.18% 8.60%,74.95% 9.29%,76.67% 10.09%,78.32% 11.02%,79.88% 12.10%,81.31% 13.34%,82.60% 14.74%,83.72% 16.28%,84.68% 17.94%,85.48% 19.69%,86.14% 21.51%,86.68% 23.35%,87.13% 25.19%,87.54% 27.00%,87.95% 28.75%,88.40% 30.44%,88.92% 32.06%,89.55% 33.62%,90.30% 35.13%,91.15% 36.63%,92.10% 38.13%,93.12% 39.65%,94.16% 41.22%,95.19% 42.84%,96.14% 44.54%,96.97% 46.30%,97.64% 48.13%)}
- .ph-home .recommend370 .recommendScore370::after{z-index:-1;inset:1.5px;background:var(--face372)}
+ ${affinitySealCSS963}
  @media(prefers-reduced-motion:no-preference) and (any-pointer:fine){
  .ph-home .recommend370>div:is(:hover,:focus-within) .recommendScore370{animation:lacre372 220ms ease-in-out 1}
  }
@@ -19306,11 +19334,7 @@ if(tab==='Estatísticas'){
   if(flagged900)curationPriceLine900(copy,flagged900)
   else copy.createEl('small',{cls:'recommendReason370',text:present(r.reason)})
   if(!flagged900)regularPriceLine957(copy,this,scope240,x)
-  if(Number.isFinite(r.score)){
-  const affinity=affinityBand372(r.score),score=row.createEl('span',{cls:'recommendScore370',text:affinity.text})
-  score.setAttribute('role','button');score.setAttribute('tabindex','0');score.setAttribute('aria-label','Afinidade '+affinity.text+' de 5 · '+affinity.name+' · Ver detalhes');score.onclick=e=>{e.stopPropagation();affinityDetails400(this,x,taste.evaluate(x))};score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();affinityDetails400(this,x,taste.evaluate(x))}}
-  score.setAttribute('data-affinity372',affinity.name);score.style.setProperty('--score370',affinity.color)
-  }
+  if(Number.isFinite(r.score))affinitySeal963(row,this,x,taste.evaluate(x),'',r.score)
   const flag900=cur900.map.get(x.f.path)
   const rare=rare904.map.get(x.f.path)
   curationCardMark959(row,flag900,rare)
@@ -19326,7 +19350,7 @@ if(tab==='Estatísticas'){
  }
  const paint=()=>localScroll24(root,()=>{
   result.empty()
-  const rows=allRows.filter(r=>(p.sequenceRecommend962!==true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,cur900.map.has(r.x.f.path),rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&fits(r.x,p.recommendQ370,true))
+  const rows=allRows.filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,cur900.map.has(r.x.f.path),rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&fits(r.x,p.recommendQ370,true))
   orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
   selected580=rows;exportButton580.disabled=!rows.length
   const host=result.createDiv({cls:'resume650 buy290 recommend370'})
@@ -19506,6 +19530,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
  if(!next.length)dest.createEl('small',{cls:'empty291',text:'Nenhuma recomendação.'})
  if(cur900.active||home290.buy.length||home290.hasWishlist||prefs291.buy.bands.length||prefs291.buy.media.length||prefs291.buy.deferred.length){
   section291('buy',buyRows291,cur900.active?buyRows291:editions700.filter(x=>wish25(x.m)))
+  root.createEl('style',{text:affinitySealCSS963})
   const buy=root.createDiv({cls:'resume650 buy290'})
   buyNext291.sort((a,b)=>Number(cultural570(b))-Number(cultural570(a)))
   homeQueue292(root,buy,buyNext291,x=>{
@@ -19514,6 +19539,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const row=scrollKey24(buy.createDiv(),'buy',x.f.path);hoverThemes30(row,x)
    homeRarity959(row,x)
    row.style.setProperty('--ink650',c)
+   if(cultural570(x))affinitySeal963(row,this,x,taste31.evaluate(x),'affinityBuy963')
    const go=row.createEl('button',{cls:'open650'})
    go.onclick=()=>open(x)
    cover(go.createDiv(),x)
@@ -29333,7 +29359,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

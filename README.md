@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.6.3, as obras culturais sem avaliação exibem a previsão de afinidade na ficha. Os cartões de Compra/Curadoria do Início usam o mesmo selo em tamanho reduzido, no canto inferior esquerdo. O controle de sequência dos Filtros do Início é compacto; em Recomendado, o botão de lista numerada fica apagado por padrão (primeiro volume, próximo e lacunas) e aceso para mostrar todos os volumes. O motor de afinidade e as verificações comerciais permanecem inalterados.
+
 Na 9.6.2, o Início oferece o filtro opcional Sequência da Coleção em cada caixa de Filtros, e Recomendado inclui o mesmo filtro à esquerda da busca. A aquisição segue o primeiro volume, as lacunas e o volume seguinte ao último adquirido, sem alterar a Curadoria, a Raridade ou as sugestões de consumo. Restaurar Filtros fica no extremo direito.
 
 Na 9.6.1, a faixa de preço da obra não exibe mais dicas redundantes ao passar o mouse; os detalhes continuam acessíveis pelo clique/toque e a rotulagem acessível é preservada.

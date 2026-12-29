@@ -22,6 +22,7 @@ const book=item('Livro','A'),toy=item('LEGO','B'),comic=item('Mangá','C'),fig=i
 const p={recommendMode370:'Todos',curationFilter904:'off',recommendBand372:'Afinidades'},q={},exportButton580={}
 let selected580
 const works=[],groups=[],today370=date(),scope240={},editions700=[],favorite=()=>false,taste={evaluate:x=>({score:4.2})}
+const sequence962=sequenceFilter962(scope240,editions700)
 const recommendRows370=()=>[{x:book,score:2.8,reason:'Obras semelhantes',mode:'Comprar'}]
 const curationContext900=()=>({map:new Map()}),rarityContext904=()=>({map:new Map([toy,comic,fig].map(x=>[x.f.path,{x}]))})
 const cover=()=>{},markedTitle240=()=>{},title=x=>x.m.title,display674=()=>'',action=(host,key)=>{const b=host.createEl('button',{cls:'ph-action'});setIcon(b.createSpan({cls:'ph-icon'}),key);return b},scrollKey24=x=>x,localScroll24=(r,fn)=>fn(),fits=()=>true

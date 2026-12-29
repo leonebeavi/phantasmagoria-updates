@@ -13,7 +13,7 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.3** m
 | Investigar um defeito do plugin | [Manutenção](#manutenção) · [Testes](tools/README.md) |
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
-O ajuste de capas, retratos e logotipos permite girar a imagem em passos de 90° para ambos os lados, mantendo zoom, enquadramento e prévia. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
 ## Editor do Diário · 9.4.3
 

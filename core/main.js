@@ -21438,38 +21438,39 @@ async function crop(app,blob,info,done){
  let H=unitArt270(shape)?800:1120
  const canvas=root.createEl('canvas');canvas.width=W;canvas.height=H
  const ctx=canvas.getContext('2d'),originalW=im.naturalWidth,originalH=im.naturalHeight
- let turns=0,w=originalW,h=originalH
- function drawOriented(target,left,top,width,height){
-  if(!turns){target.drawImage(im,left,top,width,height);return}
-  target.save()
-  target.translate(left+width/2,top+height/2)
-  target.rotate(turns*Math.PI/2)
-  const iw=turns%2?height:width,ih=turns%2?width:height
-  target.drawImage(im,-iw/2,-ih/2,iw,ih)
+ function geometry(){
+  const angle=Number(rotation.value)*Math.PI/180,cos=Math.abs(Math.cos(angle))<1e-12?0:Math.cos(angle),sin=Math.abs(Math.sin(angle))<1e-12?0:Math.sin(angle)
+  const ac=Math.abs(cos),as=Math.abs(sin)
+  return {angle,cos,sin,ac,as,w:originalW*ac+originalH*as,h:originalW*as+originalH*ac}
+ }
+ function drawOriented(target,cx,cy,scale,g){
+  target.save();target.translate(cx,cy);target.rotate(g.angle)
+  target.drawImage(im,-originalW*scale/2,-originalH*scale/2,originalW*scale,originalH*scale)
   target.restore()
  }
  const shapeBar=root.createDiv({cls:'cropChoices270 cropShapes270'}),modeBar=root.createDiv({cls:'cropChoices270'})
- const rotateBar=root.createDiv({cls:'cropChoices270'})
- rotateBar.setAttribute('role','group');rotateBar.setAttribute('aria-label','Rotação da imagem')
  const controls=root.createDiv({cls:'cropControls270'})
  function slider(name,min,max,val){
   const label=controls.createEl('label',{text:name}),input=label.createEl('input')
   Object.assign(input,{type:'range',min,max,step:1,value:val});input.oninput=paint;return input
  }
  const zoom=slider('Zoom',100,350,100),x=slider('Horizontal',0,100,50),y=slider('Vertical',0,100,50)
- const blur=slider('Desfoque',2,14,7)
+ const rotation=slider('Rotação',-180,180,0),blur=slider('Desfoque',2,14,7)
  const backdrop=document.createElement('canvas');backdrop.width=160;backdrop.height=H/5
  const sample=backdrop.getContext('2d')
  if(!info.portrait&&blob.type!=='image/jpeg')sample.drawImage(im,0,0,backdrop.width,backdrop.height)
  const clear=!info.portrait&&blob.type!=='image/jpeg'&&alpha573(backdrop)
  if(clear)zoom.min=50
- let cachedRadius=0
- function softBackground(){
+ let cachedRadius=0,cachedRotation=null
+ function coverScale(width,height,g){
+  return Math.max((width*g.ac+height*g.as)/originalW,(width*g.as+height*g.ac)/originalH)
+ }
+ function softBackground(g){
   const r=Number(blur.value),bw=backdrop.width,bh=backdrop.height
-  if(r!==cachedRadius){
-   const c=backdrop.getContext('2d'),s=1.1*Math.max(bw/w,bh/h)
+  if(r!==cachedRadius||g.angle!==cachedRotation){
+   const c=backdrop.getContext('2d'),s=1.1*coverScale(bw,bh,g)
    c.fillStyle='#14121a';c.fillRect(0,0,bw,bh)
-   c.imageSmoothingQuality='high';drawOriented(c,(bw-w*s)/2,(bh-h*s)/2,w*s,h*s)
+   c.imageSmoothingQuality='high';drawOriented(c,bw/2,bh/2,s,g)
    const image=c.getImageData(0,0,bw,bh),pixels=image.data,tmp=new Uint8ClampedArray(pixels.length)
    function pass(src,dst,length,lines,step,stride){
     for(let line=0;line<lines;line++)for(let channel=0;channel<4;channel++){
@@ -21482,25 +21483,32 @@ async function crop(app,blob,info,done){
     }
    }
    for(let n=0;n<3;n++){pass(pixels,tmp,bw,bh,4,bw*4);pass(tmp,pixels,bh,bw,bw*4,4)}
-   c.putImageData(image,0,0);cachedRadius=r
+   c.putImageData(image,0,0);cachedRadius=r;cachedRotation=g.angle
   }
   ctx.drawImage(backdrop,0,0,W,H)
   const veil=ctx.createLinearGradient(0,0,0,H)
   veil.addColorStop(0,'#09081238');veil.addColorStop(.5,'#09081255');veil.addColorStop(1,'#09081270')
   ctx.fillStyle=veil;ctx.fillRect(0,0,W,H)
  }
- function sizes(){
+ function sizes(g=geometry()){
   const margin=soft?48:0
-  // In blurred circular mode keep even the corners of a logo inside the visible disc.
-  const fit=shape==='circle'?(W-margin*2)/Math.hypot(w,h):Math.min((W-margin*2)/w,(H-margin*2)/h)
-  const scale=(soft||clear?fit:Math.max(W/w,H/h))*+zoom.value/100
-  return [w*scale,h*scale]
+  // Fit the rotated bounding rectangle, or the invariant diagonal for circular art.
+  const fit=shape==='circle'?(W-margin*2)/Math.hypot(originalW,originalH):Math.min((W-margin*2)/g.w,(H-margin*2)/g.h)
+  const scale=(soft||clear?fit:coverScale(W,H,g))*+zoom.value/100
+  return [g.w*scale,g.h*scale,scale]
  }
  function paint(){
-  const [a,b]=sizes(),left=(W-a)*+x.value/100,top=(H-b)*+y.value/100
+  const g=geometry(),[a,b,scale]=sizes(g)
+  let dx=(W-a)*(+x.value/100-.5),dy=(H-b)*(+y.value/100-.5)
+  if(!soft&&!clear){
+   // In fill mode, keep every crop corner inside the rotated source, even while panning.
+   const mx=Math.max(0,(originalW*scale-W*g.ac-H*g.as)/2),my=Math.max(0,(originalH*scale-W*g.as-H*g.ac)/2)
+   const tx=Math.max(-mx,Math.min(mx,dx*g.cos+dy*g.sin)),ty=Math.max(-my,Math.min(my,-dx*g.sin+dy*g.cos))
+   dx=tx*g.cos-ty*g.sin;dy=tx*g.sin+ty*g.cos
+  }
   ctx.clearRect(0,0,W,H);if(info.portrait){ctx.fillStyle='#100f0f';ctx.fillRect(0,0,W,H)}ctx.imageSmoothingQuality='high'
-  if(soft)softBackground()
-  drawOriented(ctx,left,top,a,b)
+  if(soft)softBackground(g)
+  drawOriented(ctx,W/2+dx,H/2+dy,scale,g)
  }
  let drag
  canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,+x.value,+y.value]}
@@ -21509,14 +21517,6 @@ async function crop(app,blob,info,done){
   if(Math.abs(W-a)>1)x.value=drag[2]+(e.clientX-drag[0])*100*s/(W-a)
   if(Math.abs(H-b)>1)y.value=drag[3]+(e.clientY-drag[1])*100*s/(H-b)
   paint()}
- function rotate(delta){
-  turns=(turns+delta+4)%4;w=turns%2?originalH:originalW;h=turns%2?originalW:originalH
-  const oldX=+x.value,oldY=+y.value
-  x.value=delta>0?100-oldY:oldY;y.value=delta>0?oldX:100-oldX
-  cachedRadius=0;paint()
- }
- button(rotateBar,'↶ Girar 90°',()=>rotate(-1)).setAttribute('aria-label','Girar 90° à esquerda')
- button(rotateBar,'↷ Girar 90°',()=>rotate(1)).setAttribute('aria-label','Girar 90° à direita')
  function reset(){zoom.min=soft?70:clear?50:100;zoom.value=100;x.value=y.value=50;mark();paint()}
  function chooseShape(key){
   shape=artShape270(key);H=unitArt270(shape)?800:1120
@@ -29086,7 +29086,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -1,6 +1,10 @@
 # Phantasmagoria · Diário
 
-A versão **9.2.2** chega pelo atualizador da **9.2.1**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.2.3** chega pelo atualizador da **9.2.2**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.2.3 · 28/12/2026 — Dicas das barras
+
+No Diagnóstico, as dicas aparecem abaixo dos cartões. O título da dica acompanha a cor do cartão, amarelo em Curadoria e violeta em Raridade.
 
 ## 9.2.2 · 28/12/2026 — Histórico de Platina
 

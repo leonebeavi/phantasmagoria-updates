@@ -3,7 +3,7 @@
 const { chromium }=require('playwright'), fs=require('node:fs'), assert=require('node:assert/strict')
 const src=fs.readFileSync(process.argv[2]||'main.js','utf8')
 async function render(page){
- await page.setContent('<style>body{margin:0;padding:84px 12px 16px;background:#18181b;font:13px Arial;color:#ddd;--background-primary:#18181b;--text-muted:#a09fa9;--rule831:#38383a;--text-normal:#dedee1}*{box-sizing:border-box}</style><main class=ph831></main>')
+ await page.setContent('<style>body{margin:0;padding:84px 12px 16px;background:#18181b;font:13px Arial;color:#ddd;--background-primary:#18181b;--text-muted:#a09fa9;--rule831:#38383a;--text-normal:#dedee1}*{box-sizing:border-box}main{overflow:hidden;transform:translateZ(0)}strong{color:#a98ae0}</style><main class=ph831></main>')
  await page.evaluate(source=>{
   const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
   const api=Function('require','module',source+'\nreturn {diagnoseCoverage910,refreshSync800}')(name=>name==='obsidian'?obs:{},{exports:{}})
@@ -57,7 +57,15 @@ async function render(page){
      if(process.env.BAR_PREVIEW)await page.screenshot({path:'tip'+width+'.png'})
     }
     let bounds=await tip.boundingBox()
-    assert.ok(bounds.y>=0&&bounds.x>=0&&bounds.x+bounds.width<=width)
+    const cardBox=await cards.nth(i).boundingBox()
+    assert.ok(bounds.y>=cardBox.y+cardBox.height && bounds.y+bounds.height<=420)
+    assert.ok(Math.abs(bounds.x-cardBox.x)<1 && Math.abs(bounds.width-cardBox.width)<1)
+    assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width)
+    const tone=el=>getComputedStyle(el).color
+    const expected=await cards.nth(i).locator('.label912').evaluate(tone)
+    assert.equal(expected,i===0?'rgb(225, 183, 103)':'rgb(169, 138, 224)')
+    assert.equal(await tip.locator('strong').evaluate(tone),expected)
+    if(i===1&&key==='off'&&process.env.BAR_PREVIEW)await page.screenshot({path:'rare'+width+'.png'})
    }
    const title=cards.last().locator('.label912')
    await (touch?title.tap():title.hover())
@@ -69,7 +77,11 @@ async function render(page){
    assert.match(await tip.innerText(),/Pendentes · 20 de 100/)
    await page.keyboard.press('Escape')
    assert.equal(await tip.count(),0)
+   await pending.blur()
+   await pending.focus()
+   assert.equal(await tip.count(),1)
    await page.evaluate(()=>window.closeBox())
+   assert.equal(await tip.count(),0)
    await page.close()
   }
   console.log('OK · barras em 3 larguras, toque, hover, teclado, leitura e atualização')

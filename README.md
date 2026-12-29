@@ -1,6 +1,14 @@
 # Phantasmagoria · Diário
 
-A versão **9.2.5** chega pelo atualizador da **9.2.4**. Versões anteriores seguem a cadeia de atualizações.
+A versão **9.2.6** chega pelo atualizador da **9.2.5**. Versões anteriores seguem a cadeia de atualizações.
+
+## 9.2.6 · 28/12/2026 — Capas, Retratos e Abandono
+
+A capa de uma obra ou coleção abandonada e o retrato de um autor falecido mantêm as cores originais na própria ficha. Nas outras páginas, continuam em cinza.
+
+O progresso de uma obra abandonada aparece em vermelho com um X no lugar do círculo. O histórico mantém o X no registro de abandono mesmo depois de uma retomada.
+
+Teste com dados sintéticos em Chromium e Playwright usando `node tools/testar-abandono.cjs main.js phantasmagoria.css`.
 
 ## 9.2.5 · 28/12/2026 — Cobertura da Curadoria
 

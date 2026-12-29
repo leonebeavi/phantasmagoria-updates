@@ -12,12 +12,12 @@ const browser = new Set([
   '704-ficha', '705-capas', '706-capas', '800-interface', '810-interface', '811-editor', '814-atalho', '814-barra',
   '815-diagnostico', '815-manual', '820-interface', '821-interface',
   '821-rapido', '822-diagnostico', '830-imagens', '831-imagens', '831-sistema',
-  '911-recomendado', '917-guia', '920-jogos', '931-inicio', 'abandono', 'barras', 'cliques-imagens', 'diario-editor', '951-rotacao'
+  '911-recomendado', '917-guia', '920-jogos', '931-inicio', '971-afinidades-ui', 'abandono', 'barras', 'cliques-imagens', 'diario-editor', '951-rotacao'
 ])
 const groups = new Map([
   ['sync', [
     '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
-    '821-datas', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,
+    '821-datas', '971-lancamentos', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,
     '821-rapido', '821-interface'
   ]],
   ['imagens', [
@@ -27,7 +27,7 @@ const groups = new Map([
   ['afinidade', [
     '800-afinidade', '810-afinidade', '810-classificacao', '811-temas',
     '812-afinidade', '812-frequencia', '812-listas', '815-afinidade', '940-descoberta', 'motivos',
-    '810-interface', '811-editor', '917-guia', '931-inicio'
+    '810-interface', '811-editor', '917-guia', '931-inicio', '971-afinidades-ui'
   ]],
   ['curadoria', [
     '900-curadoria', '902-hover-preco', '903-curadoria', '904-raridade',

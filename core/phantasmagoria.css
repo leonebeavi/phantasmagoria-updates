@@ -925,10 +925,17 @@ button.pd-control.isbn121{height:34px!important}
 
 /* 9.7.0 · Estilos consolidados do sistema de Afinidade e Diagnóstico Preditivo */
 .affinityPanel401{display:grid;gap:10px;min-width:0}
-.affinitySettingsHead401{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.affinitySettingsHead401 h4{margin:0;font-size:13px;font-weight:600}
-.affinityAutoBadge970{font-size:11px;font-weight:550;color:#83bbae;padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,#83bbae 45%,var(--background-modifier-border));background:color-mix(in srgb,#83bbae 8%,var(--background-primary))}
-.affinityDiagnostic401{width:100%!important;border-color:color-mix(in srgb,#b58af9 55%,var(--background-modifier-border))!important;background:color-mix(in srgb,#b58af9 8%,var(--background-primary))!important;color:#b58af9!important;-webkit-text-fill-color:currentColor!important}
+.affinitySettings971{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:6px}
+.affinitySamples971{display:flex;gap:6px;min-width:0}
+.affinitySample971{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 12px;border:1px solid var(--background-modifier-border);border-radius:6px;background:var(--background-primary)}
+.affinitySampleLabel971{color:var(--text-muted);font-size:11px;font-weight:500;line-height:1.2}
+.affinitySampleValue971{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;line-height:1.1}
+.affinitySampleValue971 strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;color:#83bbae}
+.affinitySampleValue971 span{font-size:10px;color:var(--text-muted)}
+.affinitySettings971 button.affinityDiagnostic971{height:auto!important;min-height:48px;width:auto!important;padding:8px 11px!important;white-space:normal;font-weight:600!important;font-size:11px!important;line-height:1.3!important;border:1px solid #8062b2!important;border-radius:6px!important;background:color-mix(in srgb,#b58af9 9%,var(--background-primary))!important;color:#cbb1ff!important;-webkit-text-fill-color:#cbb1ff!important}
+.affinitySettings971 button.affinityDiagnostic971:hover,.affinitySettings971 button.affinityDiagnostic971:focus-visible{background:color-mix(in srgb,#b58af9 19%,var(--background-primary))!important;border-color:#cbb1ff!important}
+@media(max-width:520px){.affinitySettings971{grid-template-columns:minmax(0,1fr)}.affinitySettings971 button.affinityDiagnostic971{width:100%!important;min-height:34px}}
+
 .modal.affinityModal401{width:min(550px,94vw)!important;max-width:94vw!important}
 .ph-affinity400 .pane600,.ph-affinity400 .legacy600{min-width:0;display:grid;gap:9px}
 .ph-affinity400 .pane600[hidden],.ph-affinity400 .legacy600[hidden]{display:none!important}

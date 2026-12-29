@@ -1,0 +1,65 @@
+'use strict'
+const assert=require('node:assert/strict'),fs=require('node:fs')
+const {chromium}=require('playwright')
+const source=fs.readFileSync(process.argv[2]||'core/main.js','utf8')
+const css=fs.readFileSync(process.argv[3]||'core/phantasmagoria.css','utf8')
+const start=source.indexOf('function affinitySettings400(')
+const end=source.indexOf('\n}\n',start)+3
+assert(start>=0&&end>start)
+const renderer=source.slice(start,end)
+function structural(){
+ const element=(tag='div',o={})=>({tag,text:o.text,cls:o.cls||'',children:[],createEl(tag,o){const e=element(tag,o);this.children.push(e);return e},createDiv(o){return this.createEl('div',o)},addClass(...cs){this.cls+=' '+cs.join(' ')}})
+ let called=0
+ const button=(h,text,cb)=>{const e=h.createEl('button',{text});e.click=cb;return e}
+ const fn=new Function('button','predictorData400','affinityLab400','predictionSettings400','return '+renderer)(button,()=>({samples:{me:Array(148),partner:Array(8)}}),()=>called++,()=>({}))
+ for(const show of [true,false]){
+  const host=element()
+  fn(host,{settings:{}},null,[],[],{},show)
+  const panel=host.children[0]
+  assert.equal(panel.children.length,2)
+  assert.equal(panel.children[0].children.length,show?2:1)
+  assert.equal(panel.children[0].children[0].children[1].children[0].text,'148')
+  if(show)assert.equal(panel.children[0].children[1].children[1].children[0].text,'8')
+  assert.equal(panel.children[1].text,'Diagnóstico Preditivo')
+  panel.children[1].click()
+ }
+ assert.equal(called,2)
+ assert(css.includes('color:#cbb1ff!important;-webkit-text-fill-color:#cbb1ff!important'))
+ assert(css.includes('@media(max-width:520px){.affinitySettings971{grid-template-columns:minmax(0,1fr)}'))
+ console.log('OK: estrutura, ação, dois perfis, regras de contraste e responsividade.')
+}
+async function main(){
+ structural()
+ if(process.env.STRUCTURAL_ONLY971==='1')return
+ const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
+ try{
+ for(const width of [700,375]){
+  const page=await b.newPage({viewport:{width,height:240}})
+  await page.setContent('<style>:root{--background-primary:#111;--background-modifier-border:#383838;--text-muted:#aaa;--text-normal:#ddd}body{background:#111;color:#ddd;font:13px Arial;margin:16px}button{background:#171717;color:#999;border:1px solid #333;box-sizing:border-box}#host{max-width:640px;margin:auto}'+css+'</style><div id="host"></div>')
+  await page.evaluate(renderer=>{
+   HTMLElement.prototype.createEl=function(tag,o={}){const e=document.createElement(tag);if(o.cls)e.className=o.cls;if(o.text!=null)e.textContent=o.text;this.append(e);return e}
+   HTMLElement.prototype.createDiv=function(o){return this.createEl('div',o)}
+   HTMLElement.prototype.addClass=function(...cs){this.classList.add(...cs)}
+   const button=(h,title,cb)=>{const e=h.createEl('button',{text:title});e.addEventListener('click',cb);return e}
+   const predictorData400=()=>({samples:{me:Array(148),partner:Array(8)}})
+   const affinityLab400=()=>{window.opened=true}
+   const predictionSettings400=()=>({})
+   new Function('button','predictorData400','affinityLab400','predictionSettings400','return '+renderer)(button,predictorData400,affinityLab400,predictionSettings400)(document.getElementById('host'),{settings:{}},null,[],[],{},true)
+  },renderer)
+  const panel=page.locator('.affinitySettings971')
+  assert.equal(await panel.locator('.affinitySample971').count(),2)
+  assert.equal(await panel.locator('.affinitySampleValue971 strong').allTextContents().then(x=>x.join(',')),'148,8')
+  assert.equal(await panel.locator('.affinityAutoBadge970').count(),0)
+  const d=panel.getByRole('button',{name:'Diagnóstico Preditivo'})
+  assert.equal(await d.evaluate(e=>getComputedStyle(e).color),'rgb(203, 177, 255)')
+  assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth))
+  const positions=await page.evaluate(()=>[...document.querySelectorAll('.affinitySample971,.affinityDiagnostic971')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}))
+  for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){const [a,b,c,d]=positions[i],[e,f,g,h]=positions[j];assert(c<=e||g<=a||d<=f||h<=b,'Elementos se sobrepõem')}
+  await d.click();assert(await page.evaluate(()=>window.opened))
+  if(process.env.SCREENSHOT971)await panel.screenshot({path:process.env.SCREENSHOT971+'-'+width+'.png'})
+  await page.close()
+ }
+ console.log('OK: Afinidades, contraste, ação, dois perfis e layout responsivo.')
+ }finally{await b.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

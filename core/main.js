@@ -4114,6 +4114,10 @@ function releaseWindow261(v,today){
  if(d.length<10&&d===today.slice(0,d.length))return 'period'
  return d>today?'future':'out'
 }
+// Datas completas vencem no próprio dia. Datas parciais só vencem após o intervalo.
+function effectiveReleaseStatus971(m,today=date()){
+ return m.releaseStatus==='announced'&&releaseWindow261(m,today)==='out'?'released':m.releaseStatus
+}
 function announced261(m){
  return m.publication222==='ongoing'&&Number.isSafeInteger(+m.announced261)&&+m.announced261>0&&+m.announced261<=10000?+m.announced261:0
 }
@@ -7365,14 +7369,18 @@ function affinityLab400(core,works,groups,options,showPartner){
  render();box.open()
 }
 function affinitySettings400(host,core,p,works,groups,options,showPartner,redraw){
- const panel=host.createDiv({cls:'affinityPanel401'})
- const head=panel.createDiv({cls:'affinitySettingsHead401'})
- const badge=head.createDiv({cls:'affinityAutoBadge970'})
- badge.createEl('strong',{text:'Motor Unificado · Automático'})
- badge.createEl('small',{text:'Aprende continuamente com avaliações, temas, autoria e tags.'})
- const diagnose=button(head,'Diagnóstico Preditivo',()=>affinityLab400(core,works,groups,{...options,...predictionSettings400(core.settings)},showPartner));diagnose.addClass('affinityDiagnostic401')
+ const panel=host.createDiv({cls:'affinityPanel401 affinitySettings971'})
  const data=predictorData400(works,groups,options)
- affinityKpis401(panel,[['Meu Perfil · Amostras',data.samples.me.length,'#83bbae'],...(showPartner?[['Perfil Dela · Amostras',data.samples.partner.length,'#83bbae']]:[])])
+ const samples=panel.createDiv({cls:'affinitySamples971'})
+ for(const [label,count] of [['Meu Perfil',data.samples.me.length],...(showPartner?[['Perfil Dela',data.samples.partner.length]]:[])]){
+  const card=samples.createDiv({cls:'affinitySample971'})
+  card.createEl('span',{text:label,cls:'affinitySampleLabel971'})
+  const value=card.createDiv({cls:'affinitySampleValue971'})
+  value.createEl('strong',{text:String(count)})
+  value.createEl('span',{text:count===1?'amostra':'amostras'})
+ }
+ const diagnose=button(panel,'Diagnóstico Preditivo',()=>affinityLab400(core,works,groups,{...options,...predictionSettings400(core.settings)},showPartner))
+ diagnose.addClass('affinityDiagnostic401','affinityDiagnostic971')
 }
 
 // Daily exposure ledger: only hashes of selected works, never names or ratings.
@@ -10189,7 +10197,7 @@ const q=row('pair');if(!f){day=dayField(q,quick?this.quickDay677:null);state=for
  format.onchange=()=>{config();checkAcervo();picker21?.refresh21();paintIdentifiers330();refreshFormat342()};checkAcervo();addPlatform();
 
  summary=formField(row('wide'),'Resumo',m.summary,null,'textarea');summary.rows=3;
-const pub=row('pair');const releaseState2100=formField(pub,'Publicação',m.releaseStatus||'',[['','Automática'],['announced','Anunciada'],['released','Lançada']]);this.releaseState2100=releaseState2100
+const pub=row('pair');const releaseState2100=formField(pub,'Publicação',effectiveReleaseStatus971(m)||'',[['','Automática'],['announced','Anunciada'],['released','Lançada']]);this.releaseState2100=releaseState2100
 release=formField(pub,'Lançamento',String(m.release||'').split('-').reverse().join('/'));release.placeholder='AAAA · MM/AAAA · DD/MM/AAAA'
 publisher=formField(pub,labels32(format.value)[1],m.publisher)
 isbn=formField(row('wide'),'ISBN',m.isbn||'')
@@ -12557,12 +12565,17 @@ function fieldLabel800(path,studio=false){
  return path.slice(2).map(k=>names[k]||k).join(' · ')||(path[0]==='preferences'?'Preferências':'Ficha inteira')
 }
 // Mantém heranças e médias derivadas coerentes sem criar sessões ou notas de episódios.
-function normalize800(graph,baseline){
+function normalize800(graph,baseline,today=date()){
  const cards={...graph.cards}
  for(const [id,c] of Object.entries(cards)){
   if(c.table!=='works')continue
   const a=baseline.cards[id],group=cards[c.meta.collection]?.meta,old=baseline.cards[c.meta.collection]?.meta
   let meta=c.meta,profile=c.profile
+  // Normalize after the three-way merge so a postponed release is not overridden
+  // by the status derived from an obsolete local date. Do not touch availability,
+  // history, dates, or explicit scheduled/unknown status.
+  const releaseStatus=effectiveReleaseStatus971(meta,today)
+  if(releaseStatus!==meta.releaseStatus)meta={...meta,releaseStatus}
   if(group?.themeMode==='shared'&&!meta.memberships?.length&&(!a||a.meta.collection!==meta.collection||old?.themeMode!=='shared'||!eq800(group.themes,old?.themes))){
    if(a&&!eq800(a.meta.themes,meta.themes)&&!eq800(group.themes,meta.themes))require800(false,id+' · Confira os temas compartilhados da coleção.')
    meta={...meta}
@@ -21369,7 +21382,7 @@ function catalogSnapshot352(source,settings={},now=new Date()){
  const authorRows=source.filter(x=>x.m.type==='ph-author'&&!x.m.phExample161).sort(byName),authorIndex=authors177(authorRows)
  const links=catalogLinks821(source,list,settings),keys=new Map(list.map(({m,f})=>[f.path,assetId820(f,m,settings)]))
  const compact=x=>Object.fromEntries(Object.entries(x).filter(([,v])=>v!==''&&v!=null&&(!Array.isArray(v)||v.length)))
- const publicMeta=m=>compact({productCode:m.productCode,asin:m.asin,shopLinks639:catalogLinksShop821(m),original:clean(m.original),creator:clean(m.creator),publisher:clean(m.publisher||m.studio174),summary:clean(m.summary),language:clean(m.language),platform:clean(m.platform),release:validLaunch(launch(m.release))?launch(m.release):'',releaseStatus:m.releaseStatus,publication:m.publication222,isbn:clean(m.isbn),issn:clean(m.issn),isbnUnavailable:m.isbnUnavailable===true?true:undefined,durationMinutes:positive30(m.durationMinutes)||undefined,durationEstimated:!!m.durationEstimated||undefined})
+ const publicMeta=m=>compact({productCode:m.productCode,asin:m.asin,shopLinks639:catalogLinksShop821(m),original:clean(m.original),creator:clean(m.creator),publisher:clean(m.publisher||m.studio174),summary:clean(m.summary),language:clean(m.language),platform:clean(m.platform),release:validLaunch(launch(m.release))?launch(m.release):'',releaseStatus:effectiveReleaseStatus971(m),publication:m.publication222,isbn:clean(m.isbn),issn:clean(m.issn),isbnUnavailable:m.isbnUnavailable===true?true:undefined,durationMinutes:positive30(m.durationMinutes)||undefined,durationEstimated:!!m.durationEstimated||undefined})
  const json={...export700(list,settings),...semanticExport810(list,settings),schema:'phantasmagoria/catalog-snapshot/1',version:VERSION140,exportedAt:now.toISOString(),localDate:day,localTime:clock,counts:{works:works.length,collections:groups.length,authors:authorRows.length},authors:authorRows.map(x=>compact({id:assetId820(x.f,x.m,settings),title:name(x),country:clean(x.m.country),born:clean(x.m.born),died:clean(x.m.died),organization:x.m.organization===true,summary:clean(x.m.summary),favorite:(Array.isArray(settings.stars12)?settings.stars12:[]).some(v=>Array.isArray(v)&&v[1]==='ph-author'&&(v[0]===x.f.path||typeof v[0]==='string'&&v[0].startsWith('@autor/')&&authorIndex.key(v[0].slice(7))===authorIndex.key(x.m.title)))})),collections:[],works:[]}
  const mediaOrder=Object.keys(oracleTypes206),lines=['PHANTASMAGORIA · Acervo cultural','Versão '+VERSION140+' · Exportado em '+day+' '+clock+' (hora local)',works.length+' obras · '+groups.length+' coleções','Retrato da data de exportação; inclui wishlist, conteúdo anunciado e os dois perfis. Não inclui textos de diário, resenhas nem registros detalhados de consumo.','']
  for(const partner of [false,true]){
@@ -28255,7 +28268,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.7.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.7.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -32085,6 +32098,7 @@ function guides240(){
  docs['Guia de uso'][1]+='\n\n## Jogos · Campanha e Platina\n\nEm Objetivo, escolha Zerar ou Platinar 100%. Ao terminar a campanha, registre Concluído com o percentual que você atingiu. A campanha já conta na coleção. Se a meta for a platina, use Registrar Progresso para atualizar o percentual. A próxima obra da coleção em ordem é liberada aos 100%. Se decidir parar na campanha, escolha Zerar. A troca do objetivo preserva o histórico. Para atualizar a platina depois da campanha, use Registrar Progresso com a data e o percentual da nova sessão. O lápis corrige o registro selecionado. A platina conta como atividade e a conclusão da campanha permanece no mês original.'
  docs['Guia de uso'][1]=docs['Guia de uso'][1].replace('Em Sistema → Diagnóstico → Completar Imagens, selecione as fichas e copie o pedido de até 20 imagens por lote.', 'Em Sistema → Diagnóstico, toque no robô para copiar um pedido com os campos verificáveis de todos os avisos visíveis ou só dos marcados. Use o filtro Imagens para pedir apenas capas, retratos e logotipos. Receba as imagens em lotes de até 20. Se houver correções locais, importe-as antes das imagens. Resolver Tudo executa as correções automáticas após a confirmação.')
  docs['Guia de uso'][1]+='\n\n## GitHub Sync · 8.0\n\nNo fim de Sistema, em GitHub Sync, conecte um token granular com leitura e escrita de conteúdo apenas em phantasmagoria-updates. Use Sincronizar Agora ou ative Automática. Para trocar o token ou desconectar, abra Gerenciar Acesso. O catálogo estruturado, ambos os perfis e as previsões ficam públicos. Imagens, comentários e resenhas ficam no vault. Compare conflitos no Diagnóstico e confira a prévia em Recuperar para desfazer um lote. No iPad, retome o Obsidian para concluir a fila. [Guia de sincronização](https://github.com/leonebeavi/phantasmagoria-updates/blob/main/GITHUB-SYNC.md)\n'
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.7.1 · Lançamentos e Afinidades\n\n- O Sync atualiza automaticamente obras anunciadas após a data de lançamento cadastrada. Previsões mensais e anuais só vencem ao terminar o intervalo.\n- Sistema apresenta as amostras de afinidade por perfil e o Diagnóstico Preditivo em um bloco compacto, sem texto redundante.\n\n')
  return docs
 }
 async function updateDocs666(core){

@@ -1800,6 +1800,110 @@
           ],
           "basis": "lego-br-us",
           "method": "Valor internacional do mercado secundário, aproximado pelo parâmetro de preços brasileiros; não é oferta nacional."
+        },
+        {
+          "id": "wd5544c88f40a6961",
+          "kind": "reference",
+          "price": 7424,
+          "source": "https://www.amazon.com.br/dp/B0HM9F9YWY",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w34b30302a500fe66",
+          "kind": "reference",
+          "price": 3668,
+          "source": "https://www.amazon.com.br/dp/8545707185",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w874cfef9a1a6b0cf",
+          "kind": "reference",
+          "price": 29999,
+          "source": "https://www.amazon.com.br/dp/6554482539",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w608e10b08b36ded5",
+          "kind": "reference",
+          "price": 3073,
+          "source": "https://www.amazon.com.br/dp/6525930308",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "wcf404109fddbdb25",
+          "kind": "reference",
+          "price": 6792,
+          "source": "https://www.amazon.com.br/dp/6525949394",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w3747bab7a475d8d4",
+          "kind": "reference",
+          "price": 6473,
+          "source": "https://www.amazon.com.br/dp/8593695574",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w3a6db8fd3271f6bc",
+          "kind": "reference",
+          "price": 3550,
+          "source": "https://www.amazon.com.br/dp/8545703201",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w979ef404773c1866",
+          "kind": "reference",
+          "price": 4533,
+          "source": "https://www.amazon.com.br/dp/655512282X",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w786c91191e7b05fc",
+          "kind": "reference",
+          "price": 3668,
+          "source": "https://www.amazon.com.br/dp/8545712413",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "wa3203426d2513fb5",
+          "kind": "reference",
+          "price": 7890,
+          "source": "https://www.amazon.com.br/dp/6525939577",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "w5da36d9d79bb5c85",
+          "kind": "reference",
+          "price": 3838,
+          "source": "https://www.amazon.com.br/dp/B0HG4FSX65",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "web97f3895e0d2631",
+          "kind": "reference",
+          "price": 8690,
+          "source": "https://pipocaenanquim.com.br/morada-do-desertor-com-4-cards.html",
+          "evidence": "direct",
+          "condition": "new"
+        },
+        {
+          "id": "wdf3e1c76b2871f2d",
+          "kind": "reference",
+          "price": 6633,
+          "source": "https://www.estantevirtual.com.br/livro/sala-de-aula-a-deriva-vol-03-MU8-5672-000-BK",
+          "evidence": "direct",
+          "condition": "new"
         }
       ]
     }

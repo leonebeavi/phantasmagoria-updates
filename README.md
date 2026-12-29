@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.6.0, a página da obra desejada apresenta uma faixa discreta entre os indicadores e a sinopse: o preço validado de Curadoria ou o último preço regular, loja, condição e Raridade vigente. A indisponibilidade observada é específica da loja; quando não há dados, a faixa não aparece. Toque no preço para consultar os detalhes e, quando houver destino confirmado, abrir a oferta. Nenhuma alteração no motor de pesquisa, API, resultados de Curadoria ou Raridade.
+
 Na 9.5.10, a capa principal da página de obra e o retrato principal da página de autoria permanecem na cor original, independentemente de situação, acervo ou falecimento/descontinuação. O acinzentamento de cartões nas listas é preservado. Em Recomendado, Menor Preço e Maior Preço incluem as observações válidas de preço regular sem destaque, mantêm os itens sem preço confirmado por último e usam o mesmo preço exibido no cartão.
 
 Na 9.5.9, os cartões elegíveis do Início exibem a estrelinha roxa de Raridade confirmada e vigente, inclusive na Curadoria. A seleção das obras, preços e regras de classificação permanecem inalterados.

@@ -11776,7 +11776,7 @@ function observations957(raw,now=Date.now()){
   }
   const prev=map.get(id)
   if(prev&&(prev.at>at||prev.at===at&&prev.available))return
-  map.set(id,{url,checkedAt,at,available,price:available?price:null,used:condition==='used'})
+  map.set(id,{url,checkedAt,at,available,price:available?price:null,used:condition==='used',condition:condition==='used'||condition==='new'?condition:null})
  }
  for(const profile of curationProfiles900){
   const group=raw.defaultChecks?.[profile]
@@ -11795,11 +11795,11 @@ function observations957(raw,now=Date.now()){
  }
  return checks.me.size||checks.partner.size||items.size?{checks,items}:null
 }
-function regularPrice957(index,profile,id,m,links=()=>[]){
+function observedPrice960(index,profile,id,m,links=()=>[]){
  if(!index||!id||!curationProfiles900.includes(profile))return null
  // Uma indisponibilidade confirmada também tem precedência sobre o histórico.
  const direct=index.checks[profile].get(id)
- if(direct)return direct.available&&allowed915(m,direct.url)?direct:null
+ if(direct)return allowed915(m,direct.url)?direct:null
  let hit=null
  if(index.items.size){
   const keys=new Set(),asin=asin571(m.asin),app=steamId202(m.steamAppId)
@@ -11818,15 +11818,23 @@ function regularPrice957(index,profile,id,m,links=()=>[]){
    if(!hit||row.at>hit.at||row.at===hit.at&&row.available&&!hit.available)hit=row
   }
  }
- return hit?.available?hit:null
+ return hit
 }
-function regularWorkPrice9510(core,scope,x,detail=false){
+function regularPrice957(index,profile,id,m,links=()=>[]){
+ const row=observedPrice960(index,profile,id,m,links)
+ return row?.available?row:null
+}
+function workObservation960(core,scope,x,detail=false){
  const sync=core.sync800,index=sync?.observations957?.index,m=x.m
  if(!index||!curationMode900(core.settings)||!wish25(m)||m.owned||m.phExample161)return null
  const profile=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,m,core.settings)
  if(!id||detail&&sync.curation900?.profiles[profile]?.rows.some(r=>r.id===id))return null
  const links=()=>[...destinations917(core,profile,id,m).values()].map(o=>o.url)
- return regularPrice957(index,profile,id,m,links)
+ return observedPrice960(index,profile,id,m,links)
+}
+function regularWorkPrice9510(core,scope,x,detail=false){
+ const row=workObservation960(core,scope,x,detail)
+ return row?.available?row:null
 }
 function regularPriceLine957(host,core,scope,x,detail=false){
  const row=regularWorkPrice9510(core,scope,x,detail)
@@ -11870,6 +11878,77 @@ function curationPriceLine900(host,row){
   line.createSpan({cls:'curationReason900',text:curationReason900(row)})
  }
  line.setAttribute('title',[curationReason900(row),offer.store,offer.condition==='used'?'Usado':'Novo',curationPrice900(offer.price),offer.referencePrice!==undefined?'Referência '+curationPrice900(offer.referencePrice):'',offer.shipping!==undefined?'Frete '+curationPrice900(offer.shipping):''].filter(Boolean).join(' · '))
+}
+// Projeção da página de obra: consulta os mesmos insumos já validados, sem pesquisar nem gravar.
+function workCommerce960(core,scope,editions,x,now=Date.now()){
+ const m=x.m
+ if(m.type!=='work'||!wish25(m)||m.owned||m.phExample161)return null
+ const profile=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,m,core.settings)
+ if(!id)return null
+ const rarity=rarityContext904(core,scope,[x],now),rare=rarity.map.get(x.f.path)
+ // Só resolve o contexto completo quando existe um destaque candidato para esta edição.
+ const candidate=core.sync800?.curation900?.profiles?.[profile]?.rows?.some(r=>r.id===id)
+ const context=candidate&&curationMode900(core.settings)?curationContext900(core,scope,editions,now,'Recomendado'):null
+ const flag=context?.map.get(x.f.path),offer=flag?.offers[0]
+ const observation=offer?null:workObservation960(core,scope,x)
+ if(!offer&&!observation&&!rare)return null
+ const expires=Math.min(flag?context.expires??Infinity:Infinity,rarity.expires??Infinity)
+ return {profile,id,flag,offer,observation,rare,expires:Number.isFinite(expires)?expires:null}
+}
+let workPriceId960=0
+function workPriceStrip960(host,core,x,data,signal){
+ if(!data)return null
+ const {flag,offer,observation,rare,profile,id}=data
+ const row=offer||observation,available=!!offer||observation?.available===true
+ const storeKey=row?store915(row.url):null
+ const store=storeKey==='amazon.com.br'?'Amazon':storeNames917[storeKey]||offer?.store||''
+ const used=offer?offer.condition==='used':observation?.used===true
+ const strip=host.createDiv({cls:'workPriceStrip960'})
+ const line=strip.createEl('button',{cls:'workPriceLine960'})
+ line.type='button'
+ if(flag||rare){
+  const mark=line.createSpan({cls:'workPriceStar960'})
+  mark.dataset.rarity=String(!flag&&!!rare)
+  mark.setAttribute('aria-hidden','true')
+  curationShine900(mark,flag&&rare?'both':rare?'rarity':'curation')
+ }
+ const reference=offer&&Number.isFinite(offer.referencePrice)&&offer.referencePrice>offer.price
+ if(reference)line.createEl('s',{text:curationPrice900(offer.referencePrice)})
+ if(available)line.createSpan({cls:'workPriceAmount960'+(flag?' promoted960':''),text:curationPrice900(row.price)})
+ else if(observation)line.createSpan({cls:'workPriceUnavailable960',text:'Indisponível'})
+ if(store)line.createSpan({cls:'workPriceStore960',text:store+(available&&used?' · Usado':'')})
+ if(rare)line.createSpan({cls:'workPriceRare960',text:'Edição Rara'})
+ const label=[...line.children].map(el=>el.textContent.trim()).filter(Boolean).join(' · ')
+ line.setAttribute('aria-label',label+' · Ver detalhes de preço e disponibilidade')
+ const panel=strip.createDiv({cls:'workPriceDetails960'})
+ panel.id='ph-work-price-'+(++workPriceId960)
+ panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','Detalhes de preço e disponibilidade')
+ line.setAttribute('aria-expanded','false');line.setAttribute('aria-controls',panel.id)
+ const day=value=>{const at=typeof value==='number'?value:curationTime900(value);return Number.isFinite(at)?new Date(at).toLocaleDateString('pt-BR'):''}
+ const condition=offer?.condition||observation?.condition
+ if(store)panel.createEl('strong',{text:store+(available&&['new','used'].includes(condition)?' · '+(condition==='used'?'Usado':'Novo'):'')})
+ if(observation&&!available)panel.createEl('span',{text:'Indisponível na loja verificada'})
+ if(row){
+  const checked=day(offer?offer.checkedAt:observation.at)
+  if(checked)panel.createEl('span',{text:'Verificado em '+checked})
+ }
+ if(flag)panel.createEl('span',{cls:'workPriceCurated960',text:'Curadoria · '+curationReason900(flag)})
+ if(reference)panel.createEl('span',{text:'Referência: '+curationPrice900(offer.referencePrice)})
+ if(Number.isSafeInteger(offer?.shipping))panel.createEl('span',{text:'Frete: '+curationPrice900(offer.shipping)})
+ if(rare){
+  panel.createEl('span',{cls:'workPriceRare960',text:'Raridade · '+rarityReasons904[rare.reason]})
+  const checked=day(rare.checkedAt)
+  if(checked)panel.createEl('span',{text:'Raridade verificada em '+checked})
+ }
+ const close=()=>{panel.hidden=true;line.setAttribute('aria-expanded','false')}
+ line.onclick=()=>{const open=panel.hidden;panel.hidden=!open;line.setAttribute('aria-expanded',String(open))}
+ if(available&&(flag||destinations917(core,profile,id,x.m).get(curationShopKey903(row.url))?.url===row.url)){
+  const shop=panel.createEl('button',{cls:'workPriceShop960',text:'Ver Oferta'})
+  shop.type='button';shop.onclick=e=>{e.stopPropagation();close();void openShop919(core,x.f,x.m,row.url,flag)}
+ }
+ strip.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();close();line.focus()}})
+ if(signal)strip.ownerDocument.addEventListener('pointerdown',e=>{if(!panel.hidden&&!strip.contains(e.target))close()},{signal})
+ return strip
 }
 const curationCSS900=`
 .ph-home .resume650>div.curationHighlight900{position:relative;overflow:visible}
@@ -18851,10 +18930,15 @@ release123(credits,m)
 
  p.pricePage957=wish25(m)
  if(p.pricePage957){
- const val=field(meta,'Acervo','Wishlist',R,e=>menu639(e.currentTarget,this,f,m),'shopping-bag')
+ const commerce960=workCommerce960(this,scope240,editions700,x)
+ const val=field(meta,'Acervo','Wishlist',R,e=>menu639(e.currentTarget,this,f,m,commerce960?.flag),'shopping-bag')
  val.parentElement.setAttribute('aria-haspopup','menu')
  quiet657(val.parentElement,'Comprar ou marcar como tenho')
- regularPriceLine957(info,this,scope240,x,true)
+ workPriceStrip960(info,this,x,commerce960,filterAbort313.signal)
+ if(commerce960?.expires){
+  const path960=p.path
+  p.homeTimer291=setTimeout(()=>{if(this.panels.has(p)&&p.path===path960)this.queue24(p)},Math.min(2147483000,Math.max(50,commerce960.expires-Date.now()+50)))
+ }
  }else if(collect(m.format))field(meta,'Acervo',m.owned?'Tenho':'Definir',B,edit,m.owned?'bookmark':null)
  if(m.summary){
  const desc=info.createDiv({cls:'p7-summary'})
@@ -29220,7 +29304,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

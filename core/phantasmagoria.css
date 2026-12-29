@@ -193,6 +193,26 @@ body.theme-dark,body.theme-dark.minimal-flexoki-dark{--bg1:#100f0f;--background-
 }
 .ph-home .resume650 .copy650>small.regularPrice957{color:color-mix(in srgb,var(--ink650,var(--text-muted)) 65%,var(--text-muted) 35%)}
 .ph-home small.regularPrice957.detail957{width:fit-content;max-width:100%;margin:8px auto 0;text-align:center;font-size:13px}
+/* 9.6 · faixa comercial da obra, entre os indicadores e a sinopse. */
+.ph-home .ph-hero.workHero520 .workPriceStrip960{position:relative;text-align:center;min-width:0;width:100%;border-bottom:1px solid color-mix(in srgb,var(--workTint520) 13%,var(--background-modifier-border));box-sizing:border-box}
+.ph-home .ph-hero.workHero520 .workPriceStrip960>button.workPriceLine960{display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 7px;width:100%!important;min-width:0!important;max-width:none!important;min-height:32px!important;height:auto!important;margin:0!important;padding:5px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:12px!important;font-weight:400;line-height:1.35;white-space:normal!important;color:var(--text-muted)}
+.ph-home .ph-hero.workHero520 .workPriceLine960:focus-visible{outline:1px solid var(--mint,#71bba8);outline-offset:-2px}
+.ph-home .ph-hero.workHero520 .workPriceLine960:hover .workPriceAmount960{text-decoration:underline;text-underline-offset:3px}
+.ph-home .ph-hero.workHero520 .workPriceLine960>s{font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-home .ph-hero.workHero520 .workPriceAmount960{color:color-mix(in srgb,var(--workTint520,var(--text-muted)) 65%,var(--text-muted) 35%);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.ph-home .ph-hero.workHero520 .workPriceAmount960.promoted960{color:var(--mint,#71bba8);font-weight:600}
+.ph-home .ph-hero.workHero520 .workPriceStore960,.ph-home .ph-hero.workHero520 .workPriceUnavailable960{color:var(--text-muted);font-size:11px;overflow-wrap:anywhere}
+.ph-home .ph-hero.workHero520 .workPriceRare960{color:#a98ae0;font-size:11px;white-space:normal}
+.ph-home .ph-hero.workHero520 .workPriceStar960{display:inline-grid;place-items:center;width:14px;height:14px;flex:none;color:#e1b767}
+.ph-home .ph-hero.workHero520 .workPriceStar960[data-rarity="true"]{color:#a98ae0}
+.ph-home .ph-hero.workHero520 .workPriceStar960 svg{display:block;width:14px;height:14px;fill:currentColor}
+.ph-home .ph-hero.workHero520 .workPriceDetails960{display:grid;gap:4px;position:absolute;z-index:40;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;min-width:min(195px,100%);max-width:100%;box-sizing:border-box;border:1px solid var(--background-modifier-border);border-radius:7px;box-shadow:0 5px 20px #0007;background:var(--background-primary);padding:10px 12px;text-align:left;color:var(--text-muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.ph-home .ph-hero.workHero520 .workPriceDetails960[hidden]{display:none!important}
+.ph-home .ph-hero.workHero520 .workPriceDetails960>strong{font-size:12px;color:var(--text-normal);font-weight:550}
+.ph-home .ph-hero.workHero520 .workPriceCurated960{color:#e1b767}
+.ph-home .ph-hero.workHero520 .workPriceDetails960>button.workPriceShop960{width:100%!important;margin:3px 0 0!important;padding:4px 8px!important;border:1px solid var(--background-modifier-border)!important;border-radius:5px!important;color:var(--mint,#71bba8)!important;background:transparent!important;font-size:11px!important;min-height:28px}
+@container(max-width:480px){.ph-home .ph-hero.workHero520 .workPriceStrip960>button.workPriceLine960{min-height:36px!important;gap:3px 6px}}
+
 .p7-summary{line-height:1.58;margin:10px 5px;color:#aaa6a1;white-space:pre-wrap}
 .p7-banner{margin-bottom:14px}
 .p7-fields{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px 10px;border-block:1px solid var(--line);padding:7px 0}

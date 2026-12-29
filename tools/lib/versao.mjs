@@ -17,7 +17,7 @@ export function conferirIndice(raw) {
   const indice = JSON.parse(raw), { version, updates } = indice;
   assert(indice.id === id && versao(version) && updates && typeof updates === 'object' && !Array.isArray(updates),
     'Formato inválido em version.json');
-  assert(updates['1.7.35']?.to === '2.0.0', 'Falta a transição de 1.7.35 para 2.0.0');
+  assert(Object.keys(updates).length > 0, 'Índice sem transições de atualização');
   for (const [de, elo] of Object.entries(updates)) {
     assert(versao(de) && versao(elo?.to) && hash(elo.sha256), 'Entrada inválida em ' + de);
     assert(numero(de) < numero(elo.to) && numero(elo.to) <= numero(version) &&

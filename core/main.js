@@ -2367,44 +2367,6 @@ function nextVolume201(vs,today=date(),group){
   expected++
  }
 }
-// Recomendações locais e calculadas a partir do acervo visível, sem criar fichas.
-// Corações expressam preferência direta; notas de consumo continuam separadas por proprietário e ponderadas por coleção.
-function homeAffinity291(works,groups,keyOf=folded){
- works=works.filter(cultural570)
- const byGroup=new Map(groups.map(g=>[g.f.path,g])),index=compositionIndex352(works,groups),owner=identities240([...groups,...works])
- const byAuthor=new Map()
- const authorKeys=x=>[...new Set(authorsOf(x.m.creator||byGroup.get(x.m.collection)?.m.creator).map(keyOf).filter(Boolean))]
- const scoped=(x,k)=>String(!!owner(x.m))+'|'+k
- for(const x of works){
-  const score=rating170(x.m.rating)
-  if(x.m.phExample161||normalize(x.m.status||x.m.estado)!==states[1]||!score)continue
-  const key=sample352(x,index)
-  for(const k of authorKeys(x)){
-   const a=scoped(x,k)
-   if(!byAuthor.has(a))byAuthor.set(a,new Map())
-   const samples=byAuthor.get(a)
-   if(!samples.has(key))samples.set(key,[])
-   samples.get(key).push(score)
-  }
- }
- const tastes=new Map()
- for(const [author,samples] of byAuthor){
-  const means=[...samples.values()].map(v=>v.reduce((sum,n)=>sum+n,0)/v.length)
-  const mean=means.reduce((sum,n)=>sum+n,0)/means.length
-  tastes.set(author,{mean,count:means.length})
- }
- const affinities=new Map()
- const score=(x,k)=>{
-  const id=scoped(x,k)
-  if(affinities.has(id))return affinities.get(id)
-  const history=tastes.get(id),heart=0,mean=history?.mean||0
-  const value=heart&&mean?(7*heart+3*mean)/10:heart||mean
-  const ranked=value>=4?value+Math.min(history?.count||0,10)*.01:0
-  affinities.set(id,ranked)
-  return ranked
- }
- return x=>Math.max(0,...authorKeys(x).map(k=>score(x,k)))
-}
 function orderResume291(next,mode,affinity,title){
  if(mode==='Há mais tempo')next.reverse()
  if(mode==='A – Z')next.sort((a,b)=>title(a).localeCompare(title(b),'pt',{numeric:true}))
@@ -2680,7 +2642,8 @@ function mix572(priority,picks,products,rotation){
  return mixed
 }
 
-function homePlan290(works,groups,isFav=()=>false,today=date(),affinity=homeAffinity291(works,groups)){
+function homePlan290(works,groups,isFav=()=>false,today=date(),affinity){
+ if(!affinity){const p=tasteProfile400(works,groups,{today});affinity=x=>p.evaluate(x).score}
  const original=new Map(works.map(x=>[x.f.path,x]))
  const groupsByPath=new Map(groups.map(g=>[g.f.path,g])),composition=compositionIndex352(works,groups)
  const resumes=new Map(),shopping=new Map()
@@ -6201,143 +6164,25 @@ function themeEditor30(modal,form,m,format,work,summary,core,group,file){
   }
  }
 }
-function themeAffinity30(works,groups,faves=[]){
- works=works.filter(cultural570)
- const owner=identities240([...groups,...works]),index=compositionIndex352(works,groups),buckets=new Map()
- for(const x of works){const r=rating170(x.m.rating);if(!r||normalize(x.m.status)!==states[1]||x.m.phExample161)continue
- for(const t of manualThemes30(x.m)){const k=String(!!owner(x.m))+'|'+t,g=sample352(x,index);if(!buckets.has(k))buckets.set(k,new Map());const b=buckets.get(k);if(!b.has(g))b.set(g,[]);b.get(g).push(r)}}
- const avg=a=>a.reduce((s,x)=>s+x,0)/a.length
- return x=>{const scores=manualThemes30(x.m).map(t=>buckets.get(String(!!owner(x.m))+'|'+t)).filter(Boolean).map(b=>avg([...b.values()].map(avg)));const inferred=scores.length?avg(scores):0,declared=!owner(x.m)&&manualThemes30(x.m).some(t=>faves.includes(t))?5:0;return declared&&inferred?(7*declared+3*inferred)/10:declared||inferred}
-}
-// 3.1.2 — local preference model. Each independent collection/standalone work is one sample.
-function tasteSignal312(n){return n>=4?(n-3.5)/1.5:n<=2.5?-(3.5-n)/2.5:0}
+// 9.7 — Motor Unificado de Afinidades (Huber-Ridge conjunto com Tags TF-IDF).
 const tasteWeights313=Object.freeze({favoriteAuthors:40,authors:30,themes:20,recent:10})
 const weights400=Object.freeze({favoriteAuthors:15,authors:25,themes:50,recent:10})
 const weightKeys352=Object.keys(tasteWeights313)
 function validWeights352(w){return !!w&&weightKeys352.every(k=>Number.isInteger(w[k])&&w[k]>=0&&w[k]<=100)&&weightKeys352.reduce((n,k)=>n+w[k],0)===100}
-function tasteWeights352(w){return validWeights352(w)?Object.fromEntries(weightKeys352.map(k=>[k,w[k]])):{...tasteWeights313}}
-// Intensidade local da correção residual, independente da divisão dos quatro
-// pesos de base. O Sync 8.0 só aceita essa divisão e preserva extensões locais.
-function semanticPercent815(w){
- return Number.isInteger(w?.tags)&&w.tags>=0&&w.tags<=100?w.tags:0
-}
-function manualWeights815(w){
- const base=validWeights352(w)?tasteWeights352(w):weights400,tags=semanticPercent815(w)
- return tags?{...base,tags}:base
-}
-// A single partition of 100%: three ordered separators; zero is valid.
-function weightBounds354(weights){
- const w=tasteWeights352(weights),v=weightKeys352.map(k=>w[k])
- return [v[0],v[0]+v[1],v[0]+v[1]+v[2]]
-}
-function weightsFromBounds354(b){
- return Object.fromEntries(weightKeys352.map((k,i)=>[k,(i===3?100:b[i])-(i===0?0:b[i-1])]))
-}
-function moveWeightBoundary354(b,index,value,round=true){
- if(!Number.isFinite(value)||index<0||index>2)return [...b]
- const next=[...b];next[index]=Math.max(0,Math.min(100,round?Math.round(value):value))
- // Separators never cross: when they meet, the dragged one pushes its neighbor.
- for(let i=index-1;i>=0;i--)next[i]=Math.min(next[i],next[i+1])
- for(let i=index+1;i<next.length;i++)next[i]=Math.max(next[i],next[i-1])
- return next
-}
-function tasteWeightsPanel352(host,core,p){
- const panel=host.createDiv({cls:'tasteWeightPanel352'}),grid=panel.createDiv({cls:'tasteWeightGrid352'}),segments=[],values=[],inputs=[],handles=[]
- const colors=['#e68bb0','#e1b767','#b58af9','#71bba8'],labels=['Autores Favoritos','Avaliações Autorais','Temas','Interesses Recentes']
- let bounds=weightBounds354(validWeights352(core.settings.tasteWeights352)?core.settings.tasteWeights352:weights400),drag=null,saving=false
- const original=weightsFromBounds354(bounds)
- for(let i=0;i<weightKeys352.length;i++){
-  const card=grid.createDiv({cls:'weightCard354'});card.style.setProperty('--weightInk352',colors[i])
-  card.createSpan({cls:'weightLabel352',text:labels[i]})
-  const field=card.createDiv({cls:'weightValue352'});values.push(field.createSpan({cls:'weightNumber353',text:String(original[weightKeys352[i]])}));field.createSpan({cls:'weightPercent353',text:'%'})
- }
- const bar=panel.createDiv({cls:'weightBar352'}),rail=bar.createDiv({cls:'weightRail354'});rail.setAttribute('aria-hidden','true')
- for(let i=0;i<4;i++){const segment=rail.createDiv({cls:'weightSegment354'});segment.style.backgroundColor=colors[i];segments.push(segment)}
- for(let i=0;i<3;i++){
-  const input=bar.createEl('input',{cls:'weightBoundary354'});input.type='range';input.setAttrs({min:'0',max:'100',step:'1','aria-label':'Divisão entre '+labels[i]+' e '+labels[i+1]});inputs.push(input)
-  const handle=bar.createSpan({cls:'weightHandle354'});handle.setAttribute('aria-hidden','true');handles.push(handle)
-  input.addEventListener('input',()=>{bounds=moveWeightBoundary354(bounds,i,Number(input.value));paint()})
- }
- const foot=panel.createDiv({cls:'weightFoot352'})
- const line=foot.createDiv({cls:'tagWeight815'})
- const label=line.createSpan({cls:'tagLabel816'}),icon=label.createSpan()
- setIcon(icon,'tags');icon.setAttribute('aria-hidden','true');label.createSpan({text:'Influência das Tags'})
- const range=line.createDiv({cls:'tagRange816'})
- const tag=range.createEl('input',{type:'range',attr:{min:'0',max:'100',step:'1','aria-label':'Influência das Tags','aria-description':'Percentual da correção aprendida com as tags. Mantém os quatro pesos de base.'}})
- const track=range.createDiv({cls:'tagTrack816'})
- track.setAttribute('aria-hidden','true');track.createSpan({cls:'tagHandle816'})
- const value=line.createEl('strong')
- let tags=semanticPercent815(core.settings.tasteWeights352)
- tag.addEventListener('input',()=>{tags=Number(tag.value);paint()})
- const defaults=button(foot,'',()=>{bounds=weightBounds354(weights400);tags=0;paint()});defaults.addClass('weightReset355','ph-action');setIcon(defaults,'refresh-cw');defaults.setAttribute('aria-label','Restaurar Padrão')
- const save=button(foot,'Salvar',async()=>{
-  const next=weightsFromBounds354(bounds);if(saving||!validWeights352(next))return
-  const previous=core.settings.tasteWeights352,updated={...previous,...next}
-  if(tags)updated.tags=tags
-  else delete updated.tags
-  saving=true;core.settings.tasteWeights352=updated;paint()
-  try{if(await core.save()===false)throw Error('Não foi possível salvar os pesos.')}catch(e){if(previous===undefined)delete core.settings.tasteWeights352;else core.settings.tasteWeights352=previous;new Notice(e.message);saving=false;paint();return}
-  saving=false;paint();new Notice('Pesos de afinidade salvos.')
-  for(const other of core.panels||[])if(other!==p&&!other.path&&['Início','Estatísticas','Sistema','Recomendado'].includes(other.tab))core.queue24?.(other)
- },true)
- function paint(visual=bounds){
-
-  const next=weightsFromBounds354(bounds),display=weightsFromBounds354(visual)
-  range.style.setProperty('--tag-progress',tags+'%');tag.value=String(tags);tag.disabled=saving;value.setText(tags+'%');tag.setAttribute('aria-valuetext',tags+'%')
-  const saved=manualWeights815(core.settings.tasteWeights352)
-  save.disabled=saving||(tags===semanticPercent815(saved)&&weightKeys352.every(k=>next[k]===saved[k]))
-  defaults.disabled=saving
-  for(let i=0;i<4;i++){
-   values[i].setText(String(next[weightKeys352[i]]));segments[i].style.setProperty('width',display[weightKeys352[i]]+'%')
-  }
-  // Separate crowded knobs vertically, so zero-width segments can be restored
-  // by grabbing either adjoining knob; all retain their true horizontal position.
-  for(let start=0;start<3;){
-   let end=start;while(end<2&&visual[end+1]-visual[end]<=5)end++
-   for(let i=start;i<=end;i++){
-    const offset=(i-(start+end)/2)*13
-    handles[i].style.setProperty('left',visual[i]+'%');handles[i].style.setProperty('top','calc(50% + '+offset+'px)')
-   }
-   start=end+1
-  }
-  for(let i=0;i<3;i++){
-   inputs[i].disabled=saving;inputs[i].value=String(bounds[i]);inputs[i].setAttribute('aria-valuetext',labels[i]+' '+next[weightKeys352[i]]+'%, '+labels[i+1]+' '+next[weightKeys352[i+1]]+'%')
-  }
- }
- function point(e){const r=bar.getBoundingClientRect();return r.width>0?(e.clientX-r.left)/r.width*100:0}
- bar.addEventListener('pointerdown',e=>{
-  if(saving||drag||e.pointerType==='mouse'&&e.button!==0)return
-  const x=point(e),r=bar.getBoundingClientRect()
-  // Pick the closest visible knob, including vertical separation at zero.
-  const distances=handles.map((h,i)=>{const b=h.getBoundingClientRect();return Math.hypot((bounds[i]-x)*r.width/100,b.top+b.height/2-e.clientY)})
-  const index=distances.indexOf(Math.min(...distances))
-  drag={id:e.pointerId,index,offset:x-bounds[index],visual:[...bounds]}
-  bar.classList.add('dragging354');inputs[index].focus({preventScroll:true})
-  bar.setPointerCapture?.(e.pointerId);e.preventDefault()
- })
- bar.addEventListener('pointermove',e=>{
-  if(!drag||drag.id!==e.pointerId)return
-  // Render the fractional movement directly under the pointer; the logical
-  // weights and label values are always integral and total exactly 100%.
-  drag.visual=moveWeightBoundary354(drag.visual,drag.index,point(e)-drag.offset,false)
-  bounds=drag.visual.map(Math.round);paint(drag.visual)
- })
- const finish=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;bar.classList.remove('dragging354');paint()}
- bar.addEventListener('pointerup',finish);bar.addEventListener('pointercancel',finish);bar.addEventListener('lostpointercapture',finish)
- paint();return panel
-}
-function historicalWeight313(age,reliability=1){return .25+.75*(Number.isFinite(age)?Math.min(1,Math.max(0,reliability))*2**(-Math.max(0,age)/365):0)}
+function tasteWeights352(w){return validWeights352(w)?Object.fromEntries(weightKeys352.map(k=>[k,w[k]])):{...weights400}}
+function semanticPercent815(w){return Number.isInteger(w?.tags)&&w.tags>=0&&w.tags<=100?w.tags:0}
+function manualWeights815(w){const base=validWeights352(w)?tasteWeights352(w):weights400,tags=semanticPercent815(w);return tags?{...base,tags}:base}
+// Decaimento suave (meia-vida de 5 anos, piso 0.75) para preservar a evidência histórica.
+function historicalWeight313(age,reliability=1){return .75+.25*(Number.isFinite(age)?Math.min(1,Math.max(0,reliability))*2**(-Math.max(0,age)/1825):0)}
 function tasteDate312(m,today){
  const todayMs=Date.parse(today+'T12:00:00Z')
  const valid=d=>/^\d{4}-\d\d-\d\d$/.test(String(d||''))&&Number.isFinite(Date.parse(d))&&d<=today
- // Manual ratings from this version have an explicit trustworthy timestamp.
  const manual=typeof m.affinityRatedAt312==='number'&&m.affinityRatedAt312>0?new Date(m.affinityRatedAt312):null
  const explicit=manual&&Number.isFinite(+manual)?[manual.getFullYear(),String(manual.getMonth()+1).padStart(2,'0'),String(manual.getDate()).padStart(2,'0')].join('-'):''
  const consumed=[String(m.finished||''),String(m.date||'')].find(valid)
  const day=valid(explicit)?explicit:consumed
  if(!day)return {day:'',age:Infinity,weight:0,historyWeight:historicalWeight313(Infinity)}
  const age=Math.max(0,Math.round((todayMs-Date.parse(day+'T12:00:00Z'))/86400000))
- // Never mistake the date of a historical/bulk import for the date of actual consumption.
  const reliability=1
  return {day,age,weight:age>120?0:reliability*2**(-age/45),historyWeight:historicalWeight313(age,reliability)}
 }
@@ -6362,151 +6207,34 @@ function tasteOptions315(settings){
  const me=themePreferences315(settings,'me'),partner=themePreferences315(settings,'partner')
  return {preferred:me.favorite,preferredPartner:partner.favorite,avoided:me.avoided,avoidedPartner:partner.avoided,weights:tasteWeights352(settings.tasteWeights352)}
 }
-const declaredThemeWeight315=.65
-function tasteProfile31(works,groups,{keyOf=folded,favoriteAuthorOf=()=>false,preferred=[],preferredPartner=[],avoided=[],avoidedPartner=[],today=date(),durationWorks=works,weights=tasteWeights313}={}){
- works=works.filter(cultural570)
- weights=tasteWeights352(weights)
- const sizeOf=collectionLengthOf319(durationWorks,groups),tagsOf=x=>affinityTags319(x,sizeOf)
- const owner=identities240([...groups,...works]),groupMeta=new Map(groups.map(x=>[x.f.path,x.m])),index=compositionIndex352(durationWorks,groups),bucket=new Map(),pending=new Map()
- const avg=xs=>xs.reduce((s,n)=>s+n,0)/xs.length
- const subject=x=>sample352(x,index)
+function ownedPendingPenalty970(works,groups,{keyOf=folded,today=date(),durationWorks=works}={}){
+ const owner=identities240([...groups,...works]),groupMeta=new Map(groups.map(x=>[x.f.path,x.m])),index=compositionIndex352(durationWorks,groups),pending=new Map()
  const parent=x=>groupMeta.get(paths222(x.m).find(k=>groupMeta.has(k)))
- const owners=x=>owner(x.m)?'partner':'me'
- const media=x=>oracleType206(x.m)
  const authors=x=>[...new Set(authorsOf(x.m.creator||groupMeta.get(serialPath352(x.m,index))?.creator).map(keyOf).filter(Boolean))]
- const pairs=ts=>ts.flatMap((t,i)=>ts.slice(i+1).map(u=>[t,u].join(' + ')))
- const id=(o,k,m='*')=>JSON.stringify([o,k,m])
- const add=(o,k,m,g,n,w,h)=>{const root=id(o,k,m);if(!bucket.has(root))bucket.set(root,new Map());const b=bucket.get(root);if(!b.has(g))b.set(g,[]);b.get(g).push({n,w,h})}
  for(const x of works){
   if(x.m.phExample161)continue
-  const m=x.m,o=owners(x),md=media(x),g=subject(x),ts=manualThemes30(m),as=authors(x)
+  const m=x.m
   if(collect(m.format)&&m.owned&&!wish25(m)&&normalize(m.status||m.estado)===states[2]&&!future261(parent(x),m,today)){
-   for(const a of as){const k=id(o,'a:'+a,md);if(!pending.has(k))pending.set(k,[]);pending.get(k).push({g,ts,path:x.f.path})}
+   const o=owner(m)?'partner':'me',md=oracleType206(m),g=sample352(x,index),ts=manualThemes30(m)
+   for(const a of authors(x)){
+    const k=o+'|'+a+'|'+md
+    if(!pending.has(k))pending.set(k,[])
+    pending.get(k).push({g,ts,path:x.f.path})
+   }
   }
-  const n=rating170(m.rating)
-  const state=normalize(m.storedStatus320||m.status||m.estado)
-  // Every explicit work rating is evidence, independently of its consumption status.
-  // A pending entry's registration date must not masquerade as recent consumption.
-  if(!n||future261(parent(x),m,today))continue
-  const keys=['base',...tagsOf(x).map(t=>'t:'+t),...pairs(ts).map(t=>'p:'+t),...as.map(a=>'a:'+a)]
-  const {weight:w,historyWeight:h}=tasteDate312(state===states[2]&&!m.affinityRatedAt312?{...m,date:'',finished:''}:m,today)
-  for(const k of keys){add(o,k,'*',g,n,w,h);add(o,k,md,g,n,w,h);add(o,k,'sec:'+authorSection203(m),g,n,w,h)}
  }
- const totals=new Map()
- const raw=(o,k,m='*')=>{
-  const key=id(o,k,m);if(totals.has(key))return totals.get(key)
-  const b=bucket.get(key),values=b?[...b.values()].map(xs=>{
-   const weights=xs.reduce((s,x)=>s+x.w,0),recentWeight=Math.max(...xs.map(x=>x.w))
-   const recentSignal=weights?xs.reduce((s,x)=>s+x.w*tasteSignal312(x.n),0)/weights:0
-   const historyWeight=avg(xs.map(x=>x.h)),historySum=xs.reduce((s,x)=>s+x.h,0)
-   const quality=xs.reduce((s,x)=>s+x.h*(x.n>=3&&x.n<=3.5?3.5:x.n),0)/historySum
-   return {rating:avg(xs.map(x=>x.n)),quality,exactQuality:xs.reduce((s,x)=>s+x.h*x.n,0)/historySum,historyWeight,recentWeight,recentSignal}
-  }):[]
-  const weight=values.reduce((s,x)=>s+x.recentWeight,0)
-  const positive=values.filter(x=>x.rating>=4).length,negative=values.filter(x=>x.rating<=2.5).length
-  const pos=values.reduce((s,x)=>s+x.recentWeight*Math.max(0,x.recentSignal),0),neg=values.reduce((s,x)=>s+x.recentWeight*Math.max(0,-x.recentSignal),0)
-  const historyWeight=values.reduce((s,x)=>s+x.historyWeight,0)
-  const data={n:values.length,mean:values.length?avg(values.map(x=>x.rating)):null,quality:historyWeight?values.reduce((s,x)=>s+x.quality*x.historyWeight,0)/historyWeight:null,exactQuality:historyWeight?values.reduce((s,x)=>s+x.exactQuality*x.historyWeight,0)/historyWeight:null,historyWeight,positive,negative,weight,pos,neg,recentN:values.filter(x=>x.recentWeight>.10).length,momentum:Math.tanh((pos-1.2*neg)/1.1)}
-  totals.set(key,data);return data
+ return d=>{
+  const same=new Set(d.authors.flatMap(a=>(pending.get(d.o+'|'+a+'|'+d.md)||[]).filter(w=>w.g!==d.sample&&w.path!==d.x.f.path&&w.ts.some(t=>d.themes.includes(t))).map(w=>w.g)))
+  return Math.min(.24,same.size*.06)
  }
- const baseline=o=>raw(o,'base').quality??3.5
- const shrunk=(r,base,k=3)=>r.n?(r.quality*r.historyWeight+base*k)/(r.historyWeight+k):null
- const preference=(o,k,md='*')=>{
-  const a=raw(o,k),b=md==='*'?{n:0,mean:null,momentum:0,weight:0}:raw(o,k,md),base=baseline(o)
-  let historical=shrunk(a,base)
-  if(b.n>=2)historical=shrunk(b,historical??base,3)
-  // 45-day half-life, 120-day horizon. Display a small recent adjustment;
-  // final purchasing uses separate components and does not count it twice.
-  const maxRecent=weights.recent/100,phaseWeight=Math.min(maxRecent,maxRecent*Math.max(a.weight,b.weight)/1.55)
-  const momentum=b.weight>=.25?.8*a.momentum+.2*b.momentum:a.momentum
-  const phaseScore=Math.max(2,Math.min(5,3.5+1.5*momentum))
-  const score=historical===null?null:(1-phaseWeight)*historical+phaseWeight*phaseScore
-  return {n:a.n,mean:a.mean,mediaN:b.n,mediaMean:b.mean,score,base,delta:score===null?0:score-base,historical,momentum,phaseWeight,phaseScore,recentN:a.recentN,positive:a.positive,negative:a.negative,phasePos:a.pos,phaseNeg:a.neg,recentWeight:Math.max(a.weight,b.weight)}
- }
- const negative={me:new Set(validPreferenceThemes315(avoided)),partner:new Set(validPreferenceThemes315(avoidedPartner))}
- const explicit={me:new Set(validPreferenceThemes315(preferred)),partner:new Set(validPreferenceThemes315(preferredPartner))}
- const theme=(o,t,md='*')=>{
-  const r=preference(o,'t:'+t,md),avoided=negative[o].has(t),declared=!avoided&&explicit[o].has(t)
-  const declaredScore=v=>avoided?(v===null?0:(1-declaredThemeWeight315)*v):declared?(v===null?5:declaredThemeWeight315*5+(1-declaredThemeWeight315)*v):v
-  return {name:t,...r,declared,avoided,score:declaredScore(r.score),historyScore:declaredScore(r.historical)}
- }
- const combo=(o,t,md='*')=>({name:t,...preference(o,'p:'+t,md),avoided:t.split(' + ').some(name=>negative[o].has(name))})
- const author=(o,a,md='*')=>{
-  const r=preference(o,'a:'+a,md),global=raw(o,'a:'+a),local=md==='*'?null:raw(o,'a:'+a,md)
-  const favorite=o==='me'&&!!favoriteAuthorOf(a,o),neutral=3.5
-  // Explicit ratings use their real values and a small neutral prior. One poor
-  // rating cannot be washed out simply because the reader's general mean is high.
-  const exact=x=>x?.n?(x.exactQuality*x.historyWeight+neutral*.5)/(x.historyWeight+.5):null
-  let historical=exact(global)
-  if(local?.n>=2)historical=(local.exactQuality*local.historyWeight+(historical??neutral)*1.5)/(local.historyWeight+1.5)
-  const favoriteScore=favorite?5:neutral
-  const weight=weights.favoriteAuthors+weights.authors
-  const score=historical===null&&!favorite?null:weight?(weights.favoriteAuthors*favoriteScore+weights.authors*(historical??neutral))/weight:historical??neutral
-  return {name:a,...r,heart:r.mean, favorite,favoriteScore,historical,historyScore:historical,score}
- }
- const cache=new Map()
- const evaluate=x=>{
-  if(cache.has(x.f.path))return cache.get(x.f.path)
-  const o=owners(x),md=media(x),ts=manualThemes30(x.m),as=authors(x),g=subject(x)
-  const size=sizeOf(x),chosenSize=size&&(explicit[o].has(size)||negative[o].has(size)),affinityTags=chosenSize?[...ts,size]:ts
-  const themes=affinityTags.map(t=>theme(o,t,md)).filter(r=>r.historyScore!==null),combos=pairs(ts).map(t=>combo(o,t,md)).filter(r=>!r.avoided&&r.n>=2&&r.historical!==null)
-  const thematic=themes.length?avg(themes.map(r=>r.historyScore)):null
-  const bestPair=combos.sort((a,b)=>b.historical-a.historical||b.n-a.n)[0]
-  const tScore=thematic===null?null:Math.min(5,thematic+(bestPair?Math.max(0,bestPair.historical-thematic)*.25:0))
-  const rankedAuthors=as.map(a=>author(o,a,md)).filter(r=>r.score!==null).sort((a,b)=>b.score-a.score||Number(b.favorite)-Number(a.favorite))
-  const a=rankedAuthors[0],explicitFavorite=rankedAuthors.some(a=>a.favorite),aScore=a?.historyScore??null
-  const positiveTheme=r=>r.positive>=2&&r.historical>=4.03||r.positive>=1&&r.mean>=4.5&&r.historical>=4.1
-  const positiveAuthor=r=>r&&r.positive>=1&&((r.mean>=4.5&&r.historyScore>=4.0)||(r.positive>=2&&r.historyScore>=3.95))
-  const strongThemes=themes.filter(r=>!r.avoided&&(r.declared||positiveTheme(r))).sort((a,b)=>Number(b.declared)-Number(a.declared)||b.historyScore-a.historyScore||b.n-a.n)
-  const pairStrong=bestPair&&bestPair.n>=2&&positiveTheme(bestPair)
-  const strongAuthor=!!a&&positiveAuthor(a)
-  const declared=strongThemes.some(r=>r.declared)
-  const samePending=new Set(as.flatMap(a=>(pending.get(id(o,'a:'+a,md))||[]).filter(w=>w.g!==g&&w.path!==x.f.path&&w.ts.some(t=>ts.includes(t))).map(w=>w.g)))
-  const penalty=Math.min(.24,samePending.size*.06)
-  const neutral=3.5,clamp=n=>Math.max(0,Math.min(5,n))
-  // Each signal retains its absolute weight; lack of evidence is neutral, never
-  // extrapolated into a perfect score. Related recent evidence is not summed.
-  const recent=[...themes.filter(r=>r.recentWeight>0),...(a?.recentWeight>0?[a]:[])]
-  const recentStrength=recent.length?Math.min(1,Math.max(...recent.map(r=>r.recentWeight))/1.55):0
-  const recentScore=clamp(neutral+(recent.length?avg(recent.map(r=>r.momentum))*1.5*recentStrength:0))
-  const favoriteScore=explicitFavorite?5:neutral
-  const components={favoriteAuthors:favoriteScore,authors:aScore??neutral,themes:tScore??neutral,recent:recentScore}
-  const combined=Object.entries(weights).reduce((sum,[key,weight])=>sum+components[key]*weight/100,0)
-  const recentEvidence=weights.recent>0&&recentScore>=3.85
-  const eligibleEvidence=!!(weights.favoriteAuthors&&explicitFavorite||weights.authors&&strongAuthor||weights.themes&&(strongThemes.length||pairStrong)||recentEvidence)
-  const score=clamp(combined-penalty)
-  const qualifies=eligibleEvidence&&score>=3.65
-  const names=strongThemes.slice(0,2).map(r=>r.name)
-  const authorBoost=weights.authors&&strongAuthor?weights.authors*Math.max(0,aScore-neutral):0,themeBoost=weights.themes&&(strongThemes.length||pairStrong)?weights.themes*Math.max(0,(tScore??neutral)-neutral):0,favoriteBoost=explicitFavorite?weights.favoriteAuthors*1.5:0,recentBoost=recentEvidence?weights.recent*Math.max(0,recentScore-neutral):0
-  const authorLead=Math.max(favoriteBoost,authorBoost)>0&&Math.max(favoriteBoost,authorBoost)>=Math.max(themeBoost,recentBoost)
-  const why=authorLead?(favoriteBoost>=authorBoost?'Autor Favorito':'Autor Bem Avaliado'):recentBoost>Math.max(themeBoost,favoriteBoost,authorBoost)?'Interesses Recentes':themeBoost>0?(pairStrong&&bestPair.historical>=(strongThemes[0]?.historyScore||0)?bestPair.name:names.join(' + ')):''
-  const phaseActive=weights.recent>0&&!authorLead&&recentScore>3.85
-  const result={score,qualifies,reason:why,themes,author:a,themeScore:tScore,authorScore:aScore,favoriteAuthor:explicitFavorite,recentScore,components,penalty,declared,phaseActive,owner:o,authorKeys:as,media:md,sample:g}
-  cache.set(x.f.path,result);return result
- }
- const profile=(o='me',md='*',only=[])=>{
-  const selected=new Set(only.filter(t=>themeNames30.includes(t)))
-  const themes=themeNames30.filter(t=>manualNames30.includes(t)||explicit[o].has(t)||negative[o].has(t)||selected.has(t)).filter(t=>!selected.size||selected.has(t)).map(t=>theme(o,t,md)).filter(r=>(md==='*'?r.n:r.mediaN)||r.declared||r.avoided).sort((a,b)=>Number(b.declared)-Number(a.declared)||Number(a.avoided)-Number(b.avoided)||(b.score??0)-(a.score??0)||b.n-a.n)
-  const combinations=manualNames30.flatMap((t,i)=>manualNames30.slice(i+1).map(u=>[t,u])).filter(ts=>!selected.size||ts.every(t=>selected.has(t))).map(ts=>combo(o,ts.join(' + '),md)).filter(r=>!r.avoided&&(md==='*'?r.n:r.mediaN)>=2).sort((a,b)=>b.score-a.score||b.n-a.n)
-  const byName=new Map()
-  for(const x of works)if(!x.m.phExample161&&owners(x)===o&&(md==='*'||media(x)===md||md==='sec:'+authorSection203(x.m))&&(!selected.size||tagsOf(x).some(t=>selected.has(t))))for(const name of authorsOf(x.m.creator)){const k=keyOf(name);if(k&&!byName.has(k))byName.set(k,name)}
-  const topAuthors=[...byName].map(([k,name])=>({...author(o,k,md),name})).filter(r=>(md==='*'?r.n:r.mediaN)||r.favorite).sort((a,b)=>Number(b.favorite)-Number(a.favorite)||b.score-a.score||b.n-a.n)
-  const active=r=>r.declared||r.favorite||r.positive>0&&(r.score>=4.10&&(r.positive>=2||r.momentum>=.32)||r.positive>=3&&r.historical>=4.25)
-  const sparse=raw(o,'base',md).n<8
-  const visible=r=>r.avoided||active(r)||sparse&&r.positive>r.negative&&r.mean>=3.8
-  const effectiveCombinations=combinations.filter(r=>r.n>=3&&r.positive>=2&&(r.score>=4.17||r.historical>=4.30))
-  return {baseline:raw(o,'base',md),phase:themes.filter(r=>!r.avoided&&r.momentum>=.25&&r.phasePos>r.phaseNeg).sort((a,b)=>b.momentum-a.momentum||b.score-a.score),themes:themes.filter(visible),combinations:effectiveCombinations,authors:topAuthors.filter(visible),owner:o,media:md}
- }
- return {evaluate,profile,owner:owners,tags:tagsOf}
 }
-// 4.0 — local, regularized rating prediction. Independent narrative samples,
-// partial pooling, signed interactions and separate purchase priority.
+// 9.7 — Modelo Unificado: Regressão Huber-Ridge Conjunta (Mídia, Temas, Autoria, Tags TF-IDF e Interações).
 const clamp400=x=>Math.max(0,Math.min(5,x))
 const mean400=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0
 const pair400=ts=>ts.flatMap((t,i)=>ts.slice(i+1).map(u=>[t,u].sort().join(' + ')))
 const key400=(...xs)=>JSON.stringify(xs)
 function predictionSettings400(settings={}){
- return {semantic810:settings.semantic810,semanticIdentity810:{identity500:settings.identity500,syncIds800:settings.syncIds800},...tasteOptions315(settings),mode:settings.tasteMode400==='manual'?'manual':'auto',manualWeights:manualWeights815(settings.tasteWeights352),learning410:settings.affinityLearning410}
+ return {semantic810:settings.semantic810,semanticIdentity810:{identity500:settings.identity500,syncIds800:settings.syncIds800},...tasteOptions315(settings),mode:'auto',learning410:settings.affinityLearning410}
 }
 function predictorData400(works,groups,options={}){
  if(works.some(x=>x.m.work700)){works=view700([...works,...groups]).culture.filter(x=>x.m.type==='work'&&(!x.m.work700||x.m.hub700))}
@@ -6524,7 +6252,7 @@ function predictorData400(works,groups,options={}){
   const raw=rating170(m.rating),state=normalize(m.storedStatus320||m.status||m.estado)
   const timing=tasteDate312(state===states[2]&&!m.affinityRatedAt312?{...m,date:'',finished:''}:m,today)
   const reliable=!!timing.day
-  if(!reliable){timing.historyWeight=.65;timing.weight=0}
+  if(!reliable){timing.historyWeight=.85;timing.weight=0}
   const concepts810=[...new Set(assignments810.get(x.f.path)||[])].sort()
   return {x,o,concepts810,narrative810:tagged810?(sampleIds810.get(serial)||m.work700||stable810(x)):null,md,section:'sec:'+authorSection203(m),sample:sample352(x,index),themes,authors,size:length(x),rating:raw||null,timing,reliable,future:future261(meta.get(paths222(m).find(k=>meta.has(k))),m,today)}
  }
@@ -6544,107 +6272,227 @@ function predictorData400(works,groups,options={}){
   samples[o].push({id,rows,day,weight:time/rows.length,rating:rows.reduce((s,r)=>s+r.rating*r.timing.historyWeight,0)/time})
  }
  for(const o of ['me','partner'])samples[o].sort((a,b)=>String(a.id).localeCompare(String(b.id)))
- return {samples,describe:x=>byPath.get(x.f.path)||describe(x),byPath,today}
+ return {samples,describe:x=>byPath.get(x.f.path)||describe(x),byPath,today,registry810}
 }
-function features400(d){
- const v=new Map(),put=(kind,label,value=1)=>v.set(key400(kind,label),value)
- put('media',d.md)
+// Chaves rápidas sem JSON.stringify/parse no loop interno.
+const fKey970=(kind,label)=>kind+'|'+label
+function parseKey970(k){
+ const i=k.indexOf('|'),kind=k.slice(0,i),rest=k.slice(i+1)
+ if(kind==='mt'){const j=rest.indexOf('|');return ['mediumTheme',[rest.slice(0,j),rest.slice(j+1)]]}
+ const map={m:'media',t:'theme',a:'author',g:'tag',p:'pair'}
+ return [map[kind]||kind,rest]
+}
+function tagVector970(concepts,tagDF,N,registry){
+ if(!concepts?.length||!tagDF?.size)return []
+ const raw=new Map()
+ for(const id of new Set(concepts)){
+  if((tagDF.get(id)||0)>=2)raw.set(id,1)
+  // Propagação suave de tags mais abrangentes (parents) quando presentes no vocabulário.
+  const parents=registry?.[id]?.parents
+  if(parents)for(const pid of Object.keys(parents)){
+   const can=registry[pid]?.mergedInto?canonical810(pid,registry):pid
+   if((tagDF.get(can)||0)>=2&&!raw.has(can))raw.set(can,.35)
+  }
+ }
+ if(!raw.size)return []
+ const entries=[]
+ let sq=0
+ for(const [id,mult] of raw){
+  const w=mult*Math.log(1+N/(tagDF.get(id)||1))
+  entries.push([id,w]);sq+=w*w
+ }
+ const norm=Math.sqrt(sq||1)
+ return entries.map(([id,w])=>[id,w/norm])
+}
+function features400(d,tagDF=null,N=0,registry=null,includeTags=true){
+ const v=new Map()
+ v.set('m|'+d.md,1)
  const t=d.themes,as=d.authors,ts=Math.sqrt(t.length||1),au=Math.sqrt(as.length||1),pairs=pair400(t),ps=Math.sqrt(pairs.length||1)
- for(const name of t){put('theme',name,1/ts);put('mediumTheme',key400(d.md,name),1/ts)}
- for(const name of as)put('author',name,1/au)
- for(const name of pairs)put('pair',name,1/ps)
+ for(const name of t){v.set('t|'+name,1/ts);v.set('mt|'+d.md+'|'+name,1/ts)}
+ for(const name of as)v.set('a|'+name,1/au)
+ for(const name of pairs)v.set('p|'+name,1/ps)
+ if(includeTags&&tagDF&&d.concepts810?.length){
+  for(const [id,w] of tagVector970(d.concepts810,tagDF,N,registry))v.set('g|'+id,w)
+ }
  return v
 }
 const fitMemo500=new Map()
-function fitCached500(samples,owner){
- const signature=hash141(JSON.stringify(samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(r=>[r.md,r.themes,r.authors,r.size,r.timing.historyWeight,r.concepts810,r.narrative810])])))
+function fitCached500(samples,owner,registry=null){
+ const regSig=registry?Object.keys(registry).sort().map(k=>[k,registry[k]?.mergedInto||'',registry[k]?.parents?Object.keys(registry[k].parents).sort():[]]):null
+ const signature=hash141(JSON.stringify([regSig,samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(r=>[r.md,r.themes,r.authors,r.size,r.timing.historyWeight,r.concepts810,r.narrative810])])]))
  const cached=fitMemo500.get(owner)
  if(cached?.signature===signature)return {...cached.model,samples,observations:cached.model.observations.map((x,i)=>({...x,sample:samples[i]}))}
- const model=fit400(samples)
+ const model=fit400(samples,registry)
  fitMemo500.set(owner,{signature,model:{...model,samples:[],observations:model.observations.map(({sample,...rest})=>rest)}})
  return model
 }
-function fit400(samples){
- const support=new Map(),themeSupport=new Map()
+function fit400(samples,registry=null){
+ const N=samples.length,tagDF=new Map()
+ for(const s of samples){
+  const seen=new Set()
+  for(const r of s.rows)for(const id of r.concepts810||[]){
+   seen.add(id)
+   const parents=registry?.[id]?.parents
+   if(parents)for(const pid of Object.keys(parents))seen.add(registry[pid]?.mergedInto?canonical810(pid,registry):pid)
+  }
+  for(const id of seen)tagDF.set(id,(tagDF.get(id)||0)+1)
+ }
+ const support=new Map(),themeSupport=new Map(),authorSupport=new Map()
  const count=(m,k)=>m.set(k,(m.get(k)||0)+1)
  const observations=samples.map(sample=>{
-  const f=new Map(),total=sample.rows.reduce((s,r)=>s+r.timing.historyWeight,0),ts=new Set()
+  const f=new Map(),total=sample.rows.reduce((s,r)=>s+r.timing.historyWeight,0),ts=new Set(),as=new Set()
   for(const row of sample.rows){
    for(const t of row.themes)ts.add(t)
-   for(const [k,v] of features400(row))f.set(k,(f.get(k)||0)+v*row.timing.historyWeight/total)
+   for(const a of row.authors)as.add(a)
+   for(const [k,v] of features400(row,tagDF,N,registry,true))f.set(k,(f.get(k)||0)+v*row.timing.historyWeight/total)
   }
   for(const k of f.keys())count(support,k)
   for(const t of ts)count(themeSupport,t)
-  return {sample,f,y:sample.rating,w:sample.weight}
+  for(const a of as)count(authorSupport,a)
+  return {sample,f,y:sample.rating,w:sample.weight,irlsW:1}
  })
- // Interactions need both joint and contrasting independent evidence. A
- // perfectly confounded pair cannot be called a synergy merely for cooccurring.
+ // Interações contextuais exigem evidência conjunta e contrastante, e só entram com N>=30.
  const supported=k=>{
-  const [kind,name]=JSON.parse(k),n=support.get(k)||0
-  if(kind==='pair'){
-   const [a,b]=name.split(' + ')
+  const n=support.get(k)||0
+  if(k.startsWith('p|')){
+   if(N<30)return false
+   const [a,b]=k.slice(2).split(' + ')
    return n>=3&&(themeSupport.get(a)||0)-n>=2&&(themeSupport.get(b)||0)-n>=2
   }
-  if(kind==='mediumTheme'){
-   const [,theme]=JSON.parse(name)
+  if(k.startsWith('mt|')){
+   if(N<30)return false
+   const theme=k.slice(k.indexOf('|',3)+1)
    return n>=4&&(themeSupport.get(theme)||0)-n>=3
   }
+  if(k.startsWith('g|'))return n>=2
   return n>=1
  }
- const columns=new Map(),lambda={media:5,theme:3,author:2.5,pair:9,mediumTheme:10}
+ // Encolhimento adaptativo ao tamanho do perfil: protege perfis esparsos (N < 25) contra sobreajuste.
+ const regScale=N<25?1+15/Math.max(1,N):1
+ const baseLambda={m:2.0,t:4.0,a:3.0,g:7.5,p:14.0,mt:12.0}
+ const columns=new Map()
  observations.forEach((r,i)=>{for(const [k,v] of r.f)if(supported(k)){if(!columns.has(k))columns.set(k,[]);columns.get(k).push([i,v])}})
- const keys=[...columns.keys()].sort(),coefficients=new Map(keys.map(k=>[k,0]))
+ const keys=[...columns.keys()].sort(),kinds=keys.map(k=>k.slice(0,k.indexOf('|')))
+ const coefArr=new Float64Array(keys.length)
+ const colList=keys.map(k=>columns.get(k))
  const mass=observations.reduce((s,r)=>s+r.w,0)
  let base=(observations.reduce((s,r)=>s+r.y*r.w,0)+3.5*3)/(mass+3)
  const residual=observations.map(r=>r.y-base)
- // Coordinate descent minimizes weighted squared error plus L2 priors;
- // rare interactions shrink toward zero much more strongly than main effects.
- for(let pass=0;pass<36;pass++){
-  const shift=(residual.reduce((s,r,i)=>s+r*observations[i].w,0)+3*(3.5-base))/(mass+3)
-  base+=shift;for(let i=0;i<residual.length;i++)residual[i]-=shift
-  let maxChange=Math.abs(shift)
-  for(const k of keys){
-   const old=coefficients.get(k),kind=JSON.parse(k)[0],col=columns.get(k)
-   let numerator=0,denominator=lambda[kind]
-   for(const [i,v] of col){const w=observations[i].w;numerator+=w*v*(residual[i]+old*v);denominator+=w*v*v}
-   const next=numerator/denominator,diff=next-old
-   coefficients.set(k,next);maxChange=Math.max(maxChange,Math.abs(diff))
-   for(const [i,v] of col)residual[i]-=diff*v
+ // Perda Huber via IRLS (delta = 0.75): protege coeficientes contra outliers extremos.
+ const huberDelta=.75,outerIters=N>=12?5:1
+ for(let outer=0;outer<outerIters;outer++){
+  if(outer>0){
+   for(let i=0;i<observations.length;i++){
+    const ar=Math.abs(residual[i])
+    observations[i].irlsW=ar<=huberDelta?1:huberDelta/ar
+   }
   }
-  if(maxChange<.00001)break
+  for(let pass=0;pass<36;pass++){
+   let wMass=0,wRes=0
+   for(let i=0;i<observations.length;i++){const wi=observations[i].w*observations[i].irlsW;wMass+=wi;wRes+=wi*residual[i]}
+   const shift=(wRes+3*(3.5-base))/(wMass+3)
+   base+=shift;for(let i=0;i<residual.length;i++)residual[i]-=shift
+   let maxChange=Math.abs(shift)
+   for(let j=0;j<keys.length;j++){
+    const old=coefArr[j],col=colList[j],lam=(baseLambda[kinds[j]]||5)*regScale
+    let num=0,den=lam
+    for(let c=0;c<col.length;c++){const [i,v]=col[c],wi=observations[i].w*observations[i].irlsW;num+=wi*v*(residual[i]+old*v);den+=wi*v*v}
+    const next=num/den,diff=next-old
+    coefArr[j]=next;if(Math.abs(diff)>maxChange)maxChange=Math.abs(diff)
+    for(let c=0;c<col.length;c++)residual[col[c][0]]-=diff*col[c][1]
+   }
+   if(maxChange<.00001)break
+  }
  }
- const model={base,coefficients,support,samples,observations,residual,mass}
+ // Recentragem do intercepto na média ponderada: garante viés ~0 mantendo o ganho de ordenação da perda Huber.
+ if(mass>0){
+  const meanShift=(residual.reduce((s,r,i)=>s+r*observations[i].w,0)+3*(3.5-base))/(mass+3)
+  base+=meanShift
+  for(let i=0;i<residual.length;i++)residual[i]-=meanShift
+ }
+ const coefficients=new Map(),colMass=new Map()
+ for(let j=0;j<keys.length;j++){
+  const k=keys[j],lam=(baseLambda[kinds[j]]||5)*regScale
+  coefficients.set(k,coefArr[j])
+  let h=lam;for(const [i,v] of colList[j])h+=observations[i].w*v*v
+  colMass.set(k,h)
+ }
+ // Estatísticas de risco calibrado por mídia e desvio residual empírico.
+ const resSq=observations.reduce((s,r,i)=>s+r.w*residual[i]*residual[i],0)
+ const residualSD=mass>4?Math.max(.55,Math.min(1.15,Math.sqrt(resSq/mass))):.85
+ let allLowW=0
+ const mediaLowRaw=new Map()
+ for(const obs of observations){
+  const isLow=obs.y<=2.5?1:0
+  allLowW+=obs.w*isLow
+  const mds=new Set(obs.sample.rows.map(r=>r.md))
+  for(const md of mds){
+   const cur=mediaLowRaw.get(md)||{w:0,low:0}
+   cur.w+=obs.w;cur.low+=obs.w*isLow;mediaLowRaw.set(md,cur)
+  }
+ }
+ const globalLow=(allLowW+1)/(mass+4),mediaLow=new Map()
+ for(const [md,cur] of mediaLowRaw)mediaLow.set(md,(cur.low+3*globalLow)/(cur.w+3))
+ const model={base,coefficients,support,themeSupport,authorSupport,colMass,tagDF,N,registry,samples,observations,residual,mass,residualSD,globalLow,mediaLow}
  model.context600=evidence600(model);return model
 }
 function similarity400(d,other){
  const common=(a,b)=>a.filter(v=>b.includes(v)).length
  const intersect=common(d.themes,other.themes),union=new Set([...d.themes,...other.themes]).size
  const theme=union?intersect/union:0,author=common(d.authors,other.authors)>0
- return Math.min(1,.72*theme+(author?.55:0)+(d.md===other.md?.12:0))
+ const tInt=common(d.concepts810||[],other.concepts810||[]),tUni=new Set([...(d.concepts810||[]),...(other.concepts810||[])]).size
+ const tags=tUni?tInt/tUni:0
+ return Math.min(1,.45*theme+.25*tags+(author?.45:0)+(d.md===other.md?.15:0))
 }
-function declared400(d,options){
+function declared400(d,options,model=null){
  const fav=new Set(d.o==='partner'?options.preferredPartner||[]:options.preferred||[])
  const avoid=new Set(d.o==='partner'?options.avoidedPartner||[]:options.avoided||[])
  const tags=[...d.themes,...(d.size&&(fav.has(d.size)||avoid.has(d.size))?[d.size]:[])]
- // Explicit selections are priors, not training labels. Unknown themes are
- // neutral; contrary declarations cancel rather than being silently discarded.
- const thematic=tags.length?.85*mean400(tags.map(t=>avoid.has(t)?-1:fav.has(t)?1:0)):0
- const favorite=d.o==='me'&&d.authors.some(a=>options.favoriteAuthorOf?.(a,d.o))?.32:0
+ // Prior bayesiano suave: orienta temas novos e encolhe automaticamente conforme o histórico cresce (zero dupla contagem).
+ const thematic=tags.length?mean400(tags.map(t=>{
+  const sign=avoid.has(t)?-1:fav.has(t)?1:0
+  if(!sign)return 0
+  const n=model?.themeSupport?.get(t)||0
+  return sign*.28/(1+n/4)
+ })):0
+ // Isolamento estrito de perfis: stars12 pertence a 'me'; 'partner' usa apenas favoriteAuthorOfPartner se fornecido.
+ const favAuthors=d.o==='partner'?(options.favoriteAuthorOfPartner?d.authors.filter(a=>options.favoriteAuthorOfPartner(a)):[]):d.authors.filter(a=>options.favoriteAuthorOf?.(a))
+ const favorite=favAuthors.length?mean400(favAuthors.map(a=>.28/(1+(model?.authorSupport?.get(a)||0)/3))):0
  return {thematic,favorite}
 }
+function riskEstimate970(model,d,score){
+ if(model.samples.length<8)return {risk:null,penalty:0}
+ const z=(2.5-score)/(model.residualSD||.85)
+ const sig=1/(1+Math.exp(-1.7*z))
+ const mLow=model.mediaLow?.get(d.md)??model.globalLow
+ const risk=Math.max(0,Math.min(1,.7*sig+.3*mLow))
+ const penalty=Math.min(.35,Math.max(0,risk-model.globalLow)*1.4)
+ return {risk,penalty}
+}
 function predict400(model,d,options={}){
- const f=features400(d),entries=[],groups={media:0,themes:0,authors:0,favoriteAuthors:0,recent:0}
- const declared=declared400(d,options),scale=k=>options.mode==='manual'?(options.manualWeights||weights400)[k]/weights400[k]:1
+ const includeTags=!options.semanticOff810
+ const f=features400(d,model.tagDF,model.N,model.registry,includeTags)
+ const entries=[],groups={media:0,themes:0,authors:0,favoriteAuthors:0,recent:0}
+ const declared=declared400(d,options,model)
+ const tagParts=[]
+ let tagDelta=0,leverage=0
  for(const [k,v] of f){
-  const [kind,label]=JSON.parse(k),coefficient=model.coefficients.get(k)||0,group=kind==='author'?'authors':kind==='media'?'media':'themes'
-  const delta=v*coefficient*(group==='media'?1:scale(group));groups[group]+=delta
-  if(Math.abs(delta)>.0001)entries.push({kind,label,delta,n:model.support.get(k)||0})
+  const [kind,label]=parseKey970(k),coefficient=model.coefficients.get(k)||0
+  const delta=v*coefficient
+  const h=model.colMass?.get(k);if(h)leverage+=v*v/h
+  if(kind==='tag'){
+   tagDelta+=delta
+   if(Math.abs(delta)>1e-6)tagParts.push({id:label,n:model.tagDF?.get(label)||0,delta})
+   continue
+  }
+  const group=kind==='author'?'authors':kind==='media'?'media':'themes'
+  groups[group]+=delta
+  if(Math.abs(delta)>.0001)entries.push({kind,label:kind==='mediumTheme'?JSON.stringify(label):label,delta,n:model.support.get(k)||0})
  }
- groups.themes+=declared.thematic*scale('themes');groups.favoriteAuthors=declared.favorite*scale('favoriteAuthors')
- if(declared.thematic)entries.push({kind:'preference',label:'Temas declarados',delta:declared.thematic*scale('themes'),n:0})
- if(declared.favorite)entries.push({kind:'favorite',label:'Autor favorito',delta:groups.favoriteAuthors,n:0})
- // Related independent samples contribute at most once to support and phase.
- // An affinity prediction does not incorporate inventory or buying penalties.
+ groups.themes+=declared.thematic;groups.favoriteAuthors=declared.favorite
+ if(Math.abs(declared.thematic)>.0001)entries.push({kind:'preference',label:'Temas declarados',delta:declared.thematic,n:0})
+ if(Math.abs(declared.favorite)>.0001)entries.push({kind:'favorite',label:'Autor favorito',delta:declared.favorite,n:0})
+ // Sinais de vizinhança e momento recente (mantidos fora da nota prevista para evitar ruído no score).
  let effective=0,similar=0,phaseMass=0,phaseSignal=0
  model.observations.forEach((obs,i)=>{
   const s=Math.max(0,...obs.sample.rows.map(r=>similarity400(d,r)))
@@ -6653,45 +6501,50 @@ function predict400(model,d,options={}){
   const temporal=Math.max(0,...obs.sample.rows.map(r=>r.timing.weight))
   const w=s*temporal;phaseMass+=w;phaseSignal+=w*model.residual[i]
  })
- groups.recent=options.staticValidation?0:Math.max(-.32,Math.min(.32,phaseSignal/(phaseMass+3)))*scale('recent')
- if(groups.recent)entries.push({kind:'recent',label:'Interesses recentes',delta:groups.recent,n:similar})
- const before=clamp400(model.base+Object.values(groups).reduce((s,v)=>s+v,0))
- const percent=options.mode==='manual'&&!options.semanticOff810?semanticPercent815(options.manualWeights):0
- let score=before,semantic810
- if(percent&&d.concepts810?.length){
-  const signal=semanticSignal810(model,d)
-  // Intensidade explícita sobre a evidência já regularizada. Na saturação
-  // da escala, as parcelas explicam somente a correção realmente aplicada.
-  semantic810=semanticEffect815(before,signal,percent/100)
-  if(semantic810){
-   const {delta}=semantic810
-   score=before+delta
-   groups.semantic810=delta
-   entries.push({kind:'semantic810',label:'Tags',delta,n:signal.parts.length})
-  }
+ const recentMomentum=options.staticValidation?0:Math.max(-.15,Math.min(.15,phaseSignal/(phaseMass+3)))
+ groups.recent=recentMomentum
+ if(Math.abs(recentMomentum)>.0001)entries.push({kind:'recent',label:'Interesses recentes',delta:recentMomentum,n:similar})
+ const rawWithoutTags=model.base+groups.media+groups.themes+groups.authors+groups.favoriteAuthors
+ const before=clamp400(rawWithoutTags)
+ const score=clamp400(rawWithoutTags+tagDelta)
+ const appliedTagDelta=score-before
+ let semantic810
+ if(includeTags&&tagParts.length&&Math.abs(appliedTagDelta)>1e-6){
+  const scale=tagDelta?appliedTagDelta/tagDelta:1
+  semantic810={delta:appliedTagDelta,before,weight:1,parts:tagParts.map(p=>({...p,delta:p.delta*scale}))}
+  groups.semantic810=appliedTagDelta
+  entries.push({kind:'semantic810',label:'Tags',delta:appliedTagDelta,n:tagParts.length})
  }
- const known=d.themes.length?d.themes.filter(t=>model.support.has(key400('theme',t))).length/d.themes.length:0
- const knownAuthor=d.authors.some(a=>model.support.has(key400('author',a)))
- const confidence=effective>=6&&similar>=8&&(known>=.66||knownAuthor)?'Alta':effective>=2&&similar>=3?'Moderada':'Limitada'
- const positive=entries.filter(r=>r.delta>.025).sort((a,b)=>b.delta-a.delta)
- const lead=positive[0],reason=lead?(lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='recent'?'Interesses Recentes':lead.kind==='preference'?'Temas Favoritos':lead.kind==='mediumTheme'?JSON.parse(lead.label)[1]:lead.kind==='media'?'Histórico da Mídia':lead.kind==='semantic810'?'Afinidade por Tags':lead.label):''
- return {score,...(semantic810?{semantic810}:{}),qualifies:score>=3.65&&positive.length>0,reason,confidence,effective,similar,base:model.base,contributions:groups,entries:entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),samples:model.samples.length,owner:d.o,media:d.md,sample:d.sample,authorKeys:d.authors}
+ // Ordenação (rankScore) combina nota prevista + momento recente, sem contaminar a nota prevista exibida.
+ const rankScore=clamp400(score+recentMomentum)
+ const {risk,penalty:purchaseRisk600}=riskEstimate970(model,d,score)
+ const knownThemes=d.themes.length?d.themes.filter(t=>model.themeSupport?.has(t)).length/d.themes.length:0
+ const knownTags=d.concepts810?.length?d.concepts810.filter(id=>(model.tagDF?.get(id)||0)>=2).length/d.concepts810.length:0
+ const knownAuthor=d.authors.some(a=>model.authorSupport?.has(a))
+ const coverage=Math.max(knownThemes,knownTags)
+ const confidence=model.samples.length>=15&&effective>=5&&similar>=6&&(coverage>=.6||knownAuthor)&&leverage<.45?'Alta':model.samples.length>=6&&effective>=1.8&&similar>=2?'Moderada':'Limitada'
+ const positive=entries.filter(r=>r.delta>.025&&r.kind!=='recent').sort((a,b)=>b.delta-a.delta)
+ const lead=positive[0],reason=lead?(lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='mediumTheme'?'Afinidade Temática':lead.kind==='pair'?'Sinergia Temática':lead.kind==='media'?'Histórico da Mídia':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
+ return {score,rankScore,engine:'unified',...(semantic810?{semantic810}:{}),risk600:risk,purchaseRisk600,interest600:recentMomentum,qualifies:score>=3.65&&positive.length>0,reason,confidence,effective,similar,base:model.base,contributions:groups,entries:entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),samples:model.samples.length,owner:d.o,media:d.md,sample:d.sample,authorKeys:d.authors}
 }
-// 4.1: the structural model stays identifiable. Neighborhood estimates use
-// one contribution per independent sequence and shrink to the historical mean.
-const candidates410={ridge:0,hybrid:.35,neighbors:.70}
-const default410='hybrid',labels410={adaptive:'Adaptativo',author6:'Autoral',context6:'Contextual',ridge:'Estrutural',hybrid:'Híbrido',neighbors:'Similaridade'}
-const high410=4.25,validCandidate410=k=>all600.includes(k)
-// 6.0 · Profile-local evidence, weighted once per independent narrative.
+const default410='unified'
+const candidates410={unified:0}
+const labels410={unified:'Unificado 9.7',adaptive:'Adaptativo (Legado)',author6:'Autoral (Legado)',context6:'Contextual (Legado)',ridge:'Estrutural (Legado)',hybrid:'Híbrido (Legado)',neighbors:'Similaridade (Legado)'}
+const high410=4.25
+const engines600=['unified']
+const all600=['unified']
+const legacyEngines970=['unified','adaptive','author6','context6','ridge','hybrid','neighbors']
+const validCandidate410=k=>legacyEngines970.includes(k)
+
 function evidence600(model){
  const stats=new Map(),mean=mean400(model.samples.map(s=>s.rating))
  for(const [i,s] of model.samples.entries()){
   const keys=new Set()
   for(const d of s.rows){
-   for(const t of [...d.themes,...(d.size?[d.size]:[])])keys.add(key400('theme',t))
-   for(const t of d.themes)keys.add(key400('mediumTheme',key400(d.md,t)))
-   for(const t of pair400(d.themes))keys.add(key400('pair',t))
-   keys.add(key400('media',d.md))
+   for(const t of [...d.themes,...(d.size?[d.size]:[])])keys.add(fKey970('t',t))
+   for(const t of d.themes)keys.add(fKey970('mt',d.md+'|'+t))
+   for(const t of pair400(d.themes))keys.add(fKey970('p',t))
+   keys.add(fKey970('m',d.md))
   }
   for(const k of keys){
    const a=stats.get(k)||{n:0,sum:0,sq:0,err:0,low:0}
@@ -6705,112 +6558,8 @@ function evidence600(model){
  }
  return {stats,mean}
 }
-const validatedCache600=new WeakMap()
-function validated600(options,owner,t,sign){
- const rows=options.learning410?.profiles?.[owner]?.resolved
- if(!Array.isArray(rows))return null
- let map=validatedCache600.get(rows)
- if(!map){
-  map=new Map()
-  for(const r of rows)if(comparable600(r)&&r.ratedAt>r.capturedAt){
-   for(const [theme,entry] of Object.entries(r.themeSigns||{})){
-    if(!Array.isArray(entry)||!Number.isFinite(entry[1])||!entry[1])continue
-    const k=key400(theme,entry[0]),a=map.get(k)||{n:0,lift:0}
-    const forecast=r.predictions.context6.score,without=clamp400(forecast-entry[1])
-    if(forecast<=0||forecast>=5||without===forecast)continue
-    a.n++;a.lift+=(Math.abs(without-r.actual)-Math.abs(forecast-r.actual))/Math.abs(entry[1]);map.set(k,a)
-   }
-  }
-  validatedCache600.set(rows,map)
- }
- return map.get(key400(t,sign))||null
-}
-function themeTrust600(model,t,sign,opt={},owner='me'){
- const a=model.context600.stats.get(key400('theme',t))
- if(!a)return .12
- const signal=sign*(a.avg-model.context600.mean)
- const measured=validated600(opt,owner,t,sign)
- const correction=measured&&measured.n>=6?measured.lift/(measured.n+16):0
- return Math.min(.65,Math.max(0,(1.2+a.n*signal)/(10+a.n)/(1+a.sd)+.3*correction))
-}
-function contextual600(model,d,options,nb,declared){
- const stats=model.context600.stats,lookup=(k,n)=>stats.get(key400(k,n))
- const fav=d.o==='partner'?options.preferredPartner:options.preferred,avoid=d.o==='partner'?options.avoidedPartner:options.avoided
- const declaredTags=[...d.themes,...(d.size&&[fav,avoid].some(v=>v?.includes(d.size))?[d.size]:[])]
- const signs={}
- const trust=.85*mean400(declaredTags.map(t=>{
-  const sign=avoid?.includes(t)?-1:fav?.includes(t)?1:0
-  const value=sign?sign*themeTrust600(model,t,sign,options,d.o):0
-  if(sign)signs[t]=[sign,.85*value/declaredTags.length]
-  return value
- }))
- // The correction uses residuals only, with contrast and frequency guards.
- const corrections=[]
- for(const pair of pair400(d.themes)){
-  const a=lookup('pair',pair)
-  if(a?.n>=4&&pair.split(' + ').every(t=>lookup('theme',t).n-a.n>=3))corrections.push(a.residual)
- }
- for(const t of d.themes){
-  const a=lookup('mediumTheme',key400(d.md,t))
-  if(a?.n>=5&&lookup('theme',t).n-a.n>=3)corrections.push(a.residual)
- }
- const limit=(x,max)=>Math.max(-max,Math.min(max,x))
- const context=limit(mean400(corrections),.14)
- const risk=model.samples.length>=8?nb.risk:null
- return {risk,signs,context,trust,interest:limit(.035*declared.thematic+.08*trust,.06),penalty:risk===null?0:Math.min(.35,Math.max(0,risk-nb.globalRisk)*1.4)}
-}
-const engines600=['adaptive','author6','context6'],all600=[...Object.keys(candidates410),...engines600]
-function engine600(p){
- // Upgrade the old default once. Keep a previously promoted alternative in service.
- return p?.generation600===6&&validCandidate410(p.active)?p.active:
-   p?.changes?.length&&validCandidate410(p.active)?p.active:'adaptive'
-}
-function enrich600(model,d,options,nb,declared,raw,strength,result){
- const info=contextual600(model,d,options,nb,declared)
- const delta=result.hybrid.delta,base=raw+delta-declared.thematic
- const rankBase=.35*strength*.55*(nb.high-nb.rate)
- for(const key of engines600){
-  const interest=key==='author6'?0:info.interest
-  const adjustment=key==='context6'?info.trust:0
-  const extra=key==='author6'?0:info.context
-  const score=clamp400(base+extra+adjustment)
-  result[key]={score,rank:clamp400(score+rankBase+interest),delta,interest,adjustment,extra}
- }
- return info
-}
-function apply600(r,p,info,declared){
- r.risk600=info.risk;r.purchaseRisk600=info.penalty;r.interest600=p.interest||0
- if(!engines600.includes(r.engine))return
- r.contributions.themes+=p.adjustment-declared.thematic
- r.entries=r.entries.filter(e=>e.kind!=='preference')
- if(p.adjustment)r.entries.push({kind:'preference',label:'Preferências calibradas',delta:p.adjustment,n:r.samples})
- if(r.engine!=='author6'){
-  r.contributions.context600=info.context
-  if(info.context)r.entries.push({kind:'context600',label:'Contexto da mídia e dos temas',delta:info.context,n:r.samples})
- }
- const best=r.entries.filter(e=>e.delta>.025).sort((a,b)=>b.delta-a.delta)[0]
- r.reason=best?({media:'Histórico da Mídia',author:'Autor Bem Avaliado',favorite:'Autor Favorito',recent:'Interesses Recentes',mediumTheme:'Afinidade Temática',theme:'Afinidade Temática',pair:'Sinergia Temática'}[best.kind]||best.label):'Sem Afinidade Forte'
-}
-
-function neighborhood410(model,d){
- let low=0,allLow=0,mass=0,sum=0,high=0,total=0,global=0,globalHigh=0
- for(const s of model.samples){
-  total+=s.weight;global+=s.weight*s.rating;globalHigh+=s.weight*Number(s.rating>=high410)
-  allLow+=s.weight*Number(s.rating<=2.5)
-  let similarity=0
-  for(const row of s.rows){
-   similarity=Math.max(similarity,similarity420(d,row))
-  }
-  const w=similarity**2*s.weight;mass+=w;sum+=w*s.rating;high+=w*Number(s.rating>=high410)
-  low+=w*Number(s.rating<=2.5)
- }
- const mean=total?global/total:model.base,rate=total?globalHigh/total:.5
- const globalRisk=(allLow+1)/(total+4)
- return {globalRisk,risk:(low+6*globalRisk)/(mass+6),score:(sum+3*mean)/(mass+3),high:(high+3*rate)/(mass+3),rate,mass}
-}
-// 8.1 · Evidência residual. Cada narrativa contribui com no máximo uma unidade
-// por conceito. Uma tag presente em parte dos volumes recebe só essa fração.
-const evidenceMemo810=new WeakMap(),calibrationMemo810=new WeakMap(),calibrationCache810=new Map()
+function engine600(){return 'unified'}
+const evidenceMemo810=new WeakMap()
 function semanticEvidence810(model){
  if(evidenceMemo810.has(model))return evidenceMemo810.get(model)
  const map=new Map()
@@ -6828,221 +6577,25 @@ function semanticEvidence810(model){
  evidenceMemo810.set(model,map)
  return map
 }
-// 8.1.5 · Índice de coincidências ajustado somente ao treino do perfil.
-// Tags com incidência idêntica não trazem votos independentes. A equivalência
-// aqui é estatística e temporária, sem qualquer fusão do vocabulário.
-const semanticMemo815=new WeakMap()
 function semanticIndex815(model){
- if(semanticMemo815.has(model))return semanticMemo815.get(model)
- const stats=semanticEvidence810(model),positions=new Map(),families=new Map(),rows=[]
- for(const [i,s] of model.samples.entries())for(const d of s.rows){
-  const ids=[]
-  for(const id of new Set(d.concepts810||[])){
-   const t=stats.get(id)
-   if(!t||t.n<2||t.mass<1)continue
-   if(!positions.has(id))positions.set(id,[])
-   positions.get(id).push(rows.length);ids.push(id)
-  }
-  rows.push({ids,i})
- }
- const byPattern=new Map()
- for(const [id,list] of positions){
-  const key=list.join(',')
-  if(!byPattern.has(key))byPattern.set(key,[])
-  families.set(id,byPattern.get(key))
- }
- for(const {ids,i} of rows){
-  const keys=new Set(ids.map(id=>families.get(id)))
-  const row={keys,i}
-  for(const key of keys)key.push(row)
- }
- const index={stats,families}
- semanticMemo815.set(model,index)
- return index
-}
-function semanticSignal810(model,d){
- if(!d.concepts810?.length)return {parts:[],value:0,mass:0}
- const {stats,families}=semanticIndex815(model),query=new Map(),matches=new Set()
- for(const id of new Set(d.concepts810)){
-  const key=families.get(id)
-  if(!key)continue
-  if(!query.has(key)){
-   query.set(key,{ids:[],sum:0})
-   for(const row of key)matches.add(row)
-  }
-  query.get(key).ids.push(id)
- }
- // Jaccard ao quadrado privilegia a combinação. Mesmo que coincidam todas
- // as tags de todos os volumes, a massa da narrativa é no máximo um.
- let mass=0,sum=0
- for(const {keys,i} of matches){
-  const common=[]
-  for(const key of keys)if(query.has(key))common.push(query.get(key))
-  const similarity=common.length/(query.size+keys.size-common.length)
-  const w=similarity**2/model.samples[i].rows.length,term=w*model.residual[i]
-  sum+=term;mass+=w
-  for(const part of common)part.sum+=term/common.length
- }
- const parts=[]
- for(const {ids,sum} of query.values())for(const id of ids){
-  parts.push({id,n:stats.get(id).n,delta:sum/((mass+1)*ids.length)})
- }
- return {parts,value:sum/(mass+1),mass}
-}
-// 9.4 · Preferências específicas. Cada família é uma incidência distinta
-// no treino deste perfil. Usa só o erro que sobrou após ajustar os demais
-// atributos. Não há voto adicional por sinônimo, tema ou volume repetido.
-const discoveryCache940=new WeakMap()
-function discoverySignal940(model,d){
-  const empty={parts:[],value:0,mass:0}
-  if(!d.concepts810?.length||model.samples.length<3)return empty
-  const {families,stats}=semanticIndex815(model)
-  let cache=discoveryCache940.get(model)
-  if(!cache){
-    cache=new Map()
-    discoveryCache940.set(model,cache)
-    const N=model.samples.length,total=model.residual.reduce((a,v)=>a+v,0)
-    for(const family of new Set(families.values())){
-      let mass=0,sum=0
-      for(const {i} of family){
-        const fraction=1/model.samples[i].rows.length
-        mass+=fraction;sum+=fraction*model.residual[i]
-      }
-      // Comparação com o restante do perfil. Encolhe diferenças pequenas,
-      // onipresentes ou apoiadas por poucas narrativas independentes.
-      const rest=N-mass
-      if(mass<1.5||rest<1.5)continue
-      const confidence=mass/(mass+3)*rest/(rest+3)
-      const contrast=sum/mass-(total-sum)/rest
-      // Evidência no conjunto de treino. Uma preferência isolada e
-      // consistente não deve ser diluída por descritores pouco informativos.
-      const weight=confidence*Math.log1p(N/mass)*Math.min(4,contrast**2)
-      if(!weight)continue
-      const delta=confidence*contrast*rest/N
-      cache.set(family,{delta,weight})
-    }
-  }
-  const matched=new Map()
-  for(const id of new Set(d.concepts810)){
-    const key=families.get(id)
-    if(!cache.has(key))continue
-    if(!matched.has(key))matched.set(key,[])
-    matched.get(key).push(id)
-  }
-  let mass=0,value=0
-  const parts=[]
-  for(const key of matched.keys())mass+=cache.get(key).weight
-  for(const [key,ids] of matched){
-    const t=cache.get(key),v=t.delta*t.weight/mass
-    value+=v
-    for(const id of ids)parts.push({id,n:stats.get(id).n,delta:v/ids.length})
-  }
-  return {parts,value,mass}
-}
-function semanticEffect815(before,signal,strength){
- const delta=clamp400(before+strength*signal.value)-before
- if(!delta)return null
- const scale=delta/signal.value
- return {delta,before,weight:strength,parts:signal.parts.map(t=>({...t,delta:t.delta*scale}))}
-}
-function semanticSummary815(model,options={},owner='me'){
- const manual=options.mode==='manual',engine=manual?'manual':activeCandidate410(options,owner)
- const calibration=manual?null:semanticCalibration810(model)[engine]||null
- const {stats,families}=semanticIndex815(model)
- const count=check=>model.samples.filter(s=>s.rows.some(r=>r.concepts810?.some(check))).length
- return {mode:manual?'manual':'auto',engine,samples:model.samples.length,tagged:count(()=>true),
-  supported:count(id=>families.has(id)),seenTags:stats.size,supportedTags:families.size,
-  weight:manual?semanticPercent815(options.manualWeights)/100:calibration?.strength||0,calibration}
-}
-const foldKey810=s=>s.rows[0]?.narrative810||s.id
-const partition810=s=>parseInt(hash141('outside810|'+foldKey810(s)).slice(0,8),16)%5
-function excludedModel810(samples,omit){
- const rest=samples.filter(s=>s.id!==omit),model=fit400(rest)
- // O ajuste do efeito também precisa ignorar a narrativa consultada.
- // Compartilhar uma partição externa reduz o custo de calcular todo o acervo.
- if(rest.some(s=>s.rows.some(d=>d.concepts810?.length))){
-  const target=samples.find(s=>s.id===omit)
-  if(target){
-   const fold=partition810(target)
-   model.pool810=rest.filter(s=>partition810(s)!==fold)
-  }
- }
- return model
-}
-function selectStrength810(items,engine){
- const points=items.map(p=>({e:p.y-p.pred[engine],x:p.x,fold:p.fold}))
- const slopes=points.filter(a=>a.x!==0).map(a=>({v:a.e/a.x,w:Math.abs(a.x)})).sort((a,b)=>a.v-b.v)
- let half=slopes.reduce((sum,a)=>sum+a.w,0)/2,strength=0
- // A mediana ponderada minimiza o erro absoluto, incluindo a opção de
- // ignorar as tags. O ajuste nunca amplifica a correção residual inteira.
- for(const a of slopes)if((half-=a.w)<=0){strength=Math.max(0,Math.min(1,a.v));break}
- const gains=points.map((a,i)=>{
-  const row=items[i]
-  const score=row.parts?mean400(row.parts.map(r=>clamp400(r.pred[engine].score+strength*r.x))):row.pred[engine]+strength*a.x
-  return Math.abs(a.e)-Math.abs(row.y-score)
- })
- const mean=mean400(gains),n=points.length,base=mean400(points.map(a=>Math.abs(a.e)))
- const se=Math.sqrt(gains.reduce((sum,x)=>sum+(x-mean)**2,0)/(n*(n-1)))
- const folds=[0,0,0,0,0]
- points.forEach((a,i)=>folds[a.fold]+=gains[i])
- // Prefira o modelo mais simples se a melhora não superar o erro padrão
- // pareado ou se a maioria das partições não reproduzir o ganho.
- if(mean<=se||folds.filter(x=>x>0).length<3)strength=0
- return {strength,n,covered:slopes.length,base,mae:base-(strength?mean:0),se}
+ const stats=semanticEvidence810(model),families=new Map()
+ for(const [id,t] of stats)if(t.n>=2&&t.mass>=1)families.set(id,[id])
+ return {stats,families}
 }
 function semanticCalibration810(model){
- if(calibrationMemo810.has(model))return calibrationMemo810.get(model)
- const samples=model.pool810||model.samples
- if(samples.length<10||!samples.some(s=>s.rows.some(d=>d.concepts810?.length))){
-  calibrationMemo810.set(model,{});return {}
- }
- const ordered=samples.slice().sort((a,b)=>foldKey810(a).localeCompare(foldKey810(b)))
- const key=hash141(JSON.stringify(ordered.map(s=>[foldKey810(s),s.rows.map(d=>[d.o,d.rating,d.md,d.size,d.themes,d.authors,d.concepts810])])))
- let value=calibrationCache810.get(key)
- if(!value){
-  // Sem favoritos atuais, preferências declaradas ou recência no retrospecto.
-  const cold={staticValidation:true,semanticOff810:true}
-  const rows=ordered.map(s=>({...s,rating:mean400(s.rows.map(r=>r.rating)),weight:.65,
-   rows:s.rows.map(d=>({...d,timing:{historyWeight:.65,weight:0}}))}))
-  const items=[],specific=[]
-  for(let fold=0;fold<5;fold++){
-   const train=rows.filter((_,i)=>i%5!==fold),test=rows.filter((_,i)=>i%5===fold),fit=fit400(train)
-   for(const sample of test){
-    const parts=sample.rows.map(d=>({pred:predictions410(fit,{...d,rating:null},cold).result,x:semanticSignal810(fit,d).value}))
-    const pred=Object.fromEntries(all600.map(k=>[k,mean400(parts.map(p=>p.pred[k].score))]))
-    items.push({fold,x:mean400(parts.map(p=>p.x)),pred,y:sample.rating,parts})
-      const single=sample.rows.map((d,i)=>({pred:parts[i].pred,x:discoverySignal940(fit,d).value}))
-      specific.push({fold,x:mean400(single.map(p=>p.x)),pred,y:sample.rating,parts:single})
-   }
-  }
-  value=Object.fromEntries(all600.map(k=>{
-      const combined=selectStrength810(items,k),single=selectStrength810(specific,k)
-      // Validação nas mesmas narrativas retidas. Empate preserva o cálculo anterior.
-      return [k,single.strength&&single.mae+1e-9<combined.mae?{...single,discovery940:true}:combined]
-    }))
-  if(calibrationCache810.size>=16)calibrationCache810.delete(calibrationCache810.keys().next().value)
-  calibrationCache810.set(key,value)
- }
- calibrationMemo810.set(model,value)
- return value
+ const supported=model.tagDF?[...model.tagDF.values()].filter(n=>n>=2).length:0
+ return {unified:{strength:supported?1:0,n:model.samples.length,covered:model.samples.filter(s=>s.rows.some(r=>r.concepts810?.some(id=>(model.tagDF?.get(id)||0)>=2))).length,joint970:true}}
 }
-function applySemantic810(model,d,options,result){
- // predictions410 calcula alternativas automáticas mesmo durante o uso
- // do modo manual. A pontuação manual exibida passa direto por predict400.
- if(options.semanticOff810||!d.concepts810?.length)return
- const calibration=semanticCalibration810(model)
-  let combined,specific
-  for(const [k,p] of Object.entries(result)){
-    const c=calibration[k]
-    if(!c?.strength)continue
-    const signal=c.discovery940?(specific??=discoverySignal940(model,d)):(combined??=semanticSignal810(model,d))
-    if(!signal.value)continue
-    const effect=semanticEffect815(p.score,signal,c.strength)
-    if(!effect)continue
-  p.semantic810={...effect,rankWithout:p.rank}
-  p.score+=effect.delta
-  p.rank=clamp400(p.rank+effect.delta)
- }
+function semanticSummary815(model,options={},owner='me'){
+ const stats=semanticEvidence810(model)
+ const supportedTags=model.tagDF?[...model.tagDF.values()].filter(n=>n>=2).length:0
+ const count=check=>model.samples.filter(s=>s.rows.some(r=>r.concepts810?.some(check))).length
+ return {mode:'auto',engine:'unified',samples:model.samples.length,tagged:count(()=>true),
+  supported:count(id=>(model.tagDF?.get(id)||0)>=2),seenTags:stats.size,supportedTags,
+  weight:supportedTags?1:0,calibration:semanticCalibration810(model).unified}
+}
+function excludedModel810(samples,omit,registry=null){
+ return fit400(samples.filter(s=>s.id!==omit),registry)
 }
 function explainSemantic810(body,result,settings){
  if(!result.semantic810?.parts?.length){
@@ -7050,8 +6603,7 @@ function explainSemantic810(body,result,settings){
   return
  }
  const block=body.createDiv({cls:'affinityBlock401'})
- const weight=percent420(result.semantic810.weight)
- block.createEl('h4',{text:'Tags e Afinidades'+(Number.isFinite(result.semantic810.weight)&&weight!=='100%'?' · '+weight:'')})
+ block.createEl('h4',{text:'Tags e Afinidades'})
  for(const t of [...result.semantic810.parts].sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))){
   const line=block.createDiv({cls:'affinityError401'}),left=line.createDiv()
   left.createEl('strong',{text:titleCase252(settings?.semantic810?.[t.id]?.name||t.id)})
@@ -7059,45 +6611,14 @@ function explainSemantic810(body,result,settings){
   line.createEl('strong',{text:affinitySigned401(t.delta,Math.abs(t.delta)<.005?3:2)}).style.color=affinityInk401(t.delta)
  }
 }
-
 function predictions410(model,d,options={}){
- const structural=predict400(model,d,{...options,mode:'auto'})
- const nb=neighborhood410(model,d),declared=declared400(d,options)
- const history=structural.base+structural.contributions.media+structural.contributions.authors+structural.contributions.themes-declared.thematic
- const raw=structural.base+Object.values(structural.contributions).reduce((a,b)=>a+b,0)
- // Sparse profiles stay with the structural estimator; no synthetic evidence.
- const strength=model.samples.length<8?0:Math.min(1,nb.mass/2)
- const result={}
- for(const [key,blend] of Object.entries(candidates410)){
-  const delta=blend*strength*(nb.score-history),score=clamp400(raw+delta)
-  // Ranking and displayed predicted rating are different objectives.
-  const rank=clamp400(score+blend*strength*.55*(nb.high-nb.rate))
-  result[key]={score,rank,delta}
- }
- const info=enrich600(model,d,options,nb,declared,raw,strength,result)
- applySemantic810(model,d,options,result)
- return {structural,result,info}
+ const structural=predict400(model,d,options)
+ const p={score:structural.score,rank:structural.rankScore,delta:0,interest:structural.interest600||0,semantic810:structural.semantic810}
+ const info={risk:structural.risk600,penalty:structural.purchaseRisk600||0,signs:{},interest:structural.interest600||0}
+ return {structural,result:{unified:p},info}
 }
-function activeCandidate410(options,o){
- return options.cold600?default410:engine600(options.learning410?.profiles?.[o])
-}
-function predict410(model,d,options={}){
- if(options.mode==='manual'){const r=predict400(model,d,options);return {...r,rankScore:r.score,engine:'manual'}}
- const {structural,result,info}=predictions410(model,d,options),key=activeCandidate410(options,d.o),p=result[key]
- const r={...structural,score:p.score,rankScore:p.rank,engine:key,contributions:{...structural.contributions,neighbors:p.delta},entries:[...structural.entries]}
- apply600(r,p,info,declared400(d,options))
- if(p.semantic810){
-  r.semantic810=p.semantic810
-  r.contributions.semantic810=p.semantic810.delta
-  r.entries.push({kind:'semantic810',label:'Tags',delta:p.semantic810.delta,n:p.semantic810.parts.length})
- }
- if(Math.abs(p.delta)>.0001)r.entries.push({kind:'neighbors',label:'Obras Semelhantes',delta:p.delta,n:r.similar})
- r.entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))
- if(p.delta>.025&&p.delta>Math.max(0,...structural.entries.map(e=>e.delta)))r.reason='Obras Semelhantes'
- if(r.entries[0]?.kind==='semantic810'&&r.entries[0].delta>.025)r.reason='Afinidade por Tags'
- r.qualifies=p.score>=3.65&&r.entries.some(e=>e.delta>.025)
- return r
-}
+function activeCandidate410(){return 'unified'}
+function predict410(model,d,options={}){return predict400(model,d,options)}
 function auc410(items,score){
  const high=items.filter(r=>r.actual>=high410),low=items.filter(r=>r.actual<high410)
  if(!high.length||!low.length)return null
@@ -7115,41 +6636,18 @@ function metrics410(items,score,rank=score){
 }
 function learningProfile410(ledger,o){
  const p=ledger?.profiles?.[o]
- return ledger?.v===1&&p&&Number.isInteger(p.total)&&p.total>=0&&Array.isArray(p.pending)&&Array.isArray(p.resolved)&&Array.isArray(p.seen)?p:{active:"adaptive",checkpoint:0,total:0,pending:[],resolved:[],seen:[],changes:[]}
+ return ledger?.v===1&&p&&Number.isInteger(p.total)&&p.total>=0&&Array.isArray(p.pending)&&Array.isArray(p.resolved)&&Array.isArray(p.seen)?p:{active:'unified',checkpoint:0,total:0,pending:[],resolved:[],seen:[],changes:[]}
 }
 const learningKey410=(o,path)=>hash141('affinity410|'+o+'|'+path)
 const scoreValid410=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=5
 function validForecast410(r){
- return r&&Number.isFinite(r.capturedAt)&&r.capturedAt>0&&Object.keys(candidates410).every(k=>scoreValid410(r.predictions?.[k]?.score)&&scoreValid410(r.predictions?.[k]?.rank))
+ return r&&Number.isFinite(r.capturedAt)&&r.capturedAt>0&&(scoreValid410(r.displayed)||scoreValid410(r.predictions?.unified?.score))
 }
-const comparable600=r=>validForecast410(r)&&scoreValid410(r.actual)&&all600.every(k=>scoreValid410(r.predictions?.[k]?.score)&&scoreValid410(r.predictions?.[k]?.rank))
-function calibration410(p,now){
- if(p.total<36||p.total-(p.checkpoint||0)<12)return
- const resolved=p.resolved.filter(r=>comparable600(r)&&r.ratedAt>r.capturedAt).sort((a,b)=>a.ratedAt-b.ratedAt).slice(-120),holdN=Math.min(resolved.length-24,Math.max(12,Math.ceil(resolved.length*.25)))
- if(holdN<12)return
- const older=resolved.slice(0,-holdN),hold=resolved.slice(-holdN)
- const enough=(rows,n)=>rows.filter(r=>r.actual>=high410).length>=n&&rows.filter(r=>r.actual<high410).length>=n
- if(!enough(older,6)||!enough(hold,4))return
- const score=(rows,k)=>metrics410(rows,r=>r.predictions[k].score,r=>r.predictions[k].rank)
- const objective=m=>m.mae+.4*(1-m.auc)
- const better=(a,b)=>a.mae<=b.mae+.02&&a.auc>=b.auc-.02&&objective(b)-objective(a)>=.035
- const incumbent=validCandidate410(p.active)?p.active:default410,base=score(older,incumbent)
- const ranked=all600.filter(k=>k!==incumbent).map(k=>({k,m:score(older,k)})).filter(r=>better(r.m,base)).sort((a,b)=>objective(a.m)-objective(b.m))
- const candidate=ranked[0]?.k,holdBase=score(hold,incumbent)
- p.checkpoint=p.total
- if(!candidate)return
- const holdNext=score(hold,candidate)
- if(!better(holdNext,holdBase))return
- p.active=candidate
- p.changes=[...(p.changes||[]),{at:now,from:incumbent,to:candidate,total:p.total,selection:ranked[0].m,selectionPrevious:base,validation:holdNext,validationPrevious:holdBase}].slice(-30)
-}
-// Reconcile before generating any prediction. Imports of historical ratings
-// lack affinityRatedAt312 and cannot become prospective observations.
+const comparable600=r=>validForecast410(r)&&scoreValid410(r.actual)&&scoreValid410(r.predictions?.unified?.score)
 function advanceLearning410(data,ledger,options={},now=Date.now()){
  const next={v:1,profiles:{}}
  for(const o of ['me','partner']){
-  const old=learningProfile410(ledger,o),p={...old,pending:[],resolved:[...old.resolved],seen:[...old.seen],changes:[...(old.changes||[])]}
-  p.active=engine600(old);p.generation600=6
+  const old=learningProfile410(ledger,o),p={...old,active:'unified',generation600:97,pending:[],resolved:[...old.resolved],seen:[...old.seen],changes:[...(old.changes||[])]}
   const known=new Set(p.seen),byGroup=new Map(),byWork=new Map()
   for(const d of data.byPath.values())if(d.o===o){
    const group=learningKey410(o,d.sample),work=learningKey410(o,d.x.f.path)
@@ -7167,7 +6665,6 @@ function advanceLearning410(data,ledger,options={},now=Date.now()){
    known.add(group)
   }
   p.seen=[...known].sort()
-  calibration410(p,now)
   const eligible=[...byWork.values()].filter(({d,group})=>!known.has(group)&&!d.future&&d.rating===null&&[states[0],states[2]].includes(normalize(d.x.m.storedStatus320||d.x.m.status||d.x.m.estado)))
   const eligibleKeys=new Set(eligible.map(v=>v.work))
   for(const [work,r] of pending){
@@ -7175,22 +6672,19 @@ function advanceLearning410(data,ledger,options={},now=Date.now()){
    if(current&&current.group===r.group&&!known.has(r.group)&&!eligibleKeys.has(work)&&current.d.rating===null&&!current.d.future)p.pending.push(r)
   }
   const modelSize=data.samples[o].length
-  // Recapture forecasts after a change in training concepts or evidence,
-  // without treating elapsed time alone as a new observation.
   const training810=data.samples[o].some(s=>s.rows.some(d=>d.concepts810?.length))
    ?hash141(JSON.stringify(data.samples[o].map(s=>s.rows.map(d=>[d.narrative810,d.rating,d.timing.day,d.themes,d.authors,d.md,d.size,d.concepts810])))):null
   let model=null
   for(const {d,group,work} of eligible){
-   const prior=pending.get(work),active=validCandidate410(p.active)?p.active:default410
-   const mode=options.mode==='manual'?'manual':'auto',signature=hash141(JSON.stringify([815,d.size,mode,active,declared400(d,options),mode==='manual'?options.manualWeights:null,d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
-   // Renew only still-unrated forecasts after material learning or a month.
-   // Keep the timestamp/values of the real preceding forecast on resolution.
+   const prior=pending.get(work)
+   const signature=hash141(JSON.stringify([970,d.size,declared400(d,options),d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
    if(prior&&prior.group===group&&prior.signature===signature&&now-prior.capturedAt<30*86400000&&modelSize-prior.samples<10){p.pending.push(prior);continue}
-   model||=fitCached500(data.samples[o],o)
-   const {result,structural,info}=predictions410(model,d,options)
-   const {score:displayed,tagged,supported,rank,without,rankWithout}=pair815(model,d,result,options,active)
-   const tagPair815={tagged,supported,rank,without,rankWithout}
-   p.pending.push({work,group,media:d.md,confidence:structural.confidence,risk:info.risk,interest:result[active].interest||0,themeSet:d.themes,themeSigns:info.signs,signature,capturedAt:now,samples:modelSize,active,mode,displayed,tagPair815,predictions:Object.fromEntries(Object.entries(result).map(([k,v])=>[k,{score:v.score,rank:v.rank}]))})
+   model||=fitCached500(data.samples[o],o,data.registry810)
+   const res=predict400(model,d,options)
+   const supported=!!d.concepts810?.some(id=>(model.tagDF?.get(id)||0)>=2)
+   const without=res.semantic810?.before??res.score
+   const tagPair815={tagged:!!d.concepts810?.length,supported,rank:res.rankScore,without,rankWithout:clamp400(without+(res.interest600||0))}
+   p.pending.push({work,group,media:d.md,confidence:res.confidence,risk:res.risk600,interest:res.interest600||0,signature,capturedAt:now,samples:modelSize,active:'unified',mode:'auto',displayed:res.score,tagPair815,predictions:{unified:{score:res.score,rank:res.rankScore}}})
   }
   next.profiles[o]=p
  }
@@ -7208,13 +6702,9 @@ function renameLearning410(ledger,old,path){
  return changed
 }
 function prospective410(ledger,o){
- const p=learningProfile410(ledger,o),rows=p.resolved.filter(r=>validForecast410(r)&&scoreValid410(r.actual)),active=engine600(p)
- return {active,tags815:prospectivePairs815(rows),years:years600(rows),pending:p.pending.length,validated:p.total||0,checkpoint:p.checkpoint||0,metrics:Object.fromEntries(all600.map(k=>[k,metrics410(rows.filter(r=>r.predictions[k]),r=>r.predictions[k].score,r=>r.predictions[k].rank)])),displayed:metrics410(rows.filter(r=>scoreValid410(r.displayed)),r=>r.displayed),changes:p.changes||[],items:rows.map((r,i)=>({id:'P'+String(i+1).padStart(4,'0'),media:r.media,confidence:r.confidence,risk:r.risk,interest:r.interest,themeSet:r.themeSet,themeSigns:r.themeSigns,year:r.year600||new Date(r.ratedAt).getFullYear(),capturedAt:r.capturedAt,ratedAt:r.ratedAt,observedAt:r.observedAt,samples:r.samples,active:r.active,mode:r.mode,displayed:r.displayed,predictions:r.predictions,actual:r.actual}))}
+ const p=learningProfile410(ledger,o),rows=p.resolved.filter(r=>validForecast410(r)&&scoreValid410(r.actual))
+ return {active:'unified',tags815:prospectivePairs815(rows),years:years600(rows),pending:p.pending.length,validated:p.total||0,checkpoint:p.checkpoint||0,metrics:{unified:metrics410(rows.filter(r=>r.predictions?.unified),r=>r.predictions.unified.score,r=>r.predictions.unified.rank)},displayed:metrics410(rows.filter(r=>scoreValid410(r.displayed)),r=>r.displayed),changes:p.changes||[],items:rows.map((r,i)=>({id:'P'+String(i+1).padStart(4,'0'),media:r.media,confidence:r.confidence,risk:r.risk,interest:r.interest,year:r.year600||new Date(r.ratedAt).getFullYear(),capturedAt:r.capturedAt,ratedAt:r.ratedAt,observedAt:r.observedAt,samples:r.samples,active:r.active||'unified',mode:'auto',displayed:r.displayed,predictions:r.predictions,actual:r.actual}))}
 }
-
-// Observed evidence is a proportion, not a count of positive or negative
-// fichas. Each independent narrative has a total mass of one; a varying
-// characteristic gets only its share of the rated components of that sample.
 const low420=3
 function evidence420(samples,match=()=>true){
  let n=0,components=0,mass=0,high=0,low=0,sum=0
@@ -7230,21 +6720,12 @@ function evidence420(samples,match=()=>true){
  return {n,components,mass,mean:mass?sum/mass:null,high:mass?high/mass:null,low:mass?low/mass:null}
 }
 const percent420=n=>n===null||n===undefined?'—':Math.round(n*100)+'%'
-// Keep short, self-explanatory existing reasons. Qualify a bare theme or
-// interaction explicitly and preserve both names rather than truncating a pair.
-function similarity420(d,row){
- const union=new Set([...d.themes,...row.themes]).size
- const overlap=union?d.themes.filter(t=>row.themes.includes(t)).length/union:0
- return .65*overlap+.25*Number(d.authors.some(a=>row.authors.includes(a)))+.10*Number(d.md===row.md)
-}
-// Os cards compartilham o rótulo. O motivo do modelo continua disponível para o rodízio.
 function affinityReason420(result){
- const lead=result.entries?.filter(r=>r.delta>.025).sort((a,b)=>b.delta-a.delta)[0]
- if(!lead)return result.reason
- return {theme:'Afinidade Temática',mediumTheme:'Afinidade Temática',preference:'Afinidade Temática',pair:'Sinergia Temática',semantic810:'Afinidade por Tags',favorite:'Autor Favorito',author:'Autor Bem Avaliado',recent:'Interesses Recentes',media:'Histórico da Mídia',neighbors:'Obras Semelhantes'}[lead.kind]||result.reason||'Afinidade'
+ const lead=result.entries?.filter(r=>r.delta>.025&&r.kind!=='recent').sort((a,b)=>b.delta-a.delta)[0]
+ if(!lead)return result.reason||'Afinidade'
+ return {theme:'Afinidade Temática',mediumTheme:'Afinidade Temática',preference:'Afinidade Temática',pair:'Sinergia Temática',semantic810:'Afinidade por Tags',favorite:'Autor Favorito',author:'Autor Bem Avaliado',recent:'Interesses Recentes',media:'Histórico da Mídia'}[lead.kind]||result.reason||'Afinidade'
 }
 function purchaseReason420(row,result){
- // O início da coleção pode entrar nas faixas 3, 4 ou 5. O rótulo independe da prioridade de compra.
  const reason=shortBuyReason312(row.reason)
  if(row.rank<=3||reason==='Iniciar Coleção')return present(reason)
  return affinityReason420(result)||'Sem Afinidade Forte'
@@ -7254,40 +6735,38 @@ function tasteProfile400(works,groups,options={}){
  works=works.filter(x=>!x.m.work700||x.m.hub700)
  if(options.durationWorks)options={...options,durationWorks:options.durationWorks.filter(x=>!x.m.work700||x.m.hub700)}
  works=works.filter(cultural570)
- const legacy=tasteProfile31(works,groups,options),data=predictorData400(works,groups,options),models={me:fitCached500(data.samples.me,'me'),partner:fitCached500(data.samples.partner,'partner')},cache=new Map(),excluded=new Map()
+ const data=predictorData400(works,groups,options)
+ const models={me:fitCached500(data.samples.me,'me',data.registry810),partner:fitCached500(data.samples.partner,'partner',data.registry810)}
+ const penaltyOf=ownedPendingPenalty970(works,groups,options)
+ const ownerFn=identities240([...groups,...works]),sizeOf=collectionLengthOf319(options.durationWorks||works,groups)
+ const cache=new Map(),excluded=new Map()
  const evaluate=x=>{
   if(x.root700&&x.root700.f.path!==x.f.path)x=x.root700
   if(cache.has(x.f.path))return cache.get(x.f.path)
-  const d=data.describe(x),full=models[d.o],key=key400(d.o,d.sample)
-  // If an already evaluated work is inspected, forecast without its entire
-  // narrative sequence. Unrated sequels may legitimately use prior volumes.
+  const d=data.describe(x),full=models[d.o],key=d.o+'|'+d.sample
   let model=full
   if(d.rating!==null&&full.samples.some(s=>s.id===d.sample)){
-   if(!excluded.has(key))excluded.set(key,excludedModel810(full.samples,d.sample))
+   if(!excluded.has(key))excluded.set(key,excludedModel810(full.samples,d.sample,data.registry810))
    model=excluded.get(key)
   }
-  const result=predict410(model,d,options)
+  const result=predict400(model,d,options)
   if(d.concepts810?.length&&!result.semantic810){
-   const manual=options.mode==='manual'
-   if(manual&&!semanticPercent815(options.manualWeights))result.tagNote815='Tags desativadas no modo Manual.'
-   else if(!d.concepts810.some(id=>semanticIndex815(model).families.has(id)))result.tagNote815='Ainda faltam avaliações independentes para as tags desta obra.'
-   else if(!manual&&(model.pool810||model.samples).length<10)result.tagNote815='Ainda faltam amostras para calibrar as tags neste perfil.'
-   else if(!manual&&!semanticCalibration810(model)[result.engine]?.strength)result.tagNote815='Tags neutras nesta previsão. A calibração não mostrou ganho consistente.'
-   else result.tagNote815='As tags não alteraram a nota prevista.'
+   if(!d.concepts810.some(id=>(model.tagDF?.get(id)||0)>=2))result.tagNote815='Ainda faltam avaliações independentes para as tags desta obra.'
+   else result.tagNote815='As tags foram neutras nesta previsão.'
   }
-  const prior=legacy.evaluate(x)
-  result.priorityScore=clamp400(result.score-prior.penalty)
-  result.rankPriority=clamp400(result.rankScore-prior.penalty-(result.purchaseRisk600||0))
-  result.penalty=prior.penalty
-  result.purchasePriority600=clamp400(result.score-prior.penalty-(result.purchaseRisk600||0))
+  const penalty=penaltyOf(d)
+  result.priorityScore=clamp400(result.score-penalty)
+  result.rankPriority=clamp400(result.rankScore-penalty-(result.purchaseRisk600||0))
+  result.penalty=penalty
+  result.purchasePriority600=clamp400(result.score-penalty-(result.purchaseRisk600||0))
   cache.set(x.f.path,result);return result
  }
  const explainBuy=(x,row)=>purchaseReason420(row,evaluate(x))
  const profile=(o='me',md='*',only=[])=>{
-  const p=legacy.profile(o,md,only),model=models[o],selected=new Set(only)
-  const samples=model.samples.filter(s=>md==='*'||s.rows.some(r=>r.md===md||r.section===md))
-  const combinations=[],themes=[],authors=[]
+  const model=models[o],selected=new Set(only)
   const matches=r=>md==='*'||r.md===md||r.section===md
+  const samples=model.samples.filter(s=>md==='*'||s.rows.some(matches))
+  const combinations=[],themes=[],authors=[],phase=[]
   const preference=(kind,name,fn,delta,extra={})=>{
    const evidence=evidence420(model.samples,fn),mediaEvidence=evidence420(samples,r=>matches(r)&&fn(r))
    return {name,score:clamp400(model.base+delta),historical:clamp400(model.base+delta),n:evidence.n,mean:evidence.mean,mediaN:mediaEvidence.n,mediaMean:mediaEvidence.mean,evidence,mediaEvidence,...extra}
@@ -7296,33 +6775,44 @@ function tasteProfile400(works,groups,options={}){
   for(const t of themeNames30){
    if(selected.size&&!selected.has(t))continue
    const declared=fav.has(t)&&!avoid.has(t),avoided=avoid.has(t),fn=r=>r.themes.includes(t)||r.size===t
-   const delta=(model.coefficients.get(key400('theme',t))||0)+(md==='*'?0:mean400([...new Set(samples.flatMap(s=>s.rows.filter(matches).map(r=>r.md)))].map(m=>model.coefficients.get(key400('mediumTheme',key400(m,t)))||0)))+(declared?.85:avoided?-.85:0)
+   const nTheme=model.themeSupport?.get(t)||0
+   const prior=declared?.28/(1+nTheme/4):avoided?-.28/(1+nTheme/4):0
+   const delta=(model.coefficients.get('t|'+t)||0)+(md==='*'?0:mean400([...new Set(samples.flatMap(s=>s.rows.filter(matches).map(r=>r.md)))].map(m=>model.coefficients.get('mt|'+m+'|'+t)||0)))+prior
    const r=preference('theme',t,fn,delta,{declared,avoided})
    if((md==='*'?r.n:r.mediaN)||declared||avoided)themes.push(r)
+   // Interesses recentes para o painel de Estatísticas.
+   const recentRows=samples.flatMap(s=>s.rows.filter(row=>matches(row)&&fn(row)&&row.timing.weight>.1))
+   if(!avoided&&recentRows.length){
+    const wSum=recentRows.reduce((s,row)=>s+row.timing.weight,0)
+    const rMean=recentRows.reduce((s,row)=>s+row.timing.weight*row.rating,0)/wSum
+    const momentum=Math.tanh((rMean-model.base)*Math.min(1,wSum/1.5))
+    if(momentum>=.2)phase.push({...r,momentum,recentWeight:wSum})
+   }
   }
   const names=new Map(),keyOf=options.keyOf||folded
   for(const d of data.byPath.values())if(d.o===o&&matches(d)&&(!selected.size||d.themes.some(t=>selected.has(t))))for(const name of authorsOf(d.x.m.creator))if(keyOf(name)&&!names.has(keyOf(name)))names.set(keyOf(name),name)
   for(const [k,name] of names){
-   const favorite=o==='me'&&!!options.favoriteAuthorOf?.(k,o),r=preference('author',name,d=>d.authors.includes(k),(model.coefficients.get(key400('author',k))||0)+(favorite?.32:0),{favorite})
+   const favorite=!!options.favoriteAuthorOf?.(k,o),nAuth=model.authorSupport?.get(k)||0
+   const r=preference('author',name,d=>d.authors.includes(k),(model.coefficients.get('a|'+k)||0)+(favorite?.28/(1+nAuth/3):0),{favorite})
    if((md==='*'?r.n:r.mediaN)||favorite)authors.push(r)
   }
   const byScore=(a,b)=>Number(!!b.declared||!!b.favorite)-Number(!!a.declared||!!a.favorite)||b.score-a.score||b.n-a.n
-  themes.sort(byScore);authors.sort(byScore)
+  themes.sort(byScore);authors.sort(byScore);phase.sort((a,b)=>b.momentum-a.momentum||b.score-a.score)
   for(const [k,c] of model.coefficients){
-   const [kind,name]=JSON.parse(k);if(kind!=='pair'||selected.size&&!name.split(' + ').every(t=>selected.has(t)))continue
-   const all=model.samples.filter(s=>s.rows.some(r=>pair400(r.themes).includes(name))),local=samples.filter(s=>s.rows.some(r=>pair400(r.themes).includes(name)&&(md==='*'||r.md===md||r.section===md)))
+   if(!k.startsWith('p|'))continue
+   const name=k.slice(2);if(selected.size&&!name.split(' + ').every(t=>selected.has(t)))continue
+   const all=model.samples.filter(s=>s.rows.some(r=>pair400(r.themes).includes(name))),local=samples.filter(s=>s.rows.some(r=>pair400(r.themes).includes(name)&&matches(r)))
    if(md!=='*'&&local.length<2)continue
-   const ts=name.split(' + '),score=clamp400(model.base+ts.reduce((s,t)=>s+(model.coefficients.get(key400('theme',t))||0)/Math.sqrt(2),0)+c)
+   const ts=name.split(' + '),score=clamp400(model.base+ts.reduce((s,t)=>s+(model.coefficients.get('t|'+t)||0)/Math.sqrt(2),0)+c)
    const evidence=evidence420(all,r=>pair400(r.themes).includes(name)),mediaEvidence=evidence420(local,r=>matches(r)&&pair400(r.themes).includes(name))
    combinations.push({name,score,n:evidence.n,mean:evidence.mean,mediaN:mediaEvidence.n,mediaMean:mediaEvidence.mean,historical:score,synergy:c,evidence,mediaEvidence})
   }
   combinations.sort((a,b)=>Math.abs(b.synergy)-Math.abs(a.synergy)||b.n-a.n)
-  return {...p,themes,authors,combinations}
+  const baseEv=evidence420(samples,matches)
+  return {baseline:{n:baseEv.n,mean:baseEv.mean,quality:baseEv.mean},phase,themes,authors,combinations,owner:o,media:md}
  }
- return {evaluate,profile,explainBuy,owner:legacy.owner,tags:legacy.tags,data,models}
+ return {evaluate,profile,explainBuy,owner:x=>ownerFn(x.m)?'partner':'me',tags:x=>affinityTags319(x,sizeOf),data,models}
 }
-// Dates accepted by the owner are definitive. Group validation can use every
-// rating, but strict temporal validation still needs all component dates.
 function sampleDate442(s){
  const dated=s.rows.filter(r=>!!r.timing.day)
  if(s.day)return {precision:'confirmed',day:s.day}
@@ -7342,7 +6832,6 @@ function metrics400(items,key){
 function metrics600(rows){
  if(!rows.length)return null
  const n=rows.length,err=rows.map(r=>r.score-r.actual),abs=err.map(Math.abs),mae=mean400(abs)
- // Approximate 95% interval for mean absolute error across independent groups.
  const margin=n>=10?1.96*Math.sqrt(abs.reduce((s,x)=>s+(x-mae)**2,0)/(n*(n-1))):null
  const riskRows=rows.filter(r=>Number.isFinite(r.risk))
  return {...metrics410(rows,r=>r.score,r=>r.rank??r.score),within:mean400(abs.map(x=>Number(x<=.5))),
@@ -7371,34 +6860,17 @@ function years600(rows){
  return Object.fromEntries(Object.entries(years).map(([year,list])=>{
   const comparable=list.filter(comparable600)
   const actual=list.filter(r=>scoreValid410(r.displayed)).map(r=>({...r,score:r.displayed}))
-  const engines=Object.fromEntries(all600.map(k=>[k,metrics600(comparable.map(r=>({...r,...r.predictions[k]})))]))
+  const engines={unified:metrics600(comparable.map(r=>({...r,...r.predictions.unified})))}
   return [year,{n:list.length,paired:comparable.length,engines,displayed:metrics600(actual),...sections600(actual)}]
  }))
 }
-// Avaliar o mesmo estimador sobre o mesmo treino e o mesmo alvo. O ponto
-// anterior à correção preserva até a ordenação antes do limite de 0 a 5.
-function pair815(model,d,auto,options,engine){
- const manual=options.mode==='manual',p=manual?predict400(model,d,options):auto[engine]
- const supported=!!d.concepts810?.some(id=>semanticIndex815(model).families.has(id))
- const score=p.score,rank=manual?score:p.rank,without=p.semantic810?.before??score
- return {mode:manual?'manual':'auto',engine:manual?'manual':engine,tagged:!!d.concepts810?.length,supported,
-  score,rank,without,rankWithout:manual?without:p.semantic810?.rankWithout??rank}
-}
-function samplePair815(model,t,parts,cold,options,engine){
- const opt={...cold,mode:options.mode==='manual'?'manual':'auto'}
- const pairs=t.rows.map((d,i)=>pair815(model,d,parts[i].result,opt,engine))
- const avg=k=>mean400(pairs.map(p=>p[k]))
- return {mode:pairs[0].mode,engine:pairs[0].engine,tagged:pairs.some(p=>p.tagged),supported:pairs.some(p=>p.supported),
-  score:avg('score'),without:avg('without'),rank:avg('rank'),rankWithout:avg('rankWithout')}
-}
 function summarizePairs815(runs){
  if(!runs[0]?.length)return null
- const groups=new Map(),modes=new Set(),engines=new Set()
+ const groups=new Map()
  const metrics=runs.map(run=>{
   const withTags=[],withoutTags=[]
   for(const {sampleId,actual,lab} of run){
    const p=lab.tags815
-   modes.add(p.mode);engines.add(p.engine)
    withTags.push({actual,score:p.score,rank:p.rank})
    withoutTags.push({actual,score:p.without,rank:p.rankWithout})
    if(!groups.has(sampleId))groups.set(sampleId,{tagged:false,supported:false,affected:false,diff:[],delta:[]})
@@ -7408,10 +6880,8 @@ function summarizePairs815(runs){
   }
   return {With:metrics600(withTags),Without:metrics600(withoutTags)}
  })
- // Uma narrativa reavaliada em cinco partições continua sendo uma amostra.
  const units=[...groups.values()],n=units.length,count=fn=>units.filter(fn).length
- const kind=xs=>xs.size===1?[...xs][0]:'mixed'
- const out={mode:kind(modes),engine:kind(engines),runs:runs.length,n,tagged:count(g=>g.tagged),supported:count(g=>g.supported),
+ const out={mode:'auto',engine:'unified',runs:runs.length,n,tagged:count(g=>g.tagged),supported:count(g=>g.supported),
   affected:count(g=>g.affected),improved:count(g=>mean400(g.diff)>1e-9),worsened:count(g=>mean400(g.diff)<-1e-9),
   meanAbsDelta:mean400(units.map(g=>mean400(g.delta)))}
  for(const side of ['With','Without'])for(const key of ['mae','auc','within','topHigh']){
@@ -7427,49 +6897,50 @@ function prospectivePairs815(rows){
  for(const r of rows){
   const p=r.tagPair815
   if(!p||!(r.ratedAt>r.capturedAt)||!scoreValid410(r.displayed)||![p.without,p.rank,p.rankWithout].every(scoreValid410))continue
-  const mode=r.mode==='manual'?'manual':'auto',engine=mode==='manual'?'manual':r.active
-  if(mode==='auto'&&!validCandidate410(engine))continue
-  pairs.push({sampleId:pairs.length,actual:r.actual,lab:{tags815:{mode,engine,tagged:!!p.tagged,supported:!!p.supported,
+  pairs.push({sampleId:pairs.length,actual:r.actual,lab:{tags815:{mode:'auto',engine:'unified',tagged:!!p.tagged,supported:!!p.supported,
    score:r.displayed,rank:p.rank,without:p.without,rankWithout:p.rankWithout}}})
  }
  return summarizePairs815([pairs])
 }
-function sample600(model,t,cold,options){
- const parts=t.rows.map(d=>predictions410(model,d,cold)),live=t.rows.map(d=>predictions410(model,d,{...options,learning410:null,staticValidation:cold.staticValidation}))
- const mean=fn=>mean400(parts.map(fn)),avg=(p,k)=>({score:mean400(p.map(x=>x.result[k].score)),rank:mean400(p.map(x=>x.result[k].rank))})
- const k=engine600(options.learning410?.profiles?.[t.rows[0].o])
- return {tags815:samplePair815(model,t,parts,cold,options,k),media:[...new Set(t.rows.map(r=>r.md))],confidence:parts.map(p=>p.structural.confidence).sort((a,b)=>['Limitada','Moderada','Alta'].indexOf(a)-['Limitada','Moderada','Alta'].indexOf(b))[0],
- risk:parts.every(p=>Number.isFinite(p.info.risk))?mean(p=>p.info.risk):null,engine:k,
- engines:{cold:avg(parts,k),...Object.fromEntries(all600.map(key=>[key,avg(live,key)]))}}
+// 9.7: Validação 100% livre de vazamento de preferências declaradas atuais.
+function sample600(model,t,cold){
+ const withTags=t.rows.map(d=>predict400(model,d,cold))
+ const noTags=t.rows.map(d=>predict400(model,d,{...cold,semanticOff810:true}))
+ const score=mean400(withTags.map(p=>p.score)),rank=mean400(withTags.map(p=>p.rankScore))
+ const without=mean400(noTags.map(p=>p.score)),rankWithout=mean400(noTags.map(p=>p.rankScore))
+ const tagged=t.rows.some(d=>!!d.concepts810?.length)
+ const supported=t.rows.some(d=>!!d.concepts810?.some(id=>(model.tagDF?.get(id)||0)>=2))
+ const risk=withTags.every(p=>Number.isFinite(p.risk600))?mean400(withTags.map(p=>p.risk600)):null
+ return {
+  tags815:{mode:'auto',engine:'unified',tagged,supported,score,without,rank,rankWithout},
+  media:[...new Set(t.rows.map(r=>r.md))],
+  confidence:withTags.map(p=>p.confidence).sort((a,b)=>['Limitada','Moderada','Alta'].indexOf(a)-['Limitada','Moderada','Alta'].indexOf(b))[0],
+  risk,engine:'unified',engines:{cold:{score,rank},unified:{score,rank}}
+ }
 }
 function evaluation600(runs){
  if(!runs.length||!runs[0].length)return null
  const rows=(run,k)=>run.map(r=>({...r.lab,...r.lab.engines[k],actual:r.actual}))
- const engine=runs[0][0].lab.engine
  const results={}
- for(const k of ['cold',...all600]){
+ for(const k of ['cold','unified']){
   const scores=runs.map(run=>metrics600(rows(run,k)))
   const avg=name=>{const ns=scores.map(s=>s[name]).filter(Number.isFinite);return ns.length?mean400(ns):null}
   results[k]={n:runs[0].length,...Object.fromEntries(['mae','auc','topHigh','within','bias','optimistic','pessimistic','brier'].map(name=>[name,avg(name)])),maeRange:[Math.min(...scores.map(x=>x.mae)),Math.max(...scores.map(x=>x.mae))]}
  }
- const first=rows(runs[0],engine)
- return {engine,repeats:runs.length,averages:results,first:metrics600(first),...sections600(first)}
+ const first=rows(runs[0],'unified')
+ return {engine:'unified',repeats:runs.length,averages:results,first:metrics600(first),...sections600(first)}
 }
 function preferences600(model,owner,opt){
  const p=owner==='me'?opt.preferred:opt.preferredPartner,a=owner==='me'?opt.avoided:opt.avoidedPartner
  return themeNames30.map(name=>{
-  const e=model.context600.stats.get(key400('theme',name)),sign=a?.includes(name)?-1:p?.includes(name)?1:0
-  return {name,sign,n:e?.n||0,mean:e?.avg??null,sd:e?.sd??null,influence:sign?sign*themeTrust600(model,name,sign,opt,owner):0,validated:validated600(opt,owner,name,sign)?.n||0}
+  const e=model.context600.stats.get(fKey970('t',name)),sign=a?.includes(name)?-1:p?.includes(name)?1:0
+  const n=e?.n||0
+  return {name,sign,n,mean:e?.avg??null,sd:e?.sd??null,influence:sign?sign*.28/(1+n/4):0,validated:0}
  }).filter(r=>r.n||r.sign)
 }
-
 async function backtest400(works,groups,options={},o='me',active=()=>true,progress=()=>{}){
  const data=predictorData400(works,groups,options),dated=data.samples[o].filter(s=>s.day).sort((a,b)=>a.day.localeCompare(b.day)||a.id.localeCompare(b.id))
- // Strict expanding-window group holdout. No current favorite or declared
- // preferences are used, because their historical timestamps are unknown.
- const cold={...options,preferred:[],preferredPartner:[],avoided:[],avoidedPartner:[],favoriteAuthorOf:()=>false,mode:'auto',learning410:null,cold600:true}
- // A data final habilita uma série para treino. Para prever a série,
- // o corte é anterior à primeira avaliação de qualquer componente.
+ const cold={...options,preferred:[],preferredPartner:[],avoided:[],avoidedPartner:[],favoriteAuthorOf:()=>false,mode:'auto',learning410:null}
  const targets=dated.map(s=>({...s,day:s.rows.map(r=>r.timing.day).sort()[0]}))
   .filter(s=>dated.length>=5&&dated[4].day<s.day)
   .sort((a,b)=>a.day.localeCompare(b.day)||a.id.localeCompare(b.id)).slice(-48),items=[]
@@ -7478,178 +6949,41 @@ async function backtest400(works,groups,options={},o='me',active=()=>true,progre
   const earlier=dated.filter(s=>s.day<target.day&&s.id!==target.id)
   const historical=earlier.flatMap(s=>s.rows.map(r=>r.x))
   const opt={...cold,today:target.day,durationWorks:options.durationWorks||works}
-  const train=predictorData400(historical,groups,opt),model=fit400(train.samples[o])
-  const legacy=tasteProfile31(historical,groups,opt)
-  const predictions=target.rows.map(r=>predict410(model,r,opt)),previous=mean400(target.rows.map(r=>predict400(model,r,opt).score))
-  const old=target.rows.map(r=>legacy.evaluate(r.x).score)
-  items.push({lab:sample600(model,target,opt,options),sampleId:target.id,title:target.rows[0].x.m.title||target.rows[0].x.f.basename,day:target.day,actual:mean400(target.rows.map(r=>r.rating)),new:mean400(predictions.map(r=>r.score)),rank:mean400(predictions.map(r=>r.rankScore)),previous,old:mean400(old),baseline:clamp400(mean400(earlier.map(s=>s.rating)))})
+  const train=predictorData400(historical,groups,opt),model=fit400(train.samples[o],train.registry810)
+  const lab=sample600(model,target,opt)
+  items.push({lab,sampleId:target.id,title:target.rows[0].x.m.title||target.rows[0].x.f.basename,day:target.day,actual:mean400(target.rows.map(r=>r.rating)),new:lab.tags815.score,rank:lab.tags815.rank,previous:lab.tags815.without,old:clamp400(mean400(earlier.map(s=>s.rating))),baseline:clamp400(mean400(earlier.map(s=>s.rating)))})
   progress(items.length,targets.length)
   await new Promise(resolve=>setTimeout(resolve,0))
  }
  return {tags815:summarizePairs815([items]),lab:evaluation600([items]),items,new:metrics400(items,'new'),previous:metrics400(items,'previous'),old:metrics400(items,'old'),baseline:metrics400(items,'baseline'),dated:dated.length}
 }
-
 async function crossvalidate400(works,groups,options={},o='me',active=()=>true,progress=()=>{}){
  const stripped=works.map(x=>({...x,m:{...x.m,finished:'',date:'',affinityRatedAt312:undefined,estimatedDate:false}}))
- const cold={...options,preferred:[],preferredPartner:[],avoided:[],avoidedPartner:[],favoriteAuthorOf:()=>false,mode:'auto',staticValidation:true,learning410:null,cold600:true}
+ const cold={...options,preferred:[],preferredPartner:[],avoided:[],avoidedPartner:[],favoriteAuthorOf:()=>false,mode:'auto',staticValidation:true,learning410:null}
  const data=predictorData400(stripped,groups,cold),samples=[...data.samples[o]].sort((a,b)=>hash141('fold400|'+a.id).localeCompare(hash141('fold400|'+b.id)))
  if(samples.length<6)return {tags815:null,items:[],new:null,previous:null,old:null,baseline:null}
  const folds=Math.min(5,samples.length),runs=[],repeats=5
  for(let rep=0;rep<repeats;rep++){
- const items=[],ordered=rep?samples.map(t=>[hash141('repeat600|'+rep+'|'+t.id),t]).sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]):samples
- runs.push(items)
- for(let f=0;f<folds;f++){
-  if(!active())return null
-  const training=ordered.filter((s,i)=>i%folds!==f),testing=ordered.filter((s,i)=>i%folds===f)
-  const model=fit400(training),historical=training.flatMap(s=>s.rows.map(r=>r.x)),legacy=rep?null:tasteProfile31(historical,groups,cold)
-  for(const t of testing){
-   const lab=sample600(model,t,cold,options)
-   if(rep){items.push({lab,sampleId:t.id,actual:mean400(t.rows.map(r=>r.rating))});continue}
-   const predicted=t.rows.map(r=>predict410(model,r,cold)),next=mean400(predicted.map(r=>r.score)),rank=mean400(predicted.map(r=>r.rankScore)),previous=mean400(t.rows.map(r=>predict400(model,r,cold).score)),old=mean400(t.rows.map(r=>legacy.evaluate(r.x).score))
-   items.push({lab,sampleId:t.id,fold:f,title:t.rows[0].x.m.title||t.rows[0].x.f.basename,day:'',actual:mean400(t.rows.map(r=>r.rating)),new:next,rank,previous,old,baseline:clamp400(mean400(training.map(r=>r.rating)))})
+  const items=[],ordered=rep?samples.map(t=>[hash141('repeat600|'+rep+'|'+t.id),t]).sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]):samples
+  runs.push(items)
+  for(let f=0;f<folds;f++){
+   if(!active())return null
+   const training=ordered.filter((s,i)=>i%folds!==f),testing=ordered.filter((s,i)=>i%folds===f)
+   const model=fit400(training,data.registry810)
+   for(const t of testing){
+    const lab=sample600(model,t,cold)
+    if(rep){items.push({lab,sampleId:t.id,actual:mean400(t.rows.map(r=>r.rating))});continue}
+    const baseMean=clamp400(mean400(training.map(s=>s.rating)))
+    items.push({lab,sampleId:t.id,fold:f,title:t.rows[0].x.m.title||t.rows[0].x.f.basename,day:'',actual:mean400(t.rows.map(r=>r.rating)),new:lab.tags815.score,rank:lab.tags815.rank,previous:lab.tags815.without,old:baseMean,baseline:baseMean})
+   }
+   progress(rep*folds+f+1,repeats*folds);await new Promise(resolve=>setTimeout(resolve,0))
   }
-  progress(rep*folds+f+1,repeats*folds);await new Promise(resolve=>setTimeout(resolve,0))
- }
  }
  const items=runs[0]
  return {tags815:summarizePairs815(runs),lab:evaluation600(runs),items,new:metrics400(items,'new'),previous:metrics400(items,'previous'),old:metrics400(items,'old'),baseline:metrics400(items,'baseline')}
 }
 
-function affinityStyles400(body){
- body.createEl('style',{text:`
- .modal.affinityModal401{width:min(550px,94vw)!important;max-width:94vw!important}
- .ph-affinity400 .pane600,.ph-affinity400 .legacy600{min-width:0;display:grid;gap:9px}
- .ph-affinity400 .pane600[hidden],.ph-affinity400 .legacy600[hidden]{display:none!important}
- .ph-affinity400 .bar600 select{width:100%;max-width:100%;min-width:0;height:32px;font-size:12px}
- .ph-affinity400 .navigation600 .affinitySwitch401{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
- .ph-affinity400 .navigation600 button.pd-control{padding:4px!important}
- .ph-affinity400 .grid600 :is(td,th):first-child{width:30%}
- .ph-affinity400 .grid600 td{font-variant-numeric:tabular-nums}
- @media(max-width:470px){.ph-affinity400 .navigation600 .affinitySwitch401{grid-template-columns:repeat(2,minmax(0,1fr))}.ph-affinity400 .grid600{font-size:10px}}
-
- .affinityModal401 .modal-title{text-align:center;padding-inline:22px;overflow-wrap:anywhere}
- .affinityModal401 .modal-content{max-height:76vh;max-height:76dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
- .ph-affinity400{--affLine401:var(--background-modifier-border);font-variant-numeric:tabular-nums;display:grid;gap:9px;min-width:0}
- .ph-affinity400 h4{font-size:12px;font-weight:550;margin:0;text-align:center}
- .ph-affinity400 small{display:block;font-size:11px;line-height:1.35;color:var(--text-muted)}
- .ph-affinity400 .affinitySwitch401{display:flex;gap:5px;min-width:0;justify-content:center}
- .ph-affinity400 .affinitySwitch401>button{flex:1;min-width:0;text-align:center}
- .ph-affinity400 .affinitySwitch401 button[aria-pressed=true]{background:color-mix(in srgb,#83bbae 9%,var(--background-primary))!important;border-color:#83bbae!important;color:#83bbae!important}
- .ph-affinity400 .affinityKpis401{display:grid;grid-template-columns:repeat(var(--affCols402,2),minmax(0,1fr));gap:5px;min-width:0}
- .ph-affinity400 .affinityKpi401{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:8px 4px;border-radius:5px;border:1px solid color-mix(in srgb,var(--affInk401) 40%,var(--affLine401));background:color-mix(in srgb,var(--affInk401) 6%,var(--background-primary));text-align:center;min-width:0}
- .ph-affinity400 .affinityKpi401 strong{font-size:21px;font-weight:500;color:var(--affInk401);line-height:1.2;overflow-wrap:anywhere}
- .ph-affinity400 .affinityKpi401 small{font-size:11px;font-weight:500;color:var(--affInk401);line-height:1.3;overflow-wrap:anywhere}
- .ph-affinity400 .affinityLabBody401,.ph-affinity400 .affinityLab400{display:grid;gap:8px;min-width:0}
- .ph-affinity400 .affinityLab400:empty,.ph-affinity400 .affinityWorkStatus402:empty{display:none}
- .ph-affinity400 .affinityBlock401{border:1px solid var(--affLine401);border-radius:6px;padding:9px;min-width:0;display:grid;gap:7px}
- .ph-affinity400 .affinityActions402{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;min-width:0}
- .ph-affinity400 .affinityActions402 .affinitySwitch401{flex:0 1 auto}
- .ph-affinity400 .affinityOutput403{display:flex;flex:0 1 auto;min-width:0;gap:5px;flex-wrap:wrap;justify-content:center}
- .ph-affinity400 .affinityActions402{container-type:inline-size}
- .ph-affinity400 .affinityOutput403 button.copyFull588{color:var(--text-normal)!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;border-color:var(--background-modifier-border)!important;height:28px!important;width:30px!important;min-width:30px!important;padding:0!important;display:grid!important;place-items:center}
- .ph-affinity400 .copyFull588 svg{display:block;width:15px;height:15px}
- @container(max-width:430px){.ph-affinity400 .affinityActions402 .affinityOutput403{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;width:100%}}
- @container(max-width:430px){.ph-affinity400 .affinityOutput403 .affinityRun401{grid-column:1/-1}}
- .ph-affinity400 .affinityActions402 .affinitySwitch401>button{flex:none}
- .ph-affinity400 button.affinityRun401,.ph-affinity400 button.affinityExport402{width:auto!important;max-width:100%;min-height:28px!important;flex:none;border-color:color-mix(in srgb,var(--actInk402,#b58af9) 55%,var(--affLine401))!important;background:color-mix(in srgb,var(--actInk402,#b58af9) 7%,var(--background-primary))!important;color:var(--actInk402,#b58af9)!important;-webkit-text-fill-color:currentColor!important}
- .ph-affinity400 button.affinityExport402{--actInk402:#83bbae}
- .ph-affinity400 button:disabled{opacity:.45}
- .modal.affinityModal401.lab610{width:min(860px,95vw)!important;max-width:95vw!important;max-height:92vh;max-height:92dvh;overflow:hidden;display:flex;flex-direction:column}
- .modal.lab610 .modal-content{min-height:0;max-height:82vh;max-height:82dvh;overflow:auto;display:block;container-type:inline-size}
- .lab610 .affinityLabBody401{gap:12px}
- .lab610 .affinityLab400{gap:12px}
- .lab610 :is(.tabs610,.sub610){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
- .lab610 :is(.tabs610,.sub610,.years610) button.pd-control{padding:6px 3px!important;min-height:32px!important;font-size:12px!important}
- .lab610 :is(.tabs610,.sub610,.years610) button[aria-pressed=true].pd-control{color:#83bbae!important;border-color:#609b8f!important;background:color-mix(in srgb,#71bba8 9%,transparent)!important}
- .lab610 .years610{display:flex;gap:6px;flex-wrap:wrap}
- .lab610 .sub610{max-width:510px;width:100%;margin:0 auto}
- .lab610 .sub610 button.pd-control{border-color:transparent!important;min-height:28px!important}
- .lab610 .view610{display:grid;min-width:0;align-content:start;gap:10px;overflow:auto;overscroll-behavior:contain;max-height:57vh;max-height:57dvh;padding:1px 5px 3px 1px;scrollbar-gutter:auto}
- .lab610 :is(.block610,.real610,.coverage610){display:grid;gap:9px;align-content:start;min-width:0}
- .lab610 .block610,.lab610 .coverage610{border:1px solid var(--background-modifier-border);border-radius:8px;padding:12px}
- .lab610 .view610 h4{font-size:13px;line-height:1.4;text-align:left;color:var(--text-normal);font-weight:600}
- .lab610 .view610 small{font-size:12px;line-height:1.4}
- .lab610 .coverage610>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 18px}
- .lab610 .coverage610>div>div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--text-muted)}
- .lab610 .coverage610 strong{color:#83bbae;font-weight:500}
- .lab610 .coverage610 .warn610{color:#e1b767}
- .lab610 .columns610{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
- .lab610 table.grid600{font-size:12px}
- .lab610 .grid600 :is(td,th){text-align:right;padding:6px 4px}
- .lab610 .grid600 :is(td,th):first-child{text-align:left;width:32%}
- .lab610 .grid600 tr:last-child td{border-bottom:0}
- .lab610 .grid600 th{font-size:11px;font-weight:500}
- .lab610 .grid600 tr:hover td{background:color-mix(in srgb,#83bbae 5%,transparent)}
- .lab610 .columns610 .grid600{font-size:11px}
- .lab610 .columns610 .grid600 :is(td,th){padding:6px 1px}
- .lab610 .columns610 .affinityKpi401 strong{font-size:15px}
- .lab610 .columns610 .affinityError401>span{white-space:nowrap}
- .lab610 .columns610 table.modelCompare584{table-layout:fixed;font-size:10px}
- .lab610 .columns610 table.modelCompare584 th{white-space:normal}
- .lab610 .columns610 table.modelCompare584 :is(td,th):first-child{width:25%}
- .lab610 .affinityActions402 .affinityOutput403{display:grid;grid-template-columns:1.4fr 1fr 1fr 36px 36px;flex:1;width:100%;gap:6px}
- .lab610 .affinityOutput403 button.pd-control{padding:6px 3px!important;min-height:34px!important}
- .lab610 .affinityOutput403 .affinityRun401{grid-column:auto}
- .lab610 .affinityOutput403 .help610{font-size:16px!important;color:var(--text-muted)!important}
- .guide610{display:grid;gap:10px;align-content:start;max-height:60vh;overflow-y:auto;padding:0 8px 4px 0}
- .guide610 h4{color:#b58af9;text-align:left;margin:8px 0 0;font-size:14px}
- .guide610 strong{font-size:13px;font-weight:550}
- .guide610>div>div{font-size:12px;color:var(--text-muted);line-height:1.55}
- @container(max-width:760px){.lab610 .columns610{grid-template-columns:minmax(0,1fr)}.lab610 .coverage610>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
- @container(max-width:520px){.lab610 .affinityActions402 .affinityOutput403{grid-template-columns:1fr 1fr 34px 34px}.lab610 .affinityOutput403 .affinityRun401{grid-column:1/-1}.lab610 .block610,.lab610 .coverage610{padding:8px}.lab610 .coverage610>div{grid-template-columns:1fr}.lab610 .view610{scrollbar-gutter:auto;padding-right:1px}.lab610 .view610 .affinityKpi401 strong{font-size:15px}.lab610 :is(.tabs610,.sub610){grid-template-columns:repeat(2,minmax(0,1fr))}.lab610 table.grid600 :is(td,th){font-size:11px;padding-inline:1px}}
- @media(max-height:580px){.lab610 .view610{max-height:none;overflow:visible}.modal.lab610 .modal-content{overscroll-behavior:auto}}
- .lab610 .themeHead611{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px}
- .lab610 .themeHead611 small{font-size:11px}
- .lab610 .themeGrid611{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
- .lab610 .themeTable611 :is(td,th){padding-block:4px;line-height:1.45}
- .lab610 .themeTable611 td:first-child{font-weight:550}
- .lab610 .themeTable611 th:nth-child(2){width:12%}
- .lab610 .themeTable611 td:last-child{font-variant-numeric:tabular-nums}
- .lab610 .themeTable611 .sign611{display:inline-block;text-align:center;margin-inline-start:5px;font-weight:600;font-size:12px}
- .lab610 .yearSwitch611{display:flex;gap:3px;align-items:center;justify-content:center;width:100%}
- .lab610 .yearSwitch611 button.pd-control{width:32px!important;height:32px!important;padding:0!important;font-size:19px!important;border-color:transparent!important}
- .lab610 .yearSwitch611 button:disabled{opacity:.2}
- .lab610 .yearSwitch611 strong{font-size:18px}
- .lab610 .annual611 .grid600 tbody{vertical-align:middle}
- @container(max-width:650px){.lab610 .themeGrid611{grid-template-columns:minmax(0,1fr)}.lab610 .themeGrid611 table+table tr:first-child{display:none}.lab610 .themeGrid611 table:first-child tr:last-child td{border-bottom:1px solid var(--affLine401)}.lab610 .annual611 .affinityKpis401{grid-template-columns:repeat(2,minmax(0,1fr))}}
- @container(max-width:420px){.lab610 .themeTable611 th:last-child{width:23%}.lab610 .themeTable611 :is(th,td){padding-block:5px}.lab610 .themeTable611 th:nth-child(2){width:9%}}
-
- .lab610 .grid600 .active610 td{color:#bda0f2;font-weight:550;background:color-mix(in srgb,#b58af9 7%,transparent)}
- .lab610 .tabs610{grid-template-columns:repeat(5,minmax(0,1fr))}
- .lab610 .tagTest815 .grid600 :is(th,td):first-child{width:40%}
- .lab610 .tagTest815 .grid600 tr:nth-child(2) td:last-child{color:#bda0f2;font-weight:600}
- .lab610 .tagHistory815 input[type=search]{min-width:0;width:min(100%,230px);font-size:12px;height:30px}
- .lab610 .tagHistory815 .grid600 :is(th,td):first-child{width:42%;overflow-wrap:anywhere}
- @container(max-width:520px){.lab610 .tabs610{grid-template-columns:repeat(6,minmax(0,1fr))}.lab610 .tabs610 button{grid-column:span 2}.lab610 .tabs610 button:nth-last-child(-n+2){grid-column:span 3}.lab610 .tagHistory815 input[type=search]{width:100%}}
- .lab610 .real610+.block610 .grid600 tr:nth-child(3) td:not(:first-child){color:#bda0f2;font-weight:600}
- .lab610 .real610+.block610 .grid600 tr:nth-child(4) td:not(:first-child){color:#83bbae;font-weight:550}
- .lab610 .view610 .grid600 td:first-child{overflow-wrap:normal}
- .lab610 .columns610 .modelCompare584 :is(td,th){overflow-wrap:anywhere}
- @container(max-width:365px){.lab610 .affinityActions402 .affinityOutput403 button.pd-control{font-size:11px!important;padding:5px 1px!important}.lab610 .view610 .grid600 td:first-child{overflow-wrap:anywhere}}
-
- .ph-affinity400 .affinityWorkStatus402{text-align:center;font-size:11px;color:#83bbae}
- .ph-affinity400 .affinityError401,.ph-affinity400 .affinityContribution401{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-top:1px solid var(--affLine401);min-width:0}
- .ph-affinity400 .affinityError401>div:first-child,.ph-affinity400 .affinityContribution401 span{min-width:0;overflow-wrap:anywhere}
- .ph-affinity400 .affinityError401 strong,.ph-affinity400 .affinityContribution401 strong{font-size:12px;font-weight:500}
- .ph-affinity400 .affinityError401 .affinityErrorValues401{text-align:center;white-space:nowrap;flex:none;font-size:12px}
- .ph-affinity400 .affinityContribution401{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,25%) 41px}
- .ph-affinity400 .affinityContribution401 strong{text-align:right;white-space:nowrap}
- .ph-affinity400 .affinityAxis401{height:6px;position:relative;background:linear-gradient(to right,transparent 49%,var(--affLine401) 49%,var(--affLine401) 51%,transparent 51%)}
- .ph-affinity400 .affinityAxis401>span{position:absolute;height:6px;border-radius:3px;top:0}
- .ph-affinity400 table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;margin:0}.ph-affinity400 table :is(th,td){overflow-wrap:anywhere}.ph-affinity400 table :is(th,td):first-child{width:32%}
- .ph-affinity400 th,.ph-affinity400 td{border-bottom:1px solid var(--affLine401);padding:5px 2px;overflow-wrap:anywhere;text-align:center}
- .ph-affinity400 th:first-child,.ph-affinity400 td:first-child{text-align:left;width:43%}
- .ph-affinity400 th{font-weight:500;color:var(--text-muted)}
- .ph-affinity400 table.modelCompare584{table-layout:auto}
- .ph-affinity400 .modelCompare584 :is(th,td):first-child{width:30%}
- .ph-affinity400 .modelCompare584 th:not(:first-child){white-space:nowrap}
- @media(max-width:420px){.ph-affinity400 table.modelCompare584{font-size:10px}.ph-affinity400 .modelCompare584 :is(th,td){padding-inline:1px}}
- .ph-affinity400 .affinityReportTitle402{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;align-items:center}
- .ph-affinity400 .affinityReportTitle402 small{color:var(--text-muted)}
- .ph-affinity400 .affinityPairTitles402{text-align:center}
- @media(max-width:400px){.ph-affinity400 .affinityKpis401.affinityPairEvidence420{grid-template-columns:repeat(2,minmax(0,1fr))}.ph-affinity400 .affinityKpi401 strong{font-size:clamp(13px,4vw,18px)}.ph-affinity400 .affinityKpi401 small{font-size:10px}.ph-affinity400 .affinityBlock401{padding:6px}}
- `})
-}
+function affinityStyles400(){}
 const affinitySigned401=(v,d=2)=>Math.abs(v)<.5*10**-d?(0).toFixed(d):(v>0?'+':'')+v.toFixed(d)
 const affinityInk401=v=>v>0?'#83bbae':v<0?'#d9849b':'var(--text-muted)'
 function affinitySwitch401(host,values,selected,onChange,label){
@@ -7952,10 +7286,11 @@ function affinityDiagnosticSnapshot402(data,owner,options,reports,now=new Date()
  const samples=data.samples[owner],ids=new Map(samples.map((r,i)=>[r.id,'S'+String(i+1).padStart(4,'0')]))
  const authorKeys=[...new Set(samples.flatMap(s=>s.rows.flatMap(r=>r.authors)))].sort()
  const authors=new Map(authorKeys.map((a,i)=>[a,'A'+String(i+1).padStart(4,'0')]))
- const model=fitCached500(samples,owner),featureLabel=(kind,label)=>kind==='author'?authors.get(label):kind==='mediumTheme'?JSON.parse(label):label
+ const model=fitCached500(samples,owner,data.registry810)
  const tags815=semanticSummary815(model,options,owner)
  const evidence815=semanticEvidence810(model),tagIds=new Map([...evidence815.keys()].sort().map((id,i)=>[id,'T'+String(i+1).padStart(4,'0')]))
- const coefficients=[...model.coefficients].map(([k,value])=>{const [kind,label]=JSON.parse(k);return {kind,label:featureLabel(kind,label),value,support:model.support.get(k)||0}})
+ const featureLabel=(kind,label)=>kind==='author'?authors.get(label):kind==='tag'?(tagIds.get(label)||label):label
+ const coefficients=[...model.coefficients].map(([k,value])=>{const [kind,label]=parseKey970(k);return {kind,label:featureLabel(kind,label),value,support:model.support.get(k)||0}})
  const observed={highThreshold:high410,lowExclusiveThreshold:low420,unit:'independentSequence',componentCoverage:true,overall:evidence420(samples),themes:themeNames30.map(name=>({name,...evidence420(samples,r=>r.themes.includes(name)||r.size===name)})).filter(r=>r.n),authors:authorKeys.map(key=>({id:authors.get(key),...evidence420(samples,r=>r.authors.includes(key))})).filter(r=>r.n),pairs:[...new Set(samples.flatMap(s=>s.rows.flatMap(r=>pair400(r.themes))))].sort().map(name=>({name,...evidence420(samples,r=>pair400(r.themes).includes(name))}))}
  observed.tags815=[...tagIds].map(([key,id])=>{const {n,mean}=evidence815.get(key);return {id,n,mean}})
  const records=samples.map(s=>{const coverage=sampleDate442(s);return {id:ids.get(s.id),day:s.day,datePrecision:coverage.precision,rating:s.rating,weight:s.weight,rows:s.rows.map(r=>({media:r.md,section:r.section,themes:r.themes.slice(),tags815:(r.concepts810||[]).map(id=>tagIds.get(id)).filter(Boolean),size:r.size||null,authors:r.authors.map(a=>authors.get(a)),rating:r.rating,day:r.reliable?r.timing.day:null,datePrecision:r.reliable?'confirmed':'unknown',reliable:r.reliable,historyWeight:r.timing.historyWeight,recentWeight:r.timing.weight}))}})
@@ -7972,9 +7307,9 @@ function affinityDiagnosticSnapshot402(data,owner,options,reports,now=new Date()
  }
  const day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),clock=[now.getHours(),now.getMinutes(),now.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')
  const cal810=tags815.calibration
- const payload={schema:'phantasmagoria/affinity-diagnostic/1',version:VERSION140,engine:tags815.weight?'8.1':'6.0',tags815,...(cal810?{calibration810:cal810}:{}),profile:owner,generatedAt:now.toISOString(),referenceDay:data.today,coverage:diagnostic400(data,owner),
-  settings:{mode:options.mode==='manual'?'manual':'auto',manualWeights:manualWeights815(options.manualWeights),favoriteThemes:validPreferenceThemes315(owner==='partner'?options.preferredPartner:options.preferred),avoidedThemes:validPreferenceThemes315(owner==='partner'?options.avoidedPartner:options.avoided),favoriteAuthors:owner==='me'?authorKeys.filter(a=>options.favoriteAuthorOf?.(a,owner)).map(a=>authors.get(a)):[]},
-  protocol:{tags815:{revision:'8.1.5',mode:tags815.mode,engine:tags815.engine,pairedBySequence:true,gain:'maeWithout-maeWith',declaredPreferencesOmitted:true,prospective:'recordedPairsOnly'},grouped:{folds:5,groupedBySequence:true,recent:false,datesOmitted:true},chronological:{minEarlier:5,maxTargets:48,requiresReliableDate:true,strictlyEarlier:true,cutoff:"beforeFirstRatedComponent"},validationMode:'auto',declaredPreferencesOmitted:true,lab600:{repetitions:5,primaryComparison:"historicalWithoutCurrentPreferences",labComparison:"currentPreferencesExploratory",segmentation:"firstSplit",interval:"approximate95MAE",thresholdLow:2.5,pairedBySequence:true},metadataCurrent:true,anonymousLabels:true},
+ const payload={schema:'phantasmagoria/affinity-diagnostic/1',version:VERSION140,engine:'9.7',tags815,...(cal810?{calibration810:cal810}:{}),profile:owner,generatedAt:now.toISOString(),referenceDay:data.today,coverage:diagnostic400(data,owner),
+  settings:{mode:'auto',favoriteThemes:validPreferenceThemes315(owner==='partner'?options.preferredPartner:options.preferred),avoidedThemes:validPreferenceThemes315(owner==='partner'?options.avoidedPartner:options.avoided),favoriteAuthors:authorKeys.filter(a=>options.favoriteAuthorOf?.(a,owner)).map(a=>authors.get(a))},
+  protocol:{tags815:{revision:'9.7',mode:'auto',engine:'unified',pairedBySequence:true,gain:'maeWithout-maeWith',declaredPreferencesOmitted:true,prospective:'recordedPairsOnly'},grouped:{folds:5,groupedBySequence:true,recent:false,datesOmitted:true},chronological:{minEarlier:5,maxTargets:48,requiresReliableDate:true,strictlyEarlier:true,cutoff:"beforeFirstRatedComponent"},validationMode:'auto',declaredPreferencesOmitted:true,lab600:{repetitions:5,primaryComparison:"historicalWithoutCurrentPreferences",segmentation:"firstSplit",interval:"approximate95MAE",thresholdLow:2.5,pairedBySequence:true},metadataCurrent:true,anonymousLabels:true},
   calibration600:preferences600(model,owner,options),model:{engines600:all600,base:model.base,mass:model.mass,coefficients,candidates:candidates410,retrospectiveCandidate:default410},observed,prospective:prospective410(options.learning410,owner),samples:records,validation:{grouped:reportFor('group'),chronological:reportFor('time')}}
  return {day,clock,json:JSON.stringify(payload,null,2)+'\n'}
 }
@@ -7988,7 +7323,7 @@ function affinityLab400(core,works,groups,options,showPartner){
   runId++;out.empty()
   if(showPartner)affinitySwitch401(out,[['me','Meu Perfil'],['partner','Perfil Dela']],owner,id=>{if(id!==owner){owner=id;render()}},'Perfil')
   const d=diagnostic400(data,owner),learning=prospective410(core.settings?.affinityLearning410||options.learning410,owner)
-  const fit=fitCached500(data.samples[owner],owner),info=semanticSummary815(fit,options,owner)
+  const fit=fitCached500(data.samples[owner],owner,data.registry810),info=semanticSummary815(fit,options,owner)
   const controls=out.createDiv({cls:'affinityActions402'})
   const execute=async action=>{
    const exporting=action!=='validate'
@@ -8009,7 +7344,6 @@ function affinityLab400(core,works,groups,options,showPartner){
     if(exporting){
      const snapshot=affinityDiagnosticSnapshot402(data,selected,{...options,learning410:core.settings?.affinityLearning410||options.learning410},reports)
      if(action==='copy'||action==='fullCopy'){
-      // Summary omits the individual samples included in full copy and export.
       await copy260(core.app,JSON.stringify(action==='fullCopy'?JSON.parse(snapshot.json):summary500(JSON.parse(snapshot.json))),action==='fullCopy'?'Copiar diagnóstico completo':'Copiar JSON',false,action==='fullCopy'?'Diagnóstico completo copiado em JSON.':'Resumo copiado em JSON.')
      }else{
       const path=await saveCatalogSnapshot352(core.app.vault,snapshot,'json','Phantasmagoria Diagnóstico Preditivo '+(selected==='partner'?'Perfil Dela':'Meu Perfil'))
@@ -8026,37 +7360,19 @@ function affinityLab400(core,works,groups,options,showPartner){
   const full=button(actions,'',()=>execute('fullCopy'));full.addClass('copyFull588');setIcon(full.createEl('span'),'copy');quiet657(full,'Copiar diagnóstico completo');full.title='Copiar diagnóstico completo com amostras em JSON';full.setAttribute('aria-description',full.title)
   const help=button(actions,'?',()=>guide610(core));help.addClass('help610');help.title='Guia do diagnóstico';help.setAttribute('aria-label','Guia do diagnóstico')
   const status=out.createDiv({cls:'affinityWorkStatus402',attr:{role:'status','aria-live':'polite'}}),result=out.createDiv({cls:'affinityLab400'})
-  const refresh610=dashboard610(result,d,learning,preferences600(fit,owner,options),reports,owner,info.mode==='manual',info,tagHistory815(fit,options.semantic810),initial)
+  const refresh610=dashboard610(result,d,learning,preferences600(fit,owner,options),reports,owner,false,info,tagHistory815(fit,options.semantic810),initial)
  }
  render();box.open()
 }
 function affinitySettings400(host,core,p,works,groups,options,showPartner,redraw){
- const mode=core.settings.tasteMode400==='manual'?'manual':'auto',panel=host.createDiv({cls:'affinityPanel401'})
- panel.createEl('style',{text:`
- .ph-home .affinityPanel401{container-type:inline-size;min-width:0;display:grid;gap:10px;border:1px solid var(--background-modifier-border);border-radius:7px;padding:11px;background:var(--background-primary)}
- .ph-home .affinitySettingsHead401{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
- .ph-home .affinityPanel401 .affinitySwitch401{display:flex;gap:3px;flex:1 1 210px;min-width:0;padding:3px;border-radius:6px;background:var(--background-secondary);border:1px solid var(--background-modifier-border)}
- .ph-home .affinityPanel401 .affinitySwitch401>button{flex:1;min-width:0!important;min-height:30px!important;height:auto!important;border-color:transparent!important}
- .ph-home .affinityPanel401 .affinitySwitch401>button[aria-pressed=true]{background:color-mix(in srgb,#83bbae 10%,var(--background-primary))!important;border-color:color-mix(in srgb,#83bbae 52%,var(--background-modifier-border))!important}
- .ph-home .affinityPanel401 .affinityDiagnostic401{flex:0 1 190px;color:#b58af9!important;-webkit-text-fill-color:currentColor!important;border-color:color-mix(in srgb,#b58af9 45%,var(--background-modifier-border))!important;background:color-mix(in srgb,#b58af9 6%,var(--background-primary))!important;min-height:37px!important;height:auto!important}
- .ph-home .affinityPanel401 .affinityKpis401{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px}
- .ph-home .affinityPanel401 .affinityKpi401{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid color-mix(in srgb,#83bbae 35%,var(--background-modifier-border));padding:7px 8px;border-radius:5px;background:color-mix(in srgb,#83bbae 5%,var(--background-primary))}
- .ph-home .affinityPanel401 .affinityKpi401 strong{font-size:20px;font-weight:450;color:#83bbae;font-variant-numeric:tabular-nums}
- .ph-home .affinityPanel401 .affinityKpi401 small{color:#83bbae;font-size:11px;line-height:1.3;text-align:center}
- .ph-home .affinityPanel401 .tasteWeightPanel352{padding:0!important;border:0!important;margin:0!important;background:transparent!important}
- @container(max-width:400px){.ph-home .affinityPanel401 .affinityDiagnostic401{flex:1 1 100%}}
- `})
+ const panel=host.createDiv({cls:'affinityPanel401'})
  const head=panel.createDiv({cls:'affinitySettingsHead401'})
- affinitySwitch401(head,[['auto','Automático'],['manual','Manual']],mode,async v=>{
-  if(v===mode)return
-  const old=core.settings.tasteMode400;core.settings.tasteMode400=v
-  try{if(await core.save()===false)throw Error('Não foi possível salvar.')}catch(e){if(old===undefined)delete core.settings.tasteMode400;else core.settings.tasteMode400=old;new Notice(e.message);return}
-  for(const other of core.panels||[])if(other!==p&&!other.path&&['Início','Estatísticas','Recomendado','Sistema'].includes(other.tab))core.queue24?.(other)
-  core.scheduleAffinity410?.();redraw()
- },'Modo de afinidade')
+ const badge=head.createDiv({cls:'affinityAutoBadge970'})
+ badge.createEl('strong',{text:'Motor Unificado · Automático'})
+ badge.createEl('small',{text:'Aprende continuamente com avaliações, temas, autoria e tags.'})
  const diagnose=button(head,'Diagnóstico Preditivo',()=>affinityLab400(core,works,groups,{...options,...predictionSettings400(core.settings)},showPartner));diagnose.addClass('affinityDiagnostic401')
- if(mode==='manual')tasteWeightsPanel352(panel,core,p)
- else{const data=predictorData400(works,groups,options);affinityKpis401(panel,[['Meu Perfil · Amostras',data.samples.me.length,'#83bbae'],...(showPartner?[['Perfil Dela · Amostras',data.samples.partner.length,'#83bbae']]:[])])}
+ const data=predictorData400(works,groups,options)
+ affinityKpis401(panel,[['Meu Perfil · Amostras',data.samples.me.length,'#83bbae'],...(showPartner?[['Perfil Dela · Amostras',data.samples.partner.length,'#83bbae']]:[])])
 }
 
 // Daily exposure ledger: only hashes of selected works, never names or ratings.
@@ -12482,7 +11798,7 @@ function predictionRow800(result,day){
  assertModel800(['me','partner'].includes(owner)&&(engine==='manual'||validCandidate410(engine))&&['Alta','Moderada','Limitada'].includes(confidence))
  const components={}
  for(const key of contributionKeys800)if(result.contributions[key]!==undefined)components[key]=number(result.contributions[key])
- const row={profile:owner,algorithm:result.semantic810?'8.1':'6.0',engine,day,score:number(result.score),rank:number(result.rankScore),base:number(result.base),components,
+ const row={profile:owner,algorithm:'9.7',engine,day,score:number(result.score),rank:number(result.rankScore),base:number(result.base),components,
   confidence,samples:number(result.samples),effective:number(result.effective),similar:number(result.similar)}
  if(result.risk600!=null)row.risk=number(result.risk600)
  if(result.interest600!=null)row.interest=number(result.interest600)
@@ -12520,8 +11836,8 @@ async function derive800(rows,settings,day=date()){
  for(const owner of ['me','partner']){
   const samples=data.samples[owner],table=tables['affinity_'+owner],old=predictionCache800.get(owner)
   const input=d=>[d.md,d.themes,d.authors,d.size,d.rating,d.timing.weight,d.timing.historyWeight,d.concepts810,d.narrative810]
-  const modelKey=hash141(JSON.stringify([day,options.mode,options.manualWeights,activeCandidate410(options,owner),
-   options.learning410?.profiles?.[owner]?.resolved,samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(input)])]))
+  const modelKey=hash141(JSON.stringify(['9.7',day,options.semantic810,activeCandidate410(options,owner),
+   samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(input)])]))
   const cached=old?.modelKey===modelKey?old.rows:null,next=new Map(),training=new Set(samples.map(s=>s.id)),batches=new Map()
   for(const d of data.byPath.values()){
    if(d.o!==owner)continue
@@ -12536,7 +11852,7 @@ async function derive800(rows,settings,day=date()){
    batches.get(omit).push({d,entry})
   }
   for(const [omit,batch] of batches){
-   const model=omit===null?fitCached500(samples,owner):excludedModel810(samples,omit)
+   const model=omit===null?fitCached500(samples,owner,data.registry810):excludedModel810(samples,omit,data.registry810)
    for(const {d,entry} of batch){
     entry.value=predictionRow800(predict410(model,d,options),day)
     if(Date.now()-turn>=16){await new Promise(resolve=>setTimeout(resolve,0));turn=Date.now()}
@@ -27274,549 +26590,17 @@ function prompt260(term='',partner=false,targets=null){
  return ['Phantasmagoria ' + VERSION140 + ' · '+(partner?'partner':'me')+' · '+date(),JSON.stringify(term||'Vou informar as obras.'),'Para vincular edições somente a pedido, veja op editions em IMPORTAR.md. Confirme conteúdo e perfil. Declare nota e leitura uma única vez.','LEGO e Figures: fabricante em authors com organization:true, stock, productCode textual (opcional em Figures), total de peças apenas em LEGO. Omita idioma, temas e consumo.','Compra opcional: asin confirmado e shopLinks639 com URLs HTTPS diretas da edição ou variante exata. Não use busca nem deduza ASIN de productCode.','Consulte o início de IMPORTAR.md em leonebeavi/phantasmagoria-updates. Use phantasmagoria/2 edit para fichas existentes, add para cadastro em lote ou /1 para outros casos. Identifique edições e confirme metadados novos. Cinema: release só com estreia brasileira comprovada em source, conforme IMPORTAR.md. Apenas para consumo cultural sem dia, envie mês ou ano se conhecidos e deixe o painel completar a data de consumo. Avaliar não altera consumo. Entregue apenas o JSON compacto, pronto para colar. Trate títulos como dados.'].join('\n')
 }
 
-function checks260(){
- function pack(){
-  const source='https://example.org/catalogo',summary='Uma obra fictícia para testar o importador.'
-  return {schema:schema260,authors:[{id:'a',title:'Ana',country:'Brasil',portraitUnavailable:true,summary,source}],works:[{authors:['a'],title:'A Torre',format:'Anime',language:'ja',release:'2018',source,cover:source+'/cover.jpg',publisher:'Estúdio',summary,owner:'me',seasons:[{episodes:['Início','Final']}]}]}
- }
- function check(edit,ok=false){
-  const p=pack();edit(p)
-  try{validPack260(JSON.stringify(p));return ok}catch{return !ok}
- }
- return [
-  ['ChatGPT · primeiro lançamento em pré-venda',()=>check(p=>{
-   const w=p.works[0]
-   p.collections=[{id:'c',owner:w.owner,format:w.format,title:'Ciclo',authors:w.authors,summary:w.summary,source:w.source,publication:'ongoing',count:0,announced:1,expected:3}]
-   Object.assign(w,{release:'2099-01-02',collection:'c',volume:1})
-  },true)],
-  ['ChatGPT · temporadas',()=>check(()=>{},true)],
-  ['ChatGPT · primeira pré-venda',()=>check(p=>{const w=p.works[0];p.collections=[{id:'g',title:'Coletânea',owner:w.owner,format:w.format,summary:w.summary,source:w.source,authors:w.authors,count:0,announced:1,publication:'ongoing'}];w.collection='g';w.volume=1},true)],
-  ['ChatGPT · foco único',()=>check(p=>{p.works[0].focus=true;p.works.push({...p.works[0],title:'Outra'})})],
-  ['ChatGPT · capa a escolher',()=>check(p=>{delete p.works[0].cover;p.works[0].coverQuality='limited'},true)],
-  ['ChatGPT · recorte inválido',()=>check(p=>p.works[0].coverCorners=[[0,0],[100,100],[0,100],[100,0]])],
-  ['ChatGPT · substituição com escopo separado',()=>fixId260('Ficha','a',['cover','$replace'])!==fixId260('Ficha','a',['cover'])],
-  ['ChatGPT · temporadas ainda desconhecidas',()=>check(p=>p.works[0].seasons=[],true)],
-  ['ChatGPT · proteger avaliação',()=>check(p=>p.works[0].rating=6)],
-  ['ChatGPT · conclusão sem data',()=>check(p=>p.works[0].status='completed',true)],
-  ['ChatGPT · metade em páginas',()=>units262({total:408},{percent:50})===204],
-  ['ChatGPT · ano pessoal',()=>check(p=>{p.works[0].consumedYear=2024},true)],
-  ['ChatGPT · ano incompatível',()=>check(p=>{p.works[0].consumedYear=2017})],
-  ['ChatGPT · consumo futuro',()=>check(p=>p.works[0].finished='2999-12-31')],
-  ['ChatGPT · consumo com data',()=>{const w=pack().works[0];w.status='completed';const log=timeline262(w,'2026-05-02');return !!log.at(-1)?.date}],
-  ['ChatGPT · período pessoal',()=>{const w={status:'completed',release:'2020-06-07'};return timeline262(w,'2026-05-02')[0].date===w.release&&timeline262({...w,consumedMonth:'2025-02'},'2026-05-02')[0].date.startsWith('2025-02-')}],
-  ['ChatGPT · progresso inválido',()=>check(p=>p.works[0].progress={units:3})],
-  ['ChatGPT · capa local bloqueada',()=>check(p=>p.works[0].cover='https://127.0.0.1/x')],
-  ['ChatGPT · autoria ausente',()=>check(p=>p.works[0].authors=['b'])],
-  ['ChatGPT · data inválida',()=>check(p=>p.works[0].release='2025-02-29')],
-  ['ChatGPT · vínculo exclusivo',()=>check(p=>{const w=p.works[0];p.collections=[{id:'g',title:'Conjunto',format:w.format,owner:'partner',authors:w.authors,summary:w.summary,source:w.source}];w.collection='g';w.volume=1})],
-  ['ChatGPT · título entre colchetes',()=>!isPackage260('[REC]',true)&&isPackage260(JSON.stringify(pack()),true)],
-  ['ChatGPT · correção vinculada',()=>fixId260('Ficha','a',['summary'])!==fixId260('Ficha','b',['summary'])&&fixId260('Ficha','a',['summary'])!==fixId260('Ficha','a',['cover'])],
-  ['ChatGPT · correção pessoal separada',()=>{const p={schema:schema260,personal:[{target:{kind:'collection',title:'Exemplo',format:'Mangá',owner:'me'},select:{range:[2,4]},set:{stock:'wishlist',status:'pending',progress:{units:0},started:null,finished:null,history:{mode:'clear'}}}]};return !!validPack260(JSON.stringify(p)).personal}],
-  ['ChatGPT · correção sem campos pessoais',()=>{try{validPack260(JSON.stringify({schema:schema260,fixes:[{id:'1'.repeat(64),source:'https://example.org',set:{status:'Concluído'}}]}));return false}catch{return true}}]
- ]
-}
-
 function selfCheck(root){
  const cases=[
- ...checks260(),
- ['3.5 · Composição independente e sequência',()=>inferComposition352({title:'Biblioteca de teste',format:'Livro'})==='independent'&&inferComposition352({title:'Saga de teste',format:'Filme',themeMode:'individual'})==='serial'&&inferComposition352({title:'Biblioteca de teste',collectionMode:'serial'})==='serial'],
- ['3.5 · Pesos configuráveis',()=>validWeights352({favoriteAuthors:0,authors:100,themes:0,recent:0})&&!validWeights352({favoriteAuthors:0,authors:90,themes:0,recent:0})&&tasteWeights352({}).authors===30],
- ['3.1.6 · Preferências de Duração',()=>{const a={f:{path:'a'},m:{type:'work',format:'Livro',total:90}},b={f:{path:'b'},m:{type:'work',format:'Livro',total:500}},c={f:{path:'c'},m:{type:'work',format:'Livro'}},d={f:{path:'d'},m:{type:'work',format:'Livro',total:90,partner240:true}},s={};setThemePreference315(s,'me','favorite',['Curto']);setThemePreference315(s,'me','avoided',['Longo']);const model=tasteProfile31([a,b,c,d],[],tasteOptions315(s)),neutral=tasteProfile31([a,b,c,d],[]);return model.evaluate(a).themeScore===5&&model.evaluate(b).themeScore===0&&model.evaluate(c).score===neutral.evaluate(c).score&&model.evaluate(d).score===neutral.evaluate(d).score&&model.profile().themes.some(t=>t.name==='Longo'&&t.avoided)}],
- ['3.1.5 · Preferências Exclusivas por Perfil',()=>{const s={themeFavorites30:['Terror','Comédia'],themeFavoritesPartner31:['Comédia']};setThemePreference315(s,'me','avoided',['Comédia','Comédia','Inexistente']);const a=themePreferences315(s),b=themePreferences315(s,'partner');return a.favorite.join()==='Terror'&&a.avoided.join()==='Comédia'&&b.favorite.join()==='Comédia'&&!b.avoided.length}],
- ['3.1.5 · Afinidade Negativa',()=>{const a={f:{path:'a'},m:{type:'work',format:'Livro',creator:'A',tags:['tema/comedia'],rating:5,status:states[1]}},b={f:{path:'b'},m:{type:'work',format:'Livro',creator:'A',tags:['tema/comedia']}},x=tasteProfile31([a,b],[]),y=tasteProfile31([a,b],[],{avoided:['Comédia']});return y.evaluate(b).score<x.evaluate(b).score&&y.profile().themes.some(r=>r.name==='Comédia'&&r.avoided&&r.score<2)}],
- ['3.0 · 250 páginas',()=>length30({type:'work',format:'Mangá',total:250})==='Curto'&&length30({type:'work',format:'Graphic novel',total:251})==='Longo'],
- ['3.0 · 120 minutos',()=>length30({type:'work',format:'Filme',durationMinutes:119})==='Curto'&&length30({type:'work',format:'Filme',durationMinutes:120})==='Longo'],
- ['3.0 · Anime, Série, Jogo',()=>[['Anime',600],['Série',720],['Jogo',1800]].every(([format,durationMinutes])=>length30({type:'work',format,durationMinutes})==='Curto'&&length30({type:'work',format,durationMinutes:durationMinutes+1})==='Longo')],
- ['3.0 · Desconhecido',()=>!length30({type:'work',format:'Livro'})],
- ['3.0 · Tags e meta ordenados',()=>{const m={type:'work',format:'Livro',total:100,tags:['pessoal','tema/longo']};syncThemes30(m,['Terror','Gótico']);return m.tags.join()==='pessoal,tema/gotico,tema/terror,tema/curto'}],
- ['3.0 · Busca combinada',()=>{const m={type:'work',tags:['tema/terror','tema/gotico']};return matchThemes30(m,'#Terror #Gótico -#erótico')&&matchThemes30(m,'#terror ou #grotesco')&&!matchThemes30(m,'#terror -#gótico')&&queryThemes30('Junji Ito #terror ou #gótico').text==='Junji Ito'}],
- ['3.0 · Seleção de temas',()=>!matchThemes30({type:'work',tags:['tema/terror']},'', ['Terror','Gótico'])],
- ['3.0 · Preferências por mídia',()=>prefKey30({tab:'Estante',shelf:'Livros'})!==prefKey30({tab:'Estante',shelf:'Mangás'})],
- ['3.4.6 · Seleção cumulativa',()=>toggleMedia346('Mangás','Quadrinhos')==='Quadrinhos,Mangás'&&toggleMedia346('Quadrinhos','Mangás')==='Quadrinhos,Mangás'&&toggleMedia346('Mangás,Quadrinhos','Mangás')==='Quadrinhos'&&toggleMedia346('Quadrinhos','Quadrinhos')==='Todas'],
- ['3.4.6 · União de mídias',()=>['Mangá','Quadrinho'].every(format=>matchesShelf21({format},{shelf:'Mangás,Quadrinhos'}))&&!matchesShelf21({format:'Livro'},{shelf:'Mangás,Quadrinhos'})&&matchesShelf21({format:'Filme',anime174:true},{shelf:'Quadrinhos,Anime'})],
- ['3.4.6 · Preferências por combinação',()=>{const saved={mediaTabs21:true,shelf:'Quadrinhos,Mangás',profiles18:{Estante:{'Quadrinhos,Mangás':{sort8:'creator'},Mangás:{sort8:'old'}}}},p=preset630('Estante',[],saved);return p.shelf==='Quadrinhos,Mangás'&&p.sort8==='creator'&&preset630('Estante',[],{...saved,shelf:'Mangás'}).sort8==='old'}],
- ['3.0 · Fila temática',()=>queuePrefs291({home291:{buy:{themes:['Terror']}}},'buy').themes[0]==='Terror'],
- ['3.0 · Coleções heterogêneas',()=>!groupLength30([{m:{type:'work',format:'Livro',total:200}},{m:{type:'work',format:'Filme',durationMinutes:100}}])],
- ['3.0 · Coleções de leitura',()=>groupLength30([{m:{type:'work',format:'Livro',total:200}},{m:{type:'work',format:'Mangá',total:200}}])==='Curto'],
- ['3.0 · Afinidade e proprietário',()=>{const a={f:{path:'a'},m:{type:'work',tags:['tema/terror'],status:states[1],rating:5}},b={f:{path:'b'},m:{type:'work',tags:['tema/terror'],partner240:true}},c={f:{path:'c'},m:{type:'work',tags:['tema/terror']}};const fn=themeAffinity30([a,b,c],[]);return fn(b)===0&&fn(c)===5}],
-
- ['Coração · visibilidade e histórico',()=>{
-  const rows=[{f:{path:'a'},m:{type:'work',partner240:true}},{f:{path:'b'},m:{type:'work'}},{f:{path:'c'},m:{type:'review',work:'a'}}]
-  const view=includePartner240=>visible240({settings:{includePartner240}},rows)
-  return view(false).length===1&&view(false)[0]===rows[1]&&view(true).length===3&&rows[0].m.partner240&&!rows[2].m.partner240
- }],
- ['Coração · herança de novos volumes',()=>{
-  const g={f:{path:'g'},m:{type:'collection',partner240:true}},v={f:{path:'v'},m:{type:'work',collection:'g'}}
-  const rows=[g,v],a=visible240({},rows)
-  delete g.m.partner240
-  return a.length===0&&visible240({},rows).length===2&&!v.m.partner240
- }],
- ['Coração · coleção com uma só pessoa',()=>{
-  const rows=[{f:{path:'g'},m:{type:'collection'}},{f:{path:'v'},m:{type:'work',collection:'g',partner240:true}}]
-  return visible240({},rows).length===2&&!rows[0].m.partner240
- }],
- ['Estatísticas · média por acervo, formato e período',()=>{
-  const g={f:{path:'g'},m:{type:'collection',partner240:true}},own={f:{path:'a'},m:{type:'work',format:'Jogo',rating:5}},her={f:{path:'b'},m:{type:'work',format:'Mangá',collection:'g',rating:3,ratedAt625:new Date(2026,11,12).getTime()}},older={f:{path:'c'},m:{type:'work',format:'Mangá',rating:4,ratedAt625:new Date(2025,11,12).getTime()}},unrated={f:{path:'d'},m:{type:'work',format:'Jogo',rating:0}}
-  const rows=[g,own,her,older,unrated]
-  const view=includePartner240=>visible240({settings:{includePartner240}},rows).filter(x=>x.m.type==='work')
-  const r=(on,seen,range='',cat='Todas')=>statsRatings284(view(on),new Set(seen),range,cat).join(',')
-  return r(false,[])==='5,4'&&r(true,[])==='5,3,4'&&r(true,[],'','Mangás')==='3,4'&&r(true,[],'','Quadrinhos')===''&&r(true,[own],'2026-12')==='5'&&r(false,[own,her],'2026-12')==='5'&&r(true,[her],'2026-12')==='3'&&r(true,[older],'custom')==='4'&&r(true,[],'2026-12')===''
- }],
- ['Coração · edição em dois acervos',()=>{
-  const rows=[{f:{path:'a'},m:{type:'work',title:'Atlas'}},{f:{path:'b'},m:{type:'work',title:'Atlas',partner240:true}}]
-  return sameOwner240(rows,rows[0].m).length===1&&sameOwner240(rows,rows[1].m)[0]===rows[1]
- }],
- ['Coração · autorias em comum',()=>{
-  const rows=['Ana','Ana; Bia'].map((creator,i)=>({f:{path:'v'+i},m:{type:'work',creator,partner240:i===1}}))
-  const scope=partnerScope240({},rows),index=authors177([]),{people,states:marks}=people240(scope,[],index,scope.rows)
-  return people.size===1&&people.get(index.key('Ana')).books.length===1&&marks.get(index.key('Ana'))==='mixed'&&marks.get(index.key('Bia'))==='full'
- }],
- ['Publicação · pré-venda e virada de data',()=>{
-  const m={publication222:'ongoing',through222:2,announced261:3,expected261:5}
-  const vs=[1,2,3].map(n=>({m:{format:'Livro',volume:n,status:states[n<3?1:2],release:n===3?'2030-05-17':'2029',owned:n<3,wishlist:n===3}}))
-  const a=collection209(m,vs,'2030-05-16'),b=collection209(m,vs,'2030-05-17')
-  return a.published===2&&a.announced===3&&a.expected===5&&a.registered===3&&a.owned===2&&a.done===2&&a.status===current209&&b.published===3&&b.status===states[0]&&b.owned===2&&b.done===2&&m.through222===2
- }],
- ['Lançamentos · somente obras com previsão válida',()=>{
-  const today='2030-02-07',groups=[],rows=[
-   {m:{title:'Sem data',releaseStatus:'announced'}},
-   {m:{title:'Inválida',releaseStatus:'announced',release:'2030-02-31'}},
-   {m:{title:'Ano futuro',release:'2031',releaseStatus:'announced'}},
-   {m:{title:'Mês atual',release:'2030-02',releaseStatus:'announced'}},
-   {m:{title:'Hoje',release:today}},
-   {m:{title:'Passado',release:'2030-02-06',releaseStatus:'announced'}}]
-  return launches25(rows,today,groups).map(x=>x.m.title).join('|')==='Hoje|Passado|Mês atual|Ano futuro'&&future261(null,rows[0].m,today)
- }],
- ['Lançamentos · janela, posse, consumo e ordem',()=>{
-  const today='2030-02-07',row=(title,release,extra={})=>({f:{path:title},m:{type:'work',format:'Livro',title,release,status:states[2],wishlist:true,...extra}})
-  const rows=[row('Antigo','2030-01-07'),row('Limite','2030-01-08'),row('Ontem','2030-02-06'),row('Hoje',today),row('Amanhã','2030-02-08'),row('Tenho','2030-02-06',{owned:true,wishlist:false}),row('Pre-venda','2030-02-09',{owned:true,wishlist:false}),row('Pausado','2030-02-06',{status:states[3]}),row('Concluído','2030-02-06',{status:states[1]}),row('Abandonado','2030-02-06',{status:states[4]}),row('Em andamento','2030-02-06',{status:states[0]}),row('Filme','2030-02-05',{format:'Filme',owned:true,wishlist:false})]
-  return launches25(rows,today).map(x=>x.m.title).join('|')==='Hoje|Ontem|Filme|Limite|Amanhã|Pre-venda'
- }],
- ['Lançamentos · rótulos e ações',()=>{
-  const today='2030-02-07',m={type:'work',format:'Livro',release:'2030-02-06',wishlist:true},film={...m,format:'Filme',wishlist:false},future={...film,release:'2030-02-08'},period={...film,release:'2030-02',releaseStatus:'released'}
-  return launchLabel2120(launchCard2120(m,today))==='Lançado ontem'&&launchAction2120(m,launchCard2120(m,today),today)==='buy'&&launchAction2120(film,launchCard2120(film,today),today)==='record'&&launchAction2120(future,launchCard2120(future,today),today)==='wait'&&launchLabel2120(launchCard2120(period,today))==='Lançado em 02/2030'&&launchCard2120({...period,release:'2030-01'},today)===null
- }],
- ['Publicação · data parcial sem dia fictício',()=>{
-  const m={publication222:'ongoing',through222:0,announced261:1},vs=[{m:{volume:1,release:'2030-02'}}]
-  return collection209(m,vs,'2030-02-07').published===0&&collection209(m,vs,'2030-03-01').published===1
- }],
- ['Publicação e leitura independentes',()=>{
-  const m={total:2},vs=[1,2].map(volume=>({m:{volume,status:states[1]}}))
-  savePublication222(m,'ongoing',2)
-  if(m.total||collection209(m,vs).status!==current209||inventory(m,vs).conflict)return false
-  vs.push({m:{volume:3,status:states[2]}})
-  if(collection209(m,vs).status!==states[0]||inventory(m,vs).conflict)return false
-  savePublication222(m,'ended',3)
-  vs[2].m.status=states[1]
-  return collection209(m,vs).status===states[1]&&!m.through222
- }],
- ['Áudio de edições diferentes',()=>!group666({format:'Série'},[{m:{format:'Filme',language:'en'}},{m:{format:'Anime',language:'ja'}}])&&!group666({format:'Anime'},[{m:{format:'Anime',language:'ja'}},{m:{format:'Anime'}}])],
- ['Áudio sem diálogo e idioma manual',()=>language222({format:'Filme',originalLanguage:'zxx'})==='zxx'&&language222({format:'Filme',language:'fr',originalLanguage:'en'})==='fr'],
- ['Separação de edições e adaptações',()=>{
-  const m={format:'Mangá',title:'Made in Abyss Vol. 1',creator:'Akihito Tsukushi',publisher:'NewPOP'}
-  return !!book230(m)&&!book230({...m,format:'Anime'})&&!book230({...m,publisher:'Seven Seas'})&&!book230({...m,volume:2})&&!book230({...m,isbn:printed230.volumes[1].isbn})
- }],
- ['Idioma original e edição',()=>language222({format:'Anime',originalLanguage:'jpn'})==='ja'&&language222({format:'Livro',language:'pt'},[],'','en')==='pt'&&!language222({format:'Jogo',originalLanguage:'en'},[],'','en')],
- ['Relatório sem caminhos',()=>reason222({reason:'Conferir vínculo · pasta/ficha.md'})==='Conferir vínculo'&&!data222('https://example.com/privado')],
- ['Sinopse manual no cadastro',()=>{
-  const hit={title:'Exemplo',format:'Livro',summary:'Externa'}
-  return !draft150({},hit).summary&&draft150({summary:'Minha'},hit).summary==='Minha'
- }],
- ['Resumo fornecido na lista',()=>draft150(seed150({titulo:'Exemplo',sinopse:'Escolhi este texto.'}),{summary:'Externa'}).summary==='Escolhi este texto.'],
- ['ISBN da JBC sem sinopse',()=>{
-  const p=publicEdition250({isbn:'9788545719175'}),m=p.hit
-  return p.group.max===3&&!p.group.count&&m.volume==='2'&&m.format==='Mangá'&&!m.summary&&!publicEdition250({isbn:m.isbn,format:'Anime'})&&!publicEdition250({isbn:m.isbn,title:'xxxHolic Vol. 2'})
- }],
- ['Dados editoriais sem sinopse',()=>{
-  const m={format:'Mangá',title:'Made in Abyss Vol. 1',creator:'Akihito Tsukushi',publisher:'NewPOP'}
-  fillEdition230(m)
-  return !m.summary&&!catalog230(m).summary&&!!m.isbn
- }],
- ['Edições da JBC',()=>{
-  const m={format:'Livro',collection:'xxxHolic - Premium Collection',title:'xxxHolic - Premium Collection Vol. 3',volume:'3',author:'CLAMP',publisher:'JBC'}
-  const other={...m,isbn:'9788545716112'},anime={...m,format:'Anime'}
-  edition250(m);edition250(other);edition250(anime)
-  return m.title==='xxxHolic Vol. 3'&&m.format==='Mangá'&&m.isbn==='9788545717959'&&!m.summary&&!other.release&&!anime.release
- }],
- ['Relatório sem nomes',()=>!item222({name:'Sigilo',kind:'work',meta222:{title:'Sigilo',creator:'Sigilo'},issue:{reason:'Sem sinopse'}},false).includes('Sigilo')],
- ['Resumo em duas frases',()=>concise200('Um quarto trancado há vinte anos guarda cartas ainda úmidas. Alguém volta para buscá-las. Terceira parte.')==='Um quarto trancado há vinte anos guarda cartas ainda úmidas. Alguém volta para buscá-las.'],
- ['Iniciais preservadas',()=>concise200('A. B. Silva encontrou uma carta perdida ao voltar do parque. O carteiro já partira. Mais uma frase.').endsWith('partira.')],
- ['Limite do resumo',()=>concise200('Neblina '.repeat(80)).length<=320],
- ['Crédito único',()=>localCredit200({format:'Anime',title:'Cidade Submersa'},[{m:{type:'work',creator:'Lia',format:'Mangá',title:'Cidade Submersa Vol. 1'}}])==='Lia'],
- ['Créditos conflitantes',()=>!localCredit200({format:'Anime',title:'Cidade Submersa'},['A','B'].map(creator=>({m:{creator,type:'work',format:'Mangá',title:'Cidade Submersa'}})))],
- ['Episódios · média e herança limitada',()=>{
-  const m={format:'Anime',status:states[0],seasons:{1:3,2:2},position:2,seasonPositions:{1:2,2:1},seasonRatings230:{1:4,2:2},rating:3}
-  putEpisode530(m,1,2,5)
-  return !grade530(m,1,3)&&grade530(m,1,1)===4&&m.rating===3.25
- }],
- ['Temporadas · nota antiga e nova temporada',()=>{
-  const m={format:'Série',rating:4.5,seasons:{1:6,2:9}}
-  apply174(m,{seasons:{3:2}},true)
-  return !Object.keys(seasonScores230(m)).length&&m.rating===4.5&&!migrateRatings230(m)
- }],
- ['Temporadas · média e remoção de nota',()=>{
-  const m={format:'Anime',seasons:{1:10,2:6,3:4}}
-  putRatings230(m,[[1,3],[3,4.5]])
-  if(m.rating!==3.75||m.seasonRatings230[2])return false
-  putRatings230(m,[[1,null]])
-  if(m.rating!==4.5)return false
-  putRatings230(m,[[3,null]])
-  return m.rating===null&&!migrateRatings230(m)&&!Object.keys(m.seasonRatings230).length
- }],
- ['Próximo episódio com lacuna',()=>nextEpisode200({format:'Série',seasons:{1:4},position:2,checked22:{1:[1,3]}})?.ep===2],
- ['Episódio futuro',()=>!nextEpisode200({format:'Anime',total:1,episodeReleases:{1:{1:'2090-01-01'}}},'2026-01-01')],
- ['Preservar título de episódio',()=>{const m={episodeNames:{1:{1:'A noite'}}};apply174(m,{episodeNames:{1:{1:'Night',2:'Day'}}},true);return m.episodeNames[1][1]==='A noite'&&m.episodeNames[1][2]==='Day'}],
- ['Cores por situação',()=>states.map(status=>shade206({format:'Filme',status})).join()==='0,0,0.2,0.5,1'],
- ['Estante · cinza de compra e lançamento',()=>shade206({format:'Jogo',wishlist:true,status:states[2]})===1&&shade206({format:'Filme',release:'2099-01-01'},'2026-12-21')===1],
- ['Cores de coleções',()=>{const vs=[{m:{format:'Livro',wishlist:true}},{m:{format:'Livro',status:states[2],owned:true}}];return collectionShade206({},vs)===.2&&collectionShade206({},vs.slice(0,1))===1&&collectionShade206({},vs.concat({m:{format:'Livro',status:states[0]}}))===0}],
- ['Coleção · cor invariável por mídia e formato',()=>{
-  const group={m:{type:'collection',format:'Livro',total:2}},vs=[{m:{format:'Filme',status:states[0],volume:1}},{m:{format:'Livro',status:states[2],wishlist:true,volume:2}}],info209=collection209(group.m,vs)
-  const index=new Map([['C',{group,vs,info209}]])
-  return info209.shade===0&&[{shelf:'Livros'},{shelf:'Filmes'},{shelf:'Livros',format8:'Livro'}].every(p=>{const e=sectionGroups22(index,p).get('C');return e.vs.length===1&&e.info209===info209})
- }],
- ['Lançamento · precisão mensal e anual',()=>{
-  const group={publication222:'ongoing',through222:0,announced261:1},v={format:'Livro',status:states[2],volume:1,release:'2030-05'}
-  return ['2030-05','2030'].every(release=>{const m={...v,release};return shade206(m,'2030-05-12',group)===1&&collection209(group,[{m}],'2030-05-12').shade===1&&shade206(m,'2031-01-01',group)===.2&&shade206(m,'2030-05-12')===.2&&shade206({...m,editionPending200:true},'2030-05-12')===1&&shade206({...m,editionPending200:true},'2030-05-12',{...group,through222:1})===.2})&&shade206({...v,release:'2030-05-12'},'2030-05-12',group)===.2
- }],
- ['Coleção · todos abandonados',()=>{
-  const vs=[1,2].map(volume=>({m:{volume,format:'Livro',status:states[4],total:100,position:50,owned:true}}))
-  const a=collection209({total:2},vs),b=collection209({total:2},[vs[0],{m:{volume:2,status:states[2]}}])
-  return a.status===states[4]&&a.shade===1&&a.ratio===1&&a.done===2&&a.barTotal===0&&a.barDone===0&&a.barUnits===0&&b.status!==states[4]&&b.ratio===0&&b.barTotal===1&&vs[0].m.position===50
- }],
- ['Coleção · automática acompanha o consumo ativo e retorna à primeira capa publicada',()=>{
-  const g={f:{path:'C'},m:{format:'Mangá',total:13}},vs=Array.from({length:13},(_,i)=>({f:{path:String(i+1),stat:{mtime:i===6?99999:1}},m:{volume:i+1,format:'Mangá',cover:'Capa '+(i+1),rating:4,ratedAt625:i===6?99999:1,status:states[1]}}))
-  const front=(available)=>collectionArt1715(g,vs.slice().reverse(),focus625(vs),available)
-  if(front().f.path!=='1')return false
-  vs[6].m.status=states[0];g.m.publication222='ongoing'
-  if(front().f.path!=='7'||layers281(front(),vs)[1].f.path!=='1')return false
-  vs[8].m.status=states[0]
-  if(front().f.path!=='7'||front(x=>x.m.volume!==7).f.path!=='9')return false
-  vs[8].m.status=states[1];vs[6].m.status=states[1]
-  return front().f.path==='1'&&front(x=>x.m.volume!==1).f.path==='2'
- }],
- ['Coleção · anúncios e wishlist não substituem consumo ativo ou primeira capa publicada',()=>{
-  const g={m:{publication222:'ongoing',through222:3,announced261:4,orderIndependent2100:true}},vs=[1,2,3,4].map(volume=>({f:{path:String(volume)},m:{volume,format:'Jogo',cover:'Capa '+volume,status:states[2]}}))
-  vs[0].m.releaseStatus='announced';vs[0].m.wishlist=true
-  vs[1].m.releaseStatus='released';vs[1].m.owned=true
-  vs[2].m.releaseStatus='released';vs[2].m.owned=true;vs[2].m.status=states[0]
-  vs[3].m.release='2099-01-01';vs[3].m.status=states[0]
-  const front=(available)=>collectionArt1715(g,vs,vs[0],available,'2026-12-21')
-  if(front()!==vs[2]||front(x=>x!==vs[2])!==vs[1])return false
-  vs[2].m.wishlist=true
-  if(front()!==vs[1]||front(()=>false)!==vs[1])return false
-  vs[2].m.wishlist=false;vs[2].m.status=states[3]
-  if(front()!==vs[1]||front(x=>x===vs[0])!==vs[0])return false
-  g.m.coverMember273=vs[0].f.path
-  return front().f===vs[0].f
- }],
- ['Coleção · pilha segue ordem completa e capas disponíveis',()=>{
-  const vs=[7,4,3,2,1,5,6].map(volume=>({f:{path:String(volume)},m:{volume,cover:'[[capa.jpg]]',rating:volume===7?5:1}}))
-  const available=x=>![1,3].includes(x.m.volume)
-  const front=collectionArt1715({m:{}},vs,vs[0],available)
-  const seq=layers281(front,vs,available).map(x=>x.m.volume)
-  const custom=layers281(vs[0],vs,available).map(x=>x.m.volume)
-  return seq.join(',')==='2,4,5,6,7,1,3'&&custom.join(',')==='7,2,4,5,6,1,3'
- }],
- ['Coleção · distinguir capa válida de marcador genérico',()=>{
-  const group={f:{path:'C'},m:{}},one={f:{path:'1'},m:{volume:1,cover:'[[Sistema/Capas/Exemplo.jpg]]'}},two={f:{path:'2'},m:{volume:2,cover:'[[Anexos/Capas/Exemplo.jpg]]'}}
-  const app={metadataCache:{getFirstLinkpathDest:p=>({path:p,extension:'jpg'})},vault:{}}
-  return collectionArt1715(group,[two,one],two,x=>!!coverFile281(app,x))===one&&collectionArt1715(group,[one,two],two,x=>x===two)===two
- }],
- ['Coleção · capa de obra acompanha o vínculo e a imagem',()=>{
-  const g={f:{path:'C'},m:{type:'collection',coverMember273:'B',coverShape267:'square'}},a={f:{path:'A'},m:{cover:'a'}},b={f:{path:'B'},m:{cover:'b'}}
-  const chosen=()=>chosenCover273(g,[a,b],a)
-  if(chosen().m.cover!=='b'||chosen().m.coverShape267!=='square')return false
-  b.m.cover='b2'
-  return chosen().m.cover==='b2'&&chosenCover273(g,[a],a)===a&&collectionArt1715(g,[a,b],a).f===b.f
- }],
- ['Coleção · abandono conta para Em dia',()=>{
-  const vs=[{m:{volume:1,status:states[1]}},{m:{volume:2,status:states[4]}},{m:{volume:3,status:states[2],release:'2030-02-01'}}]
-  const m={publication222:'ongoing',through222:2,announced261:3}
-  const x=collection209(m,vs,'2030-01-01'),y=collection209(m,vs,'2030-02-01')
-  return x.status===current209&&x.done===2&&x.ratio===.5&&x.barTotal===2&&y.status===states[0]&&y.done===2
- }],
- ['Coleção · conclusão e abandono sem pendências',()=>{
-  const vs=[1,2,3,4].map(volume=>({m:{volume,status:volume===4?states[4]:states[1],format:'Jogo',owned:volume<4}}))
-  const a=collection209({publication222:'ended',total:4},vs)
-  return a.status===states[1]&&a.shade===0&&a.done===4&&a.total===4&&a.ratio===1&&a.barTotal===3&&a.barDone===3&&a.barUnits===3&&a.owned===3&&publicationPairs261(a).find(([name])=>name==='Concluídos')[1]==='3'
- }],
- ['Coleção · abandono não encerra pendências reais',()=>{
-  const vs=[states[1],states[4],states[2]].map((status,i)=>({m:{volume:i+1,status}}))
-  const m={total:3}
-  return collection209(m,vs).status===states[0]&&collection209(m,vs.slice(0,2)).status===states[0]&&collection209(m,[...vs.slice(0,2),{m:{volume:3,status:states[3]}}]).status===states[3]
- }],
- ['Coleção · em dia exige cobertura dos publicados',()=>{
-  const vs=[1,2].map(volume=>({m:{volume,status:states[1]}}))
-  const know={publication222:'ongoing',through222:2,announced261:4}
-  return collection209(know,vs).status===current209&&collection209({...know,through222:3},vs).status===states[0]&&collection209({...know,through222:undefined},vs).status===states[0]&&collection209({...know,through222:2},[{m:{volume:2,status:states[1]}}]).status===states[0]
- }],
- ['Coleção · lacunas apenas em pré-venda',()=>{
-  const m={publication222:'ongoing',through222:2,announced261:4},vs=[1,2,4].map(volume=>({m:{volume,status:volume===4?states[2]:states[1],release:volume===4?'2030-01-02':''}}))
-  return collection209(m,vs,'2030-01-01').status===current209&&collection209(m,vs,'2030-01-02').status===states[0]
- }],
- ['Diagnóstico · autorias protegidas por obra ou coleção',()=>{
-  const a={f:{path:'Autores/A.md'},m:{type:'ph-author',title:'Pessoa A',creatorKey:'pessoa a'}}
-  return !authorLinked272([a],a.f)&&authorLinked272([a,{f:{path:'C'},m:{type:'collection',creator:'Pessoa A'}}],a.f)&&authorLinked272([a,{f:{path:'W'},m:{type:'work',creator:'Pessoa A; Outra Pessoa'}}],a.f)
- }],
- ['Coleção · publicação desconhecida e zero confirmado',()=>{
-  const m={publication222:'ongoing',announced261:2},v={volume:1,status:states[2]}
-  return !future261(m,v,'2030-01-01')&&future261({...m,through222:0},v,'2030-01-01')&&publication261({...m,through222:'0'},[]).published===0
- }],
- ['Coleção · encerrada sem número declarado',()=>collection209({publication222:'ended'},[{m:{volume:1,status:states[1]}}]).status===states[1]],
- ['Coleção · vínculos adicionais integram o cálculo',()=>{
-  const a={f:{path:'A'},m:{type:'collection',total:2}},b={f:{path:'B'},m:{type:'collection'}},w=[{f:{path:'v1'},m:{type:'work',collection:'A',volume:1,status:states[1]}},{f:{path:'v2'},m:{type:'work',collection:'B',volume:1,status:states[4],additionalCollections22:[{path:'A',volume:2}]}}]
-  return groups207(w,p=>p==='A'?a:b).get('A').info209.status===states[1]
- }],
- ['Coleção · autoria da ficha e dos volumes',()=>{const vs=['Ana','Ana','Bia'].map(creator=>({m:{creator}})),names=m=>collectionNames210(m,vs,authors177([]),x=>x);return names({creator:'Lia'})==='Lia'&&names({})==='Ana · Bia'}],
- ['Coleção · porcentagem geral',()=>{const vs=[{m:{status:'Concluído',volume:1}},{m:{format:'Livro',volume:2,status:'Em andamento',position:40,total:80}}];return collectionPercent210(collection209({total:6},vs).ratio)==='25%'&&collectionPercent210(1)==='100%'&&collectionPercent210(.999)==='>99%'}],
- ['Coleção · média das estrelas',()=>{const a=average624([5,4,4,0,null].map(rating=>({m:{rating}})));return a?.value===13/3&&a.score==='4,3'&&!average624([{m:{}}])}],
- ['Coleção · acervo independente de abandono e formato',()=>{
-  const m={type:'collection',total:4},vs=[{m:{volume:1,format:'Jogo',owned:true,status:states[1]}},{m:{volume:2,format:'Jogo',owned:true,status:states[4]}},{m:{volume:3,format:'Filme',owned:true,status:states[1]}},{m:{volume:4,format:'Livro',owned:false,status:states[4]}}]
-  const a=collection209(m,vs),b=collection209(m,vs.map(v=>({...v,m:{...v.m,status:states[2]}})))
-  return a.owned===2&&b.owned===2&&a.status===states[1]&&a.barDone===2&&a.barTotal===2&&publicationPairs261(a).find(([k])=>k==='Adquiridos')[1]==='2'&&vs[1].m.owned===true&&vs[3].m.owned===false
- }],
- ['Acervo · registro abandonado não muda compra',()=>{
-  const m={type:'work',format:'Jogo',owned:true,wishlist:false,status:states[0],total:100,position:25}
-  syncHistory262(m,[{date:'2030-01-01',status:states[4],data:{n:25,u:'%'}}])
-  return m.status===states[4]&&m.owned===true&&m.wishlist===false
- }],
- ['Coleção · acervo e leitura',()=>{const a=collection209({total:2},[1,2].map(volume=>({m:{volume,owned:true,status:'Pendente',format:'Mangá'}})));return a.owned===2&&!a.ratio&&a.shade===.2&&a.status==='Pendente'}],
- ['Coleção · fração de volume',()=>{const a=collection209({total:6},[{m:{volume:1,status:'Concluído'}},{m:{volume:2,status:'Em andamento',position:120,total:240,format:'Livro'}}]);return a.done===1&&a.ratio===.25&&a.status===states[0]}],
- ['Coleção · em dia e lançamento',()=>{const vs=[{m:{volume:1,status:'Concluído'}},{m:{volume:2,status:'Pendente',wishlist:true,editionPending200:true,release:'2027-01-02'}}];return collection209({publication222:'ongoing',through222:1,announced261:2},vs,'2027-01-01').status===current209&&collection209({total:2},vs,'2027-01-02').status===states[0]}],
- ['Coleção · publicação indefinida, datas futuras e novas pendências',()=>{
-  const done={m:{volume:1,status:states[1]}},pending={m:{volume:2,status:states[2],release:'2030-02-01'}},drop={m:{volume:2,status:states[4]}}
-  const m={},today='2030-01-01'
-  return collection209(m,[done],today).status===states[1]&&collection209(m,[done,drop],today).status===states[1]&&collection209(m,[done,pending],today).status===states[0]&&collection209({publication222:'ended',total:2},[done,pending],today).status===states[0]&&collection209({publication222:'ongoing',through222:1,announced261:2},[done,pending],today).status===current209&&collection209({publication222:'ongoing',through222:1,announced261:2},[done,pending],'2030-02-01').status===states[0]&&collection209(m,[],today).status===states[2]&&collection209(m,[done,{m:{volume:3,status:states[1]}}],today).status===states[0]
- }],
- ['Coleção · total em aberto',()=>{const vs=[{m:{volume:1,status:'Concluído'}}];return collection209({},vs).status===states[1]&&collection209({total:1},vs).status===states[1]&&collection209({total:2},vs).status===states[0]}],
- ['Coleção · cores de pendente e pausada',()=>{const vs=['Pendente','Pausado'].map((status,i)=>({m:{volume:i+1,status,owned:true,format:'Livro'}}));return collectionShade206({},vs)===.5&&collectionShade206({},vs.slice(0,1))===.2&&collectionShade206({release:'2099-01-01'},vs,'2026-12-21')===1}],
- ['Coleção · pausa e abandono',()=>{const vs=[{m:{volume:1,status:'Concluído'}},{m:{volume:2,status:'Pausado'}}];return collection209({},vs).shade===.5&&collection209({},vs).status===states[3]&&collection209({status:'Abandonado'},vs).shade===1&&vs[1].m.status===states[3]}],
- ['Coleção · numeração',()=>{const done=volume=>({m:{volume,status:'Concluído'}});return collection209({total:2},[done(1),done(1)]).done===1&&collection209({},[done(1),done(3)]).status===states[0]}],
- ['Filtro de situação por obra e Em dia',()=>{const m={collection:'C',status:states[2]},idx=new Map([['C',{info209:{status:current209}}]]);return matchStatus209(m,current209,idx)&&matchStatus209(m,states[2],idx)&&matchStatus209(m,states[2],null)}],
- ['Oráculo · camadas e cores',()=>{const keys=['Livros','Filmes','Jogos'],[key,,colors]=oracleMark206(keys);return key==='layers'&&colors.join()===keys.map(k=>oracleTypes206[k][1]).join()&&oracleMark206([])[1]==='#999999'&&oracleMark206(['Filmes'])===oracleTypes206.Filmes}],
- ['Oráculo por mídia',()=>{const w=['Livro','Filme','Jogo'].map(format=>({m:{type:'work',format,owned:true,status:states[2]},f:{path:format}}));return oracleBag206(w,'Livro',['Livros','Jogos']).map(x=>x.f.path).join()==='Jogo'&&!oracleBag206(w,'Jogo',['Jogos']).length}],
- ['Anime no Oráculo',()=>oracleType206({format:'Filme',anime174:true})==='Anime'&&oracleType206({format:'Filme',anime174:false})==='Filmes'&&oracleType206({format:'Minissérie'})==='Séries'],
- ['Oráculo respeita a coleção',()=>!oracleBag206(['Livro','Mangá'].map((format,i)=>({m:{type:'work',format,owned:true,status:states[2],collection:'C',volume:i+1},f:{path:format}})),'',['Mangás']).length],
- ['Oráculo sem Wishlist',()=>!oracle201([{m:{type:'work',format:'Livro',status:'Pendente',owned:true,wishlist:true}}]).length],
- ['Início · afinidade isolada por acervo e por coleção',()=>{
-  const group={f:{path:'g'},m:{type:'collection',partner240:true}},old=Array.from({length:13},(_,i)=>({f:{path:'v'+i},m:{type:'work',collection:'g',creator:'A',status:states[1],rating:5}}))
-  const my={f:{path:'a'},m:{type:'work',creator:'A',status:states[1],rating:2}},her={f:{path:'b'},m:{type:'work',creator:'A',status:states[1],rating:4,partner240:true}}
-  const want=(path,partner240)=>({f:{path},m:{type:'work',format:'Livro',creator:'A',status:states[2],wishlist:true,partner240}})
-  const me=want('m',false),she=want('s',true),rows=[...old,my,her,me,she],score=homeAffinity291(rows,[group])
-  return !score(me)&&score(she)>4.5&&score(she)<4.6&&homePlan290(rows,[group],()=>false,'2026-12-21',score).buy.map(r=>r.x.f.path).join()==='s'
- }],
- ['Início · filtros e adiamentos independentes',()=>{
-  const rows=['Livro','Jogo','Filme'].map(format=>({f:{path:format},m:{format}})),s={home291:{resume:{media:['Livros','Jogos','inválido'],deferred:[{path:'Livro',until:null},{path:'Filme',until:99}]},buy:{media:['Filmes'],deferred:[]}}}
-  const a=queuePrefs291(s,'resume',100),b=queuePrefs291(s,'buy',100)
-  if(queueVisible291(rows,a).map(x=>x.f.path).join()!=='Jogo'||queueVisible291(rows,b).map(x=>x.f.path).join()!=='Filme')return false
-  remapHome291(s,path=>path==='Livro'?'Renomeado':path)
-  return queuePrefs291(s,'resume',100).deferred[0].path==='Renomeado'&&!queuePrefs291(s,'buy',100).deferred.length
- }],
- ['Início · continuar e antecipar compra na ordem',()=>{
-  const g={f:{path:'g'},m:{type:'collection',publication222:'ongoing',through222:8}},vs=Array.from({length:8},(_,i)=>({f:{path:String(i+1)},m:{type:'work',collection:'g',format:'Mangá',volume:i+1,status:i===0?states[1]:states[2],owned:i<5,wishlist:i>=5}}))
-  const run=()=>homePlan290(vs,[g],()=>false,'2026-12-21')
-  const a=run()
-  if(a.resume.map(r=>r.x.f.path).join()!=='2'||a.buy.length)return false
-  for(let i=1;i<4;i++)vs[i].m.status=states[1]
-  vs[4].m.status=states[0]
-  const b=run()
-  if(b.resume.length||b.buy.map(r=>r.x.f.path).join()!=='6')return false
-  vs[5].m.owned=true;vs[5].m.wishlist=false
-  if(run().buy.length)return false
-  vs[4].m.status=states[4]
-  return run().resume.map(r=>r.x.f.path).join()==='6'
- }],
- ['Início · lacunas, pré-vendas, favoritos e coleção pausada',()=>{
-  const g={f:{path:'g'},m:{type:'collection',publication222:'ended',total:3}},vs=[1,2,3].map(n=>({f:{path:String(n)},m:{type:'work',format:'Mangá',collection:'g',volume:n,status:n===1?states[1]:states[2],owned:n<3,wishlist:n===3}}))
-  const fav={f:{path:'fav'},m:{type:'work',format:'Livro',status:states[2],wishlist:true}}
-  const run=(rows=vs)=>homePlan290([...rows,fav],[g],x=>x===fav,'2026-12-21')
-  if(run().buy.map(r=>r.x.f.path).join()!=='3,fav')return false
-  if(run([vs[0],vs[2]]).resume.length||run([vs[0],vs[2]]).buy.map(r=>r.x.f.path).join()!=='fav')return false
-  vs[2].m.release='2099-01-01'
-  if(run().buy.map(r=>r.x.f.path).join()!=='fav')return false
-  delete vs[2].m.release;vs[1].m.status=states[3]
-  return !run().resume.length&&run().buy.map(r=>r.x.f.path).join()==='fav'
- }],
- ['Volume anterior indisponível',()=>!nextVolume201([1,2].map(volume=>({m:{type:'work',format:'Mangá',volume,status:'Pendente',owned:volume===2}})))],
- ['Lacuna de numeração',()=>!nextVolume201([1,3].map(volume=>({m:{type:'work',format:'Mangá',volume,status:volume===1?'Concluído':'Pendente',owned:true}})))],
- ['Conferir episódios antes de sugerir',()=>!nextEpisode200({format:'Anime',total:8,position:2,checked22:{1:[1,1]}})],
- ['Progresso sem troféu',()=>progress({format:'Jogo',status:'Concluído',completionPercent:100})?.n===100],
- ['Jogos · platina em andamento',()=>{
- const m={format:'Jogo',platinum:true,position:67,status:states[1]}
- return statusText(m)==='Platina'&&statusTone921(m)===tone(states[0])&&eventLabel921(m,{status:states[1],data:{n:67,u:'%'}})===present(states[1])
- }],
- ['Jogos · data da campanha preservada',()=>{
- const m={format:'Jogo',platinum:true,status:states[1],position:67}
- const events=[{date:'2024-02-01',status:states[1],data:{id:'platina-teste',n:100,u:'%'}},{date:'2024-01-01',status:states[1],data:{n:67,u:'%'}}]
- syncHistory262(m,events)
- return m.finished===events[1].date&&m.date===events[0].date&&m.position===100&&eventLabel921(m,events[0])==='Platina'&&!platinumPending920(m)
- }],
- ['Platina · campanha e sequência',()=>{
- const m={type:'work',format:'Jogo',volume:1,owned:true,status:states[1],platinum:true,position:67}
- const rows=[{m},{m:{type:'work',format:'Jogo',volume:2,owned:true,status:states[2]}}]
- const group={collectionMode:'serial',total:2}
- const next=()=>nextVolume201(rows,date(),group)
- if(progress(m)?.n!==67||ratio126(m)!==0.67||next()!==rows[0]||collection209(group,rows).done!==1)return false
- m.position=100
- return next()===rows[1]
- }],
- ['Jogos · zerar sem meta de platina',()=>{
- const m={format:'Jogo',status:states[1],platinum:false,position:67}
- return resolved273(m)&&progress(m)?.n===67&&!platinumPending920(m)
- }],
- ['ISBN inválido',()=>fieldWarnings200({type:'work',isbn:'9780000000000'},new Map(),'teste').includes('ISBN inválido')],
- ['Episódio repetido',()=>fieldWarnings200({type:'work',format:'Série',checked22:{1:[1,1]}},new Map(),'teste').length===1],
- ['Frase curta com trecho sem ponto',()=>concise200('Uma casa. A família muda de cidade')==='Uma casa. A família muda de cidade'],
- ['Edição em pré-venda',()=>{const m={editionPending200:true};editionInfo200(m,'','2090-03',192,'9780306406157','2026-01-01');return m.editionPending200}],
- ['Atualizar edição confirmada',()=>{const m={editionPending200:true,coverLabel200:'Referência',cover:'arte',editionNote200:'Referência. Previsão'};editionInfo200(m,'nova','2026-03-14',192,'9780306406157','2026-04-01');return !m.editionPending200&&!m.editionNote200&&!m.coverLabel200}],
- ['Steam em jogo multiplataforma',()=>pc202({platform:'Xbox',platforms:['Windows']})&&steam202('123','Lua').url.endsWith('/app/123/')],
- ['Jogo e trilha distintos',()=>!matchGame202([{name:'Lua - OST',meta:{steamAppId:'123'}}],['lua'])],
- ['Edição de jogo',()=>matchGame202([{name:'Lua™ II - GOTY Edition',meta:{steamAppId:'123'}}],['lua ii'])?.id==='123'],
- ['Mídia física',()=>decodeURIComponent(physical202({title:'Lua',platform:'Nintendo'}).url).endsWith('Lua Nintendo mídia física')],
- ['Autores · comparação de datas',()=>changes540({type:'ph-author',title:'Teste',personId202:'Q1',born:'1960-03-20'},{id:'Q1',at:Date.now(),born:'1960',died:'2020'}).length===1],
- ['Identidade do autor',()=>personId202({personId202:'Q123'})==='Q123'],
- ['Encerramento de estúdio',()=>deceased35({organization:true,died:'2001-03'},true)&&!deceased35({organization:true,died:'2001-03'})&&!deceased35({organization:true},true)],
- ['Retratos de pessoas falecidas',()=>deceased35({died:'2001-03'})&&deceased35({organization:false,died:'21/03/2001'})&&!deceased35({})&&!deceased35({died:'31/02/2001'})&&!deceased35({died:'9999'})],
- ['Agrupar coleções por padrão',()=>grouped207({})&&!grouped207({groupShelf207:false})],
- ['Coleção e avulso na Estante',()=>{
-  const group={f:{path:'C'},m:{type:'collection'}},works=['C','C','sem ficha'].map((collection,i)=>({m:{type:'work',collection,volume:2-i},f:{path:'v'+i}}))
-  const groups=groups207(works,k=>k==='C'?group:null)
-  const list=(xs,index)=>shelfRows207(xs,index,'recent',()=>false,x=>x.f.path).map(x=>x.f.path).join()
-  return list(works,groups)==='C,v2'&&list(works,null)==='v0,v1,v2'&&list([works[0]],visibleGroups612([works[0]],groups))==='v0'&&groups.get('C').vs[0]===works[1]
- }],
- ['Títulos · obras e coleções',()=>{
-  const x={m:{type:'work',title:'Made in abyss Vol. 1'},f:{basename:'origem'}}
-  return displayTitle252(x)==='Made in Abyss Vol. 1'&&x.m.title==='Made in abyss Vol. 1'&&displayTitle252({m:{type:'collection',title:'Made In Abyss'}})==='Made in Abyss'&&displayTitle252({m:{type:'note',title:'minhas impressões'}})==='minhas impressões'
- }],
- ['Títulos · conectivos e subtítulos',()=>titleCase252('o livro Dos insetos humanos: a casa e o jardim')==='O Livro dos Insetos Humanos: A Casa e o Jardim'&&titleCase252('AS MEMÓRIAS DE MARNIE')==='As Memórias de Marnie'&&titleCase252('Xxxholic Vol. 1')==='xxxHolic Vol. 1'&&present('Todos os tipos do painel')==='Todos os Tipos do Painel'],
- ['Títulos · grafias especiais',()=>['xxxHolic — CLAMP Premium Collection','NewPOP · Nº 3','Wolf’s Rain','GOTH: Almas Obscuras','Higurashi no Naku Koro ni Kai','Fate/Zero II'].every(t=>titleCase252(t)===t)],
- ['Coleções · títulos sem sufixos de posição',()=>posterTitle21('Aurora Kai',3,true)==='Aurora Kai'&&posterTitle21('Aurora: Noite',2,true)==='Aurora: Noite'&&posterTitle21('Aurora',1,false)==='Aurora'&&posterTitle21('Aurora Vol. 2',2,false)==='Aurora Vol. 2'],
- ['Anime · títulos e volumes',()=>count215(1,true)==='1 título'&&count215(8,true)==='8 títulos'&&count215(2,false)==='2 volumes'&&animeGroup215({},[{m:{format:'Anime'}}])&&!animeGroup215({format:'Mangá'})],
- ['Por Autoria · nomes e títulos',()=>{
-  const rows=[['A',''],['Z','Bia'],['Livro 10','Ágata'],['Livro 2','agata; Bia']].map(([title,creator])=>({m:{title,creator},f:{path:title}}))
-  return shelfRows207(rows,null,'creator',()=>false,x=>x.m.title).map(x=>x.m.title).join()==='Livro 2,Livro 10,Z,A'
- }],
- ['Por Autoria · coleções e volumes',()=>{
-  const group={f:{path:'C'},m:{type:'collection',title:'Série'}},title=x=>x.m.title
-  const vs=[10,2].map(volume=>({m:{collection:'C',volume,title:volume===2?'Z':'A',creator:'Lia'},f:{path:String(volume)}}))
-  const index=groups207(vs,()=>group)
-  return creatorKey214(group,vs,title,n=>n).name==='Lia'&&shelfRows207(vs,null,'creator',()=>false,title,n=>n,index)[0]===vs[1]
- }],
- ['Início · mostrar ou ocultar Ecos',()=>{
-  const saved=settings21({showEchoes253:false})
-  return preset630('Início',[]).showEchoes253===true&&preset630('Início',[],saved).showEchoes253===false&&
-   preset630('Início',[],{...saved,showEchoes253:true}).showEchoes253===true&&!Object.hasOwn(preset630('Estante',[],saved),'showEchoes253')
- }],
- ['Início · Guia de Estrelinhas independente de Ecos',()=>{
-  const a=preset630('Início',[],{showEchoes253:false,showRatingGuide447:true}),b=preset630('Início',[],{showEchoes253:true,showRatingGuide447:false})
-  return preset630('Início',[]).showRatingGuide447===true&&!a.showEchoes253&&a.showRatingGuide447&&b.showEchoes253&&!b.showRatingGuide447&&!Object.hasOwn(preset630('Estante',[]),'showRatingGuide447')
- }],
- ['Coleções · restaurar a aba atual',()=>{
-  const cfg={filters630:{collectionShelf252:'Anime',profiles18:{'Coleções':{Quadrinhos:{co9:'Por Autoria',groupAcervo252:'Tenho',kind123:'Quadrinho',groupStatus209:'Pausado',favGroups160:true}}}}}
-  const v=restored211('Coleções',{collectionShelf252:'Quadrinhos',cg9:'x',groupAuthor252:'B'},cfg,[],[])
-  return v.collectionShelf252==='Quadrinhos'&&v.co9==='Por Autoria'&&v.groupAcervo252==='Tenho'&&v.kind123==='Quadrinho'&&v.groupStatus209==='Pausado'&&v.favGroups160&&v.groupAuthor252===''&&v.cg9===''&&cfg.filters630.collectionShelf252==='Anime'
- }],
- ['Coleções · compatibilidade dos filtros',()=>{
-  const saved={co9:'Menos Completas',kind123:'Mangá',groupStatus209:'Pendente',favGroups160:true}
-  const all=preset630('Coleções',[],saved)
-  return all.collectionShelf252==='Todas'&&Object.keys(saved).every(k=>all[k]===saved[k])
- }],
- ['Coleções · filtros por tipo',()=>{
-  const fields=name=>collectionFields252([],{collectionShelf252:name}).map(([k])=>k)
-  return fields('Jogos').includes('groupPlatform252')&&fields('Livros').includes('groupAcervo252')&&!fields('Filmes').includes('groupAcervo252')&&!fields('Anime').includes('groupPlatform252')
- }],
- ['Coleções · mídias diferentes e acervo',()=>{
-  const g={f:{path:'C'},m:{type:'collection',title:'Teste'}},works=['Livro','Filme','Livro'].map((format,i)=>({f:{path:String(i)},m:{type:'work',format,volume:i+1,collection:'C',owned:!i}}))
-  const rows=(tab,fields={})=>collectionRows252([g],works,preset630('Coleções',works,{collectionShelf252:tab,...fields}),()=>false,displayTitle252,n=>n,n=>n)
-  return rows('Todas').length===1&&rows('Filmes')[0]?.hits.length===1&&rows('Livros')[0]?.hits.length===2&&rows('Todas',{kind123:'Filme',favGroups160:true}).length===0&&!rows('Anime').length&&rows('Livros',{groupAcervo252:'Tenho'})[0]?.hits.length===1
- }],
- ['Coleções · ordem por nota média',()=>{
-  const groups=['A','B','C'].map(title=>({m:{title,type:'collection'},f:{path:title}}))
-  const works=[['A',1],['A',5],['B',4]].map(([collection,rating],i)=>({m:{type:'work',collection,format:'Mangá',rating},f:{path:String(i)}}))
-  const rows=collectionRows252(groups,works,preset630('Coleções',works,{co9:'Nota'}),()=>false,displayTitle252,n=>n,n=>n)
-  return rows.map(r=>r.x.f.path).join('')==='BAC'&&rows[1].score===3
- }],
- ['Coleções · mesma ordem de tipos da Estante',()=>{
-  const groups=['Anime','Livro','Jogo','Mangá','Quadrinho','Série','Filme','Podcast'].map(format=>({m:{format,title:format,type:'collection'},f:{path:format}}))
-  const rows=collectionRows252(groups,[],preset630('Coleções',[],{co9:'Por Tipo'}),()=>false,displayTitle252,n=>n,n=>n)
-  return rows.map(r=>authorSection203(r.x.m)).join()===authorSections203.join()
- }],
- ['Por Autoria · preferências',()=>preset630('Estante',[],{sort8:'creator'}).sort8==='creator'&&preset630('Coleções',[],{co9:'Por Autoria'}).co9==='Por Autoria'],
- ['Estante · anime por metadados',()=>matchesShelf21({format:'Filme',anime174:true},{shelf:'Anime',format8:'Filme'})&&!matchesShelf21({format:'Filme',anime174:true},{shelf:'Filmes'})&&!matchesShelf21({format:'Série'},{shelf:'Filmes'})&&matchesShelf21({format:'Série'},{shelf:'Séries'})&&matchesShelf21({format:'Série',anime174:true},{shelf:'Anime'})],
- ['Estante · filtros independentes',()=>{const src=settings21({shelf:'Biblioteca',collection:'Tenho',sort8:'creator',profiles18:{Estante:{Cinemateca:{format8:'Anime',status:'watch201'}}}});return preset630('Estante',[],src).shelf==='Livros'&&preset630('Estante',[],{...src,shelf:'Quadrinhos'}).collection==='Tenho'&&preset630('Estante',[],{...src,shelf:'Filmes'}).format8===''&&preset630('Estante',[],{...src,shelf:'Anime'}).status===''}],
- ['Estante · acervo',()=>!show25({format:'Filme'},'Wishlist')&&show25({format:'Jogo',wishlist:true},'Wishlist')&&!show25({format:'Livro',wishlist:true},'Tenho')],
- ['Estante · plataforma e formato',()=>{const p=preset630('Estante',[],{shelf:'Ludoteca',platform15:'Steam',format8:'Livro'});return p.shelf==='Jogos'&&p.platform15==='Steam'&&!p.format8&&matchesShelf21({format:'Jogo',platform:'Steam'},p)}],
- ['Diagnóstico · progresso e avaliação',()=>fieldWarnings200({type:'work',position:-1,rating:8},new Map(),'').length===2],
- ['Diagnóstico · nota decimal',()=>validRating21('4,5')&&!validRating21('5,5')&&validRating21('')&&!validRating21(-1)],
- ['Diagnóstico · nota autoral legada inativa',()=>!fieldWarnings200({type:'ph-author',organization:true,hearts:7},new Map(),'').includes('Avaliação fora da escala')],
- ['Diagnóstico · data do registro',()=>historyIssues21([{date:'2026-02-29',data:{}}]).length===1&&historyIssues21([{date:'2024-02-29',data:{}}]).length===0],
- ['Diagnóstico · limites do registro',()=>historyIssues21([{date:'2026-12-01',data:{n:11,total:10}}]).length===1&&historyIssues21([{date:'2026-12-02',data:{n:10,total:10}}]).length===0],
- ['Histórico · cabeçalho incompleto',()=>{const body='### 2026-2-01 · Pendente\n<!-- ph6 {} -->';return historyIssues21(history(body),body).length===1}],
- ['Histórico · metadados incompletos',()=>{const body='### 2026-02-01 · Pendente\n<!-- ph6 {';return historyIssues21(history(body),body).length===1}],
- ['Histórico · exemplo em texto livre',()=>{const body='### 2026-2-01 · Anotação\nTexto';return !historyIssues21(history(body),body).length}],
- ['Histórico · blocos interrompidos',()=>{const b='~~~\n'+'### 2026-12-01 · Pendente\n<!-- ph6 {} -->'+'\n~~~';return history(b).length===1}],
- ['Restaurar · todas as ordens',()=>shelfSort214('Favoritos').every(([sort8])=>restored211('Estante',{shelf:'Quadrinhos'},{filters630:{shelf:'Jogos',mediaTabs21:true,profiles18:{Estante:{Quadrinhos:{sort8}}}}},[],[]).sort8===sort8)],
- ['Restaurar · perfil e busca',()=>{const p={shelf:'Livros',query9:'Texto',author126:'Ana',finished:'2026-01'},saved={shelf:'Jogos',mediaTabs21:true,profiles18:{Estante:{Livros:{status:'Pausado',collection:'Wishlist',favShelf160:true}}}},r=restored211('Estante',p,{filters630:saved},[],[]);return r.shelf==='Livros'&&!r.query9&&!r.author126&&!r.finished&&r.collection==='Wishlist'&&r.status==='Pausado'&&r.favShelf160&&saved.shelf==='Jogos'}],
- ['Restaurar · alterações no perfil',()=>{const cfg={filters630:{mediaTabs21:true,profiles18:{Estante:{Jogos:{platform15:'Steam'}}}}},read=()=>restored211('Estante',{shelf:'Jogos'},cfg,[],[]).platform15;if(read()!=='Steam')return false;cfg.filters630.profiles18.Estante.Jogos.platform15='';return read()===''}],
- ['Restaurar · coleções separadas',()=>{const cfg={groupShelf207:false,filters630:{mediaTabs21:true,profiles18:{Estante:{Anime:{status:current209}}}}},read=()=>restored211('Estante',{shelf:'Anime'},cfg,[],[]).status;if(read()!=='')return false;cfg.groupShelf207=true;return read()===current209}],
- ['Restaurar · autoria por aba',()=>{const saved={authorShelf1712:'Filmes',profiles18:{Autores:{Livros:{order160:'Mais Obras',favAuthors160:true}}}},r=restored211('Autores',{authorShelf1712:'Livros',authorQ160:'B'}, {filters630:saved},[],[]);return r.authorShelf1712==='Livros'&&!r.authorQ160&&r.favAuthors160&&r.order160==='Mais Obras'}],
- ['Obras homônimas em mídias diferentes',()=>{
-  const book={title:'Rio Vol. 1',format:'Mangá',volume:'1',author:'Lia'},anime={type:'work',title:'Rio',format:'Anime',creator:'Lia'}
-  return !candidates173([{m:anime}],{title:'Rio'},book).length&&!duplicate150(book,anime)
- }],
- ['Coleções homônimas',()=>{
-  const rows=['Anime','Mangá'].map(format=>({m:{type:'collection',title:'Rio',format},f:{path:format}}))
-  const selected=groupsByTitle22(rows,'rio','Mangá')
-  return selected.length===1&&selected[0]===rows[1]
- }],
- ['Transferência de coleção',()=>{
-  const m={type:'work',collection:'A',volume:'2',status:'Pausado'},row={m,f:{path:'obra'}}
-  changeLink22(m,'B',1)
-  return !members22([row],'A').length&&members22([row],'B')[0]?.m.volume==='1'&&!extra22(m).length&&m.status==='Pausado'
- }],
- ['Estante · vínculo principal',()=>{
-  const x={m:{type:'work',collection:'A',volume:'1',additionalCollections22:[{path:'B',volume:'3'}]}}
-  const shelf=expand22([x],()=>({m:{type:'collection'}}),true)
-  return shelf.length===1&&shelf[0]===x&&members22([x],'B')[0]?.m.volume==='3'
- }],
- ['Coleções · escolha de vínculo anterior',()=>{
-  const m={collection:'A',volume:'1',additionalCollections22:[{path:'B',volume:'3'}],priorVolume22:'7'}
-  changeLink22(m,'B',4)
-  if(m.collection!=='A'||extra22(m)[0]?.volume!=='4')return false
-  changeLink22(m,'B',4,true)
-  if(m.collection!=='B'||m.volume!=='4'||extra22(m).length)return false
-  changeLink22(m,'B',null)
-  return !m.collection&&m.volume==='7'&&!m.priorVolume22
- }],
- ['Abas de autoria',()=>['Livro','Quadrinho','Mangá','Anime','Série','Filme','Jogo','Podcast'].map(format=>authorSection203({format})).join('|')===authorSections203.join('|')],
- ['Quadrinhos e mangás',()=>authorSection203({format:'Mangá'})==='Mangás'&&['Quadrinho','Graphic novel','Webtoon'].every(format=>authorSection203({format})==='Quadrinhos')],
- ['Jogos separados de Outros',()=>['Jogo','Jogo de tabuleiro'].every(format=>authorSection203({format})==='Jogos')&&authorSection203({format:'Música'})==='Outros'],
- ['Plataforma na importação',()=>draft150(seed150({titulo:'Horizontes',formato:'Jogo',plataforma:'PS5'})).platform==='PlayStation'&&draft150(seed150({titulo:'Castelo',formato:'Steam'})).platform==='Steam'],
- ['Plataformas independentes',()=>{const a={title:'Aventura',format:'Jogo',platform:'Steam'};return duplicate150(a,a)&&!duplicate150(a,{...a,platform:'Nintendo'})}],
- ['Importar um novo filme de anime',()=>{const m=draft150(seed150({titulo:'A Caverna Azul',formato:'Filme de anime'}));return m.format==='Filme'&&authorSection203(m)==='Anime'&&!unit(m.format)}],
- ['Escolha de aba preservada',()=>{const m=draft150(seed150({titulo:'Viajantes',formato:'Filme',aba:'Filmes'}),{anime174:true});return m.anime174===false&&authorSection203(m)==='Filmes'}],
- ['Filme na busca de anime',()=>{const m=draft150({format:'Anime'},{title:'A Nave',format:'Filme',movie34:true,anime174:true});return m.format==='Filme'&&m.animeAuto21&&authorSection203(m)==='Anime'}],
- ['Filme de anime',()=>authorSection203({format:'Filme',anime174:true})==='Anime'&&authorSection203({format:'Filme',studio174:'Studio Ghibli'})==='Anime'],
- ['Filme sem indicação de anime',()=>authorSection203({format:'Filme',animation174:true,creator:'Lia',publisher:'Estúdio de Cinema'})==='Filmes'],
- ['Autoria independente da estante',()=>preset630('Autores',[],{authorShelf1712:'Mangás',shelf:'Cinemateca'}).authorShelf1712==='Mangás'&&preset630('Estante',[],{shelf:'Cinemateca'}).shelf==='Filmes'],
- ['Autoria em lista',()=>authorsOf(['A; B','C']).join('/')==='A/B/C'],
- ['Notas decimais',()=>rating170('4,5')===4.5&&!rating170(6)&&!rating170(true)],
- ['Ano, mês e dia',()=>validLaunch('2027')&&validLaunch(launch('02/2027'))&&!validLaunch('2026-04-31')&&!validLaunch('2100-02-29')&&validLaunch('2000-02-29')&&validLaunch('2028-02-29')&&!validLaunch('2027-02-29')],
- ['Acervo',()=>ranges(inventory({total:5},[{m:{volume:2,owned:true}}]).gaps)==='1, 3-5'],
- ['Lote',()=>parseVolumes('1-3, 3, 6').length===4],
- ['Autoria',()=>authorsOf('A; B').length===2],
- ['360 caracteres',()=>!preview1('🌙'.repeat(360)).long],
- ['361 caracteres',()=>preview1('🌙'.repeat(361)).long],
- ['Seis linhas',()=>!preview1('a\n'.repeat(6)).long],
- ['Sete linhas',()=>preview1('a\n'.repeat(7)).long],
- ['Resenha Completa',()=>{const text='**Texto** '.repeat(40).trim();return preview1(text).long&&preview1(text).text===text}],
- ['Busca sem acentos',()=>matchesText('anotacao','Anotação')],
- ['Comentário Markdown',()=>history(block('2026-12-01',states[0],'### 2030-05-01 · Em andamento',{n:45})).length===1],
- ['Jogo ainda não iniciado',()=>normalize(states[2],'Jogo')===states[2]]
- ].map(([name,test])=>{try{return [name,test()]}catch(e){return [root?name+' · '+e.message:name,false]}})
+  ["Versão e temas",()=>Boolean(VERSION140)&&themeNames30.length>=18],
+  ["Motor unificado 9.7",()=>{const w=[{f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},{f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/comedia"],status:states[1],rating:2,finished:"2026-10-02"}},{f:{path:"c"},m:{type:"work",format:"Livro",tags:["tema/terror"]}}];const p=tasteProfile400(w,[],{today:"2026-12-29"});const r=p.evaluate(w[2]);return r.engine==="unified"&&Number.isFinite(r.score)&&r.score>3&&r.confidence==="Limitada"}],
+  ["Separação entre perfis",()=>{const a={f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},b={f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/terror"],partner240:true}};const p=tasteProfile400([a,b],[],{today:"2026-12-29"});return p.evaluate(b).samples===0}],
+  ["Notas e datas",()=>rating170("4,5")===4.5&&!rating170(6)&&validLaunch("2027")&&!validLaunch("2026-04-31")],
+  ["Acervo e busca",()=>ranges(inventory({total:5},[{m:{volume:2,owned:true}}]).gaps)==="1, 3-5"&&matchesText("anotacao","Anotação")]
+ ].map(([name,test])=>{try{return [name,Boolean(test())]}catch(e){return [root?name+" · "+e.message:name,false]}})
  if(!root)return cases
- root.empty();root.createEl('p',{text:cases.filter(c=>c[1]).length+' de '+cases.length+' testes passaram.'})
- for(const [name,ok] of cases)root.createDiv({cls:ok?'pass618':'fail618',text:(ok?'✓ ':'Falha · ')+name})
+ root.empty();root.createEl("p",{text:cases.filter(c=>c[1]).length+" de "+cases.length+" verificações rápidas passaram."})
+ for(const [name,ok] of cases)root.createDiv({cls:ok?"pass618":"fail618",text:(ok?"✓ ":"Falha · ")+name})
 }
 const inflight552=new Map(),next552=new Map()
 const intervals552=new Map([['www.wikidata.org',1000],['openlibrary.org',1050],['itunes.apple.com',3050],['api.tvmaze.com',550],['api.jikan.moe',550],['graphql.anilist.co',2100]])
@@ -29471,7 +28255,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.7.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

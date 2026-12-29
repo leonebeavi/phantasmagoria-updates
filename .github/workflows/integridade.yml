@@ -6,10 +6,8 @@ on:
       - 'core/**'
       - 'version.json'
       - 'updates/**'
-      - 'tools/lib/versao.mjs'
-      - 'tools/verificar.mjs'
-      - 'tools/publicar-core.mjs'
-      - 'tools/testar-publicacao.mjs'
+      - 'sync/**'
+      - 'tools/**'
       - '.github/workflows/integridade.yml'
   workflow_dispatch:
 permissions:
@@ -28,11 +26,12 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /core/
-            /tools/lib/
-            /tools/verificar.mjs
-            /tools/publicar-core.mjs
-            /tools/testar-publicacao.mjs
+            /tools/
             /updates/
+            /sync/
             /version.json
       - run: node tools/verificar.mjs --completo
       - run: node tools/testar-publicacao.mjs
+      - run: node tools/testar-grupo.cjs afinidade sync estante jogos diario --sem-interface
+      - run: node tools/bench-afinidade.cjs core/main.js
+      - run: node tools/auditar-sync.cjs --revisao HEAD

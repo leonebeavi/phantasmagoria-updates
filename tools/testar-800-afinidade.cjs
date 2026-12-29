@@ -90,13 +90,15 @@ async function crosscheck(rows,settings){
  assert.equal(JSON.stringify(replay),JSON.stringify(out))
  replay.affinity_me.x.components.media=99
  assert.deepEqual(await derive800(corpus,settings,day),out)
+ // Compatibilidade retroativa: tasteMode400:'manual' legado é aceito em preferences800, mas o motor 9.7 permanece unificado e automático.
  const manual=await crosscheck(corpus,{...settings,tasteMode400:'manual'})
- const noStars=await derive800(corpus,{...settings,stars12:[],tasteMode400:'manual'},day)
+ const noStars=await derive800(corpus,{...settings,stars12:[]},day)
  assert.equal(noStars.affinity_me.x.components.favoriteAuthors,0)
- assert.ok(manual.affinity_me.x.components.favoriteAuthors>0)
- assert.deepEqual(noStars.affinity_partner,manual.affinity_partner)
- assert.equal(manual.affinity_me.x.engine,'manual')
- assert.notEqual(manual.affinity_me.x.score,out.affinity_me.x.score)
+ assert.ok(out.affinity_me.x.components.favoriteAuthors>0)
+ assert.deepEqual(noStars.affinity_partner,out.affinity_partner)
+ assert.equal(manual.affinity_me.x.engine,'unified')
+ assert.equal(manual.affinity_me.x.algorithm,'9.7')
+ assert.equal(manual.affinity_me.x.score,out.affinity_me.x.score)
  const changed=structuredClone(corpus)
  changed.find(x=>x.id==='s0').m.rating=5
  const again=await crosscheck(changed,settings)

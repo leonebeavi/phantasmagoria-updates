@@ -91,7 +91,7 @@ Em **Comprar** e **Curadoria**, a bolinha cinza **Sem Afinidade** seleciona LEGO
 
 ## Estatísticas
 
-Ao abrir Estatísticas, **Meu Perfil** vem selecionado. Com os dois perfis habilitados, a ordem é **Meu Perfil → Ambos → Perfil Dela**. Você pode alternar entre eles sem sair da tela.
+Ao abrir Estatísticas, **Meu Perfil** vem selecionado. Com os dois perfis habilitados, a ordem é **Meu Perfil → Ambos → Perfil Dela**. Você pode alternar entre eles sem sair da tela. A média e a distribuição das avaliações respeitam o perfil, a mídia e o período. **Tudo** inclui obras avaliadas mesmo sem histórico. Ao selecionar um período, a exibição considera as obras com atividade nele.
 
 ## Registro Rápido e ChatGPT
 
@@ -102,10 +102,6 @@ Para resolver pendências em conjunto, use [Copiar Pedido no Diagnóstico](IMPOR
 ## Situação das coleções
 
 Uma obra abandonada fica resolvida para a coleção e sai do cálculo da barra. O histórico individual permanece intacto. Se todas forem abandonadas ou houver abandono manual da coleção, ela permanece **Abandonada**. Para ficar **Em dia**, é preciso concluir as obras disponíveis e resolver as lacunas conhecidas. Pré-vendas e lançamentos futuros não impedem esse estado.
-
-## Estatísticas
-
-A média e a distribuição das avaliações respeitam o perfil, a mídia e o período. **Tudo** inclui obras avaliadas mesmo sem histórico. Ao selecionar um período, a exibição considera as obras com atividade nele.
 
 ## Capas e retratos
 

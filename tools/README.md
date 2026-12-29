@@ -26,29 +26,13 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
-## Testes históricos
+## Benchmark de afinidade (9.7)
 
-O número no nome identifica a origem do teste. Muitos continuam válidos. A lista do [seletor](testar-grupo.cjs) indica os recomendados para o núcleo atual. Não execute todos os arquivos por padrão de nome. Alguns exigem a interface, a estrutura de dados ou o manifesto da época.
+`node tools/bench-afinidade.cjs core/main.js` mede MAE, viés, AUC, Top 20%, Spearman, AUC de risco e ganho de tags em dados sintéticos (executado também na CI). Para validação retrospectiva local sobre `sync/` sem expor títulos privados, use `node tools/bench-afinidade.cjs core/main.js --sync`.
 
-- `testar-800-instalacao.cjs` compara o JavaScript e manifesto de origem com o JavaScript de destino de **um** pacote. Requer os arquivos dessas duas revisões e o pacote local.
-- `testar-800-regressao.cjs` espera a versão 8.2.2. Ele usa trechos das suítes 707, 611 e 460. As suítes de layout antigas também usam arquivos vizinhos.
-- O pedido unificado de imagens é coberto por `testar-822-diagnostico.cjs`. O modal separado da 8.2.0 foi descontinuado.
-- Para reproduzir uma nota de versão antiga, use apenas a revisão correspondente. A seleção atual dispensa essa consulta.
+## Testes históricos e limpeza (9.7)
 
-### Suítes cumulativas consolidadas
-
-Para `testar-NNN-regressao.cjs`, os números à direita conservam as verificações dos números à esquerda com a expectativa de versão da suíte posterior.
-
-| Anteriores | Mantida | Anteriores | Mantida |
-| --- | --- | --- | --- |
-| 410, 420 | 421 | 441, 442, 443 | 444 |
-| 4410 | 4411 | 4412, 4413, 450, 451 | 452 |
-| 453 | 454 | 455 | 456 |
-| 461, 462 | 463 | 504, 521 | 530 |
-| 550, 551 | 552 | 560 | 561 |
-| 563 | 564 | 570, 571, 574, 575, 580–584 | 588 |
-| 586 | 587 | 589 | 600 |
-| 612, 700–706 | 707 | | |
+A partir da 9.7.0, a pasta `tools/` mantém apenas as suítes ativas do [seletor](testar-grupo.cjs), `testar-publicacao.mjs`, `bench-afinidade.cjs` e os testes internos legados extraídos do núcleo em `selfcheck-legado.cjs`. Suítes anteriores fora do seletor foram removidas e permanecem acessíveis no histórico Git quando necessário.
 
 ## Publicação do painel
 

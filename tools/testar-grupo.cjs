@@ -33,6 +33,7 @@ const groups = new Map([
     '900-curadoria', '902-hover-preco', '903-curadoria', '904-raridade',
     '910-cobertura', '910-evidencias', '910-fila', '910-retomada',
     '915-curadoria', 'prazo-steam', 'destaques-diarios', 'destaques-painel', '917-conclusao', 'links', 'pesquisa-wishlist',
+    'evidencias-mensais', 'fila-mensal', 'rodada-mensal', 'diagnostico-mensal',
     'resumo-curadoria', '911-recomendado', 'barras', '931-inicio'
   ]],
   ['estante', [

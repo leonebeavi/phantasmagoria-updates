@@ -13,7 +13,7 @@ const isoTime=x=>typeof x==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{
 const local=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'})
 const dateSP=time=>local.format(new Date(time))
 const cycle=(kind,time)=>dateSP(time).slice(0,kind==='daily'?10:7)
-const ttl=kind=>kind==='daily'?36*hour:45*day
+const {currentRare,orderSeries}=require('./fila-910.cjs')
 const queuePath=kind=>'curation/queue-'+kind+'.json'
 const fileName=kind=>'curation/'+kind+'.json'
 const schema='phantasmagoria/queue/1'
@@ -88,12 +88,14 @@ function report(entries){
 }
 function makePlan({kind,items,revision,now,published,obs,state,legacy}){
   assert(['daily','rarity'].includes(kind)&&isoTime(now)&&codeRev(revision))
-  const time=Date.parse(now),period=cycle(kind,now),entries={},lookup=new Map()
+  const time=Date.parse(now),period=cycle(kind,now),entries={},lookup=new Map(),previous={}
   const fingerprint=kind==='daily'?dailyFingerprint:item=>digest([item.identity])
   assert(published.schema===(kind==='daily'?'phantasmagoria/curation/1':'phantasmagoria/rarity/1'))
   for(const p of profiles){
     const x=published.profiles[p]
-    assert(Array.isArray(x.rows)&&new Set(x.rows.map(r=>r.id)).size===x.rows.length&&x.checked<=x.eligible&&x.complete===(x.checked===x.eligible))
+    assert(Array.isArray(x.rows))
+    previous[p]=new Map(x.rows.map(r=>[r.id,r]))
+    assert(previous[p].size===x.rows.length&&x.checked<=x.eligible&&x.complete===(x.checked===x.eligible))
   }
   const outputHash=digest(kind==='daily'?[published,obs]:published)
   let imported, migration
@@ -123,10 +125,10 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
     if(prev?.at)assert(isoTime(prev.at)&&Date.parse(prev.at)<=time)
     const suppress=!!state&&(!prev||prev.suppress===true)
     if(!suppress)validIds.add(k)
-    const prior=published.profiles[item.profile].rows.find(row=>row.id===item.id)
+    const prior=previous[item.profile].get(item.id)
     const timed=kind==='daily'&&prev?.validUntil!==undefined
     const held=timed&&!suppress&&liveSteam(prior,prev,time,item)
-    const fresh=timed?held:prev?.at&&cycle(kind,prev.at)===period&&time-Date.parse(prev.at)<=ttl(kind)
+    const fresh=timed?held:prev?.at&&cycle(kind,prev.at)===period
     const last=prev?.status==='verified'?prev.at:prev?.last
     const e=entries[k]=fresh?{...prev,fp}:{fp,status:'pending',...(last?{last}:{}),...(prev?.at?{previousAttempt:prev.at}:prev?.previousAttempt?{previousAttempt:prev.previousAttempt}:{})}
     if(held&&cycle(kind,prev.at)!==period)e.result='steam'
@@ -137,8 +139,8 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
     // prioridade desses destaques até haver uma decisão para cada um.
     if(kind==='daily'&&validIds.has(k)&&(prior||prev?.recheck))e.recheck=true
     if(e.retryAt&&Date.parse(e.retryAt)>time)continue
-    const urgent=e.recheck||validIds.has(k)&&prior&&time-Date.parse(prior.checkedAt)<=ttl(kind)
-    const q={item,e,urgent:!!urgent}
+    const monthly=kind==='rarity'&&validIds.has(k)&&currentRare(prior,time)
+    const q={item,e,urgent:!!e.recheck||monthly,stamp:monthly?Date.parse(prior.checkedAt):Infinity}
     if(e.status==='pending')open.push(q)
     else carry.push(q)
   }
@@ -147,9 +149,14 @@ function makePlan({kind,items,revision,now,published,obs,state,legacy}){
     (a.e.last||'').localeCompare(b.e.last||'')||(a.e.previousAttempt||'').localeCompare(b.e.previousAttempt||'')||b.item.priority-a.item.priority||key(a.item).localeCompare(key(b.item)))
   carry.sort((a,b)=>Date.parse(a.e.at)-Date.parse(b.e.at)||b.item.priority-a.item.priority)
   // Conservar a primeira passagem à frente das retentativas, inclusive nas séries.
-  const {orderSeries}=require('./fila-910.cjs')
   orderSeries(open,x=>x.item)
   orderSeries(carry,x=>x.item)
+  if(kind==='rarity'){
+    // Na mensal o volume seguinte nunca passa à frente de um selo prestes
+    // a vencer. Sem veredito anterior ou sem histórico também têm prioridade.
+    const rank=q=>q.urgent?0:!q.e.last||q.e.previousAttempt!==q.e.last?1:2
+    open.sort((a,b)=>rank(a)-rank(b)||(a.urgent&&b.urgent?a.stamp-b.stamp:0))
+  }
   const queue={schema,kind,cycle:period,sourceRevision:revision,updatedAt:now,outputHash,...(migration?{migration}:{}),...(state?.managed?{managed:true}:{}),profiles:report(entries),entries}
   if(excludedGames.length)queue.excludedGames=excludedGames.sort()
   return {queue,lookup,validIds,published,obs,ready:[...open,...carry].map(x=>x.item)}
@@ -212,7 +219,7 @@ function apply(plan,decisions,refresh=false){
           ? liveSteam(row,entries[k],time,item)
           : (!item.media||require('./evidencias-910.cjs').allowed915(item,o.url))&&dateSP(o.checkedAt)===period&&time-Date.parse(o.checkedAt)<day)
         if(offers.length)rows[p].set(row.id,{...row,offers})
-      }else if(time-Date.parse(row.checkedAt)<=ttl(kind))rows[p].set(row.id,row)
+      }else if(currentRare(row,time))rows[p].set(row.id,row)
     }
     if(daily){
       obs.defaultChecks??={}
@@ -268,7 +275,8 @@ function apply(plan,decisions,refresh=false){
   if(refresh){
     assert(!batch.size&&profiles.every(p=>queue.profiles[p].complete),'Não fechar uma fila incompleta')
     const renewal=daily&&cycle('daily',published.generatedAt)!==period&&profiles.some(p=>queue.profiles[p].retainedSteam)
-    assert(renewal||profiles.some(p=>published.profiles[p].eligible!==queue.profiles[p].eligible),'Nenhuma mudança de elegibilidade')
+    const expired=!daily&&profiles.some(p=>rows[p].size!==published.profiles[p].rows.length)
+    assert(renewal||expired||profiles.some(p=>published.profiles[p].eligible!==queue.profiles[p].eligible),'Nenhuma mudança de elegibilidade')
   }
   if(completed||refresh){
     output={schema:published.schema,generatedAt:completed||(daily&&refresh&&profiles.some(p=>queue.profiles[p].retainedSteam))?now:published.generatedAt,sourceRevision,profiles:mapProfiles(p=>{
@@ -318,7 +326,7 @@ function reconcileLegacy(plan,text,prior,baseItems,now){
     output.generatedAt=now;output.sourceRevision=queue.sourceRevision
     output.profiles=mapProfiles(p=>{
       const {eligible,checked,complete}=next.profiles[p]
-      return {eligible,checked,complete,rows:[...rows[p].values()].filter(r=>plan.validIds.has(p+'/'+r.id)&&Date.parse(now)-Date.parse(r.checkedAt)<=ttl('rarity'))}
+      return {eligible,checked,complete,rows:[...rows[p].values()].filter(r=>plan.validIds.has(p+'/'+r.id)&&currentRare(r,now))}
     })
   }
   next.outputHash=digest(output)
@@ -365,8 +373,7 @@ async function loadPlan(dir,kind,revision,now,seedPath,matching,absorb=false){
     const t=Date.parse(now)
     plan.monthlyRare=new Set()
     for(const p of profiles)for(const row of rarity.profiles[p].rows){
-      const age=t-Date.parse(row.checkedAt)
-      if(age>=0&&age<45*day)plan.monthlyRare.add(p+'/'+row.id)
+      if(currentRare(row,t))plan.monthlyRare.add(p+'/'+row.id)
     }
   }
   if(absorb){
@@ -432,4 +439,4 @@ async function main(args){
   console.log(JSON.stringify({kind,cycle:queue.cycle,profiles:(files[queuePath(kind)]||queue).profiles,...(op==='plan'?{ready:ready.length}:{}),files:Object.keys(files)}))
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e.message.slice(0,250));process.exitCode=1})
-module.exports={activeDeal,liveSteam,dailyFingerprint,resolved,makePlan,apply,parseLegacy,verifySnapshot,reconcileLegacy,loadPlan,cycle,queuePath}
+module.exports={currentRare,activeDeal,liveSteam,dailyFingerprint,resolved,makePlan,apply,parseLegacy,verifySnapshot,reconcileLegacy,loadPlan,cycle,queuePath}

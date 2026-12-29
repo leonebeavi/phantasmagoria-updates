@@ -70,12 +70,32 @@ function matchEdition(item, url, domain) {
     check(code && (!known.length || known.includes(code)), 'ASIN ausente ou divergente')
   }
 }
+// Chaves privadas e locais ao lote. O motor só conserva a URL e o sinal.
+function monthlyProof(item, e, domain) {
+  const restricted = e.signal === 'restricted'
+  const keys = ['restriction', 'sellerKey', 'stockKey'].some(k => has(e, k))
+  check(!keys || restricted, 'identificação comercial fora da prova de escassez')
+  check(!e.specialPreorder || !['restricted', 'outOfPrint', 'discontinued'].includes(e.signal),
+    'pré-venda não caracteriza escassez ou descontinuação')
+  if (steamOnly(item)) check(domain === 'store.steampowered.com', 'verifique a edição digital na Steam')
+  // As filas atuais trazem media. Comprovantes antigos sem mídia continuam legíveis.
+  if (e.signal === 'normal' && item.media) check(e.retailStock, 'confirme a circulação regular em estoque')
+  if (!restricted || (!item.media && !keys)) return
+  check(['resaleOnly', 'limitedDistribution', 'importOnly'].includes(e.restriction),
+    'explique a restrição efetiva de circulação')
+  if (marketplace.has(domain) || has(e, 'sellerKey')) {
+    check(name(e.sellerKey) && /^v[1-9]\d*$/.test(e.sellerKey), 'identifique o vendedor com uma chave local')
+  }
+  if (has(e, 'stockKey')) {
+    check(name(e.stockKey) && /^e[1-9]\d*$/.test(e.stockKey), 'identifique o estoque com uma chave local')
+  }
+}
 function evidenceFor(item, d, daily) {
   check(list(d.evidence, 1, 64), 'faltam evidências individuais')
   const byURL = new Map()
   for (const e of d.evidence) {
     fields(e, ['url', 'signal', 'exact'], ['official', 'sellerVerified', 'retailStock', 'goodCondition', 'monitor', 'specialPreorder', 'standardPrice',
-      ...(daily ? ['steamEndsAt', 'steamEndDateBR', 'steamEndConfirmed'] : [])])
+      ...(daily ? ['steamEndsAt', 'steamEndDateBR', 'steamEndConfirmed'] : ['restriction', 'sellerKey', 'stockKey'])])
     const ext = daily && (item.defaults.includes(e.url) || d.defaultChecks?.some(c => c?.source === e.url && e.monitor === true))
     const domain = source(e.url, ext)
     if (!e.monitor) matchEdition(item, e.url, domain)
@@ -94,15 +114,31 @@ function evidenceFor(item, d, daily) {
       check(!e.specialPreorder && !e.goodCondition && !e.monitor, 'pré-venda, usado ou monitor não comprovam distribuição regular')
       if (marketplace.has(domain)) check(e.retailStock, 'anúncio isolado não comprova estoque regular de varejo')
     }
+    if (!daily) monthlyProof(item, e, domain)
     byURL.set(e.url, { ...e, domain })
   }
   return byURL
 }
-function scarcity(evidence, reason) {
+// O mesmo vendedor ou estoque pode reaparecer em outro domínio. Agrupe os
+// vínculos inclusive quando uma das páginas não foi escolhida para o selo.
+function commercialGroups(evidence, all) {
+  const groups = new Map()
+  for (const e of all) {
+    if (e.signal !== 'restricted') continue
+    const keys = [e.domain, e.sellerKey, e.stockKey].filter(Boolean)
+    const group = new Set(keys)
+    for (const k of keys) for (const id of groups.get(k) || []) group.add(id)
+    for (const id of group) groups.set(id, group)
+  }
+  return new Set(evidence.filter(e => e.signal === 'restricted').map(e => groups.get(e.domain))).size
+}
+function scarcity(evidence, reason, all = evidence) {
   check(!evidence.some(e => e.signal === 'normal' || e.monitor), 'circulação normal ou fonte indireta')
   const notices = evidence.filter(e => e.official && ['outOfPrint', 'discontinued'].includes(e.signal))
   if (reason === 'outOfPrint' || reason === 'discontinued') {
     check(notices.some(e => e.signal === reason), 'motivo sem declaração oficial correspondente')
+  } else if (reason) {
+    check(commercialGroups(evidence, all) >= 2, 'escassez sem duas origens comerciais independentes')
   } else {
     const groups = new Set(evidence.filter(e => e.signal === 'restricted').map(e => e.domain))
     check(notices.length || groups.size >= 2, 'restrição sem duas origens independentes')
@@ -122,7 +158,7 @@ function rarity(d, sources) {
     r.sources.every(url => sources.has(url)) && ['outOfPrint', 'limitedAvailability', 'discontinued', 'limitedEdition', 'importScarcity'].includes(r.reason),
   'linha de raridade inválida')
   check(!es.some(e => e.signal === 'normal'), 'circulação ampla contradiz raridade')
-  scarcity(r.sources.map(url => sources.get(url)), r.reason)
+  scarcity(r.sources.map(url => sources.get(url)), r.reason, es)
 }
 function daily(item, d, sources, at) {
   const fresh = s => time(s) <= at && day(s) === day(at)

@@ -141,6 +141,13 @@ function exceptional(row) {
   }
   return groups.size>=3
 }
+// O prazo pertence à edição, nunca à geração do lote ou ao início do mês.
+function currentRare(row,now){
+  const checked=row?.checkedAt
+  if(typeof checked!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(checked))return false
+  const at=Date.parse(checked),age=(typeof now==='string'?Date.parse(now):now)-at
+  return age>=0&&age<45*86400000&&new Date(at).toISOString()===checked.replace(/(\d\d:\d\d:\d\d)Z$/,'$1.000Z')
+}
 function orderSeries(rows,get=x=>x){
   const groups=new Map()
   rows.forEach((row,i)=>{
@@ -179,10 +186,7 @@ async function buildQueue(read,options={}) {
   for(const profile of profiles) {
     const person=people[profile],scores=profile==='me'?a:b
     const groups=collectionInfo(profile,person,works,collections)
-    const rare=new Map((options.rarity?.profiles?.[profile]?.rows||[]).filter(x=>{
-      const age=now-Date.parse(x.checkedAt)
-      return age>=0&&age<45*86400000
-    }).map(x=>[x.id,x]))
+    const rare=new Map((options.rarity?.profiles?.[profile]?.rows||[]).filter(x=>currentRare(x,now)).map(x=>[x.id,x]))
     for(const id of eligible[profile]) {
       const w=works.get(id),x=person.get(id),e=editions.get(id)
       check(w?.owner===profile&&typeof w.title==='string'&&w.title.trim()&&typeof w.format==='string'&&w.format.trim(),'sync/works (vínculo do perfil)')
@@ -217,4 +221,4 @@ async function buildQueue(read,options={}) {
   }
   return orderSeries(queue.sort((x,y)=>y.priority-x.priority||x.profile.localeCompare(y.profile)||x.id.localeCompare(y.id)))
 }
-module.exports={buildQueue,orderSeries}
+module.exports={buildQueue,orderSeries,currentRare}

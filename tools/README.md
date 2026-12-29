@@ -15,7 +15,7 @@ node tools/testar-grupo.cjs --todos
 | `sync` | Transporte Git simulado, integração, perfis, vínculos, datas, exportação, Registro Rápido e auditoria |
 | `imagens` | Pacotes locais, pedidos do Diagnóstico, otimização, recuperação e cliques |
 | `afinidade` | Cálculos, classificação, tags, filtros e guia de avaliações |
-| `curadoria` | Fila, evidências, ofertas, raridade, cobertura, retomada e links |
+| `curadoria` | Fila, evidências, ofertas, cobertura, retomada e links. Inclui independência das fontes, fila mensal, diagnóstico e consulta isolada da Raridade. |
 | `estante` | Capas, fichas, coleções, ordenação, expansão e lançamentos |
 | `jogos` | Campanha, platina, abandono e histórico entre dois vaults |
 | `interface` | Conjunto completo de testes com Chromium |

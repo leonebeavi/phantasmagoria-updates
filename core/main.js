@@ -11588,6 +11588,7 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
  const data=core.sync800?.curation900,enabled=curationMode900(core.settings)?curationProfiles900.filter(p=>p==='me'||scope.include):[]
  const at=curationTime900(data?.generatedAt),current=enabled.length>0&&now<at+curationDay935&&at<=now+300000
  const map=new Map()
+ let rareExpiry936=Infinity
  // Após o ciclo, percorrer o acervo apenas se ainda existir uma oferta no prazo.
  if(current||at<=now+300000&&enabled.some(p=>data.profiles[p].rows.some(r=>r.offers.some(o=>now<offerEnd935(r,o))))){
   const byOwner=Object.fromEntries(enabled.map(p=>[p,new Map(data.profiles[p].rows.map(r=>[r.id,r]))]))
@@ -11599,14 +11600,18 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
    const hit=byOwner[p]?.get(id),rare915=rare.has(x.f.path)
    if(hit&&(rare915||eligible(x))){
     const offers=verifiedOffers917(hit,core,view,destinations917(core,p,id,x.m,now),now,x.m,p)
-    if(offers.length)map.set(x.f.path,{...hit,offers,x,profile:p,view914:view,rare915})
+    if(offers.length){
+     map.set(x.f.path,{...hit,offers,x,profile:p,view914:view,rare915})
+     // O fim do selo pode alterar a sequência de volumes e a seleção do Início.
+     if(rare915)rareExpiry936=Math.min(rareExpiry936,curationTime900(rare.get(x.f.path).checkedAt)+rarityTTL904)
+    }
    }
   }
  }
  const active=current||map.size>0
  const expires=active?Math.min(
   curationFresh900(core.sync800?.links917,now)?curationTime900(core.sync800.links917.generatedAt)+curationTTL900:Infinity,
-  current?at+curationDay935:Infinity,
+  current?at+curationDay935:Infinity,rareExpiry936,
   ...[...map.values()].flatMap(r=>r.offers.map(o=>offerEnd935(r,o)))
  ):null
  return {active,map,expires,enabled}
@@ -11945,7 +11950,7 @@ const GitHub800 = (()=>{
     const file=sub.tree.find(x=>x.path==='queue-'+kind+'.json')
     if(file?.type==='blob'&&file.mode==='100644'&&Number.isSafeInteger(file.size)&&file.size>0&&file.size<=2000000){
      const tag=sha(file.sha)
-     if(progress.previous?.blob===tag&&validBreakdown9111(progress.previous,doc,kind))progress.next=progress.previous
+     if(progress.previous?.blob===tag&&validBreakdown9111(progress.previous,doc,kind)&&(kind!=='rarity'||Object.hasOwn(progress.previous,'monthly936')))progress.next=progress.previous
      else{
       const raw=await this.#call('/git/blobs/'+tag,'GET',undefined,true)
       await verifyBlob({sha:tag,size:file.size},raw)
@@ -14432,6 +14437,30 @@ function validBreakdown9111(data,doc,kind){
   return !!t&&!!v&&t.eligible===v.eligible&&t.checked===v.checked&&Number.isSafeInteger(t.closed)&&t.closed>=0&&t.closed<=v.checked
  })
 }
+// A publicação pode conter selos de ciclos anteriores, inclusive em itens pendentes.
+// Cruzar com os vereditos da fila evita atribuir esses selos ao mês em análise.
+function monthlyBreakdown936(queue,doc,data){
+ const summary={}
+ for(const p of curationProfiles900){
+  const rows=doc.profiles[p].rows,kept=[],confirmed=new Set()
+  for(const [key,e] of Object.entries(queue.entries)){
+   if(!key.startsWith(p+'/')||e.status!=='verified')continue
+   if(e.result==='rare')confirmed.add(key.slice(p.length+1))
+   else if(e.result!=='common')return null
+  }
+  const rare=confirmed.size
+  for(const row of rows){
+   const entry=queue.entries[p+'/'+row.id]
+   if(!entry)return null
+   if(entry.status==='verified'){
+    if(!confirmed.delete(row.id)||entry.at!==row.checkedAt)return null
+   }else kept.push(row.checkedAt)
+  }
+  if(confirmed.size||rare>data[p].checked-data[p].closed)return null
+  summary[p]={rare,kept}
+ }
+ return summary
+}
 function summarizeQueue9111(queue,doc,kind,blob){
  if(queue?.schema!=='phantasmagoria/queue/1'||queue?.kind!==kind||queue.sourceRevision!==doc.sourceRevision||!queue.entries||Array.isArray(queue.entries))return null
  const data={kind,revision:doc.sourceRevision,at:doc.generatedAt,blob}
@@ -14450,7 +14479,9 @@ function summarizeQueue9111(queue,doc,kind,blob){
   const t=data[p],q=queue.profiles?.[p]
   if(!q||q.eligible!==t.eligible||q.checked!==t.checked||(q.closed??q.notFound??0)!==t.closed)return null
  }
- return validBreakdown9111(data,doc,kind)?data:null
+ if(!validBreakdown9111(data,doc,kind))return null
+ if(kind==='rarity')data.monthly936=monthlyBreakdown936(queue,doc,data)
+ return data
 }
 async function rememberBreakdown9111(sync,kind,value){
  const key=kind+'Breakdown9111'
@@ -14459,6 +14490,25 @@ async function rememberBreakdown9111(sync,kind,value){
  try{await verified140(sync.ad,sync.path(key),JSON.stringify(value))}catch{}
 }
 
+function monthlyHint936(detail,doc,now,checked,eligible,closed,remaining){
+ const summary=detail?.monthly936
+ if(!summary)return null
+ let rare=0,kept=0,live=0
+ for(const p of curationProfiles900){
+  const t=summary[p],rows=doc.profiles[p].rows
+  if(!Number.isSafeInteger(t?.rare)||t.rare<0||t.rare>detail[p].checked-detail[p].closed||
+     !Array.isArray(t.kept)||t.kept.length+t.rare!==rows.length)return null
+  rare+=t.rare
+  kept+=t.kept.filter(at=>now<curationTime900(at)+rarityTTL904).length
+  live+=rows.filter(r=>now<curationTime900(r.checkedAt)+rarityTTL904).length
+ }
+ const common=checked-closed-rare
+ const lines=['Fila · '+checked+' de '+eligible+' concluídos',
+  rare+(rare===1?' raro':' raros')+' · '+common+(common===1?' comum':' comuns'),
+  closed+' sem veredito · '+remaining+(remaining===1?' pendente':' pendentes')]
+ if(kept||live!==rare)lines.push('Selos ativos · '+live+(kept?' ('+kept+(kept===1?' anterior':' anteriores')+')':''))
+ return lines
+}
 function coverage910(core,now=Date.now()){
  const sync=core.sync800
  if(!sync)return []
@@ -14489,17 +14539,19 @@ function coverage910(core,now=Date.now()){
   const byRule=daily?skipped:0,covered=verified+byRule,off=closed+skipped-byRule
   const percent=total?Math.min(covered<total?99.9:100,Math.round(covered*1000/total)/10):null
   const segments=[]
+  const monthly=!daily&&reliable?monthlyHint936(detail,doc,now,checked,eligible,closed,remaining):null
   if(total){
    const add=(key,count,label,extra='')=>{
     if(!count)return
     const title=label+' · '+count+' de '+total
-    segments.push({key,count,title,extra})
+    segments.push({key,count,title,extra,...(monthly?{lines:monthly}:{})})
    }
-   const label=reliable?'Verificados':'Concluídos'
+   const label=monthly?'Classificados':reliable?'Verificados':'Concluídos'
    const detail=verified+' '+(reliable?(verified===1?'verificado':'verificados'):(verified===1?'concluído':'concluídos'))
    add('ok',covered,byRule?'Cobertura':label,byRule?detail+' · '+byRule+' fora da rodada':'')
    add('pending',remaining,'Pendentes')
    if(daily)add('off',off,'Sem resultado seguro')
+   else if(monthly)add('off',off,skipped?'Fora da análise':'Sem veredito',skipped?skipped+' fora da rodada':'')
    else add('off',off,'Fora da análise',[skipped?skipped+' fora da rodada':'',closed?closed+' sem resultado seguro':''].filter(Boolean).join(' · '))
   }
   result.push({name,stamp,status,checked,eligible,note,percent,total,remaining,skipped,closed,segments})
@@ -14589,13 +14641,14 @@ function diagnoseCoverage910(core,root,box){
     part.dataset.key=seg.key
     part.style.width=seg.count*100/total+'%'
     part.setAttribute('role','img')
-    quiet657(part,[name,seg.title,seg.extra].filter(Boolean).join(' · '))
+    quiet657(part,[name,seg.title,seg.extra,...(seg.lines||[])].filter(Boolean).join(' · '))
     part.tabIndex=0
     const show=()=>{
      if(opened?.part===part)return
      hide();tip.empty()
      tip.createEl('strong',{text:seg.title})
      if(seg.extra)tip.createEl('small',{text:seg.extra})
+     for(const text of seg.lines||[])tip.createEl('small',{text})
      const theme=doc.defaultView.getComputedStyle(card)
      for(const key of ['--tone912','--rule831'])tip.style.setProperty(key,theme.getPropertyValue(key))
      tip.style.fontFamily=theme.fontFamily
@@ -28104,7 +28157,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.3.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.3.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.5** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.6** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -18,6 +18,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.3.5** m
 Se aparecer um aviso, abra **Sistema → Diagnóstico → GitHub Sync**. Confira a mensagem e quais fichas ou campos estão envolvidos. Preserve as alterações locais. Em caso de conflito, compare a base comum, o vault e o GitHub antes de confirmar a seleção.
 
 O Sync usa os dados estruturados de `sync/`. O instalador usa `version.json` e os pacotes de `updates/`. Uma falha de sincronização, por si só, não exige percorrer pacotes ou ler as notas de versões anteriores.
+
+## Raridade mensal
+
+A [auditoria de raridade](CURADORIA.md#auditoria-mensal-de-raridade) considera todos os volumes desejados e ainda não adquiridos de cada perfil. O selo roxo identifica a edição exata. Para escassez no mercado, duas fontes comerciais independentes precisam confirmar a restrição. Um comunicado oficial pode comprovar que a editora tirou a edição de catálogo ou que o fabricante descontinuou o produto.
+
+No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das classificações confirmadas. Um caso pode terminar sem veredito. O último selo confirmado pode continuar visível nesse intervalo, até completar 45 dias da verificação original. A dica discrimina esses selos preservados. Dados de uma versão anterior podem aguardar a próxima sincronização para exibir o detalhe.
 
 ## Início · Continuar e Comprar
 

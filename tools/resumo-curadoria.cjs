@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Resumo de publicação 1.0.0. Somente leitura, Node 18+. Não consulta lojas.
+// Resumo de publicação 1.1.0. Somente leitura, Node 18+. Não consulta lojas.
 'use strict'
 const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
@@ -71,13 +71,60 @@ function summarize(read) {
   return result
 }
 
+// A fila contabiliza decisões do ciclo. O painel mostra os selos ainda
+// vigentes, incluindo os que aguardam uma nova conclusão.
+function summarizeRarity(read, now = Date.now()) {
+  const { verifySnapshot, currentRare, cycle } = require('./curadoria-910.cjs')
+  const q = read('queue-rarity'), out = read('rarity')
+  check(q.kind === 'rarity' && out.schema === 'phantasmagoria/rarity/1')
+  check(/^\d{4}-(0[1-9]|1[0-2])$/.test(q.cycle))
+  verifySnapshot(q, out)
+  const stamp = new Date(q.updatedAt).toISOString()
+  check(cycle('rarity', stamp) === q.cycle)
+  const lines = [
+    'Raridade ' + q.cycle + ' · fila atualizada em ' + stamp,
+    'Concluídos/elegíveis · raros · comuns · sem veredito · pendentes'
+  ]
+  const counts = profiles.map(p => {
+    const entries = Object.entries(q.entries).filter(([k]) => k.startsWith(p + '/')).map(([,e]) => e)
+    const { checked, eligible, remaining } = q.profiles[p]
+    const n = verdict => entries.filter(e => e.status === 'verified' && e.result === verdict).length
+    const rare = n('rare'), common = n('common'), undecided = entries.filter(closed).length
+    check(rare + common + undecided === checked && checked + remaining === eligible)
+    const pub = out.profiles[p]
+    check(Array.isArray(pub.rows) && new Set(pub.rows.map(r => r.id)).size === pub.rows.length)
+    // Um lote só com bloqueios mantém a publicação anterior intacta.
+    if (q.sourceRevision === out.sourceRevision && cycle('rarity', out.generatedAt) === q.cycle) {
+      check(pub.eligible === eligible && pub.checked === checked && pub.complete === (checked === eligible))
+    }
+    let active = 0, retained = 0
+    for (const row of pub.rows) {
+      const e = q.entries[p + '/' + row.id]
+      if (!e || e.suppress || !currentRare(row, now)) continue
+      active++
+      if (e.status !== 'verified') retained++
+    }
+    return [checked,eligible,rare,common,undecided,remaining,active,retained]
+  })
+  counts.push(counts[0].map((n,i) => n + counts[1][i]))
+  const labels = [...profiles, 'total']
+  counts.forEach(([n,all,rare,common,undecided,remaining],i) => {
+    lines.push(labels[i] + ' ' + n + '/' + all + ' · ' + [rare,common,undecided,remaining].join(' · '))
+  })
+  lines.push('Selos ativos · preservados entre os ativos')
+  counts.forEach((row,i) => lines.push(labels[i] + ' ' + row.slice(6).join(' · ')))
+  return lines.join('\n')
+}
+
 if (require.main === module) {
   try {
     const root = process.argv[2] || '.'
-    console.log(summarize(name => JSON.parse(readFileSync(join(root, 'curation', name + '.json'), 'utf8'))))
+    check(!process.argv[3] || process.argv[3] === 'rarity')
+    const report = process.argv[3] ? summarizeRarity : summarize
+    console.log(report(name => JSON.parse(readFileSync(join(root, 'curation', name + '.json'), 'utf8'))))
   } catch {
     console.error('Resumo indisponível. Confira os arquivos da mesma revisão e a integridade das filas.')
     process.exitCode = 1
   }
 }
-module.exports = { summarize }
+module.exports = { summarize, summarizeRarity }

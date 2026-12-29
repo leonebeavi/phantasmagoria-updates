@@ -2490,13 +2490,13 @@ function queuePrefs291(settings,kind,now=Date.now()){
   if(typeof item?.path!=='string'||!item.path||seen.has(item.path)||!(item.until===null||Number.isFinite(item.until)&&item.until>now))continue
   seen.add(item.path);deferred.push({path:item.path,until:item.until})
  }
- return {bands:bands582(raw?.bands,kind),media:oracleSelection206(raw?.media),deferred,sequence962:raw?.sequence962===true,themes:(Array.isArray(raw?.themes)?raw.themes:[]).filter(t=>themeNames30.includes(t))}
+ return {bands:bands582(raw?.bands,kind),media:oracleSelection206(raw?.media),deferred,showVolumes964:raw?.showVolumes964===true,themes:(Array.isArray(raw?.themes)?raw.themes:[]).filter(t=>themeNames30.includes(t))}
 }
 // Cards in the home queues are individual works, not collection cards.
 // Affinity may use a collection length, but an explicit filter must match the work’s labels.
 function queueVisible291(rows,prefs,taste){
  const hidden=new Set(prefs.deferred.map(x=>x.path))
- return rows.filter(x=>(!prefs.sequence962||!prefs.sequenceFilter962||prefs.sequenceFilter962(x))&&!hidden.has(queueIdentity320(x))&&(!prefs.media.length||prefs.media.includes(oracleType206(x.m)))&&matchThemes30(x.m,"",prefs.themes)&&matches582(x,prefs.bands,taste))
+ return rows.filter(x=>(prefs.showVolumes964===true||!prefs.sequenceFilter962||prefs.sequenceFilter962(x))&&!hidden.has(queueIdentity320(x))&&(!prefs.media.length||prefs.media.includes(oracleType206(x.m)))&&matchThemes30(x.m,"",prefs.themes)&&matches582(x,prefs.bands,taste))
 }
 function remapHome291(settings,fn){
  if(!settings.home291)return
@@ -2846,11 +2846,16 @@ const affinitySealCSS963=`
  .ph-home .recommendScore370::after{z-index:-1;inset:1.5px;background:var(--face372)}
 
  .ph-home .workStats963{position:relative;min-width:0}
- .ph-home .workStats963>.affinityDetail963{width:34px;height:34px;font-size:13.5px;right:-3px;top:-21px}
- .ph-home .themeRow30:has(+.workStats963>.affinityDetail963){padding-inline:20px}
+ .ph-home .workStats963>.affinityDetail963{right:-8px;top:-24px}
+ .ph-home .themeRow30:has(+.workStats963>.affinityDetail963){padding-inline:26px}
+ @container(max-width:350px){.ph-home .workStats963>.affinityDetail963{top:-28px}}
  .ph-home .resume650.buy290:not(.recommend370)>div{position:relative;overflow:visible}
  .ph-home .buy290>.affinityBuy963,.ph-home .buy290>div>.affinityBuy963{width:33px;height:33px;font-size:13px;inset:auto auto -8px -5px}
  .ph-home .recommendScore370:focus-visible{outline:1px solid var(--score370);outline-offset:2px;border-radius:40%}
+ @media(prefers-reduced-motion:no-preference) and (any-pointer:fine){
+ .ph-home :is(.recommend370,.buy290)>div:is(:hover,:focus-within) .recommendScore370,.ph-home .workStats963:is(:hover,:focus-within) .affinityDetail963{animation:lacre372 220ms ease-in-out 1}
+ }
+ @keyframes lacre372{0%,100%{transform:rotate(5deg)}20%,60%{transform:rotate(-3deg)}40%,80%{transform:rotate(10deg)}}
 `
 function affinitySeal963(host,core,x,result,placement='',displayScore=result?.score){
  if(!cultural570(x)||!Number.isFinite(displayScore))return null
@@ -9546,7 +9551,7 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  d.titleEl.setText(queue291?'Filtros · '+homeLabels291[queue291.kind]:'Filtros do Oráculo')
  const selected=new Set(oracleSelection206(queue291?queue291.media:core.settings.oracleMedia206))
  const kind=queue291?.kind
- let sequence962=queue291?.sequence962===true
+ let showVolumes964=queue291?.showVolumes964===true
  const bands=new Set(bands582(queue291?queue291.bands:core.settings.oracleBands582,kind))
  const present=new Set(works.filter(x=>!x.m.phExample161).map(x=>oracleType206(x.m)))
  const options=Object.keys(oracleTypes206).filter(k=>present.has(k)||selected.has(k))
@@ -9624,11 +9629,11 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
   b.style.setProperty('--tone618',color);chips.push([name,b])
  }
  const sequenceRow962=queue291?c.createDiv({cls:'divider582 sequenceRow962',text:'Coleções'}):null
- const sequenceButton962=sequenceRow962?button(sequenceRow962,'',()=>{sequence962=!sequence962;paint()}):null
+ const sequenceButton962=sequenceRow962?button(sequenceRow962,'',()=>{showVolumes964=!showVolumes964;paint()}):null
  if(sequenceButton962){
   sequenceButton962.addClass('sequenceFilter962')
-  setIcon(sequenceButton962.createSpan(),'library')
-  sequenceButton962.createSpan({text:'Sequência'})
+  setIcon(sequenceButton962.createSpan(),'list-ordered')
+  sequenceButton962.createSpan({text:'Todos os Volumes'})
  }
  const foot=c.createDiv({cls:'oracleFoot206'}),hint=foot.createEl('small')
  hint.setAttribute('role','status')
@@ -9642,10 +9647,10 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
    const on=name?bands.has(name):!bands.size
    b.classList.toggle('ph-selected',on);b.setAttribute('aria-pressed',String(on))
   }
-  if(queue291){sequenceButton962.classList.toggle('ph-selected',sequence962);sequenceButton962.setAttribute('aria-pressed',String(sequence962));const n=queue291.count([...selected],[...bands],sequence962);hint.setText(n===1?'1 recomendação':n+' recomendações')}
+  if(queue291){sequenceButton962.classList.toggle('ph-selected',showVolumes964);sequenceButton962.setAttribute('aria-pressed',String(showVolumes964));const n=queue291.count([...selected],[...bands],showVolumes964);hint.setText(n===1?'1 recomendação':n+' recomendações')}
   else{const count=oracleBag206(works,focus.f.path,[...selected],date(),collectionMeta,[...bands],taste,core.settings.oracleThemes30).length;hint.setText(count===0?'Nenhuma outra obra disponível.':count===1?'1 opção para sortear':count+' opções para sortear')}
  }
- const apply=button(foot,'Aplicar',()=>{d.close();commit([...selected],bands582([...bands],kind),sequence962)})
+ const apply=button(foot,'Aplicar',()=>{d.close();commit([...selected],bands582([...bands],kind),showVolumes964)})
  apply.addClass('ph-selected')
  paint();d.open()
 }
@@ -19308,10 +19313,6 @@ if(tab==='Estatísticas'){
  .ph-home .resume650.recommend370{gap:25px 8px;margin-block-start:18px!important}
  .ph-home .resume650.recommend370>div{position:relative;grid-template-columns:minmax(0,1fr) 1px 36px;min-height:72px;overflow:visible}
  ${affinitySealCSS963}
- @media(prefers-reduced-motion:no-preference) and (any-pointer:fine){
- .ph-home .recommend370>div:is(:hover,:focus-within) .recommendScore370{animation:lacre372 220ms ease-in-out 1}
- }
- @keyframes lacre372{0%,100%{transform:rotate(5deg)}20%,60%{transform:rotate(-3deg)}40%,80%{transform:rotate(10deg)}}
  .ph-home .recommend370 .recommendReason370{display:block;color:var(--ink650);font-size:11px;font-weight:500;line-height:1.25}
  .ph-home.ph-home .recommendControls370 select.recommendBand372{padding-inline:6px 20px!important;font-size:12px!important}
  .ph-home .recommend370>div>button.buyAction290{align-self:start}
@@ -19478,10 +19479,10 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
   const pref=prefs291[kind],name=kind==='buy'&&cur900.active?'Curadoria':homeLabels291[kind],h=section3(root,name)
   h.addClass('homeSection291');h.setAttribute('data-queue291',kind)
   const tools=h.createDiv({cls:'homeTools291'}),[glyph,tint,colors]=oracleMark206(pref.media)
-  const filtered582=!!(pref.media.length||pref.bands.length||pref.sequence962)
-  const filter=button(tools,'',()=>oracleDialog206(this,available,null,(media,bands,sequence962)=>updateHome291(this,kind,p=>({...p,media,bands,sequence962}),redraw291),null,{
-   kind,media:pref.media,bands:pref.bands,sequence962:pref.sequence962,count:(media,bands,sequence962)=>{
-    const draft={...pref,media,bands,sequence962}
+  const filtered582=!!(pref.media.length||pref.bands.length||pref.showVolumes964)
+  const filter=button(tools,'',()=>oracleDialog206(this,available,null,(media,bands,showVolumes964)=>updateHome291(this,kind,p=>({...p,media,bands,showVolumes964}),redraw291),null,{
+   kind,media:pref.media,bands:pref.bands,showVolumes964:pref.showVolumes964,count:(media,bands,showVolumes964)=>{
+    const draft={...pref,media,bands,showVolumes964}
     return kind==='buy'?cur900.active?curationOrder900(cur900,draft,taste31,home290.buy).length:pairedBuys324(curatedBuys31(home290.buy,draft,taste31,18,rotation325),bands).length:queueVisible291(rows,draft,taste31).length
    }
   }))
@@ -29359,7 +29360,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.6.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.6.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

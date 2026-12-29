@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.6.4, o selo da ficha retoma o tamanho de Recomendado e os três selos compartilham a animação de hover. A data do Oráculo realça o círculo lunar sem fundo retangular. Em Comprar/Curadoria e nos filtros do Início, Todos os Volumes segue a mesma convenção de Recomendado: apagado por padrão (primeiro, próximo e lacunas), aceso para liberar os demais volumes.
+
 Na 9.6.3, as obras culturais sem avaliação exibem a previsão de afinidade na ficha. Os cartões de Compra/Curadoria do Início usam o mesmo selo em tamanho reduzido, no canto inferior esquerdo. O controle de sequência dos Filtros do Início é compacto; em Recomendado, o botão de lista numerada fica apagado por padrão (primeiro volume, próximo e lacunas) e aceso para mostrar todos os volumes. O motor de afinidade e as verificações comerciais permanecem inalterados.
 
 Na 9.6.2, o Início oferece o filtro opcional Sequência da Coleção em cada caixa de Filtros, e Recomendado inclui o mesmo filtro à esquerda da busca. A aquisição segue o primeiro volume, as lacunas e o volume seguinte ao último adquirido, sem alterar a Curadoria, a Raridade ou as sugestões de consumo. Restaurar Filtros fica no extremo direito.

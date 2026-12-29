@@ -17,6 +17,11 @@ const detail=affinitySeal963(meta,core,work,result,'affinityDetail963')
 const cards=root.createDiv({cls:'resume650 buy290'}),card=cards.createDiv();card.style.minHeight='72px'
 const buy=affinitySeal963(card,core,work,result,'affinityBuy963')
 const rec=root.createDiv({cls:'resume650 recommend370'}),r=rec.createDiv();r.style.cssText='position:relative;min-height:72px'
+const feature=root.createDiv({cls:'p11-feature'});feature.style.cssText='height:126px;display:flex;justify-content:end;align-items:center'
+const calendar=feature.createEl('button',{cls:'p11-sky'});calendar.style.width='120px';calendar.style.setProperty('--ph-ink','#e1b767')
+const sky=calendar.createDiv({cls:'p11-orbit'});sky.createDiv();calendar.createSpan({text:'Terça'});calendar.createDiv({cls:'p11-date',text:'29 DEZ'});calendar.createEl('small',{text:'Quarto Minguante'})
+window.effects964=()=>({bg:getComputedStyle(calendar).backgroundColor,shadow:getComputedStyle(calendar).boxShadow,orbit:getComputedStyle(sky).boxShadow,radius:getComputedStyle(sky).borderRadius,animations:[detail,buy,original].map(b=>getComputedStyle(b).animationName)})
+
 const original=affinitySeal963(r,core,work,result)
 let chosen=null
 const bounds=el=>{const {x,y,width,height,right,bottom}=el.getBoundingClientRect();return {x,y,width,height,right,bottom}}
@@ -26,7 +31,7 @@ window.layout=width=>{
  colors:[detail,buy,original].map(el=>getComputedStyle(el).color),tips:[detail,buy,original].map(el=>el.hasAttribute('aria-label')||el.hasAttribute('title'))}
 }
 window.openFilters=()=>{
- oracleDialog206(core,[work],null,(media,bands,on)=>{chosen=on},null,{kind:'buy',media:[],bands:[],sequence962:false,count:(media,bands,on)=>on?1:3})
+ oracleDialog206(core,[work],null,(media,bands,on)=>{chosen=on},null,{kind:'buy',media:[],bands:[],showVolumes964:false,count:(media,bands,on)=>on?3:1})
  const modal=document.querySelector('.oracleModal206'),btn=modal.querySelector('.sequenceFilter962'),row=modal.querySelector('.sequenceRow962'),foot=modal.querySelector('.oracleFoot206')
  return {button:bounds(btn),row:bounds(row),foot:bounds(foot),off:btn.getAttribute('aria-pressed')}
 }
@@ -52,13 +57,25 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
    assert(x.detail.y<x.meta.y&&x.detail.bottom>x.meta.y&&x.detail.right>x.meta.right-8)
    assert(x.buy.x<x.card.x&&x.buy.bottom>x.card.bottom&&x.buy.y>x.card.y)
    assert(x.original.x>x.r.x&&x.original.y<x.r.y)
-   assert(x.buy.width<x.original.width&&x.detail.width<x.original.width)
+   assert(x.buy.width<x.original.width&&Math.abs(x.detail.width-x.original.width)<.01)
    assert(x.colors.every(c=>c===x.colors[0])&&x.tips.every(v=>!v))
+   for(const [selector,index] of [['.affinityDetail963',0],['.affinityBuy963',1],['.recommend370 .recommendScore370',2]]){
+    await page.locator(selector).hover({force:true})
+    const e=await page.evaluate(()=>window.effects964())
+    assert.equal(e.animations[index],'lacre372',selector)
+   }
+   await page.locator('.p11-sky').hover({force:true})
+   await page.waitForTimeout(200)
+   const e=await page.evaluate(()=>window.effects964())
+   assert.equal(e.bg,'rgba(0, 0, 0, 0)')
+   assert.equal(e.shadow,'none')
+   assert.notEqual(e.orbit,'none')
+   assert.equal(e.radius,'50%')
    const f=await page.evaluate(()=>window.openFilters())
    assert(f.button.width<f.row.width*.75&&f.foot.y>=f.button.bottom+5&&f.off==='false')
-   assert.deepEqual(await page.evaluate(()=>window.toggleFilters()),{pressed:'true',count:'1 recomendação',chosen:true})
+   assert.deepEqual(await page.evaluate(()=>window.toggleFilters()),{pressed:'true',count:'3 recomendações',chosen:true})
    await page.close()
   }
-  console.log('9.6.3 · selos, geometria, avaliação, edições, filtro compacto OK')
+  console.log('9.6.4 · selos, geometria, avaliação, edições, filtro compacto OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

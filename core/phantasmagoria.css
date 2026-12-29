@@ -520,7 +520,15 @@ body.theme-dark,body.theme-dark.minimal-flexoki-dark{--bg1:#100f0f;--background-
 }
 @container(max-width:385px){.ph-home .p9-groups{grid-template-columns:1fr}.ph-home .ph-hero{display:grid;grid-template-columns:30% minmax(0,1fr)}.ph-home .p11-jacket .ph-art{width:100%;float:none;margin:0}}
 .ph-form .ph-foot button.p11-single{margin-right:auto}
-.ph-home .p11-feature button.p11-sky:hover{color:#ecdcb8}
+/* The date control is an orbit, not a rectangular highlight. */
+.ph-home.ph-home .p11-feature button.p11-sky:is(:hover,:focus-visible,:active){background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline:none!important;color:#ecdcb8!important}
+.ph-home .p11-sky .p11-orbit{transition:background 180ms ease,border-color 180ms ease,box-shadow 180ms ease}
+.ph-home .p11-sky .p11-orbit>div{transition:box-shadow 180ms ease,border-color 180ms ease}
+.ph-home .p11-sky:is(:hover,:focus-visible,:active) .p11-orbit{border-color:#d9b87d70;background:radial-gradient(circle,#d9b87d25 0%,#d9b87d0b 58%,transparent 76%);box-shadow:0 0 18px #d9b87d20,inset 0 0 14px #d9b87d0b}
+.ph-home .p11-sky:is(:hover,:focus-visible,:active) .p11-orbit:before{border-color:#d9b87d60}
+.ph-home .p11-sky:is(:hover,:focus-visible,:active) .p11-orbit>div{border-color:#e8ca92;box-shadow:0 0 14px #ebc17f80}
+.ph-home .p11-sky:focus-visible .p11-orbit{outline:1px solid #d9b87d90;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.ph-home .p11-sky .p11-orbit,.ph-home .p11-sky .p11-orbit>div{transition:none}}
 .ph-home .p11-feature button.p11-sky{min-width:0;max-width:100%}
 .ph-home .p11-feature button.p11-name:hover{color:#c9aaff}
 .ph-home .p11-meta button:hover{color:#c9aaff}

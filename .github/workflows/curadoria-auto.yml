@@ -20,7 +20,7 @@ on:
       budget:
         description: 'Orçamento máximo de consultas Amazon BR (Apify) nesta execução'
         type: string
-        default: '40'
+        default: '60'
       dry_run:
         description: 'Simular sem gravar nem fazer commit'
         type: boolean
@@ -62,11 +62,11 @@ jobs:
             fi
           elif [ "${{ github.event.schedule }}" = "0 7 * * 0" ]; then
             echo "mode=rarity" >> "$GITHUB_OUTPUT"
-            echo "budget=30" >> "$GITHUB_OUTPUT"
+            echo "budget=25" >> "$GITHUB_OUTPUT"
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
           else
             echo "mode=daily" >> "$GITHUB_OUTPUT"
-            echo "budget=40" >> "$GITHUB_OUTPUT"
+            echo "budget=60" >> "$GITHUB_OUTPUT"
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
           fi
 

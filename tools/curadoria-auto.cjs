@@ -151,7 +151,7 @@ async function runCli(argv) {
   const usedMonth = state.metrics?.month === currentMonth ? (state.metrics.totalAmazonCallsMonth || 0) : 0
   const monthlyCap = Number.isFinite(Number(process.env.APIFY_MONTHLY_CAP)) && Number(process.env.APIFY_MONTHLY_CAP) > 0
     ? Number(process.env.APIFY_MONTHLY_CAP)
-    : 3200
+    : 3700
   const effectiveBudget = Math.max(0, Math.min(opts.budget, monthlyCap - usedMonth))
 
   let batches = selectBatches(plan, {

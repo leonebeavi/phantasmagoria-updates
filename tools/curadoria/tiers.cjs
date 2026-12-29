@@ -9,10 +9,10 @@ const DAY = 24 * HOUR
 
 // Janelas de frescor por Tier (ms)
 const TIER_WINDOWS = {
-  T0: 12 * HOUR,       // Crítico: destaques ativos, raros, favoritos, próximo vol, Steam, lançamentos ±14d
-  T1: 72 * HOUR,       // Alta: alta afinidade, coleções iniciadas, LEGO/Figures, voláteis
-  T2: 7 * DAY,         // Média: restante da fila diária estável
-  T3: 15 * DAY         // Cauda longa: volumes futuros fora da sequência / ainda não lançados
+  T0: 4 * DAY,         // Crítico: destaques ativos, raros, favoritos, próximo vol, Steam, lançamentos ±14d
+  T1: 5 * DAY,         // Alta: alta afinidade, coleções iniciadas, LEGO/Figures, voláteis
+  T2: 6 * DAY,         // Média: restante da fila diária estável (todos os 579 ativos giram em 4–6d)
+  T3: 30 * DAY         // Cauda longa: volumes futuros fora da sequência / ainda não lançados
 }
 
 const TIER_ORDER = { T0: 0, T1: 1, T2: 2, T3: 3 }

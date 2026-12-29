@@ -2811,12 +2811,16 @@ function mergeRecommendationPrefs916(settings){
  for(const p of Object.values(filters?.profiles18?.Recomendado||{}))migrate(p)
  for(const [key,p] of Object.entries(settings.viewPrefs30||{}))if(key.startsWith('Recomendado|'))migrate(p)
 }
-function orderRecommendations914(rows,offers,order){
+function orderRecommendations914(rows,offers,order,regular=()=>null){
  const direction=order==='Menor Preço'?1:order==='Maior Preço'?-1:0
  if(!direction)return
- const price=r=>offers.get(r.x.f.path)?.offers[0]?.price
+ // A mesma oferta exibida no cartão. Resolva cada preço uma vez, nunca durante as comparações.
+ const prices=new Map(rows.map(r=>{
+  const promoted=offers.get(r.x.f.path)?.offers[0]?.price
+  return [r,Number.isFinite(promoted)?promoted:regular(r)?.price]
+ }))
  rows.sort((a,b)=>{
-  const x=price(a),y=price(b)
+  const x=prices.get(a),y=prices.get(b)
   if(!Number.isFinite(x)||!Number.isFinite(y))return Number(Number.isFinite(y))-Number(Number.isFinite(x))
   return direction*(x-y)
  })
@@ -4295,6 +4299,8 @@ function collectionPercent210(ratio){
 }
 function collectionShade206(m,vs,today=date()){return collection209(m,vs,today).shade}
 function applyShade206(card,level){
+ // Páginas próprias preservam sempre a cor da capa ou retrato.
+ if(card.classList.contains('detailArt9510'))level=0
  const parts351=card.classList.contains('poster158')||card.classList.contains('p9-group')||card.classList.contains('p14-comment')||card.parentElement?.classList.contains('resume650')||card.parentElement?.classList.contains('updates650')||card.classList.contains('ph-tile')&&!!card.querySelector('.partner-mark240')
  card.classList.toggle('shadeParts351',!!parts351)
  card.classList.toggle('wish160',level===1)
@@ -11814,13 +11820,16 @@ function regularPrice957(index,profile,id,m,links=()=>[]){
  }
  return hit?.available?hit:null
 }
-function regularPriceLine957(host,core,scope,x,detail=false){
+function regularWorkPrice9510(core,scope,x,detail=false){
  const sync=core.sync800,index=sync?.observations957?.index,m=x.m
- if(!index||!curationMode900(core.settings)||!wish25(m)||m.owned||m.phExample161)return
+ if(!index||!curationMode900(core.settings)||!wish25(m)||m.owned||m.phExample161)return null
  const profile=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,m,core.settings)
- if(!id||sync.curation900?.profiles[profile]?.rows.some(r=>r.id===id))return
+ if(!id||detail&&sync.curation900?.profiles[profile]?.rows.some(r=>r.id===id))return null
  const links=()=>[...destinations917(core,profile,id,m).values()].map(o=>o.url)
- const row=regularPrice957(index,profile,id,m,links)
+ return regularPrice957(index,profile,id,m,links)
+}
+function regularPriceLine957(host,core,scope,x,detail=false){
+ const row=regularWorkPrice9510(core,scope,x,detail)
  if(!row)return
  const store=store915(row.url),name=store==='amazon.com.br'?'Amazon':storeNames917[store]
  const text=curationPrice900(row.price)+' · '+name+(row.used?' · Usado':'')
@@ -18590,11 +18599,7 @@ const authorView160=(a,native)=>{
  tools.createEl('span',{cls:'p7-label',text:'Autor'})
  action(tools,'plus','Nova Obra',()=>intake150(this,false,null,null,'',false,false,'',a.name))
  const hero=root.createDiv({cls:'bio160'}),info=hero.createDiv(),m=a.m||{}
- const portrait35=info.createDiv({cls:'ph-art'})
- if(m.organization&&inactive543(a)){
- portrait35.classList.add('wish160')
- portrait35.tabIndex=0
- }
+ const portrait35=info.createDiv({cls:'ph-art detailArt9510'})
  face160(portrait35,a)
  const side=hero.createDiv()
  const caption=side.createDiv({cls:'p7-caption'}),edit=()=>editAuthor160(a)
@@ -18778,8 +18783,7 @@ if(!current&&tab==='Autores'){
  shortcut521('sticky-note','Anotar','Nova Anotação ou Citação',P,()=>notePicker(f))
  if(!product570(m.format))shortcut521('list-plus','Registrar','Registrar Progresso',G,()=>openProgress200(this,f,m))
  const hero=root.createDiv({cls:'ph-hero workHero520'});hero.style.setProperty('--workTint520',(mediaTone213(m)||[sym,col])[1]);const jacket=hero.createDiv({cls:'p11-jacket'});
- const workArt=jacket.createDiv({cls:'ph-art'}),abandoned=dropped209(m)
- if(!abandoned)gray160(workArt,x)
+ const workArt=jacket.createDiv({cls:'ph-art detailArt9510'}),abandoned=dropped209(m)
  cover(workArt,x)
  const info=hero.createDiv();
 
@@ -19189,7 +19193,7 @@ if(tab==='Estatísticas'){
   const flagged900=cur900.map.get(x.f.path)
   if(flagged900)curationPriceLine900(copy,flagged900)
   else copy.createEl('small',{cls:'recommendReason370',text:present(r.reason)})
-  if(!flagged900&&r.mode==='Comprar')regularPriceLine957(copy,this,scope240,x)
+  if(!flagged900)regularPriceLine957(copy,this,scope240,x)
   if(Number.isFinite(r.score)){
   const affinity=affinityBand372(r.score),score=row.createEl('span',{cls:'recommendScore370',text:affinity.text})
   score.setAttribute('role','button');score.setAttribute('tabindex','0');score.setAttribute('aria-label','Afinidade '+affinity.text+' de 5 · '+affinity.name+' · Ver detalhes');score.onclick=e=>{e.stopPropagation();affinityDetails400(this,x,taste.evaluate(x))};score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();affinityDetails400(this,x,taste.evaluate(x))}}
@@ -19211,7 +19215,7 @@ if(tab==='Estatísticas'){
  const paint=()=>localScroll24(root,()=>{
   result.empty()
   const rows=allRows.filter(r=>curationMatches904(p.curationFilter904,cur900.map.has(r.x.f.path),rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&fits(r.x,p.recommendQ370,true))
-  orderRecommendations914(rows,cur900.map,p.recommendBand372)
+  orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
   selected580=rows;exportButton580.disabled=!rows.length
   const host=result.createDiv({cls:'resume650 buy290 recommend370'})
   let shown=Math.min(rows.length,Math.max(24,p.limit||24))
@@ -29216,7 +29220,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.5.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.5.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -47,6 +47,8 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
+Na 9.5.10, a capa principal da página de obra e o retrato principal da página de autoria permanecem na cor original, independentemente de situação, acervo ou falecimento/descontinuação. O acinzentamento de cartões nas listas é preservado. Em Recomendado, Menor Preço e Maior Preço incluem as observações válidas de preço regular sem destaque, mantêm os itens sem preço confirmado por último e usam o mesmo preço exibido no cartão.
+
 Na 9.5.9, os cartões elegíveis do Início exibem a estrelinha roxa de Raridade confirmada e vigente, inclusive na Curadoria. A seleção das obras, preços e regras de classificação permanecem inalterados.
 
 Na 9.5.8, os botões de Sistema foram reordenados, as abas mantêm larguras estáveis e os filtros de Recomendado respeitam a largura disponível. Os preços regulares dos cartões usam uma tonalidade suavizada da cor do cartão.

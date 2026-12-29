@@ -1,10 +1,10 @@
 'use strict'
 // Coletor plugável Amazon Brasil via Apify API v2 (compatível com o plano gratuito de $5/mês).
-// Padrão: axesso_data~amazon-product-details-scraper ($0.001/item = até ~5.000 itens/mês grátis).
-// Alternativa configurável via APIFY_AMAZON_ACTOR: siteacs~amazon-product-details ($1.28/1k, falhas grátis).
+// Padrão: siteacs~amazon-product-details (LIMITED_PERMISSIONS, ~$1.28/1k = ~3.900 itens/mês grátis, falhas grátis).
+// Alternativa configurável via APIFY_AMAZON_ACTOR: axesso_data~amazon-product-details-scraper (exige aprovação FULL_PERMISSIONS).
 
-const DEFAULT_ACTOR = 'axesso_data~amazon-product-details-scraper'
-const ALT_ACTOR = 'siteacs~amazon-product-details'
+const DEFAULT_ACTOR = 'siteacs~amazon-product-details'
+const ALT_ACTOR = 'axesso_data~amazon-product-details-scraper'
 
 function parseBrlCents(raw) {
   if (raw == null || raw === '') return null

@@ -3153,12 +3153,19 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  }
  const suggested290=new Map(home290.resume.map(r=>[r.x.f.path,r.reason]))
  const resumeRows291=[...new Map([...active,...home290.resume.map(r=>r.x)].map(x=>[x.f.path,x])).values()].filter(w=>w.f.path!==focus?.f.path)
- const cur900=curationContext900(this,scope240,editions700),rare959=rarityContext904(this,scope240,editions700)
+ const now979=Date.now(),base979=curationContext900(this,scope240,editions700,now979,'Início',{}),rare959=rarityContext904(this,scope240,editions700,now979)
  const homeRarity959=(row,x)=>curationCardMark959(row,null,rare959.map.get(x.f.path))
- const buyRows291=cur900.active?[...cur900.map.values()].map(r=>r.x):home290.buy.map(r=>r.x),reason291=new Map(home290.buy.map(r=>[r.x.f.path,r.reason]))
+ const buyRows291=base979.active?[...base979.map.values()].map(r=>r.x):home290.buy.map(r=>r.x),reason291=new Map(home290.buy.map(r=>[r.x.f.path,r.reason]))
  const sequence962=sequenceFilter962(scope240,editions700)
  const prefs291=Object.fromEntries(homeKinds291.map(k=>[k,{...queuePrefs291(this.settings,k),sequenceFilter962:x=>sequence962(x,k)}]))
- const rotation325=buyRotation325(this.settings,today325),next=queueVisible291(resumeRows291,prefs291.resume,taste31),recommended31=cur900.active?[]:curatedBuys31(home290.buy,prefs291.buy,taste31,18,rotation325),paired325=pairedBuys324(recommended31,prefs291.buy.bands),buyNext291=cur900.active?curationOrder900(cur900,prefs291.buy,taste31,home290.buy).map(r=>r.x):paired325.map(r=>r.x)
+ const rotation325=buyRotation325(this.settings,today325),next=queueVisible291(resumeRows291,prefs291.resume,taste31)
+ const prices979=new Map()
+ const priceOf979=x=>{
+   if(!prices979.has(x.f.path))prices979.set(x.f.path,regularWorkPrice9510(this,scope240,x)?.price)
+   return prices979.get(x.f.path)
+ }
+ const selectBuy979=(prefs,settings)=>buySelection979(base979,rare959.map,prefs,settings,home290.buy,taste31,rotation325,priceOf979)
+ const {ctx:cur900,recommended:recommended31,paired:paired325,items:buyNext291}=selectBuy979(prefs291.buy,this.settings)
  for(const r of recommended31)reason291.set(r.x.f.path,r.reasonText||shortBuyReason312(r.reason))
  activityStyle252()
  const redraw291=()=>{if(this.panels.has(p)&&p.tab==='Início'&&!p.path)redraw();for(const other of this.panels)if(other!==p&&other.tab==='Início')this.queue24(other)}
@@ -3169,12 +3176,12 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
   const pref=prefs291[kind],name=kind==='buy'&&cur900.active?'Curadoria':homeLabels291[kind],h=section3(root,name)
   h.addClass('homeSection291');h.setAttribute('data-queue291',kind)
   const tools=h.createDiv({cls:'homeTools291'}),[glyph,tint,colors]=oracleMark206(pref.media)
-  const filtered582=!!(pref.media.length||pref.bands.length||pref.showVolumes964)
-  const filter=button(tools,'',()=>oracleDialog206(this,available,null,(media,bands,showVolumes964)=>updateHome291(this,kind,p=>({...p,media,bands,showVolumes964}),redraw291),null,{
-   kind,media:pref.media,bands:pref.bands,showVolumes964:pref.showVolumes964,count:(media,bands,showVolumes964)=>{
-    const draft={...pref,media,bands,showVolumes964}
-    return kind==='buy'?cur900.active?curationOrder900(cur900,draft,taste31,home290.buy).length:pairedBuys324(curatedBuys31(home290.buy,draft,taste31,18,rotation325),bands).length:queueVisible291(rows,draft,taste31).length
-   }
+  const filtered582=!!(pref.media.length||pref.bands.length||pref.showVolumes964||kind==='buy'&&curationMax902(this.settings)!==null)
+  const filter=button(tools,'',()=>oracleDialog206(this,available,null,(media,bands,showVolumes964,priceDraft)=>updateHome291(this,kind,p=>({...p,media,bands,showVolumes964}),redraw291,priceDraft),null,{
+    kind,media:pref.media,bands:pref.bands,showVolumes964:pref.showVolumes964,count:(media,bands,showVolumes964,priceDraft)=>{
+      const draft={...pref,media,bands,showVolumes964}
+      return kind==='buy'?selectBuy979(draft,priceDraft).items.length:queueVisible291(rows,draft,taste31).length
+    }
   }))
   filter.addClass('homeFilter291');filter.classList.toggle('active291',filtered582)
   filter.setAttribute('aria-pressed',String(filtered582));filter.setAttribute('aria-haspopup','dialog')

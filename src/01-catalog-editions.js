@@ -2112,42 +2112,37 @@ async function resetPreferences446(core,tab,works,collections,root){
   }else if(other.tab==='Sistema'&&other.el!==root)core.queue24(other)
  }
 }
-function curationPriceSettings974(grid,core){
- const val=curationMax902(core.settings),format=n=>n===null?'':(n/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})
- const priceField=grid.createDiv({cls:'curationPriceField974'})
- priceField.style.cssText='display:flex;align-items:flex-end;gap:5px;min-width:0;flex:1 0 var(--basis211)'
- const star=priceField.createEl('button',{cls:'curationRareExempt974'})
- star.type='button';curationShine900(star,'rarity')
- const paintStar=()=>{
-  const exempt=curationRareExempt974(core.settings)
-  star.setAttribute('aria-pressed',String(exempt))
-  star.setAttribute('aria-label','Isentar itens raros do preço máximo')
-  star.title=exempt?'Raros isentos do preço máximo':'Raros sujeitos ao preço máximo'
- }
- paintStar()
- star.onclick=async()=>{
-  const prior=core.settings.curationRareExempt974
-  core.settings.curationRareExempt974=!curationRareExempt974(core.settings)
-  star.disabled=true;paintStar()
-  try{if(await core.save()===false)throw Error('Não foi possível salvar a preferência.')}
-  catch(e){core.settings.curationRareExempt974=prior;new Notice(e.message);return}
-  finally{star.disabled=false;paintStar()}
-  redrawCuration900(core)
- }
- const input=formField(priceField,'Preço Máximo (R$)',format(val));master(input,'input')
- input.parentElement.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;font-size:12px;color:var(--text-muted);flex:1 1 0'
- input.style.setProperty('width','100%','important');input.inputMode='decimal';input.placeholder='Sem Limite'
- input.setAttribute('aria-description','Aplica-se aos destaques da Curadoria no Início. A estrela roxa permite isentar itens raros.')
- input.onchange=async()=>{
-  const prior=core.settings.curationMax902
-  let next
-  try{next=parseCurationMax902(input.value)}catch(e){input.value=format(curationMax902(core.settings));new Notice(e.message);return}
-  core.settings.curationMax902=next;input.disabled=true
-  try{if(await core.save()===false)throw Error('Não foi possível salvar o preço máximo.')}
-  catch(e){core.settings.curationMax902=prior;new Notice(e.message);return}
-  finally{input.disabled=false;input.value=format(curationMax902(core.settings))}
-  redrawCuration900(core)
- }
+function curationPriceSettings974(host,settings,refresh){
+  const row=host.createDiv({cls:'divider582 priceFilters974 curationPriceField974'})
+  const label=row.createEl('label',{text:'Preço Máximo (R$)'})
+  const star=row.createEl('button',{cls:'curationRareExempt974'})
+  star.type='button';curationShine900(star,'rarity')
+  star.setAttribute('aria-label','Isentar raros de preço, afinidade e ordem dos volumes')
+  let exempt=curationRareExempt974(settings)
+  const paintStar=()=>{
+    star.setAttribute('aria-pressed',String(exempt))
+    star.title=exempt?'Raros ignoram preço, afinidade e ordem dos volumes':'Raros seguem todos os filtros'
+  }
+  star.onclick=()=>{exempt=!exempt;paintStar();refresh()}
+  paintStar()
+  const input=row.createEl('input',{type:'text',placeholder:'Sem Limite'})
+  master(input,'input');input.inputMode='decimal'
+  input.setAttribute('aria-label','Preço Máximo (R$)')
+  input.setAttribute('aria-description','Deixe em branco para remover o limite.')
+  label.onclick=()=>input.focus()
+  const max=curationMax902(settings)
+  input.value=max===null?'':(max/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})
+  input.oninput=refresh
+  return ()=>{
+    try{
+      const curationMax902=parseCurationMax902(input.value)
+      input.removeAttribute('aria-invalid')
+      return {curationMax902,curationRareExempt974:exempt}
+    }catch{
+      input.setAttribute('aria-invalid','true')
+      return null
+    }
+  }
 }
 function preferences630(core,works,root,collections){
  let values={...settings21(core.settings.filters630||{})}
@@ -2239,7 +2234,6 @@ function preferences630(core,works,root,collections){
    finally{selector.disabled=false}
    redrawCuration900(core);core.sync800?.schedule(500);paint()
   })
-  if(curationMode900(core.settings))curationPriceSettings974(grid,core)
  }
  if(tab==='Estante'){
   const row=grid.createDiv()
@@ -2479,7 +2473,12 @@ function queuePrefs291(settings,kind,now=Date.now()){
 // Affinity may use a collection length, but an explicit filter must match the work’s labels.
 function queueVisible291(rows,prefs,taste){
  const hidden=new Set(prefs.deferred.map(x=>x.path))
- return rows.filter(x=>(prefs.showVolumes964===true||!prefs.sequenceFilter962||prefs.sequenceFilter962(x))&&!hidden.has(queueIdentity320(x))&&(!prefs.media.length||prefs.media.includes(oracleType206(x.m)))&&matchThemes30(x.m,"",prefs.themes)&&matches582(x,prefs.bands,taste))
+ return rows.filter(x=>{
+   if(hidden.has(queueIdentity320(x))||prefs.media.length&&!prefs.media.includes(oracleType206(x.m)))return false
+   if(!matchThemes30(x.m,"",prefs.themes))return false
+   if(prefs.exemptRare?.(x))return true
+   return (prefs.showVolumes964===true||!prefs.sequenceFilter962||prefs.sequenceFilter962(x))&&matches582(x,prefs.bands,taste)
+ })
 }
 function remapHome291(settings,fn){
  if(!settings.home291)return
@@ -2488,17 +2487,26 @@ function remapHome291(settings,fn){
   settings.home291[kind]={...pref,deferred:pref.deferred.map(x=>{const at=x.path.indexOf('#ph-launch:'),path=at<0?x.path:x.path.slice(0,at),next=fn(path);return {...x,path:next?(next+(at<0?'':x.path.slice(at))):next}}).filter(x=>x.path)}
  }
 }
-async function updateHome291(core,kind,fn,redraw){
- if(core.busyHome291)return false
- core.busyHome291=true
- const prior=core.settings.home291
- try{
-  const pref=queuePrefs291(core.settings,kind),next={...prior,[kind]:fn(pref)}
-  core.settings.home291=next
-  if(await core.save()===false){core.settings.home291=prior;return false}
- }catch(err){core.settings.home291=prior;new Notice(err.message||'Não foi possível salvar a recomendação.');return false}
- finally{core.busyHome291=false}
- redraw();return true
+async function updateHome291(core,kind,fn,redraw,priceDraft){
+  if(core.busyHome291)return false
+  core.busyHome291=true
+  const prior=core.settings.home291,applyPrice=kind==='buy'&&priceDraft
+  const previous=applyPrice?{curationMax902:core.settings.curationMax902,curationRareExempt974:core.settings.curationRareExempt974}:null
+  try{
+    const pref=queuePrefs291(core.settings,kind),next={...prior,[kind]:fn(pref)}
+    core.settings.home291=next
+    if(applyPrice)Object.assign(core.settings,priceDraft)
+    if(await core.save()===false)throw Error('Não foi possível salvar as preferências do Início.')
+  }catch(err){
+    core.settings.home291=prior
+    if(previous)for(const [key,value] of Object.entries(previous)){
+      if(value===undefined)delete core.settings[key]
+      else core.settings[key]=value
+    }
+    new Notice(err.message||'Não foi possível salvar a recomendação.')
+    return false
+  }finally{core.busyHome291=false}
+  redraw();return true
 }
 function chooseDelay291(core,kind,x,redraw){
  const d=new Modal(core.app),c=d.contentEl

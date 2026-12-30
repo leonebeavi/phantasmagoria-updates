@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.7.9** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -52,6 +52,10 @@ A [auditoria de raridade](CURADORIA.md#auditoria-mensal-de-raridade) considera t
 No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das classificações confirmadas. Um caso pode terminar sem veredito. O último selo confirmado pode continuar visível nesse intervalo, até completar 45 dias da verificação original. A dica discrimina esses selos preservados. Dados de uma versão anterior podem aguardar a próxima sincronização para exibir o detalhe.
 
 ## Início · Continuar e Comprar
+
+Em **Início → Comprar → Filtros**, ajuste o **Preço Máximo (R$)** e a estrela roxa. A estrela acesa libera os raros do teto, das faixas de afinidade e da ordem dos volumes. A mídia, os temas e os adiamentos continuam valendo. Com a estrela apagada, todos seguem os mesmos filtros.
+
+A contagem acompanha a seleção. Toque em **Aplicar** para salvar tudo junto ou feche a janela para descartar as mudanças. Deixe o preço em branco para remover o limite. No modo Dinâmico, o teto considera preços verificados disponíveis e mantém as sugestões sem preço conhecido. O modo de compra continua em **Sistema → Preferências**.
 
 Na 9.6.10, o preço aproximado usa exatamente a mesma cor, tipografia, tamanho, peso e espaçamento do preço regular em cada contexto. Apenas o símbolo ≈ e os detalhes do preço identificam a referência.
 

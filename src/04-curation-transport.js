@@ -194,7 +194,7 @@ function curationPriceLimit902(row,settings,now=Date.now(),rare=false){
 function visibleOffers914(row,settings,view,now=Date.now(),rare=false){
  return curationPriceLimit902(row,view==='Recomendado'?{}:settings,now,rare)
 }
-function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
+function curationContext900(core,scope,editions,now=Date.now(),view='Início',priceSettings=core.settings){
  const data=core.sync800?.curation900,enabled=curationMode900(core.settings)?curationProfiles900.filter(p=>p==='me'||scope.include):[]
  const at=curationTime900(data?.generatedAt),current=enabled.length>0&&now<at+curationDay935&&at<=now+300000
  const map=new Map()
@@ -209,7 +209,7 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
    const id=assetId820(x.f,x.m,core.settings)
    const hit=byOwner[p]?.get(id),rare915=rare.has(x.f.path)
    if(hit&&(rare915||eligible(x))){
-    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,id,x.m,now),now,x.m,p,rare915)
+    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,id,x.m,now),now,x.m,p,rare915,priceSettings)
     if(offers.length){
      map.set(x.f.path,{...hit,offers,x,profile:p,view914:view,rare915})
      // O fim do selo pode alterar a sequência de volumes e a seleção do Início.
@@ -272,6 +272,30 @@ function paintCurationFilter904(b,state){
  b.setAttribute('aria-pressed',String(state!=='off'))
  b.replaceChildren()
  curationShine900(b,state)
+}
+// A janela e o Início usam as mesmas ofertas verificadas, antes do teto local.
+function buySelection979(base,rarity,prefs,settings,plan,taste,rotation,priceOf){
+  const max=curationMax902(settings),exempt=curationRareExempt974(settings)
+  const isRare=x=>rarity.has(x.f.path)||base.map.get(x.f.path)?.reason==='rare'
+  const filters={...prefs,exemptRare:exempt?isRare:null}
+  if(base.active){
+    let ctx=base
+    if(max!==null){
+      const map=new Map()
+      for(const [path,row] of base.map){
+        const offers=exempt&&isRare(row.x)?row.offers:row.offers.filter(o=>o.price<=max)
+        if(offers.length)map.set(path,{...row,offers})
+      }
+      ctx={...base,map}
+    }
+    const rows=curationOrder900(ctx,filters,taste,plan)
+    return {ctx,recommended:[],paired:[],items:rows.map(r=>r.x)}
+  }
+  // No modo Dinâmico, preços desconhecidos não eliminam uma sugestão.
+  const candidates=max===null?plan:plan.filter(({x})=>exempt&&isRare(x)||(priceOf(x)??0)<=max)
+  const recommended=curatedBuys31(candidates,filters,taste,18,rotation)
+  const paired=pairedBuys324(recommended,prefs.bands)
+  return {ctx:base,recommended,paired,items:paired.map(r=>r.x)}
 }
 function curationOrder900(ctx,prefs,taste,plan){
  const allowed=new Set(queueVisible291([...ctx.map.values()].map(r=>r.x),prefs,taste).map(x=>x.f.path))

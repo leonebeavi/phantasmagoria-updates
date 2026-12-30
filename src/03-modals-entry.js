@@ -562,6 +562,7 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
   setIcon(sequenceButton962.createSpan(),'list-ordered')
   sequenceButton962.createSpan({text:'Todos os Volumes'})
  }
+ const readPrice=kind==='buy'?curationPriceSettings974(c,core.settings,()=>paint()):null
  const foot=c.createDiv({cls:'oracleFoot206'}),hint=foot.createEl('small')
  hint.setAttribute('role','status')
  const paint=()=>{
@@ -574,10 +575,26 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
    const on=name?bands.has(name):!bands.size
    b.classList.toggle('ph-selected',on);b.setAttribute('aria-pressed',String(on))
   }
-  if(queue291){sequenceButton962.classList.toggle('ph-selected',showVolumes964);sequenceButton962.setAttribute('aria-pressed',String(showVolumes964));const n=queue291.count([...selected],[...bands],showVolumes964);hint.setText(n===1?'1 recomendação':n+' recomendações')}
+  if(queue291){
+    sequenceButton962.classList.toggle('ph-selected',showVolumes964)
+    sequenceButton962.setAttribute('aria-pressed',String(showVolumes964))
+    const draft=readPrice?.()
+    apply.disabled=draft===null
+    if(draft===null){hint.setText('Informe um preço válido em reais.');return}
+    const n=queue291.count([...selected],[...bands],showVolumes964,draft)
+    hint.setText(n===1?'1 recomendação':n+' recomendações')
+  }
   else{const count=oracleBag206(works,focus.f.path,[...selected],date(),collectionMeta,[...bands],taste,core.settings.oracleThemes30).length;hint.setText(count===0?'Nenhuma outra obra disponível.':count===1?'1 opção para sortear':count+' opções para sortear')}
  }
- const apply=button(foot,'Aplicar',()=>{d.close();commit([...selected],bands582([...bands],kind),showVolumes964)})
+ const apply=button(foot,'Aplicar',async()=>{
+   const draft=readPrice?.()
+   if(draft===null||apply.disabled)return
+   if(!readPrice){d.close();commit([...selected],bands582([...bands],kind),showVolumes964);return}
+   apply.disabled=true
+   try{
+     if(await commit([...selected],bands582([...bands],kind),showVolumes964,draft)!==false)d.close()
+   }finally{apply.disabled=false}
+ })
  apply.addClass('ph-selected')
  paint();d.open()
 }
@@ -1065,9 +1082,9 @@ function destinations917(core,profile,id,m,now=Date.now()){
  }
  return items
 }
-function verifiedOffers917(row,core,view,items,now,m,profile,rare=false){
+function verifiedOffers917(row,core,view,items,now,m,profile,rare=false,priceSettings=core.settings){
  const links=core.sync800?.links917
- return visibleOffers914(row,core.settings,view,now,rare).flatMap(o=>{
+ return visibleOffers914(row,priceSettings,view,now,rare).flatMap(o=>{
   const dest=items.get(curationShopKey903(o.url))
   if(o.validUntil){
    // A promoção tem seu próprio prazo. Nunca redirecionar para outro produto ou país.

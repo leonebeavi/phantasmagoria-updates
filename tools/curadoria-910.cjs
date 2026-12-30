@@ -3,7 +3,7 @@
 // Sem rede. Entrada: cópia seletiva de uma revisão. Saída: somente deltas de curadoria.
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto')
 const assert=require('node:assert/strict')
-const {closed,steamDeal}=require('./evidencias-910.cjs')
+const {closed,steamDeal,allowed915}=require('./evidencias-910.cjs')
 const resolved=e=>e.status==='verified'||closed(e)
 const profiles=['me','partner'], hour=3600000, day=24*hour
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex')
@@ -297,7 +297,15 @@ function apply(plan,decisions,refresh=false){
     trimObs(obs,time)
     files['curation/observations.json']=obs
   }
-  queue.outputHash=digest(daily?[output,(batch.size||refresh)?obs:plan.obs]:output)
+  if(daily&&obs.heldOffers){
+    const kept=carryHeldOffers(obs.heldOffers,plan,output,entries,time)
+    if(JSON.stringify(plan.obs.heldOffers)!==JSON.stringify(kept)){
+      const save=files['curation/observations.json']??={...plan.obs}
+      if(kept)save.heldOffers=kept
+      else delete save.heldOffers
+    }
+  }
+  queue.outputHash=digest(daily?[output,files['curation/observations.json']||plan.obs]:output)
   files[queuePath(kind)]=queue
   for(const v of Object.values(files))assert(Buffer.byteLength(JSON.stringify(v))<5000000,'Arquivo excederia 5 MB')
   return files
@@ -332,8 +340,62 @@ function reconcileLegacy(plan,text,prior,baseItems,now){
   next.outputHash=digest(output)
   return {[queuePath('rarity')]:next,...(merged?{[fileName('rarity')]:output}:{})}
 }
+const heldTime=s=>isoTime(s)&&new Date(s).toISOString().replace('.000Z','Z')===s.replace('.000Z','Z')
+const heldPending=e=>e&&!e.suppress&&['pending','blocked','inconclusive'].includes(e.status)
+function heldOffer(o,at,item){
+  const age=at-Date.parse(o.checkedAt)
+  return heldTime(o.checkedAt)&&age>=0&&age<54*hour&&!Object.hasOwn(o,'validUntil')&&
+    typeof o.store==='string'&&o.store.trim()&&!/steam/i.test(o.store)&&typeof o.url==='string'&&
+    allowed915({},o.url)&&(!item||allowed915(item,o.url))&&
+    Number.isSafeInteger(o.price)&&o.price>=0&&o.price<=100000000&&['new','used'].includes(o.condition)
+}
+// A CLI não cria destaques antigos. Só mantém os ainda elegíveis do mesmo lote.
+function carryHeldOffers(held,plan,output,entries,time){
+  if(held.generatedAt!==plan.published.generatedAt||held.sourceRevision!==plan.published.sourceRevision)return
+  held.generatedAt=output.generatedAt
+  held.sourceRevision=output.sourceRevision
+  for(const p of profiles){
+    const current=new Set(output.profiles[p].rows.map(r=>r.id))
+    held.profiles[p]=held.profiles[p].flatMap(row=>{
+      const k=p+'/'+row.id
+      if(!plan.validIds.has(k)||!heldPending(entries[k])||current.has(row.id))return []
+      const offers=row.offers.filter(o=>heldOffer(o,time,plan.lookup.get(k)))
+      return offers.length?[{...row,offers}]:[]
+    })
+  }
+  return held
+}
+// Um destaque anterior não confirma estoque nem avança a fila deste ciclo.
+function verifyHeldOffers(queue,published,held){
+  const only=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>keys.includes(k))
+  assert(only(held,['schema','generatedAt','sourceRevision','profiles'])&&held.schema==='phantasmagoria/held-offers/1')
+  assert(heldTime(held.generatedAt)&&held.generatedAt===published.generatedAt&&
+    codeRev(held.sourceRevision)&&held.sourceRevision===published.sourceRevision,'Destaques de outra publicação')
+  assert(only(held.profiles,profiles))
+  const at=Date.parse(held.generatedAt)
+  for(const p of profiles){
+    const rows=held.profiles[p]
+    assert(Array.isArray(rows))
+    const seen=new Set(published.profiles[p].rows.map(r=>r.id))
+    for(const row of rows){
+      assert(only(row,['id','reason','opportunity','exceptional','offers'])&&validId(row.id)&&!seen.has(row.id),'Destaque repetido ou inválido')
+      seen.add(row.id)
+      const e=queue.entries[p+'/'+row.id]
+      assert(heldPending(e),'Destaque sem pendência compatível')
+      assert(Array.isArray(row.offers)&&row.offers.length>0&&row.offers.length<=8)
+      const urls=new Set()
+      for(const o of row.offers){
+        assert(only(o,['store','url','price','referencePrice','referenceKind','condition','shipping','checkedAt']))
+        assert(heldOffer(o,at)&&!urls.has(o.url),'Fonte ou data de destaque inválida')
+        urls.add(o.url)
+      }
+    }
+  }
+}
+
 function verifySnapshot(queue,published,obs){
   assert(queue.schema===schema&&queue.outputHash===digest(queue.kind==='daily'?[published,obs]:published),'Fila e publicação de revisões distintas')
+  if(queue.kind==='daily'&&obs&&Object.hasOwn(obs,'heldOffers'))verifyHeldOffers(queue,published,obs.heldOffers)
   assert.deepEqual(report(queue.entries),queue.profiles)
   for(const [k,e] of Object.entries(queue.entries)){
     const [p,id,...rest]=k.split('/')
@@ -439,4 +501,4 @@ async function main(args){
   console.log(JSON.stringify({kind,cycle:queue.cycle,profiles:(files[queuePath(kind)]||queue).profiles,...(op==='plan'?{ready:ready.length}:{}),files:Object.keys(files)}))
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e.message.slice(0,250));process.exitCode=1})
-module.exports={currentRare,activeDeal,liveSteam,dailyFingerprint,resolved,makePlan,apply,parseLegacy,verifySnapshot,reconcileLegacy,loadPlan,cycle,queuePath}
+module.exports={currentRare,activeDeal,liveSteam,dailyFingerprint,resolved,makePlan,apply,parseLegacy,verifySnapshot,verifyHeldOffers,reconcileLegacy,loadPlan,cycle,queuePath}

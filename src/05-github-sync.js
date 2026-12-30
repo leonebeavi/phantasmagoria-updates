@@ -971,6 +971,7 @@ class Sync800{
   this.state={seq:0,conflicts:[]};this.queue={pending:0,removed:[],auto:false}
   this.needsScan=true;this.memory=new Map();this.tick=0;this.failures=0;this.busy=false;this.error='';this.configured=false
   this.curation900=null;this.curationError900=false;this.rarity904=null;this.rarityError904=false;this.links917=null;this.linksTree917=null
+  this.observations957=null
   this.manualPrices968=null;this.manualPriceTree968=null;this.manualPriceTarget968=null;this.manualPriceBusy968=false
  }
  path(key){return root140(this.core)+'/phantasmagoria-sync-800-'+key+'.json'}
@@ -1068,6 +1069,11 @@ class Sync800{
   catch{this.links917=null}
   try{const saved=await file140(this.ad,this.path('referencias968'));if(saved)this.manualPrices968=manualPriceCache968(JSON.parse(saved))}
   catch{this.manualPrices968=null}
+  try{
+   const path=this.path('precos9819')
+   if(!((await this.ad.stat?.(path))?.size>priceLimit9819))
+    this.observations957=restorePrices9819(await file140(this.ad,path))
+  }catch{} // Não depender do cache para abrir o acervo.
   try{const saved=await file140(this.ad,this.path('curadoria900'));if(saved)this.curation900=validateCuration900(JSON.parse(saved))}
   catch{this.curation900=null;this.curationError900=true}
   try{const saved=await file140(this.ad,this.path('raridade904'));if(saved)this.rarity904=validateRarity904(JSON.parse(saved))}
@@ -1269,16 +1275,30 @@ class Sync800{
    const progress={previous:this.dailyBreakdown9111,prices:this.observations957}
    const parsed=await api.readCuration900(tree,'daily',progress)
    const changed=JSON.stringify(parsed)!==JSON.stringify(this.curation900)
+   // Se apenas a diária nova chegou, preserve o último par íntegro até a próxima tentativa.
+   const prior=this.observations957?.held
+   if(changed&&progress.retryPrices9819&&prior&&this.curation900?.generatedAt===prior.generatedAt&&
+      this.curation900.sourceRevision===prior.sourceRevision){
+    this.curationError900=true
+    return
+   }
    if(changed){
     await verified140(this.ad,this.path('curadoria900'),parsed===null?null:JSON.stringify(parsed))
     this.curation900=parsed
    }
-   if(changed||this.observations957!==progress.observations){
-    this.observations957=progress.observations
+   const prices=mergePrices9819(this.observations957,progress.observations)
+   const updated=prices!==this.observations957
+   if(updated){
+    this.observations957=prices
+    try{await verified140(this.ad,this.path('precos9819'),compactPrices9819(prices))}
+    catch{/* O histórico em memória continua disponível mesmo sem espaço local. */}
+   }
+   if(changed||updated){
     redrawCuration900(this.core)
    }
    await rememberBreakdown9111(this,'daily',progress.next)
-   this.curationTree900=tree;this.curationError900=false
+   if(!progress.retryPrices9819)this.curationTree900=tree
+   this.curationError900=false
   }catch{this.curationError900=true}
  }
  async refreshRarity904(api,tree){

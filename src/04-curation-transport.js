@@ -2,6 +2,7 @@
 // Camada de transporte. Só recebe a projeção pública validada pelo adaptador.
 // 9.0 · Remote buying curation. A read-only sibling of sync/ preserves older clients.
 const curationSchema900='phantasmagoria/curation/1',curationTTL900=36*60*60*1000,curationDay935=24*60*60*1000,linksTTL950=7*24*60*60*1000
+const heldTTL9819=54*60*60*1000,heldTag9819=Symbol('oferta-retida')
 const curationReasons900={deal:'Boa Oferta',rare:'Edição Rara',restock:'Disponível Novamente',preorder:'Pré-Venda',used:'Edição Usada',lowPrice:'Preço Vantajoso'}
 const curationProfiles900=['me','partner']
 const curationObject900=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
@@ -26,7 +27,7 @@ function steamDealApp935(raw){
 }
 function offerEnd935(row,o){
  const checked=curationTime900(o.checkedAt)
- if(!Object.hasOwn(o,'validUntil'))return checked+curationDay935
+ if(!Object.hasOwn(o,'validUntil'))return checked+(row?.[heldTag9819]?heldTTL9819:curationDay935)
  const end=curationTime900(o.validUntil)
  return row.reason==='deal'&&row.offers.length===1&&o.store==='Steam'&&o.condition==='new'&&
   (o.shipping===undefined||o.shipping===0)&&o.referenceKind==='verifiedComparison'&&
@@ -36,22 +37,31 @@ function offerEnd935(row,o){
   steamDealApp935(o.url)?end:NaN
 }
 function validateCuration900(s,now=Date.now()){
+ return validateSelection9819(s,now,false)
+}
+function heldOffers9819(raw,now=Date.now()){
+ try{return validateSelection9819(raw,now,true)}catch{return null}
+}
+function validateSelection9819(s,now,held){
+ const schema=held?'phantasmagoria/held-offers/1':curationSchema900
  const ok=v=>{if(!v)throw Error('Curadoria inválida. A última seleção válida foi preservada.')}
- ok(curationKeys900(s,['schema','generatedAt','sourceRevision','profiles'])&&s.schema===curationSchema900&&/^[a-f0-9]{40}$/.test(s.sourceRevision))
+ ok(curationKeys900(s,['schema','generatedAt','sourceRevision','profiles'])&&s.schema===schema&&typeof s.sourceRevision==='string'&&/^[a-f0-9]{40}$/.test(s.sourceRevision))
  const at=curationTime900(s.generatedAt)
  ok(Number.isFinite(at)&&at<=now+300000&&curationKeys900(s.profiles,curationProfiles900)&&curationProfiles900.every(p=>Object.hasOwn(s.profiles,p)))
  for(const p of curationProfiles900){
   const v=s.profiles[p]
-  ok(curationKeys900(v,['eligible','checked','complete','rows'])&&Number.isSafeInteger(v.eligible)&&v.eligible>=0&&Number.isSafeInteger(v.checked)&&v.checked>=0&&v.checked<=v.eligible&&v.complete===(v.checked===v.eligible)&&Array.isArray(v.rows)&&v.rows.length<=v.checked)
+  if(held)ok(Array.isArray(v))
+  else ok(curationKeys900(v,['eligible','checked','complete','rows'])&&Number.isSafeInteger(v.eligible)&&v.eligible>=0&&Number.isSafeInteger(v.checked)&&v.checked>=0&&v.checked<=v.eligible&&v.complete===(v.checked===v.eligible)&&Array.isArray(v.rows)&&v.rows.length<=v.checked)
   const seen=new Set()
-  for(const r of v.rows){
+  for(const r of held?v:v.rows){
    ok(curationKeys900(r,['id','reason','opportunity','exceptional','offers'])&&typeof r.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(r.id)&&!['__proto__','prototype','constructor'].includes(r.id)&&!seen.has(r.id)&&Object.hasOwn(curationReasons900,r.reason)&&Number.isSafeInteger(r.opportunity)&&r.opportunity>=0&&r.opportunity<=100&&typeof r.exceptional==='boolean'&&Array.isArray(r.offers)&&r.offers.length>0&&r.offers.length<=8)
    seen.add(r.id)
    const urls=new Set()
    for(const a of r.offers){
     ok(curationKeys900(a,['store','url','price','referencePrice','referenceKind','condition','shipping','checkedAt','validUntil'])&&curationText900(a.store,80)&&curationURL900(a.url)&&!urls.has(a.url)&&curationMoney900(a.price)&&['new','used'].includes(a.condition)&&Number.isFinite(curationTime900(a.checkedAt))&&curationTime900(a.checkedAt)<=at+300000)
     // Documentos anteriores continuam legíveis. A exibição aplica o limite diário por oferta.
-    ok(Object.hasOwn(a,'validUntil')?offerEnd935(r,a)>at:curationTime900(a.checkedAt)>=at-curationTTL900)
+    ok(Object.hasOwn(a,'validUntil')?offerEnd935(r,a)>at:
+      held?curationTime900(a.checkedAt)>at-heldTTL9819:curationTime900(a.checkedAt)>=at-curationTTL900)
     ok(a.shipping===undefined||curationMoney900(a.shipping))
     ok(a.referencePrice===undefined?a.referenceKind===undefined:curationMoney900(a.referencePrice)&&a.referencePrice>a.price&&['observed','verifiedComparison'].includes(a.referenceKind))
     urls.add(a.url)
@@ -194,14 +204,25 @@ function curationPriceLimit902(row,settings,now=Date.now(),rare=false){
 function visibleOffers914(row,settings,view,now=Date.now(),rare=false){
  return curationPriceLimit902(row,view==='Recomendado'?{}:settings,now,rare)
 }
+// Os dois documentos são validados na leitura. Não alterar o daily nem o
+// complemento persistido. Só as cópias de exibição têm a janela adaptativa.
+function selectionRows9819(sync,profile){
+ const daily=sync?.curation900,held=sync?.observations957?.held
+ const rows=daily?.profiles?.[profile]?.rows||[]
+ if(!daily||!held||held.generatedAt!==daily.generatedAt||held.sourceRevision!==daily.sourceRevision||
+    held.schema!=='phantasmagoria/held-offers/1'||!held.profiles?.[profile]?.length)return rows
+ const ids=new Set(rows.map(r=>r.id))
+ return rows.concat(held.profiles[profile].filter(r=>!ids.has(r.id)).map(r=>({...r,[heldTag9819]:true})))
+}
 function curationContext900(core,scope,editions,now=Date.now(),view='Início',priceSettings=core.settings){
  const data=core.sync800?.curation900,enabled=curationMode900(core.settings)?curationProfiles900.filter(p=>p==='me'||scope.include):[]
  const at=curationTime900(data?.generatedAt),current=enabled.length>0&&now<at+curationDay935&&at<=now+300000
  const map=new Map()
  let rareExpiry936=Infinity
+ const selection=Object.fromEntries(enabled.map(p=>[p,selectionRows9819(core.sync800,p)]))
  // Após o ciclo, percorrer o acervo apenas se ainda existir uma oferta no prazo.
- if(current||at<=now+300000&&enabled.some(p=>data.profiles[p].rows.some(r=>r.offers.some(o=>now<offerEnd935(r,o))))){
-  const byOwner=Object.fromEntries(enabled.map(p=>[p,new Map(data.profiles[p].rows.map(r=>[r.id,r]))]))
+ if(current||at<=now+300000&&enabled.some(p=>selection[p].some(r=>r.offers.some(o=>now<offerEnd935(r,o))))){
+  const byOwner=Object.fromEntries(enabled.map(p=>[p,new Map(selection[p].map(r=>[r.id,r]))]))
   const eligible=series915(scope,editions),rare=rarityContext904(core,scope,editions,now).map
   for(const x of editions){
    if(!x?.f||!x.m||x.m.type!=='work'||x.m.phExample161||!wish25(x.m)||x.m.owned)continue
@@ -367,11 +388,96 @@ function observations957(raw,now=Date.now()){
  }
  return checks.me.size||checks.partner.size||items.size?{checks,items}:null
 }
+// Somente preços, condições e chaves de produto. O cache local não guarda
+// o documento de coleta, as tentativas de consulta nem os dados das fichas.
+const priceLimit9819=512*1024
+function safeHeld9819(value){
+ try{return value?heldOffers9819(value):null}catch{return null}
+}
+function priceSource9819(raw,blob){
+ const held=safeHeld9819(raw?.heldOffers)
+ return {blob,index:observations957(raw),held}
+}
+function mergePrices9819(previous,next){
+ if(!next||next===previous)return previous
+ if(!previous?.index)return next
+ const old=previous.index,fresh=next.index
+ if(!fresh)return {...next,index:old}
+ // Uma falha em parte das lojas não é evidência de indisponibilidade.
+ function latest(before,after){
+  const copy=new Map(after)
+  for(const [key,prior] of before){
+   const incoming=copy.get(key)
+   if(!incoming||prior.at>incoming.at&&productKey957(prior.url)===productKey957(incoming.url))
+    copy.set(key,prior)
+  }
+  return copy
+ }
+ return {...next,index:{items:latest(old.items,fresh.items),checks:{
+  me:latest(old.checks.me,fresh.checks.me),partner:latest(old.checks.partner,fresh.checks.partner)
+ }}}
+}
+function productURL9819(key){
+ if(typeof key!=='string'||key.length>2052)return ''
+ if(/^asin:[A-Z0-9]{10}$/.test(key))return 'https://www.amazon.com.br/dp/'+key.slice(5)
+ if(/^steam:[1-9]\d{0,9}$/.test(key))return 'https://store.steampowered.com/app/'+key.slice(6)+'/'
+ if(key.startsWith('url:')&&!key.includes('?')&&productKey957(key.slice(4))===key)return key.slice(4)
+ return ''
+}
+function compactPrices9819(value){
+ const utf=new TextEncoder(),bytes=s=>utf.encode(s).length
+ const out={v:1,blob:value.blob,held:value.held||null,partial:false,rows:[]}
+ let room=priceLimit9819-bytes(JSON.stringify(out))
+ if(room<0){out.held=null;out.partial=true;room=priceLimit9819-bytes(JSON.stringify(out))}
+ const entries=[]
+ for(const profile of curationProfiles900)for(const [id,row] of value.index?.checks[profile]||[]){
+  if(/^[A-Za-z0-9:_-]{1,128}$/.test(id))entries.push([profile,id,row])
+ }
+ for(const row of value.index?.items.values()||[])entries.push(['','',row])
+ entries.sort((a,b)=>b[2].at-a[2].at)
+ for(const [profile,id,r] of entries){
+  const key=productKey957(r.url)
+  if(!productURL9819(key)){out.partial=true;continue}
+  const row=[profile,id,key,r.at,r.available?r.price:null,r.condition]
+  room-=bytes(JSON.stringify(row))+1
+  if(room<0){out.partial=true;break}
+  out.rows.push(row)
+ }
+ return JSON.stringify(out)
+}
+function restorePrices9819(text,now=Date.now()){
+ if(typeof text!=='string'||text.length>priceLimit9819||new TextEncoder().encode(text).length>priceLimit9819)return null
+ let data
+ try{data=JSON.parse(text)}catch{return null}
+ if(data?.v!==1||!Array.isArray(data.rows)||typeof data.partial!=='boolean'||
+    typeof data.blob!=='string'||!/^[a-f0-9]{40}$/.test(data.blob))return null
+ const held=safeHeld9819(data.held),checks={me:new Map(),partner:new Map()},items=new Map()
+ for(const tuple of data.rows){
+  if(!Array.isArray(tuple)||tuple.length!==6)return null
+  const [profile,id,key,at,price,condition]=tuple,url=productURL9819(key)
+  if(!url||productKey957(url)!==key||!Number.isSafeInteger(at)||at<0||at>now+300000||
+     price!==null&&(!Number.isSafeInteger(price)||price<=0)||![null,'new','used'].includes(condition))return null
+  if(profile===''?id!=='':!curationProfiles900.includes(profile)||typeof id!=='string'||!/^[A-Za-z0-9:_-]{1,128}$/.test(id))return null
+  const map=profile?checks[profile]:items,k=profile?id:key
+  if(map.has(k))return null
+  map.set(k,{url,checkedAt:new Date(at).toISOString(),at,available:price!==null,price,used:condition==='used',condition})
+ }
+ if(!held&&!data.rows.length)return null
+ // Recupere o arquivo completo no próximo Sync se a cópia foi reduzida.
+ return {blob:data.partial||data.held&&!held?null:data.blob,index:data.rows.length?{checks,items}:null,held}
+}
 function observedPrice960(index,profile,id,m,links=()=>[]){
  if(!index||!id||!curationProfiles900.includes(profile))return null
  // Uma indisponibilidade confirmada também tem precedência sobre o histórico.
  const direct=index.checks[profile].get(id)
- if(direct)return allowed915(m,direct.url)?direct:null
+ if(direct){
+  if(!allowed915(m,direct.url))return null
+  const key=productKey957(direct.url),asin=asin571(m.asin),app=steamId202(m.steamAppId)
+  if(asin&&key.startsWith('asin:')&&key!=='asin:'+asin||app&&key.startsWith('steam:')&&key!=='steam:'+app)return null
+  const latest=index.items.get(key)
+  if(direct.available&&latest&&!latest.available&&latest.at>direct.at)return latest
+  return direct
+ }
  let hit=null
  if(index.items.size){
   const keys=new Set(),asin=asin571(m.asin),app=steamId202(m.steamAppId)
@@ -400,7 +506,7 @@ function workObservation960(core,scope,x,detail=false){
  const sync=core.sync800,index=sync?.observations957?.index,m=x.m
  if(!index||!curationMode900(core.settings)||!wish25(m)||m.owned||m.phExample161)return null
  const profile=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,m,core.settings)
- if(!id||detail&&sync.curation900?.profiles[profile]?.rows.some(r=>r.id===id))return null
+ if(!id||detail&&selectionRows9819(sync,profile).some(r=>r.id===id))return null
  const links=()=>[...destinations917(core,profile,id,m).values()].map(o=>o.url)
  return observedPrice960(index,profile,id,m,links)
 }
@@ -430,7 +536,7 @@ function manualWorkPrice968(core,scope,x,detail=false){
  const sync=core.sync800,m=x.m
  if(!curationMode900(core.settings)||!wish25(m)||m.owned||m.phExample161)return null
  const profile=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,m,core.settings)
- if(!id||detail&&sync?.curation900?.profiles?.[profile]?.rows.some(r=>r.id===id))return null
+ if(!id||detail&&selectionRows9819(sync,profile).some(r=>r.id===id))return null
  return sync?.manualPrices968?.index[profile]?.get(id)??null
 }
 function manualPriceText968(row){return '≈ '+curationPrice900(row.price)}
@@ -490,7 +596,8 @@ function curationPriceLine900(host,row){
  if(offer.referencePrice===undefined||row.reason!=='deal'&&row.reason!=='lowPrice'){
   line.createSpan({cls:'curationReason900',text:curationReason900(row)})
  }
- line.setAttribute('title',[curationReason900(row),offer.store,offer.condition==='used'?'Usado':'Novo',curationPrice900(offer.price),offer.referencePrice!==undefined?'Referência '+curationPrice900(offer.referencePrice):'',offer.shipping!==undefined?'Frete '+curationPrice900(offer.shipping):''].filter(Boolean).join(' · '))
+ const verified=row[heldTag9819]?'Verificado em '+new Date(offer.checkedAt).toLocaleDateString('pt-BR'):''
+ line.setAttribute('title',[curationReason900(row),offer.store,verified,offer.condition==='used'?'Usado':'Novo',curationPrice900(offer.price),offer.referencePrice!==undefined?'Referência '+curationPrice900(offer.referencePrice):'',offer.shipping!==undefined?'Frete '+curationPrice900(offer.shipping):''].filter(Boolean).join(' · '))
 }
 // Projeção da página de obra: consulta os mesmos insumos já validados, sem pesquisar nem gravar.
 function workCommerce960(core,scope,editions,x,now=Date.now()){
@@ -500,7 +607,7 @@ function workCommerce960(core,scope,editions,x,now=Date.now()){
  if(!id)return null
  const rarity=rarityContext904(core,scope,[x],now),rare=rarity.map.get(x.f.path)
  // Só resolve o contexto completo quando existe um destaque candidato para esta edição.
- const candidate=core.sync800?.curation900?.profiles?.[profile]?.rows?.some(r=>r.id===id)
+ const candidate=selectionRows9819(core.sync800,profile).some(r=>r.id===id)
  const context=candidate&&curationMode900(core.settings)?curationContext900(core,scope,editions,now,'Recomendado'):null
  const flag=context?.map.get(x.f.path),offer=flag?.offers[0]
  const observation=offer?null:workObservation960(core,scope,x)
@@ -843,10 +950,10 @@ const GitHub800 = (()=>{
      else{
       const raw=await this.#call('/git/blobs/'+blob,'GET',undefined,true)
       await verifyBlob({sha:blob,size:file.size},raw)
-      progress.observations={blob,index:observations957(JSON.parse(raw.replace(/^\uFEFF/,'')))}
+      progress.observations=priceSource9819(JSON.parse(raw.replace(/^\uFEFF/,'')),blob)
      }
     }
-   }catch{} // Histórico opcional: uma falha não invalida os destaques.
+   }catch{progress.retryPrices9819=true} // Uma falha no histórico não invalida os destaques.
    const f=sub.tree.find(f=>f.path===kind+'.json')
    if(!f)return null
    guard(f.type==='blob'&&f.mode==='100644'&&Number.isSafeInteger(f.size)&&f.size>0)

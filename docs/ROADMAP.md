@@ -1,6 +1,8 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.18 · 30/12/2026**
+**Ciclo 9.8.19 · 30/12/2026**
+
+**Correção de Curadoria** · A publicação preserva os destaques vigentes entre rodadas e confere os preços e destinos antes de gravar. O aplicativo mantém uma cópia local compacta para reaberturas. As suítes cobrem a virada de dia, a validade e a separação dos perfis.
 
 **Situação** · 42 dos 46 itens das cinco ondas estão concluídos. A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
 

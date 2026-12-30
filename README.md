@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.18** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.19** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.18** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Preços e Curadoria · 9.8.19
+
+Uma coleta parcial mantém os destaques ainda válidos no Início e em Recomendado, com o preço e a data originais. A fila diária conta as verificações do ciclo. A última referência de preço também fica disponível ao reabrir o aplicativo. Os prazos das promoções Steam e as referências manuais continuam independentes.
 
 ## Resumo da Sessão · 9.8.18
 

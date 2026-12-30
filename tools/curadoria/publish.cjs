@@ -4,12 +4,13 @@
 
 const crypto = require('node:crypto')
 const assert = require('node:assert/strict')
-const { cycle, dailyFingerprint, verifySnapshot, liveSteam, resolved } = require('../curadoria-910.cjs')
+const { cycle, dailyFingerprint, verifySnapshot, verifyHeldOffers, liveSteam, resolved } = require('../curadoria-910.cjs')
 const { orderSeries, currentRare, isUnreleased } = require('../fila-910.cjs')
 const { allowed915, closed, steamOnly } = require('../evidencias-910.cjs')
 const { evaluateOpportunity, collectSecondaryTriggers } = require('./opportunities.cjs')
 const { updateContinuousRarity } = require('./rarity-engine.cjs')
 const { computeStats, pruneState } = require('./history.cjs')
+const { TIER_WINDOWS } = require('./tiers.cjs')
 
 const PROFILES = ['me', 'partner']
 const DAY_MS = 86400000
@@ -81,6 +82,72 @@ function trimLegacyRows(obs, nowMs) {
       seen.set(k, (seen.get(k) || 0) + 1)
       return seen.get(k) <= 20
     })
+}
+
+// O prazo de uma oferta é independente da virada da fila diária. Guardar os
+// dados originais fora do daily/1 mantém o contrato dos clientes anteriores.
+function carryForward({prevDaily, prevObs, prevQueueDaily, dailyItems, dailyEntries,
+                       dailyRows, state, newFreshResults, nowIso, revision}) {
+  const at = Date.parse(nowIso)
+  const held = { schema: 'phantasmagoria/held-offers/1', generatedAt: nowIso,
+    sourceRevision: revision, profiles: { me: [], partner: [] } }
+  const old = prevObs?.heldOffers
+  // Um lote de origem inconsistente não autoriza publicar uma seleção vazia.
+  if (old) verifyHeldOffers(prevQueueDaily,prevDaily,old)
+  const rows = new Map(), checks = new Map()
+  for (const p of PROFILES) {
+    if (old) for (const row of old.profiles[p]) rows.set(p + '/' + row.id, row)
+    for (const row of prevDaily?.profiles?.[p]?.rows || []) rows.set(p + '/' + row.id, row)
+  }
+  for (const item of dailyItems) {
+    const {profile:p, profileId:pid, id, commerceKey:key} = item
+    const prior = prevQueueDaily?.entries?.[pid], current = dailyEntries[pid]
+    if (!prior?.fp || prior.fp !== current?.fp || prior.suppress || current.suppress) continue
+    const fresh = newFreshResults.get(key)
+    if (fresh?.status === 'available' || fresh?.status === 'unavailable') continue
+    const last = state.items[key]
+    const usable = (entry, highlight) => {
+      const checked = Date.parse(entry.checkedAt)
+      if (!Number.isFinite(checked) || checked > at || !allowed915(item, entry.url)) return false
+      if (highlight && (entry.validUntil || entry.store === 'Steam' ||
+          entry.url.startsWith('https://store.steampowered.com/') || at - checked >= TIER_WINDOWS.T0)) return false
+      // Uma observação mais nova prevalece, inclusive a de indisponibilidade.
+      if (last && Date.parse(last.lastCheckedAt) >= checked) {
+        if (Date.parse(last.lastCheckedAt) > checked) return false
+        if (last.lastAvailable === false && (highlight || entry.status === 'available')) return false
+        if (last.lastUrl === entry.url && last.lastAvailable && last.lastPrice !== entry.price) return false
+      }
+      return true
+    }
+    const previous = prevObs?.defaultChecks?.[p]?.[id]
+    if (Array.isArray(previous)) {
+      const valid = previous.filter(x => item.defaults.includes(x.url) && usable(x,false))
+      if (valid.length) checks.set(pid, structuredClone(valid))
+    }
+    if (!['pending','blocked','inconclusive'].includes(current.status) || dailyRows[p].has(id)) continue
+    const row = rows.get(pid)
+    if (!row) continue
+    const offers = row.offers.filter(o => usable(o,true))
+    if (offers.length) held.profiles[p].push(structuredClone({...row, offers}))
+  }
+  return {held, checks}
+}
+
+// Verificação prévia à gravação, inclusive quando nenhuma consulta foi feita.
+function assertContinuity(expected, obs, links) {
+  for (const [pid, values] of expected.checks) {
+    const [p,id] = pid.split('/')
+    assert.deepEqual(obs.defaultChecks[p][id], values, 'Preço anterior perdido sem nova verificação')
+  }
+  for (const p of PROFILES) {
+    const rows = new Map((obs.heldOffers?.profiles[p] || []).map(row => [row.id,row]))
+    for (const row of expected.held.profiles[p]) {
+      assert.deepEqual(rows.get(row.id), row, 'Destaque válido removido em lote parcial')
+      for (const offer of row.offers) {
+        assert(links[p][row.id]?.includes(offer.url), 'Destaque retido sem destino válido')
+      }
+    }
+  }
 }
 
 function buildPublications({
@@ -235,10 +302,6 @@ function buildPublications({
         )
         if (validOffers.length) dailyRows[item.profile].set(item.id, { ...structuredClone(prevRow), offers: validOffers })
       }
-      const prevDef = prevObs?.defaultChecks?.[item.profile]?.[item.id]
-      if (Array.isArray(prevDef) && prevDef.every(x => cycle('daily', x.checkedAt) === todayCycle)) {
-        obs.defaultChecks[item.profile][item.id] = prevDef
-      }
       continue
     }
 
@@ -259,6 +322,16 @@ function buildPublications({
     )
   }
 
+  const preserved = carryForward({prevDaily, prevObs, prevQueueDaily, dailyItems,
+    dailyEntries, dailyRows, state, newFreshResults, nowIso, revision})
+  for (const [pid, prices] of preserved.checks) {
+    const {profile, id} = dailyLookup.get(pid)
+    obs.defaultChecks[profile][id] = structuredClone(prices)
+  }
+  const heldById = new Map()
+  for (const p of PROFILES) for (const row of preserved.held.profiles[p]) heldById.set(p + '/' + row.id, row)
+  if (heldById.size) obs.heldOffers = structuredClone(preserved.held)
+
   // 3. Construir links.json a partir do mapa persistente + ofertas ativas
   const linksProfiles = { me: {}, partner: {} }
   for (const item of plan.allItems) {
@@ -271,7 +344,7 @@ function buildPublications({
     }
 
     // Prioriza URLs de ofertas publicadas hoje em daily.json
-    const activeRow = dailyRows[item.profile].get(item.id)
+    const activeRow = dailyRows[item.profile].get(item.id) || heldById.get(item.profileId)
     for (const o of activeRow?.offers || []) addUrl(o.url)
 
     // Adiciona links persistentes confirmados no estado adaptativo
@@ -407,6 +480,7 @@ function buildPublications({
   }
 
   // 6. Auto-validação rigorosa antes de devolver qualquer arquivo
+  assertContinuity(preserved, obs, linksProfiles)
   verifySnapshot(queueDaily, dailyOut, obs)
   verifySnapshot(queueRarity, rarityOut)
   for (const [name, data] of Object.entries({ dailyOut, rarityOut, linksOut, obs, queueDaily, queueRarity })) {
@@ -437,4 +511,4 @@ function buildPublications({
   }
 }
 
-module.exports = { buildPublications, reportQueue, isProductUrl }
+module.exports = { buildPublications, reportQueue, isProductUrl, carryForward, assertContinuity }

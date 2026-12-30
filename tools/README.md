@@ -1,5 +1,7 @@
 # Ferramentas e testes
 
+O grupo `curadoria` inclui `9819-publicacao`, `9819-ofertas` e `9819-precos`. Os testes simulam a virada de data em São Paulo, lotes parciais, expiração, indisponibilidade, falha de leitura e reabertura sem consultar lojas.
+
 Execute da raiz com Node.js 18 ou mais recente. Para verificar o repositório, use `node tools/verificar.mjs`. Para uma mudança do painel, escolha os grupos afetados. O seletor usa [core/](../core/) e dados sintéticos. Não baixa versões, não abre o vault pessoal e executa cada teste selecionado uma vez.
 
 ```sh

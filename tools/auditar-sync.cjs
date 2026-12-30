@@ -22,7 +22,8 @@ function loadCore() {
   const obsidian = { Plugin: class {}, Modal: class {}, Component: class {},
     MarkdownRenderChild: class {}, Notice: class {} }
   return vm.runInNewContext(source + '\n;({GitHub800, expand800, validate800, data800, validHistoryTime835,' +
-    ' validateCuration900, validateRarity904, validateLinks917})', {
+    ' validateCuration900, validateRarity904, validateLinks917,' +
+    ' heldOffers9819:typeof heldOffers9819==="function"?heldOffers9819:null})', {
     module: { exports: {} },
     require(name) {
       if (name !== 'obsidian') throw Error('Dependência inesperada no núcleo')
@@ -147,6 +148,13 @@ async function audit({ base = root, revision, syncOnly = false } = {}) {
         }
       }
       if (kind === 'observations' && doc.schema !== 'phantasmagoria/curation-observations/1') throw Error()
+      if (kind === 'observations' && Object.hasOwn(doc, 'heldOffers')) {
+        const held = api.heldOffers9819?.(doc.heldOffers)
+        if (!held) throw Error()
+        if (snapshot) for (const profile of profiles) {
+          checkOwner('HELD_OFFERS', profile, held.profiles[profile].map(r => r.id))
+        }
+      }
       docs[kind] = doc
     } catch { errors.push('CURADORIA_ARQUIVO_' + kind.toUpperCase()) }
   }

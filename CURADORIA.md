@@ -1,6 +1,14 @@
 # Phantasmagoria · Curadoria Inteligente e Raridade
 <a name="phantasmagoria-925--curadoria-inteligente-e-raridade"></a>
 
+## Continuidade da publicação · 9.8.19
+
+A data do ciclo contabiliza o trabalho da fila. Os destaques válidos da rodada anterior ficam em `observations.heldOffers`, vinculados à revisão e ao horário de geração de `daily.json`. O resumo mostra essa parcela separadamente. O aplicativo combina as duas seleções por perfil e ID, com preferência pela diária.
+
+Na virada do dia, cada oferta reaproveitada conserva preço, condição, loja, destino e `checkedAt`. O limite é de 54 horas desde a consulta original, a janela T0. Um lote parcial ou um bloqueio temporário mantém a oferta dentro do prazo. Uma nova verificação conclusiva, troca de identidade, perda de elegibilidade ou expiração encerra o reaproveitamento. Promoções da Steam seguem seu próprio vencimento.
+
+A publicação confere as ofertas anteriores, os preços dos links padrão e os destinos antes de gravar. Uma inconsistência interrompe a gravação. O cache local de até 512 KiB prioriza as observações recentes e o cliente tenta recuperar novamente os dados incompletos. Os preços de referência manuais continuam separados. A recuperação usa dados já verificados e dispensa consultas extras.
+
 ## Consulta de situação
 
 Para informar o último resultado publicado, fixe a revisão de `main`. Leia apenas a fila e a publicação do ciclo pedido. Confira as entradas em memória. Separe `verified`, `notFound` com encerramento válido, pendências e destaques. Nunca imprima mapas de IDs ou URLs. Confira o agendador à parte quando a pergunta envolver a próxima execução. Não inicie auditoria, pesquisa comercial nem escrita para responder a uma consulta.

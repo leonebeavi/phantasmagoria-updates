@@ -37,6 +37,7 @@ const groups = new Map([
     '810-interface', '811-editor', '917-guia', '931-inicio', '971-afinidades-ui'
   ]],
   ['curadoria', [
+    '9819-publicacao', '9819-ofertas', '9819-precos',
     'aposentadoria-vtex', '900-curadoria', '902-hover-preco', '903-curadoria', '904-raridade',
     '910-cobertura', '910-evidencias', '910-fila', '910-retomada',
     '915-curadoria', 'prazo-steam', 'destaques-diarios', 'destaques-painel', '917-conclusao', 'links', 'pesquisa-wishlist',

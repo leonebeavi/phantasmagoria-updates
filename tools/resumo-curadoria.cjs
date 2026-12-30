@@ -54,6 +54,13 @@ function summarize(read) {
       lines.push(label + ' ' + n + '/' + total + ' · ' + rest.join(' · '))
     }
     if (retained.length) lines.push('Steam vigente sem nova consulta · ' + retained.join(' · '))
+    if (daily && payload[1].heldOffers) {
+      const held = payload[1].heldOffers
+      require('./curadoria-910.cjs').verifyHeldOffers(q, out, held)
+      const extra = profiles.map(p => held.profiles[p].length)
+      lines.push('Destaques anteriores válidos na publicação · me ' + extra[0] +
+        ' · partner ' + extra[1] + ' · total com a diária ' + (sum[5] + extra[0] + extra[1]))
+    }
   }
   const links = read('links')
   check(links.schema === 'phantasmagoria/links/1')

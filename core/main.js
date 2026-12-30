@@ -7747,7 +7747,7 @@ const guideFields610=[
  ["Simulação","Validar testa o histórico com os metadados atuais, sem favoritos ou preferências declaradas. Usa só notas de dias anteriores. Até 48 casos recentes por grupo."],
  ["Novas","Sem histórico de volumes anteriores utilizável. Na simulação, a primeira data de cada narrativa conta uma vez, após cinco narrativas anteriores."],
  ["Continuações","Em séries ordenadas, notas de volumes anteriores ganham peso quando são numerosas e estáveis. Divergências e mudança recente reduzem esse peso."],
- ["Comparação","Anterior ignora o ajuste de sequência. Fixo mistura metade da previsão anterior com metade da média da série. Ambos servem só de controle."],
+ ["Comparação","Na comparação, as colunas dos extremos mostram acertos / alarmes falsos. Anterior ignora o ajuste de sequência. Fixo mistura metade da previsão anterior com metade da média da série. Ambos servem só de controle."],
  ["Indicadores"],
  ["Erro médio","Distância média entre previsão e nota, em estrelas. Menor é melhor. A coluna ±0,5 mostra a parcela que ficou até meia estrela da nota."],
  ["Extremos","Acerto é prever e observar a mesma faixa. Alarme é prever a faixa e errar. Uma indicação ausente não conta como acerto."],
@@ -7798,155 +7798,253 @@ function tagReason815(info){
  if(!info.weight)return 'A calibração não encontrou redução consistente do erro. As tags estão neutras neste perfil.'
  return (info.calibration.discovery940?'Preferências por tag. ':'Combinações de tags. ')+'Na calibração interna, o erro médio passou de '+info.calibration.base.toFixed(3)+' para '+info.calibration.mae.toFixed(3)+' estrelas.'
 }
-function fold1000(host,label){
- const box=host.createEl('details',{cls:'fold1000'})
- box.createEl('summary',{text:label})
- return box.createDiv({cls:'inside1000'})
+function icon1001(el,name){
+ const slot=el.createEl('span',{cls:'icon1001',attr:{'aria-hidden':'true'}})
+ if(setIcon)setIcon(slot,name)
+ return slot
 }
-function tagTests815(host,pair,info,history,real){
- const head=host.createDiv()
- if(info.samples)head.createEl('small',{text:info.tagged+' de '+info.samples+' amostras com tags · '+info.supported+' com evidência'})
- else head.createEl('small',{text:'Amostras insuficientes.'})
- const compare=(grid,method,data)=>{
-  const block=grid.createDiv({cls:'block610 tagTest815'})
-  const line=block.createDiv({cls:'themeHead611'})
-  line.createEl('h4',{text:(method==='Por amostras'?'Por Amostras':method)+' · '+(data?.n||0)})
-  if(!data){block.createEl('small',{text:method==='Cronológico'?'Histórico datado insuficiente.':'Amostras insuficientes.'});return}
-  const gain=Math.abs(data.gain)<.0005?0:data.gain
-  const effect=gain>0?'Erro Menor':gain<0?'Erro Maior':'Erro Estável'
-  line.createEl('small',{text:effect+(gain?' · '+Math.abs(gain).toFixed(3):'')}).style.color=affinityInk401(gain)
-  const pct=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'—'
-  table600(block,['Métrica','Sem Tags','Com Tags'],[
-   ['Erro Médio',data.maeWithout.toFixed(3),data.maeWith.toFixed(3)],
-   ['Erro até 0.5',pct(data.withinWithout),pct(data.withinWith)],
-   ['Ranking · AUC',pct(data.aucWithout),pct(data.aucWith)],
-   ['Top 20%',pct(data.topWithout),pct(data.topWith)]
-  ])
-  block.createEl('small',{text:data.tagged+' com tags · '+data.supported+' com evidência · '+data.affected+' com alteração'})
-  if(data.affected)block.createEl('small',{text:data.improved+' com erro menor · '+data.worsened+' com erro maior'})
-  if(gain&&(data.n<10||!Number.isFinite(data.se)||Math.abs(gain)<=1.96*data.se))block.createEl('small',{text:'A diferença ainda é incerta.'})
- }
- if(real||pair[0][1]){
-  const tests=fold1000(host,'Com e sem tags')
-  if(real)compare(tests,'Registradas',real)
-  if(pair[0][1])for(const [method,report] of pair)compare(tests,method,report?.tags815)
- }
- if(!history.length)return
- const box=host.createDiv({cls:'block610 tagHistory815'}),line=box.createDiv({cls:'themeHead611'})
-  line.createEl('h4',{text:'Tags · '+info.seenTags})
- const label='Buscar Tag ou Sinônimo',query=line.createEl('input',{type:'search',attr:{'aria-label':label,placeholder:label}})
- const list=box.createDiv()
- const draw=()=>{
-  list.empty()
-  const rows=query.value?history.filter(r=>matchesText(query.value,r.name,...r.aliases)):history
-  if(!rows.length){list.createEl('small',{text:'Nenhuma tag encontrada.'});return}
-  table600(list,['Tag','Amostras','Média','Evidência'],rows.map(r=>[r.name,r.n,r.mean.toFixed(2).replace('.',','),r.supported?'Sim':'—']))
- }
- query.oninput=draw
- draw()
+function action1001(el,name,icon,fn,cls=''){
+ const b=button(el,'',fn)
+ b.addClass('a1001');if(cls)b.addClass(cls)
+ b.setAttribute('aria-label',name);b.title=name
+ icon1001(b,icon)
+ return b
 }
-function dashboard610(host,d,learning,preferences,reports,owner,manual,info,history,initialTab){
- const tabs=host.createDiv({cls:'tabs610'}),view=host.createDiv({cls:'view610'})
- let tab=initialTab,simulated=!learning.comparison1000.all.n&&reports.has(owner+' time')
- const note=(el,text)=>el.createEl('small',{text})
- const fmt=(v,digits=2)=>Number.isFinite(v)?v.toFixed(digits).replace('.',','):'—'
- const ratio=(a,b)=>b?Math.round(100*a/b)+'%':'—'
- const bar=(el,values,selected,change,label)=>{
-  const buttons=[]
-  const choose=value=>{for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===value));change(value)}
-  el.setAttribute('role','group');el.setAttribute('aria-label',label)
-  for(const v of values){const b=button(el,v,()=>choose(v));b.setAttribute('aria-pressed',String(selected===v));buttons.push([v,b])}
+function dashboard610(host,d,learning,preferences,reports,owner,controls,history){
+ const view=host.createDiv({cls:'view610'}),real=learning.comparison1000
+ const years=Object.keys(learning.years).sort().reverse()
+ const fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n).replace('.',','):'—'
+ const percent=v=>Number.isFinite(v)?fmt(v*100,0)+'%':'—'
+ const count=n=>Number(n||0).toLocaleString('pt-BR')
+ const label=(el,text,cls='')=>el.createEl('span',{cls,text})
+ const divider=(el,text)=>label(el,text,'divider1001')
+ const nothing=(el,name='Sem dados')=>{const empty=el.createDiv({cls:'empty1001'});icon1001(empty,'moon');label(empty,name)}
+ const title=(el,name,icon,back)=>{
+  const row=el.createDiv({cls:'line1001'})
+  action1001(row,'Voltar','arrow-left',back)
+  const caption=row.createDiv({cls:'cap1001'});icon1001(caption,icon);label(caption,name)
+  return row
  }
- const paint=()=>{
-  view.empty()
-  const time=reports.get(owner+' time'),pair=[['Por amostras',reports.get(owner+' group')],['Cronológico',time]]
-  if(tab==='Tags')return info?tagTests815(view,pair,info,history,learning.tags815):note(view,'Amostras insuficientes.')
-  if(tab==='Temas'){
-   if(!preferences.length)return note(view,'Ainda não há temas avaliados.')
-   for(const [label,rows] of [['Preferências',preferences.filter(p=>p.sign)],['Temas avaliados',preferences.filter(p=>!p.sign)]]){
-    if(!rows.length)continue
-    view.createEl('h4',{text:label})
-    const marked=!!rows[0].sign
-    table600(view,['Tema','N','Média','Desvio',...(marked?['Ajuste']:[])],
-     rows.map(p=>[p.name,p.n,fmt(p.mean),fmt(p.sd),...(marked?[affinitySigned401(p.influence)]:[])]))
-   }
-   return
-  }
-  if(tab==='Histórico'){
-   const years=Object.keys(learning.years).sort().reverse()
-   if(!years.length)return note(view,'As previsões registradas aparecerão aqui após a avaliação.')
-   note(view,'Por ano da avaliação, incluindo versões anteriores.')
-   for(const y of years){
-    const r=learning.years[y],m=r.displayed
-    if(!m?.n)continue
-    const block=fold1000(view,y+'  ·  '+m.n+' avaliações  ·  erro '+fmt(m.mae))
-    if(m.mae95)note(block,'Intervalo de 95% do erro médio · '+m.mae95.map(v=>fmt(v)).join(' a '))
-    slices600(block,r)
-   }
-   return
-  }
-  const line=view.createDiv({cls:'source1000'})
-  if(time){
-   const label='Origem das previsões',select=line.createEl('select',{attr:{'aria-label':label}})
-   for(const [value,text] of [['live','Registradas'],['test','Simulação']])select.createEl('option',{text,attr:{value}})
-   select.value=simulated?'test':'live'
-   select.onchange=()=>{simulated=select.value==='test';paint();view.querySelector('select')?.focus()}
-  }else line.createEl('strong',{text:'Registradas'})
-  const test=simulated&&time,stats=test?time.comparison1000:learning.comparison1000
-  note(line,test?'Só dias anteriores':stats.pending+' em aberto')
-  if(!stats.all.n){
-   note(view,test?'Ainda não há avaliações suficientes em dias distintos.':time?
-    'Aguardando as primeiras avaliações da versão 10.':'Use Validar para simular previsões com seu histórico.')
-  }else{
-   const parts=[['Novas',stats.novas],['Continuações',stats.continuacoes]]
-   table600(view,['Obras','N','Erro médio','±0,5'],parts.map(([title,r])=>[
-    title,r.n,fmt(r.mae),ratio(Object.values(r.confidence).reduce((a,b)=>a+b.hit,0),r.n)
-   ]))
-   note(view,'Erro em estrelas. Quanto menor, melhor.')
-   const valid=parts.filter(([,r])=>r.n)
-   const c=stats.continuacoes
-   if(c.n){
-    const comparison=fold1000(view,'Comparar continuações')
-    table600(comparison,['Previsão','Erro médio','≥ 4,5','≤ 2,5'],[
-     ['Adaptativa',c.mae,c],['Anterior',c.before,c.controls.before],['Fixa 50%',c.fixed,c.controls.fixed]
-    ].map(([label,mae,v])=>[label,fmt(mae,3),...[v.excellent,v.low].map(k=>k.tp+' / '+k.fp)]))
-    note(comparison,'Extremos em acertos / alarmes falsos. Mesmas '+c.n+' avaliações.')
-   }
-   const tails=fold1000(view,'Extremos')
-   for(const [label,r] of valid){
-    table600(tails,[label,'Reais','Acertos','Alarmes'],[['≥ 4,5',r.excellent],['≤ 2,5',r.low]].map(([title,k])=>[title,k.actual,k.tp,k.fp]))
-   }
-   note(tails,'Alarmes são previsões nessa faixa que não se confirmaram.')
-   const bands=fold1000(view,'Confiança')
-   for(const [label,r] of valid){
-    table600(bands,[label,'N','Erro médio','±0,5'],Object.entries(r.confidence).filter(([,k])=>k.n)
-     .map(([name,k])=>[name,k.n,fmt(k.mae),ratio(k.hit,k.n)]))
-   }
-  }
-  if(test){
-   const more=fold1000(view,'Detalhes da validação')
-   note(more,d.samples+' amostras · '+d.undated+' sem data. Os testes abaixo agrupam cada narrativa uma vez.')
-   for(const [name,r] of pair){
-    if(!r?.lab)continue
-    const m=r.lab.averages[r.lab.engine]
-    const item=fold1000(more,name+' · '+m.n)
-    table600(item,['Erro médio','±0,5','AUC','Top 20%'],[[fmt(m.mae,3),percent420(m.within),fmt(m.auc),Number.isFinite(m.topHigh)?percent420(m.topHigh):'—']])
-    slices600(item,r.lab)
-    errors600(item,r)
-   }
-  }
+ function chooser(el,name,items,onchange){
+  const input=el.createEl('select',{attr:{'aria-label':name}})
+  for(const [value,text] of items)input.createEl('option',{text,attr:{value}})
+  input.onchange=()=>onchange(input.value)
+  return input
  }
- bar(tabs,['Previsões','Temas','Tags','Histórico'],tab,id=>{tab=id;paint()},'Diagnóstico')
- paint()
- return reset=>{
-  if(reset&&tab!=='Tags'){
-   simulated=true;tab='Previsões'
-   for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===tab))
+ const time=()=>reports.get(owner+' time'),group=()=>reports.get(owner+' group')
+ let simulated=!real.all.n&&!!time()
+ const begin=id=>{view.dataset.section=id;view.empty();host.closest('.modal-content')?.scrollTo?.(0,0)}
+ function pages(el,rows,draw,limit=6){
+  const viewport=view.ownerDocument.defaultView
+  const size=Math.min(limit,viewport.innerHeight<680?4:viewport.innerHeight<780?5:7)
+  let index=0
+  const list=el.createDiv({cls:'list1001'}),nav=el.createDiv({cls:'nav1001'})
+  const show=()=>{
+   list.empty();nav.empty();nav.hidden=rows.length<=size
+   const part=rows.slice(index,index+size)
+   if(!part.length)return nothing(list,'Nenhum resultado')
+   draw(list,part)
+   if(nav.hidden)return
+   action1001(nav,'Página anterior','chevron-left',()=>{index-=size;show()}).disabled=!index
+   if(rows.length>size*3){
+    const jump=chooser(nav,'Página',Array.from({length:Math.ceil(rows.length/size)},(_,i)=>[String(i*size),(i*size+1)+'–'+Math.min(rows.length,(i+1)*size)+' / '+count(rows.length)]),v=>{index=Number(v);show()})
+    jump.value=String(index)
+   }else label(nav,(index+1)+'–'+(index+part.length)+' / '+count(rows.length))
+   action1001(nav,'Próxima página','chevron-right',()=>{index+=size;show()}).disabled=index+size>=rows.length
   }
-  paint()
+  show()
  }
+ function summary(el,data,caption,icon,tone,details){
+  const card=details?action1001(el,caption,icon,details,'stat1001'):el.createDiv({cls:'stat1001 fixed1001'})
+  if(!details)icon1001(card,icon)
+  card.style.setProperty('--tone',tone)
+  const block=card.createDiv()
+  label(block,caption,'caption1001')
+  const figure=label(block,data.n?fmt(data.mae)+' ★':'—','figure1001')
+  if(details&&data.n)figure.prepend(label(block,'Erro','prefix1001'))
+  figure.title='Erro médio'
+  label(block,count(data.n)+(data.n===1?' avaliação':' avaliações'),'fine1001')
+  if(data.n){
+   const hit=data.confidence?Object.values(data.confidence).reduce((s,c)=>s+c.hit,0)/data.n:data.within
+   if(Number.isFinite(hit)){
+    const ring=card.createDiv({cls:'ring1001'})
+    ring.style.setProperty('--hit',String(Math.round(hit*360))+'deg')
+    ring.title='Até meia estrela de erro'
+    const value=label(ring,percent(hit))
+    label(value,'±0,5','tol1001')
+   }
+  }else card.disabled=true
+ }
+ function metric(el,value,name,icon,tone){
+  const item=el.createDiv({cls:'meter1001'})
+  item.style.setProperty('--tone',tone);icon1001(item,icon)
+  item.createEl('strong',{text:count(value)})
+  label(item,name)
+ }
+ function openLink(el,name,icon,subtitle,tone,fn){
+  const b=action1001(el,name,icon,fn,'link1001')
+  b.style.setProperty('--tone',tone)
+  const text=b.createDiv()
+  label(text,name);label(text,subtitle,'fine1001')
+  return b
+ }
+ const violet='var(--lav831)',mint='var(--mint831)',gold='#d8b873'
+ function home(){
+  begin('home')
+  const band=view.createDiv({cls:'meters1001'})
+  metric(band,d.rated,'Notas','star',gold)
+  metric(band,learning.pending,'Em aberto','clock-3',violet)
+  metric(band,learning.validated,'Validadas','circle-check',mint)
+  const test=simulated&&time(),stats=test?time().comparison1000:real
+  const orig=view.createDiv({cls:'actions1001'});orig.appendChild(controls)
+  if(time()){
+   const line=view.createDiv({cls:'line1001'})
+   const select=chooser(line,'Origem das previsões',[['test','Simulação'],['live','Registradas']],value=>{simulated=value==='test';home()})
+   select.value=test?'test':'live'
+   if(test)action1001(line,'Detalhes da validação','chart-no-axes-combined',validation)
+  }else if(stats.all.n)divider(view,'Registradas')
+  if(stats.all.n){
+   const pair=view.createDiv({cls:'pair1001'})
+   summary(pair,stats.novas,'Novas','sparkles',violet,()=>segment(stats.novas,false))
+   summary(pair,stats.continuacoes,'Continuações','layers',mint,()=>segment(stats.continuacoes,true))
+  }else if(time()){
+   nothing(view,test?'Amostras insuficientes':'Sem registros pareados')
+  }else if(learning.displayed?.n){
+   const m=learning.displayed,wrap=view.createDiv({cls:'previous1001'})
+   icon1001(wrap,'history');label(wrap,'Erro médio')
+   label(wrap,fmt(m.mae)+' ★','num1001')
+  }
+  divider(view,'Detalhes')
+  const nav=view.createDiv({cls:'links1001'})
+  openLink(nav,'Temas','heart',count(preferences.length),violet,()=>catalog(false))
+  openLink(nav,'Tags','tags',count(history.length),mint,()=>catalog(true))
+  openLink(nav,'Histórico','history',years[0]||'—',gold,annual)
+ }
+ function segment(r,serial){
+  begin('segment')
+  const row=title(view,serial?'Continuações':'Novas',serial?'layers':'sparkles',home)
+  label(row,count(r.n),'badge1001')
+  if(serial){
+   divider(view,'Comparação')
+   table600(view,['Previsão','Erro','≥ 4,5','≤ 2,5'],[
+    ['Adaptativa',r.mae,r],['Anterior',r.before,r.controls.before],['Fixa 50%',r.fixed,r.controls.fixed]
+   ].map(([name,mae,v])=>[name,fmt(mae,3),...[v.excellent,v.low].map(k=>k.tp+' / '+k.fp)]))
+  }
+  divider(view,'Extremos')
+  table600(view,['Nota','Reais','Acertos','Alarmes'],[['≥ 4,5',r.excellent],['≤ 2,5',r.low]].map(([title,k])=>[title,k.actual,k.tp,k.fp]))
+  divider(view,'Confiança')
+  table600(view,['Faixa','N','Erro','±0,5'],Object.entries(r.confidence).filter(([,k])=>k.n)
+   .map(([name,k])=>[name,k.n,fmt(k.mae),percent(k.hit/k.n)]))
+ }
+ function catalog(tags){
+  begin(tags?'tags':'themes')
+  const name=tags?'Tags':'Temas',rows=tags?history:preferences
+  const head=title(view,name,tags?'tags':'heart',home)
+  if(tags&&(learning.tags815||group()))action1001(head,'Com e sem tags','chart-no-axes-combined',tagTests)
+  const line=view.createDiv({cls:'line1001'}),key=tags?'Buscar Tag ou Sinônimo':'Buscar tema'
+  const input=line.createEl('input',{type:'search',attr:{placeholder:key,'aria-label':key}})
+  const tally=label(line,'','badge1001')
+  const grid=view.createDiv()
+  const paint=()=>{
+   grid.empty()
+   const visible=input.value?rows.filter(r=>matchesText(input.value,r.name,...(r.aliases||[]))):rows
+   tally.setText(count(visible.length))
+   pages(grid,visible,(list,part)=>{
+    for(const r of part){
+     const line=list.createDiv({cls:'item1001'})
+     const accent=tags?r.supported?mint:violet:r.sign<0?'#df929e':r.sign?gold:violet
+     line.style.setProperty('--tone',accent)
+     const name=line.createDiv({cls:'name1001'})
+     const mark=icon1001(name,tags?r.supported?'badge-check':'tag':r.sign<0?'heart-off':r.sign?'heart':'diamond')
+     const flag=tags?r.supported?'Com evidência':'Sem evidência':r.sign<0?'Evitado':r.sign?'Favorito':'Tema'
+     mark.title=flag
+     label(name,r.name).title=r.name
+     const bar=line.createDiv({cls:'track1001'})
+     bar.createDiv().style.width=Math.min(100,(r.mean||0)*20)+'%'
+     label(line,count(r.n)+'×','samples1001').title='Amostras'
+     label(line,fmt(r.mean)+' ★','mean1001').title='Média'
+     if(!tags){
+      const extra=label(line,r.sign?(r.influence>0?'+':'')+fmt(r.influence):'σ '+fmt(r.sd),'adj1001')
+      extra.title='Desvio '+fmt(r.sd)+(r.sign?' · Ajuste '+fmt(r.influence):'')
+     }
+    }
+   },7)
+  }
+  input.oninput=paint;paint()
+ }
+ function tagTests(){
+  begin('tagTests')
+  const head=title(view,'Com e sem tags','tags',()=>catalog(true))
+  const options=[['Registradas',learning.tags815],['Por amostras',group()?.tags815],['Cronológico',time()?.tags815]].filter(([k,r])=>r||group()&&k!=='Registradas')
+  const block=view.createDiv()
+  const show=name=>{
+   block.empty()
+   const r=options.find(x=>x[0]===name)?.[1]
+   if(!r)return nothing(block,name==='Cronológico'?'Histórico datado insuficiente':'Amostras insuficientes')
+   divider(block,count(r.n)+(r.n===1?' amostra':' amostras'))
+   table600(block,['Métrica','Sem tags','Com tags'],[
+    ['Erro médio',fmt(r.maeWithout,3),fmt(r.maeWith,3)],
+    ['±0,5',percent(r.withinWithout),percent(r.withinWith)],
+    ['AUC',percent(r.aucWithout),percent(r.aucWith)],
+    ['Top 20%',percent(r.topWithout),percent(r.topWith)]])
+   const band=block.createDiv({cls:'meters1001'})
+   metric(band,r.improved,'Melhoraram','trending-up',mint)
+   metric(band,r.worsened,'Pioraram','trending-down','#df929e')
+   metric(band,r.supported,'Evidência','badge-check',violet)
+   if(r.gain&&(r.n<10||!Number.isFinite(r.se)||Math.abs(r.gain)<=1.96*r.se))label(block,'Diferença incerta','uncertain1001')
+  }
+  chooser(head,'Método',options.map(([name])=>[name,name]),show)
+  if(options[0])show(options[0][0])
+ }
+ function slices(el,r,report){
+  const sets=[['byConfidence','Confiança'],['byBand','Faixa'],['byMedia','Mídia'],['byRisk','Risco ≤ 2,5']].filter(([k])=>r[k]?.length)
+  if(report?.items?.length)sets.push(['above','Acima da nota'],['below','Abaixo da nota'])
+  if(!sets.length)return
+  const line=el.createDiv({cls:'line1001'}),body=el.createDiv()
+  const show=k=>{
+   body.empty()
+   if(k==='above'||k==='below'){
+    const sign=k==='above'?1:-1
+    const rows=report.items.map(t=>[t.title,t.actual,t.lab.engines[r.engine].score]).filter(([,a,p])=>(p-a)*sign>0)
+     .sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1])).slice(0,6)
+    return pages(body,rows,(e,part)=>table600(e,['Obra','Nota','Previsão'],part.map(([name,a,p])=>[name,fmt(a),fmt(p)])),4)
+   }
+   pages(body,r[k],(e,part)=>table600(e,[sets.find(s=>s[0]===k)[1],'N','Erro','Viés',k==='byRisk'?'≤ 2,5':'±0,5'],
+    part.map(t=>[t.name,t.n,fmt(t.mae),fmt(t.bias),percent(k==='byRisk'?t.observedLow:t.within)])),5)
+  }
+  chooser(line,'Recorte',sets,show);show(sets[0][0])
+ }
+ function annual(){
+  begin('history')
+  const head=title(view,'Histórico','history',home)
+  if(!years.length)return nothing(view,'Sem avaliações')
+  const block=view.createDiv()
+  const show=year=>{
+   block.empty()
+   const r=learning.years[year],m=r.displayed
+   if(!m)return nothing(block,'Sem avaliações')
+   const wrap=block.createDiv({cls:'annual1001'})
+   summary(wrap,m,'Erro médio','target',gold)
+   slices(block,r)
+  }
+  chooser(head,'Ano',years.map(y=>[y,y]),show);show(years[0])
+ }
+ function validation(){
+  begin('validation')
+  const head=title(view,'Validação','chart-no-axes-combined',home)
+  const body=view.createDiv()
+  const show=k=>{
+   body.empty()
+   const report=k==='time'?time():group(),r=report?.lab,m=r?.averages?.[r.engine]
+   if(!m)return nothing(body,'Amostras insuficientes')
+   table600(body,['Amostras','Erro','±0,5','AUC','Top 20%'],[[m.n,fmt(m.mae,3),percent(m.within),percent(m.auc),percent(m.topHigh)]])
+   slices(body,r,report)
+  }
+  chooser(head,'Método',[['time','Cronológico'],['group','Por amostras']],show);show('time')
+ }
+ home()
+ return reset=>{if(reset)simulated=true;home()}
 }
-
 function affinityDetails400(core,x,result){
  const box=new Modal(core.app);utility618(box);box.modalEl.addClass('affinityModal401');box.titleEl.setText('Afinidade · '+(x.m.title||x.f.basename))
  const body=box.contentEl;body.addClass('ph-affinity400');affinityStyles400(body)
@@ -8039,22 +8137,20 @@ function affinityDiagnosticSnapshot402(data,owner,options,reports,now=new Date()
  return {day,clock,json:JSON.stringify(payload,null,2)+'\n'}
 }
 function affinityLab400(core,works,groups,options,showPartner){
- const box=new Modal(core.app);utility618(box);box.modalEl.addClass('affinityModal401');box.modalEl.addClass('lab610');box.modalEl.addClass('pred1000');skin831(box,'chart-no-axes-combined');box.titleEl.setText('Diagnóstico Preditivo')
+ const box=new Modal(core.app);utility618(box);box.modalEl.addClass('affinityModal401');box.modalEl.addClass('lab610');box.modalEl.addClass('pred1000');box.titleEl.setText('Diagnóstico Preditivo');skin831(box,'sparkles')
  const body=box.contentEl,data=predictorData400(works,groups,options);body.addClass('ph-affinity400');affinityStyles400(body)
  const out=body.createDiv({cls:'affinityLabBody401'}),reports=new Map()
  let owner='me',alive=true,runId=0;box.onClose=()=>{alive=false;runId++}
  const render=()=>{
-  const initial=out.querySelector('.tabs610 button[aria-pressed=true]')?.textContent||'Previsões'
   runId++;out.empty()
-  const top=out.createDiv({cls:'top1000'})
-  if(showPartner)affinitySwitch401(top,[['me','Meu Perfil'],['partner','Perfil Dela']],owner,id=>{if(id!==owner){owner=id;render()}},'Perfil')
+  if(showPartner)affinitySwitch401(out,[['me','Meu Perfil'],['partner','Perfil Dela']],owner,id=>{if(id!==owner){owner=id;render()}},'Perfil')
   const d=diagnostic400(data,owner),learning=prospective410(core.settings?.affinityLearning410||options.learning410,owner)
-  const fit=fitCached500(data.samples[owner],owner,data.registry810),info=semanticSummary815(fit,options,owner)
-  const controls=top.createDiv({cls:'tools1000'})
+  const fit=fitCached500(data.samples[owner],owner,data.registry810)
+  const controls=out.createDiv({cls:'tools1001'})
   const execute=async action=>{
    const exporting=action!=='validate'
    if(run.disabled)return
-   const id=++runId,selected=owner,active=()=>alive&&runId===id,buttons=out.querySelectorAll('button')
+   const id=++runId,selected=owner,active=()=>alive&&runId===id,buttons=out.querySelectorAll('button:enabled,select:enabled')
    for(const b of buttons)b.disabled=true
    try{
     const pending610=new Map()
@@ -8079,17 +8175,14 @@ function affinityLab400(core,works,groups,options,showPartner){
    }catch(e){if(active()){new Notice(action==='copy'||action==='fullCopy'?'Não Foi Possível Copiar o Diagnóstico.':exporting?'Não Foi Possível Exportar o Diagnóstico.':'Não Foi Possível Executar a Validação.');console.error('Phantasmagoria · Afinidades',e)}}
    finally{if(active()){status.setText('');for(const b of buttons)b.disabled=false}}
   }
-  const run=button(controls,'Validar',()=>execute('validate'));run.addClass('affinityRun401');run.setAttribute('aria-label','Executar Validação')
-  const more=button(controls,'⋯',()=>toggle(actions.hidden))
-  more.setAttribute('aria-label','Mais opções');more.setAttribute('aria-expanded','false')
-  const actions=out.createDiv({cls:'more1000'});actions.hidden=true
-  const toggle=open=>{actions.hidden=!open;more.setAttribute('aria-expanded',String(open))}
-  for(const [label,key] of [['Exportar JSON','export'],['Copiar JSON','copy'],['Copiar completo','fullCopy'],['Guia do diagnóstico','guide']]){
-   const b=button(actions,label,()=>{toggle(false);if(key==='guide')guide610(core);else execute(key)})
-   if(key==='fullCopy')b.addClass('copyFull588')
+  const run=action1001(controls,'Executar Validação','scan-line',()=>execute('validate'),'affinityRun401')
+  run.addClass('primary831');run.createEl('span',{text:'Validar histórico'})
+  for(const [name,icon,action] of [['Guia do diagnóstico','circle-help','guide'],['Copiar JSON','copy','copy'],['Copiar diagnóstico completo','clipboard-list','fullCopy'],['Exportar JSON','download','export']]){
+   const b=action1001(controls,name,icon,()=>action==='guide'?guide610(core):execute(action))
+   if(action==='fullCopy')b.addClass('copyFull588')
   }
   const status=out.createDiv({cls:'affinityWorkStatus402',attr:{role:'status','aria-live':'polite'}}),result=out.createDiv({cls:'affinityLab400'})
-  const refresh610=dashboard610(result,d,learning,preferences600(fit,owner,options),reports,owner,false,info,tagHistory815(fit,options.semantic810),initial)
+  const refresh610=dashboard610(result,d,learning,preferences600(fit,owner,options),reports,owner,controls,tagHistory815(fit,options.semantic810))
  }
  render();box.open()
 }
@@ -31495,7 +31588,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.0.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.0.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

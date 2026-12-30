@@ -1,8 +1,8 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.9 · 30/12/2026**
+**Ciclo 9.8.10 · 30/12/2026**
 
-**Próxima etapa** · Conferir a precisão das sugestões por fonte e campo em uma amostra com referências independentes. Priorizar as lacunas de cobertura observadas. A validação de toque no iPad e os testes de busca autenticada por obra no TMDB e IGDB continuam pendentes.
+**Próxima etapa** · Ampliar a cobertura de anúncios, colecionáveis e formatos sem identificador confiável. Medir cada nova fonte antes de liberar preenchimento. A validação de toque no iPad e os testes de busca autenticada por obra no TMDB e IGDB continuam pendentes.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -124,6 +124,28 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 
 ## Onda 4 · Atualização autônoma
 
+**Entrega 9.8.10 · Precisão e preenchimento** · [Base 9.8.9](https://github.com/leonebeavi/phantasmagoria-updates/commit/ba9b8e95a8d7a80d21158afac8482d539fa68d9e)
+
+Avaliação de 30/12/2026 com [52 registros públicos](../tools/amostra-9810.json). O [avaliador](../tools/medir-9810-precisao.cjs) usa os normalizadores e as propostas do núcleo. Reproduz os campos de origem sem consultar a rede. Cada linha do arquivo aponta para a referência usada. Nenhum dado de um cofre é necessário.
+
+| Fonte e campo | Sugestões | Confirmadas | Inconclusivas | Elegíveis para Preencher |
+| --- | ---: | ---: | ---: | ---: |
+| Catálogo por ISBN · Editora | 28 | 28 | 0 | 28 |
+| Catálogo por ISBN · Idioma | 28 | 28 | 0 | 28 |
+| Catálogo por ISBN · Páginas | 28 | 27 | 1 | 27 |
+| Catálogo por ISBN · Lançamento | 14 | 14 | 0 | 0 |
+| TVmaze · Idioma | 12 | 10 | 2 | 0 |
+| Link da Steam · ID | 12 | 12 | 0 | 6 |
+| **Total** | **122** | **119** | **3** | **89** |
+
+A taxa de confirmação foi de 97,5% ao contar os casos inconclusivos no denominador. As 119 sugestões comparáveis coincidiram. As 89 elegíveis também. É uma conferência da própria amostra usada para delimitar as regras. As edições estão concentradas em três títulos, os campos da mesma ficha são relacionados e as referências comerciais podem compartilhar metadados. Esses números não estimam a precisão geral do acervo. A amostra mede o valor sugerido com a obra identificada. Não testa a descoberta de obras só pelo nome.
+
+- **Impressos** · Foram conferidos Gleipnir 1 a 14, Made in Abyss 1 a 13 e Casas Estranhas. A editora Kodansha Comics corresponde a Kodansha no catálogo. O volume 3 de Gleipnir tem 193 páginas na [editora](https://kodansha.us/book/gleipnir/gleipnir-volume-3/) e 192 na [distribuidora](https://www.penguinrandomhouse.com/books/605048/gleipnir-3-by-sun-takeda/paperback/). A paginação fica em revisão. As datas da amostra cobrem somente uma série importada e continuam com prévia individual.
+- **Séries** · A faixa de áudio original da distribuidora serviu de referência para dez séries. Em duas obras multilíngues, a fonte de consulta fornece só um dos idiomas. A escolha de idioma para séries continua em revisão.
+- **Jogos** · A comparação dos IDs dos links com o PCGamingWiki mede extração. Em seis links também foi possível conferir o título no endereço. A prévia exige um único link de produto compatível e mantém o vínculo sob conferência humana. Um endereço com título coincidente ainda pode ter sido associado à ficha errada.
+- **Cadastro** · O preenchimento automático novo só usa os campos impressos liberados de edições verificadas, com autoria e volume compatíveis. Preserva campos preenchidos e mantém páginas para revisão em caso de progresso ou conclusão. A origem local das inclusões fica separada das aplicações manuais.
+- **Diagnóstico** · Preencher respeita a seleção e os filtros. Agrupa apenas campos elegíveis, mostra a prévia e permite desfazer o lote. A fila é revalidada na aplicação de metadados. Consultas vencidas, alteradas ou sem validade bloqueiam a escrita. A busca em segundo plano preserva as fichas.
+
 **Entrega 9.8.9 · Diagnóstico e revisão por campo** · [Base 9.8.8](https://github.com/leonebeavi/phantasmagoria-updates/commit/b46df8830e0b2e4776bec819935bbe9159d03e0b)
 
 - [x] Compactar as três linhas de consulta. Manter o estado junto ao título e retirar o botão de ajuda e o painel explicativo da 9.8.8. Preservar áreas de toque em telas móveis.
@@ -162,7 +184,8 @@ A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma fich
 
 - [x] Estender a fila a outros campos e formatos com identificadores verificáveis.
 - [ ] Ampliar a cobertura de anúncios, colecionáveis e formatos sem identificadores externos seguros.
-- [ ] Medir a precisão por fonte e campo com referências independentes antes de permitir preenchimento autônomo.
+- [x] Conferir a primeira amostra por fonte e campo e limitar o preenchimento aos casos verificados.
+- [ ] Repetir em amostras novas e independentes, incluindo duração e autoria no Wikidata, antes de ampliar as regras.
 - [ ] Sugerir temas e tags com evidência e herança correta. Reservar a revisão humana para escolhas de interpretação e casos ambíguos.
 
 ## Onda 5 · Limpeza e manutenção

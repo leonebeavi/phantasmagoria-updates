@@ -38,6 +38,23 @@ Object.assign(fixtureVault,{
  process:async(f,fn)=>{files.set(f.path,fn(files.get(f.path)));return files.get(f.path)}
 })
 Object.assign(window.fixture,{
+ create9810(){
+  while(opened.length)opened.at(-1).close()
+  storage.clear() // Começa o cadastro em um dispositivo simulado sem rascunhos.
+  fixtureVault.adapter={exists:async p=>files.has(p)}
+  fixtureVault.createFolder=async()=>{}
+  fixtureVault.create=async(path,s)=>{
+   files.set(path,s)
+   if(path.startsWith('Obras/'))window.filled9810=splitDoc(s).m
+   return {path,stat:{mtime:Date.now()}}
+  }
+  fixtureApp.loadLocalStorage=k=>storage.get(k)
+  fixtureApp.saveLocalStorage=(k,v)=>storage.set(k,v)
+  d.refresh=()=>{};d.openNative=async()=>{}
+  const e=new Entry(d,'obra')
+  e.seed1516={title:'Gleipnir Vol. 1',format:'Mangá',isbn:'9781632367631',creator:'Sun Takeda',volume:1,release:'2019'}
+  e.open()
+ },
  edit(i){
   while(opened.length)opened.at(-1).close()
   const x=rows[i]
@@ -126,6 +143,12 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
    assert.deepEqual(await p.evaluate(()=>fixture.saved(0).semanticIds),['b','a'])
    await edit(0);await tabs.waitFor()
    assert.equal(await panel.count(),0)
+   if(width===1024){
+    await p.evaluate(()=>fixture.create9810())
+    await click(modal,'Salvar')
+    await p.waitForFunction(()=>window.filled9810)
+    assert.deepEqual(await p.evaluate(()=>{const m=window.filled9810;return [m.publisher,m.language,m.total,m.release]}),['Kodansha','en',192,'2019'])
+   }
    assert.deepEqual(errors,[])
    console.log('PASS '+width+' · Ficha, Ações, cadastro, coleção e rascunho de tags anterior à 8.1.4')
   }catch(err){console.error(await p.evaluate(()=>fixture.notifications));await shot('falha');throw err}

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.9** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.10** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -211,13 +211,17 @@ Se o instalador detectar divergências, guarde suas modificações. Confira a ve
 
 ## Manutenção
 
-### Consultas Automáticas · 9.8.9
+### Consultas Automáticas · 9.8.10
 
 Em **Sistema → Diagnóstico**, use **Ativar** uma vez por dispositivo. Se aparecer **Pausar**, a fila já está ativa. A atualização preserva sua escolha. Com o Obsidian aberto, visível e conectado, a fila procura novas pendências e renova as consultas vencidas.
 
 O estado aparece ao lado de **Consultas Automáticas**. **Em Dia · 85/85 Verificadas** indica que as 85 consultas elegíveis têm uma verificação válida, inclusive as que voltaram sem resultado seguro. O total varia com o acervo. Uma consulta pode abranger vários episódios e uma ficha pode ter buscas separadas de datas e metadados.
 
-Use **Reverificar** para ver sugestões. Confira a origem, selecione os campos e aplique as alterações desejadas. A busca preserva as fichas. É possível desfazer o último lote local aplicado. O registro de revisão fica no dispositivo e acompanha a origem por campo e as decisões tomadas. [Escopo e limites](docs/ROADMAP.md#onda-4--atualização-autônoma).
+**Novas fichas** recebem os campos vazios de editora, idioma e, quando aplicável, páginas no cadastro manual e no cadastro pela busca. A conferência usa ISBN, título, autoria e volume de edições verificadas. O preenchimento local independe da fila. O limite atual é de 28 edições. A paginação divergente de um volume fica para revisão.
+
+**Fichas existentes** continuam com prévia. Use **Reverificar** e procure **Preencher**. O botão aparece quando há campos elegíveis nas linhas visíveis ou na seleção. Ele reúne as sugestões verificadas em um lote, incluindo o ID de jogos com um único link da Steam cujo endereço contém o título correspondente. Confira os valores e a origem antes de confirmar. Use **Desfazer** para reverter o último lote. O registro de revisão fica no dispositivo.
+
+As outras sugestões continuam disponíveis para avaliação individual. [Critérios, amostra e limitações](docs/ROADMAP.md#onda-4--atualização-autônoma).
 
 ### Retratos sem vínculo · 9.8.8
 

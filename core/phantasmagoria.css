@@ -1160,3 +1160,6 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-util618.diag230 .auto987 button[aria-pressed=true]{background:#71bba816!important;border-color:#71bba877!important;color:var(--text-normal)!important}
 @media (pointer:coarse){.ph-util618.diag230 .auto987{padding-block:2px}.ph-util618.diag230 .auto987 button{min-height:44px!important;height:44px!important}}
 @container(max-width:370px){.ph-util618.diag230 .auto987{gap:6px;padding:2px 6px}.ph-util618.diag230 .auto987 button{height:44px!important}}
+
+.ph-util618.diag230 .diag-tools.hasFill9810{min-width:0!important;flex:1 1 220px!important;flex-wrap:wrap!important;justify-content:flex-end}
+.ph-util618.diag230 .diag-tools.hasFill9810 button.pd-control{padding-inline:7px}

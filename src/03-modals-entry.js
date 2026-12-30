@@ -2416,6 +2416,7 @@ if(k==='collection'){
  }
  }
  }
+ const added9810=work&&!f&&!log&&!this.addEdition700?newFields9810(m):[]
  if(work&&!f&&!m.phExample161)fillEdition230(m)
  if(work&&series(m.format)&&!f&&!m.phExample161){
  const data=await episodes174(m)
@@ -2453,6 +2454,10 @@ if(k==='collection'){
  let path=stem+'.md',n=2;
  while(v.getAbstractFileByPath(path))path=stem+' ('+(n++)+').md';
  target=this.addEdition700?await createEdition700(core,this.addEdition700,path,m,raw):await v.create(path,raw);
+ if(added9810.length){
+  createdFields9810(core,target.path,added9810)
+  new Notice('Preenchido por ISBN · '+added9810.map(k=>labels988[k]).join(', '))
+ }
  if(k==='collection')try{await adopt173(core,target,m)}catch(err){new Notice('Coleção criada. '+err.message)}
  }
 let cropWarning176=''

@@ -26,6 +26,17 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Precisão e preenchimento · 9.8.10
+
+| Comando na raiz | Cobertura |
+| --- | --- |
+| `node tools/medir-9810-precisao.cjs core/main.js` | Reproduz a [avaliação](../docs/ROADMAP.md#onda-4--atualização-autônoma) de 122 sugestões. Usa as fontes públicas registradas em [amostra-9810.json](amostra-9810.json) e interrompe se houver divergência em campo liberado ou perda de cobertura. |
+| `node tools/testar-9810-precisao.cjs core/main.js` | Cadastro, conflitos de edição e origem sem alterar o cofre real. |
+| `node tools/testar-9810-preencher.cjs core/main.js core/phantasmagoria.css` | Seleção, filtros, cancelamento, expiração, uma gravação por ficha, Desfazer e tela estreita. |
+| `node tools/testar-811-editor.cjs core/main.js core/phantasmagoria.css` | Testa também uma ficha nova pelo cadastro manual. |
+
+O avaliador e os testes de interface usam Playwright e Chromium. Guarde novas medições em amostras separadas. Mantenha a amostra anterior para detectar regressões. Uma decisão de aceitar a sugestão não substitui a verificação externa.
+
 ## Diagnóstico e revisões · 9.8.9
 
 Execute na raiz com os dados sintéticos das suítes.

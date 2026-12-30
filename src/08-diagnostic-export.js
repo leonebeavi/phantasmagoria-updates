@@ -963,7 +963,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    if(active())plan822=next
   }catch{if(active())stamp.setText('Reverifique o Diagnóstico para preparar o pedido.')}
  }
- const solve=button(group661,'Resolver Tudo',resolveBatch,true)
+ const eligible9810=j=>j.history460?.change.meta988?.verified9810===true
+ const fill9810=button(group661,'Preencher',()=>resolveBatch(true))
+ fill9810.addClass('fill9810')
+ fill9810.style.display='none'
+ const solve=button(group661,'Resolver Tudo',()=>resolveBatch(false),true)
  const later=root.createDiv({cls:'later661'})
  const caption=later.createEl('strong',{cls:'eyebrow831'})
  const pending=()=> (core.settings.snoozed661||[]).filter(i=>i.until>Date.now()).flatMap(delayFields981)
@@ -1108,6 +1112,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  masterCheck.checked=n>0&&n===total
  masterCheck.indeterminate=n>0&&n<total
  masterCheck.disabled=busy||!total
+ const offer9810=ready&&!busy&&(n?selected():visible).some(eligible9810)
+ fill9810.style.setProperty('display',offer9810?'inline-flex':'none','important')
+ fill9810.disabled=!offer9810
+ group661.classList.toggle('hasFill9810',offer9810)
  const eligible822=ready&&!busy&&plan822&&(n?selected():visible).some(j=>plan822.has(j,imagesOnly822()))
  bot.style.setProperty('display',eligible822?'inline-flex':'none','important')
  bot.disabled=!eligible822
@@ -1127,10 +1135,12 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  for(const j of jobs){if(j.run)j.run.disabled=on;j.check.disabled=on}
  sync()
  }
- async function resolveBatch(){
+ async function resolveBatch(only9810=false){
+ if(busy&&only9810)return
  if(busy){stopped=true;interrupt33?.();solve.disabled=true;return}
  const subset=selected()
- const targets=subset.length?subset:visibleJobs()
+ const pool9810=subset.length?subset:visibleJobs()
+ const targets=only9810?pool9810.filter(eligible9810):pool9810
  // As obras alimentam o idioma da coleção.
  const rank230=j=>j.kind==='collection'?1:0
  const list=targets.filter(j=>j.resolve).sort((a,b)=>rank230(a)-rank230(b))
@@ -1153,13 +1163,17 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   postpone988?'Outras buscas nas mesmas fichas ficam para a próxima verificação ('+postpone988+').':'',
   manual?'Exigem revisão manual · '+manual:''
  ].filter(Boolean).join(' ')
- if(!await ask(core.app,'Resolver em lote?',prompt988))return
+ if(!await ask(core.app,only9810?'Preencher Campos?':'Resolver em lote?',only9810?preview9810(local):prompt988))return
  if(local.length&&!stopped&&root.isConnected){
   stamp.setText('Aplicando correções locais · '+localFiles988+(localFiles988===1?' ficha':' fichas'))
   try{
    await commit260(core,batch501(local),local.map(j=>j.history460.change))
    for(const j of local){j.history460.finish();saved++;attempted++}
-  }catch(e){for(const j of local)j.detail.setText(j.history460.preview+' · '+e.message);attempted+=local.length}
+  }catch(e){
+   for(const j of local)j.detail.setText(j.history460.preview+' · '+e.message)
+   if(only9810){stamp.setText(e.message);return}
+   attempted+=local.length
+  }
  }
  solve.disabled=false
  for(const j of remote){
@@ -4721,6 +4735,7 @@ async function commit260(core,changes,decisions=changes){
  return txRun260(core,async()=>{
   const v=core.app.vault,{ad,undo,pending}=txFiles260(core)
   if(await ad.exists(pending))throw Error('Use Desfazer para recuperar a importação interrompida.')
+  if(decisions.some(c=>c.meta988))validatePlans9810(core,decisions)
   const seen=new Set(),items=[],writes=[],folders=new Set()
   for(const change of changes){
    const item=txRecord260(change,seen)

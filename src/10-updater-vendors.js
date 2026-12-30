@@ -1,4 +1,4 @@
-const VERSION140='9.8.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -258,7 +258,7 @@ function count989(data,t,decision){
  const [name,s,e]=t.field.split('/')
  const field=+e?'episode':+s?'season':name
  const row=data.counts[t.source+'/'+field]??={applied:0,undone:0,kept:0,reopened:0}
- row[decision]++
+ row[decision]=(row[decision]||0)+1
 }
 function record989(core,raw,changes,items){
  if(!items.length||!changes.some(c=>c.trace989?.length))return
@@ -598,13 +598,122 @@ function applyField988(m,k,v){
  else m[k]=v
  if(m[k]!==v)throw Error('Não foi possível confirmar o campo.')
 }
+// 9.8.10 — Somente edições conferidas por ISBN. Uma edição nova começa em revisão.
+// Os grupos são validados de novo no teste com a referência externa congelada.
+const checkedBooks9810={
+ '9781632367631':[0,1,192],
+ '9781632367648':[0,2,192],
+ '9781632367914':[0,3,null],
+ '9781632368355':[0,4,192],
+ '9781632368362':[0,5,192],
+ '9781632369093':[0,6,192],
+ '9781646510146':[0,7,192],
+ '9781646510429':[0,8,192],
+ '9781646511990':[0,9,192],
+ '9781646513598':[0,10,176],
+ '9781646513970':[0,11,192],
+ '9781646516377':[0,12,176],
+ '9781646516964':[0,13,192],
+ '9798888770429':[0,14,192],
+ '9788583622246':[1,1,168],
+ '9788583622253':[1,2,168],
+ '9788583622260':[1,3,168],
+ '9788583622277':[1,4,168],
+ '9788583622284':[1,5,168],
+ '9788583622291':[1,6,168],
+ '9788583622307':[1,7,168],
+ '9786586799101':[1,8,168],
+ '9786586799781':[1,9,160],
+ '9788583623106':[1,10,160],
+ '9788583624790':[1,11,148],
+ '9788583627319':[1,12,144],
+ '9788583627302':[1,13,128],
+ '9788551013137':[2,0,176]
+}
+function verified9810(m,local){
+ if(!m||m.type!=='work'||m.kind==='collection'||m.demo||m.phExample161||m.releaseStatus==='announced'||m.work700||m.hub700)return {}
+ if(m.format==='Jogo'){
+  // O valor é copiado do link que a pessoa já vinculou. Nunca procurar outro jogo pelo nome.
+  const id=local.steamAppId,links=urls639(m).filter(x=>/steampowered\.com|steamcommunity\.com/i.test(x))
+  if(!id||links.length!==1||m.platform!=='Steam')return {}
+  const match=links[0].match(/^https:\/\/store\.steampowered\.com\/app\/([1-9]\d*)\/([a-z0-9_-]+)\/?(?:\?cc=br)?$/i)
+  if(!match||match[1]!==id)return {}
+  const fold=t=>brWords(t.replace(/[_-]/g,' '))
+  const title=fold(m.title)
+  if(!title||title!==fold(match[2])||/\b(dlc|demo|soundtrack|playtest|expansion|bundle|pack|prologue)\b/.test(title))return {}
+  return {steamAppId:id}
+ }
+ if(!['Livro','Mangá'].includes(m.format)||m.issn||m.isbnUnavailable||m.languageAmbiguous222)return {}
+ const info=checkedBooks9810[isbnBR(m.isbn)]
+ if(!info||!authorsOf(m.creator||m.author).length)return {}
+ const [group,volume,pages]=info
+ const [base,language,publisher,authors]=[
+  ['Gleipnir','en','Kodansha',['sun takeda','takeda sun']],
+  ['Made in Abyss','pt','NewPOP',['akihito tsukushi','tsukushi akihito']],
+  ['Casas estranhas','pt','Intrínseca',['uketsu']]
+ ][group]
+ const parsed=volume150(m.title)
+ if(m.format!==(volume?'Mangá':'Livro')||brWords(parsed.collection||m.title)!==brWords(base)||
+  Number(parsed.volume||m.volume||0)!==volume||m.volume!=null&&m.volume!==''&&+m.volume!==volume)return {}
+ const credits=[...authorsOf(m.creator),...authorsOf(m.author)].map(brWords)
+ if(!credits.length||credits.some(c=>!authors.includes(c)))return {}
+ const filled={}
+ if(local.publisher===publisher)filled.publisher=publisher
+ if(local.language===language&&!m.languageAuto222)filled.language=language
+ if(pages&&local.total===pages&&!m.position&&m.status!==states[1])filled.total=pages
+ return filled
+}
+function newFields9810(m){
+ // Só novas fichas impressas. A fila não altera fichas existentes em segundo plano.
+ if(!['Livro','Mangá'].includes(m?.format)||!m.isbn)return []
+ const local=safe988(m,localFields988(m),true)
+ const values=verified9810(m,local),keys=Object.keys(values)
+ for(const k of keys)applyField988(m,k,values[k])
+ return keys
+}
+function createdFields9810(core,path,keys){
+ if(!keys.length||!path)return
+ const at=Date.now()
+ write989(core,data=>{
+  for(const field of keys){
+   const t={source:'Catálogo local',field,at}
+   data.fields[hash141(JSON.stringify([path,field]))]={...t,appliedAt:at}
+   count989(data,t,'created')
+  }
+  // A criação não substitui o recibo do último lote reversível.
+  return true
+ })
+}
+function validatePlans9810(core,changes){
+ const q=queueRead987(core),plans=new Map()
+ for(const c of changes){
+  const a=c.meta988
+  if(!a)continue
+  if(!plans.has(c.path))plans.set(c.path,proposals988(c.before,splitDoc(c.before).m,q))
+  const b=plans.get(c.path).find(p=>p.key===a.key)?.meta988
+  if(!b||b.provider!==a.provider||b.url!==a.url||b.at!==a.at||b.value!==a.value||a.verified9810&&!b.verified9810)
+   throw Error('A consulta venceu ou mudou. Refaça o Diagnóstico.')
+ }
+}
+function preview9810(list){
+ const lines=new Map()
+ for(const j of list){
+  const c=j.history460.change,a=c.meta988
+  if(!lines.has(c.path))lines.set(c.path,[String(splitDoc(c.before).m.title).replace(/[\r\n]/g,' ')])
+  const value=a.key==='language'?languages666[a.value]||a.value:a.value
+  lines.get(c.path).push((a.key==='steamAppId'?'ID Steam':a.key==='total'?'Páginas':a.key==='publisher'?'Editora':'Idioma')+' · '+value+' · '+a.provider)
+ }
+ return [...lines.values()].map(row=>row.join('\n')).join('\n\n')+'\n\nSomente campos vazios. Você poderá desfazer este lote.'
+}
 function proposals988(raw,m,q,releasePlan){
  if(!q||m?.type!=='work'||!raw)return []
  const job=candidate988(m),entry=job&&q.jobs[job.id]
- if(!entry||entry.state!=='review'||!entry.fields||entry.due<=Date.now()||!Number.isFinite(entry.at)||entry.at>Date.now())return []
+ if(!entry||entry.state!=='review'||!entry.fields||!Number.isFinite(entry.at)||entry.at<=0||entry.at>Date.now()||
+  !Number.isFinite(entry.due)||entry.due<=Date.now()||entry.due>entry.at+30*day540)return []
  const local=entry.source==='local',tv=entry.source==='tv'
  if(local!==(job.source.property==='local')||tv!==(job.source.property==='tv')||!local&&!tv&&!qid22(entry.source))return []
  const fields=safe988(m,entry.fields,local),plans=[]
+ const verified=local?verified9810(m,job.local):{}
  for(const [key,value] of Object.entries(fields)){
   if(key==='release'&&releasePlan||local&&job.local[key]!==value||tv&&key!=='language')continue
   const copy=splitDoc(raw).m
@@ -614,7 +723,7 @@ function proposals988(raw,m,q,releasePlan){
   const display=key==='language'?languages666[value]||value:key==='durationMinutes'?value+' min':value
   const provider=local?'Catálogo local':tv?'TVmaze':'Wikidata'
   const url=local?'':tv?'https://www.tvmaze.com/shows/'+job.source.value:'https://www.wikidata.org/wiki/'+entry.source
-  const meta988={key,value,provider,url,at:entry.at}
+  const meta988={key,value,provider,url,at:entry.at,...(Object.hasOwn(verified,key)&&verified[key]===value?{verified9810:true}:{})}
   plans.push({reason,label,key,meta988,before:raw,after:updateText260(raw,copy),
    details:[String(display),provider,new Date(entry.at).toLocaleDateString('pt-BR')]})
  }
@@ -2809,8 +2918,10 @@ async function commit150(d,items,batch,report,partner240=false,group240=false){
  if(status===states[1])x.position=x.total
  const body=product570(m.format)?'## Histórico':'## Histórico\n\n'+block(x.date,status,'',{initial:true,time:clock(),n:x.position,total:x.total,u:unit(x.format)})
  saveLanguage222(x,marked222(m)?'':m.language,language22,m.languageAmbiguous222)
+ const added9810=item230.isbn&&item230.releaseStatus!=='announced'?newFields9810(x):[]
  if(typeof m.summary==='string'&&m.summary.trim())x.summary=m.summary
- await create('Obras',stem,writeDoc(x,body))
+ const path9810=await create('Obras',stem,writeDoc(x,body))
+ createdFields9810(d,path9810,added9810)
  works.push(group?.m.partner240?{...x,partner240:true}:x);saved++
  queue666(d,x)
  }

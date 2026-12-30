@@ -1,5 +1,9 @@
 # Phantasmagoria · Plano de evolução
 
+## Progresso do Diagnóstico · 9.9.6
+
+A barra aparece desde a abertura e permanece acima do resumo das fichas. Mostra a etapa atual e a contagem, indica pausas e mantém a conclusão visível mesmo com resultados em cache.
+
 ## Diagnóstico · 9.9.5
 
 - Concluído. Conferência ao abrir, progresso por aparelho, pausa ao fechar e retomada das pendências. Campos verificados podem ser aplicados em um clique, com prévia e possibilidade de desfazer.

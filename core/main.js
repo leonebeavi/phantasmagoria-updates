@@ -23276,6 +23276,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const painted9818=view211.context||view211.sync800?null:startOpening9818(box,'diagnostic')
  utility618(box);box.titleEl.setText('Diagnóstico · '+VERSION140);skin831(box,'list-checks')
  root.addClass('diag230')
+ box.modalEl?.classList?.add('diag-modal996')
+ const meter995=root.createDiv({cls:'diag-progress995'}),bar995=meter995.createEl('progress'),count995=meter995.createEl('small')
+ bar995.setAttribute('aria-label','Progresso do Diagnóstico')
+ progress995(0,0,false,'Fichas')
  const head=root.createDiv({cls:'diag-head diag-top230'}),summary=head.createDiv()
  root.createEl('style',{text:`
  .ph-util618.diag230{container-type:inline-size}
@@ -23321,8 +23325,6 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const info=summary.createDiv({text:'Conferindo fichas…'}),stamp=summary.createEl('small')
  info.setAttribute('aria-live','polite')
  const tools=head.createDiv({cls:'diag-tools'})
- const meter995=root.createDiv({cls:'diag-progress995'}),bar995=meter995.createEl('progress'),count995=meter995.createEl('small')
- meter995.hidden=true;bar995.setAttribute('aria-label','Consultas do Diagnóstico')
  const run=button(tools,'Testar Funções',()=>{
   selfCheck(results)
   run.querySelector('span').setText('Testar Novamente')
@@ -23334,6 +23336,9 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  batch.style.display='none'
  const alerts=root.createDiv(),results=root.createDiv({cls:'tests618'});results.setAttribute('aria-live','polite')
  box.open()
+ // Mostrar a faixa antes de ler o índice, inclusive em acervos grandes.
+ await new Promise(resolve=>setTimeout(resolve,0))
+ if(!root.isConnected)return
  let errors=0
  const documents=core.vaultIndex?.rows(true)??applyThemes330(v.getMarkdownFiles().map(f=>({f,m:core.rawMeta330(f)})))
  const all=documents.filter(x=>['work','collection','thought','idea','quote','note','ph-author'].includes(x.m.type))
@@ -24603,7 +24608,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(!root.isConnected)return
  if(i33%6===0){
  if(i33%24===0){
- stamp.setText(i33+' / '+rows.length+' fichas')
+ progress995(i33,rows.length,false,'Fichas')
  await new Promise(r=>setTimeout(r,0))
  }
  reads33.clear()
@@ -24719,6 +24724,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }
  if(!m.work700&&historyMismatch460(disk33.m,list)&&historyMismatch460(proposed.m,history(proposed.body).sort(order)))warn(f,'Conferir data, situação e progresso')
  }catch(e){warn(f,'Histórico · '+e.message)}
+ progress995(rows.length,rows.length,false,'Fichas')
  await diagnoseThemes811(v,themeRows811,warn,()=>root.isConnected)
  if(!root.isConnected)return
  // Comparar os arquivos antes da visão de histórico compartilhada entre edições.
@@ -24801,11 +24807,18 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    recount();sync()
   }
  }
- function progress995(done,total,paused){
-  meter995.hidden=total<1||done>=total
-  if(meter995.hidden)return
-  bar995.max=total;bar995.value=done
-  count995.setText((paused?'Pausado · ':'')+done+' / '+total)
+ function progress995(done,total,paused,phase=''){
+  const complete=!phase&&!paused&&done===total
+  const label=complete?'100%':paused?'Pausado':phase||'Consultas'
+  const message=total&&!complete?label+' · '+done+' / '+total:label
+  bar995.max=total||1
+  if(complete)bar995.value=bar995.max
+  else if(total||paused)bar995.value=done
+  else bar995.removeAttribute('value')
+  if(count995.textContent!==message){
+   count995.setText(message)
+   bar995.setAttribute('aria-valuetext',complete?'Concluído · 100%':message)
+  }
  }
  startDiagnostic995(core,box,rows,people540,()=>ready&&!busy&&!stopped&&!filterText.value&&![...jobs].some(j=>j.check.checked),present995,progress995)
 }
@@ -31271,7 +31284,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.9.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -32484,8 +32497,10 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now(),scope=null){
 }
 // Uma sessão por janela. Sem temporizador na inicialização ou na Estante.
 function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
- if(!core.app?.loadLocalStorage||!core.app?.saveLocalStorage||!box.contentEl?.isConnected)return
+ if(!box.contentEl?.isConnected)return
+ if(!core.app?.loadLocalStorage||!core.app?.saveLocalStorage){progress(0,0,true);return}
  core.session995?.close()
+ progress(0,0,false,'Consultas')
  const root=box.contentEl,prior=box.onClose
  let timer=null,closed=false,stage=0,index=0,scheduled=false
  const scan=scan995(rows),refs=new Map(),local=[],session={close}
@@ -32495,7 +32510,6 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
  function close(){
   if(closed)return
   closed=true
-  progress(0,0,false)
   clearTimeout(timer)
   globalThis.document?.removeEventListener?.('visibilitychange',wake)
   globalThis.window?.removeEventListener?.('online',wake)
@@ -32525,9 +32539,10 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
  }
  const scope={active,fresh}
  function paint(paused=false){
-  if(!scope.queue||!mounted())return
+  if(!mounted())return
+  if(!scope.queue){progress(0,0,paused,'Consultas');return}
   const {ok,n}=totals988(scope.queue)
-  progress(ok,n,paused)
+  progress(ok,n,ok<n&&(paused||!scope.due.length))
  }
  async function run(){
   if(!mounted()){close();return}
@@ -32573,6 +32588,7 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
    schedule(1800)
   }catch{
    // Preservar o cache e os comandos manuais se a fila local estiver indisponível.
+   if(mounted())progress(0,0,true)
    close()
   }finally{scheduled=false}
  }

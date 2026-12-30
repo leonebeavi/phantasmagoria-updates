@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.5** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.6** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -20,9 +20,9 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.5** m
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
-## Conferência no Diagnóstico · 9.9.5
+## Conferência no Diagnóstico · 9.9.6
 
-Abra **Sistema → Diagnóstico** para iniciar a conferência. A barra fina mostra o avanço e desaparece ao terminar. Fechar pausa a fila. Ao reabrir no mesmo aparelho, a conferência aproveita as consultas concluídas ainda válidas e retoma o que falta. Uma busca interrompida pode se repetir.
+Abra **Sistema → Diagnóstico** para iniciar a conferência. A barra aparece logo abaixo do título, antes da contagem de fichas e das datas. Mostra o avanço de cada etapa, primeiro das fichas e depois das consultas. Ao terminar, mantém 100% visível. Fechar pausa a fila. Ao reabrir no mesmo aparelho, a conferência aproveita as consultas concluídas ainda válidas e retoma o que falta. Uma busca interrompida pode se repetir.
 
 Confira a ficha, o campo, a proposta e a fonte. **Preencher** aplica em um clique os campos verificados da seleção ou, sem seleção, os verificados visíveis. Sugestões com dúvidas continuam disponíveis para revisão. Use **Desfazer Último Lote** para reverter o preenchimento.
 

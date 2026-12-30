@@ -40,7 +40,28 @@ const program=source.replace('startDiagnostic995=()=>{}','docs.clear()')
   await page.evaluate(({program,icons})=>new Function('icons','touch',program)(icons,true),{program,icons})
   const diag=page.locator('.diag230')
   const bar=diag.locator('.diag-progress995 progress')
-  const open=()=>page.evaluate(()=>fixture.inspect())
+  const open=async()=>{
+   const instant=await page.evaluate(async()=>{
+    const ready=fixture.inspect()
+    // Medir antes da primeira espera, sem dar tempo de a fila responder.
+    const meter=document.querySelector('.diag230 .diag-progress995 progress')
+    const rect=meter?.getBoundingClientRect()
+    const shown=!!rect&&rect.width>0&&rect.height>0&&getComputedStyle(meter).visibility==='visible'
+    await ready
+    return shown
+   })
+   assert(instant,'A barra precisa aparecer já na abertura do Diagnóstico')
+   const layout=await diag.evaluate(root=>{
+    const meter=root.querySelector('.diag-progress995').getBoundingClientRect()
+    const sections=[root.querySelector('.diag-top230'),...root.querySelectorAll('.dates542')]
+    return sections.every(el=>el&&el.getBoundingClientRect().top>=meter.bottom)
+   })
+   assert(layout,'A barra deve ficar acima da contagem de fichas e das linhas de datas')
+  }
+  const complete=async()=>{
+   await page.waitForFunction(()=>document.querySelector('.diag230 .diag-progress995 progress')?.position===1)
+   assert(await bar.isVisible(),'A barra concluída precisa permanecer visível')
+  }
   const close=()=>page.evaluate(()=>fixture.opened.at(-1).close())
   const release=()=>page.evaluate(()=>test995.release())
   const calls=()=>page.evaluate(()=>test995.calls)
@@ -52,6 +73,7 @@ const program=source.replace('startDiagnostic995=()=>{}','docs.clear()')
   }
   assert(await page.evaluate(()=>test995.empty()))
   await open()
+  assert(await diag.locator('.dates542').count()>0,'Cenário sem linhas de datas')
   await wait(1,0)
   assert.deepEqual(await calls(),['metadata'])
   assert.equal(await diag.locator('.auto987').count(),0)
@@ -74,14 +96,18 @@ const program=source.replace('startDiagnostic995=()=>{}','docs.clear()')
   await wait(3,1)
   assert.deepEqual(await calls(),['metadata','author','author'])
   await release()
-  await bar.waitFor({state:'hidden'})
+  await complete()
   await page.waitForFunction(()=>!test995.busy())
   assert.equal(await diag.count(),1)
   assert.match(await diag.innerText(),/Datas de autoria/i)
   assert.deepEqual(await entries(),[['metadata','review'],['author','review']])
   assert(await page.evaluate(()=>fixture.state().untouched))
+  await close()
+  await open()
+  await complete()
+  assert.deepEqual(await calls(),['metadata','author','author'],'O cache válido dispensa novas consultas')
   assert.deepEqual(errors,[])
   await close()
-  console.log('Diagnóstico · progresso, pausa ao fechar, descarte tardio, retomada e sugestões em tela OK')
+  console.log('Diagnóstico · barra imediata e persistente, posição, pausa, descarte tardio, retomada e cache OK')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

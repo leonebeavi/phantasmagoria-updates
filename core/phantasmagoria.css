@@ -1156,10 +1156,15 @@ button.curationRareExempt974:disabled {opacity:.5}
 .providers986>div{flex-wrap:wrap;gap:6px 10px}
 .providers986>div>div{flex:1 1 95px;min-width:0}
 .providers986>div button.pd-control{min-width:0;min-height:32px!important}
-.diag230 .diag-progress995{display:flex;align-items:center;gap:10px;min-width:0;color:var(--text-muted);font-variant-numeric:tabular-nums}
-.diag230 .diag-progress995[hidden]{display:none!important}
+.modal.ph831.diag-modal996 :is(.modal-header,.modal-title){margin-bottom:0}
+.diag230 .diag-progress995{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-width:0;padding:4px 0 2px;background:var(--modal-background,var(--background-primary));color:var(--text-muted);font-variant-numeric:tabular-nums}
 .diag230 .diag-progress995 progress{appearance:none;flex:1;min-width:0;width:100%;height:3px;overflow:hidden;background:var(--background-modifier-border);border:0;border-radius:2px}
 .diag230 .diag-progress995 progress::-webkit-progress-bar{background:transparent}
+.diag230 .diag-progress995 progress:indeterminate{background:linear-gradient(90deg,transparent,var(--interactive-accent),transparent) center/38% 100% no-repeat,var(--background-modifier-border)}
+@media(prefers-reduced-motion:no-preference){
+ .diag230 .diag-progress995 progress:indeterminate{animation:diag-wait996 1.2s ease-in-out infinite alternate}
+ @keyframes diag-wait996{from{background-position:0% center}to{background-position:100% center}}
+}
 .diag230 .diag-progress995 progress::-webkit-progress-value{background:var(--interactive-accent);border-radius:2px}
 .diag230 .diag-progress995 small{font-size:11px;line-height:15px;white-space:nowrap}
 /* Diagnóstico e recuperação de vínculos */

@@ -1,4 +1,4 @@
-const VERSION140='9.9.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -1211,8 +1211,10 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now(),scope=null){
 }
 // Uma sessão por janela. Sem temporizador na inicialização ou na Estante.
 function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
- if(!core.app?.loadLocalStorage||!core.app?.saveLocalStorage||!box.contentEl?.isConnected)return
+ if(!box.contentEl?.isConnected)return
+ if(!core.app?.loadLocalStorage||!core.app?.saveLocalStorage){progress(0,0,true);return}
  core.session995?.close()
+ progress(0,0,false,'Consultas')
  const root=box.contentEl,prior=box.onClose
  let timer=null,closed=false,stage=0,index=0,scheduled=false
  const scan=scan995(rows),refs=new Map(),local=[],session={close}
@@ -1222,7 +1224,6 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
  function close(){
   if(closed)return
   closed=true
-  progress(0,0,false)
   clearTimeout(timer)
   globalThis.document?.removeEventListener?.('visibilitychange',wake)
   globalThis.window?.removeEventListener?.('online',wake)
@@ -1252,9 +1253,10 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
  }
  const scope={active,fresh}
  function paint(paused=false){
-  if(!scope.queue||!mounted())return
+  if(!mounted())return
+  if(!scope.queue){progress(0,0,paused,'Consultas');return}
   const {ok,n}=totals988(scope.queue)
-  progress(ok,n,paused)
+  progress(ok,n,ok<n&&(paused||!scope.due.length))
  }
  async function run(){
   if(!mounted()){close();return}
@@ -1300,6 +1302,7 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
    schedule(1800)
   }catch{
    // Preservar o cache e os comandos manuais se a fila local estiver indisponível.
+   if(mounted())progress(0,0,true)
    close()
   }finally{scheduled=false}
  }

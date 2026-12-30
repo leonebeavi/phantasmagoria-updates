@@ -18,7 +18,7 @@ for(const [kind,label,expected] of [
  ['semantic810','Tags','Afinidade por Tags'],
  ['favorite','Autoria A','Autor Favorito'],
  ['author','Autoria B','Autor Bem Avaliado'],
- ['media','Mangá','Histórico da Mídia']
+ ['media','Mangá','Afinidade']
 ]){
  for(const engine of ['manual','author6']){
   const result={engine,owner:'me',media:'Mangá',authorKeys:[],sample:'teste',reason:engine==='manual'?label:expected,

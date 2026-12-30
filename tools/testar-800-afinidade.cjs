@@ -94,9 +94,16 @@ async function crosscheck(rows,settings){
  const manual=await crosscheck(corpus,{...settings,tasteMode400:'manual'})
  const noStars=await derive800(corpus,{...settings,stars12:[]},day)
  assert.equal(noStars.affinity_me.x.components.favoriteAuthors,0)
- assert.equal(out.affinity_me.x.components.favoriteAuthors,0)
- assert.equal(out.affinity_me.x.components.authors,0)
+ assert.ok(out.affinity_me.x.components.favoriteAuthors>0)
+ assert.notEqual(noStars.affinity_me.x.components.authors,0)
+ assert.equal(noStars.affinity_me.x.components.authors,out.affinity_me.x.components.authors)
  assert.equal(out.affinity_me.x.components.media,0)
+ const contrasts=[row('good',{creator:'A'}),row('bad',{creator:'B'}),row('new',{creator:'C'}),row('high',{creator:'A',...rating(5)}),row('low',{creator:'B',...rating(1)})]
+ const scores=(await derive800(contrasts,{...settings,stars12:[]},day)).affinity_me
+ assert.ok(scores.good.components.authors>0 && scores.bad.components.authors<0)
+ assert.equal(scores.new.components.authors,0)
+ assert.equal(scores.high.components.authors,0)
+ assert.ok(scores.good.score>scores.new.score && scores.new.score>scores.bad.score)
  const asFilm=structuredClone(corpus)
  asFilm.find(x=>x.id==='x').m.format='Filme'
  const filmOut=await derive800(asFilm,settings,day)

@@ -133,6 +133,11 @@ Se o instalador detectar divergências, guarde suas modificações. Confira a ve
 
 ## Manutenção
 
+### Afinidades · 9.7.3
+
+A previsão usa a média automática por autoria e perfil, com uma nota por narrativa independente. A diferença para a média aprendida recebe peso n/(n+8), dividido entre os créditos. Obras avaliadas excluem a própria narrativa. A estrela é um bônus separado que diminui com o histórico. O formato não gera ajuste direto nem linha na composição. O campo de mídia permanece zerado para compatibilidade com o Sync.
+
+
 Leia as [orientações de trabalho](AGENTS.md) e fixe uma revisão de `main`. Na mesma revisão, obtenha [version.json](version.json), [core/](core/), o [verificador](tools/verificar.mjs), sua [biblioteca](tools/lib/versao.mjs) e apenas o pacote que chega à versão atual. Rode `node tools/verificar.mjs` na raiz do projeto. Se faltar um arquivo ou houver divergência, confira a revisão e o arquivo indicado antes de prosseguir.
 
 - **Erro de Sync** — examine o erro e os dados afetados. Para verificar a estrutura remota, siga o [diagnóstico do Sync](GITHUB-SYNC.md#diagnóstico-e-recuperação). Para investigar o código, abra diretamente [core/main.js](core/main.js).

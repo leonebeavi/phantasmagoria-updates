@@ -3,6 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs')
 const {chromium}=require('playwright')
 const source=fs.readFileSync(process.argv[2]||'core/main.js','utf8')
 const css=fs.readFileSync(process.argv[3]||'core/phantasmagoria.css','utf8')
+assert(!source.includes("Histórico da Mídia"))
+assert(source.includes("['Autoria',result.contributions.authors]"))
 const start=source.indexOf('function affinitySettings400(')
 const end=source.indexOf('\n}\n',start)+3
 assert(start>=0&&end>start)

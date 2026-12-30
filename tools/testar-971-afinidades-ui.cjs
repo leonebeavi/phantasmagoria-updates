@@ -35,7 +35,7 @@ async function main(){
  if(process.env.STRUCTURAL_ONLY971==='1')return
  const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
  try{
- for(const width of [700,375]){
+ for(const width of [700,521,375,320]){
   const page=await b.newPage({viewport:{width,height:240}})
   await page.setContent('<style>:root{--background-primary:#111;--background-modifier-border:#383838;--text-muted:#aaa;--text-normal:#ddd}body{background:#111;color:#ddd;font:13px Arial;margin:16px}button{background:#171717;color:#999;border:1px solid #333;box-sizing:border-box}#host{max-width:640px;margin:auto}'+css+'</style><div id="host"></div>')
   await page.evaluate(renderer=>{
@@ -52,9 +52,12 @@ async function main(){
   assert.equal(await panel.locator('.affinitySample971').count(),2)
   assert.equal(await panel.locator('.affinitySampleValue971 strong').allTextContents().then(x=>x.join(',')),'148,8')
   assert.equal(await panel.locator('.affinityAutoBadge970').count(),0)
+  const r=await panel.boundingBox(),host=await page.locator('#host').boundingBox()
+  const end=await panel.locator('.affinityDiagnostic971').boundingBox()
+  assert(Math.abs(r.x-host.x)<1&&Math.abs(r.width-host.width)<1)
+  assert(Math.abs((end.x+end.width)-(host.x+host.width))<1)
   if(width>520){
-   const r=await panel.boundingBox()
-   assert(r.width<470&&r.height<=36,'Manter os dois perfis e a ação na mesma faixa compacta')
+   assert(r.height<=36,'Manter os dois perfis e a ação na mesma faixa compacta')
   }
   const d=panel.getByRole('button',{name:'Diagnóstico Preditivo'})
   assert.equal(await d.evaluate(e=>getComputedStyle(e).color),'rgb(203, 177, 255)')

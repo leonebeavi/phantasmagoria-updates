@@ -735,8 +735,6 @@ function localRecovery982(core){
 }
 async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const box=new Modal(core.app),root=box.contentEl,v=core.app.vault
- const finish9812=startTiming9812(core,'diagnostic',root.ownerDocument)
- let authReport9812
  utility618(box);box.titleEl.setText('Diagnóstico · '+VERSION140);skin831(box,'list-checks')
  root.addClass('diag230')
  const head=root.createDiv({cls:'diag-head diag-top230'}),summary=head.createDiv()
@@ -785,10 +783,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  info.setAttribute('aria-live','polite')
  const tools=head.createDiv({cls:'diag-tools'})
  const run=button(tools,'Testar Funções',()=>{
-  authReport9812?.close()
   selfCheck(results)
-  authReport9812=renderAuth9812(core,results)
-  renderDevice9812(core,results,authReport9812)
   run.querySelector('span').setText('Testar Novamente')
   run.setAttribute('aria-label','Testar Novamente')
   results.scrollIntoView?.({block:'nearest'})
@@ -933,7 +928,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  try{if(String(splitDoc(await v.read(file)).m.summary??'').trim()&&root.isConnected)job.finish()}catch{}
  })
  const close176=box.onClose
- box.onClose=()=>{authReport9812?.close();stopped=true;interrupt33?.();v.offref(modified176);close176?.call(box)}
+ box.onClose=()=>{stopped=true;interrupt33?.();v.offref(modified176);close176?.call(box)}
  function checkbox(host,name){
  const c=check343(host);c.checked=false;quietField657(c,name)
  return c
@@ -2198,7 +2193,6 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(view211.context)for(const job of jobs)job.check.checked=view211.context.checked.has(issueKey981(job))
  recount();ready=true;sync()
  view211.context?.restore(root,jobs)
- finish9812(root)
 }
 function preview1(source){
  const text=String(source||'').trim(),lines=text.split(/\r?\n/),chars=Array.from(lines.slice(0,6).join('\n'))
@@ -5860,15 +5854,12 @@ function selfCheck(root){
   ["Separação entre Perfis",()=>{const a={f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},b={f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/terror"],partner240:true}};const p=tasteProfile400([a,b],[],{today:"2026-12-29"});return p.evaluate(b).samples===0}],
   ["Notas e Datas",()=>rating170("4,5")===4.5&&!rating170(6)&&validLaunch("2027")&&!validLaunch("2026-04-31")],
   ["Acervo e Busca",()=>ranges(inventory({total:5},[{m:{volume:2,owned:true}}]).gaps)==="1, 3-5"&&matchesText("anotacao","Anotação")]
- ].map(([name,test])=>{try{return [name,Boolean(test())]}catch(e){return [root?name+" · "+e.message:name,false]}})
+ ].map(([name,test])=>{try{return [name,Boolean(test())]}catch(e){return [name,false]}})
  if(!root)return cases
  root.empty()
  const passed=cases.filter(c=>c[1]).length,ok=passed===cases.length
- const details=root.createEl('details',{cls:'checks9813'})
- const header=details.createEl('summary')
- header.createEl('span',{text:'Verificações'})
- const score=header.createEl('strong',{text:(ok?'✓ ':'')+passed+'/'+cases.length})
- score.setAttribute('data-tone',ok?'ok':'warn')
- details.open=!ok
- for(const [name,pass] of cases)details.createDiv({cls:'detail9813 '+(pass?'pass618':'fail618'),text:(pass?'✓ ':'Falha · ')+name})
+ const score=root.createDiv({cls:'score9814'})
+ score.createEl('strong',{cls:ok?'pass618':'fail618',text:(ok?'✓ ':'')+passed+'/'+cases.length})
+ score.createEl('span',{text:'Verificações'})
+ for(const [name,pass] of cases)if(!pass)root.createDiv({cls:'fail618',text:name})
 }

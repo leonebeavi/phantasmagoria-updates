@@ -10379,256 +10379,10 @@ function detachWork980(a,expected,remap,wasHers){
   writeWorkLinks980(b,before)
  }
 }
-// Tempos locais da sessão. Nada do acervo ou do DOM entra nas amostras.
-const timingSession9812=new WeakMap()
-function startTiming9812(core,kind,doc){
- const win=doc?.defaultView,now=()=>win.performance.now()
- if(!core||doc?.hidden||typeof win?.requestAnimationFrame!=='function'||typeof win?.performance?.now!=='function')return ()=>{}
- const start=now(),index=core.vaultIndex
- let state=timingSession9812.get(core)
- if(!state){
-  state={samples:new Map(),windows:new WeakMap()}
-  timingSession9812.set(core,state)
- }
- let view=state.windows.get(doc)
- if(!view){
-  view={epoch:0}
-  state.windows.set(doc,view)
-  // Descartar amostras interrompidas por troca de aplicativo ou orientação.
-  const changed=()=>{view.epoch++}
-  core.registerDomEvent?.(doc,'visibilitychange',changed)
-  core.registerDomEvent?.(win,'pagehide',changed)
-  core.registerDomEvent?.(win,'orientationchange',changed)
- }
- const epoch=view.epoch,wide=win.innerWidth>win.innerHeight
- const cached=index?!!index.snapshot:null
- const docs=kind==='diagnostic'&&index?!!index.docs?.size:null
- const key=[kind,wide,cached,docs].join('/')
- let scheduled=false
- return (node,done)=>{
-  if(scheduled||!node?.isConnected)return
-  scheduled=true
-  // O primeiro frame agenda a pintura. O segundo fecha o intervalo após ela.
-  win.requestAnimationFrame(()=>win.requestAnimationFrame(()=>{
-   if(epoch!==view.epoch||!node.isConnected||node.ownerDocument!==doc||doc.hidden||wide!==(win.innerWidth>win.innerHeight))return
-   const elapsed=now()-start
-   if(!Number.isFinite(elapsed)||elapsed<0)return
-   const data=state.samples.get(key)||{kind,wide,cached,docs,count:0,ms:[]}
-   data.count++
-   data.ms.push(Math.round(elapsed))
-   if(data.ms.length>5)data.ms.shift()
-   state.samples.set(key,data)
-   done?.()
-  }))
- }
-}
-function timingRows9812(core){
- return [...(timingSession9812.get(core)?.samples.values()||[])].map(({kind,wide,cached,docs,count,ms})=>{
-  const sorted=ms.slice().sort((a,b)=>a-b),mid=sorted.length>>1
-  const median=sorted.length%2?sorted[mid]:Math.round((sorted[mid-1]+sorted[mid])/2)
-  return {kind,wide,cached,docs,count,last:ms.at(-1),median}
- })
-}
-// AUTOTESTE9812_START
-// O painel só consulta as fontes por toque. Nenhum dado vem de uma ficha.
-function renderAuth9812(core,results){
- const app=core.app,block=results.createDiv({cls:'auth9812'})
- const samples=[
-  {source:'TMDB',format:'Filme',title:'Parasita',release:'2019'},
-  {source:'TMDB',format:'Série',title:'Stranger Things',release:'2016'},
-  {source:'IGDB',format:'Jogo',title:'Hollow Knight',release:'2017',platform:'Steam',steamAppId:'367520'}
- ]
- const details=block.createEl('details',{cls:'checks9813'})
- const summary=details.createEl('summary')
- summary.createEl('span',{text:'Fontes'})
- const status=summary.createEl('strong')
- status.setText('—')
- status.setAttribute('aria-live','polite')
- const lines=samples.map(()=>details.createDiv({cls:'detail9813'}))
- const actions=block.createDiv({cls:'deviceActions9812'})
- const action=button(actions,'Testar Fontes',run)
- let running=false,closed=false
- const states=samples.map(()=>'Não Testado')
- function render(i,label){
-  states[i]=label
-  const {source,format}=samples[i],ok=label==='1/1 Compatível'
-  const wait=['Não Testado','Aguardando','Consultando'].includes(label)
-  lines[i].setAttribute('data-tone',ok?'ok':wait?'idle':'warn')
-  lines[i].setText(source+' · '+format+'   '+(ok?'✓':label.replace('0/1 ','')))
- }
- function report(){
-  return samples.map(({source,format},i)=>source+' · '+format+' · '+states[i]).join('\n')
- }
- report.actions=actions
- report.close=()=>{closed=true}
- states.forEach((s,i)=>render(i,s))
- async function run(){
-  if(running||closed||!block.isConnected)return
-  running=true;action.disabled=true
-  status.setAttribute('data-tone','idle')
-  status.setText('…')
-  const failed=new Set()
-  states.forEach((_,i)=>render(i,'Aguardando'))
-  await Promise.resolve() // Aceita o fechamento no mesmo ciclo antes de consultar.
-  try{
-   for(const [i,sample] of samples.entries()){
-    if(closed||!block.isConnected)return
-    const {source,...query}=sample
-    const game=source==='IGDB'
-    if(failed.has(source)){render(i,'Não Testado');continue}
-    try{
-     const auth=readAccess986(app,source)
-     if(!auth){render(i,'Sem Acesso Configurado');continue}
-     const active=()=>!closed&&block.isConnected&&sameAccess986(app,source,auth)
-     render(i,'Consultando')
-     const request=async opts=>{
-      if(!active())throw Error()
-      if(game&&auth.worker){
-       if(opts.workerTitle!==query.title)throw Error()
-       return accessCall986(source,auth,opts.workerTitle,active)
-      }
-      if(game)await accessCall986(source,auth,null,active)
-      const gate=gates983.get(new URL(opts.url).hostname)
-      const delay=(gate?.after||0)-Date.now()
-      if(delay>0&&delay<=400)await new Promise(done=>setTimeout(done,delay+2))
-      if(!active())throw Error()
-      return privateRequest983(opts,active)
-     }
-     const rows=await (game?igdb983:tmdb983)(query,auth,request)
-     if(!active())throw Error()
-     // tmdb983 confere query.release com a estreia brasileira ou, para TV,
-     // o ano original. O ano da série pode não ser apropriado para gravação.
-     const exact=rows.filter(r=>r.names.some(t=>title983(t)===title983(query.title))&&
-       (!game||String(r.meta.steamAppId)===query.steamAppId&&r.meta.release?.startsWith(query.release)))
-     render(i,rows.length>1?'Ambíguo':exact.length===1?'1/1 Compatível':'0/1 Sem Correspondência')
-    }catch{
-     if(closed||!block.isConnected)return
-     failed.add(source);render(i,'Erro de Consulta')
-    }
-   }
-   const matches=states.filter(s=>s==='1/1 Compatível').length
-   if(closed||!block.isConnected)return
-   const ok=matches===samples.length
-   status.setAttribute('data-tone',ok?'ok':'warn')
-   status.setText((ok?'✓ ':'')+matches+'/'+samples.length)
-   details.open=!ok
-  }finally{running=false;action.disabled=closed}
- }
- return report
-}
-// AUTOTESTE9812_END
-
-// A interação é local e voluntária. O relatório não lê notas, elementos do
-// acervo, nomes de dispositivos, títulos pesquisados ou o texto de erros.
-const screenSamples9812=new WeakMap()
-function renderDevice9812(core,results,auth){
- const box=results.createDiv({cls:'device9812'}),actions=auth.actions
- const screen=screenSamples9812.get(core)||new Map()
- screenSamples9812.set(core,screen)
- const test=button(actions,'Testar Tela',toggle)
- const copy=button(actions,'Copiar Resultado',copyResult)
- const message=box.createEl('small')
- message.setAttribute('role','status')
- const board=box.createDiv({cls:'board9812'})
- board.hidden=true
- const win=box.ownerDocument.defaultView,viewport=win.visualViewport
- // As alturas máximas são separadas por orientação. Um teclado externo
- // ou flutuante pode não reduzir o espaço visível.
- const wide=()=>win.innerWidth>win.innerHeight
- const size=()=>viewport?.height||win.innerHeight
- let input,list,phase=null,resetTest
- const samples=()=>[false,true].map(w=>{
-  const state=screen.get(w)
-  return (w?'Paisagem':'Retrato')+' · '+(!state?'Não Testado':
-   ['Busca','Rolagem','Seleção'].filter((_,i)=>state[i]).join(' + ')+(state[3]?' · Área Reduzida':' · Sem Redução Detectada'))
- })
- const status=board.createEl('small')
- function render(){status.setText(samples().join('\n'))}
- function toggle(){
-  board.hidden=!board.hidden
-  test.setText(board.hidden?'Testar Tela':'Fechar Teste')
-  if(board.hidden){resetTest?.();return}
-  if(!input){
-   board.createEl('small',{text:'Digite “luz”, role até o fim e selecione Luz 12. Repita com a tela girada.'})
-   input=board.createEl('input',{attr:{type:'search',placeholder:'Buscar no teste','aria-label':'Buscar no teste',autocomplete:'off'}})
-   list=board.createDiv({cls:'scroll9812'})
-   const values=Array.from({length:12},(_,i)=>'Luz '+(i+1))
-   values.unshift('Lua','Sol')
-   const populate=()=>{
-    list.empty()
-    const word=input.value.trim().toLowerCase()
-    for(const title of values.filter(t=>t.toLowerCase().includes(word))){
-     const b=button(list,title,()=>{
-      if(title!=='Luz 12'||!phase||phase.w!==wide()||!phase.flags[1])return
-      phase.flags[2]=true
-      if(!screen.get(phase.w)?.[3]||phase.flags[3])screen.set(phase.w,phase.flags)
-      b.setAttribute('aria-pressed','true')
-      render()
-     })
-     b.addEventListener('mousedown',e=>e.preventDefault())
-    }
-    list.scrollTop=0
-   }
-   let landscape=wide()
-   resetTest=()=>{phase=null;input.value='';populate()}
-   const rotate=()=>{
-    if(landscape===wide())return
-    landscape=wide()
-    if(!board.hidden)resetTest()
-   }
-   const dispose=auth.close
-   win.addEventListener('resize',rotate)
-   auth.close=()=>{win.removeEventListener('resize',rotate);dispose()}
-   input.addEventListener('input',()=>{
-    phase=null
-    populate()
-    if(input.value.trim().toLowerCase()!=='luz')return
-    const w=wide(),flags=[true,false,false,size()<win.innerHeight-100]
-    phase={w,flags}
-    if(!screen.get(w)?.[2])screen.set(w,flags)
-    render()
-   })
-   list.addEventListener('scroll',()=>{
-    if(!phase||phase.w!==wide()||list.scrollTop<8)return
-    phase.flags[1]=true
-    phase.flags[3]=phase.flags[3]||size()<win.innerHeight-100
-    render()
-   })
-   populate()
-  }
-  render()
-  input.focus()
- }
- function cleanReport(){
-  const p=require('obsidian').Platform||{}
-  const os=p.isIosApp?'iOS/iPadOS':p.isAndroidApp?'Android':p.isDesktopApp?'Desktop':'Plataforma não identificada'
-  const rows=timingRows9812(core).map(r=>[r.kind==='editor'?'Editor':'Diagnóstico',r.wide?'Paisagem':'Retrato',
-   r.cached===null?'':r.cached?'Com Índice':'Sem Índice',r.docs===null?'':r.docs?'Com Cache':'Sem Cache',
-   'Último '+r.last+' ms','Mediana '+r.median+' ms','Amostras '+Math.min(5,r.count)].filter(Boolean).join(' · '))
-  return ['Phantasmagoria '+VERSION140+' · '+os,
-   'Verificações locais · '+results.querySelectorAll('.pass618').length+' OK · '+results.querySelectorAll('.fail618').length+' falhas',
-   ...rows,...samples(),...searchReport9812(core.app),auth()].join('\n')
- }
- async function copyResult(){
-  const text=cleanReport()
-  try{
-   await win.navigator.clipboard.writeText(text)
-   message.setText('Resultado Copiado')
-   win.setTimeout(()=>{if(message.isConnected&&message.textContent==='Resultado Copiado')message.setText('')},2000)
-  }catch{
-   let manual=box.querySelector('textarea')
-   if(!manual)manual=box.createEl('textarea',{attr:{readonly:'','aria-label':'Resultado local'}})
-   manual.value=text;manual.focus();manual.select()
-   message.setText('Selecione o resultado e copie.')
-  }
- }
-}
-
 class Entry extends Modal{
  constructor(core,kind,file,parent,record=null){super(core.app);Object.assign(this,{core,kind,file,parent,record})}
  async onOpen(){
  const {contentEl:c,kind:k,file:f,parent,record}=this,core=this.core,v=this.app.vault;
- const finish9812=k==='obra'||k==='work'?startTiming9812(core,'editor',c.ownerDocument):null
  this.modalEl?.addClass('ph-form-modal');c.addClass('ph-form');writing(this);
  const quick=k==='quick',work=quick||k==='obra'||k==='work',log=k==='log',edit=!!f&&(!log||!!record);
  const noun=labelType[k],fem=['Obra','Coleção','Ideia','Citação','Anotação'].includes(noun);
@@ -11407,7 +11161,6 @@ draft?.clear(); this.close();core.refresh();if(!f)await core.openNative(target);
  }catch(e){if(work)restore22(m,initial222);submit.disabled=false;new Notice(e.message)}finally{submit.disabled=false;paintPartner240()}
  },true);
  this.scope?.register(['Mod'],'Enter',()=>{submit.click();return false});
- finish9812?.(c)
  }catch(e){new Notice(e.message);this.close()}
  }
 }
@@ -20514,8 +20267,9 @@ function utility618(d){
   .ph-util618 .diag-alert.dates562{padding:9px}
  }
  .ph-util618 .diag-alert strong{color:#e5ba60;font-weight:500}
- .ph-util618 .tests618:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:5px 12px;border-top:1px solid var(--background-modifier-border);margin-top:12px;padding-top:8px;font-size:12px}
- .ph-util618 .tests618 p{grid-column:1/-1;margin:0 0 4px;font-weight:600}
+ .ph-util618 .tests618:not(:empty){margin:6px 0;font-size:12px;line-height:1.5;text-align:center;overflow-wrap:anywhere}
+ .ph-util618 .score9814{display:flex;justify-content:center;align-items:baseline;gap:6px;color:var(--text-muted)}
+ .ph-util618 .score9814 strong{font-weight:600;font-variant-numeric:tabular-nums}
  .tests618 .pass618{color:#80c7b5}.tests618 .fail618{color:#ec8985}
  `})
 }
@@ -22976,8 +22730,6 @@ function localRecovery982(core){
 }
 async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const box=new Modal(core.app),root=box.contentEl,v=core.app.vault
- const finish9812=startTiming9812(core,'diagnostic',root.ownerDocument)
- let authReport9812
  utility618(box);box.titleEl.setText('Diagnóstico · '+VERSION140);skin831(box,'list-checks')
  root.addClass('diag230')
  const head=root.createDiv({cls:'diag-head diag-top230'}),summary=head.createDiv()
@@ -23026,10 +22778,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  info.setAttribute('aria-live','polite')
  const tools=head.createDiv({cls:'diag-tools'})
  const run=button(tools,'Testar Funções',()=>{
-  authReport9812?.close()
   selfCheck(results)
-  authReport9812=renderAuth9812(core,results)
-  renderDevice9812(core,results,authReport9812)
   run.querySelector('span').setText('Testar Novamente')
   run.setAttribute('aria-label','Testar Novamente')
   results.scrollIntoView?.({block:'nearest'})
@@ -23174,7 +22923,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  try{if(String(splitDoc(await v.read(file)).m.summary??'').trim()&&root.isConnected)job.finish()}catch{}
  })
  const close176=box.onClose
- box.onClose=()=>{authReport9812?.close();stopped=true;interrupt33?.();v.offref(modified176);close176?.call(box)}
+ box.onClose=()=>{stopped=true;interrupt33?.();v.offref(modified176);close176?.call(box)}
  function checkbox(host,name){
  const c=check343(host);c.checked=false;quietField657(c,name)
  return c
@@ -24439,7 +24188,6 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(view211.context)for(const job of jobs)job.check.checked=view211.context.checked.has(issueKey981(job))
  recount();ready=true;sync()
  view211.context?.restore(root,jobs)
- finish9812(root)
 }
 function preview1(source){
  const text=String(source||'').trim(),lines=text.split(/\r?\n/),chars=Array.from(lines.slice(0,6).join('\n'))
@@ -28101,17 +27849,14 @@ function selfCheck(root){
   ["Separação entre Perfis",()=>{const a={f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},b={f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/terror"],partner240:true}};const p=tasteProfile400([a,b],[],{today:"2026-12-29"});return p.evaluate(b).samples===0}],
   ["Notas e Datas",()=>rating170("4,5")===4.5&&!rating170(6)&&validLaunch("2027")&&!validLaunch("2026-04-31")],
   ["Acervo e Busca",()=>ranges(inventory({total:5},[{m:{volume:2,owned:true}}]).gaps)==="1, 3-5"&&matchesText("anotacao","Anotação")]
- ].map(([name,test])=>{try{return [name,Boolean(test())]}catch(e){return [root?name+" · "+e.message:name,false]}})
+ ].map(([name,test])=>{try{return [name,Boolean(test())]}catch(e){return [name,false]}})
  if(!root)return cases
  root.empty()
  const passed=cases.filter(c=>c[1]).length,ok=passed===cases.length
- const details=root.createEl('details',{cls:'checks9813'})
- const header=details.createEl('summary')
- header.createEl('span',{text:'Verificações'})
- const score=header.createEl('strong',{text:(ok?'✓ ':'')+passed+'/'+cases.length})
- score.setAttribute('data-tone',ok?'ok':'warn')
- details.open=!ok
- for(const [name,pass] of cases)details.createDiv({cls:'detail9813 '+(pass?'pass618':'fail618'),text:(pass?'✓ ':'Falha · ')+name})
+ const score=root.createDiv({cls:'score9814'})
+ score.createEl('strong',{cls:ok?'pass618':'fail618',text:(ok?'✓ ':'')+passed+'/'+cases.length})
+ score.createEl('span',{text:'Verificações'})
+ for(const [name,pass] of cases)if(!pass)root.createDiv({cls:'fail618',text:name})
 }
 
 const inflight552=new Map(),next552=new Map()
@@ -29905,20 +29650,6 @@ function apiSettings986(app){
  modal.open()
 }
 // Contadores da sessão por mídia. Sem termos de busca, perfis ou identificadores.
-const searchCounts9812=new WeakMap()
-function addSearch9812(app,format,key,n=1){
- if(!app||!['Filme','Série','Minissérie','Jogo'].includes(format))return
- let rows=searchCounts9812.get(app)
- if(!rows)searchCounts9812.set(app,rows=new Map())
- const row=rows.get(format)||{suggested:0,empty:0,errors:0,chosen:0,filled:0}
- row[key]+=n
- rows.set(format,row)
-}
-function searchReport9812(app){
- return Array.from(searchCounts9812.get(app)||[],([format,r])=>
-  (format==='Jogo'?'IGDB':'TMDB')+' · '+format+' · '+r.suggested+' com proposta · '+r.empty+' sem proposta · '+
-  'Erros '+r.errors+' · Seleções Aplicadas '+r.chosen+' · Campos Preenchidos no Formulário '+r.filled)
-}
 function sources983(app,h,info,q,finish){
  const game=info.format==='Jogo',source=game?'IGDB':'TMDB'
  if(!game&&!['Filme','Série','Minissérie'].includes(info.format))return ()=>{}
@@ -29994,24 +29725,16 @@ function sources983(app,h,info,q,finish){
     const pick=button(results,[row.name,row.context,m.author,m.release].filter(Boolean).join(' · '),()=>{
      if(!active())return
      // Os identificadores externos usados na conferência não são gravados.
-     const blanks=['title','author','release'].filter(k=>meta[k]&&!String(fields[k]?.value||'').trim())
      assist(app,info,{meta,preview:true,optional983:source},null,()=>{
-      const filled=blanks.filter(k=>String(fields[k]?.value||'').trim()===String(meta[k]).trim()).length
-      if(filled){
-       addSearch9812(app,info.format,'chosen')
-       addSearch9812(app,info.format,'filled',filled)
-      }
       if(!closed){modal.close();finish()}
      })
     })
     pick.addClass('pick983')
     count++
    }
-   addSearch9812(app,info.format,count?'suggested':'empty')
    msg.setText(count?'':'Sem novos campos confirmados.')
   }catch(e){
    if(active()){
-    addSearch9812(app,info.format,'errors')
     msg.setText(e.source986?e.message:'Consulta indisponível. Confira o acesso em Sistema → APIs.')
    }
   }finally{
@@ -30566,7 +30289,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.8.13',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.14',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

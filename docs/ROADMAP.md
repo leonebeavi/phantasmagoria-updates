@@ -1,8 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.13 · 30/12/2026**
+**Ciclo 9.8.14 · 30/12/2026**
 
 **Situação** · 41 dos 46 itens das cinco ondas estão concluídos. A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
+
+**Interface na 9.8.14** · O Diagnóstico exibe apenas o total das verificações locais e eventuais falhas. Testes com pesquisas de exemplo e medições de tela saíram do plugin. A validação de consultas no aparelho usa o fluxo real de cadastro. A faixa de Afinidades ocupa a largura completa de Sistema.
 
 **Interface na 9.8.13** · O Diagnóstico reúne os resultados em dois resumos expansíveis. Tempos e contagens de pesquisa ficam na cópia local. O painel de Afinidades reúne as contagens por perfil em uma faixa compacta. Nas datas de impressos, uma resposta vazia de outra fonte não transforma uma falha temporária em ausência de data por sete dias.
 

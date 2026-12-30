@@ -94,7 +94,7 @@ const mount=String.raw`
  }
  let close=sources983(app,h,info,q,()=>{})
  window.test983={
-  calls,openedPicks,validated,report9812:()=>searchReport9812(app),
+  calls,openedPicks,validated,
   secretCount(){return secrets.size},
   setup(source){setup986(app,source,()=>{})},
   useReal(){hold=false;assist=realAssist},
@@ -254,9 +254,6 @@ async function run(browser,width){
   assert.equal(await page.evaluate(()=>test983.saved()),1)
   assert.equal(await box.count(),0)
   assert.deepEqual((await state()).values,['Estrelas 2','Estúdio Fictício',''])
-  const counters=await page.evaluate(()=>test983.report9812())
-  assert.equal(counters.length,1)
-  assert.match(counters[0],/^IGDB · Jogo · [1-9]\d* com proposta · \d+ sem proposta · Erros \d+ · Seleções Aplicadas 1 · Campos Preenchidos no Formulário 1$/)
   // Esquecer IGDB não altera o acesso da outra fonte.
   const beforeReset=await state()
   assert.equal(beforeReset.validated.filter(name=>name==='IGDB').length,5)

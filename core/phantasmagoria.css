@@ -925,15 +925,16 @@ button.pd-control.isbn121{height:34px!important}
 
 /* 9.7.0 · Estilos consolidados do sistema de Afinidade e Diagnóstico Preditivo */
 .affinityPanel401{display:grid;gap:10px;min-width:0}
-.affinitySettings971{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;width:fit-content;max-width:100%;margin:0 auto}
-.affinitySamples971,.affinitySample971,.affinitySampleValue971{display:flex;align-items:baseline;min-width:0}
-.affinitySamples971{justify-content:center;gap:16px;flex-wrap:wrap;row-gap:4px}
-.affinitySample971{gap:6px;line-height:1.3;white-space:nowrap}
+.affinitySettings971{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5px 8px;align-items:center;box-sizing:border-box;width:100%;margin:0}
+.affinitySamples971{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;min-width:0}
+.affinitySample971,.affinitySampleValue971{display:flex;align-items:baseline;min-width:0}
+.affinitySample971{gap:6px;line-height:1.3;flex-wrap:wrap;row-gap:0}
+.affinitySample971:only-child{grid-column:1/-1}
 .affinitySampleLabel971{color:var(--text-normal);font-size:11.5px;font-weight:500}
 .affinitySampleValue971{gap:4px}
 .affinitySampleValue971 strong{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#83bbae}
 .affinitySampleValue971 span{font-size:10px;color:var(--text-muted)}
-.affinitySettings971 button.affinityDiagnostic971{height:auto!important;min-height:28px!important;width:auto!important;justify-self:center;padding:5px 9px!important;white-space:normal;font-size:11px!important;font-weight:600!important;line-height:1.25!important;border:1px solid transparent!important;border-radius:6px!important;background:color-mix(in srgb,#b58af9 8%,transparent)!important;box-shadow:none!important;color:#cbb1ff!important;-webkit-text-fill-color:#cbb1ff!important}
+.affinitySettings971 button.affinityDiagnostic971{height:auto!important;min-height:28px!important;width:100%!important;min-width:0;box-sizing:border-box;justify-self:stretch;padding:5px 9px!important;white-space:normal;font-size:11px!important;font-weight:600!important;line-height:1.25!important;border:1px solid transparent!important;border-radius:6px!important;background:color-mix(in srgb,#b58af9 8%,transparent)!important;box-shadow:none!important;color:#cbb1ff!important;-webkit-text-fill-color:#cbb1ff!important}
 .affinitySettings971 button.affinityDiagnostic971:is(:hover,:focus-visible){border-color:#8062b2!important;background:color-mix(in srgb,#b58af9 15%,transparent)!important}
 @media(max-width:520px){.affinitySettings971{grid-template-columns:minmax(0,1fr)}.affinitySamples971{column-gap:12px}}
 @media(pointer:coarse){.affinitySettings971 button.affinityDiagnostic971{min-height:44px!important}}
@@ -1174,57 +1175,6 @@ button.curationRareExempt974:disabled {opacity:.5}
 .modal .suggest9811 .item9811 button{flex:0 0 auto;max-width:43%;min-height:32px;white-space:normal;height:auto;line-height:1.25;text-align:left}
 .modal .suggest9811 .item9811 small{display:block;margin-top:4px;color:var(--text-muted)}
 @media(pointer:coarse){.modal .suggest9811 summary{padding-block:12px}.modal .suggest9811 .item9811 button{min-height:44px}}
-/* O painel mostra o estado. Os detalhes só aparecem ao expandir cada resultado. */
-.ph-util618.diag230 .tests618:not(:empty){
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;
- gap:6px 14px;margin:8px 0;padding:7px 10px 9px;border:0;border-radius:8px;
- background:color-mix(in srgb,#b99bea 5%,transparent);font-size:12px;line-height:1.4
-}
-.diag230 .tests618 .auth9812{display:contents}
-.diag230 .tests618 .checks9813{margin:0;padding:0;min-width:0;font-size:12px}
-.diag230 .tests618 .checks9813 summary{
- display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;margin:0;
- min-height:26px;padding:0 3px;color:var(--text-normal);font-weight:500
-}
-.diag230 .checks9813 summary::-webkit-details-marker{display:none}
-.diag230 .tests618 .checks9813 summary::before{content:none}
-.diag230 .checks9813 summary::after{content:"";width:5px;height:5px;flex:none;border:solid var(--text-muted);border-width:0 1px 1px 0;transform:rotate(45deg);margin:-2px 2px 0 3px}
-.diag230 .checks9813[open] summary::after{transform:rotate(225deg);margin-top:3px}
-.diag230 .checks9813 summary:is(:hover,:focus-visible){color:var(--interactive-accent)}
-.diag230 .checks9813 summary strong{margin-inline-start:auto;font-size:11px;line-height:1.3;font-weight:600;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.diag230 .checks9813 .detail9813{padding:2px 3px;line-height:1.35;font-size:11px;font-weight:400;color:var(--text-muted);overflow-wrap:anywhere;white-space:normal}
-.diag230 .checks9813 :is([data-tone=ok],.pass618){color:#83c6b2}
-.diag230 .checks9813 :is([data-tone=warn],.fail618){color:#e1b16a}
-.diag230 .tests618 .deviceActions9812{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ph-util618.diag230 .tests618 .deviceActions9812 button.pd-control{
- margin:0;min-width:0!important;width:100%!important;min-height:29px!important;height:auto!important;padding:5px 3px!important;
- border-radius:5px!important;box-shadow:none!important;font-size:11px!important;font-weight:500!important;line-height:1.22!important;
- white-space:normal!important;overflow-wrap:anywhere;border:1px solid var(--background-modifier-border)!important;
- color:var(--text-normal)!important;-webkit-text-fill-color:currentColor!important;background:transparent!important
-}
-.ph-util618.diag230 .tests618 .deviceActions9812 button.pd-control:first-child{color:#bda1f6!important;background:rgba(178,141,246,.08)!important;border-color:rgba(178,141,246,.23)!important}
-.ph-util618.diag230 .tests618 .deviceActions9812 button.pd-control:is(:hover,:focus-visible){color:#d0b9fc!important;border-color:rgba(178,141,246,.45)!important;background:rgba(178,141,246,.13)!important}
-.diag230 .tests618 .device9812{grid-column:1/-1;min-width:0;font-size:11px;overflow-wrap:anywhere}
-.diag230 .tests618 .device9812:not(:has(.board9812:not([hidden]),textarea,small[role=status]:not(:empty))){display:none}
-.ph-util618.diag230 .device9812 small{display:block;color:var(--text-muted);margin:4px 0;white-space:pre-line}
-.ph-util618.diag230 .device9812 small:empty{display:none}
-.ph-util618.diag230 .device9812 small[role=status]{text-align:center;color:#83c6b2;margin:0}
-@container (max-width:350px){
- .ph-util618.diag230 .tests618:not(:empty){padding:6px;column-gap:8px}
- .diag230 .tests618 .checks9813 summary{font-size:11px;gap:3px;padding:0}
- .diag230 .tests618 .deviceActions9812{gap:4px}
-}
-@container (max-width:285px){
- .ph-util618.diag230 .tests618:not(:empty){grid-template-columns:minmax(0,1fr);row-gap:3px}
-}
-@media(pointer:coarse){
- .ph-util618.diag230 .tests618 .deviceActions9812 button.pd-control,.diag230 .tests618 .checks9813 summary{min-height:44px!important}
-}
 @media(pointer:fine){
  .ph-util618.diag230 .diag-head.diag-top230 .diag-tools button.pd-control{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 }
-.ph-util618 .tests618 .board9812[hidden]{display:none!important}
-.ph-util618 .board9812 input,.ph-util618 .device9812 textarea{width:100%;max-width:100%;font-size:16px}
-.ph-util618 .scroll9812{display:flex;flex-direction:column;gap:4px;max-height:142px;overscroll-behavior:contain;overflow:auto;margin:5px 0}
-.ph-util618 .scroll9812 button{flex:none;min-height:44px}
-.ph-util618 .scroll9812 button[aria-pressed=true]{color:var(--text-on-accent);background:var(--interactive-accent)}

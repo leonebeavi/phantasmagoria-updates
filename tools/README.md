@@ -32,12 +32,12 @@ O coletor VTEX foi removido. A publicação aceita as observações históricas.
 
 ## Apresentação e datas de impressos · 9.8.13
 
-Use os grupos `sync` e `afinidade` para conferir o painel resumido, os créditos recolhidos, a cópia dos tempos e os dois perfis. O teste `9813-impressos` cobre respostas parciais, indisponibilidade temporária e confirmação por edição.
+Use os grupos `sync` e `afinidade` para conferir o painel resumido, os créditos recolhidos e os dois perfis. O teste `9813-impressos` cobre respostas parciais, indisponibilidade temporária e confirmação por edição.
 
 ## Conferência e limites · 9.8.12
 
 - `node tools/medir-9812-cobertura.cjs core/main.js` reproduz a [amostra pública de temporadas e organizações](amostra-9812-cobertura.json). Compara precisão de dia e ano separadamente.
-- `node tools/testar-grupo.cjs sync` inclui os testes `9812-aparelho`, `9812-fontes` e `9812-limites`. Usa toques, rotação, redução de área visível e transportes simulados. Também verifica o relatório da sessão, o descarte de consultas interrompidas e a pausa por fonte.
+- `node tools/testar-grupo.cjs sync` inclui `9812-aparelho`, `9812-fontes` e `9812-limites`. Confira uma linha de resultado, falhas isoladas, toques e fontes simuladas.
 - Para o teste real, siga a [conferência no Obsidian](../docs/VALIDACAO-9812.md). Não registre o acesso do aparelho nos testes automatizados.
 
 ## Cobertura e compatibilidade · 9.8.11

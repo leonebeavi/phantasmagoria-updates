@@ -1789,20 +1789,6 @@ function apiSettings986(app){
  modal.open()
 }
 // Contadores da sessão por mídia. Sem termos de busca, perfis ou identificadores.
-const searchCounts9812=new WeakMap()
-function addSearch9812(app,format,key,n=1){
- if(!app||!['Filme','Série','Minissérie','Jogo'].includes(format))return
- let rows=searchCounts9812.get(app)
- if(!rows)searchCounts9812.set(app,rows=new Map())
- const row=rows.get(format)||{suggested:0,empty:0,errors:0,chosen:0,filled:0}
- row[key]+=n
- rows.set(format,row)
-}
-function searchReport9812(app){
- return Array.from(searchCounts9812.get(app)||[],([format,r])=>
-  (format==='Jogo'?'IGDB':'TMDB')+' · '+format+' · '+r.suggested+' com proposta · '+r.empty+' sem proposta · '+
-  'Erros '+r.errors+' · Seleções Aplicadas '+r.chosen+' · Campos Preenchidos no Formulário '+r.filled)
-}
 function sources983(app,h,info,q,finish){
  const game=info.format==='Jogo',source=game?'IGDB':'TMDB'
  if(!game&&!['Filme','Série','Minissérie'].includes(info.format))return ()=>{}
@@ -1878,24 +1864,16 @@ function sources983(app,h,info,q,finish){
     const pick=button(results,[row.name,row.context,m.author,m.release].filter(Boolean).join(' · '),()=>{
      if(!active())return
      // Os identificadores externos usados na conferência não são gravados.
-     const blanks=['title','author','release'].filter(k=>meta[k]&&!String(fields[k]?.value||'').trim())
      assist(app,info,{meta,preview:true,optional983:source},null,()=>{
-      const filled=blanks.filter(k=>String(fields[k]?.value||'').trim()===String(meta[k]).trim()).length
-      if(filled){
-       addSearch9812(app,info.format,'chosen')
-       addSearch9812(app,info.format,'filled',filled)
-      }
       if(!closed){modal.close();finish()}
      })
     })
     pick.addClass('pick983')
     count++
    }
-   addSearch9812(app,info.format,count?'suggested':'empty')
    msg.setText(count?'':'Sem novos campos confirmados.')
   }catch(e){
    if(active()){
-    addSearch9812(app,info.format,'errors')
     msg.setText(e.source986?e.message:'Consulta indisponível. Confira o acesso em Sistema → APIs.')
    }
   }finally{

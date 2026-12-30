@@ -4042,8 +4042,9 @@ function utility618(d){
   .ph-util618 .diag-alert.dates562{padding:9px}
  }
  .ph-util618 .diag-alert strong{color:#e5ba60;font-weight:500}
- .ph-util618 .tests618:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:5px 12px;border-top:1px solid var(--background-modifier-border);margin-top:12px;padding-top:8px;font-size:12px}
- .ph-util618 .tests618 p{grid-column:1/-1;margin:0 0 4px;font-weight:600}
+ .ph-util618 .tests618:not(:empty){margin:6px 0;font-size:12px;line-height:1.5;text-align:center;overflow-wrap:anywhere}
+ .ph-util618 .score9814{display:flex;justify-content:center;align-items:baseline;gap:6px;color:var(--text-muted)}
+ .ph-util618 .score9814 strong{font-weight:600;font-variant-numeric:tabular-nums}
  .tests618 .pass618{color:#80c7b5}.tests618 .fail618{color:#ec8985}
  `})
 }

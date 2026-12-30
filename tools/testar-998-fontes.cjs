@@ -94,5 +94,18 @@ function plan(m,hit){
   return {1001:{success:true,data:{type:'game',name:title,developers:[creator],steam_appid:1001,release_date:{date:br}}}}
  })
  assert.equal((await lookup(game))?.release,br)
+ const down=async()=>{throw Object.assign(Error('Serviço indisponível'),{status560:503})}
+ api.set997(down,async()=>[{source:'IGDB',meta:{...meta,steamAppId:1001,release:other}}],async()=>({
+  1001:{success:true,data:{type:'game',name:title,developers:[creator],steam_appid:1001,release_date:{date:br}}}
+ }))
+ assert.equal((await lookup(game))?.release,br,'Busca Steam falhou. IGDB identifica e Steam confirma.')
+ api.set997(down,async()=>[],down)
+ await assert.rejects(lookup(game),e=>e.source999==='Steam'&&e.status560===503)
+ api.set997(key=>key==='anime174'?[{meta:{mal174:55,release:br,title}}]:down(),silent)
+ assert.equal((await lookup(anime))?.release,br)
+ await assert.rejects(lookup({...anime,mal174:11}),e=>e.source999==='AniList')
+ await assert.rejects(lookup({...anime,title:'Outra obra'}),e=>e.source999==='AniList')
+ api.set997(down,silent,down)
+ await assert.rejects(lookup({...series,tv174:321}),e=>e.source999==='TVmaze'&&e.status560===503)
  console.log('Datas · estreia BR, fontes prioritárias, TMDB, AniList, IGDB com Steam, identidade e interrupção.')
 })().catch(e=>{console.error(e);process.exitCode=1})

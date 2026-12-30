@@ -45,6 +45,8 @@ async function main(){
  closed()
  await pause(510)
  assert.deepEqual(calls,[],'Fechou antes de começar')
+ // Perder o foco antes de iniciar as buscas não deve impedir as duas filas.
+ globalThis.document={hidden:true,visibilityState:'hidden',hasFocus:()=>false}
  const close=open()
  await until(()=>waiting.length===2)
  close()
@@ -59,6 +61,7 @@ async function main(){
  block=false
  await until(()=>core.settings.life540?.Q101?.at&&core.settings.dates550[next]?.at&&!core.releaseState550.scanning540)
  close2()
+ delete globalThis.document
  assert.equal(calls.filter(x=>x==='Filme A').length,1)
  assert.equal(calls.filter(x=>x==='Filme B').length,2)
  assert.equal(calls.filter(x=>x==='Filme C').length,1)
@@ -72,4 +75,4 @@ async function main(){
  assert(!core.dateSession997)
  console.log('Datas · abertura, fechamento, descarte tardio, retomada rápida e cache válido')
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+main().catch(e=>{console.error(e);process.exit(1)})

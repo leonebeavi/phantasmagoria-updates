@@ -934,7 +934,12 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    @container(max-width:365px){.dates542 .label564{display:contents}.dates542 .label564>span{margin:0}.dates542 .caption542>small{grid-area:1 / 2}.dates542 .label564 .hint542{grid-column:1 / -1}}
    .dates542 .caption542 small,.dates542 .hint542{font-weight:400;font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums}
    .dates542 .hint542{min-width:0;max-width:100%;line-height:1.25;overflow-wrap:anywhere}
-   .dates542 .hint542[hidden]{display:none}
+   .dates542 .hint542[hidden],.dates542 .fail999[hidden],.diag230 .fail-list999[hidden]{display:none}
+   .dates542 .fail999{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+   .dates542 .fail999:hover,.dates542 .fail999[aria-expanded=true]{color:var(--text-accent)}
+   .diag230 .fail-list999{margin:0 0 6px 25px;max-height:24vh;overflow:auto;font-size:12px;overflow-wrap:anywhere}
+   .diag230 .fail-list999>div{padding-block:3px}
+   .diag230 .fail-list999 small{color:var(--text-muted);font-size:11px}
    .dates542 .track542{height:3px;overflow:hidden;border-radius:3px;margin-top:5px;background:var(--background-modifier-border)}
    .dates542 .track542 div{height:100%;background:#71bba8;border-radius:inherit;transition:width .25s}
    .diag230 .dates542 button.pd-control{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;padding:0 9px!important;height:32px!important;min-height:32px!important;min-width:90px;white-space:nowrap;box-shadow:none!important;background:transparent!important;border:1px solid #71bba880!important;border-radius:5px!important;color:#71bba8!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important}
@@ -956,6 +961,50 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   })
   const status=label564.createEl('small',{cls:'hint542'})
   status.setAttribute('aria-live','polite')
+  const summary999=releases?status.createSpan():status
+  let toggle999,list999
+  if(releases){
+   toggle999=status.createSpan({cls:'fail999',attr:{role:'button',tabindex:'0','aria-expanded':'false'}})
+   list999=root.createDiv({cls:'fail-list999'})
+   list999.hidden=toggle999.hidden=true
+   line.after(list999)
+   list999.id='ph-release-failures-'+(++labelId657)
+   toggle999.setAttribute('aria-controls',list999.id)
+   toggle999.onclick=()=>{
+    list999.hidden=!list999.hidden
+    toggle999.setAttribute('aria-expanded',String(!list999.hidden))
+    update()
+   }
+   toggle999.onkeydown=e=>{
+    if(e.key!=='Enter'&&e.key!==' ')return
+    e.preventDefault();e.stopPropagation()
+    if(!e.repeat)toggle999.click()
+   }
+  }
+  function showFailures999(cache,failed,retrying){
+   toggle999.hidden=!failed
+   if(!failed){list999.hidden=true;toggle999.setAttribute('aria-expanded','false')}
+   const counts=[]
+   if(retrying)counts.push(retrying+' em Nova Tentativa')
+   if(failed>retrying)counts.push((failed-retrying)+' com Falha')
+   toggle999.setText(counts.join(' · '))
+   if(list999.hidden){if(list999.childElementCount)list999.empty();return}
+   const reasons=new Map([['limit','Limite da Fonte'],['access','Acesso Negado'],['offline','Sem Conexão'],
+    ['timeout','Tempo Esgotado'],['server','Serviço Indisponível'],['invalid','Resposta Inválida'],['network','Falha de Rede']])
+   const now=Date.now(),items=document.createDocumentFragment()
+   for(const [i,k] of keys.entries()){
+    const entry=cache[k]
+    if(!entry?.failed541||current541(entry,now))continue
+    const title=String(people540[i].m.title||'').replace(/(?:https?:\/\/|www\.)\S+/gi,'').trim()
+    const cause=reasons.get(entry.issue999)||(entry.unavailable565?'Fonte Indisponível':'Consulta Incompleta')
+    const source=releaseSources999.includes(entry.source999)?entry.source999+' · ':''
+    const row=document.createElement('div')
+    row.createSpan({text:title||'Obra sem Título'})
+    row.createEl('small',{text:' · '+source+cause})
+    items.append(row)
+   }
+   list999.replaceChildren(items)
+  }
   let previous=''
   const update=finished=>{
    const cache=(releases?core.settings.dates550:core.settings.life540)||{}
@@ -975,17 +1024,27 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    fill.style.width=100*checked/total+'%'
    const parts=[]
    if(unknown)parts.push(unknown+(releases?' sem Data Segura':' sem Identificação Segura'))
-   const blocked=releases&&failed?keys.filter(k=>cache[k]?.unavailable565).length:0
-   if(blocked)parts.push(blocked+(blocked===1?' Indisponível':' Indisponíveis'))
-   if(failed>blocked)parts.push((failed-blocked)+(running&&releases&&!pausing?' em Nova Tentativa':' com Falha'))
+   if(!releases&&failed)parts.push(failed+' com Falha')
    if(running&&state.wait556&&!pausing)parts.unshift(state.wait556)
    if(!running&&!complete&&state.retry540&&state.saveError556)parts.push('Falha ao Salvar')
    if(!running&&state.limited556&&!complete)parts.push('Fonte Temporariamente Indisponível')
-   if(!running&&failed&&checked+failed===total)parts.push('Retomar Somente Falhas')
+   if(!releases&&!running&&failed&&checked+failed===total)parts.push('Retomar Somente Falhas')
    const changed=!running&&cache!==snapshot540&&people540.some((x,i)=>cache[keys[i]]!==snapshot540[keys[i]]&&(releases?cache[keys[i]]?.changes?.length||snapshot540[keys[i]]?.changes?.length:changes540(x.m,cache[keys[i]]).length||changes540(x.m,snapshot540[keys[i]]).length))
    const settled551=finished&&!releases&&people540.some((x,i)=>verified551(x.m,cache[keys[i]]))
    if(changed||settled551)parts.push('Resultados Atualizados · Reverificar')
-   status.setText(parts.join(' · '));status.hidden=!parts.length
+   if(releases){
+    let retrying=0
+    if(failed&&running&&!pausing){
+     const now=Date.now()
+     for(const k of keys){
+      const item=cache[k]
+      if(item?.failed541&&!current541(item,now)&&!item.unavailable565&&!releaseFailed999(item,now))retrying++
+     }
+    }
+    showFailures999(cache,failed,retrying)
+   }
+   summary999.setText(parts.join(' · ')+(releases&&failed&&parts.length?' · ':''))
+   status.hidden=!parts.length&&!(releases&&failed)
    if(finished&&(changed||settled551)&&root.isConnected&&ready&&!busy&&![...jobs].some(j=>j.check.checked)&&!filterText.value)refresh()
   }
   state.lifeProgress540=update

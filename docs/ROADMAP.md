@@ -1,5 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
+## Consultas em Segundo Plano · 9.9.9
+
+- O Diagnóstico aberto mantém as verificações ao trocar de janela ou minimizar o Obsidian. Fechar a janela do Diagnóstico preserva os resultados concluídos.
+- As consultas de lançamento têm tentativas limitadas por obra. A contagem de falhas mostra os detalhes locais sob demanda. As falhas não contam como consultas concluídas.
+
 ## Datas no Diagnóstico · 9.9.8
 
 - A barra superior conserva o progresso durante esperas e conclui a rodada independentemente das tentativas futuras. As duas linhas de datas mantêm suas próprias contagens.

@@ -1,4 +1,4 @@
-const VERSION140='9.9.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -1035,9 +1035,9 @@ function queueWrite987(core,q){
  core.app.saveLocalStorage(queueKey987,raw)
  if(core.app.loadLocalStorage(queueKey987)!==raw)throw Error('Fila não gravada')
 }
-function awake987(core){
+function awake987(core,scope){
  return !core.dead541&&!core.updating&&!core.restart140&&!core.cards230&&!core.scanning540&&!core.releaseState550?.scanning540&&
-  !core.sync800?.applying&&globalThis.navigator?.onLine!==false&&!globalThis.document?.hidden
+  !core.sync800?.applying&&globalThis.navigator?.onLine!==false&&(!!scope||!globalThis.document?.hidden)
 }
 function candidates987(core){
  return collect995(core.rows(),files177(core))
@@ -1085,6 +1085,9 @@ function cache987(core,job){
 function needsReview987(job,item,now){
  return !!(['tv','steam'].includes(job.kind)?item.changes?.length:changes540(job.m,item,now).length)
 }
+function releaseFailed999(item,now=Date.now()){
+ return !!item?.failed541&&Number.isFinite(item.next999)&&item.next999>now
+}
 function reconcile987(core,queue,candidates,now){
  const next={},due=[]
  for(const job of candidates.values()){
@@ -1095,6 +1098,8 @@ function reconcile987(core,queue,candidates,now){
    entry=metadataResult988(job,null,old?.at>0&&old.at<=now&&old.due>now?old.at:now)
   }else if(job.kind==='metadata'&&old?.due>now&&['review','checked'].includes(old.state)){
    entry=old
+  }else if(releaseFailed999(item,now)){
+   entry={state:'retry',due:item.next999,tries:item.attempts999||1}
   }else if(current541(item,now)){
    entry={state:needsReview987(job,item,now)?'review':'checked',due:item.at+(item.id?1:7)*day540,tries:0}
   }else if(old&&['retry','unavailable'].includes(old.state)&&Number.isFinite(old.due)&&Number.isInteger(old.tries)&&old.tries>=0){
@@ -1156,7 +1161,7 @@ function defer987(entry,error,now,host){
  return {state:permanent?'unavailable':'retry',tries,due:Math.max(now+delay,retry,coverPause.get(host)||0)}
 }
 async function cycle987(core,lookup=lookup987,clock=()=>Date.now(),scope=null){
- if(core.running987||!awake987(core))return
+ if(core.running987||!awake987(core,scope))return
  const queue=scope?.queue||queueRead987(core)
  if(!queue.enabled)return
  const before=core.epoch987
@@ -1173,7 +1178,7 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now(),scope=null){
   if(!job)return
   const entry=queue.jobs[job.id],prior=cache987(core,job)
   if(scope){scope.current=job;if(!scope.fresh(job)){scope.due.splice(scope.due.indexOf(job),1);return}}
-  const active=()=>awake987(core)&&core.epoch987===before&&(scope?scope.active():queueRead987(core).enabled)
+  const active=()=>awake987(core,scope)&&core.epoch987===before&&(scope?scope.active():queueRead987(core).enabled)
   if(!active())return
   let found,error
   try{found=await lookup(job,active)}catch(e){error=e||Error('Consulta incompleta')}
@@ -1219,24 +1224,24 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{},ar
  let timer=null,closed=false,stage=0,index=0,scheduled=false
  const scan=scan995(rows),refs=new Map(),local=[],session={close}
  const mounted=()=>!closed&&core.session995===session&&root.isConnected&&!core.dead541&&!core.restart140
- const available=()=>mounted()&&!globalThis.document?.hidden&&!core.updating&&!core.sync800?.applying&&!core.sync800?.busy&&!core.lock150&&!core.cards230&&!core.scanning540&&!core.releaseState550?.scanning540&&free()
+ // O Diagnóstico aberto mantém a sessão mesmo quando a janela perde o foco ou fica oculta.
+ const available=()=>mounted()&&!core.updating&&!core.sync800?.applying&&!core.sync800?.busy&&!core.lock150&&!core.cards230&&!core.scanning540&&!core.releaseState550?.scanning540&&free()
  const active=()=>available()&&globalThis.navigator?.onLine!==false
  function close(settled=false){
   if(closed)return
   if(settled&&mounted())armDates()
   closed=true
   clearTimeout(timer)
-  globalThis.document?.removeEventListener?.('visibilitychange',wake)
   globalThis.window?.removeEventListener?.('online',wake)
   if(core.session995===session){core.epoch987=(core.epoch987||0)+1;delete core.session995}
  }
  function wake(){
-  if(!scheduled&&mounted()&&!globalThis.document?.hidden)schedule(200)
+  if(!scheduled&&mounted())schedule(200)
  }
  function schedule(ms){
   clearTimeout(timer)
   if(!mounted()){close();return}
-  if(!globalThis.document?.hidden)timer=setTimeout(run,ms)
+  timer=setTimeout(run,ms)
  }
  function remember(row){
   if(!row.f)return
@@ -1259,7 +1264,6 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{},ar
  }
  async function run(){
   if(!mounted()){close();return}
-  if(globalThis.document?.hidden)return
   if(!available()||core.running987){schedule(1500);return}
   scheduled=true
   try{
@@ -1306,7 +1310,6 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{},ar
  }
  core.session995=session
  box.onClose=()=>{close();prior?.call(box)}
- globalThis.document?.addEventListener?.('visibilitychange',wake)
  globalThis.window?.addEventListener?.('online',wake)
  schedule(160)
 }
@@ -1470,6 +1473,24 @@ function published552(value){
  const iso=month+'-'+match[first?1:2].padStart(2,'0')
  return validLaunch(iso)?iso:''
 }
+// Só guardar códigos e nomes conhecidos. Nunca armazenar a URL nem a mensagem do serviço.
+const releaseSources999=['TVmaze','Steam','AniList','Jikan','TMDB','IGDB','Wikidata','AdoroCinema','Apple','Google Books','Open Library','Editora']
+function sourceError999(error,source){
+ const e=error instanceof Error?error:Object.assign(Error('Consulta indisponível'),{status560:error?.status560,retryAt558:error?.retryAt558})
+ if(!e.source999&&releaseSources999.includes(source))try{e.source999=source}catch{}
+ return e
+}
+function releaseIssue999(error){
+ const status=Number(error?.status560),message=String(error?.message||'')
+ const issue999=status===429||/\b429\b|em pausa/i.test(message)?'limit':
+  [401,403].includes(status)?'access':
+  status===408||/demorou|timeout|timed out|tempo esgotado/i.test(message)?'timeout':
+  status>=500||/indisponível/i.test(message)?'server':
+  /offline|sem conexão/i.test(message)?'offline':
+  /fetch|connection|network|conexão|load failed|ECONN|ETIMEDOUT/i.test(message)?'network':
+  permanent565(error)?'invalid':'unknown'
+ return {issue999,...(releaseSources999.includes(error?.source999)?{source999:error.source999}:{})}
+}
 function permanent565(error){
  const n=error?.status560
  return n>=400&&n<500&&![408,425,429].includes(n)||['SyntaxError','ReferenceError','RangeError'].includes(error?.name)||error?.name==='TypeError'&&!/fetch|network|load failed|connection/i.test(String(error))
@@ -1500,7 +1521,7 @@ async function printDates552(m,code,get){
    const data=await get(url)
    if(!data||typeof data!=='object'||data.error||data.errors)throw SyntaxError('Resposta inválida')
    read(data);sources.ok()
-  }catch(error){sources.fail(error)}
+  }catch(error){sources.fail(sourceError999(error,url.startsWith('https://www.googleapis.com/')?'Google Books':url.startsWith('https://openlibrary.org/')?'Open Library':'Editora'))}
  }
  const add=(meta,release,url,publisher563=false)=>{
   if(!release||!validLaunch(release)||!matchesEdition563(m,meta))return
@@ -1645,14 +1666,14 @@ async function cinema554(m,search=catalog,active=()=>true){
   if(rows.length>1)return
   const r=rows[0]
   if(r?.brDate554&&r.brLink554)return {release:r.brDate554,url:r.brLink554,region554:'BR'}
- }catch(e){sources.fail(e)}
+ }catch(e){sources.fail(sourceError999(e,'AdoroCinema'))}
  if(!active())return
  try{
  const matches=(await search('wdFilm',m.title)).filter(x=>title(x)&&(m.imdb22?x.meta.imdb22===m.imdb22:director(x)))
  sources.ok()
  const film=matches[0]
  if(matches.length===1&&film.brDate554&&qid22(film.meta.wdId22))return {release:film.brDate554,url:wiki22+'/wiki/'+film.meta.wdId22,region554:'BR',review:true}
- }catch(e){sources.fail(e)}
+ }catch(e){sources.fail(sourceError999(e,'Wikidata'))}
  if(active()){
   const result=await nativeDates997(m,active)
   if(result)return result
@@ -1672,7 +1693,13 @@ async function releaseLookup998(m,active,strictSteam){
  if(!active()||m.private||m.phPrivate||m.phExample161||m.demo)return
  const get=async url=>{
    if(!active())throw Error('Consulta interrompida.')
-   const result=await fetchCoverURL(url,true)
+   let result
+   try{result=await fetchCoverURL(url,true)}catch(error){
+    const host=new URL(url).hostname
+    const origin=({'api.tvmaze.com':'TVmaze','store.steampowered.com':'Steam','api.jikan.moe':'Jikan',
+     'itunes.apple.com':'Apple','www.googleapis.com':'Google Books','openlibrary.org':'Open Library'})[host]
+    throw sourceError999(error,origin||(isbnBR(m.isbn)?'Editora':''))
+   }
    if(!active())throw Error('Consulta interrompida.')
    return result
  }
@@ -1681,14 +1708,21 @@ async function releaseLookup998(m,active,strictSteam){
  const credit=a=>authorsOf(m.creator).length&&a&&avCredits22(m.creator,[a].flat().join('; '),true)
  if(code)return printDates552(m,code,get)
  if(['Música','Álbum','EP','Audiolivro'].includes(fmt))return audioDates552(m,get)
+ let failed
  const match=async(key,filter=()=>true)=>{
-  const hits=(await catalog(key,m.title)).filter(x=>x.meta&&filter(x.meta)&&avTitle22(m,{...x.meta,names33:x.names}))
+  let rows
+  try{rows=await catalog(key,m.title)}catch(error){
+   failed=sourceError999(error,key==='game'?'Steam':'TVmaze')
+   return
+  }
+  const hits=rows.filter(x=>x.meta&&filter(x.meta)&&avTitle22(m,{...x.meta,names33:x.names}))
   return hits.length===1?hits[0].meta:null
  }
  if(fmt==='Jogo'&&(pc202(m)||!m.platform&&m.steamAppId)){
   const saved=steamId202(m.steamAppId)
   let id=saved||steamId202((await match('game'))?.steamAppId)
   if(!id&&!strictSteam&&active())id=await nativeDates997(m,active)
+  if(!id&&failed)throw failed
   if(!id)return
   const result=(await get('https://store.steampowered.com/api/appdetails?appids='+id+'&l=english&cc=BR'))?.[id]
   const x=result?.data
@@ -1710,13 +1744,24 @@ async function releaseLookup998(m,active,strictSteam){
   const base='https://api.tvmaze.com/shows/'+id,x=await get(base)
   if(!active()||x.id!==id||!title(x.name)||m.imdb22&&x.externals?.imdb!==m.imdb22)return
   if(m.tv174||m.imdb22||credit((await get(base+'/crew')).filter(c=>c.type==='Creator').map(c=>c.person?.name))){
-   const extra=fields550(m).some(f=>f.s)?await episodes174({...m,tv174:id,studio174:'TVMaze'},true):{}
+   let extra={}
+   if(fields550(m).some(f=>f.s)){
+    try{extra=await episodes174({...m,tv174:id,studio174:'TVMaze'},true)}catch(error){throw sourceError999(error,'TVmaze')}
+   }
    return {...extra,url:'https://www.tvmaze.com/shows/'+id,release:x.premiered}
   }
  }
  if(!active())return
  if(anime){
-  const hits=(await catalog('ani31',m.title,+m.mal174||0)).filter(x=>x.meta&&!x.meta.movie34&&+x.meta.mal174>0&&avTitle22(m,{...x.meta,names33:x.names})&&(m.mal174?+m.mal174===+x.meta.mal174:credit(x.meta.author)))
+  let matches=[]
+  try{matches=await catalog('ani31',m.title,+m.mal174||0)}catch(error){
+   failed=sourceError999(error,'AniList')
+   // Se a consulta falhar, só usar a alternativa com o ID MyAnimeList já registrado.
+   if(active()&&Number.isSafeInteger(+m.mal174)&&+m.mal174>0){
+    try{matches=await catalog('anime174',m.title)}catch(other){failed=sourceError999(other,'Jikan')}
+   }
+  }
+  const hits=matches.filter(x=>x.meta&&!x.meta.movie34&&+x.meta.mal174>0&&avTitle22(m,{...x.meta,names33:x.names})&&(m.mal174?+m.mal174===+x.meta.mal174:credit(x.meta.author)))
   if(hits.length===1){
    if(!active())return
    const h=hits[0].meta,mal=Number(h.mal174)
@@ -1738,7 +1783,9 @@ async function releaseLookup998(m,active,strictSteam){
    return remote
   }
  }
- return nativeDates997(m,active)
+ const fallback=failed?.source999==='AniList'?undefined:await nativeDates997(m,active)
+ if(!fallback&&failed)throw failed
+ return fallback
 }
 function backoff558(n,base=5000){
  return Math.min(900000,base*2**Math.min(9,Math.max(0,n-1)))
@@ -1766,7 +1813,10 @@ function diagnosticDates997(core,box,targets,people,free){
   if(!mounted()||state(releases).scanning540)return
   started.add(releases)
   const now=Date.now()
-  if(automatic&&(releases?!targets.some(x=>!current541(core.settings.dates550?.[key550(x.m)],now)):
+  if(automatic&&(releases?!targets.some(x=>{
+   const item=core.settings.dates550?.[key550(x.m)]
+   return !current541(item,now)&&!releaseFailed999(item,now)
+  }):
      !queue540(people,core.settings.life540||{},now).length))return
   owned.add(releases)
   try{
@@ -1780,7 +1830,7 @@ function diagnosticDates997(core,box,targets,people,free){
   timer=setTimeout(()=>{
    timer=null
    if(!mounted())return
-   if(!free()||globalThis.document?.hidden||globalThis.navigator?.onLine===false||core.running987||
+   if(!free()||globalThis.navigator?.onLine===false||core.running987||
       core.sync800?.applying||core.sync800?.busy||core.lock150||core.cards230){arm();return}
    for(const releases of [false,true]){
     if(started.has(releases))continue
@@ -1816,7 +1866,8 @@ async function consult550(core,rows,lookup=lookup550,wait=ms=>new Promise(r=>set
  const active=()=>mounted()&&!core.dead541&&!core.restart140&&!core.updating&&!state.pause542
  const all=new Map(rows.filter(({m})=>target552(m)).map(({m})=>[key550(m),m])),cache={...core.settings.dates550}
  for(const k of Object.keys(cache))if(!all.has(k)&&!current541(cache[k],Date.now())&&!suspect564(k,cache[k]))delete cache[k]
- let todo=[...all].filter(([k])=>!current541(cache[k],Date.now()))
+ const opened=Date.now()
+ let todo=[...all].filter(([k])=>!current541(cache[k],opened)&&(!restore||!releaseFailed999(cache[k],opened)))
  if(restore&&!todo.length)return
  if(!todo.length){todo=[...all];for(const [k] of todo)cache[k]={...cache[k],pending542:true}}
  todo.sort(([a],[b])=>(cache[a]?.failed541||0)-(cache[b]?.failed541||0))
@@ -1829,7 +1880,11 @@ async function consult550(core,rows,lookup=lookup550,wait=ms=>new Promise(r=>set
   if(!await persist558(core,state,wait)){core.settings.dates550=old;throw Error()}
   dirty=0;state.lifeProgress540?.()
  }
- const queue=todo.map(([k,m])=>({k,m,attempt:0,due:0}))
+ const queue=todo.map(([k,m])=>{
+  const prior=cache[k]
+  const resume=restore&&prior?.failed541>opened-900000&&!prior.next999
+  return {k,m,attempt:resume&&[1,2].includes(prior.attempts999)?prior.attempts999:0,due:0}
+ })
  const status=msg=>{if(state.wait556!==msg){state.wait556=msg;state.lifeProgress540?.()}}
  let clock=Date.now()
  const sleep=async ms=>{const start=clock;await wait(ms);clock=Math.max(start+ms,Date.now())}
@@ -1862,22 +1917,18 @@ async function consult550(core,rows,lookup=lookup550,wait=ms=>new Promise(r=>set
     if(navigator.onLine===false){queue.unshift(job);continue}
     if([404,410].includes(error?.status560)){
      cache[k]={at:Date.now(),id:'',changes:[]}
-    }else if(permanent565(error)){
-     cache[k]={failed541:Date.now(),unavailable565:true}
     }else{
-     const repeat=cache[k]?.failed541&&!cache[k].unavailable565
-     if(!repeat)cache[k]={failed541:Date.now()}
-     // Move only this lookup to the tail. Other requests still use host-level pacing.
-     const now=Math.max(clock,Date.now())
-     const until=error?.retryAt558
-     const fallback=/429|em pausa/i.test(String(error))?60000:Math.min(5000,1000*2**Math.min(3,job.attempt))
-     job.due=Number.isFinite(until)&&until>now?until:now+fallback
+     const now=Math.max(clock,Date.now()),until=error?.retryAt558
+     const issue=releaseIssue999(error),blocked=permanent565(error)
+     const backoff=issue.issue999==='limit'?60000:1000*2**job.attempt
+     job.due=Number.isFinite(until)&&until>now?until:now+backoff
      job.attempt++
-     queue.push(job)
-     if(repeat){
-      if(dirty)await flush()
-      continue
-     }
+     const deferred=blocked||job.attempt>=3||job.due-now>15000
+     // Falhar não equivale a conferir. Preservar o prazo do serviço mesmo ao fechar e reabrir.
+     cache[k]={failed541:Date.now(),attempts999:job.attempt,...issue,
+      ...(blocked?{unavailable565:true}:{}),
+      ...(deferred?{next999:Math.max(job.due,now+(blocked?day540:900000))}:{})}
+     if(!deferred)queue.push(job)
     }
    }
    if(++dirty>=5||cache[k].changes?.length)await flush()

@@ -1,6 +1,6 @@
 # Limites de consulta e rotas de catálogo
 
-## Rotas da 9.9.8
+## Rotas da 9.9.9
 
 | Serviço | Cadastro e capas | Diagnóstico |
 | --- | --- | --- |
@@ -27,6 +27,12 @@ Ao abrir o Diagnóstico, a conferência compartilhada aproveita os resultados em
 | Música e Audiolivros | Catálogo da Apple via iTunes. |
 
 Uma data encontrada passa pelo Diagnóstico. O resultado de uma fonte inconclusiva pode ficar em cache e ser reavaliado quando perder a validade.
+
+### Falhas na Consulta de Lançamentos
+
+Cada obra tem até três tentativas por rodada. Um erro temporário persistente adia a retomada automática por pelo menos 15 minutos. Um prazo maior informado pelo serviço é respeitado. Um erro permanente aguarda pelo menos um dia. Uma nova abertura durante o intervalo preserva essa espera. O botão **Retomar** solicita uma nova rodada apenas para as pendências e os limites das fontes continuam valendo.
+
+O aparelho registra o tipo de falha e, quando identificada, a fonte. A lista expande a contagem na linha de lançamentos e consulta os títulos nas próprias fichas. Mensagens brutas de erro, endereços das consultas e credenciais ficam fora do registro. Em caso de falha na busca da Steam, o IGDB pode identificar o jogo e a Steam deve confirmar a data. Quando a busca do AniList falha, o Jikan pode confirmar um anime pelo identificador MyAnimeList já cadastrado e pelo título.
 
 ## Histórico das Avaliações de 9.8
 

@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..')
 const core = path.join(root, 'core')
 const fromRoot = new Set(['auditoria-sync', '930-sync'])
 const browser = new Set([
-  '995-interface',
+  '995-interface', '999-falhas-interface',
   '993-idiomas', '993-books', '993-anilist',
   'onda2-interface', 'onda3-interface', '984-lixeira', '987-interface', '988-metadados', '989-compacto', '9810-preencher', '9811-sugestoes', '9811-revisao', '9812-aparelho',
   '704-ficha', '705-capas', '706-capas', '800-interface', '810-interface', '811-editor', '814-atalho', '814-barra',
@@ -28,6 +28,7 @@ const groups = new Map([
     '993-idiomas', '993-books', '993-anilist', '993-fontes', '993-duracao', '993-tmdb',
     '995-interface', '995-seguranca', '995-sessao',
     '998-autores', '998-fontes', '998-datas',
+    '999-falhas-interface', '999-tentativas',
     '994-cadastro', '994-capas', '994-metadados', '994-fila',
     '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
     '821-datas', '971-lancamentos', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,

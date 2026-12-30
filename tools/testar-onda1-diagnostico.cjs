@@ -44,7 +44,11 @@ assert.equal(photo.alt, title)
 assert.equal(photo.src, 'local')
 for (const name of ['statsRatings284', 'context571', 'shops639']) assert.ok(!source.includes(name))
 console.log('Diagnóstico · motivos, privacidade e abertura da capa sem vínculo OK')
-const tags = new Function('labels410',between('function tagMode815(', 'function tagTests815(') +
+// Isole cada função sem depender da próxima seção da interface.
+const tagHelpers = ['tagMode815', 'tagReason815'].map(name =>
+  between('function ' + name + '(', '\n}') + '\n}'
+).join('\n')
+const tags = new Function('labels410', tagHelpers +
   '\nreturn info => [tagMode815(info), tagReason815(info)]')({unified:'Unificado'})
 const [mode, explanation] = tags({samples:12,tagged:10,supported:5,weight:1,calibration:{joint970:true}})
 assert.equal(mode,'Unificado')

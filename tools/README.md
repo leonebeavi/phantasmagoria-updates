@@ -212,3 +212,7 @@ Execute `node tools/testar-grupo.cjs sync` com Chromium e Playwright para inclui
 - `testar-993-anilist.cjs` e `testar-993-tmdb.cjs` verificam os formatos consultados, os atributos compatíveis e as rotas individuais.
 - `testar-993-idiomas.cjs` verifica o editor, a ficha, o rascunho e duas instâncias do Sync.
 - `testar-993-duracao.cjs` verifica o aproveitamento de durações válidas e as proteções dos dados existentes. Para repetir a comparação local de montagens, execute `node tools/medir-9811-duracao.cjs core/main.js`.
+
+## Integração de Fontes · 9.9.4
+
+O grupo `sync` inclui `testar-994-cadastro.cjs`, `testar-994-capas.cjs`, `testar-994-metadados.cjs` e `testar-994-fila.cjs`. Use `node tools/testar-grupo.cjs sync` para executar também o fluxo de acesso e preenchimento em tela estreita de `testar-993-books.cjs`. Os testes usam credenciais e respostas simuladas. O teste do Worker verifica o envio do campo de capa.

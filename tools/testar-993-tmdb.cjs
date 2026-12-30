@@ -69,9 +69,12 @@ async function run(){
  api.isolate()
  respond=()=>({status:200,json:{results:[film]}})
  const find=(interactive,registration,manual)=>api.search150({title,format:'Filme'},false,()=>true,false,interactive,null,{},registration,manual)
- await find(false,true)
+ api.gate.clear()
+ const automatic=await find(false,true)
+ assert.equal(automatic.length,1,'Cadastro em lote deve consultar o formato identificado')
+ assert.equal(automatic[0].source,'TMDB')
  await find(true,false,false)
- assert.equal(calls.length,3,'Consulta com credencial em lote')
+ assert.equal(calls.length,4,'Quando desativada, a busca externa não consulta a fonte')
  for(const registration of [true,false]){
   api.gate.clear()
   const hits=await find(true,registration)
@@ -80,7 +83,7 @@ async function run(){
   assert.equal(hits[0].url,'https://image.tmdb.org/t/p/w500/synthetic_17.jpg')
   assert.equal(hits[0].title,title)
  }
- assert.equal(calls.length,5)
+ assert.equal(calls.length,6)
  console.log('OK · TMDB, idioma e região, capa, privacidade, deduplicação, troca de acesso e limite')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

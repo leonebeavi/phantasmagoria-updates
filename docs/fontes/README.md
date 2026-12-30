@@ -1,8 +1,8 @@
 # Fontes de pesquisa do Phantasmagoria
 
-**9.9.3** · [Configuração atual](CONFIGURAR.md) · [Rotas e limites](limites-consultas.md)
+**9.9.4** · [Configuração atual](CONFIGURAR.md) · [Rotas e limites](limites-consultas.md)
 
-O Google Books usa uma chave restrita à Books API. O AniList atende consultas individuais. O TMDB cobre a busca de cinema e pôsteres. O levantamento abaixo documenta versões anteriores.
+O formato da ficha orienta as consultas ao Google Books, TMDB, IGDB e AniList. O levantamento abaixo documenta versões anteriores.
 
 **Onda 3 · 9.8.6 · 30/12/2026** · [Roadmap](../ROADMAP.md) · [Impressos](impressos.md) · [Outras mídias e autoria](complementares.md)
 

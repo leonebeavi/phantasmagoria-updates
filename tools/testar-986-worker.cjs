@@ -35,7 +35,7 @@ async function run() {
     }
   }
   const name='Jogo Sintético: O Retorno'
-  const okGame={id:1,name,platforms:[{id:2,name:'Teste'}],
+  const okGame={id:1,name,cover:{image_id:'capa123'},platforms:[{id:2,name:'Teste'}],
     involved_companies:[{company:{id:3,name:'Empresa'},developer:true,porting:false}],
     release_dates:[{date_format:{format:'YYYY'},release_region:{region:'Worldwide'},y:2021}]}
   let gameStatus=[], tokenStatus=200, validateStatus=200, badClient=false, badResult=false
@@ -71,7 +71,7 @@ async function run() {
     const code=gameStatus.shift()||200
     if(code!==200)return fakeError(code)
     if(badResult)return Response.json({error:env.CLIENT_SECRET})
-    return Response.json([{...okGame,extra:env.CLIENT_SECRET,
+    return Response.json([{...okGame,cover:{...okGame.cover,url:'ignorar'},extra:env.CLIENT_SECRET,
       platforms:[{...okGame.platforms[0],token:sampleToken()}]}])
   }
   async function post(input,status=200,options={}) {

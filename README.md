@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.4** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.3** m
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Fontes Integradas · 9.9.4
+
+Use a busca habitual no cadastro, em **Completar Dados** ou na escolha da capa. O formato da obra e os identificadores disponíveis orientam a consulta. **Sistema → APIs** reúne a configuração de acesso. A busca separada do Google Books foi retirada.
+
+A consulta de metadados também integra o Diagnóstico. Uma falha de uma fonte preserva os resultados das demais. As imagens são salvas no vault pelo fluxo de capas já existente. O aplicativo não desenha créditos, marcas ou identificadores na imagem. Veja [as regras por fonte](docs/fontes/limites-consultas.md).
 
 ## Idiomas, Duração e Fontes · 9.9.3
 

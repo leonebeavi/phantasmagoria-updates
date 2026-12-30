@@ -1,14 +1,17 @@
 # Limites de consulta e rotas de catálogo
 
-## Rotas da 9.9.3
+## Rotas da 9.9.4
 
-| Serviço | Uso permitido pelo aplicativo | Limites de implementação |
+| Serviço | Cadastro e capas | Diagnóstico |
 | --- | --- | --- |
-| [Google Books](https://developers.google.com/books/docs/v1/using) | Pesquisa de título ou ISBN em **APIs · Google Books** e confirmação de datas por ISBN | Chave individual exigida. A consulta de data só corrobora uma fonte independente. A apresentação dos resultados, a marca e os links ficam apenas na tela da API. |
-| [AniList](https://docs.anilist.co/guide/terms-of-use) | Consulta individual de anime e mangá | Sem chave e sem nova rotina de coleta. Respeitar os limites do serviço. O teste técnico não comprova uma exceção contratual. |
-| [TMDB](https://developer.themoviedb.org/reference/search-movie) | Busca individual de metadados e pôsteres com acesso local | Sem requisição direta ao JustWatch. A pesquisa de filmes não informa em qual plataforma assistir. |
+| [Google Books](https://developers.google.com/books/docs/v1/using) | Título ou ISBN em impressos, reconciliação por edição, capa frontal | Idioma da edição, editora e páginas com ISBN exato. A data pode corroborar outra fonte. |
+| [TMDB](https://developer.themoviedb.org/reference/search-movie) | Filmes, séries, minisséries e pôsteres | Idioma original quando a identidade é segura. A duração segue as regras do Wikidata. |
+| [IGDB](https://api-docs.igdb.com/) | Jogos e capas com credencial direta ou Worker pessoal | Identificador Steam em jogos compatíveis. |
+| [AniList](https://docs.anilist.co/guide/terms-of-use) | Pesquisa por obra. Preservar a edição do mangá e evitar trocar a arte de um volume identificado pela da série. | Identificador MyAnimeList para anime identificado com segurança. |
 
-Confira [como configurar cada fonte](CONFIGURAR.md). A consulta do Google Books usa o cabeçalho de chave e dispensa autenticação da conta do leitor. O plugin não envia credenciais ao Sync. Não há plano pago configurado pelo código.
+As consultas externas exigem conexão. As fichas e capas locais continuam acessíveis offline. O aplicativo pede identificadores de imagens para obter os arquivos dos provedores. Não desenha esses códigos, links ou logotipos sobre a capa. Uma imagem de origem pode já conter elementos editoriais.
+
+Os serviços com chave usam o acesso do aparelho. Sem esse acesso, as outras rotas continuam funcionando. A fila respeita as pausas das fontes e a preferência de Consultas Automáticas. Para o Worker do IGDB, o campo `cover.image_id` permite obter a arte do jogo. A configuração de validação e os segredos são independentes desse campo. Veja [como configurar](CONFIGURAR.md).
 
 ## Histórico das Avaliações de 9.8
 

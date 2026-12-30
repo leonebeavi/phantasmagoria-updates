@@ -3,7 +3,7 @@
 // https://dev.twitch.tv/docs/authentication/validate-tokens/
 // https://api-docs.igdb.com/
 const fields = [
-  'name','alternative_names.name','game_type.type','version_parent','parent_game',
+  'name','alternative_names.name','game_type.type','version_parent','parent_game','cover.image_id',
   'platforms.name','platforms.abbreviation','websites.url',
   'involved_companies.company.name','involved_companies.developer','involved_companies.porting','involved_companies.supporting',
   'release_dates.platform','release_dates.y','release_dates.date','release_dates.date_format.format',

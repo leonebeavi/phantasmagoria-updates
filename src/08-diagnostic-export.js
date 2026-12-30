@@ -1668,7 +1668,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   })
  }
  async function repair33(bulk,manual222=''){
- const query993=seed=>search150(seed,true,active,false,true,null,{},false,!bulk)
+ const query993=seed=>search150(seed,true,active,false,!bulk,null,{},false,true)
  let valid33=true
  const path170=f.path,m={...entry170.m}
  const active=()=>valid33&&!stopped&&root.isConnected&&row.isConnected&&f.path===path170

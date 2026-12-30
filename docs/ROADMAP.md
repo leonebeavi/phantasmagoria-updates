@@ -1,5 +1,11 @@
 # Phantasmagoria · Plano de evolução
 
+## Fontes Integradas · 9.9.4
+
+- [x] Integrar Google Books à pesquisa de edições e ao cadastro por ISBN, retirando a consulta avulsa de Sistema.
+- [x] Integrar as quatro fontes à busca de capas e à consulta de metadados nos formatos correspondentes. Manter os identificadores técnicos fora da arte.
+- [x] Cobrir falta de credencial, cota, conflito de edição e mudança de ficha entre busca e aplicação com respostas simuladas.
+
 ## Catálogo · 9.9.3 · 30/12/2026
 
 - [x] Distinguir idioma de origem e de edição em fichas, rascunhos e na sincronização. Preservar o idioma principal de registros anteriores.

@@ -1,6 +1,6 @@
 'use strict'
 // node tools/testar-993-books.cjs core/main.js core/phantasmagoria.css
-// Transporte, credenciais, cofre, livros e imagem de crédito inteiramente simulados.
+// Transporte, credenciais, cofre, livros e consultas inteiramente simulados.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const read=p=>fs.readFileSync(p,'utf8')
@@ -12,7 +12,7 @@ const key='TESTE-NAO-USAR-BOOKS-993-FICTICIO'
 const isbn='9781632367631',other='9780140328721'
 const transport=String.raw`
 const privateData='CAMPO_PRIVADO_LIVROS_993'
-const stats={validations:0,queries:0,invalid:0,exposed:0,saves:0}
+const stats={terms:[],validations:0,queries:0,invalid:0,exposed:0,saves:0}
 const mode=window.booksMode={kind:'ok'}
 const reply=(status,json)=>({status,json,text:JSON.stringify(json),headers:{}})
 const edition=(id,code,title)=>({id,volumeInfo:{
@@ -36,7 +36,7 @@ obs.requestUrl=async opts=>{
   return reply(200,{totalItems:1})
  }
  if(!['Lua','isbn:'+isbn].includes(term))stats.invalid++
- stats.queries++
+ stats.queries++;stats.terms.push(term)
  if(mode.kind==='quota')return reply(429,{error:{message:privateData+key}})
  const items=[edition('wrong-993',other,'Edição incompatível')]
  if(mode.kind!=='mismatch')items.push(edition('book-993',isbn,'Lua'))
@@ -57,9 +57,15 @@ const mount=String.raw`
  const seed={...initial,type:'work',originalLanguage:'ja'}
  fields.language=languageEditor222(document.body.createDiv(),seed,()=>seed,()=>[])
  const info={fields,format:'Livro',notes:privateData,persist(){stats.saves++}}
- window.openBook993=()=>booksPanel993(app,info,fields.isbn.value)
+ window.openBook993=()=>metadata121(app,info)
  window.closeBook993=()=>opened.at(-1).close()
- window.swapBook993=()=>{fields.isbn.value=other}
+ window.swapBook993=id=>{fields.isbn.value=id}
+// Laços de busca em sites de terceiros não fazem parte deste cenário.
+lookupBR=async()=>1
+isbnLibrary220=async()=>[]
+catalog=async()=>[]
+checkPages220=async()=>[]
+catalogApp993=app
  window.statusBook993=()=>{
   const values=Object.fromEntries(Object.keys(initial).map(k=>[k,fields[k].value]))
   const row={...seed};fields.language.save222(row)
@@ -75,23 +81,12 @@ const program=harness+'\n'+transport+'\n;(()=>{\n'+source+'\n'+mount+'\n})();'
 async function main(){
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
  try{
-  const p=await browser.newPage({hasTouch:true,viewport:{width:390,height:814}})
+  const p=await browser.newPage({hasTouch:true,viewport:{width:320,height:800}})
   p.setDefaultTimeout(6500)
   const errors=[]
-  let credits=0
-  p.on('pageerror',()=>errors.push('Erro de página'))
+  p.on('pageerror',e=>errors.push(e.message.replaceAll(key,'[acesso]')))
   p.on('console',msg=>{if(msg.text().includes(key))errors.push('Chave no console')})
-  await p.route('**/*',async route=>{
-   const req=route.request()
-   if(req.url()==='https://books.google.com/googlebooks/images/poweredby.png'&&
-      req.resourceType()==='image'&&!JSON.stringify(req.headers()).includes(key)){
-    credits++
-    return route.fulfill({status:200,contentType:'image/svg+xml',
-     body:'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="15"/>'})
-   }
-   errors.push('Rede externa inesperada')
-   return route.abort()
-  })
+  await p.route('**/*',route=>{errors.push('Rede externa inesperada');return route.abort()})
   await p.setContent('<meta name="viewport" content="width=device-width,initial-scale=1">')
   await p.addStyleTag({content:css})
   await p.evaluate(({program,key,isbn,other})=>new Function('icons','touch','key','isbn','other',program)({},true,key,isbn,other),{program,key,isbn,other})
@@ -104,79 +99,91 @@ async function main(){
   }
   const btn=(host,name)=>host.getByRole('button',{name,exact:true})
   const row=p.locator('.providers986>div').filter({hasText:'Google Books'})
-  const panel=p.locator('.books993'),input=panel.locator('input[type=search]'),message=panel.locator('[role=status]')
+  const panel=p.locator('.meta121'),input=panel.locator('input[placeholder="Título ou ISBN"]')
+  const choices=p.locator('.echo-box .echo-check'),apply=btn(p.locator('.echo-box'),'Aplicar Seleção')
   const close=()=>p.evaluate(()=>window.closeBook993())
-  const ask=async()=>{
-   await btn(panel,'Consultar').click()
-   await p.waitForFunction(()=>document.querySelector('.books993 button')?.disabled===false)
-  }
+  const open=(kind='ok',id=isbn)=>p.evaluate(({id,kind})=>{
+   window.swapBook993(id)
+   window.booksMode.kind=kind
+   window.openBook993()
+  },{id,kind})
+  const result=panel.locator('button[data-rank]')
+  const none=()=>p.waitForFunction(()=>/Nenhuma edição|indisponíveis|Limite temporário|não conferem/.test(document.querySelector('.meta121')?.innerText||''))
   const before=await clean()
   assert.equal(before.validations+before.queries,0)
-  assert.equal(await p.locator('img[alt="Powered by Google"]').count(),0)
+  assert.equal(await btn(row,'Consultar').count(),0)
+  await open()
+  await none()
+  assert.equal((await clean()).queries,0)
+  await close()
   await btn(row,'Configurar').click()
   const entry=p.locator('.setup986 input[name="token983"]')
   assert.equal(await entry.getAttribute('type'),'password')
+  assert.equal(await p.locator('.setup986 details.credits9813:not([open])').count(),1)
   await entry.fill(key)
   await p.locator('.setup986 .save986').click()
-  await btn(row,'Consultar').waitFor()
+  await btn(row,'Alterar').waitFor()
   const after=await clean()
   assert.equal(after.validations,1)
   assert.equal(after.queries,0)
   assert(after.stored&&after.secretCount===1)
-  await btn(row,'Consultar').click()
-  await input.fill('Lua')
-  assert.equal((await clean()).queries,0)
-  await ask()
-  assert.equal((await clean()).queries,1)
-  assert.equal(await panel.locator('.edition993').count(),2)
-  assert.equal(await panel.locator('.edition993 button').count(),0)
-  assert.equal(await panel.locator('a').last().getAttribute('href'),'https://books.google.com/books?id=book-993')
-  await p.waitForFunction(()=>document.querySelector('.books993 img')?.naturalWidth>0)
-  assert(credits>0)
+  assert.equal(await btn(row,'Consultar').count(),0)
   await close()
-  assert.equal(await p.locator('img[alt="Powered by Google"]').count(),0)
+  // Sem ISBN, Completar Dados busca dinamicamente pelo título sem escolher uma fonte.
+  await open('ok','')
+  await result.first().waitFor()
+  assert.deepEqual((await clean()).terms,['Lua'])
+  assert.equal(await panel.locator('a,img').count(),0)
+  assert.doesNotMatch(await panel.innerText(),/Google Books|Powered by Google/)
+  assert(await input.evaluate(el=>{
+   const box=el.getBoundingClientRect()
+   return box.width>25&&box.left>=0&&box.right<=window.innerWidth+1
+  }))
   await close()
-  await p.evaluate(()=>window.openBook993())
+  await open('mismatch')
+  await none()
+  assert.equal(await result.count(),0)
+  assert.equal((await clean()).queries,2)
+  // Uma consulta editada não deve associar o ISBN de outro livro.
   await input.fill(other)
-  await ask()
-  assert.match(await message.innerText(),/ISBN difere/i)
-  assert.equal((await clean()).queries,1)
-  await input.fill(isbn)
-  await p.evaluate(()=>window.booksMode.kind='mismatch')
-  await ask()
-  assert.match(await message.innerText(),/Nenhuma edição/)
-  assert.equal(await panel.locator('.edition993').count(),0)
-  await p.evaluate(()=>window.booksMode.kind='ok')
-  await ask()
-  assert.equal(await panel.locator('.edition993').count(),1)
+  await input.press('Enter')
+  await none()
+  assert.equal(await result.count(),0)
+  assert.equal((await clean()).queries,2)
+  await close()
+  await open()
+  await result.waitFor()
+  assert.equal((await clean()).queries,3)
+  assert.equal(await result.count(),1)
   assert.doesNotMatch(await panel.innerText(),/incompatível/)
-  await btn(panel,'Escolher Campos').click()
-  const choices=panel.locator('label.bookField993')
-  assert.equal(await choices.locator('input:checked').count(),0)
-  for(const text of ['Editora','Páginas','Lançamento','Idioma da Edição'])await choices.filter({hasText:text}).click()
+  await result.click()
+  await apply.waitFor()
+  const autor=choices.filter({hasText:'Autoria Lunar'}).locator('input')
+  await autor.setChecked(false)
+  for(const text of ['Editora','Páginas','Lançamento','Idioma'])await choices.filter({hasText:text}).locator('input').setChecked(true)
   assert.deepEqual((await clean()).values,before.values)
-  await btn(panel,'Aplicar Seleção').click()
+  await apply.click()
   const done=await clean()
   assert.deepEqual(done.values,{...before.values,publisher:'Casa Lunar',total:'235',release:'06/03/2021'})
   assert.equal(done.saves,1)
   assert.equal(done.language,'pt')
   assert.equal(done.original,'ja')
-  await p.evaluate(()=>window.openBook993())
-  await ask()
-  await btn(panel,'Escolher Campos').click()
-  await choices.filter({hasText:'Autoria'}).click()
-  await p.evaluate(()=>window.swapBook993())
-  await btn(panel,'Aplicar Seleção').click()
+  await open()
+  await result.click()
+  await autor.setChecked(true)
+  await p.evaluate(id=>window.swapBook993(id),other)
+  await apply.click()
   assert.equal((await clean()).saves,1)
   assert.equal((await clean()).values.author,'')
-  await close()
-  await p.evaluate(()=>{window.booksMode.kind='quota';window.openBook993()})
-  await input.fill('Lua')
-  await ask()
-  assert.match(await message.innerText(),/Cota do Google Books atingida/)
-  assert.equal(await panel.locator('.edition993').count(),0)
-  assert.equal((await clean()).saves,1)
-  console.log('Google Books · acesso, consulta, atribuição localizada, seleção, idioma, ISBN, privacidade e cota')
+  await close();await close()
+  await open('quota')
+  await none()
+  assert.match(await panel.innerText(),/Limite temporário/)
+  assert.equal(await result.count(),0)
+  const end=await clean()
+  assert.equal(end.saves,1)
+  assert.deepEqual(end.terms,['Lua',...Array(4).fill('isbn:'+isbn)])
+  console.log('Google Books · acesso, consulta integrada, seleção, idioma, ISBN, privacidade e cota')
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(String(e.stack).replaceAll(key,'[acesso]'));process.exitCode=1})

@@ -1156,19 +1156,6 @@ button.curationRareExempt974:disabled {opacity:.5}
 .providers986>div{flex-wrap:wrap;gap:6px 10px}
 .providers986>div>div{flex:1 1 95px;min-width:0}
 .providers986>div button.pd-control{min-width:0;min-height:32px!important}
-.meta121>div.bookSources993{flex-wrap:wrap;gap:6px}
-.meta121>div.bookSources993>input{flex:1 1 135px}
-.sources983.books993{gap:10px}
-.books993 .bookSearch993{display:flex;align-items:center;gap:10px}
-.books993 .bookSearch993 input{flex:1 1 auto;min-width:0}
-.books993 .bookSearch993 img{flex:0 0 auto;max-height:32px;max-width:82px;object-fit:contain}
-.books993 .edition993{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:8px 0}
-.books993 .edition993+.edition993{border-top:1px solid var(--background-modifier-border)}
-.books993 .edition993 a{font-size:var(--font-ui-small);font-weight:600}
-.books993 .edition993 small{color:var(--text-muted)}
-.books993 .edition993 label.bookField993{display:flex;align-items:center;gap:7px;padding-block:3px}
-.books993 label.bookField993 input[type=checkbox]{flex:none;width:var(--checkbox-size,16px);min-height:0;height:var(--checkbox-size,16px)}
-
 /* Diagnóstico e recuperação de vínculos */
 .ph-util618.diag230 .diag-alert.image984{min-width:0;grid-template-columns:minmax(0,1fr)}
 .ph-util618.diag230 .image984>div{justify-content:flex-end}

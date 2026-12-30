@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.14** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.15** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -20,11 +20,11 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.14** 
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
-## Diagnóstico e Afinidades · 9.8.14
+## Diagnóstico e Afinidades · 9.8.15
 
 Em **Sistema → Diagnóstico**, o ícone de lista executa cinco verificações locais. O resultado mostra o total aprovado e identifica apenas as falhas. O teste funciona sem rede. Para consultar dados externos, use **Completar Dados** na ficha.
 
-Em **Sistema → Afinidades**, as contagens dos perfis e o botão **Diagnóstico Preditivo** ocupam toda a largura da coluna. Em telas estreitas o botão passa para baixo das contagens.
+Em **Sistema → Afinidades**, a lua lilás identifica **Meu Perfil** e o sol dourado identifica **Perfil Dela**. O nome acompanha a cor do ícone. A contagem de amostras usa a mesma fonte em um tom mais suave. Em telas estreitas, o botão **Diagnóstico Preditivo** fica abaixo dos cards.
 
 ## Acesso ao TMDB e ao IGDB · 9.8.6
 

@@ -10,7 +10,7 @@ const end=source.indexOf('\n}\n',start)+3
 assert(start>=0&&end>start)
 const renderer=source.slice(start,end)
 function structural(){
- const element=(tag='div',o={})=>({tag,text:o.text,cls:o.cls||'',children:[],createEl(tag,o){const e=element(tag,o);this.children.push(e);return e},createDiv(o){return this.createEl('div',o)},addClass(...cs){this.cls+=' '+cs.join(' ')}})
+ const element=(tag='div',o={})=>({tag,text:o.text,cls:o.cls||'',children:[],ownerDocument:{createElementNS:(ns,tag)=>element(tag)},setAttribute(k,v){this[k]=v},appendChild(child){this.children.push(child)},createEl(tag,o){const e=element(tag,o);this.children.push(e);return e},createDiv(o){return this.createEl('div',o)},addClass(...cs){this.cls+=' '+cs.join(' ')}})
  let called=0
  const button=(h,text,cb)=>{const e=h.createEl('button',{text});e.click=cb;return e}
  const fn=new Function('button','predictorData400','affinityLab400','predictionSettings400','return '+renderer)(button,()=>({samples:{me:Array(148),partner:Array(8)}}),()=>called++,()=>({}))
@@ -20,13 +20,15 @@ function structural(){
   const panel=host.children[0]
   assert.equal(panel.children.length,2)
   assert.equal(panel.children[0].children.length,show?2:1)
-  assert.equal(panel.children[0].children[0].children[1].children[0].text,'148')
-  if(show)assert.equal(panel.children[0].children[1].children[1].children[0].text,'8')
+  assert.equal(panel.children[0].children[0].children[2].children[0].text,'148')
+  if(show)assert.equal(panel.children[0].children[1].children[2].children[0].text,'8')
+  assert(panel.children[0].children[0].cls.includes('moon9815'))
+  if(show)assert(panel.children[0].children[1].cls.includes('sun9815'))
   assert.equal(panel.children[1].text,'Diagnóstico Preditivo')
   panel.children[1].click()
  }
  assert.equal(called,2)
- assert(css.includes('color:#cbb1ff!important;-webkit-text-fill-color:#cbb1ff!important'))
+ assert(css.includes('color:#cfb6ff!important;-webkit-text-fill-color:#cfb6ff!important'))
  assert(css.includes('@media(max-width:520px){.affinitySettings971{grid-template-columns:minmax(0,1fr)}'))
  console.log('OK: estrutura, ação, dois perfis, regras de contraste e responsividade.')
 }
@@ -35,7 +37,7 @@ async function main(){
  if(process.env.STRUCTURAL_ONLY971==='1')return
  const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
  try{
- for(const width of [700,521,375,320]){
+ for(const width of [700,521,375,320,290]){
   const page=await b.newPage({viewport:{width,height:240}})
   await page.setContent('<style>:root{--background-primary:#111;--background-modifier-border:#383838;--text-muted:#aaa;--text-normal:#ddd}body{background:#111;color:#ddd;font:13px Arial;margin:16px}button{background:#171717;color:#999;border:1px solid #333;box-sizing:border-box}#host{max-width:640px;margin:auto}'+css+'</style><div id="host"></div>')
   await page.evaluate(renderer=>{
@@ -57,10 +59,27 @@ async function main(){
   assert(Math.abs(r.x-host.x)<1&&Math.abs(r.width-host.width)<1)
   assert(Math.abs((end.x+end.width)-(host.x+host.width))<1)
   if(width>520){
-   assert(r.height<=36,'Manter os dois perfis e a ação na mesma faixa compacta')
+   assert.equal(r.height,44,'Manter os dois perfis e a ação na mesma faixa compacta')
+  }
+  const profiles=await panel.locator('.affinitySample971').evaluateAll(cards=>cards.map(el=>{
+   const read=q=>getComputedStyle(el.querySelector(q))
+   const label=read('.affinitySampleLabel971'),num=read('strong'),suffix=read('.affinitySampleValue971 span')
+   const icon=el.querySelector('svg')
+   return {colors:[read('svg').stroke,label.color,num.color,suffix.color],
+    fonts:[label.fontSize,num.fontSize,suffix.fontSize],symbol:icon.querySelector('path').getAttribute('d'),
+    decorative:icon.getAttribute('aria-hidden'),clipped:el.scrollWidth>el.clientWidth+1}
+  }))
+  assert.notEqual(profiles[0].symbol,profiles[1].symbol)
+  for(const [i,p] of profiles.entries()){
+   assert.equal(p.clipped,false)
+   assert.equal(p.decorative,'true')
+   assert.deepEqual(p.fonts,['12px','12px','12px'])
+   const vivid=i?'rgb(247, 194, 124)':'rgb(202, 172, 255)'
+   const soft=i?'rgb(198, 164, 122)':'rgb(178, 155, 204)'
+   assert.deepEqual(p.colors,[vivid,vivid,soft,soft])
   }
   const d=panel.getByRole('button',{name:'Diagnóstico Preditivo'})
-  assert.equal(await d.evaluate(e=>getComputedStyle(e).color),'rgb(203, 177, 255)')
+  assert.equal(await d.evaluate(e=>getComputedStyle(e).color),'rgb(207, 182, 255)')
   assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth))
   const positions=await page.evaluate(()=>[...document.querySelectorAll('.affinitySample971,.affinityDiagnostic971')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}))
   for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){const [a,b,c,d]=positions[i],[e,f,g,h]=positions[j];assert(c<=e||g<=a||d<=f||h<=b,'Elementos se sobrepõem')}

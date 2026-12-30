@@ -1,8 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.14 · 30/12/2026**
+**Ciclo 9.8.15 · 30/12/2026**
 
 **Situação** · 41 dos 46 itens das cinco ondas estão concluídos. A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
+
+**Interface na 9.8.15** · Os cards de Afinidades distinguem os perfis por nome, símbolo e cor. A contagem mantém o tamanho da fonte do nome. O cálculo e os dados dos perfis permanecem iguais.
 
 **Interface na 9.8.14** · O Diagnóstico exibe apenas o total das verificações locais e eventuais falhas. Testes com pesquisas de exemplo e medições de tela saíram do plugin. A validação de consultas no aparelho usa o fluxo real de cadastro. A faixa de Afinidades ocupa a largura completa de Sistema.
 

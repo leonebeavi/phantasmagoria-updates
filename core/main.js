@@ -7709,8 +7709,20 @@ function affinitySettings400(host,core,p,works,groups,options,showPartner,redraw
  const panel=host.createDiv({cls:'affinityPanel401 affinitySettings971'})
  const data=predictorData400(works,groups,options)
  const samples=panel.createDiv({cls:'affinitySamples971'})
- for(const [label,count] of [['Meu Perfil',data.samples.me.length],...(showPartner?[['Perfil Dela',data.samples.partner.length]]:[])]){
-  const card=samples.createDiv({cls:'affinitySample971'})
+ const profiles=[['moon','Meu Perfil',data.samples.me.length]]
+ if(showPartner)profiles.push(['sun','Perfil Dela',data.samples.partner.length])
+ for(const [symbol,label,count] of profiles){
+  const card=samples.createDiv({cls:'affinitySample971 '+symbol+'9815'})
+  const badge=card.createEl('span',{cls:'profileIcon9815',attr:{'aria-hidden':'true'}})
+  const svg=tag=>card.ownerDocument.createElementNS('http://www.w3.org/2000/svg',tag)
+  const icon=svg('svg'),path=svg('path')
+  icon.setAttribute('viewBox','-9 -9 18 18')
+  icon.setAttribute('aria-hidden','true')
+  path.setAttribute('d',symbol==='moon'
+   ?'M-1.9 -6.7A7 7 0 1 0 6.7 2A6.8 6.8 0 0 1-1.9 -6.7ZM4 -7V-2.6M1.8 -4.8H6.2'
+   :'M4 0a4 4 0 1 0-8 0a4 4 0 1 0 8 0ZM0 -6.5V-8.1M0 6.5V8.1M6.5 0H8.1M-6.5 0H-8.1M4.6 -4.6L5.7 -5.7M4.6 4.6L5.7 5.7M-4.6 4.6L-5.7 5.7M-4.6 -4.6L-5.7 -5.7')
+  icon.appendChild(path)
+  badge.appendChild(icon)
   card.createEl('span',{text:label,cls:'affinitySampleLabel971'})
   const value=card.createDiv({cls:'affinitySampleValue971'})
   value.createEl('strong',{text:String(count)})
@@ -30289,7 +30301,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.8.14',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.15',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

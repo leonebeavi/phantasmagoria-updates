@@ -2108,7 +2108,7 @@ const foot=c.createDiv({cls:'ph-foot'});
  group?.addEventListener('change',paintPartner240)
  paintPartner240()
  const inputs=()=>({announcedInput261,expectedInput261,publication222,diaryType176,collectionMode209,picker21,auto21:picker21&&auto21,format,day,time,season,total,pos,state,group,volume,author,summary,platform15,goal,isbn,productInput570,issn,release,publisher,language});
- this.extra={read:()=>({partnerValue240,isbnUnavailable330:isbnUnavailable?.checked,...themeEdit30?.read(),...Object.fromEntries(Object.entries(inputs()).filter(([,e])=>e).map(([k,e])=>[k,e.value])),repeat,pin,owned,wish,languageHint222:language?.hint222(),art:cover?.value,artMember273:cover?.member||'',artShape270:cover?.shape,artShapeExplicit270:cover?.shapeExplicit,stars:score?.(),locked}),
+ this.extra={read:()=>({partnerValue240,isbnUnavailable330:isbnUnavailable?.checked,...themeEdit30?.read(),...Object.fromEntries(Object.entries(inputs()).filter(([,e])=>e).map(([k,e])=>[k,e.value])),repeat,pin,owned,wish,languageHint222:language?.hint222(),languages993:language?.draft993(),art:cover?.value,artMember273:cover?.member||'',artShape270:cover?.shape,artShapeExplicit270:cover?.shapeExplicit,stars:score?.(),locked}),
  restore:t=>{
  if(format&&t.format){format.value=t.format;if(platform15&&t.format==='Jogo')platform15.value=t.platform15;format.onchange?.()}
  if(group&&t.group!=null)group.value=''
@@ -2119,6 +2119,7 @@ const foot=c.createDiv({cls:'ph-foot'});
  picker21?.refresh21()
  publication222?.onchange()
  language?.restore222(t.languageHint222)
+ language?.restore993(t.languages993)
  if(isbnUnavailable&&typeof t.isbnUnavailable330==='boolean'){isbnUnavailable.checked=t.isbnUnavailable330;paintIdentifiers330()}
  themeEdit30?.restore(t)
  locked=!!t.locked;repeat=t.repeat;pin=t.pin;if(typeof t.owned==='boolean')owned=t.owned;if(typeof t.wish==='boolean')wish=t.wish;redrawChoices();if(score)score.set(t.stars);

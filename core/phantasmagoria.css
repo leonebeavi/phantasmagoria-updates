@@ -1153,6 +1153,21 @@ button.curationRareExempt974:disabled {opacity:.5}
 .providers986>div+div{border-top:1px solid var(--background-modifier-border);padding-top:14px}
 .providers986 small{display:block;margin-top:4px}
 .providers986 button.pd-control{min-height:44px!important;min-width:110px}
+.providers986>div{flex-wrap:wrap;gap:6px 10px}
+.providers986>div>div{flex:1 1 95px;min-width:0}
+.providers986>div button.pd-control{min-width:0;min-height:32px!important}
+.meta121>div.bookSources993{flex-wrap:wrap;gap:6px}
+.meta121>div.bookSources993>input{flex:1 1 135px}
+.sources983.books993{gap:10px}
+.books993 .bookSearch993{display:flex;align-items:center;gap:10px}
+.books993 .bookSearch993 input{flex:1 1 auto;min-width:0}
+.books993 .bookSearch993 img{flex:0 0 auto;max-height:32px;max-width:82px;object-fit:contain}
+.books993 .edition993{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:8px 0}
+.books993 .edition993+.edition993{border-top:1px solid var(--background-modifier-border)}
+.books993 .edition993 a{font-size:var(--font-ui-small);font-weight:600}
+.books993 .edition993 small{color:var(--text-muted)}
+.books993 .edition993 label.bookField993{display:flex;align-items:center;gap:7px;padding-block:3px}
+.books993 label.bookField993 input[type=checkbox]{flex:none;width:var(--checkbox-size,16px);min-height:0;height:var(--checkbox-size,16px)}
 
 /* Diagnóstico e recuperação de vínculos */
 .ph-util618.diag230 .diag-alert.image984{min-width:0;grid-template-columns:minmax(0,1fr)}
@@ -1193,3 +1208,23 @@ button.curationRareExempt974:disabled {opacity:.5}
 @media(pointer:fine){
  .ph-util618.diag230 .diag-head.diag-top230 .diag-tools button.pd-control{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 }
+/* Idiomas da obra e da edição */
+.ph-form .ph-pair>label:nth-child(odd):has(+.languages993){grid-column:1/-1}
+.languages993{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:end;min-width:0}
+.languages993[hidden],.languages993 [hidden]{display:none!important}
+.languages993>label{display:grid;gap:4px;grid-column:3;grid-row:1;min-width:0}
+.languages993>label.original993{grid-column:1}
+.languages993>label>span{white-space:nowrap;font-size:clamp(11px,3.5cqi,12px)}
+.languages993>label>select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+.languages993>label.languagePlus993{grid-column:2;width:28px;position:relative;place-items:center;height:30px;color:var(--interactive-accent,var(--text-accent));background:color-mix(in srgb,currentColor 7%,transparent);border-radius:5px}
+.languages993>label.languagePlus993>span{font:17px/1 var(--font-interface);color:inherit}
+.languages993>label.languagePlus993>select{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%!important}
+.languages993>label.languagePlus993:focus-within{outline:2px solid currentColor}
+.languages993>label.languagePlus993.edition993control{grid-column:4}
+.languages993 .languageChips993{display:flex;gap:5px;flex-wrap:wrap;grid-column:1/3;grid-row:2;align-self:start}
+.languages993 .languageChips993.edition993control{grid-column:3/5}
+.languages993 .languageChips993 button{display:inline-flex;align-items:center;gap:6px;color:var(--text-accent);background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid color-mix(in srgb,currentColor 21%,transparent);font:12px var(--font-interface);border-radius:5px;box-shadow:none;min-height:24px;padding:2px 7px}
+.languageDetail993{display:flex;flex-wrap:wrap;gap:2px 15px;font-size:12px;margin-block:4px;color:var(--text-normal)}
+.languageDetail993>span{display:inline-flex;flex-wrap:wrap;gap:2px 5px}
+.languageDetail993>span>span:first-child{color:var(--text-muted)}
+@media(pointer:coarse){.languages993>label.languagePlus993,.languages993 .languageChips993 button{min-height:34px}}

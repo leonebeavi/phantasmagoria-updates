@@ -1,5 +1,19 @@
 # Limites de consulta e rotas de catálogo
 
+## Rotas da 9.9.3
+
+| Serviço | Uso permitido pelo aplicativo | Limites de implementação |
+| --- | --- | --- |
+| [Google Books](https://developers.google.com/books/docs/v1/using) | Pesquisa de título ou ISBN em **APIs · Google Books** e confirmação de datas por ISBN | Chave individual exigida. A consulta de data só corrobora uma fonte independente. A apresentação dos resultados, a marca e os links ficam apenas na tela da API. |
+| [AniList](https://docs.anilist.co/guide/terms-of-use) | Consulta individual de anime e mangá | Sem chave e sem nova rotina de coleta. Respeitar os limites do serviço. O teste técnico não comprova uma exceção contratual. |
+| [TMDB](https://developer.themoviedb.org/reference/search-movie) | Busca individual de metadados e pôsteres com acesso local | Sem requisição direta ao JustWatch. A pesquisa de filmes não informa em qual plataforma assistir. |
+
+Confira [como configurar cada fonte](CONFIGURAR.md). A consulta do Google Books usa o cabeçalho de chave e dispensa autenticação da conta do leitor. O plugin não envia credenciais ao Sync. Não há plano pago configurado pelo código.
+
+## Histórico das Avaliações de 9.8
+
+As descrições a seguir registram as rotas, medições e pendências nas versões indicadas. Para o comportamento atual, consulte a tabela acima.
+
 Revisão de 30/12/2026 · [Núcleo de referência 9.8.10](https://github.com/leonebeavi/phantasmagoria-updates/blob/caa514e295a84358e606fda4d8074cbc03cb843b/core/main.js)
 
 Esta revisão compara os termos publicados e o código. Não houve consulta ao acervo, teste de credenciais ou ativação de novas buscas. Uma chamada já presente no código ou uma resposta bem-sucedida não comprova permissão para usar o serviço.

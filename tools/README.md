@@ -203,3 +203,12 @@ node tools/build-core.mjs --check  # verifica correspondência byte a byte (CI)
 `node tools/testar-publicacao.mjs` simula a geração em um diretório temporário com dados fictícios. Verifica versão, sintaxe, alterações de estilo, integridade e falta de pacotes. Para publicar, siga [Manutenção](../README.md#manutenção).
 
 O teste `node tools/testar-grupo.cjs diario` verifica o editor de Pensamento e Ideia em larguras de desktop, iPad e celular, o contador e os atalhos de formatação.
+
+## Catálogo · 9.9.3
+
+Execute `node tools/testar-grupo.cjs sync` com Chromium e Playwright para incluir os seis testes da versão. Os casos usam serviços simulados e não exigem credenciais.
+
+- `testar-993-fontes.cjs` e `testar-993-books.cjs` verificam a chave local, a requisição por ISBN, a validação de edição, as cotas e a aplicação seletiva.
+- `testar-993-anilist.cjs` e `testar-993-tmdb.cjs` verificam os formatos consultados, os atributos compatíveis e as rotas individuais.
+- `testar-993-idiomas.cjs` verifica o editor, a ficha, o rascunho e duas instâncias do Sync.
+- `testar-993-duracao.cjs` verifica o aproveitamento de durações válidas e as proteções dos dados existentes. Para repetir a comparação local de montagens, execute `node tools/medir-9811-duracao.cjs core/main.js`.

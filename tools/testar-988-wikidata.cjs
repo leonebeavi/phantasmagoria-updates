@@ -10,7 +10,9 @@ function extract(name,js=core){
  return js.slice(start,end+2)
 }
 const helpers=['isbnBR','pc202','steamId202','wikiLanguage222','sourceLanguage222','json552','title983'].map(n=>extract(n))
-const lib=['external988','wikiFields988'].map(n=>extract(n,part))
+const lib=['external988','wikiFields988','eligibleDuration993','languageCodes993'].map(n=>extract(n,part))
+lib.push("const languages666={pt:'Português',en:'Inglês',ja:'Japonês'}")
+lib.push("const blank988=v=>v==null||v==='',date=()=> '2026-12-30',future261=()=>false")
 let log=[],entities={},ids=['Q5'],err=null
 const request552=async req=>{
  const url=new URL(req.url)
@@ -56,10 +58,15 @@ async function test(){
  ids=[];await skip(film)
  seed(movie(),'Incompatível');await skip(film)
  seed(movie());await skip({...film,wdId22:'Q6'})
- await skip({...film,language:'en'})
+ // A língua manual prevalece. O conflito não deve bloquear P2047 de uma identidade segura.
+ const manual={...film,language:'en'}
+ assert.deepEqual(await get(manual),{qid:'Q5',fields:{durationMinutes:104}})
+ assert.equal(manual.language,'en')
  seed({...movie(),P345:[claim('tt1234568')]});await skip(film)
  seed({...movie(),P31:[item('Q5398426')]});await skip(film)
- for(const bad of [[claim({...minutes,unit:'1'})],[claim(minutes),claim(minutes)],[{...claim(minutes),qualifiers:{P1:[]}}],[claim({...minutes,lowerBound:'+100'})]]){
+ seed({...movie(),P2047:[claim(minutes),claim(minutes)]})
+ assert.equal((await get(film)).fields.durationMinutes,104)
+ for(const bad of [[claim({...minutes,unit:'1'})],[{...claim(minutes),qualifiers:{P1:[]}}],[claim({...minutes,lowerBound:'+100'})]]){
   seed({...movie(),P2047:bad,P364:[item('Q5287'),item('Q1860')]})
   assert.deepEqual((await get(film)).fields,{})
  }

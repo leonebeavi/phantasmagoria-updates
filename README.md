@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -8,7 +8,7 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.2** m
 | Consultar o acervo | [Consulta remota](GITHUB-SYNC.md#consulta-remota) |
 | Cadastrar ou corrigir fichas | [Primeiro, GitHub Sync](IMPORTAR.md#primeiro-github-sync) |
 | Completar capas, retratos e logotipos | [Imagens locais](IMPORTAR.md#imagens-locais) |
-| Configurar acesso ao TMDB e IGDB | [Passo a passo no Windows](docs/fontes/CONFIGURAR.md) |
+| Configurar Google Books, AniList, TMDB e IGDB | [Passo a passo](docs/fontes/CONFIGURAR.md) |
 | Conhecer as fontes de pesquisa e comparar custos | [Guia de fontes](docs/fontes/README.md) |
 | Ver o andamento da Curadoria e da Raridade | [Consulta de situação](CURADORIA.md#consulta-de-situação) |
 | Instalar uma atualização ou recuperar o painel | [Atualizar](#atualizar) · [Recuperar](#recuperar) |
@@ -19,6 +19,14 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.2** m
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Idiomas, Duração e Fontes · 9.9.3
+
+Em cada obra, **Idioma Original** identifica a língua da criação e **Idioma da Edição** registra a tradução ou versão que você tem. Por exemplo, um mangá em português mantém o japonês como original. Use **+** em cada coluna para incluir mais idiomas, inclusive em edições bilíngues. O editor preserva o idioma principal para versões anteriores. Os dados de um ISBN identificam a edição.
+
+Para filmes, curtas e documentários já lançados, a consulta automática pode completar uma duração ausente com o maior tempo válido do Wikidata para a mesma obra. A ficha usa o resultado local e o próximo salvamento o registra com a fonte. Tempos manuais, estimativas, episódios e marcações de duração desconhecida ficam preservados.
+
+Em **Completar Dados**, use o AniList para um anime ou mangá e o Google Books para uma edição. O [guia de configuração](docs/fontes/CONFIGURAR.md) explica como restringir a chave sem vincular faturamento. A consulta direta ao JustWatch foi retirada. A busca de metadados e pôsteres de cinema usa o TMDB quando configurado.
 
 ## Motor Contínuo de Curadoria · 9.9.0
 

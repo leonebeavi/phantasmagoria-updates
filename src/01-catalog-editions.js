@@ -3428,6 +3428,50 @@ function langCode222(raw){
 }
 function marked222(m){return !!m?.language&&m.languageAuto222===m.language}
 function print222(format){return ['Literatura','Quadrinhos'].includes(categoryOf(format))}
+// originalLanguage já existe no Sync como texto. Mantém a ordem e grava um único código quando só há um idioma.
+function languageCodes993(raw){
+ const codes=new Set()
+ const add=v=>{
+  if(Array.isArray(v)){v.forEach(add);return}
+  if(typeof v==='string'&&/[,;·|]/.test(v)){v.split(/[,;·|]/).forEach(add);return}
+  const code=langCode222(v)
+  if(code&&Object.hasOwn(languages666,code))codes.add(code)
+ }
+ add(raw)
+ return [...codes]
+}
+function originalCodes993(m){
+ const orig=languageCodes993(m.originalLanguage||m.original_language)
+ return orig.length||print222(m.format)||m.languageAmbiguous222?orig:languageCodes993(m.language)
+}
+function setOriginal993(m,codes){
+ const list=languageCodes993(codes)
+ if(list.length)m.originalLanguage=list.join(',')
+ return list
+}
+function editionCodes993(m,code){
+ const explicit=languageCodes993(m.editionLanguage)
+ if(!print222(m.format))return explicit
+ // O idioma principal segue no campo de edição legado. Uma edição antiga
+ // com duas referências conflitantes não é automaticamente bilíngue.
+ const primary=languageCodes993(code||m.language||m.bookLanguage)[0]
+ if(!primary)return explicit
+ return explicit.includes(primary)?[primary,...explicit.filter(c=>c!==primary)]:[primary]
+}
+function languageDetail993(info,m,code){
+ if(product570(m.format))return
+ const printed=print222(m.format)
+ const orig=originalCodes993(m)
+ if(!printed&&!orig.length&&code&&!m.languageAmbiguous222)orig.push(...languageCodes993(code))
+ const edition=editionCodes993(m,code)
+ if(!orig.length&&!edition.length)return
+ const box=info.createDiv({cls:'languageDetail993'})
+ for(const [title,list] of [['Original',orig],['Edição',edition]])if(list.length){
+  const line=box.createSpan()
+  line.createSpan({text:title})
+  line.createSpan({text:list.map(c=>languages666[c]).join(' · ')})
+ }
+}
 function candidate222(raw){const code=langCode222(raw);return code==='other'?'':code}
 // A chave de uma referência audiovisual reúne formato, título e autoria.
 // A tabela guarda somente identificadores bibliográficos e códigos de idioma.
@@ -3483,8 +3527,8 @@ function detected222(m,hint){
  if(hit)return candidate222(hit)
  const print=print222(m.format)||!m.format&&!!(m.isbn||m.publisher)
  if(m.idioma)return candidate222(m.idioma)
- if(!print&&(m.originalLanguage||m.original_language))return candidate222(m.originalLanguage||m.original_language)
- const given=print?m.editionLanguage||m.languageCode:m.languageCode
+ if(!print&&(m.originalLanguage||m.original_language))return candidate222(languageCodes993(m.originalLanguage||m.original_language)[0])
+ const given=print?languageCodes993(m.editionLanguage)[0]||m.languageCode:m.languageCode
  if(given)return candidate222(given)
  if(m.format==='Audiolivro'||['Música','Vídeos','Podcasts'].includes(categoryOf(m.format))){
   if(m.audioLanguage||m.narrationLanguage)return candidate222(m.audioLanguage||m.narrationLanguage)
@@ -3566,7 +3610,93 @@ function languageSelect222(area,m){
  return formField(area,'Idioma',selected,options)
 }
 function languageEditor222(area,seed,read,rows,path=''){
- const field=languageSelect222(area,seed)
+ const box=area.createDiv({cls:'languages993'})
+ const field=languageSelect222(box,seed)
+ const other=formField(box,'Idioma Original','',[['','—'],...Object.entries(languages666)])
+ const primary=field.parentElement,secondary=other.parentElement
+ let printed=print222(read().format),dirty=false,editedEdition=false
+ const initial=originalCodes993(seed),editions=editionCodes993(seed)
+ let more=initial.slice(1),translated=editions.slice(1)
+ other.value=printed?initial[0]||'':editions[0]||''
+ const main=()=>printed?langCode222(other.value):langCode222(field.value)||field.auto222()
+ const edition=()=>printed?langCode222(field.value)||field.auto222():langCode222(other.value)
+ const note=()=>{dirty=true;field.refresh222()}
+ function additional(original){
+  const extra=box.createEl('label',{cls:'languagePlus993'})
+  const name=original?'Original':'da Edição'
+  extra.createSpan({text:'+',attr:{'aria-hidden':'true'}})
+  const add=extra.createEl('select',{attr:{'aria-label':'Adicionar Idioma '+name}})
+  add.createEl('option',{text:'Adicionar Idioma '+name,value:''})
+  for(const [value,text] of Object.entries(languages666)){
+   if(value!=='zxx'&&value!=='other')add.createEl('option',{value,text})
+  }
+  const chips=box.createDiv({cls:'languageChips993'})
+  extra.classList.toggle('edition993control',!original)
+  chips.classList.toggle('edition993control',!original)
+  const update=list=>{
+   if(original){more=list;dirty=true}
+   else{translated=list;editedEdition=true}
+   field.refresh222()
+   box.dispatchEvent(new Event('change',{bubbles:true}))
+  }
+  add.addEventListener('change',()=>{
+   const c=add.value;add.value=''
+   const primary=original?main():edition(),list=original?more:translated
+   if(c&&primary&&c!==primary&&!list.includes(c))update([...list,c])
+  })
+  return (first,list)=>{
+   const others=list.filter(c=>c!==first)
+   for(const option of add.options)option.disabled=!!option.value&&(option.value===first||others.includes(option.value))
+   extra.hidden=!first||first==='zxx'||first==='other'
+   chips.replaceChildren()
+   chips.hidden=!others.length
+   for(const c of others){
+    const b=chips.createEl('button',{text:languages666[c],attr:{type:'button','aria-label':'Remover '+languages666[c]+' · '+name}})
+    b.createSpan({text:'×',attr:{'aria-hidden':'true'}})
+    b.addEventListener('click',e=>{e.preventDefault();update(list.filter(v=>v!==c));add.focus()})
+   }
+  }
+ }
+ const originalMore=additional(true),editionMore=additional(false)
+ let lastPaint=''
+ function render993(code){
+  const isBook=print222(read().format)
+  if(printed!==isBook){
+   // Na mudança de formato, preservar o significado de cada controle.
+   const next=other.value
+   other.value=field.value||(printed?editions[0]:initial[0])||''
+   field.value=next
+   printed=isBook
+   dirty=editedEdition=true
+   code=field.auto222()
+  }
+  box.hidden=product570(read().format)
+  const first=printed?langCode222(other.value):langCode222(field.value)||code
+  const second=printed?langCode222(field.value)||code:langCode222(other.value)
+  const key=JSON.stringify([printed,first,more,second,translated])
+  if(key===lastPaint)return
+  lastPaint=key
+  for(const [label,original] of [[primary,!printed],[secondary,printed]]){
+   const name=original?'Idioma Original':'Idioma da Edição'
+   label.firstElementChild.textContent=name
+   label.lastElementChild.setAttribute('aria-label',name)
+   label.classList.toggle('original993',original)
+  }
+  originalMore(first,more)
+  editionMore(second,translated)
+ }
+ for(const el of [field,other])el.addEventListener('change',()=>{
+  if(el===(printed?other:field)){
+   const first=main()
+   more=!first||first==='zxx'||first==='other'?[]:more.filter(c=>c!==first)
+   note()
+  }else{
+   const first=edition()
+   translated=!first||first==='zxx'||first==='other'?[]:translated.filter(c=>c!==first)
+   editedEdition=true
+   field.refresh222()
+  }
+ })
  const stamp=()=>{
   const a=read(),id=isbnBR(a.isbn)
   return JSON.stringify([a.title,a.format,id||a.isbn,print222(a.format)&&!id?a.publisher:''].map(folded))
@@ -3579,9 +3709,9 @@ function languageEditor222(area,seed,read,rows,path=''){
   return language222(m,rows(),path,hint?.code)
  }
  field.refresh222=()=>{
-  field.parentElement.hidden=product570(read().format)
   const code=field.auto222()
   field.options[0].textContent=game(read().format)?'—':code?'Auto · '+languages666[code]:'Automático'
+  render993(code)
  }
  field.apply222=(raw,mixed=false)=>{
   if(!field.value)evidence={key:stamp(),code:candidate222(raw),mixed:!!mixed}
@@ -3591,7 +3721,47 @@ function languageEditor222(area,seed,read,rows,path=''){
   if(h&&typeof h==='object'&&h.key===stamp())evidence=h
   field.refresh222()
  }
- field.save222=target=>saveLanguage222(target,field.value,field.auto222(),!!field.hint222()?.mixed)
+ field.canApplyOriginal993=raw=>{
+  const list=languageCodes993(raw),first=main()
+  if(product570(read().format)||!list.length||dirty||initial.length>1||first&&!list.includes(first))return false
+  return initial.length===0||list.some(c=>!initial.includes(c))
+ }
+ field.applyOriginal993=raw=>{
+  if(!field.canApplyOriginal993(raw))return false
+  const list=languageCodes993(raw),first=main()
+  const principal=first||list[0]
+  if(printed)other.value=principal
+  else if(!first)field.apply222(principal)
+  more=list.filter(c=>c!==principal)
+  note()
+  return true
+ }
+ field.draft993=()=>({second:other.value,more:[...more],translated:[...translated],dirty,editedEdition})
+ field.restore993=data=>{
+  if(!data)return
+  other.value=data.second||''
+  more=languageCodes993(data.more)
+  translated=languageCodes993(data.translated)
+  dirty=!!data.dirty
+  editedEdition=!!data.editedEdition
+  field.refresh222()
+ }
+ field.save222=target=>{
+  if(product570(read().format))return
+  const first=main()
+  saveLanguage222(target,field.value,field.auto222(),!!field.hint222()?.mixed)
+  if(dirty){
+   if(first)setOriginal993(target,[first,...more])
+   else delete target.originalLanguage
+  }
+  if(editedEdition){
+   const firstEdition=edition()
+   const codes=firstEdition?languageCodes993([firstEdition,...translated]):[]
+   if(codes.length&&(!printed||codes.length>1||seed.editionLanguage))target.editionLanguage=codes.join(',')
+   else delete target.editionLanguage
+  }
+ }
+ field.refresh222()
  return field
 }
 function importLanguage222(m,rows,group){

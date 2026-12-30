@@ -19,7 +19,7 @@ vm.runInContext(part('const inflight552=','function json552(')+
  part('async function lookup987(','function evidence987(')+
  'this.intervals=intervals552;',context)
 async function verify(){
- for(const [host,delay] of [['graphql.anilist.co',2100],['www.googleapis.com',1000],['apis.justwatch.com',2100]]){
+ for(const [host,delay] of [['graphql.anilist.co',2100],['www.googleapis.com',1000]]){
   assert(context.intervals.get(host)>=delay)
   const req={url:'https://'+host+'/example',throw:false}
   calls=[]
@@ -52,6 +52,6 @@ async function verify(){
  assert.equal(dispatch,0)
  await context.lookup987({kind:'tv',m:tv},()=>true)
  assert.equal(dispatch,1)
- console.log('OK · 3 fontes, chamadas simultâneas, limites, 429 e 503, fila interrompida e identificador alterado')
+ console.log('OK · 2 fontes, chamadas simultâneas, limites, 429 e 503, fila interrompida e identificador alterado')
 }
 verify().catch(e=>{console.error(e);process.exitCode=1})

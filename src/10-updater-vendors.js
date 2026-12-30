@@ -1,4 +1,4 @@
-const VERSION140='9.9.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -614,8 +614,9 @@ async function wikiFields988(m,source,active=()=>true){
   if(validId(only(code)?.id)){
    const {language}=wikiLanguage222({claims:{P364:claims(code)}})
    const known=[m.language,m.idioma,m.languageCode,...(book?[m.editionLanguage,m.bookLanguage]:[m.originalLanguage,m.original_language])].filter(x=>String(x??'').trim())
-   if(language&&known.some(x=>langCode222(x)!==language))return empty
-   if(language&&missing('language'))fields.language=language
+   const conflict=language&&known.some(x=>!languageCodes993(x).includes(language))
+   if(conflict&&book)return empty
+   if(!conflict&&language&&missing('language'))fields.language=language
   }
  }
  function amount(k,units){
@@ -627,8 +628,15 @@ async function wikiFields988(m,source,active=()=>true){
   const pages=amount('P1104',['1'])
   if(pages)fields.total=pages
  }
- if(m.format==='Filme'&&missing('durationMinutes')&&!m.durationUnknown&&!m.durationEstimated){
-  const minutes=amount('P2047',['http://www.wikidata.org/entity/Q7727','https://www.wikidata.org/entity/Q7727'])
+ if(eligibleDuration993(m)&&!types.some(id=>['Q5398426','Q581714','Q1259759','Q63952888'].includes(id))){
+  // P2047 da obra inteira. Durações de partes ou de episódios não são intercambiáveis.
+  let minutes=0
+  for(const claim of claims('P2047')){
+   const v=read(claim)
+   if(!v||!/^https?:\/\/www\.wikidata\.org\/entity\/Q7727$/.test(v.unit)||!/^\+?[1-9]\d{0,3}$/.test(v.amount))continue
+   const n=Number(v.amount)
+   if(n<=1440&&[v.lowerBound,v.upperBound].every(b=>b==null||Number(b)===n))minutes=Math.max(minutes,n)
+  }
   if(minutes)fields.durationMinutes=minutes
  }
  const publisher=only('P123')?.id
@@ -663,7 +671,7 @@ function targets988(m){
  }else if(!['Filme','Documentário','Curta','Anime','Série','Minissérie'].includes(m.format))return []
  const hints=[m.idioma,m.languageCode,...(print?[m.editionLanguage,m.bookLanguage]:[m.originalLanguage,m.original_language])]
  if(!m.languageAmbiguous222&&!m.languageAuto222&&hints.every(blank988))want('language')
- if(m.format==='Filme'&&!m.durationUnknown&&!m.durationEstimated&&!future261(null,m,date()))want('durationMinutes')
+ if(eligibleDuration993(m))want('durationMinutes')
  return out
 }
 function safe988(m,fields,local=false){
@@ -711,7 +719,7 @@ function metadataResult988(job,found,at){
  const qid=qid22(found?.qid)?found.qid:''
  const fields=safe988(job.m,local?job.local:tv?{language:found?.fields?.language}:qid?found.fields:{},local)
  const has=Object.keys(fields).length>0
- return {state:has?'review':'checked',at,due:at+(has?30:7)*day540,tries:0,kind:'metadata',
+ return {state:Object.keys(fields).some(k=>k!=='durationMinutes')?'review':'checked',at,due:at+(has?30:7)*day540,tries:0,kind:'metadata',
   ...(has?{fields,source:local?'local':tv?'tv':qid}:{})}
 }
 function applyField988(m,k,v){
@@ -842,6 +850,7 @@ function proposals988(raw,m,q,releasePlan){
  const fields=safe988(m,entry.fields,local),plans=[]
  const verified=local&&!job.identity9811?verified9810(m,job.local):{}
  for(const [key,value] of Object.entries(fields)){
+  if(key==='durationMinutes')continue
   if(key==='release'&&releasePlan||local&&job.local[key]!==value||tv&&key!=='language')continue
   const copy=splitDoc(raw).m
   applyField988(copy,key,value)
@@ -1351,7 +1360,7 @@ async function printDates552(m,code,get){
  await attempt('https://www.googleapis.com/books/v1/volumes?q=isbn%3A'+code,data=>{
   for(const {volumeInfo:b} of data.items||[])if(exact(b?.industryIdentifiers?.map(i=>i.identifier)))add(b,b.publishedDate,'https://books.google.com/books?vid=ISBN'+code)
  })
- if(!old||!results.some(x=>x.release.length===10)){
+ if(!old||!results.some(x=>x.release.length===10&&!x.url.startsWith('https://books.google.com/'))){
   const link='https://openlibrary.org/isbn/'+code
   await attempt(link+'.json',b=>{
    if(!exact([b.isbn_10,b.isbn_13].flat()))return
@@ -1361,13 +1370,13 @@ async function printDates552(m,code,get){
  }
  // Uma fonte vazia ou um único registro sem confirmação não encerram a
  // consulta se a outra fonte pediu uma nova tentativa.
- const best=results.sort((a,b)=>b.release.length-a.release.length)[0]
+ const best=results.filter(x=>!x.url.startsWith('https://books.google.com/')).sort((a,b)=>b.release.length-a.release.length)[0]
  if(!best)return sources.finish(true)
- if(!results.every(x=>best.release.startsWith(x.release)))return
+ if(!results.every(x=>best.release.startsWith(x.release)||x.release.startsWith(best.release)))return
  if(!old&&!best.publisher563){
-  const agreeing=new Set(results.filter(x=>x.release===best.release).map(x=>new URL(x.url).hostname))
+  const agreeing=new Set(results.filter(x=>x.release.startsWith(best.release)).map(x=>new URL(x.url).hostname))
   if(agreeing.size<2){
-   const publisher=results.find(x=>x.publisher563)
+   const publisher=results.find(x=>x.publisher563&&!x.url.startsWith('https://books.google.com/'))
    if(!publisher)return sources.finish(true)
    return publisher
   }
@@ -2403,7 +2412,7 @@ function seed150(o){
  const language=langCode222(get('idioma','idioma da edicao','lingua','language','language code','languagecode','idioma original','original language'))
  return {title,...(product570(type150({format}))?{productCode:get('productcode','codigo de produto','codigo do produto')}:{}),isbn,issn:get('issn'),isbnUnavailable:['true','sim','1'].includes(brWords(get('isbnunavailable','isbn unavailable','sem isbn'))),author,format,summary:get('sinopse','resumo','summary'),...(language?{language}:{}),...(platform?{platform}:{}),...(anime174!=null?{anime174}:{}),collection,groupTotal,...(publication222?{publication222}:{}),volume:get('volume','vol','ordem'),publisher:case178(get('publisher','editora','estudio','studio','publicadora','produtora'),'publisher'),release:launch(release),total:brWords(format)==='outro'?get('total','partes','total de partes'):get('pecas','total de pecas','paginas','total','n de paginas','number of pages','pages','total de paginas','episodios','total de episodios','eps da temporada'),url:get('capa','cover','url da capa','cover url'),genre:get('genero','genre','categoria','category','tags'),acervo:/wishlist|desejo|to-read/i.test(get('acervo','exclusive shelf','estante'))?'Wishlist':get('acervo')==='Tenho'?'Tenho':''}
 }
-const mediaSources1710={ani31:'Anime',audiobook:'Audiolivro',audioUS:'Audiolivro',libri:'Audiolivro',boardPT:'Jogo de tabuleiro',boardEN:'Jogo de tabuleiro',anime174:'Anime',jwBR:'Filme',wpBR:'Filme',adoroBR:'Filme',imdbFilm:'Filme',localFilm:'Filme',film:'Filme',movie:'Filme',wdFilm:'Filme',tv:'Série',shows:'Série',tvSeason:'Série',wdSeries:'Série',game:'Jogo',wdGame:'Jogo',album:'Álbum',dzalbum:'Álbum',song:'Música',dzsong:'Música',podcast:'Podcast',dzpod:'Podcast',musicVideo:'Vídeo'}
+const mediaSources1710={ani31:'Anime',audiobook:'Audiolivro',audioUS:'Audiolivro',libri:'Audiolivro',boardPT:'Jogo de tabuleiro',boardEN:'Jogo de tabuleiro',anime174:'Anime',tmdbBR:'Filme',wpBR:'Filme',adoroBR:'Filme',imdbFilm:'Filme',localFilm:'Filme',film:'Filme',movie:'Filme',wdFilm:'Filme',tv:'Série',shows:'Série',tvSeason:'Série',wdSeries:'Série',game:'Jogo',wdGame:'Jogo',album:'Álbum',dzalbum:'Álbum',song:'Música',dzsong:'Música',podcast:'Podcast',dzpod:'Podcast',musicVideo:'Vídeo'}
 const words1710=t=>folded(t||'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 const movies203=new Map()
 for(const [,year,movie,,names] of credits34)if(movie)for(const n of names){
@@ -2482,7 +2491,7 @@ function cinemaResult555(hit,evidence){
  }
  return {...hit,release:dates.size===1?[...dates][0]:''}
 }
-async function search150(seed,more,alive,cross=false,interactive=false,progress=null,report22={},registration555=false){
+async function search150(seed,more,alive,cross=false,interactive=false,progress=null,report22={},registration555=false,tmdbManual993=interactive){
  if(product570(seed.format))return []
  const evidence555=[]
  const display555=rows=>registration555?rows.map(h=>cinemaResult555(h,evidence555)):rows
@@ -2604,10 +2613,14 @@ async function search150(seed,more,alive,cross=false,interactive=false,progress=
  if(books||id)index132(q).forEach(x=>add(x,'books'))
  if(cross||more||interactive&&!fmt&&!id||!hits.some(x=>x.exact)){
  const family=fmt==='EP'?'Álbum':series(fmt)?'Série':categoryOf(fmt)==='Cinema'?'Filme':fmt
- const keys=id?['isbnBrasil','mart','cur','google','olEdition','cia']:fmt&&!books?Object.keys(sources150).filter(k=>sources150[k]===family):[...(!fmt?interactive?['localFilm','jwBR','movie','wpBR','adoroBR','wdFilm','imdbFilm']:['movie','wdFilm']:[]),'mart','ebook','google','dark','books','manga','pn',...(!fmt?['film','tv','game','album','podcast','song','shows']:[])]
+ const keys=id?['isbnBrasil','mart','cur','olEdition','cia']:fmt&&!books?Object.keys(sources150).filter(k=>sources150[k]===family):[...(!fmt?interactive?['localFilm','tmdbBR','movie','wpBR','adoroBR','wdFilm','imdbFilm']:['movie','wdFilm']:[]),'mart','ebook','dark','books','manga','pn',...(!fmt?['film','tv','game','album','podcast','song','shows']:[])]
  if(!id&&(fmt==='Anime'||seed.anime174&&series(fmt)))keys.unshift('ani31','anime174')
  else if(!id&&(['Filme','Curta'].includes(fmt)||!fmt&&(interactive||cross)))keys.unshift('ani31')
  if(!id&&fmt==='Outro')keys.push('film','tv','game','album','podcast','song','musicVideo')
+ // Reservar TMDB e AniList para uma consulta individual iniciada pelo usuário.
+ if(!interactive||!tmdbManual993){
+  for(let i=keys.length-1;i>=0;i--)if(['tmdbBR','ani31'].includes(keys[i]))keys.splice(i,1)
+ }
  const cinema=!id&&(family==='Filme'||!fmt&&interactive)
  if(cinema&&fmt!=='Filme'&&fmt)keys.splice(keys.indexOf('localFilm'),1)
  if(cross&&!fmt&&!id)keys.unshift('film','game','tv','album','podcast')
@@ -2624,13 +2637,7 @@ async function search150(seed,more,alive,cross=false,interactive=false,progress=
  const key=keys.shift()
  try{
  let a
- if(key==='google'){
- const res=await fetchCoverURL('https://www.googleapis.com/books/v1/volumes?maxResults=15&q='+encodeURIComponent(id?'isbn:'+id:q.replace(/\s*\+\s*/g,' ')),true)
- a=(res.items||[]).map(x=>x.volumeInfo).filter(Boolean).map(b=>{
- const isbn=(b.industryIdentifiers||[]).map(x=>isbnBR(x.identifier)).find(Boolean)
- return {br:b.language==='pt',source:'Google Books',url:b.imageLinks?.thumbnail?.replace(/^http:/,'https:'),meta:{title:b.title,author:b.authors?.join('; '),isbn,publisher:b.publisher,...sourceLanguage222(b.language),total:b.pageCount,release:b.publishedDate,categories:b.categories}}
- })
- }else if(key==='olEdition'){
+ if(key==='olEdition'){
  a=await isbnLibrary220(id)
  }else if(key==='isbnBrasil'){
  const b=await fetchCoverURL('https://brasilapi.com.br/api/isbn/v1/'+id,true)
@@ -2639,7 +2646,7 @@ async function search150(seed,more,alive,cross=false,interactive=false,progress=
  const direct=plain.replace(/\s+(?:do|da|de|por)\s+[\p{L}.-]+(?:\s+[\p{L}.-]+)?$/iu,'')
  const short=direct!==plain?direct:plain.replace(/\s+\S+$/,'')
  const shorter=short.replace(/\s+\S+$/,'')
- const terms=[...new Set([plain,...(dated?[q]:[]),...(key.startsWith('wd')?[short,shorter].filter(v=>v.length>=3):filmProviders1711[key]&&direct!==plain?[direct]:[])])]
+ const terms=key==='tmdbBR'?[plain]:[...new Set([plain,...(dated?[q]:[]),...(key.startsWith('wd')?[short,shorter].filter(v=>v.length>=3):filmProviders1711[key]&&direct!==plain?[direct]:[])])]
  for(const t of terms){
  if(!open||!alive())return
  const before=hits.length
@@ -2649,7 +2656,7 @@ async function search150(seed,more,alive,cross=false,interactive=false,progress=
  if(!open||!alive())return
  for(const x of rows)add(x,key)
  if(progress&&hits.length>before)progress(registration555?sorted().filter(h=>categoryOf(h.format)!=='Cinema'):sorted())
- if(cinema&&interactive&&!pivot&&['wpBR','jwBR','wdFilm'].includes(key)){
+ if(cinema&&interactive&&!pivot&&['wpBR','tmdbBR','wdFilm'].includes(key)){
  const match=rows.find(r=>r.names?.length>1&&words1710(r.meta.title)===words1710(plain)&&r.meta.release&&r.names.some(n=>typeof n==='string'&&words1710(n)!==words1710(plain)))
  if(match){
  const original=match.names.find(n=>typeof n==='string'&&words1710(n)!==words1710(plain))
@@ -2744,7 +2751,7 @@ function draft150(seed,hit={}){
  const steamId=format==='Jogo'&&steamId202(take('steamAppId'))
  const screenMeta21={format}
  screenSave21(screenMeta21,screenChoice21(seed),screenEvidence21(seed)||screenEvidence21(hit))
- return {title,...(product570(format)?{productCode:seed.productCode||''}:{}),...(own22?{summary:own22}:{}),...(seed.language?{language:seed.language}:hit.languageAmbiguous222?{languageAmbiguous222:true}:hit.language&&(!seed.isbn||isbnBR(seed.isbn)===isbnBR(hit.isbn))?{language:hit.language,languageAuto222:hit.language}:{}),...(steamId?{steamAppId:steamId}:{}),...screenMeta21,...(format==='Jogo'?{platform:platform21(take('platform'))||(steamId?'Steam':'Outra')}:{}),...(series(format)?{mal174:hit.mal174,original:hit.original,tv174:hit.tv174,studio174:hit.studio174,count174:hit.count174}:{}),author:take('author'),publisher:format==='Anime'?seed.publisher||hit.studio174||hit.publisher||'':take('publisher'),format,volume:take('volume')||volume.volume||'',collection:take('collection'),groupTotal:seed.groupTotal||'',...(!seed.groupTotal&&seed.publication222?{publication222:seed.publication222}:{}),suggest:jbc250hit?.group.name||volume.collection||'',release:launch(take('release')),total:String(total22),isbn:seed.isbnUnavailable===true?'':take('isbn'),issn:take('issn'),isbnUnavailable:seed.isbnUnavailable===true||!take('isbn')&&hit.isbnUnavailable===true,url:take('url'),alt:seed.url?'':hit.alt,explicit261:!!seed.url,more261:seed.url?[]:hit.more261,acervo:seed.acervo||'Tenho',status:states[2]}
+ return {title,...(product570(format)?{productCode:seed.productCode||''}:{}),...(own22?{summary:own22}:{}),...(seed.originalLanguage?{originalLanguage:seed.originalLanguage}:!print222(format)&&hit.originalLanguage&&!product570(format)&&(!seed.language||languageCodes993(hit.originalLanguage).includes(langCode222(seed.language)))?{originalLanguage:hit.originalLanguage}:{}),...(seed.editionLanguage?{editionLanguage:seed.editionLanguage}:{}),...(seed.language?{language:seed.language}:hit.languageAmbiguous222?{languageAmbiguous222:true}:hit.language&&(!seed.isbn||isbnBR(seed.isbn)===isbnBR(hit.isbn))?{language:hit.language,languageAuto222:hit.language}:{}),...(steamId?{steamAppId:steamId}:{}),...screenMeta21,...(format==='Jogo'?{platform:platform21(take('platform'))||(steamId?'Steam':'Outra')}:{}),...(series(format)?{mal174:hit.mal174,original:hit.original,tv174:hit.tv174,studio174:hit.studio174,count174:hit.count174}:{}),author:take('author'),publisher:format==='Anime'?seed.publisher||hit.studio174||hit.publisher||'':take('publisher'),format,volume:take('volume')||volume.volume||'',collection:take('collection'),groupTotal:seed.groupTotal||'',...(!seed.groupTotal&&seed.publication222?{publication222:seed.publication222}:{}),suggest:jbc250hit?.group.name||volume.collection||'',release:launch(take('release')),total:String(total22),isbn:seed.isbnUnavailable===true?'':take('isbn'),issn:take('issn'),isbnUnavailable:seed.isbnUnavailable===true||!take('isbn')&&hit.isbnUnavailable===true,url:take('url'),alt:seed.url?'':hit.alt,explicit261:!!seed.url,more261:seed.url?[]:hit.more261,acervo:seed.acervo||'Tenho',status:states[2]}
 }
 
 function slot173(m){

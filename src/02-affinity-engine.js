@@ -121,6 +121,7 @@ function durationText440(m){
 }
 function durationDiagnostic440(m,today=date()){
  if(!timedFormat30(m.format))return []
+ if(eligibleDuration993(m,today)&&external988(m))return []
  if(!series(m.format))return !minutes440(m.durationMinutes)&&!m.durationUnknown&&!future261(null,m,today)?['Duração audiovisual ausente']:[]
  const d=duration440(m,today),out=[]
  if(d.conflict)out.push('Duração manual divergente da derivada')
@@ -495,8 +496,50 @@ function durationLabel30(m){
  const d=duration440(m),metric=d.total.complete?d.total:d.predicted
  return metric.complete||metric.knownCount?durationText440(metric):''
 }
+function eligibleDuration993(m,today=date()){
+ return m?.type==='work'&&['Filme','Curta','Documentário'].includes(m.format)&&!m.demo&&!m.phExample161&&
+  m.kind!=='collection'&&blank988(m.durationMinutes)&&!m.durationEstimated&&!m.durationUnknown&&!future261(null,m,today)
+}
+function cachedDuration993(m,app){
+ if(!app||!eligibleDuration993(m))return
+ try{
+  const job=candidate988(m)
+  if(!job||!['P345','qid'].includes(job.source?.property))return
+  const e=queueRead987({app}).jobs[job.id],now=Date.now()
+  if(!e||e.kind!=='metadata'||!['review','checked'].includes(e.state)||!qid22(e.source)||
+     m.wdId22&&m.wdId22!==e.source||!Number.isFinite(e.at)||e.at<=0||e.at>now||
+     !Number.isFinite(e.due)||e.due<=now||e.due>e.at+30*day540)return
+  const minutes=e.fields?.durationMinutes
+  if(Number.isSafeInteger(minutes)&&minutes>0&&minutes<=1440)return {minutes,source:'https://www.wikidata.org/wiki/'+e.source}
+ }catch{/* Um cache local indisponível não deve impedir a edição. */}
+}
+function saveDuration993(meta,raw,estimated,app,original){
+ const n=Math.round(positive30(raw))
+ if(n){
+  if(+meta.durationMinutes!==n)delete meta.durationSource30
+  meta.durationMinutes=n;meta.durationEstimated=!!estimated
+  return
+ }
+ // O usuário pode apagar uma duração existente, marcar desconhecida ou trocar de obra.
+ // Só o salvamento normal incorpora o dado consultado para a identidade atual.
+ // O editor normaliza campos vazios como editora e volume ao salvar. A consulta
+ // original continua válida se a identidade e as datas não mudaram.
+ const same=original&&['type','format','title','original','imdb22','wdId22','mal174','originalRelease','release','releaseStatus','anime174']
+  .every(k=>String(meta[k]??'').trim()===String(original[k]??'').trim())
+ const saved=!estimated&&blank988(original?.durationMinutes)&&eligibleDuration993(meta)&&
+  (same?cachedDuration993(original,app):cachedDuration993(meta,app))
+ if(saved){
+  meta.durationMinutes=saved.minutes
+  meta.durationSource30=saved.source
+  delete meta.durationEstimated
+  return
+ }
+ delete meta.durationMinutes;delete meta.durationEstimated;delete meta.durationSource30
+}
 function durationField30(host,m,field,color,app){
  if(!timedFormat30(m.format))return
+ const saved=cachedDuration993(m,app)
+ if(saved)m={...m,durationMinutes:saved.minutes}
  const episodic=series(m.format),d=duration440(m),metric=d.total.complete?d.total:d.predicted
  const value=metric.complete?durationText440(metric):metric.knownCount?(metric.estimated?'≈ ':'')+formatDuration440(metric.knownMinutes):episodic?'—':''
  if(!value)return
@@ -529,6 +572,8 @@ function themeEditor30(modal,form,m,format,work,summary,core,group,file){
  if(work){
   const r=side.createDiv({cls:'ph-line ph-wide durationEditor30'})
   duration=formField(r,'Duração Total Manual (Minutos)',m.durationMinutes??'',null,'number');duration.min='1';duration.step='1';duration.placeholder='Desconhecida'
+  const savedDuration=cachedDuration993(m,modal.app)
+  if(savedDuration)duration.placeholder=savedDuration.minutes+' min · Wikidata'
   const check=r.createEl('label',{cls:'ph-inlineCheck343'})
   estimated=check343(check);estimated.checked=!!m.durationEstimated
   check.createEl('span',{text:'Duração Aproximada'})
@@ -564,7 +609,7 @@ function themeEditor30(modal,form,m,format,work,summary,core,group,file){
     }else for(const key of [...durationKeys440.filter(k=>k!=='durationUnknown'),...durationMapKeys440])delete meta[key]
     if(timedFormat30(meta.format)&&unknown.checked)meta.durationUnknown=true;else delete meta.durationUnknown
    }
-   if(work&&timedFormat30(meta.format)){const n=Math.round(positive30(duration.value));if(n){if(+meta.durationMinutes!==n)delete meta.durationSource30;meta.durationMinutes=n;meta.durationEstimated=!!estimated.checked}else{delete meta.durationMinutes;delete meta.durationEstimated;delete meta.durationSource30}}
+   if(work&&timedFormat30(meta.format))saveDuration993(meta,duration.value,estimated.checked,modal.app,original)
    else if(work&&timedFormat30(originalFormat)&&!timedFormat30(meta.format)){delete meta.durationMinutes;delete meta.durationEstimated;delete meta.durationSource30}
    if(work&&current()?.themes.length&&paths222(meta).length===1){if(!file||original.collection!==meta.collection)sync501(meta,current().themes)}
    else if(!work){if(mode.value)meta.themeMode=mode.value;else delete meta.themeMode;if(compositionMode.value)meta.collectionMode=compositionMode.value;else delete meta.collectionMode;syncThemes30(meta,chosen)}else if(!current()){syncThemes30(meta,chosen)}else if(original.collection!==meta.collection)preserveThemes330(meta,original)

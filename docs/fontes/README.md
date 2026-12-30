@@ -1,5 +1,9 @@
 # Fontes de pesquisa do Phantasmagoria
 
+**9.9.3** · [Configuração atual](CONFIGURAR.md) · [Rotas e limites](limites-consultas.md)
+
+O Google Books usa uma chave restrita à Books API. O AniList atende consultas individuais. O TMDB cobre a busca de cinema e pôsteres. O levantamento abaixo documenta versões anteriores.
+
 **Onda 3 · 9.8.6 · 30/12/2026** · [Roadmap](../ROADMAP.md) · [Impressos](impressos.md) · [Outras mídias e autoria](complementares.md)
 
 **Recomendação atual · manter o custo adicional em R$ 0.** Antes de comprar dados, precisamos saber quantas lacunas uma fonte resolve na edição certa, sem trocar a versão, a pessoa ou a data de lançamento. Nenhuma assinatura foi contratada. A versão 9.8.3 não envia consultas de metadados ao Apify.

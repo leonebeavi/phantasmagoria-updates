@@ -1,23 +1,43 @@
-# Configurar o TMDB e o IGDB
+# Configurar as Fontes do Catálogo
 
-**Phantasmagoria 9.8.6 · Uso pessoal** · [Fontes e custos](README.md) · [Voltar ao guia do projeto](../../README.md)
+**Phantasmagoria 9.9.3 · Uso pessoal** · [Fontes e custos](README.md) · [Voltar ao guia do projeto](../../README.md)
 
-Os dois serviços oferecem acesso gratuito para uso pessoal não comercial, sujeito às condições de cada um. Você pode configurar e usar só um deles. Não é preciso contratar um plano do Apify para pesquisar metadados.
+As integrações são independentes. Você pode usar o catálogo sem configurar todas elas. O acesso está sujeito às condições e cotas de cada serviço.
 
 | Quero usar | Configuração inicial | Depois |
 | --- | --- | --- |
 | TMDB | Token de leitura | A marca é obtida automaticamente. O acesso fica salvo enquanto o token for válido. |
 | IGDB com renovação automática | Serviço pessoal na Cloudflare | O serviço pede novos tokens à Twitch quando necessário. |
+| Google Books | Chave restrita à Books API | Consultar títulos ou confirmar datas pelo ISBN. |
+| AniList | Sem chave | Consulta individual de anime ou mangá. |
 | IGDB direto | Client ID e token da Twitch | Quando o token vencer, gere outro. |
 
 ## Antes de começar
 
 1. No Obsidian, abra **Sistema → Verificar Atualizações** e confirme a versão instalada.
 2. Faça o cadastro pelo computador. Use contas suas e guarde os dados de acesso em um gerenciador de senhas. Não envie tokens, segredos, senhas ou capturas deles por mensagem. Não os escreva nas notas do Obsidian.
-3. Para testar uma consulta sem mexer no acervo, inicie uma ficha nova, escolha o formato e preencha só o título. Feche sem salvar ao concluir a conferência.
+3. Para testar o Google Books sem abrir uma ficha, use **Sistema → APIs → Google Books → Consultar** depois de configurar a chave.
 4. Abra **Sistema → APIs**. Se aparecer **Usar nesta sessão** ao configurar a fonte, atualize o Obsidian para uma versão com [cofre de segredos](https://docs.obsidian.md/plugins/guides/secret-storage). Escolha **Salvar acesso** para manter os dados depois de fechar o Obsidian.
 
 O cofre é local para cada vault e aparelho. Outros plugins desse vault também podem ler os segredos. Use somente plugins de confiança. Os dois perfis do Phantasmagoria no mesmo vault e aparelho compartilham a configuração. Para usar também no iPad, salve o acesso uma vez por lá.
+
+## Google Books sem Vincular Faturamento
+
+1. Na [criação de projeto](https://console.cloud.google.com/projectcreate), entre com sua conta Google pessoal e crie **Phantasmagoria**. Se houver opção de organização, use **Sem organização**. Ignore ofertas de créditos e de avaliação gratuita.
+2. Selecione o projeto criado. No menu **Faturamento**, confirme que o projeto está sem conta de faturamento vinculada. Feche o convite para vincular uma conta. Se for obrigatório indicar uma conta, iniciar uma avaliação ou cadastrar cartão, pare aqui. Um alerta de orçamento por si só não limita gastos.
+3. Abra a [Books API](https://console.cloud.google.com/apis/library/books.googleapis.com) no mesmo projeto e clique em **Ativar**. Use a API de livros do Google. O acesso só pesquisa volumes públicos.
+4. Em [Credenciais](https://console.cloud.google.com/apis/credentials), escolha **Criar credenciais → Chave de API**. Para consultar dados públicos, use uma chave padrão sem conta de serviço. Se o console gerar a chave de imediato, abra a edição da chave.
+5. Dê um nome à chave. Em **Restrições de API**, escolha **Restringir chave**, marque apenas **Books API** e salve. O plugin não tem um endereço de site nem um IP fixo para restringir a aplicação. Proteja a chave e revogue-a se ela vazar.
+6. No Obsidian, use **Sistema → APIs → Google Books → Configurar**. Cole a chave e clique em **Salvar acesso**. A verificação usa um ISBN de teste. Com **Usar nesta sessão**, a chave expira no aplicativo ao encerrar a sessão. Repita a configuração em cada aparelho.
+7. Abra **Consultar** nessa mesma linha. Pesquise um ISBN que conheça. Para preencher uma ficha, use **Completar Dados → Google Books**, confira a edição e selecione os campos vazios. O título de cada resultado leva à página do livro. A marca e esses links ficam nessa tela da API.
+
+Sem chave, o plugin ignora essa fonte. As demais buscas continuam disponíveis. Se o Google recusar a chave, confira o projeto, a ativação e a restrição. Se a cota acabar, aguarde a renovação. Não cole a chave em uma nota, em um pedido de suporte ou no GitHub.
+
+[Conferir faturamento](https://cloud.google.com/billing/docs/how-to/verify-billing-enabled) · [Chaves de API](https://cloud.google.com/docs/authentication/api-keys) · [Acesso a volumes](https://developers.google.com/books/docs/v1/using) · [Apresentação dos resultados](https://developers.google.com/books/branding)
+
+## AniList
+
+Na ficha de um anime ou mangá, use **Completar Dados → AniList** e procure a obra pelo título. A consulta pública dispensa autenticação. Para mangás, o cadastro distingue a obra da edição física. A data de início da série, por exemplo, não preenche a data de publicação do volume.
 
 ## 1. TMDB para filmes e séries
 

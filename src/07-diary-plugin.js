@@ -97,7 +97,8 @@ module.exports=class Diary extends Plugin{
  })
  }
  async onload(){
- this.register(()=>forget983(this.app))
+ catalogApp993=this.app
+ this.register(()=>{forget983(this.app);if(catalogApp993===this.app)catalogApp993=null})
  {
  const sheet=document.createElement('style')
  if(phone29())sheet.textContent=`.ph-home.ph-home .ep17{grid-template-columns:46px minmax(0,1fr) 32px!important}
@@ -2621,7 +2622,7 @@ if(!current&&tab==='Autores'){
 const credits=info.createDiv({cls:'p7-by'})
 credits.createEl('span',{text:[m.format,m.productCode,m.platform,!parent&&m.volume&&volumes22(m,[])?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})
 release123(credits,m)
- workMark668(credits,m)
+ languageDetail993(info,m,language222(m,all,'',null,languageGroups668))
  if(issn330(m.issn)||m.isbnUnavailable===true){const ids=info.createDiv({cls:'p7-by'});ids.style.cssText='font-size:11px;color:var(--text-muted);margin-top:2px';ids.setText([issn330(m.issn)&&'ISSN '+issn330(m.issn),m.isbnUnavailable===true?'Sem ISBN':''].filter(Boolean).join(' · '))}
  if(!product570(m.format))themeRow30(info,x)
  const statsAnchor963=detailAffinity963(x)?info.createDiv({cls:'workStats963'}):info,meta=statsAnchor963.createDiv({cls:'p7-fields'}),pr=progress(m);

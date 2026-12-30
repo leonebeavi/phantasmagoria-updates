@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..')
 const core = path.join(root, 'core')
 const fromRoot = new Set(['auditoria-sync', '930-sync'])
 const browser = new Set([
+  '993-idiomas', '993-books', '993-anilist',
   'onda2-interface', 'onda3-interface', '984-lixeira', '987-interface', '988-metadados', '989-compacto', '9810-preencher', '9811-sugestoes', '9811-revisao', '9812-aparelho',
   '704-ficha', '705-capas', '706-capas', '800-interface', '810-interface', '811-editor', '814-atalho', '814-barra',
   '815-diagnostico', '815-manual', '820-interface', '821-interface',
@@ -23,6 +24,7 @@ const groups = new Map([
     '986-acesso', '986-logo', '986-worker', '987-fila', '987-interface', '988-metadados', '988-wikidata', '989-compacto', '9810-preencher', '989-decisoes', '9810-precisao',
     '9811-anuncios', '9811-identidade', '9811-compatibilidade', '9811-revisao', '9812-fontes', '9812-aparelho', '9812-limites', '9813-impressos',
     'onda1-diagnostico', 'onda1-sync', 'onda1-vinculos', 'onda1-indice', '9818-sessao',
+    '993-idiomas', '993-books', '993-anilist', '993-fontes', '993-duracao', '993-tmdb',
     '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
     '821-datas', '971-lancamentos', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,
     '821-rapido', '821-interface'

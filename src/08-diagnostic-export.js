@@ -521,7 +521,7 @@ function checkRepeatedEvents981(logs,by,warn){
 // Contagens por sessão do plugin. Sem identificadores, títulos, texto digitado
 // ou valores de ficha. Os únicos destinos são a memória e a cópia explícita.
 const sessions9818=new WeakMap()
-const formats9818=['Filme','Série','Minissérie','Jogo']
+const formats9818=['Filme','Série','Minissérie','Jogo','Anime','Mangá']
 function session9818(app){
  if(!sessions9818.has(app))sessions9818.set(app,{times:new Map(),sources:new Map()})
  return sessions9818.get(app)
@@ -1668,6 +1668,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   })
  }
  async function repair33(bulk,manual222=''){
+ const query993=seed=>search150(seed,true,active,false,true,null,{},false,!bulk)
  let valid33=true
  const path170=f.path,m={...entry170.m}
  const active=()=>valid33&&!stopped&&root.isConnected&&row.isConnected&&f.path===path170
@@ -1774,10 +1775,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  let shared34=false
  const local200=missing.includes('autoria')&&!authors.length&&localCredit200(m,rows)
  if(av22){
-  raw33=await lookup33(search150(seed,true,active,false,true),19500)
+  raw33=await lookup33(query993(seed),19500)
   const alt222=[m.original,...(Array.isArray(m.aliases)?m.aliases:[])].find(t=>typeof t==='string'&&t.trim()&&words1710(t)!==words1710(title))
   if(active()&&alt222&&(!raw33.some(safe)||job.langOnly222&&!raw33.some(h=>safe(h)&&avRelation22({...m,title},h)>0&&langCode222(h.language)))){
-   const extra222=await lookup33(search150({...seed,title:alt222},true,active,false,true),19500)
+   const extra222=await lookup33(query993({...seed,title:alt222}),19500)
    raw33=raw33.some(safe)?[...raw33,...extra222]:extra222
   }
   if(!active())return false
@@ -1805,7 +1806,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  return !!(exactID||year&&y||tag||animeKey34(title).length>3&&y&&!film34)
  }
  let possible=candidates.map(([mal174,y,movie34,author,names33])=>({mal174,release:String(y),movie34,author,names33,original31:true})).filter(accept34)
- if(!possible.length&&(anime34||mal||candidates.length)){
+ if(!bulk&&!possible.length&&(anime34||mal||candidates.length)){
  try{
  let rows=await lookup33(catalog('ani31',title,mal),11000)
  if(active()&&!mal&&typeof m.original==='string'&&m.original.trim()&&animeKey34(m.original)!==animeKey34(title)&&!rows.some(x=>x.names.some(n=>animeKey34(n)===animeKey34(title)))){
@@ -1824,7 +1825,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }
  }
  if(!active())return false
- if(!av22&&!raw33.length)raw33=verified?[local]:await lookup33(search150(seed,true,active,false,true),19500)
+ if(!av22&&!raw33.length)raw33=verified?[local]:await lookup33(query993(seed),19500)
  const audio22=type==='work'&&media33&&['Audiolivro','Podcast'].includes(m.format)
  let hits=audio22?audioHits22({...m,title},raw33,authors):shared34?raw33:raw33.filter(safe)
  if(!shared34&&!id&&missing.includes('autoria')&&type==='work'&&unit(m.format)==='Páginas'&&(!hits.length||new Set(hits.map(h=>isbnBR(h.isbn)).filter(Boolean)).size>1)){

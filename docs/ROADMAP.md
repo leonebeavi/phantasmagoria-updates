@@ -1,5 +1,15 @@
 # Phantasmagoria · Plano de evolução
 
+## Catálogo · 9.9.3 · 30/12/2026
+
+- [x] Distinguir idioma de origem e de edição em fichas, rascunhos e na sincronização. Preservar o idioma principal de registros anteriores.
+- [x] Aceitar mais de um idioma original confirmado no Wikidata. Manter a edição impressa independente de datas e idiomas da obra de origem.
+- [x] Para filmes, curtas e documentários identificados, aproveitar a maior duração válida do Wikidata em lacunas. Na amostra de 12 filmes, seis valores diferem das referências de outras fontes. A escolha da duração maior é uma preferência, sem confirmação da montagem assistida.
+- [x] Incluir consulta individual de anime e mangá, remover a rota direta do JustWatch e restringir a consulta de volumes no Google Books ao acesso configurado. Ver [fontes](fontes/limites-consultas.md).
+- [ ] Conferir o acesso do projeto pessoal à Books API, as cotas efetivas e os resultados reais após configuração. As verificações de integração usam respostas simuladas.
+
+## Histórico
+
 **Ciclo 9.8.19 · 30/12/2026**
 
 **Correção de Curadoria** · A publicação preserva os destaques vigentes entre rodadas e confere os preços e destinos antes de gravar. O aplicativo mantém uma cópia local compacta para reaberturas. As suítes cobrem a virada de dia, a validade e a separação dos perfis.

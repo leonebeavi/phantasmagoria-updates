@@ -39,6 +39,7 @@ Object.assign(fixtureVault.adapter,{
 })
 Object.assign(window.fixture,{
  writes9810,
+ duration:()=>cachedDuration993(docs.get('Obras/movie.md').m,d.app)?.minutes,
  prepare:async()=>{
   queueWrite987(d,{version:1,enabled:true,jobs:{}})
   for(let i=0;i<2;i++)await cycle987(d)
@@ -74,7 +75,8 @@ const html=fixture.match(/await p\.setContent\('([^']+)'\)/)[1]
    const state=()=>p.evaluate(()=>fixture.state())
    const before=await state()
    assert.match(await diag.innerText(),/Kodansha/)
-   assert.match(await diag.innerText(),/100 min/)
+   assert.equal(await p.evaluate(()=>fixture.duration()),100)
+   assert.doesNotMatch(await diag.innerText(),/100 min/)
    assert.match(await diag.innerText(),/12345/)
    await fill.waitFor({state:'visible'})
    assert.equal((await fill.innerText()).trim(),'Preencher')
@@ -86,7 +88,7 @@ const html=fixture.match(/await p\.setContent\('([^']+)'\)/)[1]
    assert.equal(await fill.isVisible(),false)
    await filter.fill('')
    if(mode==='mixed'){
-    await checks('100 min').tap()
+    await checks('56789').tap()
     assert.equal(await fill.isVisible(),false,'Não ampliar seleção manual para todos os campos')
     await checks('Kodansha').tap()
     await fill.waitFor({state:'visible'})
@@ -132,7 +134,8 @@ const html=fixture.match(/await p\.setContent\('([^']+)'\)/)[1]
     assert.deepEqual(await state(),expected)
     assert.deepEqual(await p.evaluate(()=>fixture.writes9810.slice().sort()),all?[paper,pc]:[paper])
     assert((await p.evaluate(()=>fixture.raw())).every(raw=>raw.endsWith('\n\nNota privada\n')))
-    assert.match(await diag.innerText(),/100 min/)
+    assert.match(await diag.innerText(),/56789/)
+    assert.equal(await p.evaluate(()=>fixture.duration()),100)
     await p.evaluate(()=>fixture.undo())
     assert.deepEqual(await state(),before)
    }

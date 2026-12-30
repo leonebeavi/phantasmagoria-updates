@@ -2232,11 +2232,11 @@ function curationPriceSettings974(host,settings,refresh){
   const label=row.createEl('label',{text:'Preço Máximo (R$)'})
   const star=row.createEl('button',{cls:'curationRareExempt974'})
   star.type='button';curationShine900(star,'rarity')
-  star.setAttribute('aria-label','Isentar raros de preço, afinidade e ordem dos volumes')
+  star.setAttribute('aria-label','Isentar raros dos filtros de preço e afinidade')
   let exempt=curationRareExempt974(settings)
   const paintStar=()=>{
     star.setAttribute('aria-pressed',String(exempt))
-    star.title=exempt?'Raros ignoram preço, afinidade e ordem dos volumes':'Raros seguem todos os filtros'
+    star.title=exempt?'Raros ignoram os filtros de preço e afinidade':'Raros seguem todos os filtros'
   }
   star.onclick=()=>{exempt=!exempt;paintStar();refresh()}
   paintStar()
@@ -2591,8 +2591,8 @@ function queueVisible291(rows,prefs,taste){
  return rows.filter(x=>{
    if(hidden.has(queueIdentity320(x))||prefs.media.length&&!prefs.media.includes(oracleType206(x.m)))return false
    if(!matchThemes30(x.m,"",prefs.themes))return false
-   if(prefs.exemptRare?.(x))return true
-   return (prefs.showVolumes964===true||!prefs.sequenceFilter962||prefs.sequenceFilter962(x))&&matches582(x,prefs.bands,taste)
+   if(prefs.showVolumes964!==true&&prefs.sequenceFilter962&&!prefs.sequenceFilter962(x))return false
+   return prefs.exemptRare?.(x)||matches582(x,prefs.bands,taste)
  })
 }
 function remapHome291(settings,fn){
@@ -30605,7 +30605,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.9.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -35377,8 +35377,9 @@ function guides240(){
  docs['Guia de uso'][1]=docs['Guia de uso'][1].replace('Em Sistema → Diagnóstico → Completar Imagens, selecione as fichas e copie o pedido de até 20 imagens por lote.', 'Em Sistema → Diagnóstico, toque no robô para copiar um pedido com os campos verificáveis de todos os avisos visíveis ou só dos marcados. Use o filtro Imagens para pedir apenas capas, retratos e logotipos. Receba as imagens em lotes de até 20. Se houver correções locais, importe-as antes das imagens. Resolver Tudo executa as correções automáticas após a confirmação.')
  docs['Guia de uso'][1]+='\n\n## GitHub Sync · 8.0\n\nNo fim de Sistema, em GitHub Sync, conecte um token granular com leitura e escrita de conteúdo apenas em phantasmagoria-updates. Use Sincronizar Agora ou ative Automática. Para trocar o token ou desconectar, abra Gerenciar Acesso. O catálogo estruturado, ambos os perfis e as previsões ficam públicos. Imagens, comentários e resenhas ficam no vault. Compare conflitos no Diagnóstico e confira a prévia em Recuperar para desfazer um lote. No iPad, retome o Obsidian para concluir a fila. [Guia de sincronização](https://github.com/leonebeavi/phantasmagoria-updates/blob/main/GITHUB-SYNC.md)\n'
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.7.1 · Lançamentos e Afinidades\n\n- O Sync atualiza automaticamente obras anunciadas após a data de lançamento cadastrada. Previsões mensais e anuais só vencem ao terminar o intervalo.\n- Sistema apresenta as amostras de afinidade por perfil e o Diagnóstico Preditivo em um bloco compacto, sem texto redundante.\n\n')
- docs['Guia de uso'][1]+='\n\n### Filtros de Comprar\n\nNo Início, abra os filtros de Comprar. Com a estrela roxa acesa, raros podem aparecer acima do preço máximo, fora das faixas de afinidade e fora da ordem dos volumes. A mídia, os temas e os adiamentos continuam valendo. Apague o valor para remover o teto. A contagem mostra a prévia. Toque em Aplicar para salvar ou feche para cancelar.\n'
+ docs['Guia de uso'][1]+='\n\n### Filtros de Comprar\n\nNo Início, abra os filtros de Comprar. Com a estrela roxa acesa, raros podem aparecer acima do preço máximo e fora das faixas de afinidade. Para ver volumes além das lacunas e do primeiro ou próximo volume, ative Todos os Volumes. Apague o valor para remover o teto. A contagem mostra a prévia. Toque em Aplicar para salvar ou feche para cancelar.\n'
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.7.9 · Filtros de Comprar\n\n- O preço máximo e a estrela roxa saíram de Preferências e agora ficam com os outros filtros de Comprar. A estrela também libera raros da afinidade e da ordem dos volumes.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.1 · Ordem dos volumes em Comprar\n\n- A estrela roxa isenta raros apenas de preço e afinidade. O filtro Todos os Volumes continua independente.\n\n')
  return docs
 }
 async function updateDocs666(core){

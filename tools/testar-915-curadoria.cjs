@@ -10,7 +10,7 @@ const now=new Date().toISOString(),stamp={checkedAt:now},url='https://www.amazon
 const core={settings:{curation900:true,syncIds800:Object.fromEntries(xs.map(x=>[x.f.path,x.f.path]))},sync800:{curation900:{generatedAt:now,profiles:{me:{rows:xs.map(x=>({id:x.f.path,offers:[{url,price:300,...stamp}]}))},partner:{rows:[]}}},rarity904:{profiles:{me:{rows:[{id:'p9',...stamp}]}}}}}
 core.sync800.links917={schema:'phantasmagoria/links/1',generatedAt:core.sync800.curation900.generatedAt,profiles:Object.fromEntries(Object.entries(core.sync800.curation900.profiles).map(([profile,group])=>[profile,Object.fromEntries(group.rows.map(row=>[row.id,row.offers.map(o=>o.url)]))]))}
 for(const view of ['Início','Recomendado'])assert.deepEqual([...api.curationContext900(core,scope,xs,Date.now(),view).map.keys()],['p1','p3','p4','p5','p7','p9'])
-// O volume 10 é raro e está depois do próximo. Os adiamentos têm precedência.
+// A estrela não libera o volume 10. Só Todos os Volumes permite exibi-lo.
 const base=api.curationContext900(core,scope,xs),rare=new Map([['p9',true]])
 const buy=(exempt,overrides={})=>{
  const prefs={media:[],bands:[],themes:[],deferred:[],sequenceFilter962:api.series915(scope,xs),...overrides}
@@ -18,10 +18,14 @@ const buy=(exempt,overrides={})=>{
  const result=api.buySelection979(base,rare,prefs,settings,[],{evaluate:()=>({score:3})})
  return result.items.map(x=>x.f.path).sort()
 }
-assert.deepEqual(buy(true),['p1','p3','p4','p5','p7','p9'])
-assert.deepEqual(buy(false),['p1','p3','p4','p5','p7'])
-assert.deepEqual(buy(false,{showVolumes964:true}),buy(true))
-assert.deepEqual(buy(true,{deferred:[{path:'p9',until:null}]}),buy(false))
+const sequence=['p1','p3','p4','p5','p7']
+for(const exempt of [true,false]){
+ assert.deepEqual(buy(exempt),sequence)
+ assert.deepEqual(buy(exempt,{showVolumes964:true}),[...sequence,'p9'])
+ assert.deepEqual(buy(exempt,{showVolumes964:true,deferred:[{path:'p9',until:null}]}),sequence)
+}
+assert.deepEqual(buy(true,{bands:['Alta']}),[])
+assert.deepEqual(buy(true,{bands:['Alta'],showVolumes964:true}),['p9'])
 xs.forEach(x=>x.m.owned=false)
 assert.deepEqual(visible(),[1])
 scope.rows[0].m.collectionMode='independent'

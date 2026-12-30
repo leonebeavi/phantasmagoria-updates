@@ -67,7 +67,8 @@ async function check(browser,width){
  assert(a.x>=0&&b.x+b.width<=width,'estrela e preço devem caber na tela')
  assert(a.x+a.width<=b.x+1&&Math.abs(a.y+a.height/2-b.y-b.height/2)<=3,'estrela à esquerda, alinhada ao preço')
  assert.equal(await star.locator('svg').count(),1)
- assert.match(await star.getAttribute('aria-label'),/raros.*preço.*afinidade.*volumes/i)
+ assert.match(await star.getAttribute('aria-label'),/raros.*preço.*afinidade/i)
+ assert.doesNotMatch(await star.getAttribute('aria-label')+' '+await star.getAttribute('title'),/volumes/i)
  assert.equal(await star.evaluate(e=>getComputedStyle(e).opacity),'1')
  await count(3)
  // A estrela não inclui o livro raro em uma busca só de mangás.

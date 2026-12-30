@@ -2232,11 +2232,11 @@ function curationPriceSettings974(host,settings,refresh){
   const label=row.createEl('label',{text:'Preço Máximo (R$)'})
   const star=row.createEl('button',{cls:'curationRareExempt974'})
   star.type='button';curationShine900(star,'rarity')
-  star.setAttribute('aria-label','Isentar raros de preço, afinidade e ordem dos volumes')
+  star.setAttribute('aria-label','Isentar raros dos filtros de preço e afinidade')
   let exempt=curationRareExempt974(settings)
   const paintStar=()=>{
     star.setAttribute('aria-pressed',String(exempt))
-    star.title=exempt?'Raros ignoram preço, afinidade e ordem dos volumes':'Raros seguem todos os filtros'
+    star.title=exempt?'Raros ignoram os filtros de preço e afinidade':'Raros seguem todos os filtros'
   }
   star.onclick=()=>{exempt=!exempt;paintStar();refresh()}
   paintStar()
@@ -2591,8 +2591,8 @@ function queueVisible291(rows,prefs,taste){
  return rows.filter(x=>{
    if(hidden.has(queueIdentity320(x))||prefs.media.length&&!prefs.media.includes(oracleType206(x.m)))return false
    if(!matchThemes30(x.m,"",prefs.themes))return false
-   if(prefs.exemptRare?.(x))return true
-   return (prefs.showVolumes964===true||!prefs.sequenceFilter962||prefs.sequenceFilter962(x))&&matches582(x,prefs.bands,taste)
+   if(prefs.showVolumes964!==true&&prefs.sequenceFilter962&&!prefs.sequenceFilter962(x))return false
+   return prefs.exemptRare?.(x)||matches582(x,prefs.bands,taste)
  })
 }
 function remapHome291(settings,fn){

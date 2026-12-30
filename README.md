@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -147,7 +147,7 @@ No Diagnóstico, a dica da barra de Raridade separa a conclusão da fila das cla
 
 ## Início · Continuar e Comprar
 
-Em **Início → Comprar → Filtros**, ajuste o **Preço Máximo (R$)** e a estrela roxa. A estrela acesa libera os raros do teto, das faixas de afinidade e da ordem dos volumes. A mídia, os temas e os adiamentos continuam valendo. Com a estrela apagada, todos seguem os mesmos filtros.
+Em **Início → Comprar → Filtros**, ajuste o **Preço Máximo (R$)** e a estrela roxa. A estrela acesa libera os raros apenas do teto e das faixas de afinidade. Com **Todos os Volumes** desligado, a ordem da coleção vale também para os raros. O painel mostra o primeiro volume ou as lacunas e o próximo volume. Com a estrela apagada, todos seguem os mesmos filtros.
 
 A contagem acompanha a seleção. Toque em **Aplicar** para salvar tudo junto ou feche a janela para descartar as mudanças. Deixe o preço em branco para remover o limite. No modo Dinâmico, o teto considera preços verificados disponíveis e mantém as sugestões sem preço conhecido. O modo de compra continua em **Sistema → Preferências**.
 

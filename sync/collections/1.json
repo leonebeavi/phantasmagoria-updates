@@ -1,1 +1,2127 @@
-{"columns":["$id","aliases","announced261","collectionMode","credits","expected261","format","language","languageAuto222","owner","publication222","publisher","release","semanticIds","semanticMode","summary","themeMode","themes","through222","title","total"],"rows":[["c037cc9ebfca3d460",null,null,"independent",[{"id":"a2427b25572a43033"},{"id":"a225b6e91ded38eab"},{"id":"ad82885b4ddc2bd24"},{"id":"af740f9bd5844faed"},{"id":"aa2b0b8422370699b"},{"id":"aed506eebbd276cd8"},{"id":"a1a648d389868153a"}],null,"Graphic novel","pt",null,"me",null,"DarkSide Books",null,[],"individual","Coletâneas de quadrinhos de horror e suspense baseadas nas criações de Joe Hill, com diferentes colaboradores.","individual",["Terror"],null,"Joe Hill Dark Collection",null],["c0891d2ad0175824e",null,null,null,[{"id":"a2711c3a5c1533f47"}],null,"Livro","en",null,"me",null,"Seven Seas Entertainment",null,["tcf8a0c01622e0675","tedb7121aa675e1ba","t9d72f8437a4ff9da"],"shared","Guias ilustrados de um universo de fantasia adulto, organizado em espécies, criaturas e suas características.",null,["Erótico","Fantasia"],null,"Monster Girl Encyclopedia",null],["c08cf3f7827e85dd1",["O Senhor dos Anéis"],null,"serial",[{"id":"af9604994a6b5e0e1"}],null,"Livro","en",null,"me","ended","HarperCollins","2013",["t04519af4a05c5d4d","t4073898f79e8d0d6","tbb2154274a92d55e","tb0881a0b4f4aa241"],"shared","Na Terra-média, um hobbit recebe a missão de destruir um anel capaz de devolver a Sauron seu poder. A jornada envolve os povos livres em uma guerra contra a ascensão das trevas.","shared",["Ação","Aventura","Fantasia"],null,"The Lord of the Rings",3],["c09f1c7453f531f73",null,null,null,null,null,null,null,null,"me",null,null,null,["t092b2e0dd1f69dcc","t173f92ae02b8801d","tc10774e2053aa0df","t82c098381b83ad4f","t13c4e1120a10f871","t8236ac3a28f5b12d","t678d90aafe490647","t315b596e46a4b81f"],"shared","Uma jornada de horror gótico e cósmico pela cidade de Yharnam e pelos pesadelos de seus antigos caçadores. Explora a corrupção do sangue, a busca proibida pelo conhecimento e os horrores da transcendência humana.",null,["Ação","Gótico","Grotesco","Terror"],null,"Bloodborne",null],["c0f53292b17f22ca8",null,null,"independent",[{"id":"ada0cbabc5e36ddae"}],null,"Figures",null,null,"me",null,null,null,null,null,"Figuras de vinil de quatro polegadas da linha Pokémon Select da Jazwares, organizadas pela Pokédex Nacional.",null,null,null,"Pokémon Select Vinyl",null],["c1015fa2204a1950c",null,null,null,[{"id":"a98f59c0ad15e0e93"},{"id":"a9f70411b4c7c5735"}],null,"Graphic novel","pt",null,"me","ended","DarkSide Books",null,["t510237d5a2d915fc","t5a62c772464f6c57","t7a020e8cd6772560","t6a9ba0a30f0efa68","ta0fe5039c5218cc7"],"shared","Uma jovem descobre que o condado rural onde cresceu guarda segredos sobrenaturais ligados à sua própria origem.",null,["Fantasia","Gótico","Terror"],null,"Condado Maldito",8],["c16f8b1bba9f6cebe",null,null,null,[{"id":"a1b3fc42cd52bf4c6"}],null,"Mangá","pt",null,"me","ended","Pipoca & Nanquim","2020-09-10",["t421f4cf3444ac786","tcc42d9ef04eb2927","t4d758a50281944f1","t220ed89a9fd9b076","te037715e3b647e7c"],"shared","A saga histórica retrata os guerreiros de Satsuma e o peso social das obrigações impostas pelo Japão feudal, questionando o ideal de honra e os sacrifícios que sustentavam a hierarquia.",null,["Ação","Drama","Histórico"],null,"Satsuma Gishiden",3],["c18858067b726b07f",null,null,"independent",[{"id":"a30a9167f6156228a"},{"id":"ae744073d4dd084e8"},{"id":"af18a6e64967fb7f9"},{"id":"a0b5cae536648a1a1"},{"id":"af33c68c4f10eba01"},{"id":"a4d455f90279c8c08"}],null,"Livro","pt",null,"me",null,"DarkSide Books",null,[],"individual","Livros de divulgação histórica que exploram os procedimentos, crenças e doenças que marcaram a história da medicina.",null,["Ciência"],null,"Medicina Macabra",null],["c1b8dba7068207a20",null,null,null,[{"id":"a0d0caac1a6a8a54a"}],null,"Mangá","pt",null,"me","ended","DarkSide Books",null,["t5a7c2b989b8ca2ef","tcf8a0c01622e0675","te5a5e727561e5167","t315b596e46a4b81f","t685ad3e9e537781d","ta1d6917ab24132cb","ta49e9daaa4e199eb"],"shared","Uma menina humana e uma criatura amaldiçoada vivem juntas na fronteira entre dois mundos que não deveriam se tocar.",null,["Drama","Fantasia","Gótico"],null,"A Menina do Outro Lado",12],["c29131e607f8d8577",null,null,"serial",[{"id":"a23a02fda3cd17e63"}],null,"Livro","pt",null,"me","ended","Rocco","2020-04-15",["t301635eda8cf4f1a","t4fb067a17844232b","t711b6dc0a4b8b0aa","t315b596e46a4b81f","t82f4d22346f7fb38"],"shared","Romances góticos de Anne Rice sobre a existência, a memória, o desejo e as relações de poder de vampiros que atravessam séculos.","shared",["Existencial","Gótico","Terror"],null,"Crônicas Vampirescas",null],["c3175c248f94378ad",null,null,"serial",[{"id":"a91500cb686d36058"},{"id":"ac3e5801e8829865e"},{"id":"adb9901426c49bdf6"},{"id":"a233b67880e8d08a6"},{"id":"a8d379edc64233d38"},{"id":"a616d1db206192d76"}],null,"Filme","en","en","me",null,null,null,["t1b0a978331183765","td768e77bc1357fc0","t18a4fd21bb2baf90","tdf64d325e10b1fac"],"shared","No Brooklyn, Miles Morales tenta conciliar a vida em família com as responsabilidades de ser o Homem-Aranha. Ao conhecer outros heróis que usam a mesma máscara, ele começa a questionar quem decide o que um Homem-Aranha deve sacrificar. Também conhecido como: Aranhaverso","shared",["Ação","Aventura","Drama","Sci-Fi"],null,"Spider-Verse",null],["c34bf42a7146e8170",null,null,"serial",null,null,null,"en","en","me",null,null,null,["tf8fa839c55a67615","t2e90437db6f38431","tc10774e2053aa0df"],"shared","Franquia de horror e ficção científica centrada no encontro da humanidade com os xenomorfos. Entre ameaças extraterrestres e ambições corporativas, explora o horror biológico, a vulnerabilidade humana e os perigos da exploração do desconhecido.",null,["Grotesco","Sci-Fi","Suspense","Terror"],null,"Alien Series",null],["c3bc8014d13878c19",null,null,"serial",[{"id":"a5f62609ecb87f875"}],null,"Filme","en","en","me",null,null,null,["t04519af4a05c5d4d","t4073898f79e8d0d6","tb0881a0b4f4aa241"],"shared","Trilogia de fantasia épica em que um hobbit e seus companheiros enfrentam as forças de Sauron e partem em uma jornada decisiva pela Terra-média. Também conhecido como: O Senhor dos Anéis","shared",["Ação","Aventura","Fantasia"],null,"The Lord of the Rings",null],["c3ff113e29a9959f4",null,null,"serial",[{"id":"a57e26463ecaf576c"}],null,"Jogo",null,null,"me",null,null,null,["t105b6ca2b9ad36c2","t8ef0c57edbf7c1bd","tec6db51391307e09","t4e293cfaca99a0ee","t315b596e46a4b81f","t186be6e6359ef809","tf5d98b9241ed7628","t15d80f75bd58af9c","t678d90aafe490647","t8236ac3a28f5b12d"],"shared","Na peregrinação do Penitente, a devoção deixa marcas na carne. Entre procissões, relíquias e catedrais, ele enfrenta as criaturas que o Milagre moldou a partir das preces dos fiéis.","shared",["Ação","Fantasia","Gótico","Grotesco"],null,"Blasphemous",null],["c46bd74d0105bb857",null,2,null,[{"id":"a98afd5275845aa69"}],12,"Mangá","pt",null,"me","ongoing","Pipoca & Nanquim","2026-06-19",["t19dbe8e454b52373","tc6bd9f6b98c2848d","t3d7fbeb9ef38ff98","ta1d6917ab24132cb"],"shared","Em Tóquio, o investigador e guarda-costas Ryo Saeba encara casos perigosos do submundo ao lado de Kaori, sua parceira de temperamento forte.",null,["Ação","Comédia"],1,"City Hunter Omnibus",null],["c4b8880e13a243e92",null,null,"serial",[{"id":"a5b50ac51152b7c4f"}],null,"Livro","pt","pt","me",null,null,null,["t5f9d825fa16c0e4c","teb4c8ee00720f129","tfd2a1cb0acc13f38","t32e0c0844d74c48b","tef7c04503d03957d","t173f92ae02b8801d","taa3ab18a18209454","t2e90437db6f38431"],"shared","Trilogia original de Jeff VanderMeer sobre a Área X, um território inexplicável que desafia a percepção humana e as fronteiras entre organismos e ambiente, e a agência encarregada de investigá-lo. Também conhecido como: Southern Reach Trilogy","shared",["Grotesco","Mistério","Sci-Fi","Terror"],null,"Comando Sul",null],["c5501a382a7f6cc3c",null,null,null,[{"id":"a9550b14db15d733c"}],null,"Mangá","pt",null,"me","ended","NewPOP","2022-04-07",["t39bb239469bdd4fc","t9801c4e7695cc992","tfc36e4290235ac8e","t391e79b994420a47","ta1d6917ab24132cb"],"shared","Takao Kasuga, um adolescente fascinado por Baudelaire, comete um ato impulsivo e passa a ser manipulado por uma colega que conhece seu segredo. A relação entre eles transforma desejo, vergonha, autoimagem e transgressão em um intenso drama psicológico.","shared",["Drama","Erótico","Existencial","Suspense"],null,"As Flores do Mal",11],["c566850b61eb6ffa8",null,null,null,[{"id":"a0508366c61636c3f"}],null,"Mangá","pt",null,"me","ongoing","DarkSide Books",null,["t19dbe8e454b52373","tfc36e4290235ac8e","t5d9f071eaf351fb7","tfd51b94647555732","t220ed89a9fd9b076","tfcf9b7858dc6c285"],"shared","Uma assassina excêntrica circula por um submundo de recompensas e violência estilizada.",null,["Ação","Grotesco"],4,"DeathDisco",null],["c57fabf8c9ad5914f",null,null,null,[{"id":"a1b3fc42cd52bf4c6"}],null,"Mangá","pt",null,"me","ended","Pipoca & Nanquim","2022-04-24",["t39cbab0fb676bc86","t421f4cf3444ac786","tcc42d9ef04eb2927","t4d758a50281944f1","t220ed89a9fd9b076","t5febf89ad63c2bf2"],"shared","Um drama histórico sobre uma mulher que enfrenta as restrições e violências da sociedade samurai, abordando força, maternidade, dignidade e resistência.",null,["Drama","Histórico"],null,"Mais Forte que a Espada",2],["c5acc0241c40c2dff",null,null,"serial",[{"id":"a7e4d110772f65b77"}],null,"Anime","ja",null,"me","ended",null,null,["t5dd9540a668af4a8","t3099bf9723dcdfc3","tc1ffb78710654b64"],"shared","Série animada e trilogia de filmes sobre um enigmático vendedor de remédios que investiga espíritos e conflitos humanos no Japão.","individual",["Mistério","Mitologia","Terror"],null,"Mononoke",4],["c5dcff133fb9e7353",null,3,null,[{"id":"a41e7058bf71b4364"}],3,"Livro","pt",null,"me","ongoing","Pipoca & Nanquim",null,["t3deec4c0d8ee9934","t853ef76dbd84d985","teccf37b469468603","t315b596e46a4b81f","t3e319a7b6846cb65","t5a7c2b989b8ca2ef"],"shared","As aventuras literárias do imperador albino de Melniboné, cuja ligação com a magia e uma espada sombria o coloca diante de forças cósmicas.",null,["Ação","Aventura","Fantasia"],2,"A Saga de Elric",null],["c6733e10ca67329c4",null,null,null,null,null,null,null,null,"me",null,null,null,[],"individual","Uma saga de fantasia sombria ambientada nas Terras Intermédias e no Reino das Sombras, onde divindades decadentes, ambições conflitantes e mistérios ancestrais revelam as consequências da busca pelo poder e pela transcendência.",null,["Ação","Aventura","Fantasia"],null,"Elden Ring",null],["c67e4753648458af0",null,null,"serial",[{"id":"a2cd04fbdb4625166"}],null,"Livro","pt",null,"me","ended","Galera Record","2022-03-28",["t5a7c2b989b8ca2ef","t6e6a57936cc830c7","t82f4d22346f7fb38","t7723dfa601e1e484","t2f79b570d0a9c649","t375c26e8f843381b"],"shared","Em um universo de magia e conflitos políticos, a caçadora Dimitria e a princesa Aurora enfrentam ameaças e maldições que põem seu relacionamento à prova.","shared",["Aventura","Fantasia","Romance"],null,"Duologia Boreal",null],["c683ab28a563e4166",null,null,"independent",[{"id":"ab3e3c26f7fc3c84e"}],null,"Livro","pt",null,"me",null,"DarkSide Books","2017",[],"individual","Coletâneas de Edgar Allan Poe organizadas pela DarkSide, reunindo a ficção macabra, os enigmas e a poesia do escritor em traduções de Marcia Heloisa.","individual",["Gótico","Mistério","Terror"],null,"Edgar Allan Poe — Medo Clássico",null],["c6c41a21f1a87ba45",null,null,null,[{"id":"a57b141f5e9437088"}],null,"Livro","pt",null,"me","ended","Galera Record",null,[],"individual","Trilogia de fantasia de Diana Wynne Jones que entrelaça mundos mágicos, personagens improváveis e reviravoltas encantadas.",null,["Aventura","Fantasia"],null,"O Castelo Animado",3],["c7398f6e1e512a424",null,null,"independent",null,null,null,"pt","pt","me",null,"Tábula",null,[],"individual","Reunindo Dia da Cabeça Voadora, Silêncio e Trato, a Trilogia Silenciosa apresenta três narrativas experimentais sem diálogos. Shintaro Kago explora o horror corporal, o surrealismo e o grotesco, transformando a anatomia humana em matéria-prima para reflexões sobre violência, exploração e os limites da repulsa.",null,["Grotesco"],null,"Trilogia Silenciosa",null],["c75a42a04f0cb0f00",null,9,null,[{"id":"a5189e814b544ace9"}],null,"Mangá","pt",null,"me","ongoing","Panini","2023-05-03",["t721addf298b57389","t82f4d22346f7fb38","tcf8a0c01622e0675","t04f1492799ea8a05","t220ed89a9fd9b076","t347486e3d04123a7","t04519af4a05c5d4d"],"shared","Em uma vila isolada, Yoshiki descobre que o melhor amigo morto foi substituído por algo que reproduz sua aparência e memórias. Incapaz de abandoná-lo, ele convive com a presença estranha enquanto o cotidiano da comunidade se contamina por acontecimentos sobrenaturais.",null,["Drama","Existencial","Mistério","Terror"],9,"O Verão em que Hikaru Morreu",null],["c773bace80f5846bf",null,null,null,[{"id":"a959c53d868fa1069"}],null,"Mangá","pt",null,"me","ended","Pipoca & Nanquim","2025-04-02",["t5a7c2b989b8ca2ef","t663355124a638a64","tee9c9bd1d6db13bf","t3099bf9723dcdfc3","t220ed89a9fd9b076","t5dd9540a668af4a8"],"shared","Fragmentos de relatos sobrenaturais aparentemente desconexos revelam uma presença inquietante, através de visões de horror, estranhos acontecimentos e medos ligados ao cotidiano.",null,["Grotesco","Mistério","Terror"],null,"PTSD Radio: Frequências do Terror",3],["c790f45357d34b383",null,null,"independent",[{"id":"ab1a0f062926912ef"}],null,"Livro","pt",null,"me",null,"DarkSide Books","2017",[],"individual","Coletâneas da linha Medo Clássico que reúnem a ficção de horror cósmico de Lovecraft em edições Cosmic, com tradução de Ramon Mapa.","individual",["Existencial","Grotesco","Terror"],null,"Lovecraft — Cosmic Edition",null],["c79371ca8d08428a3",null,null,null,[{"id":"a59c52c85d3adc607"}],null,"Mangá","pt",null,"me",null,"DarkSide Books","2025-07-24",["t301635eda8cf4f1a","t4fb067a17844232b","tc10774e2053aa0df","t3099bf9723dcdfc3","t220ed89a9fd9b076","t54c999cf7a539eb4"],"shared","Para recuperar seu rosto de antes, Osamu precisa entregar corações humanos à vampira que o transformou. Quanto mais se esforça para voltar à vida com Chika, mais depende da vontade de Miwako.",null,["Erótico","Grotesco","Suspense","Terror"],null,"Shigahime",5],["c79dea038ac4fb5dc",null,null,null,[{"id":"a4b3eac6941f77a4f"},{"id":"a09aa8e21dc85766c"}],null,"Graphic novel","pt",null,"me",null,"Pipoca & Nanquim",null,["t7734c08ba51ed06b","tdf64d325e10b1fac","t545eaa2c641df053","tfc77a17bcb569723","tbb3b75321184635a"],"shared","Aventuras cósmicas de um viajante condenado, em cenários monumentais e surrealistas concebidos por Philippe Druillet.",null,["Aventura","Fantasia","Sci-Fi"],null,"Lone Sloane",null],["c7be91adfcfcdd3b7",null,6,null,[{"id":"acb1d4052f60ec441"}],6,"Mangá","pt",null,"me","ongoing","Devir","2025-04",["t1b08bb1d9d7d5787","t67a3477962838418","tab9853982d270064","t013c915c173425a0","ta1d6917ab24132cb","ta467a3f0e28a4271"],"shared","Uma escola japonesa desaparece subitamente e seus ocupantes se veem isolados em uma paisagem devastada. Confrontadas com um ambiente desconhecido e a fragilidade da ordem social, as crianças precisam encontrar maneiras de sobreviver. Um clássico do horror de Kazuo Umezz sobre medo, poder e desespero.",null,["Grotesco","Sci-Fi","Suspense","Terror"],5,"Sala de Aula à Deriva",null],["c7d5892593440db4a",null,8,null,[{"id":"a62c576649c6d713f"}],8,"Mangá","pt",null,"me","ongoing","Panini","2026-10-10",["t53eaf543f2f31621","tc10774e2053aa0df","tcf8a0c01622e0675","t315b596e46a4b81f","t687298d5cd3db0aa","ta1d6917ab24132cb","tfd2a1cb0acc13f38"],"shared","Em um mundo medieval ameaçado por monstros que assumem forma humana, uma organização cria guerreiras híbridas para exterminá-los. Clare, uma dessas guerreiras, percorre terras marcadas pela violência e pelo medo enquanto luta para preservar sua humanidade. A edição Remix reúne a saga original em oito volumes.",null,["Ação","Fantasia","Grotesco"],2,"Claymore Remix",null],["c829e922161b59e9b",null,7,null,[{"id":"a6c46bf99bbea3040"}],null,"Mangá","pt",null,"me","ongoing","Panini","2025-03",["t4fb067a17844232b","tbd3dab323b231807","t1529ee956631c349","t13c4e1120a10f871","t220ed89a9fd9b076"],"shared","Na Inglaterra vitoriana, uma presença sinistra ameaça estudantes de um colégio de Whitby. A releitura gótica de Drácula por Sakamoto explora o desejo, a diferença, a marginalização e o medo em uma sociedade marcada por rígidas convenções.",null,["Gótico","Grotesco","Terror"],7,"DRCL - Midnight Children",null],["c8f4e14cc7ee45ca7",null,null,null,[{"id":"ac542bed6f2b35d42"}],null,"Mangá","pt","pt","partner","ongoing","JBC","2026-08-13",["t04519af4a05c5d4d","t3deec4c0d8ee9934","td768e77bc1357fc0","t218bbb67d83a9a30","t7cb9eea9e701dc8c","tc33c6f00967730cf"],"shared","Hikaru, Umi e Fuu se conhecem na Torre de Tóquio instantes antes de serem levadas a Cefiro. Ali, a força de um desejo pode mudar o mundo. Para voltar para casa, as três terão de descobrir por que a princesa Esmeralda as chamou.",null,["Ação","Aventura","Fantasia"],3,"Guerreiras Mágicas de Rayearth",null],["c945cb33082b97c21",null,null,"independent",null,null,null,null,null,"me",null,null,null,[],"individual","Série de jogos de survival horror centrada em ameaças biológicas, experimentos científicos e conspirações corporativas. Seus protagonistas enfrentam criaturas mutantes, organizações criminosas e as consequências da ambição humana.",null,["Ação","Grotesco","Sci-Fi","Terror"],null,"Resident Evil Series",null],["c9cd72d703bcf4768",null,null,null,[{"id":"a08ceddee6f29ab53"}],null,"Mangá","pt",null,"me","ended","Pipoca & Nanquim","2023-04-18",[],"individual","Coleção editorial de oito volumes independentes de contos de horror de Junji Ito, lançados pela Pipoca & Nanquim em 2023 com cartas colecionáveis. A ordem segue a publicação brasileira.",null,["Grotesco","Terror"],null,"Junji Ito — Coleção com Cards",8],["ca939fbbd25d09da2",null,null,null,[{"id":"ac269a7218d972279"}],null,"Mangá","pt",null,"me",null,"NewPOP","2024-06-30",["t4257225af35150d2","t853ef76dbd84d985","t9839e942222444e6","t9d72f8437a4ff9da","tb3e8b3f38ed003d7","t3099bf9723dcdfc3","tfcf9b7858dc6c285"],"shared","Makoto oferece a alma em troca de um único banquete com o Grão-Duque J. No Inferno, a fome pelo corpo do demônio aos poucos se mistura ao desejo de ter sobre ele o mesmo poder que J exerce sobre Makoto.",null,["Erótico","Fantasia","Grotesco","Terror"],null,"MADK",3],["ca96c0de742bb3ef6",null,null,null,[{"id":"aa21512c9f46c940a"}],null,"Mangá","pt",null,"me","ended","JBC",null,["t3bb3af78adfe28b7","t80df3751c92a4c30","tb8ee349937e5c0b7","tf3c8766f9ff39c6e","t2bbaa583a45e47a8","t220ed89a9fd9b076"],"shared","Um viajante percorre uma megaconstrução quase infinita em busca de um modo de restaurar o acesso humano à sua estrutura.",null,["Ação","Aventura","Sci-Fi"],null,"Blame!",10],["cb96b23ee5225677a",null,1,null,[{"id":"a98afd5275845aa69"}],7,"Mangá","pt",null,"me","ongoing","Pipoca & Nanquim","2026-10-16",["t123ded6c52b30621","t6d3f7b4156b6393b","t8eac0441eca87bb4","ta1d6917ab24132cb","t04d7e6a932209bf3"],"shared","Três irmãs comandam um café durante o dia e roubam obras de arte sob uma identidade secreta, enquanto um detetive próximo delas investiga os crimes.",null,["Ação","Comédia","Romance"],1,"Cat’s Eye Omnibus",null],["cbd551752e06572f9",null,1,null,[{"id":"a51f9c88218c5bf25"}],5,"Mangá","pt",null,"me","ongoing","Pipoca & Nanquim","2026-12-25",["t0d3eb38450ea197b","t5e6555a31e2ee042","ta1d6917ab24132cb"],"shared","Um adolescente obstinado, Baki Hanma, enfrenta combatentes de estilos variados enquanto busca tornar-se o lutador mais forte e superar o legado de seu pai.",null,["Ação"],0,"Baki: O Lutador — Saga da Arena Subterrânea",null],["cc27a87ae8713f7b7",["Dementia"],null,null,[{"id":"ac01b8de23f15b3e4"}],null,"Mangá","pt",null,"me",null,"Todavia","2020-03-05",["t15151b50ba29dae8","t71e633bbddc5e935","t9b6dde1857557482","tfd51b94647555732","t1825b0573b180b46","t97391d9f2e6b166f"],"shared","Uma boa cuidadora precisa ter paciência, tato e, no caso de Yukie Sakai, talento para lidar com invasões alienígenas. Shintaro Kago leva ao absurdo o que uma sociedade envelhecida espera de quem cuida dos outros.",null,["Comédia","Grotesco"],null,"Dementia 21",2],["cc4b56fbf29588f36",null,null,null,[{"id":"a521529e58a53160f"}],null,"Mangá","pt",null,"me","ended","Pipoca & Nanquim","2024-01-12",["t6e6a57936cc830c7","t9392bd4de376d3c8","t4d758a50281944f1","t8eac0441eca87bb4","t220ed89a9fd9b076","td9315d1f81553098"],"shared","No Japão do século XVII, Ochou vive entre a identidade de cortesã e uma perigosa atividade clandestina, em meio a intrigas políticas, perseguição religiosa e conflito social.",null,["Ação","Histórico","Suspense"],null,"Borboleta Assassina",3],["cc874f9d325410683",null,null,"independent",[{"id":"abad53edf441c5240"}],null,"Livro","pt",null,"me",null,"DarkSide Books","2020-11-24",[],"individual","Os mortos encontram na pele de um falso médium um lugar para escrever suas histórias. Em seis volumes, Clive Barker segue essas vozes das ruas de Londres a cidades inteiras feitas de carne humana.",null,["Grotesco","Terror"],null,"Livros de Sangue",6],["cc892f0e5a92a0be9",null,7,null,[{"id":"a6c46bf99bbea3040"}],7,"Mangá","en",null,"me","ongoing","Dark Horse Manga","2023-11-21",["t421f4cf3444ac786","tb2a30f5e11a2365a","teed733808afad6dc","t8e7fcf22173aac41","t220ed89a9fd9b076","t1ff9cad4b74e34fe","t1e1fc50ccffd0fab"],"shared","Na França do século XVIII, os irmãos Charles-Henri e Marie-Joseph Sanson herdam o ofício de carrascos em uma sociedade dividida entre a tradição, a desigualdade e o desejo de liberdade. Combinando ficção histórica e imagens de refinamento pictórico, a saga acompanha as tensões familiares e morais que antecedem e atravessam a Revolução Francesa. Esta coleção reúne Innocent e sua continuação direta, Innocent Rouge, na edição inglesa Omnibus.",null,["Drama","Grotesco","Histórico"],6,"Innocent (Omnibus)",null],["ccbe4c85df1297932",null,null,null,[{"id":"aaa65fbaff05c049c"}],null,"Mangá","pt",null,"me",null,"Panini","2021-03-24",["t853ef76dbd84d985","t9839e942222444e6","te5a5e727561e5167","t315b596e46a4b81f","tfcf9b7858dc6c285","t687298d5cd3db0aa","ta1d6917ab24132cb","tfd51b94647555732"],"shared","Denji sonha com pão e geleia, uma namorada e um teto que não deixe entrar a chuva. Depois de unir seu coração ao de Pochita, um pequeno demônio de motosserra, ele descobre quanta gente está disposta a pagar por um pedaço seu.","shared",["Ação","Existencial","Fantasia","Grotesco"],null,"Chainsaw Man",24],["cd0957c4a210c76cf",null,null,null,[{"id":"aecad7203d0d62864"}],null,"Livro","pt",null,"me",null,"Intrínseca",null,["t80df3751c92a4c30","tc8fa9186719c65d5","t7c124abe6b8888fb","tb03903fb83267642"],"shared","Mistérios de horror e investigação que começam com plantas arquitetônicas aparentemente comuns e revelam detalhes perturbadores.",null,["Mistério","Suspense","Terror"],null,"Casas Estranhas",null],["cd379ec8b8b4c7e50",null,null,null,[{"id":"afe355bd8be4dd314"},{"id":"aaab0c61042885075"}],null,"Graphic novel","pt",null,"me","ended","DarkSide Books",null,["t12664dfedadbb201","t4fb067a17844232b","tab9853982d270064","t2bbaa583a45e47a8"],"shared","Um grupo de crianças vampiras sobrevive em uma cidade abandonada até que o contato com outra vida altera sua existência.",null,["Drama","Terror"],null,"Little Monsters",2],["cd390aae1cb31f107",null,null,"serial",[{"id":"a3e625d4e755a2327"}],null,"Livro","pt",null,"me","ended","Aleph","2016-08-19",["t3bb3af78adfe28b7","tb8ee349937e5c0b7","teb4d75c3484ba890","tf3c8766f9ff39c6e","t272e2cccfc3f553c"],"shared","Três romances cyberpunk ambientados numa sociedade dominada por corporações, redes virtuais e inteligências artificiais autônomas.","shared",["Distopia","Sci-Fi","Suspense"],null,"Trilogia do Sprawl",null],["cde2254c2d27575ea",null,3,"serial",[{"id":"a2a3ab601d58a1e12"}],3,"Mangá","pt",null,"me","ongoing","Baú Editora","2027",["t3deec4c0d8ee9934","t9457129b2e360267","tec6db51391307e09","t220ed89a9fd9b076","t23c75367eb04c95f"],"shared","Fuuta Okeya consegue enxergar espíritos e descobre que sua relação com a recém-chegada Kouko Ishigami atravessa várias encarnações. Ao explorar memórias de outras vidas, precisa compreender a origem desse conflito e o peso de escolhas que ultrapassam uma única existência. A edição brasileira reúne os seis volumes japoneses em três tomos 2 em 1.","shared",["Drama","Existencial","Fantasia","Mistério"],0,"Spirit Circle",null],["ce2f22b775bcb7548",null,null,null,[{"id":"a491f2216b81b1db0"}],null,"Mangá","pt",null,"me","ended","Pipoca & Nanquim","2021-07-23",["t1ae3fefc31619cb2","t53e78dcb53625c73","t220ed89a9fd9b076","t34e2482f5daaf210"],"shared","Em Nagasaki do século XIX, Miyo começa a trabalhar em um comércio de objetos vindos do exterior, descobrindo novas possibilidades de vida e as mudanças culturais do Japão da era Meiji.",null,["Cotidiano","Drama","Fantasia","Histórico"],null,"A Lanterna de Nix",3],["ce7806b16b7e73499",null,null,null,null,null,"Jogo",null,null,"me","ended",null,null,["t7734c08ba51ed06b","tbb2154274a92d55e","tf8fa839c55a67615","t82c098381b83ad4f","t04a1b1f8ae28c293","tf4e92b5648e1230b","t545eaa2c641df053","t6935b2af6b268f14","t2da8092aa52699ec"],"shared","Trilogia de RPGs de ficção científica que acompanha o comandante Shepard em sua luta contra uma ameaça ancestral capaz de extinguir as civilizações da galáxia. A saga explora identidade, inteligência artificial, cooperação entre espécies e as consequências de escolhas morais.",null,["Ação","Aventura","Drama","Sci-Fi"],null,"Mass Effect Trilogy",3],["ced1900baf8866362",null,null,null,null,null,null,"ja","ja","me",null,null,null,["t04519af4a05c5d4d","t4073898f79e8d0d6","t315b596e46a4b81f","tbb2154274a92d55e"],"shared","Guts vive de vender sua espada até perder um duelo para Griffith. No Bando do Falcão, encontra um lugar entre os mercenários e começa a se perguntar quanto de sua vida está disposto a entregar ao sonho de outro homem.",null,["Ação","Drama","Fantasia"],null,"Berserk: Golden Age Arc",3],["ced3cb7fb98580e7e",null,null,"serial",[{"id":"aaa65fbaff05c049c"}],null,"Mangá","pt",null,"me","ended","JBC","2019-07-13",["t4257225af35150d2","t55e534db308b5a83","t7d9640c7827744e7","tc5cd31e830920160","tc10774e2053aa0df","t323c905e1617d342","t1b0a978331183765","t711b6dc0a4b8b0aa","t355f37d9447571bd","t2bbaa583a45e47a8","ta1d6917ab24132cb","t53eaf543f2f31621"],"shared","Num mundo tomado pelo gelo e pela fome, um jovem com poder regenerativo é condenado a arder sem morrer. Sua busca por vingança se transforma em uma reflexão sobre identidade, crença, violência e o sentido de existir.","shared",["Ação","Distopia","Existencial","Grotesco"],null,"Fire Punch",8],["cf070b627bba4df33",null,null,"independent",[{"id":"a08ceddee6f29ab53"},{"id":"a7bb00ad85cdec204"},{"id":"ac3351221be3ba17d"}],null,"Mangá","pt",null,"me","ended","DarkSide Books",null,[],"individual","Duas antologias de horror de Junji Ito reunidas no box da DarkSide, explorando fenômenos perturbadores e o insólito.",null,["Terror"],null,"Junji Ito: Fragmentos e Mimi",2],["cfaca3181da6b72f5",null,null,"serial",null,null,null,null,null,"me","ended",null,null,["t04a1b1f8ae28c293","tf4e92b5648e1230b"],"shared","Série de RPGs de fantasia sombria ambientada em Thedas, um continente marcado por conflitos religiosos, disputas políticas e ameaças sobrenaturais. Explora escolhas morais, relações entre personagens e as consequências do exercício do poder.",null,["Ação","Aventura","Fantasia"],null,"Dragon Age Series",4]]}
+{
+  "columns": [
+    "$id",
+    "aliases",
+    "announced261",
+    "collectionMode",
+    "credits",
+    "expected261",
+    "format",
+    "language",
+    "languageAuto222",
+    "owner",
+    "publication222",
+    "publisher",
+    "release",
+    "semanticIds",
+    "semanticMode",
+    "summary",
+    "themeMode",
+    "themes",
+    "through222",
+    "title",
+    "total"
+  ],
+  "rows": [
+    [
+      "c037cc9ebfca3d460",
+      null,
+      null,
+      "independent",
+      [
+        {
+          "id": "a2427b25572a43033"
+        },
+        {
+          "id": "a225b6e91ded38eab"
+        },
+        {
+          "id": "ad82885b4ddc2bd24"
+        },
+        {
+          "id": "af740f9bd5844faed"
+        },
+        {
+          "id": "aa2b0b8422370699b"
+        },
+        {
+          "id": "aed506eebbd276cd8"
+        },
+        {
+          "id": "a1a648d389868153a"
+        }
+      ],
+      null,
+      "Graphic novel",
+      "pt",
+      null,
+      "me",
+      null,
+      "DarkSide Books",
+      null,
+      [],
+      "individual",
+      "Coletâneas de quadrinhos de horror e suspense baseadas nas criações de Joe Hill, com diferentes colaboradores.",
+      "individual",
+      [
+        "Terror"
+      ],
+      null,
+      "Joe Hill Dark Collection",
+      null
+    ],
+    [
+      "c0891d2ad0175824e",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a2711c3a5c1533f47"
+        }
+      ],
+      null,
+      "Livro",
+      "en",
+      null,
+      "me",
+      null,
+      "Seven Seas Entertainment",
+      null,
+      [
+        "tcf8a0c01622e0675",
+        "tedb7121aa675e1ba",
+        "t9d72f8437a4ff9da"
+      ],
+      "shared",
+      "Guias ilustrados de um universo de fantasia adulto, organizado em espécies, criaturas e suas características.",
+      null,
+      [
+        "Erótico",
+        "Fantasia"
+      ],
+      null,
+      "Monster Girl Encyclopedia",
+      null
+    ],
+    [
+      "c08cf3f7827e85dd1",
+      [
+        "O Senhor dos Anéis"
+      ],
+      null,
+      "serial",
+      [
+        {
+          "id": "af9604994a6b5e0e1"
+        }
+      ],
+      null,
+      "Livro",
+      "en",
+      null,
+      "me",
+      "ended",
+      "HarperCollins",
+      "2013",
+      [
+        "t04519af4a05c5d4d",
+        "t4073898f79e8d0d6",
+        "tbb2154274a92d55e",
+        "tb0881a0b4f4aa241"
+      ],
+      "shared",
+      "Na Terra-média, um hobbit recebe a missão de destruir um anel capaz de devolver a Sauron seu poder. A jornada envolve os povos livres em uma guerra contra a ascensão das trevas.",
+      "shared",
+      [
+        "Ação",
+        "Aventura",
+        "Fantasia"
+      ],
+      null,
+      "The Lord of the Rings",
+      3
+    ],
+    [
+      "c09f1c7453f531f73",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "me",
+      null,
+      null,
+      null,
+      [
+        "t092b2e0dd1f69dcc",
+        "t173f92ae02b8801d",
+        "tc10774e2053aa0df",
+        "t82c098381b83ad4f",
+        "t13c4e1120a10f871",
+        "t8236ac3a28f5b12d",
+        "t678d90aafe490647",
+        "t315b596e46a4b81f"
+      ],
+      "shared",
+      "Uma jornada de horror gótico e cósmico pela cidade de Yharnam e pelos pesadelos de seus antigos caçadores. Explora a corrupção do sangue, a busca proibida pelo conhecimento e os horrores da transcendência humana.",
+      null,
+      [
+        "Ação",
+        "Gótico",
+        "Grotesco",
+        "Terror"
+      ],
+      null,
+      "Bloodborne",
+      null
+    ],
+    [
+      "c0f53292b17f22ca8",
+      null,
+      null,
+      "independent",
+      [
+        {
+          "id": "ada0cbabc5e36ddae"
+        }
+      ],
+      null,
+      "Figures",
+      null,
+      null,
+      "me",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Figuras de vinil de quatro polegadas da linha Pokémon Select da Jazwares, organizadas pela Pokédex Nacional.",
+      null,
+      null,
+      null,
+      "Pokémon Select Vinyl",
+      null
+    ],
+    [
+      "c1015fa2204a1950c",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a98f59c0ad15e0e93"
+        },
+        {
+          "id": "a9f70411b4c7c5735"
+        }
+      ],
+      null,
+      "Graphic novel",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "DarkSide Books",
+      null,
+      [
+        "t510237d5a2d915fc",
+        "t5a62c772464f6c57",
+        "t7a020e8cd6772560",
+        "t6a9ba0a30f0efa68",
+        "ta0fe5039c5218cc7"
+      ],
+      "shared",
+      "Uma jovem descobre que o condado rural onde cresceu guarda segredos sobrenaturais ligados à sua própria origem.",
+      null,
+      [
+        "Fantasia",
+        "Gótico",
+        "Terror"
+      ],
+      null,
+      "Condado Maldito",
+      8
+    ],
+    [
+      "c16f8b1bba9f6cebe",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a1b3fc42cd52bf4c6"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Pipoca & Nanquim",
+      "2020-09-10",
+      [
+        "t421f4cf3444ac786",
+        "tcc42d9ef04eb2927",
+        "t4d758a50281944f1",
+        "t220ed89a9fd9b076",
+        "te037715e3b647e7c"
+      ],
+      "shared",
+      "A saga histórica retrata os guerreiros de Satsuma e o peso social das obrigações impostas pelo Japão feudal, questionando o ideal de honra e os sacrifícios que sustentavam a hierarquia.",
+      null,
+      [
+        "Ação",
+        "Drama",
+        "Histórico"
+      ],
+      null,
+      "Satsuma Gishiden",
+      3
+    ],
+    [
+      "c18858067b726b07f",
+      null,
+      null,
+      "independent",
+      [
+        {
+          "id": "a30a9167f6156228a"
+        },
+        {
+          "id": "ae744073d4dd084e8"
+        },
+        {
+          "id": "af18a6e64967fb7f9"
+        },
+        {
+          "id": "a0b5cae536648a1a1"
+        },
+        {
+          "id": "af33c68c4f10eba01"
+        },
+        {
+          "id": "a4d455f90279c8c08"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      null,
+      "DarkSide Books",
+      null,
+      [],
+      "individual",
+      "Livros de divulgação histórica que exploram os procedimentos, crenças e doenças que marcaram a história da medicina.",
+      null,
+      [
+        "Ciência"
+      ],
+      null,
+      "Medicina Macabra",
+      null
+    ],
+    [
+      "c1b8dba7068207a20",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a0d0caac1a6a8a54a"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "DarkSide Books",
+      null,
+      [
+        "t5a7c2b989b8ca2ef",
+        "tcf8a0c01622e0675",
+        "te5a5e727561e5167",
+        "t315b596e46a4b81f",
+        "t685ad3e9e537781d",
+        "ta1d6917ab24132cb",
+        "ta49e9daaa4e199eb"
+      ],
+      "shared",
+      "Uma menina humana e uma criatura amaldiçoada vivem juntas na fronteira entre dois mundos que não deveriam se tocar.",
+      null,
+      [
+        "Drama",
+        "Fantasia",
+        "Gótico"
+      ],
+      null,
+      "A Menina do Outro Lado",
+      12
+    ],
+    [
+      "c29131e607f8d8577",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a23a02fda3cd17e63"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Rocco",
+      "2020-04-15",
+      [
+        "t301635eda8cf4f1a",
+        "t4fb067a17844232b",
+        "t711b6dc0a4b8b0aa",
+        "t315b596e46a4b81f",
+        "t82f4d22346f7fb38"
+      ],
+      "shared",
+      "Romances góticos de Anne Rice sobre a existência, a memória, o desejo e as relações de poder de vampiros que atravessam séculos.",
+      "shared",
+      [
+        "Existencial",
+        "Gótico",
+        "Terror"
+      ],
+      null,
+      "Crônicas Vampirescas",
+      null
+    ],
+    [
+      "c3175c248f94378ad",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a91500cb686d36058"
+        },
+        {
+          "id": "ac3e5801e8829865e"
+        },
+        {
+          "id": "adb9901426c49bdf6"
+        },
+        {
+          "id": "a233b67880e8d08a6"
+        },
+        {
+          "id": "a8d379edc64233d38"
+        },
+        {
+          "id": "a616d1db206192d76"
+        }
+      ],
+      null,
+      "Filme",
+      "en",
+      "en",
+      "me",
+      null,
+      null,
+      null,
+      [
+        "t1b0a978331183765",
+        "td768e77bc1357fc0",
+        "t18a4fd21bb2baf90",
+        "tdf64d325e10b1fac"
+      ],
+      "shared",
+      "No Brooklyn, Miles Morales tenta conciliar a vida em família com as responsabilidades de ser o Homem-Aranha. Ao conhecer outros heróis que usam a mesma máscara, ele começa a questionar quem decide o que um Homem-Aranha deve sacrificar. Também conhecido como: Aranhaverso",
+      "shared",
+      [
+        "Ação",
+        "Aventura",
+        "Drama",
+        "Sci-Fi"
+      ],
+      null,
+      "Spider-Verse",
+      null
+    ],
+    [
+      "c34bf42a7146e8170",
+      null,
+      null,
+      "serial",
+      null,
+      null,
+      null,
+      "en",
+      "en",
+      "me",
+      null,
+      null,
+      null,
+      [
+        "tf8fa839c55a67615",
+        "t2e90437db6f38431",
+        "tc10774e2053aa0df"
+      ],
+      "shared",
+      "Franquia de horror e ficção científica centrada no encontro da humanidade com os xenomorfos. Entre ameaças extraterrestres e ambições corporativas, explora o horror biológico, a vulnerabilidade humana e os perigos da exploração do desconhecido.",
+      null,
+      [
+        "Grotesco",
+        "Sci-Fi",
+        "Suspense",
+        "Terror"
+      ],
+      null,
+      "Alien Series",
+      null
+    ],
+    [
+      "c3bc8014d13878c19",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a5f62609ecb87f875"
+        }
+      ],
+      null,
+      "Filme",
+      "en",
+      "en",
+      "me",
+      null,
+      null,
+      null,
+      [
+        "t04519af4a05c5d4d",
+        "t4073898f79e8d0d6",
+        "tb0881a0b4f4aa241"
+      ],
+      "shared",
+      "Trilogia de fantasia épica em que um hobbit e seus companheiros enfrentam as forças de Sauron e partem em uma jornada decisiva pela Terra-média. Também conhecido como: O Senhor dos Anéis",
+      "shared",
+      [
+        "Ação",
+        "Aventura",
+        "Fantasia"
+      ],
+      null,
+      "The Lord of the Rings",
+      null
+    ],
+    [
+      "c3ff113e29a9959f4",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a57e26463ecaf576c"
+        }
+      ],
+      null,
+      "Jogo",
+      null,
+      null,
+      "me",
+      null,
+      null,
+      null,
+      [
+        "t105b6ca2b9ad36c2",
+        "t8ef0c57edbf7c1bd",
+        "tec6db51391307e09",
+        "t4e293cfaca99a0ee",
+        "t315b596e46a4b81f",
+        "t186be6e6359ef809",
+        "tf5d98b9241ed7628",
+        "t15d80f75bd58af9c",
+        "t678d90aafe490647",
+        "t8236ac3a28f5b12d"
+      ],
+      "shared",
+      "Na peregrinação do Penitente, a devoção deixa marcas na carne. Entre procissões, relíquias e catedrais, ele enfrenta as criaturas que o Milagre moldou a partir das preces dos fiéis.",
+      "shared",
+      [
+        "Ação",
+        "Fantasia",
+        "Gótico",
+        "Grotesco"
+      ],
+      null,
+      "Blasphemous",
+      null
+    ],
+    [
+      "c46bd74d0105bb857",
+      null,
+      2,
+      null,
+      [
+        {
+          "id": "a98afd5275845aa69"
+        }
+      ],
+      12,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Pipoca & Nanquim",
+      "2026-06-19",
+      [
+        "t19dbe8e454b52373",
+        "tc6bd9f6b98c2848d",
+        "t3d7fbeb9ef38ff98",
+        "ta1d6917ab24132cb"
+      ],
+      "shared",
+      "Em Tóquio, o investigador e guarda-costas Ryo Saeba encara casos perigosos do submundo ao lado de Kaori, sua parceira de temperamento forte.",
+      null,
+      [
+        "Ação",
+        "Comédia"
+      ],
+      1,
+      "City Hunter Omnibus",
+      null
+    ],
+    [
+      "c4b8880e13a243e92",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a5b50ac51152b7c4f"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      "pt",
+      "me",
+      null,
+      null,
+      null,
+      [
+        "t5f9d825fa16c0e4c",
+        "teb4c8ee00720f129",
+        "tfd2a1cb0acc13f38",
+        "t32e0c0844d74c48b",
+        "tef7c04503d03957d",
+        "t173f92ae02b8801d",
+        "taa3ab18a18209454",
+        "t2e90437db6f38431"
+      ],
+      "shared",
+      "Trilogia original de Jeff VanderMeer sobre a Área X, um território inexplicável que desafia a percepção humana e as fronteiras entre organismos e ambiente, e a agência encarregada de investigá-lo. Também conhecido como: Southern Reach Trilogy",
+      "shared",
+      [
+        "Grotesco",
+        "Mistério",
+        "Sci-Fi",
+        "Terror"
+      ],
+      null,
+      "Comando Sul",
+      null
+    ],
+    [
+      "c5501a382a7f6cc3c",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a9550b14db15d733c"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "NewPOP",
+      "2022-04-07",
+      [
+        "t39bb239469bdd4fc",
+        "t9801c4e7695cc992",
+        "tfc36e4290235ac8e",
+        "t391e79b994420a47",
+        "ta1d6917ab24132cb"
+      ],
+      "shared",
+      "Takao Kasuga, um adolescente fascinado por Baudelaire, comete um ato impulsivo e passa a ser manipulado por uma colega que conhece seu segredo. A relação entre eles transforma desejo, vergonha, autoimagem e transgressão em um intenso drama psicológico.",
+      "shared",
+      [
+        "Drama",
+        "Erótico",
+        "Existencial",
+        "Suspense"
+      ],
+      null,
+      "As Flores do Mal",
+      11
+    ],
+    [
+      "c566850b61eb6ffa8",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a0508366c61636c3f"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "DarkSide Books",
+      null,
+      [
+        "t19dbe8e454b52373",
+        "tfc36e4290235ac8e",
+        "t5d9f071eaf351fb7",
+        "tfd51b94647555732",
+        "t220ed89a9fd9b076",
+        "tfcf9b7858dc6c285"
+      ],
+      "shared",
+      "Uma assassina excêntrica circula por um submundo de recompensas e violência estilizada.",
+      null,
+      [
+        "Ação",
+        "Grotesco"
+      ],
+      4,
+      "DeathDisco",
+      null
+    ],
+    [
+      "c57fabf8c9ad5914f",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a1b3fc42cd52bf4c6"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Pipoca & Nanquim",
+      "2022-04-24",
+      [
+        "t39cbab0fb676bc86",
+        "t421f4cf3444ac786",
+        "tcc42d9ef04eb2927",
+        "t4d758a50281944f1",
+        "t220ed89a9fd9b076",
+        "t5febf89ad63c2bf2"
+      ],
+      "shared",
+      "Um drama histórico sobre uma mulher que enfrenta as restrições e violências da sociedade samurai, abordando força, maternidade, dignidade e resistência.",
+      null,
+      [
+        "Drama",
+        "Histórico"
+      ],
+      null,
+      "Mais Forte que a Espada",
+      2
+    ],
+    [
+      "c5acc0241c40c2dff",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a7e4d110772f65b77"
+        }
+      ],
+      null,
+      "Anime",
+      "ja",
+      null,
+      "me",
+      "ended",
+      null,
+      null,
+      [
+        "t5dd9540a668af4a8",
+        "t3099bf9723dcdfc3",
+        "tc1ffb78710654b64"
+      ],
+      "shared",
+      "Série animada e trilogia de filmes sobre um enigmático vendedor de remédios que investiga espíritos e conflitos humanos no Japão.",
+      "individual",
+      [
+        "Mistério",
+        "Mitologia",
+        "Terror"
+      ],
+      null,
+      "Mononoke",
+      4
+    ],
+    [
+      "c5dcff133fb9e7353",
+      null,
+      3,
+      null,
+      [
+        {
+          "id": "a41e7058bf71b4364"
+        }
+      ],
+      3,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Pipoca & Nanquim",
+      null,
+      [
+        "t3deec4c0d8ee9934",
+        "t853ef76dbd84d985",
+        "teccf37b469468603",
+        "t315b596e46a4b81f",
+        "t3e319a7b6846cb65",
+        "t5a7c2b989b8ca2ef"
+      ],
+      "shared",
+      "As aventuras literárias do imperador albino de Melniboné, cuja ligação com a magia e uma espada sombria o coloca diante de forças cósmicas.",
+      null,
+      [
+        "Ação",
+        "Aventura",
+        "Fantasia"
+      ],
+      2,
+      "A Saga de Elric",
+      null
+    ],
+    [
+      "c6733e10ca67329c4",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "me",
+      null,
+      null,
+      null,
+      [],
+      "individual",
+      "Uma saga de fantasia sombria ambientada nas Terras Intermédias e no Reino das Sombras, onde divindades decadentes, ambições conflitantes e mistérios ancestrais revelam as consequências da busca pelo poder e pela transcendência.",
+      null,
+      [
+        "Ação",
+        "Aventura",
+        "Fantasia"
+      ],
+      null,
+      "Elden Ring",
+      null
+    ],
+    [
+      "c67e4753648458af0",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a2cd04fbdb4625166"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Galera Record",
+      "2022-03-28",
+      [
+        "t5a7c2b989b8ca2ef",
+        "t6e6a57936cc830c7",
+        "t82f4d22346f7fb38",
+        "t7723dfa601e1e484",
+        "t2f79b570d0a9c649",
+        "t375c26e8f843381b"
+      ],
+      "shared",
+      "Em um universo de magia e conflitos políticos, a caçadora Dimitria e a princesa Aurora enfrentam ameaças e maldições que põem seu relacionamento à prova.",
+      "shared",
+      [
+        "Aventura",
+        "Fantasia",
+        "Romance"
+      ],
+      null,
+      "Duologia Boreal",
+      null
+    ],
+    [
+      "c683ab28a563e4166",
+      null,
+      null,
+      "independent",
+      [
+        {
+          "id": "ab3e3c26f7fc3c84e"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      null,
+      "DarkSide Books",
+      "2017",
+      [],
+      "individual",
+      "Coletâneas de Edgar Allan Poe organizadas pela DarkSide, reunindo a ficção macabra, os enigmas e a poesia do escritor em traduções de Marcia Heloisa.",
+      "individual",
+      [
+        "Gótico",
+        "Mistério",
+        "Terror"
+      ],
+      null,
+      "Edgar Allan Poe — Medo Clássico",
+      null
+    ],
+    [
+      "c6c41a21f1a87ba45",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a57b141f5e9437088"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Galera Record",
+      null,
+      [],
+      "individual",
+      "Trilogia de fantasia de Diana Wynne Jones que entrelaça mundos mágicos, personagens improváveis e reviravoltas encantadas.",
+      null,
+      [
+        "Aventura",
+        "Fantasia"
+      ],
+      null,
+      "O Castelo Animado",
+      3
+    ],
+    [
+      "c7398f6e1e512a424",
+      null,
+      null,
+      "independent",
+      null,
+      null,
+      null,
+      "pt",
+      "pt",
+      "me",
+      null,
+      "Tábula",
+      null,
+      [],
+      "individual",
+      "Reunindo Dia da Cabeça Voadora, Silêncio e Trato, a Trilogia Silenciosa apresenta três narrativas experimentais sem diálogos. Shintaro Kago explora o horror corporal, o surrealismo e o grotesco, transformando a anatomia humana em matéria-prima para reflexões sobre violência, exploração e os limites da repulsa.",
+      null,
+      [
+        "Grotesco"
+      ],
+      null,
+      "Trilogia Silenciosa",
+      null
+    ],
+    [
+      "c75a42a04f0cb0f00",
+      null,
+      9,
+      null,
+      [
+        {
+          "id": "a5189e814b544ace9"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Panini",
+      "2023-05-03",
+      [
+        "t721addf298b57389",
+        "t82f4d22346f7fb38",
+        "tcf8a0c01622e0675",
+        "t04f1492799ea8a05",
+        "t220ed89a9fd9b076",
+        "t347486e3d04123a7",
+        "t04519af4a05c5d4d"
+      ],
+      "shared",
+      "Em uma vila isolada, Yoshiki descobre que o melhor amigo morto foi substituído por algo que reproduz sua aparência e memórias. Incapaz de abandoná-lo, ele convive com a presença estranha enquanto o cotidiano da comunidade se contamina por acontecimentos sobrenaturais.",
+      null,
+      [
+        "Drama",
+        "Existencial",
+        "Mistério",
+        "Terror"
+      ],
+      9,
+      "O Verão em que Hikaru Morreu",
+      null
+    ],
+    [
+      "c773bace80f5846bf",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a959c53d868fa1069"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Pipoca & Nanquim",
+      "2025-04-02",
+      [
+        "t5a7c2b989b8ca2ef",
+        "t663355124a638a64",
+        "tee9c9bd1d6db13bf",
+        "t3099bf9723dcdfc3",
+        "t220ed89a9fd9b076",
+        "t5dd9540a668af4a8"
+      ],
+      "shared",
+      "Fragmentos de relatos sobrenaturais aparentemente desconexos revelam uma presença inquietante, através de visões de horror, estranhos acontecimentos e medos ligados ao cotidiano.",
+      null,
+      [
+        "Grotesco",
+        "Mistério",
+        "Terror"
+      ],
+      null,
+      "PTSD Radio: Frequências do Terror",
+      3
+    ],
+    [
+      "c790f45357d34b383",
+      null,
+      null,
+      "independent",
+      [
+        {
+          "id": "ab1a0f062926912ef"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      null,
+      "DarkSide Books",
+      "2017",
+      [],
+      "individual",
+      "Coletâneas da linha Medo Clássico que reúnem a ficção de horror cósmico de Lovecraft em edições Cosmic, com tradução de Ramon Mapa.",
+      "individual",
+      [
+        "Existencial",
+        "Grotesco",
+        "Terror"
+      ],
+      null,
+      "Lovecraft — Cosmic Edition",
+      null
+    ],
+    [
+      "c79371ca8d08428a3",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a59c52c85d3adc607"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      null,
+      "DarkSide Books",
+      "2025-07-24",
+      [
+        "t301635eda8cf4f1a",
+        "t4fb067a17844232b",
+        "tc10774e2053aa0df",
+        "t3099bf9723dcdfc3",
+        "t220ed89a9fd9b076",
+        "t54c999cf7a539eb4"
+      ],
+      "shared",
+      "Para recuperar seu rosto de antes, Osamu precisa entregar corações humanos à vampira que o transformou. Quanto mais se esforça para voltar à vida com Chika, mais depende da vontade de Miwako.",
+      null,
+      [
+        "Erótico",
+        "Grotesco",
+        "Suspense",
+        "Terror"
+      ],
+      null,
+      "Shigahime",
+      5
+    ],
+    [
+      "c79dea038ac4fb5dc",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a4b3eac6941f77a4f"
+        },
+        {
+          "id": "a09aa8e21dc85766c"
+        }
+      ],
+      null,
+      "Graphic novel",
+      "pt",
+      null,
+      "me",
+      null,
+      "Pipoca & Nanquim",
+      null,
+      [
+        "t7734c08ba51ed06b",
+        "tdf64d325e10b1fac",
+        "t545eaa2c641df053",
+        "tfc77a17bcb569723",
+        "tbb3b75321184635a"
+      ],
+      "shared",
+      "Aventuras cósmicas de um viajante condenado, em cenários monumentais e surrealistas concebidos por Philippe Druillet.",
+      null,
+      [
+        "Aventura",
+        "Fantasia",
+        "Sci-Fi"
+      ],
+      null,
+      "Lone Sloane",
+      null
+    ],
+    [
+      "c7be91adfcfcdd3b7",
+      null,
+      6,
+      null,
+      [
+        {
+          "id": "acb1d4052f60ec441"
+        }
+      ],
+      6,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Devir",
+      "2025-04",
+      [
+        "t1b08bb1d9d7d5787",
+        "t67a3477962838418",
+        "tab9853982d270064",
+        "t013c915c173425a0",
+        "ta1d6917ab24132cb",
+        "ta467a3f0e28a4271"
+      ],
+      "shared",
+      "Uma escola japonesa desaparece subitamente e seus ocupantes se veem isolados em uma paisagem devastada. Confrontadas com um ambiente desconhecido e a fragilidade da ordem social, as crianças precisam encontrar maneiras de sobreviver. Um clássico do horror de Kazuo Umezz sobre medo, poder e desespero.",
+      null,
+      [
+        "Grotesco",
+        "Sci-Fi",
+        "Suspense",
+        "Terror"
+      ],
+      5,
+      "Sala de Aula à Deriva",
+      null
+    ],
+    [
+      "c7d5892593440db4a",
+      null,
+      8,
+      null,
+      [
+        {
+          "id": "a62c576649c6d713f"
+        }
+      ],
+      8,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Panini",
+      "2026-10-10",
+      [
+        "t53eaf543f2f31621",
+        "tc10774e2053aa0df",
+        "tcf8a0c01622e0675",
+        "t315b596e46a4b81f",
+        "t687298d5cd3db0aa",
+        "ta1d6917ab24132cb",
+        "tfd2a1cb0acc13f38"
+      ],
+      "shared",
+      "Em um mundo medieval ameaçado por monstros que assumem forma humana, uma organização cria guerreiras híbridas para exterminá-los. Clare, uma dessas guerreiras, percorre terras marcadas pela violência e pelo medo enquanto luta para preservar sua humanidade. A edição Remix reúne a saga original em oito volumes.",
+      null,
+      [
+        "Ação",
+        "Fantasia",
+        "Grotesco"
+      ],
+      2,
+      "Claymore Remix",
+      null
+    ],
+    [
+      "c829e922161b59e9b",
+      null,
+      7,
+      null,
+      [
+        {
+          "id": "a6c46bf99bbea3040"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Panini",
+      "2025-03",
+      [
+        "t4fb067a17844232b",
+        "tbd3dab323b231807",
+        "t1529ee956631c349",
+        "t13c4e1120a10f871",
+        "t220ed89a9fd9b076"
+      ],
+      "shared",
+      "Na Inglaterra vitoriana, uma presença sinistra ameaça estudantes de um colégio de Whitby. A releitura gótica de Drácula por Sakamoto explora o desejo, a diferença, a marginalização e o medo em uma sociedade marcada por rígidas convenções.",
+      null,
+      [
+        "Gótico",
+        "Grotesco",
+        "Terror"
+      ],
+      7,
+      "DRCL - Midnight Children",
+      null
+    ],
+    [
+      "c8f4e14cc7ee45ca7",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "ac542bed6f2b35d42"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      "pt",
+      "partner",
+      "ongoing",
+      "JBC",
+      "2026-08-13",
+      [
+        "t04519af4a05c5d4d",
+        "t3deec4c0d8ee9934",
+        "td768e77bc1357fc0",
+        "t218bbb67d83a9a30",
+        "t7cb9eea9e701dc8c",
+        "tc33c6f00967730cf"
+      ],
+      "shared",
+      "Hikaru, Umi e Fuu se conhecem na Torre de Tóquio instantes antes de serem levadas a Cefiro. Ali, a força de um desejo pode mudar o mundo. Para voltar para casa, as três terão de descobrir por que a princesa Esmeralda as chamou.",
+      null,
+      [
+        "Ação",
+        "Aventura",
+        "Fantasia"
+      ],
+      3,
+      "Guerreiras Mágicas de Rayearth",
+      null
+    ],
+    [
+      "c945cb33082b97c21",
+      null,
+      null,
+      "independent",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "me",
+      null,
+      null,
+      null,
+      [],
+      "individual",
+      "Série de jogos de survival horror centrada em ameaças biológicas, experimentos científicos e conspirações corporativas. Seus protagonistas enfrentam criaturas mutantes, organizações criminosas e as consequências da ambição humana.",
+      null,
+      [
+        "Ação",
+        "Grotesco",
+        "Sci-Fi",
+        "Terror"
+      ],
+      null,
+      "Resident Evil Series",
+      null
+    ],
+    [
+      "c9cd72d703bcf4768",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a08ceddee6f29ab53"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Pipoca & Nanquim",
+      "2023-04-18",
+      [],
+      "individual",
+      "Coleção editorial de oito volumes independentes de contos de horror de Junji Ito, lançados pela Pipoca & Nanquim em 2023 com cartas colecionáveis. A ordem segue a publicação brasileira.",
+      null,
+      [
+        "Grotesco",
+        "Terror"
+      ],
+      null,
+      "Junji Ito — Coleção com Cards",
+      8
+    ],
+    [
+      "ca939fbbd25d09da2",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "ac269a7218d972279"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      null,
+      "NewPOP",
+      "2024-06-30",
+      [
+        "t4257225af35150d2",
+        "t853ef76dbd84d985",
+        "t9839e942222444e6",
+        "t9d72f8437a4ff9da",
+        "tb3e8b3f38ed003d7",
+        "t3099bf9723dcdfc3",
+        "tfcf9b7858dc6c285"
+      ],
+      "shared",
+      "Makoto oferece a alma em troca de um único banquete com o Grão-Duque J. No Inferno, a fome pelo corpo do demônio aos poucos se mistura ao desejo de ter sobre ele o mesmo poder que J exerce sobre Makoto.",
+      null,
+      [
+        "Erótico",
+        "Fantasia",
+        "Grotesco",
+        "Terror"
+      ],
+      null,
+      "MADK",
+      3
+    ],
+    [
+      "ca96c0de742bb3ef6",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "aa21512c9f46c940a"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "JBC",
+      null,
+      [
+        "t3bb3af78adfe28b7",
+        "t80df3751c92a4c30",
+        "tb8ee349937e5c0b7",
+        "tf3c8766f9ff39c6e",
+        "t2bbaa583a45e47a8",
+        "t220ed89a9fd9b076"
+      ],
+      "shared",
+      "Um viajante percorre uma megaconstrução quase infinita em busca de um modo de restaurar o acesso humano à sua estrutura.",
+      null,
+      [
+        "Ação",
+        "Aventura",
+        "Sci-Fi"
+      ],
+      null,
+      "Blame!",
+      10
+    ],
+    [
+      "cb96b23ee5225677a",
+      null,
+      1,
+      null,
+      [
+        {
+          "id": "a98afd5275845aa69"
+        }
+      ],
+      7,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Pipoca & Nanquim",
+      "2026-10-16",
+      [
+        "t123ded6c52b30621",
+        "t6d3f7b4156b6393b",
+        "t8eac0441eca87bb4",
+        "ta1d6917ab24132cb",
+        "t04d7e6a932209bf3"
+      ],
+      "shared",
+      "Três irmãs comandam um café durante o dia e roubam obras de arte sob uma identidade secreta, enquanto um detetive próximo delas investiga os crimes.",
+      null,
+      [
+        "Ação",
+        "Comédia",
+        "Romance"
+      ],
+      1,
+      "Cat’s Eye Omnibus",
+      null
+    ],
+    [
+      "cbd551752e06572f9",
+      null,
+      1,
+      null,
+      [
+        {
+          "id": "a51f9c88218c5bf25"
+        }
+      ],
+      5,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Pipoca & Nanquim",
+      "2026-12-25",
+      [
+        "t0d3eb38450ea197b",
+        "t5e6555a31e2ee042",
+        "ta1d6917ab24132cb"
+      ],
+      "shared",
+      "Um adolescente obstinado, Baki Hanma, enfrenta combatentes de estilos variados enquanto busca tornar-se o lutador mais forte e superar o legado de seu pai.",
+      null,
+      [
+        "Ação"
+      ],
+      0,
+      "Baki: O Lutador — Saga da Arena Subterrânea",
+      null
+    ],
+    [
+      "cc27a87ae8713f7b7",
+      [
+        "Dementia"
+      ],
+      null,
+      null,
+      [
+        {
+          "id": "ac01b8de23f15b3e4"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      null,
+      "Todavia",
+      "2020-03-05",
+      [
+        "t15151b50ba29dae8",
+        "t71e633bbddc5e935",
+        "t9b6dde1857557482",
+        "tfd51b94647555732",
+        "t1825b0573b180b46",
+        "t97391d9f2e6b166f"
+      ],
+      "shared",
+      "Uma boa cuidadora precisa ter paciência, tato e, no caso de Yukie Sakai, talento para lidar com invasões alienígenas. Shintaro Kago leva ao absurdo o que uma sociedade envelhecida espera de quem cuida dos outros.",
+      null,
+      [
+        "Comédia",
+        "Grotesco"
+      ],
+      null,
+      "Dementia 21",
+      2
+    ],
+    [
+      "cc4b56fbf29588f36",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a521529e58a53160f"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Pipoca & Nanquim",
+      "2024-01-12",
+      [
+        "t6e6a57936cc830c7",
+        "t9392bd4de376d3c8",
+        "t4d758a50281944f1",
+        "t8eac0441eca87bb4",
+        "t220ed89a9fd9b076",
+        "td9315d1f81553098"
+      ],
+      "shared",
+      "No Japão do século XVII, Ochou vive entre a identidade de cortesã e uma perigosa atividade clandestina, em meio a intrigas políticas, perseguição religiosa e conflito social.",
+      null,
+      [
+        "Ação",
+        "Histórico",
+        "Suspense"
+      ],
+      null,
+      "Borboleta Assassina",
+      3
+    ],
+    [
+      "cc874f9d325410683",
+      null,
+      null,
+      "independent",
+      [
+        {
+          "id": "abad53edf441c5240"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      null,
+      "DarkSide Books",
+      "2020-11-24",
+      [],
+      "individual",
+      "Os mortos encontram na pele de um falso médium um lugar para escrever suas histórias. Em seis volumes, Clive Barker segue essas vozes das ruas de Londres a cidades inteiras feitas de carne humana.",
+      null,
+      [
+        "Grotesco",
+        "Terror"
+      ],
+      null,
+      "Livros de Sangue",
+      6
+    ],
+    [
+      "cc892f0e5a92a0be9",
+      null,
+      7,
+      null,
+      [
+        {
+          "id": "a6c46bf99bbea3040"
+        }
+      ],
+      7,
+      "Mangá",
+      "en",
+      null,
+      "me",
+      "ongoing",
+      "Dark Horse Manga",
+      "2023-11-21",
+      [
+        "t421f4cf3444ac786",
+        "tb2a30f5e11a2365a",
+        "teed733808afad6dc",
+        "t8e7fcf22173aac41",
+        "t220ed89a9fd9b076",
+        "t1ff9cad4b74e34fe",
+        "t1e1fc50ccffd0fab"
+      ],
+      "shared",
+      "Na França do século XVIII, os irmãos Charles-Henri e Marie-Joseph Sanson herdam o ofício de carrascos em uma sociedade dividida entre a tradição, a desigualdade e o desejo de liberdade. Combinando ficção histórica e imagens de refinamento pictórico, a saga acompanha as tensões familiares e morais que antecedem e atravessam a Revolução Francesa. Esta coleção reúne Innocent e sua continuação direta, Innocent Rouge, na edição inglesa Omnibus.",
+      null,
+      [
+        "Drama",
+        "Grotesco",
+        "Histórico"
+      ],
+      6,
+      "Innocent (Omnibus)",
+      null
+    ],
+    [
+      "ccbe4c85df1297932",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "aaa65fbaff05c049c"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      null,
+      "Panini",
+      "2021-03-24",
+      [
+        "t853ef76dbd84d985",
+        "t9839e942222444e6",
+        "te5a5e727561e5167",
+        "t315b596e46a4b81f",
+        "tfcf9b7858dc6c285",
+        "t687298d5cd3db0aa",
+        "ta1d6917ab24132cb",
+        "tfd51b94647555732"
+      ],
+      "shared",
+      "Denji sonha com pão e geleia, uma namorada e um teto que não deixe entrar a chuva. Depois de unir seu coração ao de Pochita, um pequeno demônio de motosserra, ele descobre quanta gente está disposta a pagar por um pedaço seu.",
+      "shared",
+      [
+        "Ação",
+        "Existencial",
+        "Fantasia",
+        "Grotesco"
+      ],
+      null,
+      "Chainsaw Man",
+      24
+    ],
+    [
+      "cd0957c4a210c76cf",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "aecad7203d0d62864"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      null,
+      "Intrínseca",
+      null,
+      [
+        "t80df3751c92a4c30",
+        "tc8fa9186719c65d5",
+        "t7c124abe6b8888fb",
+        "tb03903fb83267642"
+      ],
+      "shared",
+      "Mistérios de horror e investigação que começam com plantas arquitetônicas aparentemente comuns e revelam detalhes perturbadores.",
+      null,
+      [
+        "Mistério",
+        "Suspense",
+        "Terror"
+      ],
+      null,
+      "Casas Estranhas",
+      null
+    ],
+    [
+      "cd379ec8b8b4c7e50",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "afe355bd8be4dd314"
+        },
+        {
+          "id": "aaab0c61042885075"
+        }
+      ],
+      null,
+      "Graphic novel",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "DarkSide Books",
+      null,
+      [
+        "t12664dfedadbb201",
+        "t4fb067a17844232b",
+        "tab9853982d270064",
+        "t2bbaa583a45e47a8"
+      ],
+      "shared",
+      "Um grupo de crianças vampiras sobrevive em uma cidade abandonada até que o contato com outra vida altera sua existência.",
+      null,
+      [
+        "Drama",
+        "Terror"
+      ],
+      null,
+      "Little Monsters",
+      2
+    ],
+    [
+      "cd390aae1cb31f107",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "a3e625d4e755a2327"
+        }
+      ],
+      null,
+      "Livro",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Aleph",
+      "2016-08-19",
+      [
+        "t3bb3af78adfe28b7",
+        "tb8ee349937e5c0b7",
+        "teb4d75c3484ba890",
+        "tf3c8766f9ff39c6e",
+        "t272e2cccfc3f553c"
+      ],
+      "shared",
+      "Três romances cyberpunk ambientados numa sociedade dominada por corporações, redes virtuais e inteligências artificiais autônomas.",
+      "shared",
+      [
+        "Distopia",
+        "Sci-Fi",
+        "Suspense"
+      ],
+      null,
+      "Trilogia do Sprawl",
+      null
+    ],
+    [
+      "cde2254c2d27575ea",
+      null,
+      3,
+      "serial",
+      [
+        {
+          "id": "a2a3ab601d58a1e12"
+        }
+      ],
+      3,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ongoing",
+      "Baú Editora",
+      "2027",
+      [
+        "t3deec4c0d8ee9934",
+        "t9457129b2e360267",
+        "tec6db51391307e09",
+        "t220ed89a9fd9b076",
+        "t23c75367eb04c95f"
+      ],
+      "shared",
+      "Fuuta Okeya consegue enxergar espíritos e descobre que sua relação com a recém-chegada Kouko Ishigami atravessa várias encarnações. Ao explorar memórias de outras vidas, precisa compreender a origem desse conflito e o peso de escolhas que ultrapassam uma única existência. A edição brasileira reúne os seis volumes japoneses em três tomos 2 em 1.",
+      "shared",
+      [
+        "Drama",
+        "Existencial",
+        "Fantasia",
+        "Mistério"
+      ],
+      0,
+      "Spirit Circle",
+      null
+    ],
+    [
+      "ce0a43e26878757ad",
+      [
+        "Killing Stalking",
+        "킬링 스토킹"
+      ],
+      null,
+      "serial",
+      [
+        {
+          "id": "af040494aef250288"
+        }
+      ],
+      null,
+      "Webtoon",
+      "en",
+      null,
+      "me",
+      "ended",
+      "Seven Seas Entertainment",
+      "2022-07-19",
+      [
+        "t04f1492799ea8a05",
+        "t1192d896ad7ce6a9",
+        "t11be3d669f99da57",
+        "t1384bfd75399eb23",
+        "t2024dd2d0d35b796",
+        "t362a04bf71c7e053",
+        "t67e5278b8d3575c9",
+        "t734464b547587e99",
+        "t82f4d22346f7fb38",
+        "t9801c4e7695cc992",
+        "tab9853982d270064"
+      ],
+      "shared",
+      "O webtoon sul-coreano de horror psicológico acompanha Yoon Bum, cuja obsessão por Oh Sangwoo o conduz a uma relação de cativeiro e abuso. Publicado originalmente online entre 2016 e 2019, é reunido nesta edição física inglesa em oito volumes coloridos.",
+      "shared",
+      [
+        "Drama",
+        "Suspense",
+        "Terror"
+      ],
+      null,
+      "Killing Stalking Deluxe",
+      8
+    ],
+    [
+      "ce2f22b775bcb7548",
+      null,
+      null,
+      null,
+      [
+        {
+          "id": "a491f2216b81b1db0"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "Pipoca & Nanquim",
+      "2021-07-23",
+      [
+        "t1ae3fefc31619cb2",
+        "t53e78dcb53625c73",
+        "t220ed89a9fd9b076",
+        "t34e2482f5daaf210"
+      ],
+      "shared",
+      "Em Nagasaki do século XIX, Miyo começa a trabalhar em um comércio de objetos vindos do exterior, descobrindo novas possibilidades de vida e as mudanças culturais do Japão da era Meiji.",
+      null,
+      [
+        "Cotidiano",
+        "Drama",
+        "Fantasia",
+        "Histórico"
+      ],
+      null,
+      "A Lanterna de Nix",
+      3
+    ],
+    [
+      "ce7806b16b7e73499",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Jogo",
+      null,
+      null,
+      "me",
+      "ended",
+      null,
+      null,
+      [
+        "t7734c08ba51ed06b",
+        "tbb2154274a92d55e",
+        "tf8fa839c55a67615",
+        "t82c098381b83ad4f",
+        "t04a1b1f8ae28c293",
+        "tf4e92b5648e1230b",
+        "t545eaa2c641df053",
+        "t6935b2af6b268f14",
+        "t2da8092aa52699ec"
+      ],
+      "shared",
+      "Trilogia de RPGs de ficção científica que acompanha o comandante Shepard em sua luta contra uma ameaça ancestral capaz de extinguir as civilizações da galáxia. A saga explora identidade, inteligência artificial, cooperação entre espécies e as consequências de escolhas morais.",
+      null,
+      [
+        "Ação",
+        "Aventura",
+        "Drama",
+        "Sci-Fi"
+      ],
+      null,
+      "Mass Effect Trilogy",
+      3
+    ],
+    [
+      "ced1900baf8866362",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "ja",
+      "ja",
+      "me",
+      null,
+      null,
+      null,
+      [
+        "t04519af4a05c5d4d",
+        "t4073898f79e8d0d6",
+        "t315b596e46a4b81f",
+        "tbb2154274a92d55e"
+      ],
+      "shared",
+      "Guts vive de vender sua espada até perder um duelo para Griffith. No Bando do Falcão, encontra um lugar entre os mercenários e começa a se perguntar quanto de sua vida está disposto a entregar ao sonho de outro homem.",
+      null,
+      [
+        "Ação",
+        "Drama",
+        "Fantasia"
+      ],
+      null,
+      "Berserk: Golden Age Arc",
+      3
+    ],
+    [
+      "ced3cb7fb98580e7e",
+      null,
+      null,
+      "serial",
+      [
+        {
+          "id": "aaa65fbaff05c049c"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "JBC",
+      "2019-07-13",
+      [
+        "t4257225af35150d2",
+        "t55e534db308b5a83",
+        "t7d9640c7827744e7",
+        "tc5cd31e830920160",
+        "tc10774e2053aa0df",
+        "t323c905e1617d342",
+        "t1b0a978331183765",
+        "t711b6dc0a4b8b0aa",
+        "t355f37d9447571bd",
+        "t2bbaa583a45e47a8",
+        "ta1d6917ab24132cb",
+        "t53eaf543f2f31621"
+      ],
+      "shared",
+      "Num mundo tomado pelo gelo e pela fome, um jovem com poder regenerativo é condenado a arder sem morrer. Sua busca por vingança se transforma em uma reflexão sobre identidade, crença, violência e o sentido de existir.",
+      "shared",
+      [
+        "Ação",
+        "Distopia",
+        "Existencial",
+        "Grotesco"
+      ],
+      null,
+      "Fire Punch",
+      8
+    ],
+    [
+      "cf070b627bba4df33",
+      null,
+      null,
+      "independent",
+      [
+        {
+          "id": "a08ceddee6f29ab53"
+        },
+        {
+          "id": "a7bb00ad85cdec204"
+        },
+        {
+          "id": "ac3351221be3ba17d"
+        }
+      ],
+      null,
+      "Mangá",
+      "pt",
+      null,
+      "me",
+      "ended",
+      "DarkSide Books",
+      null,
+      [],
+      "individual",
+      "Duas antologias de horror de Junji Ito reunidas no box da DarkSide, explorando fenômenos perturbadores e o insólito.",
+      null,
+      [
+        "Terror"
+      ],
+      null,
+      "Junji Ito: Fragmentos e Mimi",
+      2
+    ],
+    [
+      "cfaca3181da6b72f5",
+      null,
+      null,
+      "serial",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "me",
+      "ended",
+      null,
+      null,
+      [
+        "t04a1b1f8ae28c293",
+        "tf4e92b5648e1230b"
+      ],
+      "shared",
+      "Série de RPGs de fantasia sombria ambientada em Thedas, um continente marcado por conflitos religiosos, disputas políticas e ameaças sobrenaturais. Explora escolhas morais, relações entre personagens e as consequências do exercício do poder.",
+      null,
+      [
+        "Ação",
+        "Aventura",
+        "Fantasia"
+      ],
+      null,
+      "Dragon Age Series",
+      4
+    ]
+  ]
+}

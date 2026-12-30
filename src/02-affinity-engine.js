@@ -263,6 +263,7 @@ function themeUI302(modal){
  .themeUI302.ph-util618 button.themeOption302{color:var(--theme-ink)!important;border-color:color-mix(in srgb,var(--theme-ink) 26%,var(--background-modifier-border))!important;background:transparent!important}
  .themeUI302.ph-util618 button.themeOption302[aria-pressed="true"]{color:var(--theme-ink)!important;border-color:var(--theme-ink)!important;background:color-mix(in srgb,var(--theme-ink) 15%,transparent)!important}
  .themeUI302.ph-util618 button.themeOption302:is(:hover,:focus-visible){border-color:var(--theme-ink)!important;background:color-mix(in srgb,var(--theme-ink) 9%,transparent)!important}
+ .themeUI302.ph-util618 button.themeOption302:enabled:is(:hover,:focus-visible) small{color:inherit}
  .themeUI302 .themeOption302 small{font-variant-numeric:tabular-nums;font-size:10px;color:var(--text-muted);white-space:nowrap}
  .themeUI302 .themeHead302{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--text-muted)}
  .themeUI302 .themeTitle302{font-size:12px;color:var(--text-normal);font-weight:500}
@@ -1590,7 +1591,8 @@ function affinityStyles400(){}
 const affinitySigned401=(v,d=2)=>Math.abs(v)<.5*10**-d?(0).toFixed(d):(v>0?'+':'')+v.toFixed(d)
 const affinityInk401=v=>v>0?'#83bbae':v<0?'#d9849b':'var(--text-muted)'
 function affinitySwitch401(host,values,selected,onChange,label){
- const row=host.createDiv({cls:'affinitySwitch401',attr:{role:'group','aria-label':label}})
+ const row=host.createDiv({cls:'affinitySwitch401',attr:{role:'group'}})
+ quiet657(row,label)
  for(const [id,name] of values){const b=button(row,name,()=>onChange(id),id===selected);b.setAttribute('aria-pressed',String(id===selected))}
  return row
 }
@@ -1694,8 +1696,10 @@ function icon1001(el,name){
 function action1001(el,name,icon,fn,cls=''){
  const b=button(el,'',fn)
  b.addClass('a1001');if(cls)b.addClass(cls)
- b.setAttribute('aria-label',name);b.title=name
  icon1001(b,icon)
+ // O Obsidian já exibe aria-label como dica. Com legenda, preserve apenas o nome acessível.
+ if(cls)quiet657(b,name)
+ else b.setAttribute('aria-label',name)
  return b
 }
 function dashboard610(host,d,learning,preferences,reports,owner,controls,history,heading){
@@ -1705,6 +1709,13 @@ function dashboard610(host,d,learning,preferences,reports,owner,controls,history
  const percent=v=>Number.isFinite(v)?fmt(v*100,0)+'%':'—'
  const count=n=>Number(n||0).toLocaleString('pt-BR')
  const label=(el,text,cls='')=>el.createEl('span',{cls,text})
+ const clipped=(el,text,cls)=>{
+  const node=label(el,text,cls)
+  node.onmouseenter=()=>{
+   if(node.scrollWidth>node.clientWidth+1||node.scrollHeight>node.clientHeight+1)node.title=text
+   else node.removeAttribute('title')
+  }
+ }
  const divider=(el,text)=>label(el,text,'divider1001')
  const nothing=(el,name='Sem dados')=>{const empty=el.createDiv({cls:'empty1001'});icon1001(empty,'moon');label(empty,name)}
  const title=(el,name,icon,back)=>{
@@ -1714,7 +1725,8 @@ function dashboard610(host,d,learning,preferences,reports,owner,controls,history
   return row
  }
  function choices(el,name,items,selected,change,style=''){
-  const wrap=el.createDiv({cls:'choice1003'+(style?' '+style:''),attr:{role:'group','aria-label':name}})
+  const wrap=el.createDiv({cls:'choice1003'+(style?' '+style:''),attr:{role:'group'}})
+  quiet657(wrap,name)
   const buttons=[]
   const mark=key=>{for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(id===key))}
   for(const [key,text,icon,short] of items){
@@ -1794,14 +1806,13 @@ function dashboard610(host,d,learning,preferences,reports,owner,controls,history
   label(block,caption,'caption1001')
   const figure=label(block,data.n?fmt(data.mae)+' ★':'—','figure1001')
   if(details&&data.n)figure.prepend(label(block,'Erro','prefix1001'))
-  figure.title='Erro médio'
+  if(!details)figure.title='Erro médio'
   label(block,count(data.n)+(data.n===1?' avaliação':' avaliações'),'fine1001')
   if(data.n){
    const hit=data.confidence?Object.values(data.confidence).reduce((s,c)=>s+c.hit,0)/data.n:data.within
    if(Number.isFinite(hit)){
     const ring=card.createDiv({cls:'ring1001'})
     ring.style.setProperty('--hit',String(Math.round(hit*360))+'deg')
-    ring.title='Até meia estrela de erro'
     const value=label(ring,percent(hit))
     label(value,'±0,5','tol1001')
    }
@@ -1877,7 +1888,9 @@ function dashboard610(host,d,learning,preferences,reports,owner,controls,history
   const head=title(view,name,tags?'tags':'heart',home)
   if(tags&&(learning.tags815||group()))action1001(head,'Com e sem tags','chart-no-axes-combined',tagTests)
   const line=view.createDiv({cls:'line1001'}),key=tags?'Buscar Tag ou Sinônimo':'Buscar tema'
-  const input=line.createEl('input',{type:'search',attr:{placeholder:key,'aria-label':key}})
+  const input=line.createEl('input',{type:'search',attr:{placeholder:key}})
+  const hint=line.createEl('label',{text:key})
+  hint.hidden=true;hint.htmlFor=input.id='ph-search1004-'+(++labelId657)
   const tally=label(line,'','badge1001')
   const grid=view.createDiv()
   const paint=()=>{
@@ -1893,7 +1906,7 @@ function dashboard610(host,d,learning,preferences,reports,owner,controls,history
      const mark=icon1001(name,tags?r.supported?'badge-check':'tag':r.sign<0?'heart-off':r.sign?'heart':'diamond')
      const flag=tags?r.supported?'Com evidência':'Sem evidência':r.sign<0?'Evitado':r.sign?'Favorito':'Tema'
      mark.title=flag
-     label(name,r.name).title=r.name
+     clipped(name,r.name)
      const bar=line.createDiv({cls:'track1001'})
      bar.createDiv().style.width=Math.min(100,(r.mean||0)*20)+'%'
      label(line,count(r.n)+'×','samples1001').title='Amostras'
@@ -1956,7 +1969,7 @@ function dashboard610(host,d,learning,preferences,reports,owner,controls,history
      for(const title of ['Obra','Nota','Previsão','Diferença'])label(head,title)
      for(const [name,actual,predicted] of part){
       const line=rowEl(e,'miss1003')
-      label(line,name,'work1003').title=name
+      clipped(line,name,'work1003')
       label(line,fmt(actual));label(line,fmt(predicted))
       label(line,(sign>0?'+':'')+fmt(predicted-actual),'diff1003 '+(sign>0?'up1003':'down1003'))
      }
@@ -2740,8 +2753,8 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
  const section=(parent,name)=>{const box=parent.createDiv({cls:'statCard31'});if(name)box.createEl('h4',{text:present(name)});return box}
  const empty=(parent,text='Sem dados suficientes.')=>parent.createEl('small',{cls:'statEmpty31',text})
  const number=(target,label,value,color,list,iconName)=>{
-  const box=target.createEl(list?'button':'div',{cls:'statNumber31'});if(list){box.type='button';box.onclick=()=>drill(label,list)}
-  if(iconName)icon(box,iconName,color);const v=box.createEl('strong',{text:typeof value==='number'?fmt(value):value});v.style.setProperty('color',color==='#b58af9'?'var(--text-normal)':color,'important');v.style.setProperty('-webkit-text-fill-color','currentColor','important')
+  const box=target.createEl(list?'button':'div',{cls:'statNumber31'});if(list){box.style.setProperty('--ph-ink',color||'#b58af9');box.type='button';box.onclick=()=>drill(label,list)}
+  if(iconName)icon(box,iconName,color);const v=box.createEl('strong',{text:typeof value==='number'?fmt(value):value});v.style.setProperty('color',color==='#b58af9'?'var(--text-normal)':color,list?'':'important');v.style.setProperty('-webkit-text-fill-color','currentColor','important')
   box.createEl('small',{text:present(label)});return box
  }
  const barChart=(parent,list,{maximum,formatted=fmt}={})=>{
@@ -2749,11 +2762,11 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
   const line=parent.createDiv({cls:'statBars31'}),max=maximum||Math.max(1,...list.map(r=>r.value))
   for(const r of list){
    const el=line.createEl(r.rows?'button':'div',{cls:'statBar31'})
-   if(r.rows){el.type='button';el.onclick=()=>drill(r.name,r.rows)}
+   if(r.rows){el.style.setProperty('--ph-ink',r.color||'#b58af9');el.type='button';el.onclick=()=>drill(r.name,r.rows)}
    const label=el.createEl('span',{text:r.name,cls:'statLabel31'});label.style.color=r.color||'var(--text-normal)'
    const track=el.createDiv({cls:'statTrack31'}),fill=track.createDiv();fill.style.width=Math.min(100,100*r.value/max)+'%';fill.style.background=r.color||'#b58af9'
    el.createEl('strong',{text:formatted(r.value)})
-   if(r.rows)el.setAttribute('aria-label',r.name+' · '+formatted(r.value)+' · Ver fichas')
+   if(r.rows)quiet657(el,r.name+' · '+formatted(r.value)+' · Ver fichas')
   }
  }
  const averages=(parent,kind,list)=>{
@@ -2772,7 +2785,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
   const total=list.reduce((s,r)=>s+r.value,0),band=parent.createDiv({cls:'statBand31'}),legend=parent.createDiv({cls:'statLegend31'})
   for(const r of list){
    const seg=band.createEl('button');seg.type='button';seg.style.flex=String(r.value);seg.style.setProperty('background',r.color,'important')
-   seg.setAttribute('aria-label',r.name+' · '+r.value+' de '+total);seg.title=seg.getAttribute('aria-label');seg.onclick=()=>drill(r.name,r.rows)
+   seg.setAttribute('aria-label',r.name+' · '+r.value+' de '+total);seg.onclick=()=>drill(r.name,r.rows)
    const b=legend.createEl('button');b.type='button';b.style.setProperty('--swatch31',r.color);b.createEl('span',{cls:'statSwatch31'});b.createEl('span',{text:r.name});b.createEl('strong',{text:fmt(r.value)});b.onclick=()=>drill(r.name,r.rows)
   }
  }
@@ -2807,7 +2820,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
    if(!n)continue
    const c=calendarTone31(activity);for(const k of c.dominant)used.add(k);if(!c.dominant.length)used.add('Só cadastros')
    e.style.setProperty('background',c.color,'important');e.type='button';const label=stamp(key)+' · '+n+(n===1?' registro':' registros')+' · '+c.summary
-   e.title=label;e.setAttribute('aria-label',label)
+   e.setAttribute('aria-label',label)
    e.onclick=()=>drill(label,[...new Map(activity.map(a=>[a.x.f.path,a.x])).values()],{hasCount:true,color:c.dominant.length===1?oracleTypes206[c.dominant[0]]?.[1]:undefined})
   }
   for(const name of used){

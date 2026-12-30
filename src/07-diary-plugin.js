@@ -1160,7 +1160,7 @@ root.createEl('style',{text:`
 .ph-home .ph-nav>.ph-cog[aria-labelledby]{flex:0 0 30px}
 .ph-form .ph-foot button:is(.p11-reset,[aria-pressed])[aria-labelledby]{width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;min-width:24px!important;max-width:24px!important;flex:0 0 24px!important;padding:0!important;display:grid;place-items:center;aspect-ratio:1;margin:0}
 .ph-form .ph-foot button.p11-reset[aria-labelledby]{border:1px solid #494747!important;color:#b9b6b2!important}
-.ph-form .ph-foot button.p11-reset[aria-labelledby]:hover{border-color:#b89adf!important}
+.ph-form .ph-foot button.p11-reset[aria-labelledby]:enabled:is(:hover,:focus-visible){color:#b89adf!important;border-color:currentColor!important}
 .ph-form :is(.ph-foot,.episodeEdit320) button.p9-trash[aria-labelledby]{border:1px solid #c97775!important;color:#ea8985!important;padding:0!important;width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;flex:none!important;display:grid!important;place-items:center;box-shadow:none!important}
 .ph-form .ph-foot button.p9-trash[aria-labelledby]{order:-1;margin-right:auto!important}
 .ph-home .corner161{position:relative;display:flex;min-width:0;isolation:isolate}
@@ -2203,7 +2203,6 @@ const posters1517=(results,inCollection=false,anime=false)=>{
  if(isGame&&m.platinum){
  value.addClass('platinum920')
  value.title='Platina · '+pct+'%'
- value.setAttribute('aria-label',value.title)
  const trophy=value.createEl('span')
  trophy.setAttribute('aria-hidden','true')
  setIcon(trophy,'trophy')
@@ -2837,6 +2836,7 @@ if(tab==='Estatísticas'){
  .ph-home .stats31 .statFilters31>button:not(.ph-action){flex:0 1 auto;min-width:0}
  .ph-home .stats31 .statSwitch31{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0!important}
  .ph-home .stats31 .statOwners31{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ph-home.ph-home .stats31 :is(.statTabs31,.statSwitch31,.statPeriods314,.favoriteOwners314)>button:enabled:not(.ph-selected):is(:hover,:focus-visible){color:var(--ph-hover,#b58af9)!important;-webkit-text-fill-color:currentColor!important}
  .ph-home .stats31 .statPeriods314{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0;width:100%}
  .ph-home .stats31 :is(.statTabs31,.statSwitch31,.statPeriods314,.favoriteOwners314)>button{width:100%;min-width:0;min-height:27px;height:auto;white-space:normal!important;font-size:11px;line-height:1.2;padding:4px 5px}
  .ph-home.ph-home.ph-home .stats31 .statControls313 .statFilters31.filterWide313{display:flex!important;flex-wrap:wrap;justify-content:stretch;align-items:stretch;gap:5px;margin:0!important}
@@ -2852,7 +2852,10 @@ if(tab==='Estatísticas'){
  .ph-home .stats31 .statNumber31>small{grid-column:1/-1;white-space:normal;line-height:1.25;font-size:11px;color:var(--text-muted)}
  .ph-home .stats31 .statNumber31:not(:has(.ph-icon))>strong{grid-column:1/-1}
  .ph-home .stats31 .statNumber31 .ph-icon svg{width:15px;height:15px}
- .ph-home .stats31 button.statNumber31:hover{border-color:var(--text-muted)!important}
+ .ph-home .stats31 .statLegend31 button{--ph-ink:var(--swatch31)}
+ .ph-home .stats31 .statHistogram31 button{--ph-ink:#e1b767}
+ .ph-home.ph-home .stats31 :is(button.statNumber31,button.statBar31,.statLegend31 button,.statHistogram31 button):enabled:is(:hover,:focus-visible){color:var(--ph-ink,#b58af9)!important}
+ .ph-home.ph-home .stats31 :is(button.statNumber31,button.statBar31,.statLegend31 button,.statHistogram31 button):enabled:is(:hover,:focus-visible)>:is(strong,small,span){color:inherit!important;-webkit-text-fill-color:currentColor!important}
  .ph-home .stats31 .statGrid31{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
  .ph-home .stats31 .statCard31{display:grid;min-width:0;gap:12px;padding:15px 16px;border:1px solid var(--background-modifier-border);background:var(--background-primary);border-radius:6px}
  .ph-home .stats31 .statCard31>h4{font-size:14px;margin:0;color:var(--text-normal);font-weight:600;line-height:1.35}

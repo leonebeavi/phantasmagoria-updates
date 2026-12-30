@@ -1,4 +1,4 @@
-const VERSION140='10.0.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.0.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -3879,7 +3879,7 @@ function intake150(core,batch=false,other,pick155=null,query155='',rapid=false,s
  cards22.set(hit,card)
  if(grid.children[index]!==card)grid.insertBefore(card,grid.children[index]||null)
  card.style.cssText='border:1px solid var(--line);border-radius:7px;padding:10px;text-align:center;cursor:pointer;overflow-wrap:anywhere'
- card.onmouseenter=()=>card.style.borderColor='var(--mint)';card.onmouseleave=()=>card.style.borderColor=''
+ card.addClass('result1004')
  const key22=JSON.stringify([m.url,m.alt])
  if(card.dataset.cover22!==key22){
   card.empty();card.dataset.cover22=key22
@@ -3888,7 +3888,7 @@ function intake150(core,batch=false,other,pick155=null,query155='',rapid=false,s
  }
  const details22=card.lastElementChild
  details22.empty()
- el(details22,'strong',m.title,'font-size:14px;color:var(--ink)')
+ el(details22,'strong',m.title,'font-size:14px;color:var(--result-title,var(--ink))')
  if(hit.original)small(details22,hit.original)
  small(details22,m.author,'var(--mint)');small(details22,[m.format==='Outro'?screenLabel21({...m,format:hit.format||type150(hit)||(hit.isbn?'Livro':'Outro')}):screenLabel21(m),m.publisher,m.release].filter(Boolean).join(' · '))
  if(m.isbn)small(details22,m.isbn,'#b492e6')

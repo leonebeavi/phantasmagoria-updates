@@ -144,6 +144,16 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
   const host=p.locator('main .sync800'),nav=p.locator('.ph-nav'),mark=nav.locator('.ph-cog > .syncDot834'),review=p.locator('.review800')
   const pick=(where,name)=>where.getByRole('button',{name,exact:typeof name==='string'})
   const act=x=>touch?x.tap():x.click()
+  if(!touch){
+   const tab=pick(nav,'Estante')
+   const color=()=>tab.evaluate(b=>getComputedStyle(b).color)
+   const idle=await color()
+   await tab.hover()
+   await tab.evaluate(b=>Promise.all(b.getAnimations().filter(a=>a.transitionProperty).map(a=>a.finished)))
+   assert.notEqual(await color(),idle,'A aba deve realçar o texto')
+   assert.equal(await color(),'rgb(113, 187, 168)','Cor menta da navegação')
+   await p.mouse.move(0,0)
+  }
   const paint=v=>p.evaluate(v=>fixture.paint(v),v)
   const shot=async name=>{if(process.env.PH_SHOTS)await p.screenshot({path:process.env.PH_SHOTS+'/'+width+'-'+name+'.png'})}
   const modal=p.locator('.modal').last()
@@ -223,7 +233,7 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
   await paint({busy:false,error:'Acesso recusado. Confira o token.'})
   assert.equal(await mark.evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(237, 98, 93)')
   await act(pick(host,'Diagnóstico'))
-  assert(await review.isVisible())
+  await review.waitFor({state:'visible',timeout:5000})
   assert(await review.locator('.warning800').first().isVisible())
   assert((await review.innerText()).includes('Acesso recusado'))
   await paint({canUndo:true,undoLabels:['Vínculo · Obra de teste','Vínculo · Autoria de teste']})

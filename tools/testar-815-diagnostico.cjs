@@ -136,6 +136,10 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
   const back=()=>click('Voltar')
   const clean=async()=>{
    await fits()
+   assert.deepEqual(await lab.evaluate(el=>[...el.querySelectorAll('button.a1001')].filter(b=>{
+    const tips=Number(b.hasAttribute('title'))+Number(b.hasAttribute('aria-label'))
+    return tips!==(b.innerText.trim()?0:1)||b.closest('[role=group][aria-label]')||b.querySelector('[title],[aria-label]')
+   }).map(b=>b.className)),[],'Uma dica só nos ícones sem legenda')
    assert.equal(await lab.locator('select').count(),0,'Nenhum seletor nativo no diagnóstico')
    assert.equal(await modal.evaluate(el=>{
     const r=el.getBoundingClientRect()
@@ -176,6 +180,23 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    await click('Detalhes da validação')
    await clean()
    await selected('Método','Cronológico')
+   if(!touch){
+    const method=bar('Método').getByRole('button',{name:'Por amostras'})
+    const ink=async()=>method.evaluate(b=>{
+     const icon=b.querySelector('svg'),caption=b.querySelector('span:not(.icon1001,[hidden])')
+     const center=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2}
+     return [getComputedStyle(icon).stroke,getComputedStyle(caption).color,Math.abs(center(icon)-center(caption))]
+    })
+    await p.mouse.move(0,0)
+    const [idle]=await ink()
+    await method.hover()
+    await method.evaluate(b=>Promise.all(b.getAnimations({subtree:true}).filter(a=>a.transitionProperty).map(a=>a.finished)))
+    const [stroke,label,offset]=await ink()
+    assert.notEqual(stroke,idle,'Realce do método')
+    assert.equal(stroke,label,'Ícone e legenda na mesma cor')
+    assert.ok(offset<=1,'Ícone e legenda centralizados')
+    await p.mouse.move(0,0)
+   }
    await recortes(true)
    await choose('Recorte','Faixa')
    await setMethod('Por amostras')

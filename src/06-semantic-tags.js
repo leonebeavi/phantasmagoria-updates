@@ -49,8 +49,8 @@ const uiCSS810=`
 @media(hover:hover){
  .ph-home.ph-home .tagGrid811 button.tagCard811:hover,.semanticUI810 .index810 button.word810:hover,.ph-home.ph-home .tagBar811 button.pd-control:hover{
   color:var(--lilac810)!important;border-color:#9977c8!important;background:#b58af912!important}
- .ph-home.ph-home .tagGrid811 .tagCard811:hover small{color:inherit!important}
 }
+.ph-home.ph-home .tagGrid811 button.tagCard811:is(:hover,:focus-visible,:active) small,.semanticUI810 .index810 button.word810:is(:hover,:focus-visible,:active) small{color:inherit!important}
 @container(max-width:510px){
  .ph-home.ph-home .ph-tiles.tagGrid811,.semanticUI810 .index810{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .tagLibrary811 .tagBar811{display:grid;grid-template-columns:1fr 1fr auto}
@@ -82,10 +82,10 @@ const uiCSS810=`
  text-align:center!important;text-wrap:balance;white-space:normal!important;overflow-wrap:anywhere;
  color:var(--ink812)!important;transform:translate(-50%,-50%) rotate(var(--rotation812,0deg))!important}
 .ph-home.ph-home .stats31 .tagCloud812 button:is(.cloudList812,.cloudWord812):is(:active,:focus-visible){
- background:var(--background-modifier-hover)!important;color:var(--text-normal)!important;outline:1px solid var(--ink812,#b58af9)!important}
+ background:var(--background-modifier-hover)!important;color:var(--ink812,#b58af9)!important;outline:1px solid var(--ink812,#b58af9)!important}
 @media(hover:hover){
  .ph-home.ph-home .stats31 .tagCloud812 button:is(.cloudList812,.cloudWord812):hover{
-  color:var(--text-normal)!important;background:var(--background-modifier-hover)!important}}
+  color:var(--ink812,#b58af9)!important;background:var(--background-modifier-hover)!important}}
 @media(prefers-reduced-motion:reduce){.ph-home .stats31 .tagCloud812 button{transition:none!important}}
 .modal.cloudRanking812 .semanticUI810 .index810{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:max-content;max-height:58dvh;padding:1px 5px 2px 1px}
 .modal.cloudRanking812 .index810 small:only-child{grid-column:1/-1}
@@ -107,13 +107,14 @@ const uiCSS810=`
 .modal .semanticUI810 .relation810 .flow810 label:first-child{flex-grow:.5}
 .modal .semanticUI810 .flow810 .ph-selected{--tone618:#71bba8}
 .modal .semanticUI810 .segments811{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.modal .semanticUI810 .segments811 button[aria-pressed=true]{border-color:var(--mint810)!important;background:#71bba811!important;color:var(--mint810)!important}
+.modal .semanticUI810 .segments811 button:is([aria-pressed=true],:enabled:hover,:focus-visible){border-color:var(--mint810)!important;background:#71bba811!important;color:var(--mint810)!important}
 .modal .semanticUI810 :is(input,textarea,select):not([type=checkbox]){font-size:13px!important;box-shadow:none!important}
 .modal .semanticUI810 :is(input,textarea,select):not([type=checkbox]):focus{outline:none!important;border-color:var(--mint810)!important}
 .modal .semanticUI810 .proposal811{display:grid;grid-auto-rows:max-content;gap:5px;max-height:min(44dvh,440px);overflow:auto;overscroll-behavior:contain}
 .modal .semanticUI810 .proposal811>label,.modal .semanticUI810 .proposal811>div,.modal .semanticUI810 .undoList811>div{border:1px solid var(--background-modifier-border);border-radius:6px;padding:8px 10px}
 .modal .semanticUI810 .proposal811>label{cursor:pointer}
 .modal .semanticUI810 .proposal811>label:has(:checked){border-color:#71bba865;background:#71bba808}
+.modal .semanticUI810 .proposal811>label:is(:hover,:focus-within) strong{color:#b58af9!important}
 .modal .semanticUI810 .proposal811>label:is(:hover,:focus-within){border-color:#b58af9;background:#b58af910}
 .modal .semanticUI810 .proposal811 strong{font-size:13px;font-weight:550}
 .modal .semanticUI810 .undoList811{display:grid;grid-auto-rows:max-content;gap:5px}

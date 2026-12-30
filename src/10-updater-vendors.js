@@ -1,4 +1,4 @@
-const VERSION140='9.8.11',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.12',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -974,8 +974,13 @@ function reconcile987(core,queue,candidates,now){
 // A fila não descobre entidades por nome nem usa credenciais. A busca de
 // série permanece restrita ao ID do TVmaze e a autoria ao QID confirmado.
 async function lookup987(job,active){
- if(job.kind==='metadata')return lookup988(job,active)
  const m=job.m
+ if(!active()||!m)return job.kind==='metadata'?{fields:{}}:{id:'',changes:[]}
+ if(job.kind==='metadata'){
+  if(job.source?.property==='tv'&&(!Number.isSafeInteger(job.source.value)||job.source.value<=0||
+     job.source.value!==+m.tv174||!series(m.format)))return {fields:{}}
+  return lookup988(job,active)
+ }
  if(job.kind==='steam'){
   const id=steamId202(m.steamAppId)
   if(!id||!pc202(m)||m.format!=='Jogo'||m.isbn||!active())return {id:'',changes:[]}
@@ -984,6 +989,9 @@ async function lookup987(job,active){
   return compare550(m,remote)
  }
  if(job.kind==='tv'){
+  // Uma alteração depois de montar a fila não deve iniciar uma busca por título ou ISBN.
+  if(!['Série','Minissérie'].includes(m.format)||m.isbn||!Number.isSafeInteger(+m.tv174)||+m.tv174<=0)
+   return {id:'',changes:[]}
   const remote=await lookup550(m,active)
   if(!remote||remote.url!=='https://www.tvmaze.com/shows/'+Number(m.tv174))return {id:'',changes:[]}
   return compare550(m,remote)

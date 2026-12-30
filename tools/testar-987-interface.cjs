@@ -31,7 +31,7 @@ Object.assign(window.fixture,{
  tick:()=>cycle987(d),
  async interrupt(){
   const before=hits987.length
-  await lookup987({m:docs.get('Obras/tv987.md').m,kind:'tv'},()=>false)
+  await lookup987({m:docs.get('Obras/tv987.md').m,kind:'tv'},()=>hits987.length===before)
   return hits987.slice(before)
  },
  state:()=>({q:queueRead987(d),hits:hits987,tv:Object.values(d.settings.dates550||{}).find(x=>x.evidence987),author:d.settings.life540?.Q123456,untouched:initial987===JSON.stringify([...docs])}),

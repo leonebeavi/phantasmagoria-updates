@@ -1,10 +1,12 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.11 · 30/12/2026**
+**Ciclo 9.8.12 · 30/12/2026**
 
-**Situação** · A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
+**Situação** · 41 dos 46 itens das cinco ondas estão concluídos. A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
 
-**Próximas verificações** · [Conferência no Obsidian](VALIDACAO-9811.md) para medir abertura, testar toque e teclado, conferir retratos e validar TMDB e IGDB após reabrir. O campo compartilhado de abandono continua condicionado à compatibilidade dos dispositivos. Use a [revisão de fontes](fontes/limites-consultas.md) antes de integrar outros serviços.
+**Verificação local na 9.8.12** · O Diagnóstico registra tempos de abertura na sessão. Em Testar Funções há testes de tela, acesso ao TMDB e IGDB e cópia de um resumo local. A medição de [temporadas e organizações](fontes/limites-consultas.md#amostra-de-temporadas-e-organizações) encontrou 14 datas exatas, uma parcial e uma divergente entre 16 campos.
+
+**Próximas verificações** · [Conferência no Obsidian](VALIDACAO-9812.md) para medir abertura, testar toque e teclado, conferir retratos e validar TMDB e IGDB após reabrir. O campo compartilhado de abandono continua condicionado à compatibilidade dos dispositivos. Use a [revisão de fontes](fontes/limites-consultas.md) antes de integrar outros serviços.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -121,7 +123,7 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 - [x] Conferir filme, série ou minissérie, título original, origem, idioma e estreia brasileira no cinema. Recusar buscas de episódios e temporadas na nova fonte. Para jogos, filtrar edição, plataforma e datas conforme a evidência.
 - [x] Reaproveitar respostas públicas elegíveis em memória por até cinco minutos, com limites de tamanho, validade e pausas. Nenhuma solicitação autenticada usa esse mecanismo.
 - [x] Conferir o comportamento com respostas sintéticas e navegação por toque em Chromium. A amostra pública está descrita no guia de fontes. Os testes com credenciais simuladas não demonstram a precisão das APIs reais.
-- [ ] Verificar as consultas autenticadas no aparelho com acesso próprio e medir, por mídia, acertos, lacunas resolvidas e erros. A consulta pública de teste da edição brasileira ficou inconclusiva.
+- [ ] Verificar as consultas autenticadas no aparelho com acesso próprio e medir, por mídia, acertos, lacunas resolvidas e erros. Na [amostra pública de 1984](fontes/README.md), BrasilAPI e Open Library coincidiram em ISBN, título, editora, ano e páginas. O Google Books retornou 429 e ficou inconclusivo.
 - [ ] Concluir a verificação de acesso, cotas e atribuição e medir temporadas e organizações antes de ampliar as integrações. [Permissões de AniList e JustWatch e rotas do Google Books revisadas](fontes/limites-consultas.md). A fila periódica não usa esses serviços.
 
 ## Onda 4 · Atualização autônoma

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.11** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.12** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -12,13 +12,17 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.11** 
 | Conhecer as fontes de pesquisa e comparar custos | [Guia de fontes](docs/fontes/README.md) |
 | Ver o andamento da Curadoria e da Raridade | [Consulta de situação](CURADORIA.md#consulta-de-situação) |
 | Instalar uma atualização ou recuperar o painel | [Atualizar](#atualizar) · [Recuperar](#recuperar) |
-| Testar a atualização e os botões do cadastro | [Conferência no Obsidian](docs/VALIDACAO-9811.md) |
+| Testar a atualização e os botões do cadastro | [Conferência no Obsidian](docs/VALIDACAO-9812.md) |
 | Entender sugestões e automação | [Onda 4](docs/ROADMAP.md#onda-4--atualização-autônoma) · [Fontes e limites](docs/fontes/limites-consultas.md) |
 | Acompanhar entregas e retomar o desenvolvimento | [Roadmap](docs/ROADMAP.md) |
 | Investigar um defeito do plugin | [Manutenção](#manutenção) · [Testes](tools/README.md) |
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Conferência no aparelho · 9.8.12
+
+Em **Sistema → Diagnóstico → Testar Funções**, use **Testar Tela** para conferir busca e toque. **Testar Fontes** consulta três exemplos públicos por meio dos acessos já configurados. Não é preciso criar ou salvar fichas. **Copiar Resultado** reúne as verificações e os tempos de abertura da sessão. [Roteiro e interpretação](docs/VALIDACAO-9812.md).
 
 ## Acesso ao TMDB e ao IGDB · 9.8.6
 

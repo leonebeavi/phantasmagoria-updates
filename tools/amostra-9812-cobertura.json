@@ -1,0 +1,154 @@
+{
+  "seasons": [
+    {
+      "title": "Severance",
+      "id": 44933,
+      "season": 2,
+      "episode": 1,
+      "airdate": "2025-01-17",
+      "expected": "2025-01-17",
+      "source": "https://www.tvmaze.com/shows/44933/severance/episodeguide",
+      "reference": "https://www.apple.com/tv-pr/news/2024/12/apple-tv-debuts-trailer-for-highly-anticipated-second-season-of-severance-premiering-globally-on-january-17-2025/"
+    },
+    {
+      "title": "Silo",
+      "id": 38052,
+      "season": 2,
+      "episode": 1,
+      "airdate": "2024-11-15",
+      "expected": "2024-11-15",
+      "source": "https://www.tvmaze.com/seasons/153476/silo-season-2/episodeguide",
+      "reference": "https://www.apple.com/tv-pr/news/2024/10/apple-tv-hosts-star-studded-world-premiere-for-the-second-season-of-it-global-hit-series-silo-with-rebecca-ferguson-tim-robbins-common-steve-zahn-harriet-walter-and-more/"
+    },
+    {
+      "title": "For All Mankind",
+      "id": 41414,
+      "season": 2,
+      "episode": 1,
+      "airdate": "2021-02-19",
+      "expected": "2021-02-19",
+      "source": "https://www.tvmaze.com/shows/41414/for-all-mankind/episodeguide",
+      "reference": "https://www.apple.com/tv-pr/news/2020/12/apple-tv-announces-early-season-three-renewal-for-for-all-mankind/"
+    },
+    {
+      "title": "The Last of Us",
+      "id": 46562,
+      "season": 2,
+      "episode": 1,
+      "airdate": "2025-04-13",
+      "expected": "2025-04-13",
+      "source": "https://www.tvmaze.com/shows/46562/the-last-of-us/episodeguide",
+      "reference": "https://press.wbd.com/us/ca/media-release/hbo-0/season-two-hbo-original-drama-series-last-us-debuts-april-13"
+    },
+    {
+      "title": "House of the Dragon",
+      "id": 44778,
+      "season": 2,
+      "episode": 1,
+      "airdate": "2024-06-16",
+      "expected": "2024-06-16",
+      "source": "https://www.tvmaze.com/shows/44778/house-of-the-dragon/episodeguide",
+      "reference": "https://press.wbd.com/us/ca/media-release/hbo-0/house-dragon/season-two-hbo-original-drama-series-house-dragon-debuts-june-16-hbo-and-max"
+    },
+    {
+      "title": "Fallout",
+      "id": 49041,
+      "season": 2,
+      "episode": 1,
+      "airdate": "2025-12-16",
+      "expected": "2025-12-16",
+      "source": "https://www.tvmaze.com/shows/49041/fallout/episodeguide",
+      "reference": "https://www.aboutamazon.com/news/entertainment/prime-video-movies-tv-shows-originals-sports-december-2025"
+    },
+    {
+      "title": "Ted Lasso",
+      "id": 44458,
+      "season": 2,
+      "episode": 1,
+      "airdate": "2021-07-23",
+      "expected": "2021-07-23",
+      "source": "https://www.tvmaze.com/shows/44458/ted-lasso/episodes",
+      "reference": "https://www.apple.com/tv-pr/news/2021/06/apples-award-winning-global-hit-comedy-ted-lasso-debuts-season-two-trailer/"
+    }
+  ],
+  "organizations": [
+    {
+      "name": "Square",
+      "qid": "Q739552",
+      "born": "1986-09",
+      "died": "2003",
+      "expected": {
+        "born": "1986-09",
+        "died": "2003"
+      },
+      "source": "https://www.wikidata.org/wiki/Q739552",
+      "reference": "https://web.hd.square-enix.com/eng/company/history.html",
+      "note": "A fusão ocorreu em 1º de abril de 2003. Compara-se 2003, a precisão anual da declaração de encerramento.",
+      "merger": "https://www.hd.square-enix.com/eng/ir/library/pdf/ar_2025en_09history.pdf#page=1"
+    },
+    {
+      "name": "Japan Studio",
+      "qid": "Q334904",
+      "born": "1993-11-16",
+      "died": "2021-04-01",
+      "expected": {
+        "born": "1993-11-16",
+        "died": "2021-04-01"
+      },
+      "source": "https://www.wikidata.org/wiki/Q334904",
+      "reference": "https://www.pcgamingwiki.com/wiki/Company%3AJapan_Studio"
+    },
+    {
+      "name": "Supergiant Games",
+      "qid": "Q7643396",
+      "born": "2009",
+      "expected": {
+        "born": "2009"
+      },
+      "source": "https://www.wikidata.org/wiki/Q7643396",
+      "reference": "https://www.supergiantgames.com/team/"
+    },
+    {
+      "name": "Naughty Dog",
+      "qid": "Q720871",
+      "born": "1984",
+      "expected": {
+        "born": "1984"
+      },
+      "source": "https://www.wikidata.org/wiki/Q720871",
+      "reference": "https://www.naughtydog.com/company"
+    },
+    {
+      "name": "Valve",
+      "qid": "Q193559",
+      "born": "1996",
+      "expected": {
+        "born": "1996"
+      },
+      "source": "https://www.wikidata.org/wiki/Q193559",
+      "reference": "https://www.valvesoftware.com/en/press"
+    },
+    {
+      "name": "CD Projekt RED",
+      "qid": "Q1172164",
+      "born": "2002-02",
+      "expected": {
+        "born": "2002"
+      },
+      "source": "https://www.wikidata.org/wiki/Q1172164",
+      "reference": "https://www.cdprojekt.com/en/capital-group/history/",
+      "note": "A cronologia da própria empresa confirma o ano e não especifica o mês."
+    },
+    {
+      "name": "Rocksteady Studios",
+      "qid": "Q2307159",
+      "born": "2004-12-13",
+      "expected": {
+        "born": "2004-11-08"
+      },
+      "source": "https://www.wikidata.org/wiki/Q2307159",
+      "reference": "https://find-and-update.company-information.service.gov.uk/company/05280625",
+      "note": "O registro britânico identifica a incorporação, que pode ter data distinta da fundação."
+    }
+  ]
+}

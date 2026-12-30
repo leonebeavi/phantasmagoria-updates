@@ -735,6 +735,8 @@ function localRecovery982(core){
 }
 async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const box=new Modal(core.app),root=box.contentEl,v=core.app.vault
+ const finish9812=startTiming9812(core,'diagnostic',root.ownerDocument)
+ let authReport9812
  utility618(box);box.titleEl.setText('Diagnóstico · '+VERSION140);skin831(box,'list-checks')
  root.addClass('diag230')
  const head=root.createDiv({cls:'diag-head diag-top230'}),summary=head.createDiv()
@@ -782,7 +784,15 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const info=summary.createDiv({text:'Conferindo fichas…'}),stamp=summary.createEl('small')
  info.setAttribute('aria-live','polite')
  const tools=head.createDiv({cls:'diag-tools'})
- const run=button(tools,'Testar Funções',()=>{selfCheck(results);run.querySelector('span').setText('Testar Novamente');results.scrollIntoView?.({block:'nearest'})})
+ const run=button(tools,'Testar Funções',()=>{
+  authReport9812?.close()
+  selfCheck(results)
+  authReport9812=renderAuth9812(core,results)
+  renderDevice9812(core,results,authReport9812)
+  renderTiming9812(core,results)
+  run.querySelector('span').setText('Testar Novamente')
+  results.scrollIntoView?.({block:'nearest'})
+ })
  run.addClass('test618')
  const batch=root.createDiv({cls:'diag-head diag-batch230'})
  batch.style.display='none'
@@ -923,7 +933,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  try{if(String(splitDoc(await v.read(file)).m.summary??'').trim()&&root.isConnected)job.finish()}catch{}
  })
  const close176=box.onClose
- box.onClose=()=>{stopped=true;interrupt33?.();v.offref(modified176);close176?.call(box)}
+ box.onClose=()=>{authReport9812?.close();stopped=true;interrupt33?.();v.offref(modified176);close176?.call(box)}
  function checkbox(host,name){
  const c=check343(host);c.checked=false;quietField657(c,name)
  return c
@@ -2188,6 +2198,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(view211.context)for(const job of jobs)job.check.checked=view211.context.checked.has(issueKey981(job))
  recount();ready=true;sync()
  view211.context?.restore(root,jobs)
+ finish9812(root,()=>{if(results.childElementCount)renderTiming9812(core,results)})
 }
 function preview1(source){
  const text=String(source||'').trim(),lines=text.split(/\r?\n/),chars=Array.from(lines.slice(0,6).join('\n'))

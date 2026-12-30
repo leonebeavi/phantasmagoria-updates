@@ -1686,10 +1686,274 @@ function detachWork980(a,expected,remap,wasHers){
   writeWorkLinks980(b,before)
  }
 }
+// Tempos locais da sessão. Nada do acervo ou do DOM entra nas amostras.
+const timingSession9812=new WeakMap()
+function startTiming9812(core,kind,doc){
+ const win=doc?.defaultView,now=()=>win.performance.now()
+ if(!core||doc?.hidden||typeof win?.requestAnimationFrame!=='function'||typeof win?.performance?.now!=='function')return ()=>{}
+ const start=now(),index=core.vaultIndex
+ let state=timingSession9812.get(core)
+ if(!state){
+  state={samples:new Map(),windows:new WeakMap()}
+  timingSession9812.set(core,state)
+ }
+ let view=state.windows.get(doc)
+ if(!view){
+  view={epoch:0}
+  state.windows.set(doc,view)
+  // Descartar amostras interrompidas por troca de aplicativo ou orientação.
+  const changed=()=>{view.epoch++}
+  core.registerDomEvent?.(doc,'visibilitychange',changed)
+  core.registerDomEvent?.(win,'pagehide',changed)
+  core.registerDomEvent?.(win,'orientationchange',changed)
+ }
+ const epoch=view.epoch,wide=win.innerWidth>win.innerHeight
+ const cached=index?!!index.snapshot:null
+ const docs=kind==='diagnostic'&&index?!!index.docs?.size:null
+ const key=[kind,wide,cached,docs].join('/')
+ let scheduled=false
+ return (node,done)=>{
+  if(scheduled||!node?.isConnected)return
+  scheduled=true
+  // O primeiro frame agenda a pintura. O segundo fecha o intervalo após ela.
+  win.requestAnimationFrame(()=>win.requestAnimationFrame(()=>{
+   if(epoch!==view.epoch||!node.isConnected||node.ownerDocument!==doc||doc.hidden||wide!==(win.innerWidth>win.innerHeight))return
+   const elapsed=now()-start
+   if(!Number.isFinite(elapsed)||elapsed<0)return
+   const data=state.samples.get(key)||{kind,wide,cached,docs,count:0,ms:[]}
+   data.count++
+   data.ms.push(Math.round(elapsed))
+   if(data.ms.length>5)data.ms.shift()
+   state.samples.set(key,data)
+   done?.()
+  }))
+ }
+}
+function timingRows9812(core){
+ return [...(timingSession9812.get(core)?.samples.values()||[])].map(({kind,wide,cached,docs,count,ms})=>{
+  const sorted=ms.slice().sort((a,b)=>a-b),mid=sorted.length>>1
+  const median=sorted.length%2?sorted[mid]:Math.round((sorted[mid-1]+sorted[mid])/2)
+  return {kind,wide,cached,docs,count,last:ms.at(-1),median}
+ })
+}
+function renderTiming9812(core,results){
+ const list=timingRows9812(core)
+ if(!list.length)return
+ results.querySelector?.('.timing9812')?.remove()
+ const box=results.createDiv({cls:'timing9812'})
+ box.style.gridColumn='1 / -1'
+ box.createEl('strong',{text:'Abertura Nesta Sessão'})
+ for(const r of list){
+  const labels=[r.kind==='editor'?'Editor':'Diagnóstico',r.wide?'Paisagem':'Retrato']
+  if(r.cached!==null)labels.push(r.cached?'Com Índice':'Sem Índice')
+  if(r.docs!==null)labels.push(r.docs?'Com Leituras em Cache':'Sem Leituras em Cache')
+  labels.push(r.last+' ms')
+  if(r.count>1)labels.push('Mediana das Últimas '+Math.min(r.count,5)+' · '+r.median+' ms')
+  box.createDiv({text:labels.join(' · ')})
+ }
+}
+
+// AUTOTESTE9812_START
+// O painel só consulta as fontes por toque. Nenhum dado vem de uma ficha.
+function renderAuth9812(core,results){
+ const app=core.app,block=results.createDiv({cls:'auth9812'})
+ const samples=[
+  {source:'TMDB',format:'Filme',title:'Parasita',release:'2019'},
+  {source:'TMDB',format:'Série',title:'Stranger Things',release:'2016'},
+  {source:'IGDB',format:'Jogo',title:'Hollow Knight',release:'2017',platform:'Steam',steamAppId:'367520'}
+ ]
+ const action=button(block,'Testar Fontes',run)
+ block.createEl('small',{text:'Testa Parasita, Stranger Things e Hollow Knight nas fontes configuradas, sem salvar fichas.'})
+ const lines=samples.map(()=>block.createDiv())
+ const status=block.createDiv()
+ status.setAttribute('aria-live','polite')
+ const creditsArea=block.createDiv()
+ let running=false,closed=false
+ const credits=new Map(),states=samples.map(()=>'Não Testado')
+ function render(i,label){
+  states[i]=label
+  const {source,format}=samples[i]
+  lines[i].setText(source+' · '+format+' · '+label)
+ }
+ function report(){
+  return samples.map(({source,format},i)=>source+' · '+format+' · '+states[i]).join('\n')
+ }
+ report.close=()=>{
+  closed=true
+  for(const credit of credits.values())credit.close()
+  credits.clear()
+ }
+ states.forEach((s,i)=>render(i,s))
+ async function run(){
+  if(running||closed||!block.isConnected)return
+  running=true;action.disabled=true
+  status.setText('Verificando…')
+  const failed=new Set()
+  states.forEach((_,i)=>render(i,'Aguardando'))
+  try{
+   for(const [i,sample] of samples.entries()){
+    if(closed||!block.isConnected)return
+    const {source,...query}=sample
+    const game=source==='IGDB'
+    if(failed.has(source)){render(i,'Não Testado');continue}
+    try{
+     const auth=readAccess986(app,source)
+     if(!auth){render(i,'Sem Acesso Configurado');continue}
+     const active=()=>!closed&&block.isConnected&&sameAccess986(app,source,auth)
+     render(i,'Consultando')
+     if(!credits.has(source))credits.set(source,credits986(app,creditsArea,source))
+     if(!await credits.get(source).ready()){
+      render(i,'Créditos Indisponíveis');failed.add(source);continue
+     }
+     const request=async opts=>{
+      if(!active())throw Error()
+      if(game&&auth.worker){
+       if(opts.workerTitle!==query.title)throw Error()
+       return accessCall986(source,auth,opts.workerTitle,active)
+      }
+      if(game)await accessCall986(source,auth,null,active)
+      const gate=gates983.get(new URL(opts.url).hostname)
+      const delay=(gate?.after||0)-Date.now()
+      if(delay>0&&delay<=400)await new Promise(done=>setTimeout(done,delay+2))
+      if(!active())throw Error()
+      return privateRequest983(opts,active)
+     }
+     const rows=await (game?igdb983:tmdb983)(query,auth,request)
+     if(!active())throw Error()
+     // tmdb983 confere query.release com a estreia brasileira ou, para TV,
+     // o ano original. O ano da série pode não ser apropriado para gravação.
+     const exact=rows.filter(r=>r.names.some(t=>title983(t)===title983(query.title))&&
+       (!game||String(r.meta.steamAppId)===query.steamAppId&&r.meta.release?.startsWith(query.release)))
+     render(i,rows.length>1?'Ambíguo':exact.length===1?'1/1 Compatível':'0/1 Sem Correspondência')
+    }catch{
+     if(closed||!block.isConnected)return
+     failed.add(source);render(i,'Erro de Consulta')
+    }
+   }
+   const matches=states.filter(s=>s==='1/1 Compatível').length
+   const tested=states.filter(s=>['Ambíguo','1/1 Compatível','0/1 Sem Correspondência','Erro de Consulta'].includes(s)).length
+   status.setText(tested?matches+'/'+tested+' compatíveis · '+(samples.length-tested)+' sem teste':'Nenhuma Consulta Concluída')
+  }finally{running=false;action.disabled=closed}
+ }
+ return report
+}
+// AUTOTESTE9812_END
+
+// A interação é local e voluntária. O relatório não lê notas, elementos do
+// acervo, nomes de dispositivos, títulos pesquisados ou o texto de erros.
+const screenSamples9812=new WeakMap()
+function renderDevice9812(core,results,auth){
+ const box=results.createDiv({cls:'device9812'}),actions=box.createDiv({cls:'deviceActions9812'})
+ const interactions=searchReport9812(core.app)
+ if(interactions.length){
+  box.createEl('strong',{text:'Consultas Nesta Sessão'})
+  for(const row of interactions)box.createDiv({text:row})
+ }
+ const screen=screenSamples9812.get(core)||new Map()
+ screenSamples9812.set(core,screen)
+ const test=button(actions,'Testar Tela',toggle)
+ const copy=button(actions,'Copiar Resultado',copyResult)
+ const message=box.createEl('small')
+ message.setAttribute('role','status')
+ const board=box.createDiv({cls:'board9812'})
+ board.hidden=true
+ const win=box.ownerDocument.defaultView,viewport=win.visualViewport
+ // As alturas máximas são separadas por orientação. Um teclado externo
+ // ou flutuante pode não reduzir o espaço visível.
+ const wide=()=>win.innerWidth>win.innerHeight
+ const size=()=>viewport?.height||win.innerHeight
+ let input,list,phase=null,resetTest
+ const samples=()=>[false,true].map(w=>{
+  const state=screen.get(w)
+  return (w?'Paisagem':'Retrato')+' · '+(!state?'Não Testado':
+   ['Busca','Rolagem','Seleção'].filter((_,i)=>state[i]).join(' + ')+(state[3]?' · Área Reduzida':' · Sem Redução Detectada'))
+ })
+ const status=board.createEl('small')
+ function render(){status.setText(samples().join('\n'))}
+ function toggle(){
+  board.hidden=!board.hidden
+  test.setText(board.hidden?'Testar Tela':'Fechar Teste')
+  if(board.hidden){resetTest?.();return}
+  if(!input){
+   board.createEl('small',{text:'Digite “luz”, role até o fim e selecione Luz 12. Repita com a tela girada.'})
+   input=board.createEl('input',{attr:{type:'search',placeholder:'Buscar no teste','aria-label':'Buscar no teste',autocomplete:'off'}})
+   list=board.createDiv({cls:'scroll9812'})
+   const values=Array.from({length:12},(_,i)=>'Luz '+(i+1))
+   values.unshift('Lua','Sol')
+   const populate=()=>{
+    list.empty()
+    const word=input.value.trim().toLowerCase()
+    for(const title of values.filter(t=>t.toLowerCase().includes(word))){
+     const b=button(list,title,()=>{
+      if(title!=='Luz 12'||!phase||phase.w!==wide()||!phase.flags[1])return
+      phase.flags[2]=true
+      if(!screen.get(phase.w)?.[3]||phase.flags[3])screen.set(phase.w,phase.flags)
+      b.setAttribute('aria-pressed','true')
+      render()
+     })
+     b.addEventListener('mousedown',e=>e.preventDefault())
+    }
+    list.scrollTop=0
+   }
+   let landscape=wide()
+   resetTest=()=>{phase=null;input.value='';populate()}
+   const rotate=()=>{
+    if(landscape===wide())return
+    landscape=wide()
+    if(!board.hidden)resetTest()
+   }
+   const dispose=auth.close
+   win.addEventListener('resize',rotate)
+   auth.close=()=>{win.removeEventListener('resize',rotate);dispose()}
+   input.addEventListener('input',()=>{
+    phase=null
+    populate()
+    if(input.value.trim().toLowerCase()!=='luz')return
+    const w=wide(),flags=[true,false,false,size()<win.innerHeight-100]
+    phase={w,flags}
+    if(!screen.get(w)?.[2])screen.set(w,flags)
+    render()
+   })
+   list.addEventListener('scroll',()=>{
+    if(!phase||phase.w!==wide()||list.scrollTop<8)return
+    phase.flags[1]=true
+    phase.flags[3]=phase.flags[3]||size()<win.innerHeight-100
+    render()
+   })
+   populate()
+  }
+  render()
+  input.focus()
+ }
+ function cleanReport(){
+  const p=require('obsidian').Platform||{}
+  const os=p.isIosApp?'iOS/iPadOS':p.isAndroidApp?'Android':p.isDesktopApp?'Desktop':'Plataforma não identificada'
+  const rows=timingRows9812(core).map(r=>[r.kind==='editor'?'Editor':'Diagnóstico',r.wide?'Paisagem':'Retrato',
+   r.cached===null?'':r.cached?'Com Índice':'Sem Índice',r.docs===null?'':r.docs?'Com Cache':'Sem Cache',
+   'Último '+r.last+' ms','Mediana '+r.median+' ms','Amostras '+Math.min(5,r.count)].filter(Boolean).join(' · '))
+  return ['Phantasmagoria '+VERSION140+' · '+os,
+   'Verificações locais · '+results.querySelectorAll('.pass618').length+' OK · '+results.querySelectorAll('.fail618').length+' falhas',
+   ...rows,...samples(),...searchReport9812(core.app),auth()].join('\n')
+ }
+ async function copyResult(){
+  const text=cleanReport()
+  try{
+   await win.navigator.clipboard.writeText(text)
+   message.setText('Resultado copiado.')
+  }catch{
+   let manual=box.querySelector('textarea')
+   if(!manual)manual=box.createEl('textarea',{attr:{readonly:'','aria-label':'Resultado local'}})
+   manual.value=text;manual.focus();manual.select()
+   message.setText('Selecione o resultado e copie.')
+  }
+ }
+}
+
 class Entry extends Modal{
  constructor(core,kind,file,parent,record=null){super(core.app);Object.assign(this,{core,kind,file,parent,record})}
  async onOpen(){
  const {contentEl:c,kind:k,file:f,parent,record}=this,core=this.core,v=this.app.vault;
+ const finish9812=k==='obra'||k==='work'?startTiming9812(core,'editor',c.ownerDocument):null
  this.modalEl?.addClass('ph-form-modal');c.addClass('ph-form');writing(this);
  const quick=k==='quick',work=quick||k==='obra'||k==='work',log=k==='log',edit=!!f&&(!log||!!record);
  const noun=labelType[k],fem=['Obra','Coleção','Ideia','Citação','Anotação'].includes(noun);
@@ -2468,6 +2732,7 @@ draft?.clear(); this.close();core.refresh();if(!f)await core.openNative(target);
  }catch(e){if(work)restore22(m,initial222);submit.disabled=false;new Notice(e.message)}finally{submit.disabled=false;paintPartner240()}
  },true);
  this.scope?.register(['Mod'],'Enter',()=>{submit.click();return false});
+ finish9812?.(c)
  }catch(e){new Notice(e.message);this.close()}
  }
 }

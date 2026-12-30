@@ -1170,3 +1170,15 @@ button.curationRareExempt974:disabled {opacity:.5}
 .modal .suggest9811 .item9811 button{flex:0 0 auto;max-width:43%;min-height:32px;white-space:normal;height:auto;line-height:1.25;text-align:left}
 .modal .suggest9811 .item9811 small{display:block;margin-top:4px;color:var(--text-muted)}
 @media(pointer:coarse){.modal .suggest9811 summary{padding-block:12px}.modal .suggest9811 .item9811 button{min-height:44px}}
+.ph-util618 .tests618 :is(.auth9812,.timing9812,.device9812){
+ grid-column:1/-1;min-width:0;border-top:1px solid var(--background-modifier-border);padding-top:7px;
+ font-size:12px;line-height:1.5;overflow-wrap:anywhere
+}
+.ph-util618 .tests618 .auth9812>small,.ph-util618 .device9812 small{display:block;color:var(--text-muted);margin:4px 0;white-space:pre-line}
+.ph-util618 .deviceActions9812{display:flex;gap:6px;flex-wrap:wrap}
+.ph-util618 .tests618 .board9812[hidden]{display:none!important}
+.ph-util618 .board9812 input,.ph-util618 .device9812 textarea{width:100%;max-width:100%;font-size:16px}
+.ph-util618 .scroll9812{display:flex;flex-direction:column;gap:4px;max-height:142px;overscroll-behavior:contain;overflow:auto;margin:5px 0}
+.ph-util618 .scroll9812 button{flex:none;min-height:44px}
+.ph-util618 .scroll9812 button[aria-pressed=true]{color:var(--text-on-accent);background:var(--interactive-accent)}
+.ph-util618 .tests618 .auth9812 .credit983{flex-wrap:wrap;max-width:100%}

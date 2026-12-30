@@ -49,3 +49,23 @@ O [guia de acesso](https://developers.google.com/books/docs/v1/using) exige iden
 3. Antes de ampliar o processamento, validar cada rota com uma edição pública controlada, resposta vazia, erro de identificação e limitação de cota. Preservar as alternativas de consulta e a revisão da edição. Manter credenciais fora do repositório, do Sync e dos registros de erro.
 
 A revisão identifica pendências nas rotas existentes. Nenhum bloqueio novo foi implantado por este documento. Consulte também [impressos](impressos.md) e [fontes complementares](complementares.md).
+
+## Conferência de rotas · 9.8.12
+
+Em 30/12/2026, a revisão do núcleo manteve AniList, JustWatch e Google Books fora da fila automática. O código volta a conferir formato, identificador de série e presença de ISBN no início da consulta agendada. Se os dados de identificação não forem mais elegíveis, a consulta por TVmaze não começa. A fila também verifica cancelamento antes da primeira requisição.
+
+O cliente espaça o início das requisições por host. Os intervalos locais são de 2,1 segundos para AniList e JustWatch e 1 segundo para o host de Google Books. São limites locais de tráfego. Não representam a cota de uma conta. O teste reproduz respostas 429 e 503, datas e segundos em `Retry-After`, chamadas simultâneas e cancelamento.
+
+**Decisão** · A ampliação dessas três integrações continua suspensa. Faltam comprovação de permissão para AniList, autorização da rota de JustWatch e verificação da identificação, cota e apresentação dos resultados de Google Books. O teste no aparelho cobre TMDB e IGDB separadamente.
+
+## Amostra de temporadas e organizações
+
+A [amostra pública congelada](../../tools/amostra-9812-cobertura.json) avalia propostas com identidades conhecidas.
+
+| Campo | Exatas | Parciais | Divergências |
+| --- | ---: | ---: | ---: |
+| Primeiro episódio da segunda temporada em sete séries | 7 | 0 | 0 |
+| Fundação de organizações, P571 | 5 | 1 | 1 |
+| Encerramento de organizações, P576 | 2 | 0 | 0 |
+
+O ano isolado não confirma o dia. A data de constituição legal pode divergir da fundação. As sugestões de organizações continuam sujeitas à revisão. Os sete episódios não dão uma estimativa para temporadas inteiras ou séries sem identificação.

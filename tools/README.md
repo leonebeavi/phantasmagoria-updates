@@ -30,6 +30,12 @@ Se mudar a troca de títulos nas coleções, execute também `node tools/testar-
 
 O coletor VTEX foi removido. A publicação aceita as observações históricas. Para conferir as quatro modalidades de execução, o seletor de lojas e a preservação do histórico sem rede, use `node tools/testar-aposentadoria-vtex.cjs`. O cenário está no grupo `curadoria`.
 
+## Conferência e limites · 9.8.12
+
+- `node tools/medir-9812-cobertura.cjs core/main.js` reproduz a [amostra pública de temporadas e organizações](amostra-9812-cobertura.json). Compara precisão de dia e ano separadamente.
+- `node tools/testar-grupo.cjs sync` inclui os testes `9812-aparelho`, `9812-fontes` e `9812-limites`. Usa toques, rotação, redução de área visível e transportes simulados. Também verifica o relatório da sessão, o descarte de consultas interrompidas e a pausa por fonte.
+- Para o teste real, siga a [conferência no Obsidian](../docs/VALIDACAO-9812.md). Não registre o acesso do aparelho nos testes automatizados.
+
 ## Cobertura e compatibilidade · 9.8.11
 
 As amostras usam fontes públicas congeladas. As medições e os testes abaixo dispensam o acervo e credenciais. A linha de base de 9.8.10 continua válida. As conferências com equipamento físico estão no [roteiro de validação](../docs/VALIDACAO-9811.md).

@@ -28,7 +28,7 @@ function fixture(items=[tv()],local=storage(),settings={}){
  }
  const core={app,settings,rows:()=>notes.filter(x=>x.m.type==='work'),save:async()=>true}
  const navigator={onLine:true}
- const env={navigator,document:{hidden:false,visibilityState:'visible'},Notice:class {},URL,Date,
+ const env={candidate988:()=>null,navigator,document:{hidden:false,visibilityState:'visible'},Notice:class {},URL,Date,
   setTimeout,clearTimeout,day540:day,coverPause:new Map(),date:()=>new Date(now).toISOString().slice(0,10),
   files177:()=>notes.filter(x=>x.m.type==='ph-author'),series:f=>f==='Série',lifeRows543:rows=>rows.filter(x=>x.m.type==='ph-author'&&!x.m.organization),
   qid22:q=>/^Q[1-9]\d*$/.test(q),hash141,isbnBR:()=>'',categoryOf:()=>'',states:['','Concluído'],

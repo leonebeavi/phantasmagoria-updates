@@ -1,5 +1,5 @@
 const inflight552=new Map(),next552=new Map()
-const intervals552=new Map([['www.wikidata.org',1000],['openlibrary.org',1050],['itunes.apple.com',3050],['api.tvmaze.com',550],['api.jikan.moe',550],['graphql.anilist.co',2100]])
+const intervals552=new Map([['www.wikidata.org',1000],['openlibrary.org',1050],['itunes.apple.com',3050],['api.tvmaze.com',550],['api.jikan.moe',550],['graphql.anilist.co',2100],['query.wikidata.org',1000]])
 async function request552(req,ms=15000){
  const host=new URL(req.url).hostname
  const key=JSON.stringify([req.method||'GET',req.url,req.body,req.headers,ms])

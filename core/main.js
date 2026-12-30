@@ -5817,9 +5817,10 @@ async function save501(core,f,before,after){
  return true
 }
 function batch501(local){
- const changes=new Map()
+ const changes=new Map(),fields988=[]
  for(const j of local){
   const c=j.history460.change
+  if(c.meta988){fields988.push(c);continue}
   if(changes.has(c.path)){
    const prior=changes.get(c.path)
    if(prior.before!==c.before||!!prior.release550===!!c.release550)throw Error('Correções repetidas na mesma ficha.')
@@ -5831,6 +5832,7 @@ function batch501(local){
   }
   changes.set(c.path,c)
  }
+ if(fields988.length)merge988(changes,fields988)
  for(const j of local)for(const c of j.history460.volumes||[]){
   const prior=changes.get(c.path)
   if(!prior){changes.set(c.path,c);continue}
@@ -20872,6 +20874,28 @@ function mentionsImage985(text,name){
  }
  return false
 }
+const portraitReport988='Sistema/Auditoria/Autoria e imagens.md'
+// Somente no relatório gerado pelo painel. A referência histórica pode ser
+// texto ou link. Incorporações e campos da nota continuam protegidos.
+function historicalPortrait988(text,path,embeds){
+ if(typeof text!=='string'||!path.startsWith('Anexos/Retratos/'))return false
+ const raw=norm831(decoded831(text)).replaceAll('\\/','/'),name=norm831(path.split('/').pop()),stem=name831(name)
+ if(!stem||!mentionsImage985(raw,name))return false
+ if(embeds?.some(item=>[name,stem].includes(clean831(decoded831(item.link||'')).split('/').pop())))return false
+ const front=raw.match(/^\uFEFF?---[ \t]*\r?\n[\s\S]*?\n---[ \t]*(?:\r?\n|$)/)?.[0]
+ if(front?.includes(stem)||/^\uFEFF?---[ \t]*\r?\n/.test(raw)&&!front)return false
+ for(const hit of raw.matchAll(/!\s*\[\[[^\]]*\]\]|!\s*\[[^\]]*\]\s*\(\s*[^\n]*|<[^>]+>|\burl\s*\(\s*[^\n]*|^\s*\[[^\]]+\]:[^\n]*|^\s*(?:portrait|cover|image|banner)\s*:[^\n]*/gmi)){
+  if(hit[0].includes(stem))return false
+ }
+ return true
+}
+async function readPortraitReport988(v,cache){
+ const file=v.getAbstractFileByPath(portraitReport988)
+ if(!file)return null
+ const stamp=stampFile821(file),text=await v.read(file)
+ if(v.getAbstractFileByPath(portraitReport988)!==file||stampFile821(file)!==stamp)throw Error('O relatório mudou. Atualize o Diagnóstico.')
+ return {file,stamp,text,embeds:cache?.getFileCache?.(file)?.embeds}
+}
 async function index831(d,job={},target984=null){
  // A lixeira do Diagnóstico confere uma imagem por vez, inclusive SVG, sem
  // incluir novos formatos entre os alvos de conversão do armazenamento.
@@ -20884,14 +20908,19 @@ async function index831(d,job={},target984=null){
   put(paths,norm831(p),p);put(stems,norm831(name831(p)),p)
  }
  const sources985=new Set()
+ let historical988=false
  const seen=(p,source)=>{
   refs.add(p)
   if(target984&&source)sources985.add(source)
   if(!notes.get(p)?.some(n=>n.path===source))unsafe.add(p)
  }
- const affected=(link,source)=>{
+ const affected=(link,source,wiki=false)=>{
   const s=clean831(decoded831(link)),key=s.replace(/\.(png|webp|jpe?g|svg|gif|avif)$/i,'').split('/').pop()
   if(target984&&/\.(png|webp|jpe?g|svg|gif|avif)$/i.test(s)&&s.split('/').pop()!==names[0][0])return
+  if(target984&&wiki&&stems.has(key)&&!paths.has(s)){
+   const note=cache?.getFirstLinkpathDest?.(decoded831(link).split('#')[0].trim(),source)
+   if(note?.extension==='md'&&v.getAbstractFileByPath(note.path)===note)return
+  }
   for(const path of paths.get(s)||stems.get(key)||[]){seen(path,source);unsafe.add(path)}
  }
  const stamps=new Map(docs.map(f=>[f.path,stampFile821(f)]))
@@ -20899,6 +20928,11 @@ async function index831(d,job={},target984=null){
   if(job.pause||document.hidden)throw Error('Leitura pausada. Retome a análise.')
   await Promise.all(docs.slice(i,i+10).map(async f=>{
    const path=f.path,s=await v.read(f)
+   if(target984&&path===portraitReport988&&job.report988){
+    if(job.report988.file!==f||job.report988.text!==s||job.report988.stamp!==stampFile821(f))throw Error('O relatório mudou. Atualize o Diagnóstico.')
+    if(historicalPortrait988(s,target984.path,cache?.getFileCache?.(f)?.embeds)){historical988=true;return}
+    throw Error('O relatório usa esta imagem. Confira a referência antes de mover.')
+   }
    let rest=s
    if(file800(path)&&header230(s)){
     const m=splitDoc(s).m
@@ -20921,7 +20955,7 @@ async function index831(d,job={},target984=null){
      }
     }
    }
-   for(const link of rest.matchAll(/!?\[\[([^\]\n|]+)|\]\(([^)\n]+)\)/g))affected(link[1]||link[2],path)
+   for(const link of rest.matchAll(/!?\[\[([^\]\n|]+)|\]\(([^)\n]+)\)/g))affected(link[1]||link[2],path,link[0].startsWith('[['))
    const text=norm831(decoded831(rest)).replaceAll('\\/','/')
    if(/\.(png|webp|jpe?g|svg|gif|avif)\b/.test(text))for(const [name,p] of names){
     if(target984?mentionsImage985(text,name):text.includes(name)){seen(p,path);unsafe.add(p)}
@@ -20929,6 +20963,7 @@ async function index831(d,job={},target984=null){
   }))
  }
  for(const map of [cache?.resolvedLinks,cache?.unresolvedLinks])for(const [src,targets] of Object.entries(map||{})){
+  if(historical988&&src===portraitReport988)continue
   for(const [p,count] of Object.entries(targets)){
    if(paths.has(norm831(p)))for(const path of paths.get(norm831(p))){seen(path,src);if(count>1)unsafe.add(path)}
    else if(target984||/\.(jpg|jpeg|png|webp)$/i.test(p))affected(p,src)
@@ -22344,13 +22379,15 @@ function consistencyWarnings981(m,by,owner,today=date()){
  }
  return out
 }
-function orphanImages981(documents,resolveCover,resolvedLinks,files){
+function orphanImages981(documents,resolveCover,resolvedLinks,files,report988){
  const used=new Set(documents.flatMap(({m,f})=>localCoverPaths978(m,f,resolveCover)))
  for(const {m,f} of documents)if(m?.portrait){
   const target=resolveCover({cover:m.portrait},f)
   if(target)used.add(target.path)
  }
- for(const refs of Object.values(resolvedLinks||{}))for(const path of Object.keys(refs))used.add(path)
+ for(const [src,refs] of Object.entries(resolvedLinks||{}))for(const path of Object.keys(refs)){
+  if(src!==portraitReport988||!historicalPortrait988(report988?.text,path,report988?.embeds))used.add(path)
+ }
  return files.filter(img=>/^Anexos\/(?:Capas|Retratos)\//.test(img.path)&&imageFile(img)&&!used.has(img.path))
 }
 function checkRepeatedEvents981(logs,by,warn){
@@ -22738,6 +22775,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   box.onClose=()=>{if(state.lifeProgress540===update)delete state.lifeProgress540;close?.call(box)}
   update()
  }
+ let queue988
+ try{
+  const snapshot=queueRead987(core)
+  if(Object.values(snapshot.jobs).some(x=>x.kind==='metadata'&&x.state==='review'&&x.fields))queue988=snapshot
+ }catch{}
  const snapshot550=core.settings.dates550||{}
  const recovery564=index564(snapshot550,rows)
  const targets550=rows.filter(x=>target552(x.m))
@@ -22981,10 +23023,22 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  let saved=0,attempted=0,partial22=0,limited22=0
  try{
  const local=list.filter(j=>j.history460)
- const remote=list.filter(j=>!j.history460)
- if(!await ask(core.app,'Resolver em lote?',list.length+(list.length===1?' correção automática.':' correções automáticas.')+(local.length?' '+local.length+' locais em um lote reversível. Confira a prévia nos avisos. '+local.filter(j=>j.issue.reason==='Datas de autoria · Wikidata').length+' autorias · '+local.filter(j=>j.issue.reason==='Temas divergentes da coleção').length+' coleções · substituir temas em '+local.reduce((n,j)=>n+(j.history460.volumes?.length||0),0)+' volumes.':'')+(remote.length?' Buscar apenas dados ausentes. Resultados ambíguos ficam pendentes.':'')+(manual?' Outros '+manual+' exigem revisão manual.':'')))return
+ const staged988=new Set(local.filter(j=>j.history460.change.meta988).map(j=>j.history460.change.path))
+ const remote=list.filter(j=>!j.history460&&!staged988.has(j.file260?.path))
+ const effective988=local.length+remote.length,postpone988=list.length-effective988
+ const localFiles988=new Set(local.map(j=>j.history460.change.path)).size
+ const countThemes988=local.filter(j=>j.issue.reason==='Temas divergentes da coleção').length
+ const prompt988=[
+  effective988+(effective988===1?' correção selecionada.':' correções selecionadas.'),
+  local.length?'Confira a prévia das '+local.length+' alterações locais. Você poderá desfazer o lote.':'',
+  countThemes988?'Substituição de temas em '+local.reduce((n,j)=>n+(j.history460.volumes?.length||0),0)+' volumes.':'',
+  remote.length?'Buscar apenas dados ausentes. Resultados ambíguos ficam pendentes.':'',
+  postpone988?'Outras buscas nas mesmas fichas ficam para a próxima verificação ('+postpone988+').':'',
+  manual?'Exigem revisão manual · '+manual:''
+ ].filter(Boolean).join(' ')
+ if(!await ask(core.app,'Resolver em lote?',prompt988))return
  if(local.length&&!stopped&&root.isConnected){
-  stamp.setText('Aplicando correções locais · '+local.length+' fichas')
+  stamp.setText('Aplicando correções locais · '+localFiles988+(localFiles988===1?' ficha':' fichas'))
   try{
    await commit260(core,batch501(local))
    for(const j of local){j.history460.finish();saved++;attempted++}
@@ -22993,7 +23047,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  solve.disabled=false
  for(const j of remote){
  if(stopped||!root.isConnected)break
- stamp.setText('Buscando '+(++attempted)+' de '+list.length+' · '+j.name)
+ stamp.setText('Buscando '+(++attempted)+' de '+effective988+' · '+j.name)
  if(!jobs.has(j)){saved++;continue}
  try{
   j.partial22=false
@@ -23003,7 +23057,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }catch(e){j.detail.setText(e.message)}
  await new Promise(r=>setTimeout(r,0))
  }
- const summary=(stopped?'Interrompido · ':'')+saved+' de '+list.length+' resolvidos'+(partial22?' · '+partial22+(partial22===1?' parcial':' parciais'):'')+(limited22?' · '+limited22+(limited22===1?' consulta limitada':' consultas limitadas'):'')+(manual?' · '+manual+(manual===1?' manual':' manuais'):'')
+ const summary=(stopped?'Interrompido · ':'')+saved+' de '+effective988+' resolvidos'+(postpone988?' · '+postpone988+' para reverificar':'')+(partial22?' · '+partial22+(partial22===1?' parcial':' parciais'):'')+(limited22?' · '+limited22+(limited22===1?' consulta limitada':' consultas limitadas'):'')+(manual?' · '+manual+(manual===1?' manual':' manuais'):'')
  if(!stopped&&root.isConnected&&(saved||dirty33)){
   stamp.setText('Atualizando diagnóstico…')
   await Promise.race([Promise.resolve(core.authorTask666).catch(()=>{}),new Promise(r=>setTimeout(r,1250))])
@@ -23018,7 +23072,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }finally{solve.disabled=false;lock(false);if(saved||dirty33)core.refresh()}
  }
  const resolveCover=(m,f)=>m.cover&&(portraitFile984(v,m.cover,false)||core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\[\[|\]\]$/g,'').split('|')[0],f.path))
- const linked=img=>Object.values(core.app.metadataCache.resolvedLinks||{}).some(refs=>refs[img.path])||v.getMarkdownFiles().some(f=>{
+ const linked=(img,report988)=>Object.entries(core.app.metadataCache.resolvedLinks||{}).some(([src,refs])=>refs[img.path]&&!(report988&&src===portraitReport988))||v.getMarkdownFiles().some(f=>{
   const m=core.meta(f)
   return localCoverPaths978(m,f,resolveCover).includes(img.path)||m?.portrait&&resolveCover({cover:m.portrait},f)?.path===img.path
  })
@@ -23096,8 +23150,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  pick982.after(file984)
  const label984=portraitOrphan?'Retrato':'Capa'
  if(portraitOrphan)previewImage.setText('Ver Retrato')
- const validate=()=>{
- if(img.path!==path||v.getAbstractFileByPath(path)!==img||img.stat?.mtime!==mtime||stampFile821(img)!==stamp984||linked(img))throw Error('A imagem mudou ou já está vinculada. Atualize o Diagnóstico.')
+ const validate=report988=>{
+ if(img.path!==path||v.getAbstractFileByPath(path)!==img||img.stat?.mtime!==mtime||stampFile821(img)!==stamp984)throw Error('A imagem mudou. Atualize o Diagnóstico.')
+ if(report988&&(report988.file!==v.getAbstractFileByPath(portraitReport988)||stampFile821(report988.file)!==report988.stamp))throw Error('O relatório mudou. Atualize o Diagnóstico.')
+ if(linked(img,report988))throw Error('A imagem está vinculada a uma ficha ou nota. Atualize o Diagnóstico.')
  }
  if(!portraitOrphan)button(actions,'Vincular',()=>{
  const dlg=new Modal(core.app),host=dlg.contentEl
@@ -23131,10 +23187,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  choose.onchange=()=>save.disabled=!choose.value;choose.onchange();dlg.open()
  },true)
  let restore985,restoring985=false
- const ensure985=idx=>{
+ const ensure985=(idx,report988)=>{
   if(!row.isConnected||busy||core.sync800?.busy)throw Error('Aguarde a operação atual terminar.')
   checkIndex831(v,idx)
-  validate()
+  validate(report988)
   if(idx.refs.has(path)){
    const sources=Array.from(idx.sources985)
    throw Error('Referência em '+(sources[0]||'outra nota')+(sources.length>1?' (+'+(sources.length-1)+')':''))
@@ -23143,7 +23199,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const stopped985=(error,operation)=>{
   const reason=error.message||'Confira o arquivo.'
   if(row.isConnected){
-   stamp.setText(operation+' cancelada.')
+   stamp.setText((operation==='Exclusão'?'Imagem preservada. ':'Restauração interrompida. ')+reason)
    title.setText(label984+' · Revisar')
    detail.setText(img.path.split('/').pop()+' · '+reason)
   }
@@ -23176,13 +23232,17 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(trash.disabled||busy||restoring985)return
  trash.disabled=true
  try{
-  if(!await ask(core.app,'Mover '+label984.toLowerCase()+' para a lixeira?',path))return
+  const audit=portraitOrphan?await readPortraitReport988(v,core.app.metadataCache):null
+  const report988=historicalPortrait988(audit?.text,path,audit?.embeds)?audit:null
+  if(!row.isConnected||busy)return
+  const history=report988?'\nO relatório Autoria e imagens contém uma referência histórica. Ele será preservado e o link poderá deixar de abrir.':''
+  if(!await ask(core.app,'Mover '+label984.toLowerCase()+' para a lixeira?',path+'\nA imagem vai para a lixeira local do vault (.trash).'+history))return
   if(!row.isConnected||busy)return
   restore985?.remove();restore985=null
   await lock830(core,async()=>{
-   validate()
-   const idx=await index831(core,{},img)
-   ensure985(idx)
+   validate(report988)
+   const idx=await index831(core,{report988},img)
+   ensure985(idx,report988)
    const reasons=new Map(),blocked=await protected830(core,reasons)
    if(blocked.has(path)){
     const item=reasons.get(path)
@@ -23198,12 +23258,14 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    const key=pathKey830(path),copies=(await saved830(core)).filter(item=>item.key===key)
    if(copies.length){
     const single=copies.length===1&&!blocked.has(path)&&mediaPath830(path)&&!await v.adapter.exists(copies[0].file+'.json')
-    ensure985(idx)
+    ensure985(idx,report988)
     if(single)restoreOne985(copies[0])
     throw Error(single?'Cópia de otimização disponível.':'Cópia de otimização · confira em Otimizar Armazenamento.')
    }
-   ensure985(idx)
-   await core.app.fileManager.trashFile(img)
+   ensure985(idx,report988)
+   if(typeof v.trash!=='function')throw Error('A lixeira local não está disponível.')
+   await v.trash(img,false)
+   if(v.getAbstractFileByPath(path)===img)throw Error('O arquivo ainda está na pasta de imagens. Atualize o Diagnóstico.')
   })
   done(portraitOrphan?'Retrato movido para a lixeira.':'Capa movida para a lixeira.')
  }catch(e){stopped985(e,'Exclusão')}
@@ -23244,6 +23306,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
     detail.createSpan({cls:'values562',text:dates})
    }
   }else detail.setText(text+' · '+preview)
+  if(plan460.meta988?.url){
+   const link=actions.createEl('a',{text:'Fonte ↗'})
+   link.href=plan460.meta988.url;link.target='_blank';link.rel='noopener noreferrer'
+  }
   for(const {key,name} of plan460.keep561||[]){
    button(choices,plan460.details.length-(plan460.life540?1:0)>1?'Manter · '+name:'Manter minha data',()=>toggle561(key,true,f,plan460.before))
   }
@@ -23264,7 +23330,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
     return job
    }
   }
-  const change={path:f.path,before:plan460.before,after:plan460.after}
+  const change={path:f.path,before:plan460.before,after:plan460.after,...(plan460.meta988?{meta988:plan460.meta988}:{})}
   const finish=()=>{
    // A name-only lookup uses the dates as part of its cache key. Carry the evidence
    // across a confirmed edit, without adding a Wikidata ID to the note.
@@ -23276,14 +23342,14 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
      Promise.resolve(core.save()).catch(()=>new Notice('Não foi possível guardar a verificação das datas.'))
     }
    }
-   done((plan460.release550?'Lançamento atualizado · ':plan460.life540?'Datas atualizadas · ':plan460.theme500?'Temas sincronizados · ':'Histórico corrigido · ')+name)
+   done((plan460.release550?'Lançamento atualizado · ':plan460.life540?'Datas atualizadas · ':plan460.theme500?'Temas sincronizados · ':plan460.meta988?'Campo preenchido · ':'Histórico corrigido · ')+name)
   }
   const resolve=async()=>{await commit260(core,[change,...(plan460.volumes||[])]);finish();return true}
   const run=button(choices,plan460.restore564?'Restaurar':'Resolver',async()=>{
    if(busy||!ready||run.disabled)return
    lock(true)
    try{
-    if(!await ask(core.app,plan460.restore564?'Restaurar a data anterior desta edição?':plan460.release550?'Atualizar datas de lançamento?':plan460.life540?'Atualizar datas de autoria?':plan460.theme500?'Confirmar temas compartilhados?':'Corrigir histórico?',name+' · '+preview))return
+    if(!await ask(core.app,plan460.restore564?'Restaurar a data anterior desta edição?':plan460.release550?'Atualizar datas de lançamento?':plan460.life540?'Atualizar datas de autoria?':plan460.theme500?'Confirmar temas compartilhados?':plan460.meta988?'Preencher '+labels988[plan460.meta988.key]+'?':'Corrigir histórico?',name+' · '+preview))return
     await resolve()
    }catch(e){detail.setText(text+' · '+preview+' · '+e.message);new Notice(e.message)}
    finally{lock(false)}
@@ -23870,6 +23936,17 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const release550=disk33?.m?.type==='work'&&(restoreDate564(disk33.raw,disk33.m,f.path,recovery564,decide561(f))||plan550(disk33.raw,snapshot550[key550(disk33.m)],date(),f.path,decide561(f)))
  if(release550)warn(f,'Datas de lançamento',null,null,release550)
  const announced=m.type==='work'&&m.releaseStatus==='announced'&&future261(by.get(m.collection)?.m,m,date())
+ const filled988=new Set()
+ if(!announced&&queue988&&disk33?.m?.type==='work'){
+  for(const plan of proposals988(disk33.raw,disk33.m,queue988,release550)){
+   filled988.add(plan.label)
+   if(plan.key==='total'){
+    const other=bindIssue981({path:f.path,reason:'Duração ou extensão ausente'},f,disk33.m,core.settings)
+    if(!partitionDelay981(other,waiting981).active){warn(f,other.reason);continue}
+   }
+   warn(f,plan.reason,null,null,plan)
+  }
+ }
  const identities981=owner240(m)?hers240:uniq200
  for(const msg of fieldWarnings200(m,identities981,f.basename))warn(f,msg)
  if((m.type==='collection'||m.type==='work'&&!isbnBR(m.isbn)&&!product570(m.format))&&folded(m.title)){
@@ -23879,7 +23956,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }
  if(m.type==='work'){
   if((!m.work700||m.hub700)&&!product570(m.format)&&!announced&&!manualThemes30(m).length&&!m[inherited330])warn(f,'Sem temas')
-  if(!product570(m.format)&&!announced){if(unit(m.format)==='Páginas'){if(!length30(m)&&!future261(null,m,date()))warn(f,'Duração ou extensão ausente')}else for(const issue of durationDiagnostic440(m))warn(f,issue)}
+  if(!product570(m.format)&&!announced){if(unit(m.format)==='Páginas'){if(!filled988.has('total de páginas')&&!length30(m)&&!future261(null,m,date()))warn(f,'Duração ou extensão ausente')}else for(const issue of durationDiagnostic440(m))if(!filled988.has('duração')||issue!=='Duração audiovisual ausente')warn(f,issue)}
 
  }
  if(m.type==='work'&&series(m.format))for(const msg of extraEpisodes200(m))warn(f,msg)
@@ -23905,7 +23982,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(numbered170.has(key))warn(f,(animeScreen203(m)?'Posição repetida · ':'Volume repetido · ')+numbered170.get(key))
  else numbered170.set(key,f.basename)
  }
- const missing=missing170(m,f).filter(k=>!release550||k!=='lançamento').filter(k=>!announced||['título','formato'].includes(k))
+ const missing=missing170(m,f).filter(k=>!filled988.has(k)).filter(k=>!release550||k!=='lançamento').filter(k=>!announced||['título','formato'].includes(k))
  if(missing.length)warn(f,'Falta preencher · '+missing.join(', '))
  if(!announced&&!String(m.summary??'').trim()){
  const disk=disk33.m
@@ -23956,7 +24033,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   for(const x of g.list)logs.set(x.f.path,merged)
  }
  for(const {f,m} of rows)if(m.eventId&&!by.get(m.work)?.m.phExample161&&(logs.has(m.work)||!by.has(m.work))&&!logs.get(m.work)?.some(e=>e.data.id===m.eventId))warn(f,'Registro vinculado ausente')
- for(const img of orphanImages981(documents,resolveCover,core.app.metadataCache.resolvedLinks,v.getFiles()))warn(null,img.path,img)
+ const links988=core.app.metadataCache.resolvedLinks
+ let report988=null
+ if(links988?.[portraitReport988])try{report988=await readPortraitReport988(v,core.app.metadataCache)}catch{}
+ if(!root.isConnected||stopped)return
+ for(const img of orphanImages981(documents,resolveCover,links988,v.getFiles(),report988))warn(null,img.path,img)
  const sorted211=[...jobs].sort((a,b)=>collator214.compare(a.name,b.name))
  jobs.clear()
  for(const j of sorted211){jobs.add(j);alerts.append(j.row)}
@@ -27635,7 +27716,7 @@ function selfCheck(root){
 }
 
 const inflight552=new Map(),next552=new Map()
-const intervals552=new Map([['www.wikidata.org',1000],['openlibrary.org',1050],['itunes.apple.com',3050],['api.tvmaze.com',550],['api.jikan.moe',550],['graphql.anilist.co',2100]])
+const intervals552=new Map([['www.wikidata.org',1000],['openlibrary.org',1050],['itunes.apple.com',3050],['api.tvmaze.com',550],['api.jikan.moe',550],['graphql.anilist.co',2100],['query.wikidata.org',1000]])
 async function request552(req,ms=15000){
  const host=new URL(req.url).hostname
  const key=JSON.stringify([req.method||'GET',req.url,req.body,req.headers,ms])
@@ -30057,7 +30138,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.8.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -30283,6 +30364,324 @@ function due143(d,now){
  return days>0&&(!Number.isFinite(last)||now-last>=(d.catalog140?.retry143?6:days*24)*3600000)&&now>=(d.next143||0)
 }
 // Independent of catalog updates. The scheduler only writes a local comparison cache.
+// INICIO METADADOS 988
+// Referências incorporadas ao painel e links de compra já informados na própria obra.
+// Um candidato não é confirmação de preenchimento. A revisão é refeita antes da aplicação.
+function localFields988(m){
+ const out={}
+ if(!m||m.type!=='work'||m.demo||m.phExample161||typeof m.title!=='string'||!m.title.trim())return out
+ const empty=k=>m[k]==null||typeof m[k]==='string'&&!m[k].trim()
+ const suggest=(k,v)=>{if(empty(k)&&v)out[k]=v}
+ const title=brWords(m.title),credits=authorsOf(m.creator||m.author).map(brWords).filter(Boolean)
+ if(m.format==='Jogo'){
+  if(m.platform!=='Steam'||!empty('steamAppId'))return out
+  const ids=new Set()
+  for(const raw of urls639(m)){
+   if(!/^https:\/\/store\.steampowered\.com\/app\//i.test(raw))continue
+   if(!/^https:\/\/store\.steampowered\.com\/app\/[1-9]\d{0,9}(?:\/[a-z0-9_-]+)?\/?(?:\?cc=br)?$/i.test(raw))return out
+   const id=steamProduct917(raw)
+   if(!id)return out
+   ids.add(id)
+  }
+  if(ids.size===1)suggest('steamAppId',[...ids][0])
+  return out
+ }
+ if(['Livro','Mangá'].includes(m.format)){
+  const isbn=isbnBR(m.isbn)
+  if(!isbn||m.isbnUnavailable||m.languageAmbiguous222||m.issn)return out
+  const parsed=volume150(m.title),base=brWords(parsed.collection||m.title)
+  const n=Number(m.volume||parsed.volume||0)
+  if(parsed.volume&&+parsed.volume!==n)return out
+  let ref
+  if(m.format==='Livro'&&isbn===casas171.isbn&&title===brWords(casas171.title)&&!n&&empty('volume')){
+   ref={...casas171,language:'pt',authors:['uketsu']}
+  }else if(m.format==='Mangá'&&Number.isSafeInteger(n)&&n>0){
+   if(base==='made in abyss'){
+    const b=book230(m)
+    if(b?.isbn===isbn)ref={...b,publisher:'NewPOP',language:'pt',authors:['akihito tsukushi','tsukushi akihito']}
+   }else if(base==='gleipnir'){
+    const b=gleipnir634[n-1]
+    if(b?.[0]===isbn)ref={release:b[1],total:Number(b[2]),publisher:'Kodansha',language:'en',authors:['sun takeda','takeda sun']}
+   }
+  }
+  if(!ref||credits.some(c=>!ref.authors.includes(c)))return out
+  if(!empty('publisher')&&brWords(m.publisher).replace(/^editora | editora$/g,'')!==brWords(ref.publisher))return out
+  if(!empty('language')&&langCode222(m.language)!==ref.language)return out
+  if(!empty('total')&&Number(m.total)!==ref.total)return out
+  if(!empty('release')&&(!validLaunch(m.release)||!(String(m.release).startsWith(ref.release)||ref.release.startsWith(String(m.release)))))return out
+  if(!Number.isSafeInteger(ref.total)||ref.total<1||Number(m.position||0)>ref.total)return out
+  suggest('total',ref.total)
+  suggest('language',ref.language)
+  suggest('publisher',ref.publisher)
+  if(validLaunch(ref.release))suggest('release',ref.release)
+  return out
+ }
+ if(!credits.length||!['Filme','Anime','Série','Minissérie','Curta'].includes(m.format))return out
+ if(m.format==='Filme'&&!empty('imdb22')){
+  const matches=filmIndex1711.filter(r=>r[4]===m.imdb22)
+  if(matches.length!==1)return out
+  const [pt,alt,year,by]=matches[0]
+  if(![pt,alt].some(t=>title===brWords(t)))return out
+  if(!empty('original')&&![pt,alt].some(t=>brWords(m.original)===brWords(t)))return out
+  const directors=authorsOf(by).map(brWords)
+  if(credits.some(c=>!directors.includes(c)))return out
+  if([m.originalRelease,m.release].some(d=>d&&String(d).slice(0,4)!==String(year)))return out
+ }
+ if(!m.languageAmbiguous222)suggest('language',audioCode230(m))
+ return out
+}
+// A consulta externa recebe somente um identificador público já presente na ficha.
+function external988(m){
+ if(m?.type!=='work'||m.phExample161||typeof m.title!=='string'||!m.title.trim())return null
+ if(m.wdId22&&(typeof m.wdId22!=='string'||!/^Q[1-9]\d{0,12}$/.test(m.wdId22)))return null
+ if(m.format==='Jogo'){
+  const value=pc202(m)&&steamId202(m.steamAppId)
+  return value?{property:'P1733',value}:null
+ }
+ if(unit(m.format)==='Páginas'){
+  const value=!m.isbnUnavailable&&['string','number'].includes(typeof m.isbn)&&isbnBR(m.isbn)
+  return value?{property:'P212',value}:null
+ }
+ if(!['Filme','Curta','Documentário','Anime','Série','Minissérie'].includes(m.format))return null
+ if(m.imdb22)return typeof m.imdb22==='string'&&/^tt\d{7,10}$/.test(m.imdb22)?{property:'P345',value:m.imdb22}:null
+ // P4086 identifica o anime. P4081 pertence a um catálogo de autores.
+ if((m.format==='Anime'||m.anime174)&&m.mal174){
+  return ['string','number'].includes(typeof m.mal174)&&/^[1-9]\d{0,8}$/.test(m.mal174)?{property:'P4086',value:String(m.mal174)}:null
+ }
+ return m.wdId22&&/^\d{4}(?:-|$)/.test(m.originalRelease||m.release||'')?{property:'qid',value:m.wdId22}:null
+}
+async function wikiFields988(m,source,active=()=>true){
+ const empty={fields:{}},local=external988(m)
+ if(!local||local.property!==source?.property||local.value!==source.value||!active())return empty
+ const {property,value}=local,book=property==='P212',game=property==='P1733'
+ const validId=id=>typeof id==='string'&&/^Q[1-9]\d{0,12}$/.test(id)
+ let qid=value
+ if(property!=='qid'){
+  const keys=new Set([value])
+  if(book){
+   const original=String(m.isbn).trim()
+   if(/^97[89](?:-\d+){3}-\d$/.test(original)&&original.replace(/-/g,'')===value)keys.add(original)
+   // Os identificadores da agência brasileira têm prefixos de editora de tamanhos distintos.
+   if(/^978(?:65|85)/.test(value))for(let i=6;i<12;i++)keys.add([value.slice(0,3),value.slice(3,5),value.slice(5,i),value.slice(i,12),value[12]].join('-'))
+  }
+  const query='SELECT DISTINCT ?item WHERE { VALUES ?id { '+[...keys].map(x=>JSON.stringify(x)).join(' ')+' } ?item wdt:'+property+' ?id . } LIMIT 2'
+  const url='https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(query)
+  const response=await request552({url,throw:false,headers:{Accept:'application/sparql-results+json','Api-User-Agent':'Phantasmagoria/'+VERSION140+' (https://github.com/leonebeavi/phantasmagoria-updates)'}})
+  if(!active())return empty
+  const rows=json552(response)?.results?.bindings
+  if(!Array.isArray(rows))throw Error('Resposta incompleta do Wikidata.')
+  if(rows.length!==1||rows[0]?.item?.type!=='uri')return empty
+  qid=/^https?:\/\/www\.wikidata\.org\/entity\/(Q[1-9]\d{0,12})$/.exec(rows[0].item.value)?.[1]
+  if(!qid||m.wdId22&&qid!==m.wdId22)return empty
+ }
+ const entity=(await items22([qid],'claims|labels'))?.[qid]
+ if(!active()||entity?.id!==qid||entity.type!=='item'||!entity.claims||'missing' in entity||entity.redirects)return empty
+ const claims=k=>Array.isArray(entity.claims[k])?entity.claims[k].filter(c=>c?.rank!=='deprecated'):[]
+ const read=c=>c?.mainsnak?.snaktype==='value'&&!Object.keys(c.qualifiers||{}).length?c.mainsnak.datavalue?.value:null
+ const only=k=>{const list=claims(k);return list.length===1?read(list[0]):null}
+ if(property!=='qid'){
+  const original=only(property)
+  if(typeof original!=='string'||(book?(!/^97[89][\d-]+$/.test(original)||original.replace(/-/g,'')!==value):original!==value))return empty
+ }
+ if(!book&&!game&&m.mal174&&(m.format==='Anime'||m.anime174)&&only('P4086')!==String(m.mal174))return empty
+ const allowed=book?['Q3331189']:game?['Q7889']:({
+  'Filme':['Q11424','Q24869','Q506240','Q202866','Q20650540'],
+  'Documentário':['Q93204'],'Curta':['Q24862','Q110593113'],
+  'Série':['Q5398426','Q581714'],'Minissérie':['Q1259759'],'Anime':['Q63952888','Q581714','Q5398426']
+ })[m.format]
+ const types=claims('P31').map(c=>read(c)?.id)
+ if(!types.some(id=>allowed.includes(id))||types.some(id=>['Q21191270','Q3464665'].includes(id)))return empty
+ if(property==='qid'){
+  const d=only('P577'),year=String(m.originalRelease||m.release).slice(0,4)
+  if(!d||!(d.precision>=9)||!String(d.time).startsWith('+'+year+'-'))return empty
+ }
+ const labels=e=>['pt','en'].map(lang=>e?.labels?.[lang]?.value).filter(x=>typeof x==='string'&&x.trim())
+ const titles=[...labels(entity),...claims('P1476').map(c=>read(c)?.text)].filter(x=>typeof x==='string'&&x.trim()).map(title983)
+ if(![m.title,...(book?[]:[m.original])].some(x=>typeof x==='string'&&titles.includes(title983(x))))return empty
+ if(book){
+  const volume=String(m.volume??'').trim(),part=only('P478')
+  if(claims('P478').length&&(!volume||volume!==part))return empty
+  if(volume&&!part&&!new RegExp('(?:^|\\s)(?:vol(?:ume)?\\.?|n[º°])\\s*0*'+(/^\d{1,5}$/.test(volume)?Number(volume):'(?!)')+'$','i').test(m.title.trim()))return empty
+ }
+ const fields={},missing=k=>!String(m[k]??'').trim()
+ if(!game&&!m.languageAmbiguous222){
+  const code=book?'P407':'P364'
+  if(validId(only(code)?.id)){
+   const {language}=wikiLanguage222({claims:{P364:claims(code)}})
+   const known=[m.language,m.idioma,m.languageCode,...(book?[m.editionLanguage,m.bookLanguage]:[m.originalLanguage,m.original_language])].filter(x=>String(x??'').trim())
+   if(language&&known.some(x=>langCode222(x)!==language))return empty
+   if(language&&missing('language'))fields.language=language
+  }
+ }
+ function amount(k,units){
+  const v=only(k)
+  if(!v||!units.includes(v.unit)||!/^\+?[1-9]\d{0,5}$/.test(v.amount))return 0
+  return [v.lowerBound,v.upperBound].every(bound=>bound==null||Number(bound)===Number(v.amount))?Number(v.amount):0
+ }
+ if(book&&missing('total')){
+  const pages=amount('P1104',['1'])
+  if(pages)fields.total=pages
+ }
+ if(m.format==='Filme'&&missing('durationMinutes')&&!m.durationUnknown&&!m.durationEstimated){
+  const minutes=amount('P2047',['http://www.wikidata.org/entity/Q7727','https://www.wikidata.org/entity/Q7727'])
+  if(minutes)fields.durationMinutes=minutes
+ }
+ const publisher=only('P123')?.id
+ if((book||game)&&validId(publisher)&&publisher!==qid&&active()){
+  const imprint=(await items22([publisher],'labels'))?.[publisher]
+  if(!active())return empty
+  if(imprint?.id===publisher&&imprint.type==='item'&&!('missing' in imprint)&&!imprint.redirects){
+   const names=labels(imprint).map(s=>s.trim()).filter(s=>s.length<=140&&!/[\u0000-\u001f<>\[\]{}|]/.test(s)&&!/:\/\//.test(s)&&!validId(s))
+   if(names.length&&missing('publisher'))fields.publisher=names[0]
+   else if(names.length&&!names.some(x=>title983(x)===title983(m.publisher)))return empty
+  }
+ }
+ return active()?{qid,fields}:empty
+}
+// Propostas por campo. Nada desta fila integra as fichas ou o Sync sem seleção.
+const labels988={language:'idioma',publisher:'editora',total:'total de páginas',release:'lançamento',durationMinutes:'duração',steamAppId:'ID da Steam'}
+const blank988=v=>v==null||typeof v==='string'&&!v.trim()
+function targets988(m){
+ if(m?.type!=='work'||!m.title||m.phExample161||m.demo||m.kind==='collection')return []
+ const out=[]
+ const want=k=>{if(blank988(m[k]))out.push(k)}
+ if(m.format==='Jogo'){
+  if(pc202(m)){want('publisher');want('steamAppId')}
+  return out
+ }
+ const print=['Livro','Mangá','Quadrinho','Graphic novel'].includes(m.format)
+ if(print){
+  if(m.isbnUnavailable||!isbnBR(m.isbn))return []
+  want('publisher');want('total');want('release')
+ }else if(!['Filme','Documentário','Curta','Anime','Série','Minissérie'].includes(m.format))return []
+ const hints=[m.idioma,m.languageCode,...(print?[m.editionLanguage,m.bookLanguage]:[m.originalLanguage,m.original_language])]
+ if(!m.languageAmbiguous222&&!m.languageAuto222&&hints.every(blank988))want('language')
+ if(m.format==='Filme'&&!m.durationUnknown&&!m.durationEstimated&&!future261(null,m,date()))want('durationMinutes')
+ return out
+}
+function safe988(m,fields,local=false){
+ const clean={}
+ for(const k of targets988(m)){
+  const value=fields?.[k]
+  if(blank988(value))continue
+  if(k==='language'&&typeof value==='string'&&candidate222(value)===value)clean[k]=value
+  if(k==='total'&&Number.isSafeInteger(value)&&value>0&&value<=50000&&value>=Number(m.position||0))clean[k]=value
+  if(k==='publisher'&&typeof value==='string'&&value.length<=130&&value.trim()&&!/[\u0000-\u001f<>\[\]{}|]/u.test(value)&&!/(?:https?:|www\.)/i.test(value))clean[k]=value.trim()
+  if(k==='durationMinutes'&&Number.isSafeInteger(value)&&value>0&&value<=1440)clean[k]=value
+  if(local&&k==='release'&&typeof value==='string'&&validLaunch(value)&&value<=date()&&!m.releaseStatus)clean[k]=value
+  if(local&&k==='steamAppId'&&steamId202(value)&&String(value)===String(steamId202(value)))clean[k]=steamId202(value)
+ }
+ return clean
+}
+function candidate988(m){
+ if(m?.releaseStatus==='announced'&&future261(null,m,date()))return
+ const wanted=targets988(m)
+ if(!wanted.length)return
+ const local=safe988(m,localFields988(m),true)
+ let source
+ if(Object.keys(local).length)source={property:'local'}
+ else if(series(m.format)&&wanted.includes('language')&&Number.isSafeInteger(+m.tv174)&&+m.tv174>0)source={property:'tv',value:+m.tv174}
+ else if(wanted.some(k=>!['steamAppId','release'].includes(k)))source=external988(m)
+ if(!source)return
+ const revision=hash141(JSON.stringify([m.title,m.original,m.format,m.creator,m.author,m.volume,m.platform,m.isbn,m.imdb22,m.mal174,m.tv174,m.wdId22,m.position,m.language,m.languageAuto222,m.languageAmbiguous222,m.durationUnknown,m.durationMinutes,m.publisher,m.total,m.release,m.releaseStatus,m.steamAppId,m.platforms,m.anime174,m.originalRelease,m.durationEstimated,m.idioma,m.languageCode,m.editionLanguage,m.bookLanguage,m.originalLanguage,m.original_language,m.isbnUnavailable,m.issn,m.editionPending200,source,local,wanted]))
+ return {kind:'metadata',key:revision,id:'m'+revision,revision,source,local,m}
+}
+async function lookup988(job,active){
+ const {m,source}=job
+ if(source.property==='tv'){
+  const show=await fetchCoverURL('https://api.tvmaze.com/shows/'+source.value,true)
+  if(show?.id!==source.value||m.imdb22&&m.imdb22!==show.externals?.imdb||!avTitle22(m,{title:show.name}))return {fields:{}}
+  return {fields:sourceLanguage222(show.language)}
+ }
+ return wikiFields988(m,source,active)
+}
+function metadataResult988(job,found,at){
+ const local=job.source.property==='local',tv=job.source.property==='tv'
+ const qid=qid22(found?.qid)?found.qid:''
+ const fields=safe988(job.m,local?job.local:tv?{language:found?.fields?.language}:qid?found.fields:{},local)
+ const has=Object.keys(fields).length>0
+ return {state:has?'review':'checked',at,due:at+(has?30:7)*day540,tries:0,kind:'metadata',
+  ...(has?{fields,source:local?'local':tv?'tv':qid}:{})}
+}
+function applyField988(m,k,v){
+ if(!Object.hasOwn(labels988,k)||!blank988(m[k])||!targets988(m).includes(k))throw Error('O campo mudou. Refaça o Diagnóstico.')
+ if(k==='language')saveLanguage222(m,'',v)
+ else m[k]=v
+ if(m[k]!==v)throw Error('Não foi possível confirmar o campo.')
+}
+function proposals988(raw,m,q,releasePlan){
+ if(!q||m?.type!=='work'||!raw)return []
+ const job=candidate988(m),entry=job&&q.jobs[job.id]
+ if(!entry||entry.state!=='review'||!entry.fields||entry.due<=Date.now()||!Number.isFinite(entry.at)||entry.at>Date.now())return []
+ const local=entry.source==='local',tv=entry.source==='tv'
+ if(local!==(job.source.property==='local')||tv!==(job.source.property==='tv')||!local&&!tv&&!qid22(entry.source))return []
+ const fields=safe988(m,entry.fields,local),plans=[]
+ for(const [key,value] of Object.entries(fields)){
+  if(key==='release'&&releasePlan||local&&job.local[key]!==value||tv&&key!=='language')continue
+  const copy=splitDoc(raw).m
+  applyField988(copy,key,value)
+  const label=key==='publisher'&&m.format==='Jogo'?'publicadora':labels988[key]
+  const reason=key==='durationMinutes'?'Duração audiovisual ausente':'Falta preencher · '+label
+  const display=key==='language'?languages666[value]||value:key==='durationMinutes'?value+' min':value
+  const provider=local?'Catálogo local':tv?'TVmaze':'Wikidata'
+  const url=local?'':tv?'https://www.tvmaze.com/shows/'+job.source.value:'https://www.wikidata.org/wiki/'+entry.source
+  const meta988={key,value,provider,url}
+  plans.push({reason,label,key,meta988,before:raw,after:updateText260(raw,copy),
+   details:[String(display),provider,new Date(entry.at).toLocaleDateString('pt-BR')]})
+ }
+ return plans
+}
+// O lote usa uma só versão de cada nota. Planos simultâneos de histórico e
+// datas são compostos antes dos novos campos, cada um validado de novo.
+function merge988(changes,patches){
+ for(const c of patches){
+  const prior=changes.get(c.path)
+  if(prior&&prior.before!==c.before)throw Error('A ficha mudou. Refaça o Diagnóstico.')
+  const base=prior?.after||c.before,m=splitDoc(base).m
+  applyField988(m,c.meta988.key,c.meta988.value)
+  changes.set(c.path,{...(prior||{path:c.path,before:c.before}),after:updateText260(base,m)})
+ }
+}
+function totals988(q,now=Date.now()){
+ const entries=Object.values(q.jobs),count=state=>entries.filter(x=>x.state===state).length
+ const n=entries.length,ok=entries.filter(j=>['checked','review'].includes(j.state)&&j.due>now).length
+ const next=entries.reduce((when,j)=>Math.min(when,j.due),Infinity)
+ const group=kind=>entries.filter(j=>j.kind===kind).length
+ const review=entries.filter(j=>j.state==='review'&&j.due>now).length
+ return {n,ok,review,next,group,retry:count('retry'),unavailable:count('unavailable')}
+}
+function status988(core,q,now=Date.now()){
+ if(core.error987)return 'Falha ao salvar a fila local'
+ if(!q.enabled)return Object.keys(q.jobs).length?'Pausada neste dispositivo':'Desativada neste dispositivo'
+ const {n,ok,review,retry,unavailable}=totals988(q,now)
+ const state=globalThis.navigator?.onLine===false?'Sem conexão':core.scanning540||core.releaseState550?.scanning540?'Aguardando consulta manual':!n?'Ativa':n===ok?'Em dia':n===ok+retry+unavailable?'Aguardando nova tentativa':'Ativa'
+ const parts=[state]
+ if(n)parts.push(ok+'/'+n+' verificadas')
+ if(review)parts.push(review+' com sugestões')
+ if(retry)parts.push(retry+' em nova tentativa')
+ if(unavailable)parts.push(unavailable+' sem acesso')
+ return parts.join(' · ')
+}
+function explain988(core){
+ const q=queueRead987(core),s=totals988(q)
+ const d=new Modal(core.app)
+ utility618(d)
+ d.titleEl.setText('Consultas automáticas')
+ const root=d.contentEl
+ root.createEl('strong',{text:status988(core,q)})
+ root.createEl('p',{text:'A contagem inclui consultas recentes ainda válidas, mesmo sem resultados. Uma obra pode ter uma consulta de datas e outra de metadados. Uma busca de série pode conferir vários episódios.'})
+ const rows=root.createDiv({cls:'queue988'})
+ for(const [label,value] of [['Datas de séries e episódios',s.group('tv')],['Datas de pessoas e estúdios',s.group('author')],['Outros campos de obras',s.group('metadata')]]){
+  rows.createSpan({text:label});rows.createEl('strong',{text:String(value)})
+ }
+ const old=s.n-s.group('tv')-s.group('author')-s.group('metadata')
+ if(old){rows.createSpan({text:'Aguardando classificação'});rows.createEl('strong',{text:String(old)})}
+ root.createEl('p',{text:'A opção fica salva neste dispositivo. Com o Obsidian aberto, visível e conectado, a fila procura novas pendências e renova consultas vencidas. As buscas usam o catálogo local, o TVmaze e o Wikidata.'})
+ root.createEl('p',{text:'Use Reverificar no Diagnóstico para ver as sugestões. Confira os dados e escolha o que aplicar. Pausar preserva a fila.'})
+ button(root,'Fechar',()=>d.close())
+ d.open()
+}
+// FIM METADADOS 988
 // INICIO FILA 987
 // A preferência e a fila pertencem ao dispositivo. O cache normal do Diagnóstico
 // guarda as propostas, nunca uma cópia da ficha ou da resposta da API.
@@ -30318,6 +30717,8 @@ function candidates987(core){
   else list.set(ref,{m,kind,key,revision,id})
  }
  for(const {m} of rows){
+  const metadata=candidate988(m)
+  if(metadata)list.set('metadata:'+metadata.key,metadata)
   if(!m||m.phExample161||m.type!=='work'||!m.title||!['Série','Minissérie'].includes(m.format)||m.isbn)continue
   if(!Number.isSafeInteger(+m.tv174)||+m.tv174<=0||!fields550(m).length)continue
   const key=key550(m)
@@ -30331,6 +30732,7 @@ function candidates987(core){
  return list
 }
 function cache987(core,job){
+ if(job.kind==='metadata')return null
  const item=core.settings[job.kind==='tv'?'dates550':'life540']?.[job.key]
  return job.kind==='tv'||lifeCurrent821(job.m,item)?item:null
 }
@@ -30343,12 +30745,16 @@ function reconcile987(core,queue,candidates,now){
   const old=queue.jobs[job.id],item=cache987(core,job)
   if(job.kind==='author'&&verified551(job.m,item,now))continue
   let entry
-  if(current541(item,now)){
+  if(job.kind==='metadata'&&job.source.property==='local'){
+   entry=metadataResult988(job,null,old?.at>0&&old.at<=now&&old.due>now?old.at:now)
+  }else if(job.kind==='metadata'&&old?.due>now&&['review','checked'].includes(old.state)){
+   entry=old
+  }else if(current541(item,now)){
    entry={state:needsReview987(job,item,now)?'review':'checked',due:item.at+(item.id?1:7)*day540,tries:0}
   }else if(old&&['retry','unavailable'].includes(old.state)&&Number.isFinite(old.due)&&Number.isInteger(old.tries)&&old.tries>=0){
    entry=old
   }else entry={state:'pending',due:now,tries:0}
-  next[job.id]=entry
+  next[job.id]={...entry,kind:job.kind}
   if(entry.due<=now)due.push(job)
  }
  queue.jobs=next
@@ -30357,6 +30763,7 @@ function reconcile987(core,queue,candidates,now){
 // A fila não descobre entidades por nome nem usa credenciais. A busca de
 // série permanece restrita ao ID do TVmaze e a autoria ao QID confirmado.
 async function lookup987(job,active){
+ if(job.kind==='metadata')return lookup988(job,active)
  const m=job.m
  if(job.kind==='tv'){
   const remote=await lookup550(m,active)
@@ -30397,8 +30804,8 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now()){
   const now=clock(),candidates=candidates987(core)
   const due=reconcile987(core,queue,candidates,now)
   queueWrite987(core,queue)
-  const host=j=>j.kind==='tv'?'api.tvmaze.com':'www.wikidata.org'
-  const job=due.find(j=>!(coverPause.get(host(j))>now))
+  const host=j=>j.kind==='tv'||j.source?.property==='tv'?'api.tvmaze.com':j.kind==='metadata'&&j.source?.property!=='qid'?'query.wikidata.org':'www.wikidata.org'
+  const job=due.find(j=>!(coverPause.get(host(j))>now)&&!(j.kind==='metadata'&&host(j)==='query.wikidata.org'&&coverPause.get('www.wikidata.org')>now))
   if(!job)return
   const entry=queue.jobs[job.id],prior=cache987(core,job)
   const active=()=>awake987(core)&&core.epoch987===before&&queueRead987(core).enabled
@@ -30412,7 +30819,9 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now()){
   if(fresh?.id!==job.id||cache987(core,fresh)!==prior)return
   const at=clock()
   if(error){
-   queue.jobs[job.id]=defer987(entry,error,at,host(job))
+   queue.jobs[job.id]={...defer987(entry,error,at,host(job)),kind:job.kind}
+  }else if(job.kind==='metadata'){
+   queue.jobs[job.id]=metadataResult988(fresh,found,at)
   }else{
    const item={...found,at,revision821:job.revision}
    item.evidence987=evidence987(fresh,item,at)
@@ -30425,7 +30834,7 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now()){
    }
    if(!saved)throw Error('Falha ao salvar evidências')
    if(!active())return
-   queue.jobs[job.id]={state:needsReview987(fresh,item,at)?'review':'checked',due:at+(item.id?1:7)*day540,tries:0}
+   queue.jobs[job.id]={kind:job.kind,state:needsReview987(fresh,item,at)?'review':'checked',due:at+(item.id?1:7)*day540,tries:0}
    ;(job.kind==='tv'?core.releaseState550:core)?.lifeProgress540?.()
   }
   if(active())queueWrite987(core,queue)
@@ -30461,7 +30870,10 @@ function panel987(core,root,box){
  const row=root.createDiv({cls:'auto987'})
  setIcon(row.createSpan(),'calendar-sync')
  const label=row.createDiv()
- label.createSpan({text:'Consulta automática de datas'})
+ const info=button(label,'Consultas automáticas',()=>explain988(core))
+ info.addClass('about988')
+ info.setAttribute('aria-label','Entender as consultas automáticas')
+ setIcon(info.createSpan(),'info')
  const status=label.createEl('small')
  status.setAttribute('aria-live','polite')
  const action=button(row,'',()=>{
@@ -30478,26 +30890,14 @@ function panel987(core,root,box){
  function paint(){
   let q
   try{q=queueRead987(core)}catch{
-   action.disabled=true;action.setText('Pausada');status.setText('Fila local incompatível');return
+   info.disabled=action.disabled=true;action.setText('Pausada');status.setText('Fila local incompatível');return
   }
   const on=q.enabled
+  info.disabled=false
   action.setText(on?'Pausar':'Ativar')
-  action.setAttribute('aria-label',(on?'Pausar':'Ativar')+' consulta automática de datas no TVmaze e Wikidata neste dispositivo')
+  action.setAttribute('aria-label',(on?'Pausar':'Ativar')+' consultas automáticas neste dispositivo')
   action.setAttribute('aria-pressed',String(on))
-  const items=Object.values(q.jobs),count=s=>items.filter(j=>j.state===s).length
-  const text=[]
-  if(core.error987)text.push('Falha ao salvar a fila local')
-  else if(!on)text.push('TVmaze e Wikidata · Neste dispositivo')
-  else{
-   if(globalThis.navigator?.onLine===false)text.push('Sem conexão')
-   else if(core.scanning540||core.releaseState550?.scanning540)text.push('Aguardando consulta manual')
-   else if(!items.length)text.push('TVmaze e Wikidata · Ativa')
-   else text.push((count('checked')+count('review'))+' de '+items.length+' consultas')
-   if(count('review'))text.push(count('review')+' para conferir')
-   if(count('retry'))text.push(count('retry')+' em nova tentativa')
-   if(count('unavailable'))text.push(count('unavailable')+' sem acesso')
-  }
-  status.setText(text.join(' · '))
+  status.setText(status988(core,q))
  }
  core.refresh987=paint
  const close=box.onClose

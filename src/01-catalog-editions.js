@@ -5817,9 +5817,10 @@ async function save501(core,f,before,after){
  return true
 }
 function batch501(local){
- const changes=new Map()
+ const changes=new Map(),fields988=[]
  for(const j of local){
   const c=j.history460.change
+  if(c.meta988){fields988.push(c);continue}
   if(changes.has(c.path)){
    const prior=changes.get(c.path)
    if(prior.before!==c.before||!!prior.release550===!!c.release550)throw Error('Correções repetidas na mesma ficha.')
@@ -5831,6 +5832,7 @@ function batch501(local){
   }
   changes.set(c.path,c)
  }
+ if(fields988.length)merge988(changes,fields988)
  for(const j of local)for(const c of j.history460.volumes||[]){
   const prior=changes.get(c.path)
   if(!prior){changes.set(c.path,c);continue}

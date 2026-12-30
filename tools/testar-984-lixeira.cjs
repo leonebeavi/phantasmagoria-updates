@@ -1,6 +1,6 @@
 'use strict'
 // node tools/testar-984-lixeira.cjs core/main.js core/phantasmagoria.css
-// Modal e vault sintéticos. O gerenciador registra a chamada, sem tocar em disco.
+// Modal e vault sintéticos. A lixeira local é simulada, sem tocar em disco.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const setup=fs.readFileSync(path.join(__dirname,'testar-822-diagnostico.cjs'),'utf8')
@@ -27,6 +27,8 @@ const source=program.replace('Object.assign(window.fixture,{inspect:', 'Object.a
    const images=fixture.images=new Map(),moved=fixture.moved=[]
    for(const id of ['Retratos/icone.svg','Retratos/foto.jpg','Retratos/alterado.jpg','Retratos/associado.svg','Retratos/corpo.svg',
       'Retratos/citado.jpg','Retratos/autor.jpg','Retratos/reserva.svg','Retratos/lote.jpg','Retratos/novo.jpg','Retratos/otimizado.jpg',
+      'Retratos/registro.jpg','Retratos/vinculo.jpg','Retratos/incorporado.jpg','Retratos/mudanca.jpg',
+      'Retratos/nota.jpg','Retratos/duplo.jpg','Retratos/embutido.jpg','Retratos/erro.jpg','Retratos/book2.jpg','Retratos/cache.jpg',
       'Capas/livre.jpg','Capas/usada.jpg','Capas/temporada.jpg']){
     const name=id.split('/')[1],path='Anexos/'+id
     images.set(path,{path,name,extension:name.split('.')[1],basename:name.split('.')[0],stat:{size:64,mtime:1,ctime:1}})
@@ -61,16 +63,31 @@ const source=program.replace('Object.assign(window.fixture,{inspect:', 'Object.a
     current=bytes
    }
    const other='\n![Foto](Anexos/Retratos/outra-foto.jpg)\n![[Anexos/Retratos/foto.png]]\n'
-   vault.read=async f=>await read(f)+(f.path==='Obras/book4.md'?other+(fixture.link||''):'')
+   const report=fixture.report='Sistema/Auditoria/Autoria e imagens.md'
+   const audit={path:report,basename:'Autoria e imagens',extension:'md',stat:{size:400,mtime:1,ctime:1}}
+   const text=fixture.auditText=['# Autoria e imagens','- Anexos/Retratos/registro.jpg — Retrato',
+    '- [[Anexos/Retratos/vinculo.jpg|Arquivo]] — Ícone','![[Anexos/Retratos/incorporado.jpg|96]]',
+    '- [Registro](Anexos/Retratos/mudanca.jpg)','- Anexos/Retratos/duplo.jpg — Ícone',
+    '![Imagem](Anexos/Retratos/embutido.jpg)','- Anexos/Retratos/cache.jpg'].join('\n')
+   docs.set(report,{f:audit,m:{},text})
+   vault.read=async f=>f.path===report?docs.get(report).text:await read(f)+(f.path==='Obras/book4.md'?other+(fixture.link||'')+
+     '\nAnexos/Retratos/nota.jpg\nAnexos/Retratos/duplo.jpg\n[[Obras/book2]]\n':'')
    vault.getAbstractFileByPath=path=>images.get(path)||find(path)
    vault.getFiles=()=>[...files(),...images.values()]
    vault.getResourcePath=img=>'about:blank#'+img.name
-   d.app.fileManager={...d.app.fileManager,trashFile:async img=>{
+   d.app.fileManager={...d.app.fileManager,trashFile:async()=>{throw Error('Não usar a preferência global de exclusão')}}
+   vault.trash=async(img,system)=>{
+    if(system!==false)throw Error('A lixeira precisa ser local')
+    if(img.name==='erro.jpg')throw Error('Não foi possível gravar na lixeira local.')
     moved.push(img.path)
     if(!images.has(img.path)||images.get(img.path)!==img)throw Error('Alvo inesperado')
     images.delete(img.path)
-   }}
-   metadataCache.resolvedLinks={}
+   }
+   metadataCache.resolvedLinks={[report]:{'Anexos/Retratos/vinculo.jpg':1,'Anexos/Retratos/incorporado.jpg':1,'Anexos/Retratos/mudanca.jpg':1}}
+   const cached=metadataCache.getFileCache.bind(metadataCache),dest=metadataCache.getFirstLinkpathDest.bind(metadataCache)
+   metadataCache.resolvedLinks[report]['Anexos/Retratos/cache.jpg']=1
+   metadataCache.getFileCache=f=>f.path===report?{embeds:[{link:'Anexos/Retratos/cache.jpg'}]}:cached(f)
+   metadataCache.getFirstLinkpathDest=(s,path)=>s==='Obras/book2'?docs.get(s+'.md').f:dest(s,path)
    Object.assign(docs.get('Autores/a.md').m,{country:'Brasil',birthUnknown:false,portrait:'![[Anexos/Retratos/autor.jpg|96]]'})
    docs.get('Obras/book1.md').m.cover='[[Anexos/Capas/usada.jpg]]'
    docs.get('Obras/book2.md').m.seasonCovers976={1:'Anexos/Capas/temporada.jpg'}
@@ -84,24 +101,42 @@ const source=program.replace('Object.assign(window.fixture,{inspect:', 'Object.a
   const trash=id=>row(id).locator('.p9-trash')
   const moves=()=>p.evaluate(()=>fixture.moved)
   const expected=[]
-  async function ask(id){
+  async function ask(id,mouse=false){
    const title='Mover '+(id.startsWith('Capas/')?'Capa':'Retrato')+' para a Lixeira'
    const button=trash(id)
    assert.equal(await button.count(),1,id+' · ação individual')
    assert.equal(await row(id).getByRole('button',{name:title,exact:true}).count(),1,title)
-   await button.tap()
+   if(mouse)await button.click()
+   else await button.tap()
    const modal=p.locator('.modal').last()
    assert.match(await modal.locator('.modal-title').textContent(),/lixeira/i)
    assert((await modal.textContent()).includes('Anexos/'+id))
+   assert((await modal.textContent()).includes('.trash'))
    assert.deepEqual(await moves(),expected)
    return modal
   }
-  async function finish(modal,confirm){
-   await modal.getByRole('button',{name:confirm?'Confirmar':'Voltar',exact:true}).tap()
+  async function finish(modal,confirm,mouse=false){
+   const action=modal.getByRole('button',{name:confirm?'Confirmar':'Voltar',exact:true})
+   if(mouse)await action.click()
+   else await action.tap()
    await p.waitForFunction(()=>fixture.opened.length===1&&!document.querySelector('.diag-alert .p9-trash:disabled'))
   }
-  for(const id of ['Retratos/autor.jpg','Capas/usada.jpg','Capas/temporada.jpg'])assert.equal(await row(id).count(),0,id+' · protegido')
-  for(const id of ['Retratos/icone.svg','Retratos/foto.jpg','Capas/livre.jpg','Retratos/novo.jpg']){
+  for(const id of ['Retratos/autor.jpg','Retratos/incorporado.jpg','Retratos/cache.jpg','Capas/usada.jpg','Capas/temporada.jpg'])assert.equal(await row(id).count(),0,id+' · protegido')
+  for(const id of ['Retratos/registro.jpg','Retratos/vinculo.jpg']){
+   const mouse=id.endsWith('/vinculo.jpg')
+   if(mouse)await p.setViewportSize({width:1280,height:812})
+   const dialog=await ask(id,mouse)
+   assert.match(await dialog.textContent(),/referência histórica/)
+   await finish(dialog,false,mouse)
+   assert.deepEqual(await moves(),expected)
+   await finish(await ask(id,mouse),true,mouse)
+   expected.push('Anexos/'+id)
+   assert.deepEqual(await moves(),expected)
+   assert.equal(await row(id).count(),0)
+   assert(await p.evaluate(()=>fixture.docs.get(fixture.report).text===fixture.auditText))
+  }
+  await p.setViewportSize({width:768,height:1000})
+  for(const id of ['Retratos/icone.svg','Retratos/foto.jpg','Capas/livre.jpg','Retratos/novo.jpg','Retratos/book2.jpg']){
    const cover=id.startsWith('Capas/')
    const preview=row(id).getByRole('button',{name:cover?'Ver Capa':'Ver Retrato',exact:true})
    await preview.tap()
@@ -117,6 +152,8 @@ const source=program.replace('Object.assign(window.fixture,{inspect:', 'Object.a
   }
   assert(await p.evaluate(()=>fixture.checks>0))
   const reason={'Retratos/corpo.svg':'Obras/book4.md','Retratos/reserva.svg':'Protegido pelo lote',
+   'Retratos/nota.jpg':'Obras/book4.md','Retratos/duplo.jpg':'Obras/book4.md','Retratos/erro.jpg':'gravar na lixeira local',
+   'Retratos/embutido.jpg':'Autoria e imagens.md','Retratos/mudanca.jpg':'relatório mudou',
    'Retratos/lote.jpg':'Protegido pelo Registro Rápido','Retratos/otimizado.jpg':'Cópia de otimização'}
   for(const id of ['Retratos/alterado.jpg','Retratos/associado.svg','Retratos/citado.jpg',...Object.keys(reason)]){
    const alert=await row(id).elementHandle()
@@ -127,6 +164,7 @@ const source=program.replace('Object.assign(window.fixture,{inspect:', 'Object.a
     if(id.includes('associado'))fixture.docs.get('Autores/b.md').m.portrait='[['+file+']]'
     if(id.includes('citado'))fixture.d.app.metadataCache.resolvedLinks['Obras/book3.md']={[file]:1}
     if(id.includes('corpo'))fixture.link='\n![Logotipo]('+file+')\n'
+    if(id.includes('mudanca'))fixture.docs.get(fixture.report).text+='\n![Novo vínculo]('+file+')'
    },id)
    await finish(modal,true)
    if(reason[id])assert((await alert.textContent()).includes(reason[id]),id+' · '+reason[id])
@@ -150,6 +188,6 @@ const source=program.replace('Object.assign(window.fixture,{inspect:', 'Object.a
   assert.deepEqual(await moves(),expected)
   assert.deepEqual(errors,[])
   assert(await p.evaluate(()=>['Autores/a.md','Autores/b.md','Obras/book1.md','Obras/book2.md'].every(name=>fixture.docs.has(name))))
-  console.log('9.8.5 · Lixeira, origens dos vínculos, arquivos protegidos e restauração individual OK')
+  console.log('9.8.8 · Lixeira local por clique e toque, histórico, vínculos, concorrência e restauração OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

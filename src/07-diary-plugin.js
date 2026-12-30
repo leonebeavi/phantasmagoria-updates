@@ -4758,6 +4758,28 @@ function mentionsImage985(text,name){
  }
  return false
 }
+const portraitReport988='Sistema/Auditoria/Autoria e imagens.md'
+// Somente no relatório gerado pelo painel. A referência histórica pode ser
+// texto ou link. Incorporações e campos da nota continuam protegidos.
+function historicalPortrait988(text,path,embeds){
+ if(typeof text!=='string'||!path.startsWith('Anexos/Retratos/'))return false
+ const raw=norm831(decoded831(text)).replaceAll('\\/','/'),name=norm831(path.split('/').pop()),stem=name831(name)
+ if(!stem||!mentionsImage985(raw,name))return false
+ if(embeds?.some(item=>[name,stem].includes(clean831(decoded831(item.link||'')).split('/').pop())))return false
+ const front=raw.match(/^\uFEFF?---[ \t]*\r?\n[\s\S]*?\n---[ \t]*(?:\r?\n|$)/)?.[0]
+ if(front?.includes(stem)||/^\uFEFF?---[ \t]*\r?\n/.test(raw)&&!front)return false
+ for(const hit of raw.matchAll(/!\s*\[\[[^\]]*\]\]|!\s*\[[^\]]*\]\s*\(\s*[^\n]*|<[^>]+>|\burl\s*\(\s*[^\n]*|^\s*\[[^\]]+\]:[^\n]*|^\s*(?:portrait|cover|image|banner)\s*:[^\n]*/gmi)){
+  if(hit[0].includes(stem))return false
+ }
+ return true
+}
+async function readPortraitReport988(v,cache){
+ const file=v.getAbstractFileByPath(portraitReport988)
+ if(!file)return null
+ const stamp=stampFile821(file),text=await v.read(file)
+ if(v.getAbstractFileByPath(portraitReport988)!==file||stampFile821(file)!==stamp)throw Error('O relatório mudou. Atualize o Diagnóstico.')
+ return {file,stamp,text,embeds:cache?.getFileCache?.(file)?.embeds}
+}
 async function index831(d,job={},target984=null){
  // A lixeira do Diagnóstico confere uma imagem por vez, inclusive SVG, sem
  // incluir novos formatos entre os alvos de conversão do armazenamento.
@@ -4770,14 +4792,19 @@ async function index831(d,job={},target984=null){
   put(paths,norm831(p),p);put(stems,norm831(name831(p)),p)
  }
  const sources985=new Set()
+ let historical988=false
  const seen=(p,source)=>{
   refs.add(p)
   if(target984&&source)sources985.add(source)
   if(!notes.get(p)?.some(n=>n.path===source))unsafe.add(p)
  }
- const affected=(link,source)=>{
+ const affected=(link,source,wiki=false)=>{
   const s=clean831(decoded831(link)),key=s.replace(/\.(png|webp|jpe?g|svg|gif|avif)$/i,'').split('/').pop()
   if(target984&&/\.(png|webp|jpe?g|svg|gif|avif)$/i.test(s)&&s.split('/').pop()!==names[0][0])return
+  if(target984&&wiki&&stems.has(key)&&!paths.has(s)){
+   const note=cache?.getFirstLinkpathDest?.(decoded831(link).split('#')[0].trim(),source)
+   if(note?.extension==='md'&&v.getAbstractFileByPath(note.path)===note)return
+  }
   for(const path of paths.get(s)||stems.get(key)||[]){seen(path,source);unsafe.add(path)}
  }
  const stamps=new Map(docs.map(f=>[f.path,stampFile821(f)]))
@@ -4785,6 +4812,11 @@ async function index831(d,job={},target984=null){
   if(job.pause||document.hidden)throw Error('Leitura pausada. Retome a análise.')
   await Promise.all(docs.slice(i,i+10).map(async f=>{
    const path=f.path,s=await v.read(f)
+   if(target984&&path===portraitReport988&&job.report988){
+    if(job.report988.file!==f||job.report988.text!==s||job.report988.stamp!==stampFile821(f))throw Error('O relatório mudou. Atualize o Diagnóstico.')
+    if(historicalPortrait988(s,target984.path,cache?.getFileCache?.(f)?.embeds)){historical988=true;return}
+    throw Error('O relatório usa esta imagem. Confira a referência antes de mover.')
+   }
    let rest=s
    if(file800(path)&&header230(s)){
     const m=splitDoc(s).m
@@ -4807,7 +4839,7 @@ async function index831(d,job={},target984=null){
      }
     }
    }
-   for(const link of rest.matchAll(/!?\[\[([^\]\n|]+)|\]\(([^)\n]+)\)/g))affected(link[1]||link[2],path)
+   for(const link of rest.matchAll(/!?\[\[([^\]\n|]+)|\]\(([^)\n]+)\)/g))affected(link[1]||link[2],path,link[0].startsWith('[['))
    const text=norm831(decoded831(rest)).replaceAll('\\/','/')
    if(/\.(png|webp|jpe?g|svg|gif|avif)\b/.test(text))for(const [name,p] of names){
     if(target984?mentionsImage985(text,name):text.includes(name)){seen(p,path);unsafe.add(p)}
@@ -4815,6 +4847,7 @@ async function index831(d,job={},target984=null){
   }))
  }
  for(const map of [cache?.resolvedLinks,cache?.unresolvedLinks])for(const [src,targets] of Object.entries(map||{})){
+  if(historical988&&src===portraitReport988)continue
   for(const [p,count] of Object.entries(targets)){
    if(paths.has(norm831(p)))for(const path of paths.get(norm831(p))){seen(path,src);if(count>1)unsafe.add(path)}
    else if(target984||/\.(jpg|jpeg|png|webp)$/i.test(p))affected(p,src)

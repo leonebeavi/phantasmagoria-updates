@@ -9,7 +9,7 @@ const stub=String.raw`
 const store987=new Map(),hits987=[]
 fixtureApp.loadLocalStorage=k=>store987.get(k)
 fixtureApp.saveLocalStorage=(k,v)=>store987.set(k,v)
-add('tv987','work','Série Exemplo',{format:'Série',tv174:2345,seasons:{1:2},episodeReleaseLocks320:{1:{2:true}}})
+add('tv987','work','Série Exemplo',{format:'Série',language:'pt',tv174:2345,seasons:{1:2},episodeReleaseLocks320:{1:{2:true}}})
 add('a987','ph-author','Autoria Exemplo',{personId202:'Q123456'})
 const initial987=JSON.stringify([...docs])
 d.save=async()=>true
@@ -57,11 +57,11 @@ const source=program.replace('Object.assign(window.fixture,{inspect:',stub+'\nOb
   await p.addStyleTag({content:css+'\n.diag230{height:85vh!important;overflow:auto!important}'})
   await p.evaluate(({source,icons})=>new Function('icons','touch',source)(icons,true),{source,icons})
   await p.evaluate(()=>fixture.inspect())
-  const row=p.locator('.diag230 .auto987'),action=row.locator('button')
+  const row=p.locator('.diag230 .auto987'),action=row.locator('button[aria-pressed]')
   assert.equal(await action.innerText(),'Ativar')
   for(const width of [768,1024,390,320]){
    await p.setViewportSize({width,height:850})
-   const size=await row.evaluate(r=>[r.scrollWidth-r.clientWidth,r.querySelector('button').offsetHeight])
+   const size=await row.evaluate(r=>[r.scrollWidth-r.clientWidth,Math.min(...Array.from(r.querySelectorAll('button'),b=>b.offsetHeight))])
    assert(size[0]<=2&&size[1]>=44,JSON.stringify({width,size}))
   }
   assert.deepEqual(await p.evaluate(()=>fixture.state().hits),[])

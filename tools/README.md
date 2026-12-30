@@ -26,6 +26,16 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Metadados e retratos · 9.8.8
+
+Os testes abaixo usam somente dados controlados. As suítes de interface utilizam Chromium com Playwright.
+
+| Comando na raiz | Cobertura |
+| --- | --- |
+| `node tools/testar-988-wikidata.cjs core/main.js` | Identificadores, títulos, tipos, edições, volumes, ambiguidades, cancelamento e limites de rede simulados. |
+| `node tools/testar-988-metadados.cjs core/main.js core/phantasmagoria.css` | Retomada, privacidade, prévia por campo, contagem, vínculos Steam, idioma, duração, alterações concorrentes e composição de lote. |
+| `node tools/testar-984-lixeira.cjs core/main.js core/phantasmagoria.css` | Referência de auditoria, vínculo ativo, nota homônima, incorporação, confirmação, cancelamento, lixeira local e proteção contra alterações durante a operação. |
+
 ## Fila local de datas · 9.8.7
 
 Execute os testes com dados sintéticos. O grupo `sync` inclui os dois. Para testar a interface, use Playwright com Chromium.

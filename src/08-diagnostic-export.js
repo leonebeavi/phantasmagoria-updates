@@ -494,13 +494,15 @@ function consistencyWarnings981(m,by,owner,today=date()){
  }
  return out
 }
-function orphanImages981(documents,resolveCover,resolvedLinks,files){
+function orphanImages981(documents,resolveCover,resolvedLinks,files,report988){
  const used=new Set(documents.flatMap(({m,f})=>localCoverPaths978(m,f,resolveCover)))
  for(const {m,f} of documents)if(m?.portrait){
   const target=resolveCover({cover:m.portrait},f)
   if(target)used.add(target.path)
  }
- for(const refs of Object.values(resolvedLinks||{}))for(const path of Object.keys(refs))used.add(path)
+ for(const [src,refs] of Object.entries(resolvedLinks||{}))for(const path of Object.keys(refs)){
+  if(src!==portraitReport988||!historicalPortrait988(report988?.text,path,report988?.embeds))used.add(path)
+ }
  return files.filter(img=>/^Anexos\/(?:Capas|Retratos)\//.test(img.path)&&imageFile(img)&&!used.has(img.path))
 }
 function checkRepeatedEvents981(logs,by,warn){
@@ -888,6 +890,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   box.onClose=()=>{if(state.lifeProgress540===update)delete state.lifeProgress540;close?.call(box)}
   update()
  }
+ let queue988
+ try{
+  const snapshot=queueRead987(core)
+  if(Object.values(snapshot.jobs).some(x=>x.kind==='metadata'&&x.state==='review'&&x.fields))queue988=snapshot
+ }catch{}
  const snapshot550=core.settings.dates550||{}
  const recovery564=index564(snapshot550,rows)
  const targets550=rows.filter(x=>target552(x.m))
@@ -1131,10 +1138,22 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  let saved=0,attempted=0,partial22=0,limited22=0
  try{
  const local=list.filter(j=>j.history460)
- const remote=list.filter(j=>!j.history460)
- if(!await ask(core.app,'Resolver em lote?',list.length+(list.length===1?' correção automática.':' correções automáticas.')+(local.length?' '+local.length+' locais em um lote reversível. Confira a prévia nos avisos. '+local.filter(j=>j.issue.reason==='Datas de autoria · Wikidata').length+' autorias · '+local.filter(j=>j.issue.reason==='Temas divergentes da coleção').length+' coleções · substituir temas em '+local.reduce((n,j)=>n+(j.history460.volumes?.length||0),0)+' volumes.':'')+(remote.length?' Buscar apenas dados ausentes. Resultados ambíguos ficam pendentes.':'')+(manual?' Outros '+manual+' exigem revisão manual.':'')))return
+ const staged988=new Set(local.filter(j=>j.history460.change.meta988).map(j=>j.history460.change.path))
+ const remote=list.filter(j=>!j.history460&&!staged988.has(j.file260?.path))
+ const effective988=local.length+remote.length,postpone988=list.length-effective988
+ const localFiles988=new Set(local.map(j=>j.history460.change.path)).size
+ const countThemes988=local.filter(j=>j.issue.reason==='Temas divergentes da coleção').length
+ const prompt988=[
+  effective988+(effective988===1?' correção selecionada.':' correções selecionadas.'),
+  local.length?'Confira a prévia das '+local.length+' alterações locais. Você poderá desfazer o lote.':'',
+  countThemes988?'Substituição de temas em '+local.reduce((n,j)=>n+(j.history460.volumes?.length||0),0)+' volumes.':'',
+  remote.length?'Buscar apenas dados ausentes. Resultados ambíguos ficam pendentes.':'',
+  postpone988?'Outras buscas nas mesmas fichas ficam para a próxima verificação ('+postpone988+').':'',
+  manual?'Exigem revisão manual · '+manual:''
+ ].filter(Boolean).join(' ')
+ if(!await ask(core.app,'Resolver em lote?',prompt988))return
  if(local.length&&!stopped&&root.isConnected){
-  stamp.setText('Aplicando correções locais · '+local.length+' fichas')
+  stamp.setText('Aplicando correções locais · '+localFiles988+(localFiles988===1?' ficha':' fichas'))
   try{
    await commit260(core,batch501(local))
    for(const j of local){j.history460.finish();saved++;attempted++}
@@ -1143,7 +1162,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  solve.disabled=false
  for(const j of remote){
  if(stopped||!root.isConnected)break
- stamp.setText('Buscando '+(++attempted)+' de '+list.length+' · '+j.name)
+ stamp.setText('Buscando '+(++attempted)+' de '+effective988+' · '+j.name)
  if(!jobs.has(j)){saved++;continue}
  try{
   j.partial22=false
@@ -1153,7 +1172,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }catch(e){j.detail.setText(e.message)}
  await new Promise(r=>setTimeout(r,0))
  }
- const summary=(stopped?'Interrompido · ':'')+saved+' de '+list.length+' resolvidos'+(partial22?' · '+partial22+(partial22===1?' parcial':' parciais'):'')+(limited22?' · '+limited22+(limited22===1?' consulta limitada':' consultas limitadas'):'')+(manual?' · '+manual+(manual===1?' manual':' manuais'):'')
+ const summary=(stopped?'Interrompido · ':'')+saved+' de '+effective988+' resolvidos'+(postpone988?' · '+postpone988+' para reverificar':'')+(partial22?' · '+partial22+(partial22===1?' parcial':' parciais'):'')+(limited22?' · '+limited22+(limited22===1?' consulta limitada':' consultas limitadas'):'')+(manual?' · '+manual+(manual===1?' manual':' manuais'):'')
  if(!stopped&&root.isConnected&&(saved||dirty33)){
   stamp.setText('Atualizando diagnóstico…')
   await Promise.race([Promise.resolve(core.authorTask666).catch(()=>{}),new Promise(r=>setTimeout(r,1250))])
@@ -1168,7 +1187,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }finally{solve.disabled=false;lock(false);if(saved||dirty33)core.refresh()}
  }
  const resolveCover=(m,f)=>m.cover&&(portraitFile984(v,m.cover,false)||core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\[\[|\]\]$/g,'').split('|')[0],f.path))
- const linked=img=>Object.values(core.app.metadataCache.resolvedLinks||{}).some(refs=>refs[img.path])||v.getMarkdownFiles().some(f=>{
+ const linked=(img,report988)=>Object.entries(core.app.metadataCache.resolvedLinks||{}).some(([src,refs])=>refs[img.path]&&!(report988&&src===portraitReport988))||v.getMarkdownFiles().some(f=>{
   const m=core.meta(f)
   return localCoverPaths978(m,f,resolveCover).includes(img.path)||m?.portrait&&resolveCover({cover:m.portrait},f)?.path===img.path
  })
@@ -1246,8 +1265,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  pick982.after(file984)
  const label984=portraitOrphan?'Retrato':'Capa'
  if(portraitOrphan)previewImage.setText('Ver Retrato')
- const validate=()=>{
- if(img.path!==path||v.getAbstractFileByPath(path)!==img||img.stat?.mtime!==mtime||stampFile821(img)!==stamp984||linked(img))throw Error('A imagem mudou ou já está vinculada. Atualize o Diagnóstico.')
+ const validate=report988=>{
+ if(img.path!==path||v.getAbstractFileByPath(path)!==img||img.stat?.mtime!==mtime||stampFile821(img)!==stamp984)throw Error('A imagem mudou. Atualize o Diagnóstico.')
+ if(report988&&(report988.file!==v.getAbstractFileByPath(portraitReport988)||stampFile821(report988.file)!==report988.stamp))throw Error('O relatório mudou. Atualize o Diagnóstico.')
+ if(linked(img,report988))throw Error('A imagem está vinculada a uma ficha ou nota. Atualize o Diagnóstico.')
  }
  if(!portraitOrphan)button(actions,'Vincular',()=>{
  const dlg=new Modal(core.app),host=dlg.contentEl
@@ -1281,10 +1302,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  choose.onchange=()=>save.disabled=!choose.value;choose.onchange();dlg.open()
  },true)
  let restore985,restoring985=false
- const ensure985=idx=>{
+ const ensure985=(idx,report988)=>{
   if(!row.isConnected||busy||core.sync800?.busy)throw Error('Aguarde a operação atual terminar.')
   checkIndex831(v,idx)
-  validate()
+  validate(report988)
   if(idx.refs.has(path)){
    const sources=Array.from(idx.sources985)
    throw Error('Referência em '+(sources[0]||'outra nota')+(sources.length>1?' (+'+(sources.length-1)+')':''))
@@ -1293,7 +1314,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const stopped985=(error,operation)=>{
   const reason=error.message||'Confira o arquivo.'
   if(row.isConnected){
-   stamp.setText(operation+' cancelada.')
+   stamp.setText((operation==='Exclusão'?'Imagem preservada. ':'Restauração interrompida. ')+reason)
    title.setText(label984+' · Revisar')
    detail.setText(img.path.split('/').pop()+' · '+reason)
   }
@@ -1326,13 +1347,17 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(trash.disabled||busy||restoring985)return
  trash.disabled=true
  try{
-  if(!await ask(core.app,'Mover '+label984.toLowerCase()+' para a lixeira?',path))return
+  const audit=portraitOrphan?await readPortraitReport988(v,core.app.metadataCache):null
+  const report988=historicalPortrait988(audit?.text,path,audit?.embeds)?audit:null
+  if(!row.isConnected||busy)return
+  const history=report988?'\nO relatório Autoria e imagens contém uma referência histórica. Ele será preservado e o link poderá deixar de abrir.':''
+  if(!await ask(core.app,'Mover '+label984.toLowerCase()+' para a lixeira?',path+'\nA imagem vai para a lixeira local do vault (.trash).'+history))return
   if(!row.isConnected||busy)return
   restore985?.remove();restore985=null
   await lock830(core,async()=>{
-   validate()
-   const idx=await index831(core,{},img)
-   ensure985(idx)
+   validate(report988)
+   const idx=await index831(core,{report988},img)
+   ensure985(idx,report988)
    const reasons=new Map(),blocked=await protected830(core,reasons)
    if(blocked.has(path)){
     const item=reasons.get(path)
@@ -1348,12 +1373,14 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    const key=pathKey830(path),copies=(await saved830(core)).filter(item=>item.key===key)
    if(copies.length){
     const single=copies.length===1&&!blocked.has(path)&&mediaPath830(path)&&!await v.adapter.exists(copies[0].file+'.json')
-    ensure985(idx)
+    ensure985(idx,report988)
     if(single)restoreOne985(copies[0])
     throw Error(single?'Cópia de otimização disponível.':'Cópia de otimização · confira em Otimizar Armazenamento.')
    }
-   ensure985(idx)
-   await core.app.fileManager.trashFile(img)
+   ensure985(idx,report988)
+   if(typeof v.trash!=='function')throw Error('A lixeira local não está disponível.')
+   await v.trash(img,false)
+   if(v.getAbstractFileByPath(path)===img)throw Error('O arquivo ainda está na pasta de imagens. Atualize o Diagnóstico.')
   })
   done(portraitOrphan?'Retrato movido para a lixeira.':'Capa movida para a lixeira.')
  }catch(e){stopped985(e,'Exclusão')}
@@ -1394,6 +1421,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
     detail.createSpan({cls:'values562',text:dates})
    }
   }else detail.setText(text+' · '+preview)
+  if(plan460.meta988?.url){
+   const link=actions.createEl('a',{text:'Fonte ↗'})
+   link.href=plan460.meta988.url;link.target='_blank';link.rel='noopener noreferrer'
+  }
   for(const {key,name} of plan460.keep561||[]){
    button(choices,plan460.details.length-(plan460.life540?1:0)>1?'Manter · '+name:'Manter minha data',()=>toggle561(key,true,f,plan460.before))
   }
@@ -1414,7 +1445,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
     return job
    }
   }
-  const change={path:f.path,before:plan460.before,after:plan460.after}
+  const change={path:f.path,before:plan460.before,after:plan460.after,...(plan460.meta988?{meta988:plan460.meta988}:{})}
   const finish=()=>{
    // A name-only lookup uses the dates as part of its cache key. Carry the evidence
    // across a confirmed edit, without adding a Wikidata ID to the note.
@@ -1426,14 +1457,14 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
      Promise.resolve(core.save()).catch(()=>new Notice('Não foi possível guardar a verificação das datas.'))
     }
    }
-   done((plan460.release550?'Lançamento atualizado · ':plan460.life540?'Datas atualizadas · ':plan460.theme500?'Temas sincronizados · ':'Histórico corrigido · ')+name)
+   done((plan460.release550?'Lançamento atualizado · ':plan460.life540?'Datas atualizadas · ':plan460.theme500?'Temas sincronizados · ':plan460.meta988?'Campo preenchido · ':'Histórico corrigido · ')+name)
   }
   const resolve=async()=>{await commit260(core,[change,...(plan460.volumes||[])]);finish();return true}
   const run=button(choices,plan460.restore564?'Restaurar':'Resolver',async()=>{
    if(busy||!ready||run.disabled)return
    lock(true)
    try{
-    if(!await ask(core.app,plan460.restore564?'Restaurar a data anterior desta edição?':plan460.release550?'Atualizar datas de lançamento?':plan460.life540?'Atualizar datas de autoria?':plan460.theme500?'Confirmar temas compartilhados?':'Corrigir histórico?',name+' · '+preview))return
+    if(!await ask(core.app,plan460.restore564?'Restaurar a data anterior desta edição?':plan460.release550?'Atualizar datas de lançamento?':plan460.life540?'Atualizar datas de autoria?':plan460.theme500?'Confirmar temas compartilhados?':plan460.meta988?'Preencher '+labels988[plan460.meta988.key]+'?':'Corrigir histórico?',name+' · '+preview))return
     await resolve()
    }catch(e){detail.setText(text+' · '+preview+' · '+e.message);new Notice(e.message)}
    finally{lock(false)}
@@ -2020,6 +2051,17 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const release550=disk33?.m?.type==='work'&&(restoreDate564(disk33.raw,disk33.m,f.path,recovery564,decide561(f))||plan550(disk33.raw,snapshot550[key550(disk33.m)],date(),f.path,decide561(f)))
  if(release550)warn(f,'Datas de lançamento',null,null,release550)
  const announced=m.type==='work'&&m.releaseStatus==='announced'&&future261(by.get(m.collection)?.m,m,date())
+ const filled988=new Set()
+ if(!announced&&queue988&&disk33?.m?.type==='work'){
+  for(const plan of proposals988(disk33.raw,disk33.m,queue988,release550)){
+   filled988.add(plan.label)
+   if(plan.key==='total'){
+    const other=bindIssue981({path:f.path,reason:'Duração ou extensão ausente'},f,disk33.m,core.settings)
+    if(!partitionDelay981(other,waiting981).active){warn(f,other.reason);continue}
+   }
+   warn(f,plan.reason,null,null,plan)
+  }
+ }
  const identities981=owner240(m)?hers240:uniq200
  for(const msg of fieldWarnings200(m,identities981,f.basename))warn(f,msg)
  if((m.type==='collection'||m.type==='work'&&!isbnBR(m.isbn)&&!product570(m.format))&&folded(m.title)){
@@ -2029,7 +2071,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }
  if(m.type==='work'){
   if((!m.work700||m.hub700)&&!product570(m.format)&&!announced&&!manualThemes30(m).length&&!m[inherited330])warn(f,'Sem temas')
-  if(!product570(m.format)&&!announced){if(unit(m.format)==='Páginas'){if(!length30(m)&&!future261(null,m,date()))warn(f,'Duração ou extensão ausente')}else for(const issue of durationDiagnostic440(m))warn(f,issue)}
+  if(!product570(m.format)&&!announced){if(unit(m.format)==='Páginas'){if(!filled988.has('total de páginas')&&!length30(m)&&!future261(null,m,date()))warn(f,'Duração ou extensão ausente')}else for(const issue of durationDiagnostic440(m))if(!filled988.has('duração')||issue!=='Duração audiovisual ausente')warn(f,issue)}
 
  }
  if(m.type==='work'&&series(m.format))for(const msg of extraEpisodes200(m))warn(f,msg)
@@ -2055,7 +2097,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(numbered170.has(key))warn(f,(animeScreen203(m)?'Posição repetida · ':'Volume repetido · ')+numbered170.get(key))
  else numbered170.set(key,f.basename)
  }
- const missing=missing170(m,f).filter(k=>!release550||k!=='lançamento').filter(k=>!announced||['título','formato'].includes(k))
+ const missing=missing170(m,f).filter(k=>!filled988.has(k)).filter(k=>!release550||k!=='lançamento').filter(k=>!announced||['título','formato'].includes(k))
  if(missing.length)warn(f,'Falta preencher · '+missing.join(', '))
  if(!announced&&!String(m.summary??'').trim()){
  const disk=disk33.m
@@ -2106,7 +2148,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   for(const x of g.list)logs.set(x.f.path,merged)
  }
  for(const {f,m} of rows)if(m.eventId&&!by.get(m.work)?.m.phExample161&&(logs.has(m.work)||!by.has(m.work))&&!logs.get(m.work)?.some(e=>e.data.id===m.eventId))warn(f,'Registro vinculado ausente')
- for(const img of orphanImages981(documents,resolveCover,core.app.metadataCache.resolvedLinks,v.getFiles()))warn(null,img.path,img)
+ const links988=core.app.metadataCache.resolvedLinks
+ let report988=null
+ if(links988?.[portraitReport988])try{report988=await readPortraitReport988(v,core.app.metadataCache)}catch{}
+ if(!root.isConnected||stopped)return
+ for(const img of orphanImages981(documents,resolveCover,links988,v.getFiles(),report988))warn(null,img.path,img)
  const sorted211=[...jobs].sort((a,b)=>collator214.compare(a.name,b.name))
  jobs.clear()
  for(const j of sorted211){jobs.add(j);alerts.append(j.row)}

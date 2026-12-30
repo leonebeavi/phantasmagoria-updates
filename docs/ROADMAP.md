@@ -1,8 +1,8 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.7 · 30/12/2026**
+**Ciclo 9.8.8 · 30/12/2026**
 
-**Próxima etapa** · Ampliar a fila da Onda 4 por campo e fonte, com revisão das propostas. Os testes de toque no iPad e de pesquisa real pelo TMDB e IGDB continuam em aberto. O acesso de produção e as chaves de cada dispositivo permanecem fora dos testes do projeto.
+**Próxima etapa** · Medir a cobertura das novas consultas, acompanhar as decisões do Diagnóstico após aplicação e ampliar a procedência para campos adicionais. A validação de toque no iPad e os testes de busca autenticada por obra no TMDB e IGDB continuam pendentes.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -124,6 +124,23 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 
 ## Onda 4 · Atualização autônoma
 
+**Entrega 9.8.8 · Metadados e revisão** · [Base 9.8.7](https://github.com/leonebeavi/phantasmagoria-updates/commit/352402ce1ce22e48fe4a47f84352d9a012589ca8) · [Testes](../tools/README.md#metadados-e-retratos--988)
+
+- [x] Preservar a ativação da 9.8.7. Exibir o estado da fila e a divisão de consultas por tipo. A contagem inclui resultados recentes e consultas sem dados seguros. Uma obra pode gerar verificações distintas e uma consulta pode conferir vários episódios.
+- [x] Reaproveitar as referências locais de edições, o índice de idiomas e os links oficiais da Steam presentes na ficha. Consultar o [TVmaze](https://www.tvmaze.com/api) por série identificada e o [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) por identificador público. Na [consulta SPARQL](https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual#SPARQL_endpoint), exigir correspondência única e validar a entidade antes de sugerir dados. Não enviar título, resenha, perfil ou arquivo nas novas rotas.
+- [x] Oferecer prévia e seleção por campo, com origem e data. Combinar alterações da mesma ficha em uma transação local. Descartar resultados obsoletos, não usar a busca remota antiga sobre a mesma nota no mesmo lote e preservar revisões e bloqueios manuais.
+
+| Formatos | Campos elegíveis e limites |
+| --- | --- |
+| Livros, quadrinhos, graphic novels e mangás | Idioma da edição, páginas e editora com ISBN confirmado. Data apenas em referências locais exatas, sem deduzir o lançamento brasileiro pela obra original. |
+| Filmes, curtas, documentários, séries, minisséries e anime | Idioma com identificação compatível. Duração de filmes em minutos apenas quando a fonte oferece uma medida única utilizável. |
+| Jogos de PC | Publicadora com identificador Steam e correspondência da obra. Para o formato Steam, também se admite recuperar o identificador de um link oficial inequívoco da própria ficha. |
+
+Evidências de metadados com proposta ficam válidas por 30 dias. Consultas sem proposta voltam após sete dias. Alterar informações usadas para a identidade ou a validação do campo invalida o resultado. Somente a seleção e a confirmação gravam dados na ficha. A fila não cria fichas, nem modifica consumo, avaliações ou classificações.
+
+**Correção paralela de retratos** · O relatório gerado em `Sistema/Auditoria/Autoria e imagens.md` pode mencionar o arquivo antigo. Depois de aviso e confirmação, uma referência histórica isolada permite mover o retrato à lixeira local. Imagem incorporada, vínculo de ficha, referência externa ao relatório, alteração concorrente ou falha de leitura preservam o arquivo. A validação foi feita em vault sintético, sem apagar imagens pessoais. A confirmação no aparelho segue em aberto.
+
+
 **Entrega 9.8.7 · Primeira etapa** · [Base 9.8.6](https://github.com/leonebeavi/phantasmagoria-updates/commit/519b91ff8139c0f6d1eb4198972f56ee90562afb) · [Testes da fila](../tools/README.md#fila-local-de-datas--987)
 
 - [x] Adicionar **Consulta automática de datas** em **Sistema → Diagnóstico**. A opção começa desligada. Ative em um único dispositivo para evitar consultas repetidas. A fila persiste localmente ao pausar e ao reabrir o Obsidian.
@@ -135,7 +152,8 @@ A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma fich
 
 **Próximas entregas**
 
-- [ ] Estender a fila a outros campos, formatos, anúncios e fontes com autorização de uso e evidências suficientes.
+- [x] Estender a fila a outros campos e formatos com identificadores verificáveis.
+- [ ] Ampliar a cobertura de anúncios, colecionáveis e formatos sem identificadores externos seguros.
 - [ ] Ampliar a procedência por campo para os demais metadados e acompanhar as decisões após a revisão. Medir a precisão por fonte antes de permitir preenchimento autônomo.
 - [ ] Sugerir temas e tags com evidência e herança correta. Reservar a revisão humana para escolhas de interpretação e casos ambíguos.
 

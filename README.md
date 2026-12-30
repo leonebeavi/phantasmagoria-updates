@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.7** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.8** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -211,9 +211,17 @@ Se o instalador detectar divergências, guarde suas modificações. Confira a ve
 
 ## Manutenção
 
-### Consulta automática de datas · 9.8.7
+### Consultas automáticas · 9.8.8
 
-Em **Sistema → Diagnóstico → Consulta automática de datas**, escolha **Ativar** no aparelho que deve fazer as consultas. O painel procura datas no TVmaze e no Wikidata enquanto o Obsidian está aberto e visível. Use **Reverificar** para ver as propostas. Confira a fonte e a data antes de aplicar. **Pausar** conserva o andamento. [Escopo e limites da fila](docs/ROADMAP.md#onda-4--atualização-autônoma).
+Abra **Sistema → Diagnóstico → Consultas automáticas**. Se o botão mostrar **Pausar**, a automação já está ativa. Ao atualizar da 9.8.7, o painel conserva sua escolha. A ativação fica salva por dispositivo. Mantenha o Obsidian aberto, visível e conectado para executar a fila.
+
+Toque no título **Consultas automáticas** para ver a divisão por tipo. **Em dia** indica que as consultas elegíveis estão válidas. O total pode mudar quando novas fichas ou campos passam a ser elegíveis. Uma consulta pode abranger vários episódios e uma ficha pode ter consultas distintas de datas e de metadados. Uma busca sem resultado seguro também conta como verificada.
+
+Use **Reverificar** para ver as sugestões. Selecione os campos desejados e confira a origem antes de aplicar. A preparação das sugestões preserva as notas. O último lote local aplicado pode ser desfeito. [Escopo e limites](docs/ROADMAP.md#onda-4--atualização-autônoma).
+
+### Retratos sem vínculo · 9.8.8
+
+Use a lixeira no aviso do retrato e confira o nome do arquivo. A confirmação move a imagem para a lixeira local do vault. Uma menção ou link de registro no relatório gerado **Autoria e imagens** pode deixar de abrir. O texto do relatório é preservado. Imagens incorporadas ou usadas em fichas e outras notas continuam protegidas.
 
 ### Afinidades · 9.7.5
 

@@ -24,6 +24,24 @@ async function main(){
  const result=await run()
  assert.equal(result.length,1)
  assert.equal(calls.length,2)
+ // Um único pedido de detalhes por ID. Identidades distintas não são fundidas.
+ const requests=[]
+ const batch=rows=>tmdb983(query,auth,async opt=>{
+  if(opt.url.includes('/search/'))return {results:rows,total_pages:1}
+  const id=Number(new URL(opt.url).pathname.split('/').pop())
+  requests.push(id)
+  return {...detail,id}
+ })
+ assert.equal((await batch([base,{...base},base,base])).length,1)
+ assert.deepEqual(requests,[base.id])
+ requests.length=0
+ assert.equal((await batch([base,{...base,id:47},base])).length,2)
+ assert.deepEqual(requests,[base.id,47])
+ requests.length=0
+ assert.equal((await batch([base,{...base,original_language:'ja'}])).length,0)
+ assert.equal((await batch([base,{...base,original_title:'Outro'}])).length,0)
+ assert.equal((await batch([base,{...base,id:46},{...base,id:47},{...base,id:48}])).length,0)
+ assert.equal(requests.length,0)
  assert.equal(result[0].meta.release,'2023-04-01')
  assert.equal(result[0].meta.author,'Ana Luz')
  assert.equal(result[0].meta.language,undefined)

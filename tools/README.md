@@ -30,6 +30,12 @@ Se mudar a troca de títulos nas coleções, execute também `node tools/testar-
 
 O coletor VTEX foi removido. A publicação aceita as observações históricas. Para conferir as quatro modalidades de execução, o seletor de lojas e a preservação do histórico sem rede, use `node tools/testar-aposentadoria-vtex.cjs`. O cenário está no grupo `curadoria`.
 
+## Identificação e preenchimento por mídia · 9.8.16
+
+`node tools/medir-9816-fontes.cjs core/main.js core/phantasmagoria.css` executa o formulário em Chromium com respostas simuladas do TMDB e do IGDB. Não consulta serviços externos nem grava fichas.
+
+Para cada formato (filme, série, minissérie e jogo), os quatro casos positivos devem preencher cinco lacunas ao todo, preservando o título e a data existente (ano, mês ou dia). Os três conflitos, uma resposta vazia, uma data inválida e uma falha de serviço simulada devem deixar o formulário intacto. A data inválida deve impedir a consulta. A tabela conta a falha induzida em “erros”. Esses resultados cobrem o comportamento do formulário. A precisão das buscas reais precisa de amostra própria.
+
 ## Apresentação e datas de impressos · 9.8.13
 
 Use os grupos `sync` e `afinidade` para conferir o painel resumido, os créditos recolhidos e os dois perfis. O teste `9813-impressos` cobre respostas parciais, indisponibilidade temporária e confirmação por edição.

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.15** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.16** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -20,11 +20,13 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.15** 
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
-## Diagnóstico e Afinidades · 9.8.15
+## Diagnóstico e Afinidades · 9.8.16
 
 Em **Sistema → Diagnóstico**, o ícone de lista executa cinco verificações locais. O resultado mostra o total aprovado e identifica apenas as falhas. O teste funciona sem rede. Para consultar dados externos, use **Completar Dados** na ficha.
 
-Em **Sistema → Afinidades**, a lua lilás identifica **Meu Perfil** e o sol dourado identifica **Perfil Dela**. O nome acompanha a cor do ícone. A contagem de amostras usa a mesma fonte em um tom mais suave. Em telas estreitas, o botão **Diagnóstico Preditivo** fica abaixo dos cards.
+Em **Sistema → Afinidades**, o fundo e a borda dos cards acompanham o lilás da lua em **Meu Perfil** e o dourado do sol em **Perfil Dela**. A contagem de amostras usa o mesmo tamanho de texto do nome, em um tom mais suave.
+
+Em **Completar Dados**, as consultas ao TMDB e ao IGDB reconhecem o formato brasileiro da data já digitada. A busca mantém o título da ficha. Se houver jogos homônimos, a prévia mostra o número do aplicativo na Steam quando disponível. Se os dados não permitirem diferenciar os jogos, a prévia solicita a conferência da plataforma, autoria ou data.
 
 ## Acesso ao TMDB e ao IGDB · 9.8.6
 

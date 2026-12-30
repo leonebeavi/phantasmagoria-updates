@@ -1,8 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.15 · 30/12/2026**
+**Ciclo 9.8.16 · 30/12/2026**
 
 **Situação** · 41 dos 46 itens das cinco ondas estão concluídos. A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
+
+**Afinidades e Cadastro na 9.8.16** · A borda e o fundo dos cards acompanham o lilás da lua e o dourado do sol. O cadastro consulta uma vez os detalhes de cada ID do TMDB, distingue jogos homônimos no IGDB e reconhece datas brasileiras já preenchidas ao buscar a autoria.
 
 **Interface na 9.8.15** · Os cards de Afinidades distinguem os perfis por nome, símbolo e cor. A contagem mantém o tamanho da fonte do nome. O cálculo e os dados dos perfis permanecem iguais.
 
@@ -129,7 +131,7 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 - [x] Conferir filme, série ou minissérie, título original, origem, idioma e estreia brasileira no cinema. Recusar buscas de episódios e temporadas na nova fonte. Para jogos, filtrar edição, plataforma e datas conforme a evidência.
 - [x] Reaproveitar respostas públicas elegíveis em memória por até cinco minutos, com limites de tamanho, validade e pausas. Nenhuma solicitação autenticada usa esse mecanismo.
 - [x] Conferir o comportamento com respostas sintéticas e navegação por toque em Chromium. A amostra pública está descrita no guia de fontes. Os testes com credenciais simuladas não demonstram a precisão das APIs reais.
-- [ ] Medir, por mídia, acertos, lacunas resolvidas e erros em uso. No computador, a 9.8.12 confirmou três consultas autenticadas, uma por formato (filme, série e jogo). A amostra de controle não demonstra quantos campos foram preenchidos no uso real. Na [amostra pública de 1984](fontes/README.md), BrasilAPI e Open Library coincidiram em ISBN, título, editora, ano e páginas. O Google Books retornou 429 e ficou inconclusivo.
+- [ ] Medir, por mídia, acertos, lacunas resolvidas e erros em uso. Na 9.8.16, o [controle do formulário](../tools/medir-9816-fontes.cjs) cobriu 40 cenários simulados de filmes, séries, minisséries e jogos. As 16 identificações esperadas preencheram as 20 lacunas previstas. Falta medir a precisão no uso real. No computador, a 9.8.12 confirmou três consultas autenticadas, uma por formato (filme, série e jogo). A amostra de controle não demonstra quantos campos foram preenchidos no uso real. Na [amostra pública de 1984](fontes/README.md), BrasilAPI e Open Library coincidiram em ISBN, título, editora, ano e páginas. O Google Books retornou 429 e ficou inconclusivo.
 - [ ] Concluir a verificação de acesso, cotas e atribuição e medir temporadas e organizações antes de ampliar as integrações. [Permissões de AniList e JustWatch e rotas do Google Books revisadas](fontes/limites-consultas.md). A fila periódica não usa esses serviços.
 
 ## Onda 4 · Atualização autônoma

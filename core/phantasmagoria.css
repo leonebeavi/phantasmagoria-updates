@@ -927,12 +927,12 @@ button.pd-control.isbn121{height:34px!important}
 .affinityPanel401{display:grid;gap:10px;min-width:0}
 .affinitySettings971{container:profiles9815 / inline-size;display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:8px;align-items:stretch;box-sizing:border-box;width:100%;margin:0}
 .affinitySamples971{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
-.affinitySample971.moon9815{--profile-color:#caacff;--sample-color:#b29bcc;--symbol-bg:#292134}
-.affinitySample971.sun9815{--profile-color:#f7c27c;--sample-color:#c6a47a;--symbol-bg:#30251a}
+.affinitySample971.moon9815{--profile-color:#caacff;--sample-color:#b29bcc;--symbol-bg:#312542;--profile-bg:#1f1929;--profile-edge:#58436f}
+.affinitySample971.sun9815{--profile-color:#f7c27c;--sample-color:#c6a47a;--symbol-bg:#3b2b19;--profile-bg:#241c13;--profile-edge:#694d2d}
 .affinitySample971{
  display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;
  column-gap:10px;align-content:center;align-items:center;box-sizing:border-box;
- min-width:0;min-height:44px;padding:5px 9px;border:1px solid #353438;border-radius:6px;background:#151517
+ min-width:0;min-height:44px;padding:5px 9px;border:1px solid var(--profile-edge);border-radius:6px;background:var(--profile-bg)
 }
 .affinitySample971:only-child{grid-column:1/-1}
 .affinitySample971 .profileIcon9815{grid-row:1/3;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--symbol-bg);color:var(--profile-color)}

@@ -1335,7 +1335,16 @@ async function tmdb983(query,auth,request){
  if(!Array.isArray(data?.results))throw Error('Resposta inválida do TMDB.')
  const wanted=[title,query.original].filter(Boolean).map(title983)
  const matches=r=>r&&Number.isSafeInteger(r.id)&&r.id>0&&!r.adult&&wanted.every(k=>[r[field],r[original]].some(t=>title983(clean983(t))===k))
- const candidates=data.results.filter(matches)
+ const unique=new Map()
+ for(const row of data.results){
+  if(!matches(row))continue
+  const previous=unique.get(row.id)
+  // Uma repetição não é um homônimo. Metadados incompatíveis exigem revisão.
+  if(previous&&(previous.original_language!==row.original_language||
+     title983(previous[original])!==title983(row[original])))return []
+  unique.set(row.id,row)
+ }
+ const candidates=[...unique.values()]
  // Não escolher por popularidade nem consultar uma lista inteira de homônimos.
  if(candidates.length>3||data.total_pages>1&&candidates.length>1)return []
  const out=[]
@@ -1367,6 +1376,9 @@ async function tmdb983(query,auth,request){
 // IGDB983_START
 // Pesquisa manual de candidatos. Uma consulta limitada, sem imagens, persistência ou aplicação direta.
 // https://api-docs.igdb.com/#game · autenticação e controle de taxa na sessão do painel.
+function gameKey9816(s){
+ return s.replace(/[™®©]/g,'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()
+}
 async function igdb983(query,auth,request){
  const clean=(s,n=180)=>typeof s==='string'&&s.length<=n&&!/[\u0000-\u001f\u007f<>\u202a-\u202e\u2066-\u2069]/u.test(s)?s.trim():''
  const title=clean(query?.title),clientId=auth?.clientId,token=auth?.token
@@ -1374,7 +1386,8 @@ async function igdb983(query,auth,request){
  if(!title||query.format!=='Jogo'||!auth?.worker&&!credential(clientId)||!credential(token)||typeof request!=='function')return []
  if(/["\\]|https?:\/\/|\[\[|\]\]/i.test(title))return []
  const arr=a=>Array.isArray(a)?a:[]
- const key=s=>clean(s).replace(/[™®©]/g,'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()
+ const key=s=>gameKey9816(clean(s))
+ if(!key(title))return []
  const steam=x=>/^[1-9]\d{0,9}$/.test(String(x))&&Number(x)<=4294967295?String(x):''
  const known=steam(query.steamAppId),year=String(query.release||'').trim()
  if(query.steamAppId&&!known||year&&!/^\d{4}(?:-\d\d(?:-\d\d)?)?$/.test(year))return []
@@ -1789,6 +1802,27 @@ function apiSettings986(app){
  modal.open()
 }
 // Contadores da sessão por mídia. Sem termos de busca, perfis ou identificadores.
+// A consulta e a prévia devem reconhecer as mesmas variantes de um título.
+// Só diferencia homônimos na prévia. O identificador não é um campo a aplicar.
+function gameChoices9816(rows,existing){
+ const title=gameKey9816(existing||'')
+ if(existing){
+  if(!title)return []
+  rows=rows.filter(row=>row.names.some(n=>gameKey9816(n)===title))
+ }
+ if(rows.length<2)return rows
+ const used=new Set()
+ const choices=[]
+ for(const row of rows){
+  const {author,release,steamAppId}=row.meta
+  const context=steamAppId?'Steam '+steamAppId:''
+  const key=JSON.stringify([gameKey9816(row.name),title983(author),release,context])
+  if(used.has(key))throw sourceError986('Jogos indistinguíveis. Confira a plataforma, a autoria ou o lançamento.')
+  used.add(key)
+  choices.push({...row,context})
+ }
+ return choices
+}
 function sources983(app,h,info,q,finish){
  const game=info.format==='Jogo',source=game?'IGDB':'TMDB'
  if(!game&&!['Filme','Série','Minissérie'].includes(info.format))return ()=>{}
@@ -1828,7 +1862,10 @@ function sources983(app,h,info,q,finish){
   if(!title)return msg.setText('Informe o título.')
   if(!sameAccess986(app,source,auth))return msg.setText('O acesso mudou. Reabra a consulta.')
   const fields=info.fields,existing=fields.title?.value.trim(),id=seq
-  const query={title,format:info.format,release:fields.release?.value.trim(),creator:fields.author?.value.trim(),platform:info.platform983,steamAppId:info.steam983,original:info.original983}
+  // A prévia exibe dia/mês/ano. As fontes comparam ano, ano-mês ou data ISO.
+  const release=launch(fields.release?.value)
+  if(!validLaunch(release))return msg.setText('Confira a data de lançamento da ficha.')
+  const query={title,format:info.format,release,creator:fields.author?.value.trim(),platform:info.platform983,steamAppId:info.steam983,original:info.original983}
   const active=()=>!closed&&seq===id&&title===clean983(term.value)&&sameAccess986(app,source,auth)
   go.disabled=true;msg.setText('Consultando '+source+'…')
   try{
@@ -1855,8 +1892,9 @@ function sources983(app,h,info,q,finish){
    if(!active())return
 
    let count=0
-   for(const row of rows){
-    if(existing&&!row.names.some(n=>title983(n)===title983(existing)))continue
+   const choices=game?gameChoices9816(rows,existing):rows
+   for(const row of choices){
+    if(!game&&existing&&!row.names.some(n=>title983(n)===title983(existing)))continue
     const m=row.meta,meta={title:existing||m.title,format:info.format}
     if(!query.creator&&m.author)meta.author=m.author
     if(!query.release&&m.release)meta.release=m.release

@@ -5,7 +5,7 @@ const code=fs.readFileSync(process.argv[2]||path.join(__dirname,'../core/main.js
 // Exemplos exclusivos da suíte. O Diagnóstico nunca deve solicitar buscas.
 assert.doesNotMatch(code,/renderAuth9812|renderDevice9812|Testar Fontes|Buscar no teste|Luz 12/)
 const obs={Plugin:class {},Modal:class {},MarkdownRenderChild:class {},Component:class {},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
-const api=vm.runInNewContext(code+'\n;({tmdb983,igdb983,title983})',
+const api=vm.runInNewContext(code+'\n;({tmdb983,igdb983,title983,gameChoices9816})',
  {module:{exports:{}},require(n){assert.equal(n,'obsidian');return obs},URL,TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto,ArrayBuffer,Uint8Array,setTimeout,clearTimeout})
 const movie={id:35,title:'Parasita',original_title:'Gisaengchung',original_language:'ko',origin_country:['KR'],release_date:'2019-05-30'}
 const show={id:36,name:'Stranger Things',original_name:'Stranger Things',original_language:'en',origin_country:['US'],first_air_date:'2016-07-15',type:'Scripted'}
@@ -43,7 +43,29 @@ async function scenario(mode){
  if(mode==='normal'||mode==='worker')assert.equal(calls.length,5)
  assert.equal(calls.includes('proxy'),mode==='worker')
 }
+async function variants(){
+ const auth={clientId:secret,token:secret},query={title:game.name,format:'Jogo',platform:'Steam',release:'2017'}
+ const alt={...game,id:88,websites:[{url:'https://store.steampowered.com/app/123456/'}]}
+ const choices=async(rows,steamAppId,existing=game.name)=>{
+  const candidates=await api.igdb983({...query,steamAppId},auth,async()=>rows)
+  return api.gameChoices9816(candidates,existing)
+ }
+ const marked={...game,name:game.name+'™'}
+ for(const name of [marked.name,'Hôllow Knight','Hollow Knight®']){
+  const rows=await choices([{...game,name},alt],'367520')
+  assert.equal(rows.length,1)
+  assert.equal(rows[0].meta.steamAppId,'367520')
+ }
+ assert.equal((await choices([marked],'987654')).length,0)
+ assert.equal((await choices([marked],'367520','Outro título')).length,0)
+ const both=await choices([marked,alt])
+ assert.equal(both.length,2)
+ assert.equal(both[0].context,'Steam 367520')
+ assert.equal(both[1].context,'Steam 123456')
+ await assert.rejects(choices([{...marked,websites:[]},{...alt,websites:[]}]),/Jogos indistinguíveis/)
+}
 ;(async()=>{
+ await variants()
  for(const mode of ['normal','worker','wrong','failure'])await scenario(mode)
  console.log('OK · TMDB e IGDB fora do Diagnóstico, consulta direta, Worker, correspondência, falha e sigilo')
 })().catch(error=>{console.error(error);process.exitCode=1})

@@ -65,7 +65,8 @@ async function main(){
    const read=q=>getComputedStyle(el.querySelector(q))
    const label=read('.affinitySampleLabel971'),num=read('strong'),suffix=read('.affinitySampleValue971 span')
    const icon=el.querySelector('svg')
-   return {colors:[read('svg').stroke,label.color,num.color,suffix.color],
+   const surface=getComputedStyle(el)
+   return {bg:surface.backgroundColor,border:surface.borderColor,borderWidth:surface.borderWidth,colors:[read('svg').stroke,label.color,num.color,suffix.color],
     fonts:[label.fontSize,num.fontSize,suffix.fontSize],symbol:icon.querySelector('path').getAttribute('d'),
     decorative:icon.getAttribute('aria-hidden'),clipped:el.scrollWidth>el.clientWidth+1}
   }))
@@ -73,6 +74,9 @@ async function main(){
   for(const [i,p] of profiles.entries()){
    assert.equal(p.clipped,false)
    assert.equal(p.decorative,'true')
+   assert.equal(p.bg,i?'rgb(36, 28, 19)':'rgb(31, 25, 41)')
+   assert.equal(p.border,i?'rgb(105, 77, 45)':'rgb(88, 67, 111)')
+   assert.equal(p.borderWidth,'1px')
    assert.deepEqual(p.fonts,['12px','12px','12px'])
    const vivid=i?'rgb(247, 194, 124)':'rgb(202, 172, 255)'
    const soft=i?'rgb(198, 164, 122)':'rgb(178, 155, 204)'

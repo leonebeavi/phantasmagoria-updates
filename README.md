@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.6** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.7** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -210,6 +210,10 @@ Para a primeira instalação, use um vault com o painel e o atualizador configur
 Se o instalador detectar divergências, guarde suas modificações. Confira a versão em **Sistema → Backup e Recuperação** antes de restaurar e reiniciar o aplicativo. O backup do painel cobre o sistema. A recuperação de fichas, anexos ou históricos depende da cópia completa do vault.
 
 ## Manutenção
+
+### Consulta automática de datas · 9.8.7
+
+Em **Sistema → Diagnóstico → Consulta automática de datas**, escolha **Ativar** no aparelho que deve fazer as consultas. O painel procura datas no TVmaze e no Wikidata enquanto o Obsidian está aberto e visível. Use **Reverificar** para ver as propostas. Confira a fonte e a data antes de aplicar. **Pausar** conserva o andamento. [Escopo e limites da fila](docs/ROADMAP.md#onda-4--atualização-autônoma).
 
 ### Afinidades · 9.7.5
 

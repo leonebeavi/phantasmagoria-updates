@@ -363,6 +363,7 @@ module.exports=class Diary extends Plugin{
   try{await this.cards230}catch{new Notice('Atualização de fichas interrompida. Reabra o Obsidian para tentar novamente e confira o Diagnóstico.',12000)}
   finally{this.cards230=null;this.affinityReady410=true;this.scheduleAffinity410()}
   resume558(this)
+  start987(this)
   this.sync800.start().catch(()=>{})
  })
 

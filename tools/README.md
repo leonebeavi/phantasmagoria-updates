@@ -26,6 +26,15 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Fila local de datas · 9.8.7
+
+Execute os testes com dados sintéticos. O grupo `sync` inclui os dois. Para testar a interface, use Playwright com Chromium.
+
+| Comando na raiz | Cobertura |
+| --- | --- |
+| `node tools/testar-987-fila.cjs core/main.js` | Estado por dispositivo, revisão, concorrência, fila inválida, retomada, pausas, cotas e falha de gravação. |
+| `node tools/testar-987-interface.cjs core/main.js core/phantasmagoria.css` | Diagnóstico com toque, ativação e pausa, fontes simuladas, temporadas, bloqueios por episódio, prévia e conflitos de datas. |
+
 ## Acesso ao catálogo · 9.8.6
 
 Execute os testes na raiz com respostas simuladas. O [Worker opcional do IGDB](igdb/worker.mjs) é um módulo separado do plugin. O núcleo funciona sem instalá-lo. O [guia](../docs/fontes/CONFIGURAR.md) descreve a configuração no painel da Cloudflare.

@@ -55,7 +55,20 @@ Os valores são referências públicas, sem conversão de moeda ou impostos. Par
 
 ## Evidência e próximos testes
 
-Uma amostra pública pequena permitiu conferir os campos retornados, sem usar o acervo. A leitura de [uma edição da Open Library](https://openlibrary.org/isbn/9780140328721.json) trouxe ISBN, título, idioma, editora, páginas e data de publicação. Dois exemplos do TVmaze, [por ID](https://api.tvmaze.com/shows/1) e [por nome](https://api.tvmaze.com/singlesearch/shows?q=girls), tinham título, idioma, estreia e referência ao IMDb. Não foi possível observar as duas respostas para o ISBN brasileiro pelo canal de pesquisa disponível. Isso deixa a cobertura brasileira em aberto.
+### Conferência de 30/12/2026
+
+A amostra usou referências públicas, sem fichas do acervo. Cada linha representa um caso de controle. Ela permite verificar quais campos chegaram e onde houve falha. Uma amostra deste tamanho não estima a cobertura geral.
+
+| Referência | Resultado observado |
+| --- | --- |
+| [1984, Companhia das Letras](https://www.companhiadasletras.com.br/9788535914849-1984---traducao-de-alexandre-hubner-e-heloisa-jahn-3104/p) | [BrasilAPI](https://brasilapi.com.br/api/isbn/v1/9788535914849) e [Open Library](https://openlibrary.org/isbn/9788535914849.json) coincidiram no ISBN 9788535914849, título, editora, ano de 2009 e 416 páginas. A primeira indicou edição física e a segunda, idioma português. O dia exato consta da editora. |
+| Google Books, mesmo ISBN | A rota pública de volumes por ISBN retornou HTTP 429. Registrar o limite como falha temporária. A resposta não permite inferir que a edição esteja ausente. As quatro chamadas de busca de volumes existentes não fornecem a identificação de projeto prevista no [guia da API](https://developers.google.com/books/docs/v1/using). Mantê-las fora da fila. |
+| [Under the Dome](https://api.tvmaze.com/shows/1) | A ficha indica idioma inglês. A consulta de [temporadas](https://api.tvmaze.com/shows/1/seasons) devolveu três, todas com data de estreia e 13 episódios previstos. A quantidade prevista não comprova exibição ou consumo. |
+| [Nintendo](https://www.wikidata.org/wiki/Q8093) | A entidade contém mais de uma declaração de fundação. Conferir o tipo de entidade, a prioridade e a compatibilidade das datas antes de gerar uma proposta. A presença de uma data sozinha não comprova qual organização ou período ela representa. |
+
+Na fila 9.8.7, somente identificadores preexistentes do TVmaze e do Wikidata disparam consultas. Os dados do [TVmaze](https://www.tvmaze.com/api) têm atribuição e licença CC BY-SA. A prévia mantém o link da fonte. A [Open Library](https://openlibrary.org/developers/api) e a [BrasilAPI](https://brasilapi.com.br/) ficam restritas à conferência pontual neste escopo.
+
+As [condições do AniList](https://docs.anilist.co/guide/terms-of-use) restringem serviços de acompanhamento concorrentes e a coleta em massa. Não incluir o AniList na fila. A [API parceira do JustWatch](https://apis.justwatch.com/docs/api/) requer contrato e token. Para eventual consulta de disponibilidade por país, avaliar a [rota do TMDB por temporada](https://developer.themoviedb.org/reference/tv-season-watch-providers) com crédito ao JustWatch. Uma resposta sem o Brasil não comprova indisponibilidade. As rotas manuais existentes não foram alteradas nesta etapa.
 
 Os [testes sintéticos](../../tools/README.md#regressões-da-983) verificam as decisões do plugin, incluindo rejeições, mensagens tardias e privacidade. Ainda faltam chamadas autenticadas ao TMDB e IGDB, validação no iPad e uma amostra representativa por mídia. Não há taxa conhecida de acerto no acervo.
 

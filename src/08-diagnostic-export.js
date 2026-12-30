@@ -893,6 +893,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const targets550=rows.filter(x=>target552(x.m))
  dateRow550(true,targets550,snapshot550)
  dateRow550(false,remaining551(people540,snapshot540),snapshot540)
+ panel987(core,root,box)
  for(const [b,icon] of [[run,'list-checks'],[exportButton,'file-output'],[recheck,'refresh-cw']]){
   const text=b.textContent
   b.empty();setIcon(b,icon)
@@ -1397,7 +1398,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    button(choices,plan460.details.length-(plan460.life540?1:0)>1?'Manter · '+name:'Manter minha data',()=>toggle561(key,true,f,plan460.before))
   }
   if(plan460.release550){
-   const link=actions.createEl('a',{text:plan460.restore564?'Fonte anterior ↗':'Fonte ↗'})
+   if(plan460.checked987)detail.createSpan({text:'TVmaze · '+new Date(plan460.checked987).toLocaleDateString('pt-BR')})
+   const link=actions.createEl('a',{text:plan460.restore564?'Fonte anterior ↗':plan460.checked987?'TVmaze ↗':'Fonte ↗'})
    link.href=plan460.release550;link.target='_blank';link.rel='noopener noreferrer'
    link.style.cssText='font-size:12px;color:var(--text-accent)'
    if(plan460.manual){if(!choices.childElementCount)choices.remove();return job}

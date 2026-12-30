@@ -1,8 +1,8 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.6 · 30/12/2026**
+**Ciclo 9.8.7 · 30/12/2026**
 
-**Próxima etapa** · Validar no iPad as Ondas 2 e 3. Medir ganho e precisão com as fontes gratuitas disponíveis antes de propor novas assinaturas ou consultas em lote. A próxima frente de desenvolvimento prevista é a fila da Onda 4.
+**Próxima etapa** · Ampliar a fila da Onda 4 por campo e fonte, com revisão das propostas. Os testes de toque no iPad e de pesquisa real pelo TMDB e IGDB continuam em aberto. O acesso de produção e as chaves de cada dispositivo permanecem fora dos testes do projeto.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -124,8 +124,19 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 
 ## Onda 4 · Atualização autônoma
 
-- [ ] Organizar uma fila persistente para lacunas, anúncios, lançamentos, episódios e informações mutáveis. Repetir falhas temporárias com intervalos crescentes.
-- [ ] Registrar localmente origem, data e confiança por campo. Proteger edições manuais e permitir desfazer. Encaminhar conflitos ao Diagnóstico.
+**Entrega 9.8.7 · Primeira etapa** · [Base 9.8.6](https://github.com/leonebeavi/phantasmagoria-updates/commit/519b91ff8139c0f6d1eb4198972f56ee90562afb) · [Testes da fila](../tools/README.md#fila-local-de-datas--987)
+
+- [x] Adicionar **Consulta automática de datas** em **Sistema → Diagnóstico**. A opção começa desligada. Ative em um único dispositivo para evitar consultas repetidas. A fila persiste localmente ao pausar e ao reabrir o Obsidian.
+- [x] Consultar séries e minisséries com identificador do [TVmaze](https://www.tvmaze.com/api), incluindo datas incompletas ou futuras de temporadas e episódios cadastrados. Consultar datas de pessoas e de estúdios com crédito em jogos quando já houver identificador do [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access). Usar apenas os identificadores externos nessas requisições. Respeitar datas bloqueadas e nascimentos marcados como desconhecidos.
+- [x] Salvar origem, instante e classificação por campo na evidência local do Diagnóstico. Uma data com identificação compatível pode ser proposta. Uma divergência com valor preenchido exige revisão. Se uma edição alterar a revisão consultada, descartar o resultado. Manter a seleção, a opção de conservar a data e o desfazer das correções do Diagnóstico. O agendador não aplica mudanças a fichas.
+- [x] Testar reabertura, respostas tardias, falhas temporárias, limite da fonte, pausa e interface de 320 a 1024 px em Chromium com dados sintéticos.
+
+A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma ficha por ciclo, com intervalo de pelo menos um minuto entre ciclos regulares. Uma série pode exigir pedidos de temporadas e episódios. Uma busca manual tem prioridade. Falhas temporárias aguardam cinco minutos, depois dez e assim por diante até um dia, respeitando pausas maiores da fonte. Sem uma data segura ou em caso de indisponibilidade permanente, a próxima verificação pode levar sete dias. **Reverificar** mostra propostas novas sem interromper uma seleção em andamento.
+
+**Próximas entregas**
+
+- [ ] Estender a fila a outros campos, formatos, anúncios e fontes com autorização de uso e evidências suficientes.
+- [ ] Ampliar a procedência por campo para os demais metadados e acompanhar as decisões após a revisão. Medir a precisão por fonte antes de permitir preenchimento autônomo.
 - [ ] Sugerir temas e tags com evidência e herança correta. Reservar a revisão humana para escolhas de interpretação e casos ambíguos.
 
 ## Onda 5 · Limpeza e manutenção

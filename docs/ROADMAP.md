@@ -297,5 +297,6 @@ A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma fich
 
 ### Afinidade
 
-- [ ] Comparar previsões com avaliações futuras por perfil e mídia, isolando datas convencionais. Medir contribuição de temas, tags, autoria, funções técnicas, interesses recentes e abandonos.
+- [x] 10.0.0 · Incorporar continuidade adaptativa por perfil. Separar novas e continuações no diagnóstico e comparar com a previsão anterior e a alternativa fixa de 50%. Tratar todas as datas válidas igualmente e manter a mídia fora da nota.
+- [ ] Acompanhar erro, acertos e alarmes nos extremos com avaliações futuras por perfil. Verificar os ganhos também por coleção.
 - [ ] Avaliar o viés das notas e o ganho de modelos alternativos. Testar fora do painel e preservar o modelo vigente enquanto não houver melhora demonstrada.

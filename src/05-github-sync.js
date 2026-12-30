@@ -125,7 +125,8 @@ async function derive800(rows,settings,day=date()){
  let turn=Date.now()
  for(const owner of ['me','partner']){
   const samples=data.samples[owner],table=tables['affinity_'+owner],old=predictionCache800.get(owner)
-  const input=d=>[d.md,d.themes,d.authors,d.size,d.rating,d.timing.weight,d.timing.historyWeight,d.concepts810,d.narrative810]
+  const input=d=>[d.md,d.themes,d.authors,d.size,d.rating,d.timing.weight,d.timing.historyWeight,d.concepts810,d.narrative810,
+   d.serial1000,d.order1000,d.timing.day]
   const modelKey=hash141(JSON.stringify(['9.7',day,options.semantic810,activeCandidate410(options,owner),
    samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(input)])]))
   const cached=old?.modelKey===modelKey?old.rows:null,next=new Map(),training=new Set(samples.map(s=>s.id)),batches=new Map()

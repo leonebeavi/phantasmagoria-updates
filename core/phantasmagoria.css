@@ -1216,3 +1216,39 @@ button.curationRareExempt974:disabled {opacity:.5}
 .languageDetail993>span{display:inline-flex;flex-wrap:wrap;gap:2px 5px}
 .languageDetail993>span>span:first-child{color:var(--text-muted)}
 @media(pointer:coarse){.languages993>label.languagePlus993,.languages993 .languageChips993 button{min-height:34px}}
+
+/* Diagnóstico Preditivo · 10.0 */
+.modal.affinityModal401.lab610.pred1000{width:min(600px,95vw)!important}
+.pred1000 .affinityLabBody401{container-type:inline-size;gap:12px}
+.pred1000 :is(.top1000,.source1000,.tools1000,.more1000:not([hidden])){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pred1000 .tools1000{margin-left:auto}
+.pred1000 .top1000 .affinitySwitch401{display:flex;gap:3px;width:auto;flex-wrap:wrap;margin:0}
+.pred1000 .more1000[hidden],.pred1000 .affinityWorkStatus402:empty{display:none!important}
+.pred1000 .more1000:not([hidden]){justify-content:flex-end}
+.pred1000 :is(.tools1000,.affinitySwitch401,.more1000) button.pd-control{font-size:13px!important;min-width:34px!important;min-height:34px!important;width:auto!important;padding:5px 10px!important}
+.pred1000 .tools1000 button.affinityRun401.pd-control{color:var(--text-on-accent,#fff)!important;background:var(--interactive-accent,#7050bc)!important;border-color:transparent!important}
+.pred1000 .tabs610{display:grid;grid-template-columns:1.25fr .9fr .75fr 1.1fr;gap:0;border-bottom:1px solid var(--background-modifier-border)}
+.pred1000 .tabs610 button.pd-control{grid-column:auto!important;min-width:0!important;height:36px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--text-muted)!important;font-size:13px!important;padding:4px 0!important}
+.modal.pred1000 .tabs610 button[aria-pressed=true].pd-control{box-shadow:inset 0 -2px var(--interactive-accent,#986ddd)!important;color:var(--text-normal)!important;background:transparent!important;font-weight:650!important}
+.pred1000 .view610{gap:10px;padding:2px 3px 6px;max-height:min(54vh,590px);max-height:min(54dvh,590px)}
+.pred1000 .view610 .source1000{justify-content:space-between;min-height:32px;font-size:14px}
+.pred1000 .view610 .source1000 select{max-width:65%;font:inherit;min-height:32px}
+.pred1000 .view610 small{display:block;color:var(--text-muted);font-size:13px}
+.pred1000 .view610 .grid600{width:100%;border:0;table-layout:auto;border-collapse:collapse;margin:0;font-variant-numeric:tabular-nums}
+.pred1000 .view610 .grid600 :is(th,td){font-size:13px;padding:8px 5px;line-height:1.35;background:transparent;text-align:right;border:none;border-bottom:1px solid var(--background-modifier-border);white-space:normal;overflow-wrap:anywhere;width:auto}
+.pred1000 .view610 .grid600 :is(td,th):first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
+.pred1000 .view610 .grid600 th{color:var(--text-muted);font-weight:500}
+.pred1000 .view610 .grid600 tr:last-child td{border-bottom:none}
+.pred1000 .view610 .fold1000{margin:0;border-top:1px solid var(--background-modifier-border);font-size:14px}
+.pred1000 .view610 .fold1000 summary{cursor:pointer;padding:10px 0 2px;font-weight:500;line-height:1.5;min-height:32px}
+.pred1000 .view610 .fold1000 summary::marker{color:var(--text-muted)}
+.pred1000 .view610 .inside1000{display:grid;gap:10px;min-width:0;margin:8px 0 2px}
+.pred1000 .view610 .block610{padding:4px 0;border:none;background:none;box-shadow:none}
+.pred1000 .view610 .tagHistory815 input{min-width:0;max-width:100%}
+@container(max-width:390px){
+ .pred1000 :is(.tools1000,.affinitySwitch401,.more1000) button.pd-control{font-size:12px!important;padding:5px 6px!important}
+ .pred1000 .tabs610 button.pd-control{font-size:12px!important}
+ .pred1000 .view610 .grid600 :is(th,td){font-size:12px;padding:7px 3px}
+}
+@media(max-height:580px){.pred1000 .view610{max-height:none;overflow:visible}}
+.pred1000 .top1000 .affinitySwitch401>button.pd-control{flex:none!important;white-space:nowrap!important}

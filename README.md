@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.10** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.0.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,16 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.10** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Afinidades · 10.0.0
+
+Em séries ordenadas, a previsão de uma obra sem nota considera os volumes anteriores avaliados pelo mesmo perfil. O detalhe **Histórico da Coleção** mostra a quantidade, a média e o peso. Sem posição ou histórico utilizável, em coleções independentes ou em obras já avaliadas, o ajuste é zero. A média dinâmica e os interesses recentes continuam como antes. A mídia não entra na previsão.
+
+**Diagnóstico Preditivo → Previsões** separa **Novas** (sem sinal de continuidade) de **Continuações**. O erro médio é a distância em estrelas e ±0,5 mostra a proporção dentro de meia estrela. Abra as seções para comparar extremos (≥ 4,5 e ≤ 2,5), confiança ou os resultados da previsão anterior e do controle fixo de 50%. Os controles só existem no diagnóstico.
+
+- **Registradas** acompanha previsões locais capturadas antes do consumo e conferidas após a avaliação. O comparativo começa na 10.0. Os registros anteriores continuam em **Histórico**.
+- **Validar** simula as previsões com notas de dias anteriores, sem separar datas estimadas, sem preferências declaradas e com os metadados disponíveis hoje. Considera até 48 primeiras observações por narrativa (uma por narrativa, após cinco anteriores) e até 48 continuações no total. Os volumes de mesmo dia ficam fora do treino entre si. As séries podem ter muitos volumes correlacionados.
+- **Temas** e **Tags** mostram o histórico do perfil. Em **⋯** ficam guia, cópias e exportação local.
 
 ## Idiomas e Episódios · 9.9.10
 

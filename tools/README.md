@@ -28,6 +28,12 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+### Validação de Afinidades · 10.0.0
+
+O grupo `afinidade` inclui `testar-1000-continuidade.cjs` (ordem, perfil, estabilidade e cache), `testar-1000-cronologico.cjs` (corte por dia e cancelamento), `testar-1000-prospectivo.cjs` (captura, migração e comparação pareada) e `testar-815-diagnostico.cjs` (janela, busca, validação e exportação). Use somente dados sintéticos.
+
+A nota anterior recebe a fração `min(0,8, n/(n+2)) / (1 + variância) / (1 + mudança)` da diferença até a média ponderada dos volumes anteriores. A variância é populacional. A mudança é a distância entre a média do último dia e a dos demais dias, ou zero sem dias anteriores. O controle fixo usa a fração 0,5. A previsão anterior usa zero.
+
 ## Coleta de ofertas
 
 O coletor VTEX foi removido. A publicação aceita as observações históricas. Para conferir as quatro modalidades de execução, o seletor de lojas e a preservação do histórico sem rede, use `node tools/testar-aposentadoria-vtex.cjs`. O cenário está no grupo `curadoria`.

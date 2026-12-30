@@ -41,7 +41,7 @@ const groups = new Map([
   ]],
   ['afinidade', [
     '800-afinidade', '810-afinidade', '810-classificacao', '811-temas',
-    '812-afinidade', '812-frequencia', '812-listas', 'afinidade-cache', 'afinidade-temporal', 'bench-afinidade', '815-afinidade', '815-manual', '815-diagnostico', '9811-sugestoes', '940-descoberta', 'motivos',
+    '812-afinidade', '812-frequencia', '812-listas', 'afinidade-cache', 'afinidade-temporal', '1000-continuidade', '1000-prospectivo', '1000-cronologico', 'bench-afinidade', '815-afinidade', '815-manual', '815-diagnostico', '9811-sugestoes', '940-descoberta', 'motivos',
     '810-interface', '811-editor', '917-guia', '931-inicio', '971-afinidades-ui'
   ]],
   ['curadoria', [

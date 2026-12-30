@@ -680,7 +680,7 @@ function ownedPendingPenalty970(works,groups,{keyOf=folded,today=date(),duration
   return Math.min(.24,same.size*.06)
  }
 }
-// 9.7 — Modelo Unificado: Regressão Huber-Ridge Conjunta (Mídia, Temas, Autoria, Tags TF-IDF e Interações).
+// 9.7 — Modelo Unificado: Regressão Huber-Ridge Conjunta (Temas, Autoria, Tags TF-IDF e Interações).
 const clamp400=x=>Math.max(0,Math.min(5,x))
 const mean400=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0
 const pair400=ts=>ts.flatMap((t,i)=>ts.slice(i+1).map(u=>[t,u].sort().join(' + ')))
@@ -692,6 +692,14 @@ function narrativeSample400(id,rows){
  const time=rows.reduce((s,r)=>s+r.timing.historyWeight,0)
  const day=rows.every(r=>r.reliable)?rows.map(r=>r.timing.day).sort().at(-1):null
  return {id,rows,day,weight:time/rows.length,rating:rows.reduce((s,r)=>s+r.rating*r.timing.historyWeight,0)/time}
+}
+// A ordem pertence ao vínculo com a coleção serializada, inclusive em vínculos secundários.
+function serialOrder1000(m,path){
+ if(!path)return null
+ const value=m.collection===path?m.volume:extra22(m).find(link=>link.path===path)?.volume
+ if(typeof value!=='number'&&typeof value!=='string')return null
+ const n=Number(value)
+ return Number.isFinite(n)&&n>0?n:null
 }
 function predictorData400(works,groups,options={}){
  if(works.some(x=>x.m.work700)){works=view700([...works,...groups]).culture.filter(x=>x.m.type==='work'&&(!x.m.work700||x.m.hub700))}
@@ -711,7 +719,7 @@ function predictorData400(works,groups,options={}){
   const reliable=!!timing.day
   if(!reliable){timing.historyWeight=.85;timing.weight=0}
   const concepts810=[...new Set(assignments810.get(x.f.path)||[])].sort()
-  return {x,o,concepts810,narrative810:tagged810?(sampleIds810.get(serial)||m.work700||stable810(x)):null,md,section:'sec:'+authorSection203(m),sample:sample352(x,index),themes,authors,size:length(x),rating:raw||null,timing,reliable,future:future261(meta.get(paths222(m).find(k=>meta.has(k))),m,today)}
+  return {x,o,concepts810,narrative810:tagged810?(sampleIds810.get(serial)||m.work700||stable810(x)):null,md,section:'sec:'+authorSection203(m),sample:sample352(x,index),serial1000:serial||null,order1000:serialOrder1000(m,serial),themes,authors,size:length(x),rating:raw||null,timing,reliable,future:future261(meta.get(paths222(m).find(k=>meta.has(k))),m,today)}
  }
  const byPath=new Map(),groupsByOwner={me:new Map(),partner:new Map()}
  for(const x of works){
@@ -934,6 +942,24 @@ function riskEstimate970(model,d,score){
  const penalty=Math.min(.35,Math.max(0,risk-model.globalLow)*1.4)
  return {risk,penalty}
 }
+// Uma previsão por obra. Só volumes anteriores da mesma sequência podem
+// deslocar a nota. O ajuste não entra no treino, na base ou na recência.
+function continuity1000(d,sample,before){
+ if(!sample||!d.serial1000||d.rating!=null||!d.order1000)return null
+ const rows=sample.rows.filter(r=>r.o===d.o&&r.serial1000===d.serial1000&&
+  r.order1000>0&&r.order1000<d.order1000&&r.x.f.path!==d.x.f.path&&
+  (!d.x.id||d.x.id!==r.x.id)&&r.timing.day&&!r.future)
+ if(!rows.length)return null
+ const n=rows.length,mean=narrativeSample400(sample.id,rows).rating
+ const average=mean400(rows.map(r=>r.rating))
+ const variance=mean400(rows.map(r=>(r.rating-average)**2))
+ const last=rows.reduce((day,r)=>r.timing.day>day?r.timing.day:day,'')
+ const recent=[],older=[]
+ for(const r of rows)(r.timing.day===last?recent:older).push(r.rating)
+ const change=older.length?Math.abs(mean400(recent)-mean400(older)):0
+ const weight=Math.min(.8,n/(n+2))/(1+variance)/(1+change)
+ return {n,weight,mean,before,fixed:(before+mean)/2,delta:weight*(mean-before)}
+}
 function predict400(model,d,options={}){
  const includeTags=!options.semanticOff810
  const f=features400(d,model.tagDF,model.N,model.registry,includeTags)
@@ -966,8 +992,9 @@ function predict400(model,d,options={}){
  if(declared.favorite)entries.push({kind:'favorite',label:'Autor favorito',delta:declared.favorite,n:0})
  if(Math.abs(declared.thematic)>.0001)entries.push({kind:'preference',label:'Temas declarados',delta:declared.thematic,n:0})
  // Sinais de vizinhança e momento recente (mantidos fora da nota prevista para evitar ruído no score).
- let effective=0,similar=0,phaseMass=0,phaseSignal=0
+ let effective=0,similar=0,phaseMass=0,phaseSignal=0,serialSample=null
  model.observations.forEach((obs,i)=>{
+  if(d.serial1000&&obs.sample.id===d.serial1000)serialSample=obs.sample
   const s=Math.max(0,...obs.sample.rows.map(r=>similarity400(d,r)))
   if(s>.20){similar++;effective+=s*obs.w}
   if(options.staticValidation)return
@@ -980,14 +1007,20 @@ function predict400(model,d,options={}){
  if(Math.abs(recentMomentum)>.0001)entries.push({kind:'recent',label:'Interesses recentes',delta:recentMomentum,n:similar})
  const rawWithoutTags=model.base+groups.themes+groups.authors+groups.favoriteAuthors
  const before=clamp400(rawWithoutTags)
- const score=clamp400(rawWithoutTags+tagDelta)
- const appliedTagDelta=score-before
+ const initial=clamp400(rawWithoutTags+tagDelta)
+ const appliedTagDelta=initial-before
  let semantic810
  if(includeTags&&tagParts.length&&Math.abs(appliedTagDelta)>1e-6){
   const scale=tagDelta?appliedTagDelta/tagDelta:1
   semantic810={delta:appliedTagDelta,before,weight:1,parts:tagParts.map(p=>({...p,delta:p.delta*scale}))}
   groups.semantic810=appliedTagDelta
   entries.push({kind:'semantic810',label:'Tags',delta:appliedTagDelta,n:tagParts.length})
+ }
+ const continuity=continuity1000(d,serialSample,initial)
+ const score=continuity?clamp400(initial+continuity.delta):initial
+ if(continuity){
+  groups.continuity1000=continuity.delta
+  entries.push({kind:'continuity1000',label:'Histórico da Coleção',delta:continuity.delta,n:continuity.n,average:continuity.mean})
  }
  // Ordenação (rankScore) combina nota prevista + momento recente, sem contaminar a nota prevista exibida.
  const rankScore=clamp400(score+recentMomentum)
@@ -998,8 +1031,8 @@ function predict400(model,d,options={}){
  const coverage=Math.max(knownThemes,knownTags)
  const confidence=model.samples.length>=15&&effective>=5&&similar>=6&&coverage>=.6&&leverage<.45?'Alta':model.samples.length>=6&&effective>=1.8&&similar>=2?'Moderada':'Limitada'
  const positive=entries.filter(r=>r.delta>.025&&r.kind!=='recent').sort((a,b)=>b.delta-a.delta)
- const lead=positive[0],reason=lead?(lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='pair'?'Sinergia Temática':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
- return {score,rankScore,engine:'unified',...(semantic810?{semantic810}:{}),risk600:risk,purchaseRisk600,interest600:recentMomentum,qualifies:score>=3.65&&positive.length>0,reason,confidence,effective,similar,base:model.base,contributions:groups,entries:entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),samples:model.samples.length,owner:d.o,media:d.md,sample:d.sample,authorKeys:d.authors}
+ const lead=positive[0],reason=lead?(lead.kind==='continuity1000'?'Histórico da Coleção':lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='pair'?'Sinergia Temática':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
+ return {score,rankScore,engine:'unified',...(continuity?{continuity1000:continuity}:{}),...(semantic810?{semantic810}:{}),risk600:risk,purchaseRisk600,interest600:recentMomentum,qualifies:score>=3.65&&positive.length>0,reason,confidence,effective,similar,base:model.base,contributions:groups,entries:entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),samples:model.samples.length,owner:d.o,media:d.md,sample:d.sample,authorKeys:d.authors}
 }
 const default410='unified'
 const candidates410={unified:0}
@@ -1118,48 +1151,92 @@ function validForecast410(r){
  return r&&Number.isFinite(r.capturedAt)&&r.capturedAt>0&&(scoreValid410(r.displayed)||scoreValid410(r.predictions?.unified?.score))
 }
 const comparable600=r=>validForecast410(r)&&scoreValid410(r.actual)&&scoreValid410(r.predictions?.unified?.score)
+// Métricas pareadas. Cada candidato precisa dos mesmos alvos e da mesma nota observada.
+function comparison1000(rows){
+ const valid=rows.filter(t=>typeof t.continuation==='boolean'&&scoreValid410(t.actual)&&t.actual>0&&[t.score,t.before,t.fixed].every(scoreValid410))
+ function segment(xs){
+  const n=xs.length
+  const mae=(key,items=xs)=>items.length?mean400(items.map(t=>Math.abs(t[key]-t.actual))):null
+  const hits=(key,test)=>{
+   const actual=xs.filter(t=>test(t.actual)).length,predicted=xs.filter(t=>test(t[key])).length
+   const tp=xs.filter(t=>test(t.actual)&&test(t[key])).length
+   return {actual,predicted,tp,fp:predicted-tp,fn:actual-tp}
+  }
+  const confidence={}
+  for(const label of ['Alta','Moderada','Limitada']){
+   const band=xs.filter(t=>t.confidence===label)
+   confidence[label]={n:band.length,mae:mae('score',band),hit:band.filter(t=>Math.abs(t.score-t.actual)<=.5).length}
+  }
+  const tails=key=>({excellent:hits(key,x=>x>=4.5),low:hits(key,x=>x<=2.5)})
+  return {n,mae:mae('score'),before:mae('before'),fixed:mae('fixed'),...tails('score'),confidence,
+   controls:{before:tails('before'),fixed:tails('fixed')}}
+ }
+ return {all:segment(valid),novas:segment(valid.filter(t=>!t.continuation)),continuacoes:segment(valid.filter(t=>t.continuation))}
+}
+function started1000(m){
+ return normalize(m.storedStatus320||m.status||m.estado)!==states[2]||!!(m.started||m.finished||+m.position>0||+m.completionPercent>0||m.completedBefore20)
+}
+function observedAfter1000(prior,m,now){
+ const at=Number.isFinite(m.affinityRatedAt312)&&m.affinityRatedAt312>0?m.affinityRatedAt312:m.ratedAt625
+ if(!Number.isFinite(at)||at<=prior.capturedAt||at>now)return null
+ // O relógio de gravação não deve converter uma entrada retrospectiva em previsão futura.
+ const t=new Date(prior.capturedAt),day=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')
+ if([m.started,m.finished,m.date].some(v=>/^\d{4}-\d\d-\d\d$/.test(String(v||''))&&v<day))return null
+ return at
+}
 function advanceLearning410(data,ledger,options={},now=Date.now()){
  const next={v:1,profiles:{}}
  for(const o of ['me','partner']){
   const old=learningProfile410(ledger,o),p={...old,active:'unified',generation600:97,pending:[],resolved:[...old.resolved],seen:[...old.seen],changes:[...(old.changes||[])]}
-  const known=new Set(p.seen),byGroup=new Map(),byWork=new Map()
+  const known=new Set(p.seen),byWork=new Map()
+  const seenWorks=new Set([...(old.seen1000||[]),...old.resolved.map(r=>r.work)])
   for(const d of data.byPath.values())if(d.o===o){
    const group=learningKey410(o,d.sample),work=learningKey410(o,d.x.f.path)
    byWork.set(work,{d,group,work})
-   if(d.rating!==null&&!d.future){if(!byGroup.has(group))byGroup.set(group,[]);byGroup.get(group).push({d,work})}
   }
   const pending=new Map(old.pending.filter(validForecast410).map(r=>[r.work,r]))
-  for(const [group,rows] of byGroup){
-   if(known.has(group))continue
-   const ordered=rows.map(r=>({...r,at:r.d.x.m.affinityRatedAt312})).sort((a,b)=>(a.at||0)-(b.at||0)||a.work.localeCompare(b.work))
-   const first=ordered[0],prior=pending.get(first.work)
-   if(prior&&prior.group===group&&typeof first.at==='number'&&first.at>prior.capturedAt&&first.at<=now&&ordered.every(r=>typeof r.at==='number'&&r.at>prior.capturedAt&&r.at<=now)){
-    p.resolved.push({...prior,year600:new Date(first.at).getFullYear(),actual:first.d.rating,ratedAt:first.at,observedAt:now});p.total++
+  const eligible=[],series=new Map(data.samples[o].filter(s=>s.rows.some(r=>r.serial1000)).map(s=>[s.id,hash141(JSON.stringify(s.rows.map(r=>[r.order1000,r.rating,r.timing.day])))]))
+  for(const entry of byWork.values()){
+   const {work,group,d}=entry,prior=pending.get(work),m=d.x.m
+   if(d.rating!==null){
+    if(!seenWorks.has(work)&&prior&&prior.group===group){
+     const at=observedAfter1000(prior,m,now)
+     if(at&&(!known.has(group)||prior.validation1000)) {
+      p.resolved.push({...prior,year600:new Date(at).getFullYear(),actual:d.rating,ratedAt:at,observedAt:now})
+      p.total++
+     }
+    }
+    known.add(group)
+    seenWorks.add(work)
+    continue
    }
-   known.add(group)
+   // Um avulso já registrado antes da migração não vira descoberta ao limpar a nota.
+   if(seenWorks.has(work)||(!d.serial1000&&known.has(group)))continue
+   if(started1000(m)||prior?.frozen1000){
+    // A primeira atividade congela a previsão. Sem previsão anterior não há par.
+    if(prior&&prior.group===group)p.pending.push(prior.frozen1000?prior:{...prior,frozen1000:true})
+    else seenWorks.add(work)
+   }else if(!d.future)eligible.push(entry)
   }
   p.seen=[...known].sort()
-  const eligible=[...byWork.values()].filter(({d,group})=>!known.has(group)&&!d.future&&d.rating===null&&[states[0],states[2]].includes(normalize(d.x.m.storedStatus320||d.x.m.status||d.x.m.estado)))
-  const eligibleKeys=new Set(eligible.map(v=>v.work))
-  for(const [work,r] of pending){
-   const current=byWork.get(work)
-   if(current&&current.group===r.group&&!known.has(r.group)&&!eligibleKeys.has(work)&&current.d.rating===null&&!current.d.future)p.pending.push(r)
-  }
+  p.seen1000=[...seenWorks].sort()
   const modelSize=data.samples[o].length
   const training810=data.samples[o].some(s=>s.rows.some(d=>d.concepts810?.length))
    ?hash141(JSON.stringify(data.samples[o].map(s=>s.rows.map(d=>[d.narrative810,d.rating,d.timing.day,d.themes,d.authors,d.md,d.size,d.concepts810])))):null
   let model=null,untagged=null
   for(const {d,group,work} of eligible){
    const prior=pending.get(work)
-   const signature=hash141(JSON.stringify([970,d.size,declared400(d,options),d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
-   if(prior&&prior.group===group&&prior.signature===signature&&now-prior.capturedAt<30*86400000&&modelSize-prior.samples<10){p.pending.push(prior);continue}
+   const signature=hash141(JSON.stringify([1000,d.order1000,d.serial1000?series.get(d.sample):null,d.size,declared400(d,options),d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
+   if(prior?.validation1000&&prior.group===group&&prior.signature===signature&&now-prior.capturedAt<30*86400000&&modelSize-prior.samples<10){p.pending.push(prior);continue}
    model||=fitCached500(data.samples[o],o,data.registry810)
    const res=predict400(model,d,options)
    const supported=!!d.concepts810?.some(id=>(model.tagDF?.get(id)||0)>=2)
    untagged||=untaggedFit400(model)
    const comparison=predict400(untagged,untaggedRow400(d),options)
    const tagPair815={refit:true,tagged:!!d.concepts810?.length,supported,rank:res.rankScore,without:comparison.score,rankWithout:comparison.rankScore}
-   p.pending.push({work,group,media:d.md,confidence:res.confidence,risk:res.risk600,interest:res.interest600||0,signature,capturedAt:now,samples:modelSize,active:'unified',mode:'auto',displayed:res.score,tagPair815,predictions:{unified:{score:res.score,rank:res.rankScore}}})
+   const c=res.continuity1000
+   const validation1000={continuation:!!c,before:c?.before??res.score,fixed:c?.fixed??res.score}
+   p.pending.push({work,group,validation1000,media:d.md,confidence:res.confidence,risk:res.risk600,interest:res.interest600||0,signature,capturedAt:now,samples:modelSize,active:'unified',mode:'auto',displayed:res.score,tagPair815,predictions:{unified:{score:res.score,rank:res.rankScore}}})
   }
   next.profiles[o]=p
  }
@@ -1173,12 +1250,17 @@ function renameLearning410(ledger,old,path){
   const from=learningKey410(o,old),to=learningKey410(o,path),remap=k=>{if(k!==from)return k;changed=true;return to}
   for(const r of [...p.pending,...p.resolved]){r.work=remap(r.work);r.group=remap(r.group)}
   p.seen=[...new Set(p.seen.map(remap))].sort()
+  if(p.seen1000)p.seen1000=[...new Set(p.seen1000.map(remap))].sort()
  }
  return changed
 }
 function prospective410(ledger,o){
  const p=learningProfile410(ledger,o),rows=p.resolved.filter(r=>validForecast410(r)&&scoreValid410(r.actual))
- return {active:'unified',tags815:prospectivePairs815(rows),years:years600(rows),pending:p.pending.length,validated:p.total||0,checkpoint:p.checkpoint||0,metrics:{unified:metrics410(rows.filter(r=>r.predictions?.unified),r=>r.predictions.unified.score,r=>r.predictions.unified.rank)},displayed:metrics410(rows.filter(r=>scoreValid410(r.displayed)),r=>r.displayed),changes:p.changes||[],items:rows.map((r,i)=>({id:'P'+String(i+1).padStart(4,'0'),media:r.media,confidence:r.confidence,risk:r.risk,interest:r.interest,year:r.year600||new Date(r.ratedAt).getFullYear(),capturedAt:r.capturedAt,ratedAt:r.ratedAt,observedAt:r.observedAt,samples:r.samples,active:r.active||'unified',mode:'auto',displayed:r.displayed,predictions:r.predictions,actual:r.actual}))}
+ const comparison=comparison1000(rows.filter(r=>r.validation1000&&r.ratedAt>r.capturedAt).map(r=>({
+  ...r.validation1000,actual:r.actual,score:r.displayed,confidence:r.confidence
+ })))
+ comparison.pending=p.pending.filter(r=>r.validation1000).length
+ return {comparison1000:comparison,active:'unified',tags815:prospectivePairs815(rows),years:years600(rows),pending:p.pending.length,validated:p.total||0,checkpoint:p.checkpoint||0,metrics:{unified:metrics410(rows.filter(r=>r.predictions?.unified),r=>r.predictions.unified.score,r=>r.predictions.unified.rank)},displayed:metrics410(rows.filter(r=>scoreValid410(r.displayed)),r=>r.displayed),changes:p.changes||[],items:rows.map((r,i)=>({id:'P'+String(i+1).padStart(4,'0'),media:r.media,confidence:r.confidence,risk:r.risk,interest:r.interest,year:r.year600||new Date(r.ratedAt).getFullYear(),capturedAt:r.capturedAt,ratedAt:r.ratedAt,observedAt:r.observedAt,samples:r.samples,active:r.active||'unified',mode:'auto',displayed:r.displayed,predictions:r.predictions,actual:r.actual}))}
 }
 const low420=3
 function evidence420(samples,match=()=>true){
@@ -1428,7 +1510,7 @@ async function backtest400(works,groups,options={},o='me',active=()=>true,progre
  // posterior não altera o alvo nem apaga volumes que já eram conhecidos.
  const groupsById=new Map()
  for(const r of data.byPath.values()){
-  if(r.o!==o||r.rating===null||!r.timing.day)continue
+  if(r.o!==o||r.future||r.rating===null||!r.timing.day)continue
   if(!groupsById.has(r.sample))groupsById.set(r.sample,[])
   groupsById.get(r.sample).push(r)
  }
@@ -1437,22 +1519,46 @@ async function backtest400(works,groups,options={},o='me',active=()=>true,progre
   return {id,day,rows}
  }).sort((a,b)=>a.day.localeCompare(b.day)||a.id.localeCompare(b.id))
  const targets=dated.filter(s=>dated.length>=5&&dated[4].day<s.day).slice(-48),items=[]
- for(const {id,day,rows} of targets){
-  if(!active())return null
-  const first=rows.filter(r=>r.timing.day===day)
+ // A primeira observação permanece agrupada. Nas sequências, simular a obra
+ // sem nota, usando somente o que já estava avaliado em dias anteriores.
+ const sequels=dated.flatMap(({rows})=>rows.filter(r=>r.serial1000&&r.order1000>0&&
+  rows.some(v=>v.order1000>0&&v.order1000<r.order1000&&v.timing.day<r.timing.day)))
+  .sort((a,b)=>a.timing.day.localeCompare(b.timing.day)||a.x.f.path.localeCompare(b.x.f.path)).slice(-48)
+ const total=targets.length+sequels.length,observed=[]
+ let finished=0
+ const priorFor=(day,first)=>{
   const past=dated.filter(s=>s.day<day).map(s=>({id:s.id,rows:s.rows.filter(r=>r.timing.day<day)}))
   const size=collectionLengthOf319([...past.flatMap(s=>s.rows),...first].map(r=>r.x),groups)
   const earlier=past.map(s=>narrativeSample400(s.id,s.rows.map(r=>({
    ...r,size:size(r.x),timing:tasteDate312({date:r.timing.day},day)
   })))).sort((a,b)=>a.id.localeCompare(b.id))
+  return {earlier,size}
+ }
+ for(const {id,day,rows} of targets){
+  if(!active())return null
+  const first=rows.filter(r=>r.timing.day===day)
+  const {earlier,size}=priorFor(day,first)
   const target={id,day,rows:first.map(r=>({...r,size:size(r.x)}))}
   const model=fit400(earlier,data.registry810)
   const lab=sample600(model,target,{...cold,today:day})
   items.push({lab,sampleId:target.id,title:target.rows[0].x.m.title||target.rows[0].x.f.basename,day:target.day,actual:mean400(target.rows.map(r=>r.rating)),new:lab.tags815.score,rank:lab.tags815.rank,previous:lab.tags815.without,old:clamp400(mean400(earlier.map(s=>s.rating))),baseline:clamp400(mean400(earlier.map(s=>s.rating)))})
-  progress(items.length,targets.length)
+  observed.push({actual:items[items.length-1].actual,score:lab.tags815.score,before:lab.tags815.score,
+   fixed:lab.tags815.score,continuation:false,confidence:lab.confidence})
+  progress(++finished,total)
   await new Promise(resolve=>setTimeout(resolve,0))
  }
- return {tags815:summarizePairs815([items]),lab:evaluation600([items]),items,new:metrics400(items,'new'),previous:metrics400(items,'previous'),old:metrics400(items,'old'),baseline:metrics400(items,'baseline'),dated:dated.length}
+ for(const row of sequels){
+  if(!active())return null
+  const day=row.timing.day,{earlier,size}=priorFor(day,[row])
+  const target={...row,rating:null,size:size(row.x),x:{...row.x,m:{...row.x.m,rating:null}}}
+  const p=predict400(fit400(earlier,data.registry810),target,{...cold,today:day}),c=p.continuity1000
+  if(c)observed.push({actual:row.rating,score:p.score,before:c.before,fixed:c.fixed,
+   continuation:true,confidence:p.confidence})
+  progress(++finished,total)
+  await new Promise(resolve=>setTimeout(resolve,0))
+ }
+ if(!active())return null
+ return {comparison1000:comparison1000(observed),tags815:summarizePairs815([items]),lab:evaluation600([items]),items,new:metrics400(items,'new'),previous:metrics400(items,'previous'),old:metrics400(items,'old'),baseline:metrics400(items,'baseline'),dated:dated.length}
 }
 async function crossvalidate400(works,groups,options={},o='me',active=()=>true,progress=()=>{}){
  const stripped=works.map(x=>({...x,m:{...x.m,finished:'',date:'',affinityRatedAt312:undefined,estimatedDate:false}}))
@@ -1523,7 +1629,20 @@ function errors600(host,report){
   }
  }
 }
-const guideFields610=[["Primeiro uso"], ["Executar Validação", "Roda os dois testes do perfil escolhido. Os resultados ficam juntos até fechar a janela. Repetir a análise não treina o motor nem altera notas."], ["Resumo", "Acompanhe primeiro as previsões reais. Use as simulações para investigar o que o motor consegue aprender do histórico. Cada teste responde a uma pergunta diferente."], ["Desempenho", "Compare motores, veja recortes, examine erros e consulte a referência histórica. Temas e Histórico ficam disponíveis mesmo antes de executar a validação."], ["Previsões reais"], ["Motor ativo", "O Manual usa os pesos salvos. A aba Tags testa o modo selecionado. O comparativo de motores automáticos continua disponível em Desempenho."], ["Previsões validadas", "Uma previsão existia antes da primeira nota local daquela obra ou sequência. Notas importadas retroativamente não contam. Poucos casos ainda dizem pouco sobre o desempenho futuro."], ["Erro prospectivo", "Média da distância entre a nota prevista antes da avaliação e a nota dada, em estrelas. Zero seria perfeito. Não é uma porcentagem. Inclui as previsões de motores anteriores."], ["Histórico anual", "O ano é o da avaliação. O resumo usa o valor registrado na época. A comparação entre motores exige que todos os seis tenham feito previsão para o mesmo caso. Uma validação pode aparecer só no resumo."], ["Cobertura"], ["Fichas avaliadas", "Obras com nota elegível, incluindo volumes separados. Obras futuras e colecionáveis ficam de fora."], ["Amostras independentes", "Uma obra avulsa ou uma sequência conta uma vez. Antologias e coleções de obras independentes mantêm as avaliações separadas."], ["Sem data e datas parciais", "Sem data indica que nenhum componente avaliado tem data utilizável. Em datas parciais, só alguns têm. Ambos entram no teste por amostras. Datas atribuídas podem limitar a leitura cronológica."], ["Sem temas e sem autoria", "Número de fichas avaliadas sem essas informações. Zero indica cobertura completa. Um traço nas tabelas significa que falta evidência para calcular o campo."], ["Testes e métricas"], ["Por amostras", "Esconde grupos inteiros e tenta prever suas notas. Faz cinco divisões em cinco repetições. N conta cada amostra uma vez. Recortes e erros usam a primeira repetição completa."], ["Cronológico", "Prevê até 48 casos datados. O treino exige ao menos cinco amostras encerradas antes da primeira avaliação da narrativa testada. Uma sequência só entra no treino depois da última avaliação de seus componentes."], ["Erro absoluto médio", "Distância média em estrelas. Um erro de 0.62 equivale a pouco mais de meia estrela. Menor é melhor."], ["Erro até 0.5", "Parcela das previsões que ficaram no máximo meia estrela acima ou abaixo da nota real. Maior é melhor."], ["Ranking · AUC", "Chance de ordenar uma avaliação alta à frente de outra abaixo do corte. Empates valem metade. 50% equivale ao acaso. O corte interno é 4.25, exibido como 4.3. Uma única classe não permite cálculo."], ["Top 20%", "Entre as obras no quinto mais recomendado, quantas receberam nota alta. Empates na fronteira são ponderados. Compare com a frequência de notas altas no próprio acervo."], ["Viés", "Previsão menos nota real, em média. Positivo indica otimismo e negativo indica subestimação. Erros em sentidos opostos podem se cancelar."], ["Variação e intervalo", "A faixa entre repetições mostra o menor e o maior erro médio. O intervalo de 95% é uma aproximação para o erro médio com pelo menos dez amostras. Não é um intervalo de nota para uma obra."], ["Desempenho"], ["Motores", "Compara as mesmas amostras com preferências atuais. Sem preferências retira as declarações atuais do motor automático em análise. As simulações podem refletir informações conhecidas depois da leitura ou sessão."], ["Adaptativo, Autoral e Contextual", "O Adaptativo usa o interesse declarado para ordenar. O Autoral preserva o bônus de autoria sem bônus temático explícito. O Contextual testa também esse bônus calibrado na nota."], ["Estrutural, Híbrido e Similaridade", "O Estrutural aprende padrões. O Híbrido combina esses padrões com obras semelhantes. Similaridade dá mais peso às obras próximas."], ["Recortes", "N é o tamanho do grupo. Mídia separa formatos. Faixa usa a nota prevista arredondada. Confiança reflete a quantidade e a proximidade das evidências. Uma sequência com várias mídias pode aparecer em mais de um grupo."], ["Risco de nota baixa", "Chance estimada de nota até 2.5. A coluna Real ≤ 2.5 mostra a proporção observada naquele grupo de risco. Isso é diferente da faixa Baixa de afinidade, que vai até 3.4."], ["Erros", "Mostra diferenças de pelo menos uma estrela, com previsão e nota real. Exibe até seis títulos por direção. Investigue padrões em várias obras antes de alterar preferências."], ["Referência", "Comparação histórica do Híbrido, Estrutural, Clássico e Média do treino sem preferências declaradas atuais. Acerto ≥ 4.3 mede quantas previsões altas realmente atingiram o corte. Previsões ≥ 4.3 é o total previsto nessa faixa."], ["Tags"], ["Influência das Tags", "O percentual indica a parte da correção sugerida pelas tags que o motor aplica à nota. No Manual, o controle é independente dos quatro pesos de base. No Automático, o motor só aplica a correção quando a calibração encontra ganho consistente."], ["Cobertura das Tags", "Uma tag tem evidência quando aparece em pelo menos duas narrativas e soma ao menos uma narrativa inteira. Se aparece em parte dos volumes avaliados, só essa fração conta. Nos testes, a evidência vem apenas das amostras de treino."], ["Com e sem Tags", "A mesma narrativa é prevista duas vezes pelo mesmo motor, uma delas sem a correção das tags. Erro menor indica melhora em estrelas. AUC e Top 20% medem a ordenação. Um traço indica dados insuficientes."], ["Previsões Reais", "Compara a previsão exibida com a alternativa sem tags, ambas registradas antes da nota. Só entram pares preservados desde a versão 8.1.5. O motor e os pesos eram os usados na época."], ["Simulações de Tags", "Os dois testes usam o motor ativo do perfil e os metadados atuais. Cada alvo fica fora do treino e da calibração. Favoritos e preferências declaradas hoje são omitidos. O teste cronológico mantém a recência na data simulada."], ["Amostras com Alteração", "Uma mudança em qualquer repetição conta uma vez por narrativa. A comparação usa o erro médio de cada narrativa. Empates não entram nos totais de erro menor ou maior. Um resultado retrospectivo não garante melhora futura."], ["Diferença Incerta", "O alerta aparece com menos de 10 pares ou quando a mudança no erro médio fica dentro de 1,96 erros padrão das diferenças por narrativa. É uma aproximação, pois os treinos podem compartilhar obras. Esse alerta não define o peso das tags."], ["Notas Observadas", "A média mostra as notas do perfil para narrativas com aquela tag. A contribuição à previsão depende do que o restante do modelo já explica. Busque pelo nome ou por um sinônimo."], ["Temas"], ["Preferência", "Favorito e Evitado são escolhas do perfil. Curto e Longo são indicadores automáticos de extensão. Cada amostra pode ter vários temas."], ["N, média e desvio", "Quantidade de amostras com o tema, média de suas notas e dispersão em estrelas. Desvio pequeno indica notas mais parecidas. Uma média alta com poucos exemplos é incerta."], ["Influência", "Coeficiente da preferência declarada. Não representa estrelas somadas à obra. Um traço indica preferência não declarada. Zero indica influência calibrada nula ou muito pequena. Um tema ainda pode influenciar o modelo pelo histórico."], ["Validações por tema", "Casos anteriores em que foi possível medir a contribuição temática do Contextual. Não equivale ao total de amostras com esse tema."], ["Cópia e exportação"], ["Copiar JSON", "Copia as métricas dos dois testes e o impacto das tags no perfil selecionado. Se necessário, calcula os testes antes de copiar."], ["Ícone de cópia", "Copia também amostras e resultados individuais. As tags recebem códigos locais ao relatório, sem nomes nem sinônimos."], ["Exportar JSON", "Salva o relatório completo em Sistema/Exportações no vault. Os dados são pessoais mesmo com identificadores anônimos."]]
+const guideFields610=[
+ ["Previsões"],
+ ["Registradas","Capturadas antes de começar a obra e conferidas quando você dá uma nota. O comparativo usa os registros da 10.0 em diante. O histórico inclui os anteriores."],
+ ["Simulação","Validar testa o histórico com os metadados atuais, sem favoritos ou preferências declaradas. Usa só notas de dias anteriores. Até 48 casos recentes por grupo."],
+ ["Novas","Sem histórico de volumes anteriores utilizável. Na simulação, a primeira data de cada narrativa conta uma vez, após cinco narrativas anteriores."],
+ ["Continuações","Em séries ordenadas, notas de volumes anteriores ganham peso quando são numerosas e estáveis. Divergências e mudança recente reduzem esse peso."],
+ ["Comparação","Anterior ignora o ajuste de sequência. Fixo mistura metade da previsão anterior com metade da média da série. Ambos servem só de controle."],
+ ["Indicadores"],
+ ["Erro médio","Distância média entre previsão e nota, em estrelas. Menor é melhor. A coluna ±0,5 mostra a parcela que ficou até meia estrela da nota."],
+ ["Extremos","Acerto é prever e observar a mesma faixa. Alarme é prever a faixa e errar. Uma indicação ausente não conta como acerto."],
+ ["Confiança","Quantidade e consistência das evidências na previsão. Poucas observações podem distorcer a comparação."],
+ ["Com e sem Tags","Compara os mesmos casos com e sem tags. Por amostras mantém a narrativa junta ao separar treino e teste. Cronológico usa a primeira data da narrativa."],
+ ["Histórico","Inclui previsões registradas por ano de avaliação. Os recortes descrevem o resultado. O tipo de mídia não entra na nota."]
+]
 function guide610(core){
  const b=new Modal(core.app);utility618(b);b.modalEl.addClass('affinityModal401');b.titleEl.setText('Guia do Diagnóstico Preditivo');skin831(b,'book-open')
  const root=b.contentEl;root.addClass('ph-affinity400');affinityStyles400(root)
@@ -1567,11 +1686,15 @@ function tagReason815(info){
  if(!info.weight)return 'A calibração não encontrou redução consistente do erro. As tags estão neutras neste perfil.'
  return (info.calibration.discovery940?'Preferências por tag. ':'Combinações de tags. ')+'Na calibração interna, o erro médio passou de '+info.calibration.base.toFixed(3)+' para '+info.calibration.mae.toFixed(3)+' estrelas.'
 }
+function fold1000(host,label){
+ const box=host.createEl('details',{cls:'fold1000'})
+ box.createEl('summary',{text:label})
+ return box.createDiv({cls:'inside1000'})
+}
 function tagTests815(host,pair,info,history,real){
- const head=host.createDiv({cls:'themeHead611'})
- head.createEl('h4',{text:'Influência das Tags · '+tagMode815(info)})
+ const head=host.createDiv()
  if(info.samples)head.createEl('small',{text:info.tagged+' de '+info.samples+' amostras com tags · '+info.supported+' com evidência'})
- host.createEl('small',{text:tagReason815(info)})
+ else head.createEl('small',{text:'Amostras insuficientes.'})
  const compare=(grid,method,data)=>{
   const block=grid.createDiv({cls:'block610 tagTest815'})
   const line=block.createDiv({cls:'themeHead611'})
@@ -1591,37 +1714,31 @@ function tagTests815(host,pair,info,history,real){
   if(data.affected)block.createEl('small',{text:data.improved+' com erro menor · '+data.worsened+' com erro maior'})
   if(gain&&(data.n<10||!Number.isFinite(data.se)||Math.abs(gain)<=1.96*data.se))block.createEl('small',{text:'A diferença ainda é incerta.'})
  }
- if(real){
-  const profile=real.mode==='mixed'||real.engine==='mixed'?'Vários Motores':real.mode==='manual'?'Manual':labels410[real.engine]||'Automático'
-  compare(host,'Previsões Reais · '+profile,real)
- }else if(info.samples)host.createEl('small',{text:'Aguardando novas avaliações com as duas previsões registradas.'})
- if(!pair[0][1]){
-  if(info.samples)host.createEl('small',{text:'Execute a validação para comparar as mesmas previsões com e sem tags.'})
- }else if(!pair.some(([,r])=>r?.tags815))host.createEl('small',{text:'Amostras insuficientes para as simulações.'})
- else{
-  const grid=host.createDiv({cls:'columns610'})
-  for(const [method,report] of pair)compare(grid,method,report?.tags815)
-  host.createEl('small',{text:'Simulações sem favoritos ou preferências atuais.'+(info.mode==='manual'?' Os pesos manuais são mantidos.':' A influência é recalculada a cada treino.')})
+ if(real||pair[0][1]){
+  const tests=fold1000(host,'Com e sem tags')
+  if(real)compare(tests,'Registradas',real)
+  if(pair[0][1])for(const [method,report] of pair)compare(tests,method,report?.tags815)
  }
  if(!history.length)return
  const box=host.createDiv({cls:'block610 tagHistory815'}),line=box.createDiv({cls:'themeHead611'})
- line.createEl('h4',{text:'Notas Observadas · '+info.supportedTags+' de '+info.seenTags+' com Evidência'})
+  line.createEl('h4',{text:'Tags · '+info.seenTags})
  const label='Buscar Tag ou Sinônimo',query=line.createEl('input',{type:'search',attr:{'aria-label':label,placeholder:label}})
  const list=box.createDiv()
  const draw=()=>{
   list.empty()
   const rows=query.value?history.filter(r=>matchesText(query.value,r.name,...r.aliases)):history
   if(!rows.length){list.createEl('small',{text:'Nenhuma tag encontrada.'});return}
-  table600(list,['Tag','Amostras','Média','Evidência'],rows.map(r=>[r.name,r.n,r.mean.toFixed(2),r.supported?'Sim':'—']))
+  table600(list,['Tag','Amostras','Média','Evidência'],rows.map(r=>[r.name,r.n,r.mean.toFixed(2).replace('.',','),r.supported?'Sim':'—']))
  }
  query.oninput=draw
  draw()
 }
-function dashboard610(host,d,learning,preferences,reports,owner,manual,info,history,initialTab='Resumo'){
+function dashboard610(host,d,learning,preferences,reports,owner,manual,info,history,initialTab){
  const tabs=host.createDiv({cls:'tabs610'}),view=host.createDiv({cls:'view610'})
- let tab=initialTab,section='Motores',year=Object.keys(learning.years).sort().reverse()[0]
- const title=(el,text)=>el.createEl('h4',{text})
+ let tab=initialTab,simulated=!learning.comparison1000.all.n&&reports.has(owner+' time')
  const note=(el,text)=>el.createEl('small',{text})
+ const fmt=(v,digits=2)=>Number.isFinite(v)?v.toFixed(digits).replace('.',','):'—'
+ const ratio=(a,b)=>b?Math.round(100*a/b)+'%':'—'
  const bar=(el,values,selected,change,label)=>{
   const buttons=[]
   const choose=value=>{for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===value));change(value)}
@@ -1629,120 +1746,91 @@ function dashboard610(host,d,learning,preferences,reports,owner,manual,info,hist
   for(const v of values){const b=button(el,v,()=>choose(v));b.setAttribute('aria-pressed',String(selected===v));buttons.push([v,b])}
  }
  const paint=()=>{
-  view.empty();view.scrollTop=0
-  const pair=[['Por amostras',reports.get(owner+' group')],['Cronológico',reports.get(owner+' time')]]
-  const any=pair.find(([,r])=>r?.lab)?.[1],model=any?.lab.engine
-  const summary=(el)=>{
-   const top=el.createDiv({cls:'real610'})
-   affinityKpis401(top,[['Motor ativo',manual?'Manual':labels410[learning.active],'#b58af9'],['Previsões validadas',learning.validated,'#83bbae'],['Erro prospectivo',learning.displayed?.mae.toFixed(2)??'—','#e1b767']])
-   if(learning.validated<10)note(top,learning.validated?'Poucas previsões validadas. O erro ainda pode variar bastante.':'O histórico começa quando você avalia uma obra com previsão anterior.')
-   if(info){
-    const test=learning.tags815
-    const impact=test?' · '+test.n+' previsões reais com e sem tags':''
-    note(top,'Tags · '+tagMode815(info)+' · '+info.tagged+' de '+info.samples+' amostras com tags'+impact)
-   }
-   const card=el.createDiv({cls:'block610'})
-   title(card,any?'Simulações · '+labels410[model]:'Simulações')
-   if(manual)note(card,'Referência automática. Veja o efeito dos pesos manuais na aba Tags.')
-   if(!any)note(card,pair[0][1]?'Ainda não há amostras suficientes para os testes.':'Execute a validação para comparar as previsões por amostras e em ordem cronológica.')
-   else{
-    const metrics=pair.map(([,r])=>r?.lab?.averages[model])
-    const fields=[['Amostras',m=>m.n],['Erro absoluto médio',m=>m.mae.toFixed(3)],['Erro até 0.5',m=>percent420(m.within)],['Ranking · AUC',m=>percent420(m.auc)],['Top 20%',m=>percent420(m.topHigh)],['Viés',m=>affinitySigned401(m.bias)]]
-    table600(card,['Métrica',...pair.map(p=>p[0])],fields.map(([k,fmt])=>[k,...metrics.map(m=>m?fmt(m):'—')]))
-    if(!metrics[1])note(card,'Histórico datado insuficiente para o teste cronológico.')
-    else note(card,'Preferências atuais · 5 repetições por amostras · até 48 casos em ordem cronológica')
-   }
-   const coverage=el.createDiv({cls:'coverage610'})
-   title(coverage,'Cobertura do histórico')
-   const grid=coverage.createDiv()
-   for(const [key,value,warn] of [['Fichas avaliadas',d.rated],['Amostras independentes',d.samples],['Amostras sem data',d.undated,true],['Datas parciais',d.partialDates,true],['Obras sem temas',d.missingThemes,true],['Obras sem autoria',d.missingAuthors,true]]){
-    const line=grid.createDiv();line.createEl('span',{text:key});line.createEl('strong',{text:String(value),cls:warn&&value?'warn610':''})
-   }
-  }
-  if(tab==='Resumo')return summary(view)
-  if(tab==='Tags')return info?tagTests815(view,pair,info,history,learning.tags815):note(view,'Ainda não há informações sobre tags.')
+  view.empty()
+  const time=reports.get(owner+' time'),pair=[['Por amostras',reports.get(owner+' group')],['Cronológico',time]]
+  if(tab==='Tags')return info?tagTests815(view,pair,info,history,learning.tags815):note(view,'Amostras insuficientes.')
   if(tab==='Temas'){
-   const drawThemes=(host,labels,rows,data)=>{
-    const table=table600(host,labels,data);table.addClass('themeTable611')
-    const lines=table.querySelectorAll('tr')
-    rows.forEach(({name,sign},i)=>{
-     const cell=lines[i+1].querySelector('td')
-     cell.style.setProperty('color',themePalette30[name]||'var(--text-normal)')
-     if(sign){
-      cell.createEl('span',{cls:'sign611',text:sign>0?'+':'−'}).style.color=sign>0?'#83bbae':'#d9849b'
-      cell.setAttribute('aria-label',name+(sign>0?' favorito':' evitado'))
-      lines[i+1].querySelectorAll('td')[labels.length-1].style.color=affinityInk401(rows[i].influence)
-     }
-    })
-   }
-   if(!preferences.length)return note(view,'Ainda não há temas avaliados ou preferências declaradas.')
-   for(const [group,rows] of [['Preferências declaradas',preferences.filter(x=>x.sign)],['Outros temas',preferences.filter(x=>!x.sign)]]){
+   if(!preferences.length)return note(view,'Ainda não há temas avaliados.')
+   for(const [label,rows] of [['Preferências',preferences.filter(p=>p.sign)],['Temas avaliados',preferences.filter(p=>!p.sign)]]){
     if(!rows.length)continue
-    const block=view.createDiv({cls:'block610'}),head=block.createDiv({cls:'themeHead611'});title(head,group)
+    view.createEl('h4',{text:label})
     const marked=!!rows[0].sign
-    if(marked)note(head,'+ Favorito  ·  − Evitado')
-    const grid=(!marked&&rows.length>=8)?block.createDiv({cls:'themeGrid611'}):block
-    const half=Math.ceil(rows.length/2)
-    for(const part of grid===block?[rows]:[rows.slice(0,half),rows.slice(half)]){
-     drawThemes(grid,['Tema','N','Média','Desvio',...(marked?['Influência']:[])],part,part.map(p=>[p.name,p.n,p.mean?.toFixed(2),p.sd?.toFixed(2),...(marked?[affinitySigned401(p.influence)]:[])]))
-    }
+    table600(view,['Tema','N','Média','Desvio',...(marked?['Ajuste']:[])],
+     rows.map(p=>[p.name,p.n,fmt(p.mean),fmt(p.sd),...(marked?[affinitySigned401(p.influence)]:[])]))
    }
-   const checked=preferences.filter(p=>p.validated);if(checked.length)drawThemes(view,['Tema','Validações'],checked,checked.map(p=>[p.name,p.validated]))
    return
   }
   if(tab==='Histórico'){
-   if(!year)return note(view,'As previsões validadas aparecerão aqui no ano da avaliação.')
-   const years=Object.keys(learning.years).sort(),panel=view.createDiv({cls:'block610 annual611'})
-   const show=y=>{
-    year=y;panel.empty();const r=learning.years[y]
-    const metrics=affinityKpis401(panel,[['Ano',y,'#b58af9'],['Validadas',r.displayed?.n??r.n,'#83bbae'],['Erro',r.displayed?.mae.toFixed(2)??'—','#e1b767'],['Erro até 0.5',r.displayed?percent420(r.displayed.within):'—','#9bc887']])
-    if(years.length>1){
-     const cell=metrics.querySelector('.affinityKpi401');cell.empty()
-     const line=cell.createDiv({cls:'yearSwitch611'}),index=years.indexOf(y)
-     const step=(offset,icon,label)=>{
-      const next=years[index+offset],b=button(line,icon,()=>{if(next)show(next)})
-      b.disabled=!next;b.setAttribute('aria-label',label);b.title=label
-     }
-     step(-1,'‹','Ano anterior');line.createEl('strong',{text:y,attr:{'aria-live':'polite'}});step(1,'›','Próximo ano')
-     cell.createEl('small',{text:'Ano'})
-    }
-    if(r.displayed?.mae95)note(panel,'Intervalo de 95% do erro médio · '+r.displayed.mae95.map(v=>v.toFixed(2)).join(' – '))
-    if(r.paired){title(panel,'Seis motores · '+r.paired+' casos em comum');comparison600(panel,r.engines)}
-    else note(panel,'Ainda não há previsões deste ano comparáveis entre os seis motores.')
-    slices600(panel,r)
+   const years=Object.keys(learning.years).sort().reverse()
+   if(!years.length)return note(view,'As previsões registradas aparecerão aqui após a avaliação.')
+   note(view,'Por ano da avaliação, incluindo versões anteriores.')
+   for(const y of years){
+    const r=learning.years[y],m=r.displayed
+    if(!m?.n)continue
+    const block=fold1000(view,y+'  ·  '+m.n+' avaliações  ·  erro '+fmt(m.mae))
+    if(m.mae95)note(block,'Intervalo de 95% do erro médio · '+m.mae95.map(v=>fmt(v)).join(' a '))
+    slices600(block,r)
    }
-   show(year);return
+   return
   }
-  if(!any)return note(view,pair[0][1]?'Ainda não há amostras suficientes.':'Execute a validação para ver motores, recortes, erros e referências.')
-  const nav=view.createDiv({cls:'sub610'}),content=view.createDiv({cls:'columns610'})
-  const show=id=>{
-   section=id;content.empty()
-   for(const [method,r] of pair){
-    const panel=content.createDiv({cls:'block610'});title(panel,method+' · '+(r?.items.length||0))
-    if(!r?.lab){note(panel,'Histórico insuficiente.');continue}
-    const lab=r.lab,m=lab.averages[lab.engine]
-    if(id==='Motores'){
-     note(panel,lab.repeats>1?'Média de 5 repetições':'Treino com datas anteriores')
-     comparison600(panel,lab.averages)
-     for(const row of panel.querySelectorAll("tr"))if(row.querySelector("td")?.textContent===labels410[model])row.addClass("active610")
-     if(lab.repeats>1)note(panel,'Variação do erro · '+labels410[model]+' · '+m.maeRange.map(v=>v.toFixed(3)).join(' – '))
-    }else if(id==='Referência'){
-     affinityReport401(panel,r,method)
-    }else{
-     note(panel,labels410[model]+(lab.repeats>1?' · Primeira repetição':''))
-     if(id==='Recortes'){
-      if(lab.first.mae95)note(panel,'Intervalo de 95% do erro médio · '+lab.first.mae95.map(v=>v.toFixed(2)).join(' – '))
-      slices600(panel,lab)
-     }else{note(panel,'Prevista / Real · diferenças de pelo menos 1 estrela');errors600(panel,r)}
-    }
+  const line=view.createDiv({cls:'source1000'})
+  if(time){
+   const label='Origem das previsões',select=line.createEl('select',{attr:{'aria-label':label}})
+   for(const [value,text] of [['live','Registradas'],['test','Simulação']])select.createEl('option',{text,attr:{value}})
+   select.value=simulated?'test':'live'
+   select.onchange=()=>{simulated=select.value==='test';paint();view.querySelector('select')?.focus()}
+  }else line.createEl('strong',{text:'Registradas'})
+  const test=simulated&&time,stats=test?time.comparison1000:learning.comparison1000
+  note(line,test?'Só dias anteriores':stats.pending+' em aberto')
+  if(!stats.all.n){
+   note(view,test?'Ainda não há avaliações suficientes em dias distintos.':time?
+    'Aguardando as primeiras avaliações da versão 10.':'Use Validar para simular previsões com seu histórico.')
+  }else{
+   const parts=[['Novas',stats.novas],['Continuações',stats.continuacoes]]
+   table600(view,['Obras','N','Erro médio','±0,5'],parts.map(([title,r])=>[
+    title,r.n,fmt(r.mae),ratio(Object.values(r.confidence).reduce((a,b)=>a+b.hit,0),r.n)
+   ]))
+   note(view,'Erro em estrelas. Quanto menor, melhor.')
+   const valid=parts.filter(([,r])=>r.n)
+   const c=stats.continuacoes
+   if(c.n){
+    const comparison=fold1000(view,'Comparar continuações')
+    table600(comparison,['Previsão','Erro médio','≥ 4,5','≤ 2,5'],[
+     ['Adaptativa',c.mae,c],['Anterior',c.before,c.controls.before],['Fixa 50%',c.fixed,c.controls.fixed]
+    ].map(([label,mae,v])=>[label,fmt(mae,3),...[v.excellent,v.low].map(k=>k.tp+' / '+k.fp)]))
+    note(comparison,'Extremos em acertos / alarmes falsos. Mesmas '+c.n+' avaliações.')
+   }
+   const tails=fold1000(view,'Extremos')
+   for(const [label,r] of valid){
+    table600(tails,[label,'Reais','Acertos','Alarmes'],[['≥ 4,5',r.excellent],['≤ 2,5',r.low]].map(([title,k])=>[title,k.actual,k.tp,k.fp]))
+   }
+   note(tails,'Alarmes são previsões nessa faixa que não se confirmaram.')
+   const bands=fold1000(view,'Confiança')
+   for(const [label,r] of valid){
+    table600(bands,[label,'N','Erro médio','±0,5'],Object.entries(r.confidence).filter(([,k])=>k.n)
+     .map(([name,k])=>[name,k.n,fmt(k.mae),ratio(k.hit,k.n)]))
    }
   }
-  bar(nav,['Motores','Recortes','Erros','Referência'],section,show,'Detalhes do desempenho');show(section)
+  if(test){
+   const more=fold1000(view,'Detalhes da validação')
+   note(more,d.samples+' amostras · '+d.undated+' sem data. Os testes abaixo agrupam cada narrativa uma vez.')
+   for(const [name,r] of pair){
+    if(!r?.lab)continue
+    const m=r.lab.averages[r.lab.engine]
+    const item=fold1000(more,name+' · '+m.n)
+    table600(item,['Erro médio','±0,5','AUC','Top 20%'],[[fmt(m.mae,3),percent420(m.within),fmt(m.auc),Number.isFinite(m.topHigh)?percent420(m.topHigh):'—']])
+    slices600(item,r.lab)
+    errors600(item,r)
+   }
+  }
  }
- bar(tabs,['Resumo','Desempenho','Temas','Tags','Histórico'],tab,id=>{tab=id;paint()},'Diagnóstico')
+ bar(tabs,['Previsões','Temas','Tags','Histórico'],tab,id=>{tab=id;paint()},'Diagnóstico')
  paint()
  return reset=>{
-  if(reset&&tab!=='Tags'){tab='Resumo';for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===tab))}
+  if(reset&&tab!=='Tags'){
+   simulated=true;tab='Previsões'
+   for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===tab))
+  }
   paint()
  }
 }
@@ -1756,12 +1844,17 @@ function affinityDetails400(core,x,result){
  const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Composição da Previsão'})
  const contributions=[['Média Aprendida',result.base],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
  if(result.semantic810)contributions.push(['Tags',result.semantic810.delta])
+ if(result.continuity1000)contributions.push(['Histórico da Coleção',result.continuity1000.delta])
  const max=Math.max(.1,...contributions.slice(1).map(([,v])=>Math.abs(v)))
  for(const [i,[name,value]] of contributions.entries()){
   const row=block.createDiv({cls:'affinityContribution401'});row.createEl('span',{text:name});const axis=row.createDiv({cls:i?'affinityAxis401':''})
   const ink=i?affinityInk401(value):'#b58af9'
   if(i&&value){const fill=axis.createEl('span');fill.style.background=ink;fill.style.width=(50*Math.abs(value)/max)+'%';if(value>0)fill.style.left='50%';else fill.style.right='50%'}
   row.createEl('strong',{text:i?affinitySigned401(value):value.toFixed(2)}).style.color=ink
+ }
+ if(result.continuity1000){
+  const {n,mean,weight}=result.continuity1000
+  block.createEl('small',{text:n+(n===1?' volume anterior':' volumes anteriores')+' · média '+mean.toFixed(2).replace('.',',')+' · peso '+Math.round(100*weight)+'%'})
  }
  if(result.engine!=='manual'&&result.rankPriority!=null){
   const adjustments=body.createDiv({cls:'affinityBlock401'})
@@ -1818,7 +1911,7 @@ function affinityDiagnosticSnapshot402(data,owner,options,reports,now=new Date()
    for(const item of items){const record=byId.get(item.sample);if(!record)continue;const keys=new Set(record.rows.flatMap(row=>kind==='media'?[row.media]:row.themes));for(const key of keys){if(!bins.has(key))bins.set(key,[]);bins.get(key).push(item)}}
    return [...bins].map(([name,entries])=>({name,new:metrics400(entries,'new'),previous:metrics400(entries,'previous'),old:metrics400(entries,'old'),baseline:metrics400(entries,'baseline')}))
   }
-  return {lab:r.lab,tags815:r.tags815||null,method:mode==='time'?'chronological':'grouped',n:items.length,metrics:{new:r.new,previous:r.previous,old:r.old,baseline:r.baseline},items,byMedia:segments('media'),byTheme:segments('theme')}
+  return {lab:r.lab,...(r.comparison1000?{comparison1000:r.comparison1000}:{}),tags815:r.tags815||null,method:mode==='time'?'chronological':'grouped',n:items.length,metrics:{new:r.new,previous:r.previous,old:r.old,baseline:r.baseline},items,byMedia:segments('media'),byTheme:segments('theme')}
  }
  const day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),clock=[now.getHours(),now.getMinutes(),now.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')
  const cal810=tags815.calibration
@@ -1829,17 +1922,18 @@ function affinityDiagnosticSnapshot402(data,owner,options,reports,now=new Date()
  return {day,clock,json:JSON.stringify(payload,null,2)+'\n'}
 }
 function affinityLab400(core,works,groups,options,showPartner){
- const box=new Modal(core.app);utility618(box);box.modalEl.addClass('affinityModal401');box.modalEl.addClass('lab610');skin831(box,'chart-no-axes-combined');box.titleEl.setText('Diagnóstico Preditivo · '+VERSION140)
+ const box=new Modal(core.app);utility618(box);box.modalEl.addClass('affinityModal401');box.modalEl.addClass('lab610');box.modalEl.addClass('pred1000');skin831(box,'chart-no-axes-combined');box.titleEl.setText('Diagnóstico Preditivo')
  const body=box.contentEl,data=predictorData400(works,groups,options);body.addClass('ph-affinity400');affinityStyles400(body)
  const out=body.createDiv({cls:'affinityLabBody401'}),reports=new Map()
  let owner='me',alive=true,runId=0;box.onClose=()=>{alive=false;runId++}
  const render=()=>{
-  const initial=out.querySelector('.tabs610 button[aria-pressed=true]')?.textContent==='Tags'?'Tags':'Resumo'
+  const initial=out.querySelector('.tabs610 button[aria-pressed=true]')?.textContent||'Previsões'
   runId++;out.empty()
-  if(showPartner)affinitySwitch401(out,[['me','Meu Perfil'],['partner','Perfil Dela']],owner,id=>{if(id!==owner){owner=id;render()}},'Perfil')
+  const top=out.createDiv({cls:'top1000'})
+  if(showPartner)affinitySwitch401(top,[['me','Meu Perfil'],['partner','Perfil Dela']],owner,id=>{if(id!==owner){owner=id;render()}},'Perfil')
   const d=diagnostic400(data,owner),learning=prospective410(core.settings?.affinityLearning410||options.learning410,owner)
   const fit=fitCached500(data.samples[owner],owner,data.registry810),info=semanticSummary815(fit,options,owner)
-  const controls=out.createDiv({cls:'affinityActions402'})
+  const controls=top.createDiv({cls:'tools1000'})
   const execute=async action=>{
    const exporting=action!=='validate'
    if(run.disabled)return
@@ -1868,12 +1962,15 @@ function affinityLab400(core,works,groups,options,showPartner){
    }catch(e){if(active()){new Notice(action==='copy'||action==='fullCopy'?'Não Foi Possível Copiar o Diagnóstico.':exporting?'Não Foi Possível Exportar o Diagnóstico.':'Não Foi Possível Executar a Validação.');console.error('Phantasmagoria · Afinidades',e)}}
    finally{if(active()){status.setText('');for(const b of buttons)b.disabled=false}}
   }
-  const actions=controls.createDiv({cls:'affinityOutput403'})
-  const run=button(actions,'Executar Validação',()=>execute('validate'));run.addClass('affinityRun401')
-  const exp=button(actions,'Exportar JSON',()=>execute('export'));exp.addClass('affinityExport402')
-  const copy=button(actions,'Copiar JSON',()=>execute('copy'));copy.addClass('affinityExport402');copy.setAttribute('aria-description','Copia o resumo das validações para colar no projeto.');copy.title='Copiar resumo em JSON'
-  const full=button(actions,'',()=>execute('fullCopy'));full.addClass('copyFull588');setIcon(full.createEl('span'),'copy');quiet657(full,'Copiar diagnóstico completo');full.title='Copiar diagnóstico completo com amostras em JSON';full.setAttribute('aria-description',full.title)
-  const help=button(actions,'?',()=>guide610(core));help.addClass('help610');help.title='Guia do diagnóstico';help.setAttribute('aria-label','Guia do diagnóstico')
+  const run=button(controls,'Validar',()=>execute('validate'));run.addClass('affinityRun401');run.setAttribute('aria-label','Executar Validação')
+  const more=button(controls,'⋯',()=>toggle(actions.hidden))
+  more.setAttribute('aria-label','Mais opções');more.setAttribute('aria-expanded','false')
+  const actions=out.createDiv({cls:'more1000'});actions.hidden=true
+  const toggle=open=>{actions.hidden=!open;more.setAttribute('aria-expanded',String(open))}
+  for(const [label,key] of [['Exportar JSON','export'],['Copiar JSON','copy'],['Copiar completo','fullCopy'],['Guia do diagnóstico','guide']]){
+   const b=button(actions,label,()=>{toggle(false);if(key==='guide')guide610(core);else execute(key)})
+   if(key==='fullCopy')b.addClass('copyFull588')
+  }
   const status=out.createDiv({cls:'affinityWorkStatus402',attr:{role:'status','aria-live':'polite'}}),result=out.createDiv({cls:'affinityLab400'})
   const refresh610=dashboard610(result,d,learning,preferences600(fit,owner,options),reports,owner,false,info,tagHistory815(fit,options.semantic810),initial)
  }

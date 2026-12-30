@@ -298,7 +298,7 @@
 ["wdc2882682324186f",null,1798063211380,null,null,"",null,true,null,null,false,false,null,null,null,null,null,null,null,"Pendente",null,true],
 ["wdda6a0167ab55b71",null,1798055674033,null,null,"",null,true,null,null,false,null,null,null,null,null,null,null,null,"Pendente",null,true],
 ["wddd17091fa5ed3a2",null,1798375096296,null,null,"",null,true,null,null,false,null,null,null,null,null,null,null,null,"Pendente",null,true],
-["wde6fc82c3ef01f83",null,1798594877794,1358974860000,{"1":[1,2,3,4,5,6,7,8,9,10,11,12],"2":[1,2,3,4,5,6,7,8,9,10,11,12,13]},"2013-01-23",null,null,null,null,null,null,null,null,1358974860000,4.25,3,{"1":12,"2":13},{"1":4,"2":4.5},"Em andamento",null,null],
+["wde6fc82c3ef01f83",null,1798594877794,1358974860000,{"1":[1,2,3,4,5,6,7,8,9,10,11,12],"2":[1,2,3,4,5,6,7,8,9,10,11,12,13]},"2013-01-23",null,null,null,null,null,false,null,null,1358974860000,4.25,3,{"1":12,"2":13},{"1":4,"2":4.5},"Em andamento",null,null],
 ["wded1a17b776ee060",null,null,null,null,"2026-12-19",null,null,null,null,true,false,null,null,null,null,null,null,null,"Pendente",null,false],
 ["wdee23414e287d694",null,1798055674034,null,null,"",null,true,null,null,false,null,null,null,null,null,null,null,null,"Pendente",null,true],
 ["wdee413df8137fe9b",null,null,null,null,"",null,true,null,null,false,null,null,null,null,null,null,null,null,"Pendente",null,true],

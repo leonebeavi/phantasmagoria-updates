@@ -1077,5 +1077,31 @@ button.curationRareExempt974:disabled {opacity:.5}
 
 /* Capas por temporada */
 .ph-form-modal .seasonCoverEditor976{min-width:0;margin-block:8px}
-.ph-home .season17 .number17.seasonPoster976{display:block;width:100%;aspect-ratio:5/7;overflow:hidden;border:0;padding:0;border-radius:5px;background:transparent;box-shadow:0 2px 6px #0004}
+.ph-home .seasons17:has(.seasonPoster976){row-gap:26px;padding-block:10px}
+.ph-home .seasons17 details.season17:has(>summary>.seasonPoster976){overflow:visible}
+.ph-home .seasons17 .season17>summary:has(>.seasonPoster976){
+ --poster-width:68px;
+ grid-template-columns:var(--poster-width) minmax(0,1fr) 34px;
+ column-gap:12px;
+}
+.ph-home .seasons17 .season17[open]>summary:has(>.seasonPoster976){margin-bottom:12px}
+.ph-home .season17 .number17.seasonPoster976{
+ display:block;position:relative;z-index:1;align-self:center;width:var(--poster-width);
+ aspect-ratio:5/7;margin-block:-19px;overflow:hidden;border:0;padding:0;border-radius:4px;
+ background:transparent;box-shadow:0 4px 10px #0006;
+ transform-origin:50% 54%;rotate:0deg;transition:transform 300ms cubic-bezier(.22,.68,.26,1),rotate 280ms ease;
+}
 .ph-home .seasonPoster976>img.ph-panel-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+@container season322 (max-width:420px){
+ .ph-home .seasons17 .season17>summary:has(>.seasonPoster976){--poster-width:60px;column-gap:8px;padding:4px 2px 4px 9px}
+ .ph-home .season17 .number17.seasonPoster976{margin-block:-18px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .ph-home .season17>summary:focus-visible>.seasonPoster976{transform:translateY(-3%) scale(1.075)}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .ph-home .season17>summary:hover>.seasonPoster976{transform:translateY(-3%) scale(1.075);animation:wave164 680ms ease-in-out -340ms infinite alternate}
+}
+@media (prefers-reduced-motion:reduce){
+ .ph-home .season17 .number17.seasonPoster976{transition:none}
+}

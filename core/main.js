@@ -21822,11 +21822,17 @@ async function trashOrphanAuthor272(core,f,expected){
  await v.trash(f,false)
 }
 // Só avisos de imagem ativos. O pedido nunca contém caminhos, imagens nem dados de consumo.
+function seasonalOnly978(m){
+ return !!m?.showSeasonCovers976&&series(m.format)
+}
+function localCoverPaths978(m,f,resolve){
+ return [m?.cover,...Object.values(m?.seasonCovers976||{})].filter(Boolean).map(cover=>resolve({cover},f)?.path).filter(Boolean)
+}
 function imageJob820(core,j){
  const m=j.meta222,f=j.file260
  if(!f||j.until||!m||m.demo||m.phExample161||!['work','ph-author','collection'].includes(j.kind))return false
  if(!diagFields260(j.issue).includes(j.kind==='ph-author'?'portrait':'cover'))return false
- if(j.kind==='collection'&&!String(m.cover||'').trim())return false
+ if(seasonalOnly978(m)||j.kind==='collection'&&!String(m.cover||'').trim())return false
  return missingAsset820(core.app,f,m)
 }
 function imageTarget820(core,f,m){
@@ -21835,7 +21841,7 @@ function imageTarget820(core,f,m){
  const id=assetId820(f,m,core.settings),title=data222(m.title)
  if(!id800(id)||!title||!string800(title)||!missingAsset820(core.app,f,m))return
  const author=m.type==='ph-author'
- if(m.type==='collection'&&!String(m.cover||'').trim())return
+ if(seasonalOnly978(m)||m.type==='collection'&&!String(m.cover||'').trim())return
  const target={id,title,field:author?'portrait':'cover'}
  if(author&&m.organization)target.organization=true
  if(m.type==='collection')target.collection=true
@@ -22267,7 +22273,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }finally{solve.disabled=false;lock(false);if(saved||dirty33)core.refresh()}
  }
  const resolveCover=(m,f)=>m.cover&&core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\[\[|\]\]$/g,'').split('|')[0],f.path)
- const linked=img=>Object.values(core.app.metadataCache.resolvedLinks||{}).some(refs=>refs[img.path])||v.getMarkdownFiles().some(f=>resolveCover(core.meta(f),f)?.path===img.path)
+ const linked=img=>Object.values(core.app.metadataCache.resolvedLinks||{}).some(refs=>refs[img.path])||v.getMarkdownFiles().some(f=>localCoverPaths978(core.meta(f),f,resolveCover).includes(img.path))
  function warn(f,text,img,person,plan460,review810){
  const issue={path:review810?.path|| (person?"@autor/"+person.key:img?.path||f?.path||core.settings.focus9),reason:person?'Autor incompleto':img?'Capa sem vínculo':text}
  if(person)issue.fields=text
@@ -22338,7 +22344,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  thumb.style.cssText='width:76px;max-height:120px;object-fit:contain;border-radius:4px'
  const fields=group.createDiv()
  const name=w=>w.m.title||w.f.basename
- const available=rows.filter(w=>w.m.type==='work'&&!imageFile(resolveCover(w.m,w.f))).sort((a,b)=>name(a).localeCompare(name(b),'pt-BR',{numeric:true}))
+ const available=rows.filter(w=>w.m.type==='work'&&!seasonalOnly978(w.m)&&!imageFile(resolveCover(w.m,w.f))).sort((a,b)=>name(a).localeCompare(name(b),'pt-BR',{numeric:true}))
  const matches=available.filter(w=>[name(w),w.f.basename].some(n=>brWords(n)===brWords(img.basename)))
  const choose=formField(fields,'Obra',matches.length===1?matches[0].f.path:'',[['','Selecione a Obra'],...available.map(w=>[w.f.path,w.f.basename])])
  choose.style.cssText='display:block;width:100%;margin:6px 0'
@@ -22352,7 +22358,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  try{
  validate()
  await core.app.fileManager.processFrontMatter(w.f,data=>{
- if(!['obra','work'].includes(data.type)||imageFile(resolveCover(data,w.f))||v.getAbstractFileByPath(path)!==img)throw Error('A ficha ou a capa mudou. Reverifique o diagnóstico.')
+ if(!['obra','work'].includes(data.type)||seasonalOnly978(data)||imageFile(resolveCover(data,w.f))||v.getAbstractFileByPath(path)!==img)throw Error('A ficha ou a capa mudou. Reverifique o diagnóstico.')
  data.cover='[['+path+']]'
  })
  dlg.close();done('Capa vinculada · '+name(w))
@@ -22948,7 +22954,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(!creators682(m).length&&(m.type==='work'||!credited682.has(f.path)))missing.push(product570(m.format)?'fabricante':'autoria')
  if(m.type==='work'){
  if(!folded(m.format))missing.push('formato')
- if(!folded(m.cover))missing.push('capa')
+ if(!seasonalOnly978(m)&&!folded(m.cover))missing.push('capa')
  if(m.format==='LEGO'){if(!m.productCode)missing.push('código de produto');if(!m.total)missing.push('total de peças')}
  if(unit(m.format)==='Páginas'){
  if(!folded(m.publisher))missing.push('editora')
@@ -23048,7 +23054,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   }
  }
  for(const key of ['work','collection'])if(m[key]&&by.get(m[key])?.m.type!==key)warn(f,'Conferir vínculo · '+m[key])
- if(folded(m.cover)&&!imageFile(core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\[\[|\]\]$/g,'').split('|')[0],f.path)))warn(f,'Capa ausente')
+ if(!seasonalOnly978(m)&&folded(m.cover)&&!imageFile(core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\[\[|\]\]$/g,'').split('|')[0],f.path)))warn(f,'Capa ausente')
  if(m.type==='collection'&&m.total&&collectionLimit222(members22(rows,f.path))>m.total)warn(f,'Volumes acima do total')
  if(m.type!=='work')continue
  if(product570(m.format))continue
@@ -23081,7 +23087,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   for(const x of g.list)logs.set(x.f.path,merged)
  }
  for(const {f,m} of rows)if(m.eventId&&!by.get(m.work)?.m.phExample161&&(logs.has(m.work)||!by.has(m.work))&&!logs.get(m.work)?.some(e=>e.data.id===m.eventId))warn(f,'Registro vinculado ausente')
-const used=new Set(documents.map(({m,f})=>resolveCover(m,f)?.path).filter(Boolean))
+const used=new Set(documents.flatMap(({m,f})=>localCoverPaths978(m,f,resolveCover)))
  for(const refs of Object.values(core.app.metadataCache.resolvedLinks||{}))for(const path of Object.keys(refs))used.add(path)
  for(const img of v.getFiles())if(img.path.startsWith('Anexos/Capas/')&&imageFile(img)&&!used.has(img.path))warn(null,img.path,img)
  const sorted211=[...jobs].sort((a,b)=>collator214.compare(a.name,b.name))
@@ -28405,7 +28411,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.7.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.7.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -10,6 +10,10 @@ async function check(){
  const expect=(v,label)=>{if(!v)throw Error(label)}
  Object.assign(app.vault,{getAbstractFileByPath:path=>path&&path.endsWith('.jpg')?{path,extension:'jpg'}:null,getResourcePath:()=>document.createElement('canvas').toDataURL(),read:async()=>raw})
  for(let i=1;i<=4;i++)saveSeasonArt976(m,i,{value:i+'.jpg',shape:'portrait'})
+ const diagnosis={...m,cover:'',showSeasonCovers976:true}
+ expect(!missing170(diagnosis,f).includes('capa')&&missing170(diagnosis,f).includes('idioma'),'diagnóstico por temporada')
+ expect(missing170({...diagnosis,showSeasonCovers976:false},f).includes('capa'),'diagnóstico comum')
+ expect(localCoverPaths978(diagnosis,f,v=>({path:v.cover})).length===4,'capas em uso')
  const front=()=>seasonFront976(app,x).m.cover
  expect(front()==='geral.jpg','desligada')
  m.showSeasonCovers976=true
@@ -62,9 +66,32 @@ async function check(){
  await p.setContent('<main></main>')
  await p.addStyleTag({content:read(process.argv[3]||'core/phantasmagoria.css')})
  const source=read(process.argv[2]||'core/main.js')
+ const seasonStyle=source.slice(source.lastIndexOf("root.createEl('style'",source.indexOf(".ph-home .seasons17{display:grid")),source.indexOf("\n`})",source.indexOf(".ph-home .seasons17{display:grid"))).split("`")[1]
+ await p.addStyleTag({content:seasonStyle})
  const style=source.slice(source.indexOf(" const sheet=document.createElement('style')",source.indexOf('module.exports=class Diary')),source.indexOf(' document.head.appendChild(sheet)'))
- const program=harness+'\nObject.assign(obs,{parseYaml:JSON.parse,stringifyYaml:JSON.stringify});return (async()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)})();\n'+launch+'\nreturn ('+check+')()})()'
+ const diagnose=source.split('\n').find(x=>x.includes('const creators682='))+'\n'+source.slice(source.indexOf(' function missing170('),source.indexOf(' return missing\n',source.indexOf(' function missing170(')))+' return missing}\n'
+ const program=harness+'\nObject.assign(obs,{parseYaml:JSON.parse,stringifyYaml:JSON.stringify});return (async()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)})();\n'+launch+'\n'+diagnose+'\nreturn ('+check+')()})()'
  await p.evaluate(program=>new Function('icons','touch',program)({},innerWidth<1200),program)
+ await p.evaluate(()=>{
+  document.querySelectorAll('.modal').forEach(e=>e.remove())
+  const root=document.querySelector('.seasons17')
+  root.style.maxWidth='640px'
+  root.querySelectorAll('details').forEach(e=>e.open=false)
+ })
+  p.setDefaultTimeout(2500)
+ const card=p.locator('details.season17').first(),poster=card.locator('.seasonPoster976')
+ const box=await card.boundingBox(),art=await poster.boundingBox()
+ console.log(width,box.height,art.width,art.height,box.y-art.y)
+ if(art.width<59||art.y>=box.y||art.y+art.height<=box.y+box.height)throw Error('Sobreposição')
+ await p.mouse.move(art.x+art.width/2,art.y+art.height/2)
+ await p.waitForTimeout(360)
+ if((await poster.boundingBox()).width<=art.width)throw Error('Hover')
+ await p.mouse.click(art.x+art.width/2,art.y+art.height/2)
+ if(!await card.evaluate(e=>e.open))throw Error('Abrir temporada')
+ await p.mouse.move(0,0)
+ await p.waitForTimeout(340)
+ const first=await card.locator('.ep17').first().boundingBox()
+ if(first.y<art.y+art.height)throw Error('Colisão com episódio')
  await p.close()
  }
  console.log('Capas por temporada OK')

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.7.9** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -10,10 +10,17 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.7.9** m
 | Completar capas, retratos e logotipos | [Imagens locais](IMPORTAR.md#imagens-locais) |
 | Ver o andamento da Curadoria e da Raridade | [Consulta de situação](CURADORIA.md#consulta-de-situação) |
 | Instalar uma atualização ou recuperar o painel | [Atualizar](#atualizar) · [Recuperar](#recuperar) |
+| Acompanhar entregas e retomar o desenvolvimento | [Roadmap](docs/ROADMAP.md) |
 | Investigar um defeito do plugin | [Manutenção](#manutenção) · [Testes](tools/README.md) |
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Estabilidade e integridade · 9.8.0
+
+O editor preserva as referências de séries e jogos nas renomeações. O Diagnóstico abre capas sem vínculo, distingue mais motivos no relatório e volta a exibir a influência das tags. O índice temporário reaproveita leituras do acervo enquanto as notas permanecem iguais.
+
+**Antes de sincronizar coleções abandonadas, atualize todos os aparelhos.** Versões anteriores podem rejeitar o novo campo de abandono por perfil. Consulte [Campos e vínculos](GITHUB-SYNC.md#campos-e-vínculos).
 
 ## Capas por temporada · 9.7.8
 

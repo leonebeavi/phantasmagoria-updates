@@ -234,7 +234,13 @@ const personal800={
  positions700:map800(nullable800(num800),id800),active700:v=>v===''||id800(v),used700:list800(id800),
  traits:v=>!!axes800(v)
 }
-const collectionPersonal800={favorite:bool800,date:day800,addedAt360:personal800.addedAt360}
+// Só o abandono é declarado na coleção. Os demais estados vêm dos volumes.
+const collectionPersonal800={favorite:bool800,date:day800,addedAt360:personal800.addedAt360,status:choice800(states[4])}
+function collectionProfile800(m,id){
+ const {status,...fields}=m
+ if(dropped209(m))fields.status=states[4]
+ return pick800(fields,collectionPersonal800,id)
+}
 const data800={
  markedEpisode:num800,markedOn:bool800,
  ...field800('initial registration700 pin',bool800),...field800('n total season episode530',num800),
@@ -428,7 +434,7 @@ function project800(rows,settings){
    for(const k of ['baseGame','relatedSeries'])if(m[k])meta[k]=ref(m[k])
    if(m.expansions?.length)meta.expansions=m.expansions.map(ref)
   }
-  const profile=table==='works'?pick800(m,personal800,id):table==='collections'?pick800(m,collectionPersonal800,id):{}
+  const profile=table==='works'?pick800(m,personal800,id):table==='collections'?collectionProfile800(m,id):{}
   if(favorites.has(favoritePath800(r)))profile.favorite=true
   else delete profile.favorite
   if(table==='works'){
@@ -631,6 +637,7 @@ function preview823(app,links){
   '\n\nConfirmar vincula o grupo inteiro, mantém os arquivos locais e continua a sincronização. Para desfazer, use Recuperar. Voltar mantém a fila pendente.')
 }
 function validate800(g,prior,legacyTime=false){
+ let completeTimes=true
  validateSemanticGraph810(g)
  const {cards}=g,unique=new Map(),eventIds=new Set(),editions=new Map()
  applyPrefs800({},g.preferences)
@@ -678,7 +685,10 @@ function validate800(g,prior,legacyTime=false){
    if(e.markedEpisode!==undefined||e.markedOn!==undefined)check(e.markedEpisode>0&&bool800(e.markedOn)&&e.u==='Episódios'&&e.season>0&&!e.episode530,'Identificação de episódio incompleta.')
    pick800(e,{...data800,day:day800,status:choice800(...states,'Avaliação'),repeat:bool800},id,true)
    check(e.day&&!!e.status&&bool800(e.repeat)&&(e.status==='Avaliação')===(e.kind==='rating'),'Data ou estado do registro inválido.')
-   check(validHistoryTime835(e.time)||legacyTime&&emptyHistoryTime835(e.time),'Horário ausente ou inválido no histórico.')
+   if(!validHistoryTime835(e.time)){
+    check(legacyTime&&emptyHistoryTime835(e.time),'Horário ausente ou inválido no histórico.')
+    completeTimes=false
+   }
   }
   const mark=(key)=>{
    const k=[meta.owner,table,key].join('|'),other=unique.get(k)
@@ -695,6 +705,17 @@ function validate800(g,prior,legacyTime=false){
   const p=c.profile,refs=[p.active700,...(p.used700||[]),...Object.keys(p.positions700||{})]
   for(const e of Object.values(c.events))refs.push(e.edition700,...(e.with700||[]))
   require800(refs.filter(Boolean).every(k=>editions.get(k)===c.edition.work700),id+' · Histórico aponta para uma edição ausente.')
+ }
+ return completeTimes
+}
+// A base não muda durante uma reconciliação. A fusão e a normalização criam
+// novos objetos. Só reaproveite uma validação integral de conteúdo equivalente.
+function validationPass800(base){
+ const checked=[]
+ return (graph,legacyTime=false)=>{
+  if(checked.some(c=>(legacyTime||c.completeTimes)&&eq800(c.graph,graph)))return
+  const completeTimes=validate800(graph,base,legacyTime)
+  checked.push({graph,completeTimes})
  }
 }
 function read800(f,raw,settings){
@@ -793,7 +814,10 @@ function materialize800(snapshot,g,settings,v){
    if(changed('expansions'))m.expansions=(meta.expansions||[]).map(link)
    if(changed('themes')||changed('total')||changed('format'))syncThemes30(m,meta.themes||[])
   }
-  if(table==='collections')patchFields800(m,collectionPersonal800,a?.profile,profile)
+  if(table==='collections'){
+   patchFields800(m,collectionPersonal800,a?.profile,profile)
+   if(a?.profile?.status===states[4]&&!profile.status&&normalize(m.estado)===states[4])delete m.estado
+  }
   if(table==='works'){
    patchFields800(m,edition800,a?.edition,edition)
    if(edition.hub700&&!eq800(edition.hub700,a?.edition.hub700)){
@@ -1268,7 +1292,8 @@ class Sync800{
   const tick=this.tick,snapshot=await this.scan()
   const base=prev.cache?expand800(prev.cache.rows):empty800()
   const incoming=remote.files['manifest.json']?expand800(remote.rows):empty800()
-  validate800(snapshot.graph,base,true);validate800(incoming,base,true)
+  const validate=validationPass800(base)
+  validate(snapshot.graph,true);validate(incoming,true)
   const links=links823(snapshot,base,incoming,remote,prev,this.queue.removed)
   let effective=core.settings
   if(links.length){
@@ -1287,15 +1312,15 @@ class Sync800{
    }
    snapshot.rows=fresh.rows.map(r=>({...r,id:assetId820(r.f,r.m,effective)}))
    snapshot.graph=project800(snapshot.rows,effective)
+   validate(snapshot.graph,true)
   }
   const uncertain=new Set()
   for(const id of Object.keys(base.cards))if(!snapshot.graph.cards[id]&&!this.queue.removed.includes(prev.paths?.[id]))uncertain.add(id)
-  validate800(snapshot.graph,base,true);validate800(incoming,base,true)
   const merged=merge800(base,snapshot.graph,incoming,prev.conflicts,choices,uncertain)
-  validate800(merged.local,base,true);validate800(merged.remote,base,true)
+  validate(merged.local,true);validate(merged.remote,true)
   merged.local=normalize800(merged.local,snapshot.graph)
   merged.remote=normalize800(merged.remote,snapshot.graph)
-  validate800(merged.local,base);validate800(merged.remote,base)
+  validate(merged.local);validate(merged.remote)
   const materialize=g=>{
    const result=materialize800(snapshot,g,effective,this.v)
    if(result.changes.length)checkPlan800(result,g)

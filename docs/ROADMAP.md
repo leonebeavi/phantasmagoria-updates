@@ -1,0 +1,100 @@
+# Phantasmagoria · Plano de evolução
+
+**Ciclo 9.8.0 · 30/12/2026**
+
+**Próxima entrega** · Onda 2, identidade das fichas e regras de duplicidade.
+
+Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
+
+## Como retomar
+
+1. Leia [AGENTS.md](../AGENTS.md) e o início de [IMPORTAR.md](../IMPORTAR.md). Fixe a revisão atual de `main` e confira o índice e o manifesto antes de editar.
+2. Comece pelo próximo item aberto da frente autorizada. Compare o código atual com as evidências abaixo. Separe problemas reproduzidos de hipóteses.
+3. Faça uma entrega pequena que possa ser revertida. Registre a versão, os testes e os limites aqui no mesmo commit da mudança. Acompanhe o GitHub Actions. Registre separadamente a confirmação em aparelho.
+4. Preserve os dois perfis, os IDs e o histórico. Correções retroativas do acervo exigem prévia, seleção e desfazer. Use dados sintéticos nos testes. Mantenha credenciais e conteúdo privado fora do repositório.
+
+## Etapa zero · Linha de base
+
+- [x] Fixar a [base 9.7.9](https://github.com/leonebeavi/phantasmagoria-updates/commit/71231022926d696a9dfcf57f509675a46f56a93f) e verificar os dez módulos, o núcleo, o recibo e a atualização de entrada. A auditoria inicial avaliou a 9.7.0. Nenhuma onda foi presumida entregue.
+- [x] Reavaliar os 13 achados por domínio. A tabela distingue os pontos corrigidos dos que ainda precisam de reprodução.
+- [x] Definir proteções contra perda de vínculos, mistura de perfis e exposição de texto livre. Estabelecer uma medição repetível com 2.000 notas sintéticas.
+- [x] Separar as mudanças do catálogo das rotinas de preço e raridade. Registrar restrições de custo e possíveis integrações.
+
+| Ref. | Constatação ou hipótese a validar | Encaminhamento |
+| --- | --- | --- |
+| P01 | Formulário, registro rápido e busca usam comparações diferentes. Medir falsos positivos em edições e volumes. | Onda 2 |
+| P02 | O estado de abandono da coleção e os vínculos de obras não eram tratados de forma uniforme. | 9.8.0 |
+| P03 | O visualizador de capa sem vínculo chamava um método inexistente. | 9.8.0 |
+| P04 | Motivos do Diagnóstico passavam a uma categoria genérica na exportação. | 9.8.0 e revisão contínua na onda 2 |
+| P05 | Diagnóstico, importação e Sync validam campos em lugares diferentes. Reproduzir as 11 lacunas alegadas uma a uma. | Onda 2 |
+| P06 | Dispensas e decisões de datas ainda dependem de caminhos ou do texto do alerta. Testar renomeação e alteração de campo. | Onda 2 |
+| P07 | O preenchimento varia por mídia e campo. Medir cobertura antes de automatizar novas decisões. | Ondas 3 e 4 |
+| P08 | Algumas fontes dependem da estrutura das páginas. Verificar estabilidade, custo e alternativas oficiais. | Onda 3 |
+| P09 | Verificar se a identidade da ficha é preservada fora do fluxo principal do Sync e nos pedidos de correção. | Onda 2 |
+| P10 | Leituras repetidas do catálogo e da inspeção. O índice reduz o trabalho em consultas sucessivas. | 9.8.0 · medição em aparelho aberta |
+| P11 | Verificar foco, rolagem e alvos de toque nas telas de manutenção. | Ondas 2 e 4 |
+| P12 | Três funções sem referências foram retiradas. Campos, migrações e regras antigas precisam de prova de desuso. | 9.8.0 e onda 5 |
+| P13 | Ferramentas de imagens, vínculos e integridade continuam em fluxos distintos. | Onda 2 |
+
+## Onda 1 · Estabilidade e desempenho
+
+**Implementação 9.8.0** · [Guia de testes](../tools/README.md) · [Sincronização](../GITHUB-SYNC.md)
+
+- [x] Abrir a capa sem vínculo na própria janela de visualização, preservando clique e toque.
+- [x] Identificar motivos de histórico, duração, episódios, datas, tags e produtos repetidos no relatório. Omitir detalhes livres, caminhos e mensagens de erro.
+- [x] Corrigir a explicação das tags no Diagnóstico Preditivo com o motor unificado, sem alterar a pontuação.
+- [x] Sincronizar abandono e retomada de coleções por perfil. Reutilizar validação de dados equivalentes durante uma reconciliação e validar novamente dados modificados.
+- [x] Preservar referências de jogos, expansões e séries em renomeações. Conferir mudanças concorrentes e desfazer desvinculações se a exclusão no editor falhar. Limpar classificações por parte ao sair de mídia seriada.
+- [x] Remover três funções sem uso e introduzir índice temporário por instância, invalidado por eventos do vault. Manter as conferências de escrita e exportação.
+- [x] Integrar testes de regressão ao grupo `sync` e validar a atualização incremental a partir da 9.7.9.
+
+### Limites da validação
+
+No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira passagem com índice, exigiram uma. Na repetição sem alterações, nenhuma. A leitura de documentos no Diagnóstico passou de 2.000 na primeira inspeção para zero na repetição. Os tempos variam por equipamento e o ensaio não renderiza a tela. No caso simples de sincronização, houve uma validação integral. Conflitos e normalizações podem exigir verificações adicionais.
+
+- [ ] Medir abertura completa do editor e do Diagnóstico no iPad, com e sem dados já carregados. A meta de redução de 50% no tempo total segue em avaliação.
+- [ ] Confirmar a atualização nos dispositivos antes de compartilhar o novo campo de abandono. A publicação no GitHub não confirma instalação.
+- [ ] Atualizar os cenários antigos de afinidade manual e protocolo 8.1.5 para o motor unificado, preservando testes equivalentes de isolamento, privacidade e precisão.
+
+## Onda 2 · Catálogo e Diagnóstico
+
+- [ ] **Primeiro incremento** · Construir casos sintéticos de mesmo ISBN, edições distintas, volumes, títulos traduzidos, pseudônimos e homônimos. Comparar resultados das três entradas antes de unificar decisões. Proibir mescla automática por semelhança de título.
+- [ ] Compartilhar critérios de identidade e validação entre cadastro, importação, catálogo, Diagnóstico e Sync. Cobrir cada regra com exemplos válidos, inválidos e ambíguos.
+- [ ] Preservar dispensas por ID, regra e campo até que a informação relevante mude. Tratar ausências confirmadas e correções parciais.
+- [ ] Integrar vínculos, arquivos órfãos, duplicatas e imagens ao Diagnóstico. Preservar foco, seleção e rolagem no iPad.
+
+## Onda 3 · Pesquisa de metadados
+
+- [ ] Medir cobertura, precisão, custo e permissões por fonte e campo. Priorizar TMDB para audiovisual e IGDB para jogos. Validar acesso, atribuição e proteção das chaves.
+- [ ] Investigar Metabooks para edições brasileiras. Comparar com as fontes já instaladas. Revisar condições de uso do AniList, Wikidata e demais integrações.
+- [ ] Avaliar Rebrickable, fontes de colecionáveis e MusicBrainz conforme a demanda. Padronizar autoria, organizações, imagens e reaproveitamento de consultas.
+- [ ] Validar edição, idioma, país e temporada antes de sugerir um preenchimento. Manter capas, retratos e seus endereços somente no aparelho.
+
+## Onda 4 · Atualização autônoma
+
+- [ ] Organizar uma fila persistente para lacunas, anúncios, lançamentos, episódios e informações mutáveis. Repetir falhas temporárias com intervalos crescentes.
+- [ ] Registrar localmente origem, data e confiança por campo. Proteger edições manuais e permitir desfazer. Encaminhar conflitos ao Diagnóstico.
+- [ ] Sugerir temas e tags com evidência e herança correta. Reservar a revisão humana para escolhas de interpretação e casos ambíguos.
+
+## Onda 5 · Limpeza e manutenção
+
+- [ ] **Remover o coletor VTEX** e opções exclusivas após testar dependências, desvincular o carregamento e garantir a preservação dos registros históricos. Entregar separadamente das mudanças do catálogo.
+- [ ] Revisar campos, regras antigas e migrações com testes de compatibilidade e reversão. Preservar rotas anteriores de atualização.
+- [ ] Consolidar documentação, testes e publicação. Manter o guia de entrada curto e os procedimentos específicos em documentos próprios.
+
+## Frentes independentes
+
+### Curadoria e raridade
+
+- [x] Testar localmente duas contas gratuitas, uma Starter com uma gratuita e uma Starter isolada. Nenhuma mudança de assinatura ou frequência nesta entrega.
+- [ ] Priorizar a proteção financeira quando faltar informação de saldo. Hoje há uma estimativa de contingência. Simular a pausa segura antes de mudar o comportamento.
+- [ ] Revisar estoque regular, revendedores e correspondência de ASIN, ISBN e edição. Distinguir erro de consulta, falta de oferta e esgotamento confirmado. Reavaliar a espera de 21 dias e a regra de raridade da Amazon BR.
+- [ ] Separar itens consultados hoje, ainda válidos, vencidos e adiados por orçamento. Medir saldo, consumo e reposições durante um ciclo antes de avaliar uma assinatura.
+- [ ] Manter Amazon BR como prioridade. Para itens físicos sem oferta válida na Amazon, avaliar apenas Mercado Livre, Shopee e Estante Virtual. Para jogos digitais, somente Steam. Fontes de metadados não viram destinos de compra.
+
+**Planos do Apify.** O coletor recebe uma conta principal e uma segunda opcional. O teste [testar-planos-apify.cjs](../tools/testar-planos-apify.cjs) injeta limites fictícios e simula as consultas sem rede. A conta principal usa o segredo `APIFY_TOKEN`. Para dois titulares há ainda `APIFY_TOKEN_PARTNER`. O modo com uma conta utiliza só a principal. A alteração de plano não exige mudança de código para ler o novo limite. O valor lido é o teto de uso configurado no serviço, que pode exceder os créditos incluídos. Conferir limite, renovação, permissões e margem de segurança antes de qualquer troca. Os lotes e intervalos seguem independentes do plano. Toda contratação requer aprovação.
+
+### Afinidade
+
+- [ ] Comparar previsões com avaliações futuras por perfil e mídia, isolando datas convencionais. Medir contribuição de temas, tags, autoria, funções técnicas, interesses recentes e abandonos.
+- [ ] Avaliar o viés das notas e o ganho de modelos alternativos. Testar fora do painel e preservar o modelo vigente enquanto não houver melhora demonstrada.

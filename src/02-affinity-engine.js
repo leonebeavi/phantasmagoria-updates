@@ -1387,6 +1387,7 @@ function tagHistory815(model,registry){
  }).sort((a,b)=>b.n-a.n||collator214.compare(a.name,b.name))
 }
 function tagMode815(info){
+ if(info.calibration?.joint970)return labels410.unified
  const weight=info.weight>0&&info.weight<.005?'<1%':percent420(info.weight)
  return (info.mode==='manual'?'Manual':labels410[info.engine]||'Automático')+' · '+weight+' da correção'
 }
@@ -1396,6 +1397,7 @@ function tagReason815(info){
  if(!info.tagged)return 'Nenhuma amostra avaliada tem tags neste perfil.'
  if(!info.supported)return 'Ainda falta evidência compartilhada entre narrativas independentes.'
  if(info.mode==='manual')return 'O percentual regula a correção da nota e preserva os quatro pesos de base.'
+ if(info.calibration?.joint970)return 'O motor avalia as tags junto com os outros sinais de afinidade.'
  if(!info.calibration)return 'A calibração automática das tags requer pelo menos 10 amostras independentes.'
  if(!info.weight)return 'A calibração não encontrou redução consistente do erro. As tags estão neutras neste perfil.'
  return (info.calibration.discovery940?'Preferências por tag. ':'Combinações de tags. ')+'Na calibração interna, o erro médio passou de '+info.calibration.base.toFixed(3)+' para '+info.calibration.mae.toFixed(3)+' estrelas.'

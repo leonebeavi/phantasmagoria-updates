@@ -25,16 +25,6 @@ draft.clear(); this.close();this.core.refresh();new Notice(text?'Resenha salva.'
 }
 const monthLabel=s=>s.slice(5)+'/'+s.slice(0,4);
 const inPeriod=(day,range,start,end)=>range==='custom'?String(day).slice(0,7)>=start&&String(day).slice(0,7)<=end:String(day).startsWith(range);
-function statsRatings284(works,seen,range,cat){
- const ratings=[]
- for(const x of works){
-  if(cat&&cat!=='Todas'&&authorSection203(x.m)!==cat)continue
-  if(range&&!seen.has(x))continue
-  const rating=rating170(x.m.rating)
-  if(rating)ratings.push(rating)
- }
- return ratings
-}
 function intervalDialog(app,p,redraw){
  const modal=new Modal(app),c=modal.contentEl;
  modal.modalEl.addClass('ph-form-modal');c.addClass('ph-form');modal.modalEl.addClass('p12-period');modal.titleEl.setText('Período Personalizado');
@@ -859,11 +849,6 @@ function merge571(m,links){
  const seen=new Set(old.map(s=>store639(s)?.url))
  return [...old,...links.filter(x=>!seen.has(x))]
 }
-function context571(core,m){
- if(m.format!=='Figures'||m.productCode||!m.collection)return m
- const title=typeof m.collection==='string'&&core.app?.metadataCache?.getCache?.(m.collection)?.frontmatter?.title
- return title?{...m,collection:title}:m
-}
 function term571(m){
  const code=String(m.productCode||'').trim()
  if(m.format==='LEGO'&&code)return 'LEGO '+code
@@ -980,26 +965,6 @@ async function lookupGame202(m,term){
  const result=await record.task
  if((result.failed||result.retry)&&stock202.get(key)===record)stock202.delete(key)
  return result
-}
-async function shops639(m){
- const links=[...new Map(urls639(m).map(store639).filter(x=>x&&!search571(new URL(x.url))).map(x=>[x.url,x])).values()]
- const amazon=links.find(x=>amazon571(new URL(x.url)))
- let primary=amazon
- if(m.format==='Jogo'){
-  const term=gameTerm202(m.title),id=steamId202(m.steamAppId)
-  const direct=links.find(x=>x.name==='Steam'&&steamId202(new URL(x.url).pathname.match(/^\/app\/(\d+)(?:\/|$)/)?.[1]))
-  if(direct)primary=direct
-  else if(primary||links.length)primary=primary||links[0]
-  else if(id||pc202(m))primary=steam202(id,term)
-  else{
-   const found=await lookupGame202(m,term)
-   primary=found.pc||found.failed&&(!m.platform||m.platform==='Outra')?steam202(found.id,term):amazon||physical202(m)
-  }
- }else if(!primary)primary={name:'Amazon BR',url:automatic639(m)[0]}
- const destinations=new Map(links.map(x=>[x.url,x]))
- if(amazon||asin571(m.asin)||m.format==='Jogo'||!links.length)return [primary,...links.filter(x=>x.url!==primary.url)]
- destinations.set(primary.url,primary)
- return [...destinations.values()]
 }
 function editLinks639(core,file,m,apply){
  const d=new Modal(core.app),c=d.contentEl
@@ -1666,6 +1631,61 @@ function actions510(editor,form,work,dirty,tags){
  })
  paint(false)
 }
+// O Sync aceita caminhos com ou sem .md e wikilinks com apelido.
+// A exclusão é explícita no editor. Renomear uma pasta preserva os sufixos.
+function workLinkMapper980(from,to){
+ const old=from.normalize('NFC'),stem=old.endsWith('.md')?old.slice(0,-3):null
+ return value=>{
+  if(typeof value!=='string'||!value)return value
+  const wiki=value.startsWith('[[')&&value.endsWith(']]')
+  const raw=wiki?value.slice(2,-2):value,alias=raw.indexOf('|')
+  const path=(alias<0?raw:raw.slice(0,alias)).normalize('NFC')
+  const short=path===stem
+  if(!short&&path!==old&&!path.startsWith(old+'/'))return value
+  if(to==null)return undefined
+  const next=short?to.replace(/\.md$/,''):to+path.slice(old.length)
+  return (wiki?'[[':'')+next+(alias<0?'':raw.slice(alias))+(wiki?']]':'')
+ }
+}
+function workLinkChanges980(m,remap){
+ let changes
+ for(const key of ['work','coverMember273','baseGame','relatedSeries']){
+  if(!m[key])continue
+  const next=remap(m[key])
+  if(next!==m[key])(changes??={})[key]=next
+ }
+ const links=m.expansions
+ if(Array.isArray(links)&&links.some(link=>remap(link)!==link)){
+  const next=links.map(remap).filter(link=>link!==undefined)
+  changes??={}
+  changes.expansions=next.length?next:undefined
+ }
+ return changes
+}
+function writeWorkLinks980(m,changes){
+ for(const [key,value] of Object.entries(changes)){
+  if(value===undefined)delete m[key]
+  else m[key]=value
+ }
+}
+function detachWork980(a,expected,remap,wasHers){
+ const changes=workLinkChanges980(expected,remap)
+ const current=workLinkChanges980(a,remap)
+ if(!changes||!current||Object.keys(current).some(key=>!(key in changes)))throw Error('Vínculo alterado. Reabra o editor.')
+ if('work' in changes){
+  changes.eventId=undefined
+  if(wasHers&&a.partner240==null)changes.partner240=true
+ }
+ const keys=Object.keys(changes)
+ const matches=(left,right)=>keys.every(key=>JSON.stringify(left[key])===JSON.stringify(right[key]))
+ if(!matches(a,expected))throw Error('Vínculo alterado. Reabra o editor.')
+ const before=Object.fromEntries(keys.map(key=>[key,a[key]]))
+ writeWorkLinks980(a,changes)
+ return b=>{
+  if(!matches(b,changes))throw Error('Vínculo alterado.')
+  writeWorkLinks980(b,before)
+ }
+}
 class Entry extends Modal{
  constructor(core,kind,file,parent,record=null){super(core.app);Object.assign(this,{core,kind,file,parent,record})}
  async onOpen(){
@@ -2149,7 +2169,8 @@ const foot=c.createDiv({cls:'ph-foot'});
  const wasHers240=partnerScope240(core).full.has(path)
  const key=work?'work':k==='collection'?'collection':null,undo=[]
  try{
- if(key)for(const row of core.rows().filter(r=>r.f!==f&&(r.m[key]===path||key==='collection'&&extra22(r.m).some(a=>a.path===path)))){
+ const detach=work?workLinkMapper980(path,null):null
+ if(key)for(const row of core.rows().filter(r=>r.f!==f&&(detach?workLinkChanges980(r.m,detach):r.m[key]===path||extra22(r.m).some(a=>a.path===path)))){
  const child=row.f
  await this.app.fileManager.processFrontMatter(child,a=>{
  if(key==='collection'){
@@ -2166,18 +2187,8 @@ const foot=c.createDiv({cls:'ph-foot'});
   }))
   return
  }
- if(a[key]!==path)throw Error('Vínculo alterado. Reabra o editor.')
- const id=key==='work'?a.eventId:undefined
- const preserve240=key==='work'&&wasHers240&&a.partner240==null
- if(preserve240)a.partner240=true
- delete a[key]
- if(key==='work')delete a.eventId
- undo.push(()=>this.app.fileManager.processFrontMatter(child,b=>{
- if(b[key]!=null||key==='work'&&b.eventId!=null)throw Error('Vínculo alterado.')
- if(preserve240&&b.partner240===true)delete b.partner240
- b[key]=path
- if(id!==undefined)b.eventId=id
- }))
+ const restore=detachWork980(a,row.m,detach,wasHers240)
+ undo.push(()=>this.app.fileManager.processFrontMatter(child,restore))
  })
  }
  await check()
@@ -2361,7 +2372,7 @@ if(k==='collection'){
   else delete m.showSeasonCovers976
  }
  if(series(format.value)){m.season=m.season||1;m.seasons={...seasonMap,[m.season]:tally}}
- else {for(const key of ['episodeRatings530','seasonRatings230','season','seasons','seasonPositions','checked22','tv174','episodeNames','episodeReleases','seasonReleases320','seasonReleaseStatus320','episodeReleaseStatus320','knownEpisodes320','seasonReleaseLocks320','episodeReleaseLocks320','imported174','manualTotals20','manualNames20','seasonTitles20','completedBefore20','excludedSeasons344','episodeLayout345'])delete m[key]}
+ else {for(const key of ['episodeRatings530','seasonRatings230','semanticParts','season','seasons','seasonPositions','checked22','tv174','episodeNames','episodeReleases','seasonReleases320','seasonReleaseStatus320','episodeReleaseStatus320','knownEpisodes320','seasonReleaseLocks320','episodeReleaseLocks320','imported174','manualTotals20','manualNames20','seasonTitles20','completedBefore20','excludedSeasons344','episodeLayout345'])delete m[key]}
 
  if(this.releaseState2100?.value)m.releaseStatus=this.releaseState2100.value;else delete m.releaseStatus
  editionInfo200(m,cover.value,launch(release.value),tally,isbn.value)

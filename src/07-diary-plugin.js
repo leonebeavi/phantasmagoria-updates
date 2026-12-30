@@ -332,6 +332,7 @@ module.exports=class Diary extends Plugin{
  const migrateScreen430=splitScreen430(settings)
  if(knownState125(settings.filters630?.status)===states[2])settings.filters630.status=states[2]
  this.files1=new Map();
+ this.vaultIndex=new VaultIndex(this)
  for(const evt of ['modify','delete','rename'])this.registerEvent(this.app.vault.on(evt,(f,old)=>{this.files1.delete(f.path);if(old)this.files1.delete(old)}))
  this.registerEvent(this.app.vault.on('delete',file=>{
   if(this.sync800?.applying?.has(file.path))return
@@ -433,6 +434,7 @@ module.exports=class Diary extends Plugin{
  if(move&&path671===move.tmp)return
  if(move&&old===move.tmp){old=move.old;if(old===path671)return}
  const map=v=>typeof v==='string'&&(v===old||v.startsWith(old+'/'))?path671+v.slice(old.length):v;
+ const remapWork=workLinkMapper980(old,path671)
 if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])=>[map(p),k]);
  renameLearning410(this.settings.affinityLearning410,old,path671);
  if(this.settings.traits600)for(const owner of ['me','partner']){
@@ -461,12 +463,15 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  if(!['work','note','quote','idea','thought','collection'].includes(m.type))continue;
  const art=typeof m.cover==='string'?m.cover.replace(/^!?\[\[|\]\]$/g,''):'';
  if(map(art)!==art)await this.app.fileManager.processFrontMatter(f,a=>{if(a.cover===m.cover)a.cover='[['+map(art)+']]'});
- if(m.type==='collection'&&m.coverMember273&&map(m.coverMember273)!==m.coverMember273)await this.app.fileManager.processFrontMatter(f,a=>{if(a.coverMember273===m.coverMember273)a.coverMember273=map(a.coverMember273)})
  if(extra22(m).some(a=>map(a.path)!==a.path))await this.app.fileManager.processFrontMatter(f,a=>{
   if(Array.isArray(a.additionalCollections22))for(const link of a.additionalCollections22)if(link?.path)link.path=map(link.path)
  })
-  if(map(m.collection)!==m.collection||map(m.work)!==m.work)
- await this.app.fileManager.processFrontMatter(f,a=>{for(const key of ['collection','work'])if(a[key])a[key]=map(a[key])});
+ if(map(m.collection)!==m.collection||workLinkChanges980(m,remapWork))
+ await this.app.fileManager.processFrontMatter(f,a=>{
+  if(a.collection)a.collection=map(a.collection)
+  const changes=workLinkChanges980(a,remapWork)
+  if(changes)writeWorkLinks980(a,changes)
+ })
  }
  this.refresh()
  }));
@@ -533,12 +538,14 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  },1200)
  }
  refresh(){
+ this.vaultIndex?.resetRows()
  this.scheduleAffinity410()
  this.themes330=null
  clearTimeout(this.timer)
  this.timer=setTimeout(()=>{for(const p of this.panels)this.queue24(p)},180)
  }
  rows(){
+ if(this.vaultIndex)return this.vaultIndex.rows()
  const all=this.app.vault.getMarkdownFiles().map(f=>({f,m:this.rawMeta330(f)}));this.themes330=themeContext330(all);for(const x of all)resolveThemes330(x.m,this.themes330)
  return all
  .filter(x=>!x.m.phExample161&&['work','thought','idea','collection','note','quote'].includes(x.m.type))
@@ -3757,6 +3764,95 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
  }
  }
 }
+// Índice volátil por instância. Escritas, validação do Sync e exportação continuam lendo o disco.
+class VaultIndex{
+ constructor(core){
+  this.core=core
+  this.meta=new WeakMap()
+  this.docs=new Map()
+  this.chars=0
+  this.generation=0
+  for(const event of ['create','modify','delete','rename']){
+   core.registerEvent(core.app.vault.on(event,file=>this.invalidate(file)))
+  }
+  core.registerEvent(core.app.metadataCache.on('changed',file=>this.invalidate(file)))
+  core.registerEvent(core.app.metadataCache.on('resolved',()=>{
+   this.meta=new WeakMap()
+   this.resetRows()
+  }))
+ }
+ resetRows(){
+  this.snapshot=null
+  this.core.themes330=null
+ }
+ invalidate(file){
+  this.generation++
+  this.resetRows()
+  if(!file||file.children){
+   this.meta=new WeakMap()
+   this.docs.clear()
+   this.chars=0
+   return
+  }
+  this.meta.delete(file)
+  this.drop(file)
+ }
+ drop(file){
+  const prior=this.docs.get(file)
+  if(prior){this.chars-=prior.raw.length;this.docs.delete(file)}
+ }
+ build(){
+  if(this.snapshot)return this.snapshot
+  const core=this.core
+  const all=core.app.vault.getMarkdownFiles().map(f=>{
+   const prior=this.meta.get(f),stamp=stampFile821(f)
+   const verified=core.sync800?.memory?.get(f.path)?.verified821
+   const source=core.app.metadataCache.getFileCache(f)?.frontmatter
+   if(!prior||prior.stamp!==stamp||prior.source!==source||prior.verified!==verified||prior.path!==f.path)
+    this.meta.set(f,{stamp,source,verified,path:f.path,m:core.rawMeta330(f)})
+   return {f,m:{...this.meta.get(f).m}}
+  })
+  core.themes330=themeContext330(all)
+  for(const x of all)resolveThemes330(x.m,core.themes330)
+  for(const x of all)x.nested=Object.keys(x.m).filter(k=>x.m[k]&&typeof x.m[k]==='object')
+  const rows=all.filter(x=>!x.m.phExample161&&['work','thought','idea','collection','note','quote'].includes(x.m.type))
+   .sort((a,b)=>String(b.m.date||'').localeCompare(String(a.m.date||''))||b.f.stat.mtime-a.f.stat.mtime)
+  return this.snapshot={all,rows}
+ }
+ rows(all=false){
+  const snapshot=this.build()
+  // Os modais podem editar metadados aninhados, inclusive temas herdados por símbolo.
+  return (all?snapshot.all:snapshot.rows).map(({f,m,nested})=>{
+   const copy={...m}
+   for(const k of nested)copy[k]=this.copy(m[k])
+   if(m[inherited330])copy[inherited330]=this.copy(m[inherited330])
+   return {f,m:copy}
+  })
+ }
+ copy(value){
+  if(Array.isArray(value)&&value.every(x=>x===null||typeof x!=='object'))return value.slice()
+  if(typeof structuredClone==='function'){
+   try{return structuredClone(value)}catch{}
+  }
+  return clone800(value)
+ }
+ async diagnostic(f,live){
+  const v=this.core.app.vault,stamp=stampFile821(f),path=f.path,generation=this.generation
+  const prior=this.docs.get(f)
+  if(prior&&prior.stamp===stamp&&prior.path===path&&(!live||prior.live))
+   return {raw:prior.raw,body:prior.body,m:this.copy(prior.m)}
+  const raw=await (live?v.read(f):v.cachedRead(f))
+  const doc=splitDoc(raw)
+  // A cache só guarda notas estáveis e pequenas. Uma mudança durante a leitura impede a reinserção.
+  if(f.stat&&generation===this.generation&&stamp===stampFile821(f)&&path===f.path&&raw.length<=131072){
+   this.drop(f)
+   this.docs.set(f,{stamp,path,live,raw,body:doc.body,m:this.copy(doc.m)})
+   this.chars+=raw.length
+   while(this.chars>4194304||this.docs.size>4096)this.drop(this.docs.keys().next().value)
+  }
+  return {...doc,raw}
+ }
+}
 function ratingBand531(value){
  const n=rating170(value)
  return n?Math.max(1,Math.round(n*2))/2:0
@@ -5560,18 +5656,25 @@ function data222(value){
  const s=raw.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()
  return /(?:\\|(?:^|\s)\.{0,2}\/(?=\S)|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/|[a-z][\w+.-]*:\/\/|www\.|\S+@\S+\.|[\\/][^\s]+[\\/]|\b(?:Obras|Coleções|Autores|Diário|Anexos|Sistema)\/|\.obsidian\b|(?:\.md|\.jpe?g|\.png|\.webp|\.(?:pdf|txt|ogg|mp3|mp4|zip|svg|gif|json|csv))\b|\[\[|\b(?:gh[pousr]_|github_pat_|sk-|bearer\s|token\b|api[_-]?key\b)|<[^>]+>)/i.test(s)?'':s.slice(0,160)
 }
-const reasons222=new Set(['Duração audiovisual ausente','Duração episódica incompleta','Duração ou extensão ausente','Código de Produto inválido','Total de peças inválido','Sem temas','Temas divergentes da coleção','ISSN inválido','ISBN e Sem ISBN incompatíveis','Disponibilidade de ISBN inválida','Autor sem ficha','Autoria sem obra vinculada','Sem sinopse','Capa ausente','Capa sem vínculo','Volumes acima do total','Conferir propriedades e tipo da ficha','Dados inválidos no histórico','Identificador repetido no histórico','Conferir data, situação e progresso','Registro vinculado ausente','Conferir cabeçalho no histórico','Dados incompletos no histórico','Conferir data no histórico','Conferir progresso no histórico','ISBN inválido','Progresso inválido','Total inválido','Avaliação fora da escala','Formato e categoria divergentes','Lançamento inválido','Data biográfica inválida','Datas biográficas invertidas','Foco ausente. Selecione uma obra pela lupa.','Acervo · Tenho e Wishlist marcados','Autoria igual ao estúdio · conferir crédito original','Ficha fora do índice · reverifique após a sincronização','Não foi possível ler a ficha · confira o arquivo','Idioma ausente','Idioma não identificado'])
+// Exportar apenas motivos públicos. Detalhes livres podem conter nomes, caminhos ou anotações.
+const reasons222=new Set([
+ 'Conferir horário no histórico','Conferir avaliação no histórico','Data futura no histórico',
+ 'Avaliação divergente do histórico','Conferir médias de episódios e temporadas',
+ 'Duração manual divergente da derivada','Data de fundação ou encerramento inválida',
+ 'Encerramento anterior à fundação','Datas de lançamento','Datas de autoria · Wikidata',
+ 'Histórico · horários ausentes','Histórico · marcações desfeitas','Histórico · registros ausentes',
+ 'Duração audiovisual ausente','Duração episódica incompleta','Duração ou extensão ausente','Código de Produto inválido','Total de peças inválido','Sem temas','Temas divergentes da coleção','ISSN inválido','ISBN e Sem ISBN incompatíveis','Disponibilidade de ISBN inválida','Autor sem ficha','Autoria sem obra vinculada','Sem sinopse','Capa ausente','Capa sem vínculo','Volumes acima do total','Conferir propriedades e tipo da ficha','Dados inválidos no histórico','Identificador repetido no histórico','Conferir data, situação e progresso','Registro vinculado ausente','Conferir cabeçalho no histórico','Dados incompletos no histórico','Conferir data no histórico','Conferir progresso no histórico','ISBN inválido','Progresso inválido','Total inválido','Avaliação fora da escala','Formato e categoria divergentes','Lançamento inválido','Data biográfica inválida','Datas biográficas invertidas','Foco ausente. Selecione uma obra pela lupa.','Acervo · Tenho e Wishlist marcados','Autoria igual ao estúdio · conferir crédito original','Ficha fora do índice · reverifique após a sincronização','Não foi possível ler a ficha · confira o arquivo','Idioma ausente','Idioma não identificado'])
 const fields222=new Set('fabricante|código de produto|total de peças|título|autoria|autor|formato|capa|editora|total de páginas|lançamento|ISBN|idioma|biografia|nacionalidade|nascimento|retrato|fundação|país|logotipo|sinopse'.split('|'))
 function reason222(issue){
  const s=String(issue.fields||issue.reason||'')
- if(reasons222.has(s))return s
+ if(reasons222.has(s)||/^Avaliação T\d+ divergente do histórico$/.test(s))return s
  const [code,more='']=s.split(' · ')
  if(code==='Falta preencher'){
   const keys=more.split(', ').filter(k=>fields222.has(k))
   if(keys.length)return code+' · '+keys.join(', ')
  }
- if(['Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
- if(['Conferir exibição','Episódios inconsistentes'].includes(code))return code+(/^T\d+(?: Ep\. \d+)?$/.test(more)?' · '+more:'')
+ if(['Tags','Histórico','Código de Produto repetido','Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
+ if(['Conferir avaliações dos episódios','Conferir exibição','Episódios inconsistentes'].includes(code))return code+(/^T\d+(?: Ep\. \d+)?$/.test(more)?' · '+more:'')
  return 'Revisão manual da ficha'
 }
 function item222(j,names){

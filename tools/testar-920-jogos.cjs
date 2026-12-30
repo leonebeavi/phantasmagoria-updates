@@ -33,6 +33,7 @@ window.testGame=(changes={},second={},group={},single=false)=>{
  const m=x.m,target=x,card=grid.createEl('button',{cls:'ph-card poster158'})
  card.style.width=(innerWidth<500?124:148)+'px'
  const plan=homePlan290(rows,groups,()=>false,day,()=>70)
+ const homeRarity959=(row,x)=>curationCardMark959(row,null,undefined)
  const dest=results.createDiv(),suggested290=new Map(plan.resume.map(r=>[r.x.f.path,r.reason]))
  const info=results.createDiv(),pr=progress(m)
  { ${footer} }

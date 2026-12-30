@@ -7169,6 +7169,7 @@ function tagHistory815(model,registry){
  }).sort((a,b)=>b.n-a.n||collator214.compare(a.name,b.name))
 }
 function tagMode815(info){
+ if(info.calibration?.joint970)return labels410.unified
  const weight=info.weight>0&&info.weight<.005?'<1%':percent420(info.weight)
  return (info.mode==='manual'?'Manual':labels410[info.engine]||'Automático')+' · '+weight+' da correção'
 }
@@ -7178,6 +7179,7 @@ function tagReason815(info){
  if(!info.tagged)return 'Nenhuma amostra avaliada tem tags neste perfil.'
  if(!info.supported)return 'Ainda falta evidência compartilhada entre narrativas independentes.'
  if(info.mode==='manual')return 'O percentual regula a correção da nota e preserva os quatro pesos de base.'
+ if(info.calibration?.joint970)return 'O motor avalia as tags junto com os outros sinais de afinidade.'
  if(!info.calibration)return 'A calibração automática das tags requer pelo menos 10 amostras independentes.'
  if(!info.weight)return 'A calibração não encontrou redução consistente do erro. As tags estão neutras neste perfil.'
  return (info.calibration.discovery940?'Preferências por tag. ':'Combinações de tags. ')+'Na calibração interna, o erro médio passou de '+info.calibration.base.toFixed(3)+' para '+info.calibration.mae.toFixed(3)+' estrelas.'
@@ -8507,16 +8509,6 @@ draft.clear(); this.close();this.core.refresh();new Notice(text?'Resenha salva.'
 }
 const monthLabel=s=>s.slice(5)+'/'+s.slice(0,4);
 const inPeriod=(day,range,start,end)=>range==='custom'?String(day).slice(0,7)>=start&&String(day).slice(0,7)<=end:String(day).startsWith(range);
-function statsRatings284(works,seen,range,cat){
- const ratings=[]
- for(const x of works){
-  if(cat&&cat!=='Todas'&&authorSection203(x.m)!==cat)continue
-  if(range&&!seen.has(x))continue
-  const rating=rating170(x.m.rating)
-  if(rating)ratings.push(rating)
- }
- return ratings
-}
 function intervalDialog(app,p,redraw){
  const modal=new Modal(app),c=modal.contentEl;
  modal.modalEl.addClass('ph-form-modal');c.addClass('ph-form');modal.modalEl.addClass('p12-period');modal.titleEl.setText('Período Personalizado');
@@ -9341,11 +9333,6 @@ function merge571(m,links){
  const seen=new Set(old.map(s=>store639(s)?.url))
  return [...old,...links.filter(x=>!seen.has(x))]
 }
-function context571(core,m){
- if(m.format!=='Figures'||m.productCode||!m.collection)return m
- const title=typeof m.collection==='string'&&core.app?.metadataCache?.getCache?.(m.collection)?.frontmatter?.title
- return title?{...m,collection:title}:m
-}
 function term571(m){
  const code=String(m.productCode||'').trim()
  if(m.format==='LEGO'&&code)return 'LEGO '+code
@@ -9462,26 +9449,6 @@ async function lookupGame202(m,term){
  const result=await record.task
  if((result.failed||result.retry)&&stock202.get(key)===record)stock202.delete(key)
  return result
-}
-async function shops639(m){
- const links=[...new Map(urls639(m).map(store639).filter(x=>x&&!search571(new URL(x.url))).map(x=>[x.url,x])).values()]
- const amazon=links.find(x=>amazon571(new URL(x.url)))
- let primary=amazon
- if(m.format==='Jogo'){
-  const term=gameTerm202(m.title),id=steamId202(m.steamAppId)
-  const direct=links.find(x=>x.name==='Steam'&&steamId202(new URL(x.url).pathname.match(/^\/app\/(\d+)(?:\/|$)/)?.[1]))
-  if(direct)primary=direct
-  else if(primary||links.length)primary=primary||links[0]
-  else if(id||pc202(m))primary=steam202(id,term)
-  else{
-   const found=await lookupGame202(m,term)
-   primary=found.pc||found.failed&&(!m.platform||m.platform==='Outra')?steam202(found.id,term):amazon||physical202(m)
-  }
- }else if(!primary)primary={name:'Amazon BR',url:automatic639(m)[0]}
- const destinations=new Map(links.map(x=>[x.url,x]))
- if(amazon||asin571(m.asin)||m.format==='Jogo'||!links.length)return [primary,...links.filter(x=>x.url!==primary.url)]
- destinations.set(primary.url,primary)
- return [...destinations.values()]
 }
 function editLinks639(core,file,m,apply){
  const d=new Modal(core.app),c=d.contentEl
@@ -10148,6 +10115,61 @@ function actions510(editor,form,work,dirty,tags){
  })
  paint(false)
 }
+// O Sync aceita caminhos com ou sem .md e wikilinks com apelido.
+// A exclusão é explícita no editor. Renomear uma pasta preserva os sufixos.
+function workLinkMapper980(from,to){
+ const old=from.normalize('NFC'),stem=old.endsWith('.md')?old.slice(0,-3):null
+ return value=>{
+  if(typeof value!=='string'||!value)return value
+  const wiki=value.startsWith('[[')&&value.endsWith(']]')
+  const raw=wiki?value.slice(2,-2):value,alias=raw.indexOf('|')
+  const path=(alias<0?raw:raw.slice(0,alias)).normalize('NFC')
+  const short=path===stem
+  if(!short&&path!==old&&!path.startsWith(old+'/'))return value
+  if(to==null)return undefined
+  const next=short?to.replace(/\.md$/,''):to+path.slice(old.length)
+  return (wiki?'[[':'')+next+(alias<0?'':raw.slice(alias))+(wiki?']]':'')
+ }
+}
+function workLinkChanges980(m,remap){
+ let changes
+ for(const key of ['work','coverMember273','baseGame','relatedSeries']){
+  if(!m[key])continue
+  const next=remap(m[key])
+  if(next!==m[key])(changes??={})[key]=next
+ }
+ const links=m.expansions
+ if(Array.isArray(links)&&links.some(link=>remap(link)!==link)){
+  const next=links.map(remap).filter(link=>link!==undefined)
+  changes??={}
+  changes.expansions=next.length?next:undefined
+ }
+ return changes
+}
+function writeWorkLinks980(m,changes){
+ for(const [key,value] of Object.entries(changes)){
+  if(value===undefined)delete m[key]
+  else m[key]=value
+ }
+}
+function detachWork980(a,expected,remap,wasHers){
+ const changes=workLinkChanges980(expected,remap)
+ const current=workLinkChanges980(a,remap)
+ if(!changes||!current||Object.keys(current).some(key=>!(key in changes)))throw Error('Vínculo alterado. Reabra o editor.')
+ if('work' in changes){
+  changes.eventId=undefined
+  if(wasHers&&a.partner240==null)changes.partner240=true
+ }
+ const keys=Object.keys(changes)
+ const matches=(left,right)=>keys.every(key=>JSON.stringify(left[key])===JSON.stringify(right[key]))
+ if(!matches(a,expected))throw Error('Vínculo alterado. Reabra o editor.')
+ const before=Object.fromEntries(keys.map(key=>[key,a[key]]))
+ writeWorkLinks980(a,changes)
+ return b=>{
+  if(!matches(b,changes))throw Error('Vínculo alterado.')
+  writeWorkLinks980(b,before)
+ }
+}
 class Entry extends Modal{
  constructor(core,kind,file,parent,record=null){super(core.app);Object.assign(this,{core,kind,file,parent,record})}
  async onOpen(){
@@ -10631,7 +10653,8 @@ const foot=c.createDiv({cls:'ph-foot'});
  const wasHers240=partnerScope240(core).full.has(path)
  const key=work?'work':k==='collection'?'collection':null,undo=[]
  try{
- if(key)for(const row of core.rows().filter(r=>r.f!==f&&(r.m[key]===path||key==='collection'&&extra22(r.m).some(a=>a.path===path)))){
+ const detach=work?workLinkMapper980(path,null):null
+ if(key)for(const row of core.rows().filter(r=>r.f!==f&&(detach?workLinkChanges980(r.m,detach):r.m[key]===path||extra22(r.m).some(a=>a.path===path)))){
  const child=row.f
  await this.app.fileManager.processFrontMatter(child,a=>{
  if(key==='collection'){
@@ -10648,18 +10671,8 @@ const foot=c.createDiv({cls:'ph-foot'});
   }))
   return
  }
- if(a[key]!==path)throw Error('Vínculo alterado. Reabra o editor.')
- const id=key==='work'?a.eventId:undefined
- const preserve240=key==='work'&&wasHers240&&a.partner240==null
- if(preserve240)a.partner240=true
- delete a[key]
- if(key==='work')delete a.eventId
- undo.push(()=>this.app.fileManager.processFrontMatter(child,b=>{
- if(b[key]!=null||key==='work'&&b.eventId!=null)throw Error('Vínculo alterado.')
- if(preserve240&&b.partner240===true)delete b.partner240
- b[key]=path
- if(id!==undefined)b.eventId=id
- }))
+ const restore=detachWork980(a,row.m,detach,wasHers240)
+ undo.push(()=>this.app.fileManager.processFrontMatter(child,restore))
  })
  }
  await check()
@@ -10843,7 +10856,7 @@ if(k==='collection'){
   else delete m.showSeasonCovers976
  }
  if(series(format.value)){m.season=m.season||1;m.seasons={...seasonMap,[m.season]:tally}}
- else {for(const key of ['episodeRatings530','seasonRatings230','season','seasons','seasonPositions','checked22','tv174','episodeNames','episodeReleases','seasonReleases320','seasonReleaseStatus320','episodeReleaseStatus320','knownEpisodes320','seasonReleaseLocks320','episodeReleaseLocks320','imported174','manualTotals20','manualNames20','seasonTitles20','completedBefore20','excludedSeasons344','episodeLayout345'])delete m[key]}
+ else {for(const key of ['episodeRatings530','seasonRatings230','semanticParts','season','seasons','seasonPositions','checked22','tv174','episodeNames','episodeReleases','seasonReleases320','seasonReleaseStatus320','episodeReleaseStatus320','knownEpisodes320','seasonReleaseLocks320','episodeReleaseLocks320','imported174','manualTotals20','manualNames20','seasonTitles20','completedBefore20','excludedSeasons344','episodeLayout345'])delete m[key]}
 
  if(this.releaseState2100?.value)m.releaseStatus=this.releaseState2100.value;else delete m.releaseStatus
  editionInfo200(m,cover.value,launch(release.value),tally,isbn.value)
@@ -10942,6 +10955,7 @@ function precise29(old,next){
  const iso=v=>String(v||'').trim().split('/').reverse().join('-')
  return /^\d{4}(-\d{2})?$/.test(iso(old))&&iso(next).startsWith(iso(old)+'-')&&validLaunch(iso(next))
 }
+
 // BEGIN TRANSPORT800
 // Camada de transporte. Só recebe a projeção pública validada pelo adaptador.
 // 9.0 · Remote buying curation. A read-only sibling of sync/ preserves older clients.
@@ -12136,7 +12150,13 @@ const personal800={
  positions700:map800(nullable800(num800),id800),active700:v=>v===''||id800(v),used700:list800(id800),
  traits:v=>!!axes800(v)
 }
-const collectionPersonal800={favorite:bool800,date:day800,addedAt360:personal800.addedAt360}
+// Só o abandono é declarado na coleção. Os demais estados vêm dos volumes.
+const collectionPersonal800={favorite:bool800,date:day800,addedAt360:personal800.addedAt360,status:choice800(states[4])}
+function collectionProfile800(m,id){
+ const {status,...fields}=m
+ if(dropped209(m))fields.status=states[4]
+ return pick800(fields,collectionPersonal800,id)
+}
 const data800={
  markedEpisode:num800,markedOn:bool800,
  ...field800('initial registration700 pin',bool800),...field800('n total season episode530',num800),
@@ -12330,7 +12350,7 @@ function project800(rows,settings){
    for(const k of ['baseGame','relatedSeries'])if(m[k])meta[k]=ref(m[k])
    if(m.expansions?.length)meta.expansions=m.expansions.map(ref)
   }
-  const profile=table==='works'?pick800(m,personal800,id):table==='collections'?pick800(m,collectionPersonal800,id):{}
+  const profile=table==='works'?pick800(m,personal800,id):table==='collections'?collectionProfile800(m,id):{}
   if(favorites.has(favoritePath800(r)))profile.favorite=true
   else delete profile.favorite
   if(table==='works'){
@@ -12533,6 +12553,7 @@ function preview823(app,links){
   '\n\nConfirmar vincula o grupo inteiro, mantém os arquivos locais e continua a sincronização. Para desfazer, use Recuperar. Voltar mantém a fila pendente.')
 }
 function validate800(g,prior,legacyTime=false){
+ let completeTimes=true
  validateSemanticGraph810(g)
  const {cards}=g,unique=new Map(),eventIds=new Set(),editions=new Map()
  applyPrefs800({},g.preferences)
@@ -12580,7 +12601,10 @@ function validate800(g,prior,legacyTime=false){
    if(e.markedEpisode!==undefined||e.markedOn!==undefined)check(e.markedEpisode>0&&bool800(e.markedOn)&&e.u==='Episódios'&&e.season>0&&!e.episode530,'Identificação de episódio incompleta.')
    pick800(e,{...data800,day:day800,status:choice800(...states,'Avaliação'),repeat:bool800},id,true)
    check(e.day&&!!e.status&&bool800(e.repeat)&&(e.status==='Avaliação')===(e.kind==='rating'),'Data ou estado do registro inválido.')
-   check(validHistoryTime835(e.time)||legacyTime&&emptyHistoryTime835(e.time),'Horário ausente ou inválido no histórico.')
+   if(!validHistoryTime835(e.time)){
+    check(legacyTime&&emptyHistoryTime835(e.time),'Horário ausente ou inválido no histórico.')
+    completeTimes=false
+   }
   }
   const mark=(key)=>{
    const k=[meta.owner,table,key].join('|'),other=unique.get(k)
@@ -12597,6 +12621,17 @@ function validate800(g,prior,legacyTime=false){
   const p=c.profile,refs=[p.active700,...(p.used700||[]),...Object.keys(p.positions700||{})]
   for(const e of Object.values(c.events))refs.push(e.edition700,...(e.with700||[]))
   require800(refs.filter(Boolean).every(k=>editions.get(k)===c.edition.work700),id+' · Histórico aponta para uma edição ausente.')
+ }
+ return completeTimes
+}
+// A base não muda durante uma reconciliação. A fusão e a normalização criam
+// novos objetos. Só reaproveite uma validação integral de conteúdo equivalente.
+function validationPass800(base){
+ const checked=[]
+ return (graph,legacyTime=false)=>{
+  if(checked.some(c=>(legacyTime||c.completeTimes)&&eq800(c.graph,graph)))return
+  const completeTimes=validate800(graph,base,legacyTime)
+  checked.push({graph,completeTimes})
  }
 }
 function read800(f,raw,settings){
@@ -12695,7 +12730,10 @@ function materialize800(snapshot,g,settings,v){
    if(changed('expansions'))m.expansions=(meta.expansions||[]).map(link)
    if(changed('themes')||changed('total')||changed('format'))syncThemes30(m,meta.themes||[])
   }
-  if(table==='collections')patchFields800(m,collectionPersonal800,a?.profile,profile)
+  if(table==='collections'){
+   patchFields800(m,collectionPersonal800,a?.profile,profile)
+   if(a?.profile?.status===states[4]&&!profile.status&&normalize(m.estado)===states[4])delete m.estado
+  }
   if(table==='works'){
    patchFields800(m,edition800,a?.edition,edition)
    if(edition.hub700&&!eq800(edition.hub700,a?.edition.hub700)){
@@ -13170,7 +13208,8 @@ class Sync800{
   const tick=this.tick,snapshot=await this.scan()
   const base=prev.cache?expand800(prev.cache.rows):empty800()
   const incoming=remote.files['manifest.json']?expand800(remote.rows):empty800()
-  validate800(snapshot.graph,base,true);validate800(incoming,base,true)
+  const validate=validationPass800(base)
+  validate(snapshot.graph,true);validate(incoming,true)
   const links=links823(snapshot,base,incoming,remote,prev,this.queue.removed)
   let effective=core.settings
   if(links.length){
@@ -13189,15 +13228,15 @@ class Sync800{
    }
    snapshot.rows=fresh.rows.map(r=>({...r,id:assetId820(r.f,r.m,effective)}))
    snapshot.graph=project800(snapshot.rows,effective)
+   validate(snapshot.graph,true)
   }
   const uncertain=new Set()
   for(const id of Object.keys(base.cards))if(!snapshot.graph.cards[id]&&!this.queue.removed.includes(prev.paths?.[id]))uncertain.add(id)
-  validate800(snapshot.graph,base,true);validate800(incoming,base,true)
   const merged=merge800(base,snapshot.graph,incoming,prev.conflicts,choices,uncertain)
-  validate800(merged.local,base,true);validate800(merged.remote,base,true)
+  validate(merged.local,true);validate(merged.remote,true)
   merged.local=normalize800(merged.local,snapshot.graph)
   merged.remote=normalize800(merged.remote,snapshot.graph)
-  validate800(merged.local,base);validate800(merged.remote,base)
+  validate(merged.local);validate(merged.remote)
   const materialize=g=>{
    const result=materialize800(snapshot,g,effective,this.v)
    if(result.changes.length)checkPlan800(result,g)
@@ -16268,6 +16307,7 @@ module.exports=class Diary extends Plugin{
  const migrateScreen430=splitScreen430(settings)
  if(knownState125(settings.filters630?.status)===states[2])settings.filters630.status=states[2]
  this.files1=new Map();
+ this.vaultIndex=new VaultIndex(this)
  for(const evt of ['modify','delete','rename'])this.registerEvent(this.app.vault.on(evt,(f,old)=>{this.files1.delete(f.path);if(old)this.files1.delete(old)}))
  this.registerEvent(this.app.vault.on('delete',file=>{
   if(this.sync800?.applying?.has(file.path))return
@@ -16369,6 +16409,7 @@ module.exports=class Diary extends Plugin{
  if(move&&path671===move.tmp)return
  if(move&&old===move.tmp){old=move.old;if(old===path671)return}
  const map=v=>typeof v==='string'&&(v===old||v.startsWith(old+'/'))?path671+v.slice(old.length):v;
+ const remapWork=workLinkMapper980(old,path671)
 if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])=>[map(p),k]);
  renameLearning410(this.settings.affinityLearning410,old,path671);
  if(this.settings.traits600)for(const owner of ['me','partner']){
@@ -16397,12 +16438,15 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  if(!['work','note','quote','idea','thought','collection'].includes(m.type))continue;
  const art=typeof m.cover==='string'?m.cover.replace(/^!?\[\[|\]\]$/g,''):'';
  if(map(art)!==art)await this.app.fileManager.processFrontMatter(f,a=>{if(a.cover===m.cover)a.cover='[['+map(art)+']]'});
- if(m.type==='collection'&&m.coverMember273&&map(m.coverMember273)!==m.coverMember273)await this.app.fileManager.processFrontMatter(f,a=>{if(a.coverMember273===m.coverMember273)a.coverMember273=map(a.coverMember273)})
  if(extra22(m).some(a=>map(a.path)!==a.path))await this.app.fileManager.processFrontMatter(f,a=>{
   if(Array.isArray(a.additionalCollections22))for(const link of a.additionalCollections22)if(link?.path)link.path=map(link.path)
  })
-  if(map(m.collection)!==m.collection||map(m.work)!==m.work)
- await this.app.fileManager.processFrontMatter(f,a=>{for(const key of ['collection','work'])if(a[key])a[key]=map(a[key])});
+ if(map(m.collection)!==m.collection||workLinkChanges980(m,remapWork))
+ await this.app.fileManager.processFrontMatter(f,a=>{
+  if(a.collection)a.collection=map(a.collection)
+  const changes=workLinkChanges980(a,remapWork)
+  if(changes)writeWorkLinks980(a,changes)
+ })
  }
  this.refresh()
  }));
@@ -16469,12 +16513,14 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  },1200)
  }
  refresh(){
+ this.vaultIndex?.resetRows()
  this.scheduleAffinity410()
  this.themes330=null
  clearTimeout(this.timer)
  this.timer=setTimeout(()=>{for(const p of this.panels)this.queue24(p)},180)
  }
  rows(){
+ if(this.vaultIndex)return this.vaultIndex.rows()
  const all=this.app.vault.getMarkdownFiles().map(f=>({f,m:this.rawMeta330(f)}));this.themes330=themeContext330(all);for(const x of all)resolveThemes330(x.m,this.themes330)
  return all
  .filter(x=>!x.m.phExample161&&['work','thought','idea','collection','note','quote'].includes(x.m.type))
@@ -19693,6 +19739,95 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
  }
  }
 }
+// Índice volátil por instância. Escritas, validação do Sync e exportação continuam lendo o disco.
+class VaultIndex{
+ constructor(core){
+  this.core=core
+  this.meta=new WeakMap()
+  this.docs=new Map()
+  this.chars=0
+  this.generation=0
+  for(const event of ['create','modify','delete','rename']){
+   core.registerEvent(core.app.vault.on(event,file=>this.invalidate(file)))
+  }
+  core.registerEvent(core.app.metadataCache.on('changed',file=>this.invalidate(file)))
+  core.registerEvent(core.app.metadataCache.on('resolved',()=>{
+   this.meta=new WeakMap()
+   this.resetRows()
+  }))
+ }
+ resetRows(){
+  this.snapshot=null
+  this.core.themes330=null
+ }
+ invalidate(file){
+  this.generation++
+  this.resetRows()
+  if(!file||file.children){
+   this.meta=new WeakMap()
+   this.docs.clear()
+   this.chars=0
+   return
+  }
+  this.meta.delete(file)
+  this.drop(file)
+ }
+ drop(file){
+  const prior=this.docs.get(file)
+  if(prior){this.chars-=prior.raw.length;this.docs.delete(file)}
+ }
+ build(){
+  if(this.snapshot)return this.snapshot
+  const core=this.core
+  const all=core.app.vault.getMarkdownFiles().map(f=>{
+   const prior=this.meta.get(f),stamp=stampFile821(f)
+   const verified=core.sync800?.memory?.get(f.path)?.verified821
+   const source=core.app.metadataCache.getFileCache(f)?.frontmatter
+   if(!prior||prior.stamp!==stamp||prior.source!==source||prior.verified!==verified||prior.path!==f.path)
+    this.meta.set(f,{stamp,source,verified,path:f.path,m:core.rawMeta330(f)})
+   return {f,m:{...this.meta.get(f).m}}
+  })
+  core.themes330=themeContext330(all)
+  for(const x of all)resolveThemes330(x.m,core.themes330)
+  for(const x of all)x.nested=Object.keys(x.m).filter(k=>x.m[k]&&typeof x.m[k]==='object')
+  const rows=all.filter(x=>!x.m.phExample161&&['work','thought','idea','collection','note','quote'].includes(x.m.type))
+   .sort((a,b)=>String(b.m.date||'').localeCompare(String(a.m.date||''))||b.f.stat.mtime-a.f.stat.mtime)
+  return this.snapshot={all,rows}
+ }
+ rows(all=false){
+  const snapshot=this.build()
+  // Os modais podem editar metadados aninhados, inclusive temas herdados por símbolo.
+  return (all?snapshot.all:snapshot.rows).map(({f,m,nested})=>{
+   const copy={...m}
+   for(const k of nested)copy[k]=this.copy(m[k])
+   if(m[inherited330])copy[inherited330]=this.copy(m[inherited330])
+   return {f,m:copy}
+  })
+ }
+ copy(value){
+  if(Array.isArray(value)&&value.every(x=>x===null||typeof x!=='object'))return value.slice()
+  if(typeof structuredClone==='function'){
+   try{return structuredClone(value)}catch{}
+  }
+  return clone800(value)
+ }
+ async diagnostic(f,live){
+  const v=this.core.app.vault,stamp=stampFile821(f),path=f.path,generation=this.generation
+  const prior=this.docs.get(f)
+  if(prior&&prior.stamp===stamp&&prior.path===path&&(!live||prior.live))
+   return {raw:prior.raw,body:prior.body,m:this.copy(prior.m)}
+  const raw=await (live?v.read(f):v.cachedRead(f))
+  const doc=splitDoc(raw)
+  // A cache só guarda notas estáveis e pequenas. Uma mudança durante a leitura impede a reinserção.
+  if(f.stat&&generation===this.generation&&stamp===stampFile821(f)&&path===f.path&&raw.length<=131072){
+   this.drop(f)
+   this.docs.set(f,{stamp,path,live,raw,body:doc.body,m:this.copy(doc.m)})
+   this.chars+=raw.length
+   while(this.chars>4194304||this.docs.size>4096)this.drop(this.docs.keys().next().value)
+  }
+  return {...doc,raw}
+ }
+}
 function ratingBand531(value){
  const n=rating170(value)
  return n?Math.max(1,Math.round(n*2))/2:0
@@ -21496,18 +21631,25 @@ function data222(value){
  const s=raw.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()
  return /(?:\\|(?:^|\s)\.{0,2}\/(?=\S)|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/|[a-z][\w+.-]*:\/\/|www\.|\S+@\S+\.|[\\/][^\s]+[\\/]|\b(?:Obras|Coleções|Autores|Diário|Anexos|Sistema)\/|\.obsidian\b|(?:\.md|\.jpe?g|\.png|\.webp|\.(?:pdf|txt|ogg|mp3|mp4|zip|svg|gif|json|csv))\b|\[\[|\b(?:gh[pousr]_|github_pat_|sk-|bearer\s|token\b|api[_-]?key\b)|<[^>]+>)/i.test(s)?'':s.slice(0,160)
 }
-const reasons222=new Set(['Duração audiovisual ausente','Duração episódica incompleta','Duração ou extensão ausente','Código de Produto inválido','Total de peças inválido','Sem temas','Temas divergentes da coleção','ISSN inválido','ISBN e Sem ISBN incompatíveis','Disponibilidade de ISBN inválida','Autor sem ficha','Autoria sem obra vinculada','Sem sinopse','Capa ausente','Capa sem vínculo','Volumes acima do total','Conferir propriedades e tipo da ficha','Dados inválidos no histórico','Identificador repetido no histórico','Conferir data, situação e progresso','Registro vinculado ausente','Conferir cabeçalho no histórico','Dados incompletos no histórico','Conferir data no histórico','Conferir progresso no histórico','ISBN inválido','Progresso inválido','Total inválido','Avaliação fora da escala','Formato e categoria divergentes','Lançamento inválido','Data biográfica inválida','Datas biográficas invertidas','Foco ausente. Selecione uma obra pela lupa.','Acervo · Tenho e Wishlist marcados','Autoria igual ao estúdio · conferir crédito original','Ficha fora do índice · reverifique após a sincronização','Não foi possível ler a ficha · confira o arquivo','Idioma ausente','Idioma não identificado'])
+// Exportar apenas motivos públicos. Detalhes livres podem conter nomes, caminhos ou anotações.
+const reasons222=new Set([
+ 'Conferir horário no histórico','Conferir avaliação no histórico','Data futura no histórico',
+ 'Avaliação divergente do histórico','Conferir médias de episódios e temporadas',
+ 'Duração manual divergente da derivada','Data de fundação ou encerramento inválida',
+ 'Encerramento anterior à fundação','Datas de lançamento','Datas de autoria · Wikidata',
+ 'Histórico · horários ausentes','Histórico · marcações desfeitas','Histórico · registros ausentes',
+ 'Duração audiovisual ausente','Duração episódica incompleta','Duração ou extensão ausente','Código de Produto inválido','Total de peças inválido','Sem temas','Temas divergentes da coleção','ISSN inválido','ISBN e Sem ISBN incompatíveis','Disponibilidade de ISBN inválida','Autor sem ficha','Autoria sem obra vinculada','Sem sinopse','Capa ausente','Capa sem vínculo','Volumes acima do total','Conferir propriedades e tipo da ficha','Dados inválidos no histórico','Identificador repetido no histórico','Conferir data, situação e progresso','Registro vinculado ausente','Conferir cabeçalho no histórico','Dados incompletos no histórico','Conferir data no histórico','Conferir progresso no histórico','ISBN inválido','Progresso inválido','Total inválido','Avaliação fora da escala','Formato e categoria divergentes','Lançamento inválido','Data biográfica inválida','Datas biográficas invertidas','Foco ausente. Selecione uma obra pela lupa.','Acervo · Tenho e Wishlist marcados','Autoria igual ao estúdio · conferir crédito original','Ficha fora do índice · reverifique após a sincronização','Não foi possível ler a ficha · confira o arquivo','Idioma ausente','Idioma não identificado'])
 const fields222=new Set('fabricante|código de produto|total de peças|título|autoria|autor|formato|capa|editora|total de páginas|lançamento|ISBN|idioma|biografia|nacionalidade|nascimento|retrato|fundação|país|logotipo|sinopse'.split('|'))
 function reason222(issue){
  const s=String(issue.fields||issue.reason||'')
- if(reasons222.has(s))return s
+ if(reasons222.has(s)||/^Avaliação T\d+ divergente do histórico$/.test(s))return s
  const [code,more='']=s.split(' · ')
  if(code==='Falta preencher'){
   const keys=more.split(', ').filter(k=>fields222.has(k))
   if(keys.length)return code+' · '+keys.join(', ')
  }
- if(['Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
- if(['Conferir exibição','Episódios inconsistentes'].includes(code))return code+(/^T\d+(?: Ep\. \d+)?$/.test(more)?' · '+more:'')
+ if(['Tags','Histórico','Código de Produto repetido','Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
+ if(['Conferir avaliações dos episódios','Conferir exibição','Episódios inconsistentes'].includes(code))return code+(/^T\d+(?: Ep\. \d+)?$/.test(more)?' · '+more:'')
  return 'Revisão manual da ficha'
 }
 function item222(j,names){
@@ -21533,6 +21675,7 @@ function item222(j,names){
  const result=/limite de consulta|demorou|429|temporário|indisponível/i.test(detail)?'Consulta indisponível':/interrompida/i.test(detail)?'Consulta interrompida':/não confirmado|sem dados seguros|ambígu|mais de uma edição/i.test(detail)?'Sem correspondência segura':''
  return tags.join(' · ')+'\n   '+how+' — '+reason222(issue)+(result?' · '+result:'')
 }
+
 // 8.2.1 · Mesma identidade que o Sync, inclusive antes de se cadastrar um token.
 // Os vínculos efetivos servem para consulta. semantic.rows preserva as declarações.
 function catalogLinks821(source,list,settings){
@@ -21957,7 +22100,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const alerts=root.createDiv(),results=root.createDiv({cls:'tests618'});results.setAttribute('aria-live','polite')
  box.open()
  let errors=0
- const documents=applyThemes330(v.getMarkdownFiles().map(f=>({f,m:core.rawMeta330(f)})))
+ const documents=core.vaultIndex?.rows(true)??applyThemes330(v.getMarkdownFiles().map(f=>({f,m:core.rawMeta330(f)})))
  const all=documents.filter(x=>['work','collection','thought','idea','quote','note','ph-author'].includes(x.m.type))
  const rows=all.filter(x=>!x.m.phExample161)
  const by=new Map(all.map(x=>[x.f.path,x])),logs=new Map()
@@ -22382,7 +22525,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  button(actions,'Ver Capa',()=>{
  const viewer=new Modal(core.app)
  viewer.titleEl.setText(img.basename)
- const photo=viewer.panelImage(contentEl)
+ const photo=panelImage(viewer.contentEl)
  photo.alt=img.basename;photo.src=v.getResourcePath(img)
  photo.style.cssText='display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto'
  viewer.open()
@@ -23053,8 +23196,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const summary33=!!String(m.summary??'').trim()
  try{
   const readLive=m.type==='collection'||paths222(m).length>0||!summary33
-  const raw=await (readLive?v.read(f):v.cachedRead(f))
-  reads33.set(f,{...splitDoc(raw),raw})
+  if(core.vaultIndex)reads33.set(f,await core.vaultIndex.diagnostic(f,readLive))
+  else{
+   const raw=await (readLive?v.read(f):v.cachedRead(f))
+   reads33.set(f,{...splitDoc(raw),raw})
+  }
  }
  catch(e){reads33.set(f,{failed:e})}
  }))
@@ -23135,7 +23281,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   }catch(e){warn(f,'Histórico · '+e.message)}
  }
  if(!m.work700&&historyMismatch460(disk33.m,list)&&historyMismatch460(proposed.m,history(proposed.body).sort(order)))warn(f,'Conferir data, situação e progresso')
- }catch(e){warn(f,e.message)}
+ }catch(e){warn(f,'Histórico · '+e.message)}
  await diagnoseThemes811(v,themeRows811,warn,()=>root.isConnected)
  if(!root.isConnected)return
  for(const g of index700(rows).sets){
@@ -26814,6 +26960,7 @@ function selfCheck(root){
  root.empty();root.createEl("p",{text:cases.filter(c=>c[1]).length+" de "+cases.length+" verificações rápidas passaram."})
  for(const [name,ok] of cases)root.createDiv({cls:ok?"pass618":"fail618",text:(ok?"✓ ":"Falha · ")+name})
 }
+
 const inflight552=new Map(),next552=new Map()
 const intervals552=new Map([['www.wikidata.org',1000],['openlibrary.org',1050],['itunes.apple.com',3050],['api.tvmaze.com',550],['api.jikan.moe',550],['graphql.anilist.co',2100]])
 async function request552(req,ms=15000){
@@ -28467,7 +28614,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.7.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

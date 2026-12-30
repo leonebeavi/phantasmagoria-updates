@@ -422,7 +422,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const alerts=root.createDiv(),results=root.createDiv({cls:'tests618'});results.setAttribute('aria-live','polite')
  box.open()
  let errors=0
- const documents=applyThemes330(v.getMarkdownFiles().map(f=>({f,m:core.rawMeta330(f)})))
+ const documents=core.vaultIndex?.rows(true)??applyThemes330(v.getMarkdownFiles().map(f=>({f,m:core.rawMeta330(f)})))
  const all=documents.filter(x=>['work','collection','thought','idea','quote','note','ph-author'].includes(x.m.type))
  const rows=all.filter(x=>!x.m.phExample161)
  const by=new Map(all.map(x=>[x.f.path,x])),logs=new Map()
@@ -847,7 +847,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  button(actions,'Ver Capa',()=>{
  const viewer=new Modal(core.app)
  viewer.titleEl.setText(img.basename)
- const photo=viewer.panelImage(contentEl)
+ const photo=panelImage(viewer.contentEl)
  photo.alt=img.basename;photo.src=v.getResourcePath(img)
  photo.style.cssText='display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto'
  viewer.open()
@@ -1518,8 +1518,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const summary33=!!String(m.summary??'').trim()
  try{
   const readLive=m.type==='collection'||paths222(m).length>0||!summary33
-  const raw=await (readLive?v.read(f):v.cachedRead(f))
-  reads33.set(f,{...splitDoc(raw),raw})
+  if(core.vaultIndex)reads33.set(f,await core.vaultIndex.diagnostic(f,readLive))
+  else{
+   const raw=await (readLive?v.read(f):v.cachedRead(f))
+   reads33.set(f,{...splitDoc(raw),raw})
+  }
  }
  catch(e){reads33.set(f,{failed:e})}
  }))
@@ -1600,7 +1603,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   }catch(e){warn(f,'Histórico · '+e.message)}
  }
  if(!m.work700&&historyMismatch460(disk33.m,list)&&historyMismatch460(proposed.m,history(proposed.body).sort(order)))warn(f,'Conferir data, situação e progresso')
- }catch(e){warn(f,e.message)}
+ }catch(e){warn(f,'Histórico · '+e.message)}
  await diagnoseThemes811(v,themeRows811,warn,()=>root.isConnected)
  if(!root.isConnected)return
  for(const g of index700(rows).sets){

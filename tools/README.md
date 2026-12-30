@@ -26,6 +26,20 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Regressões da 9.8.0
+
+O grupo `sync` inclui quatro verificações da primeira onda. Os cenários trabalham com dados sintéticos e podem ser executados separadamente a partir da raiz.
+
+| Comando | Evidência |
+| --- | --- |
+| `node tools/testar-onda1-sync.cjs` | Abandono por perfil, retomada e reutilização de validações |
+| `node tools/testar-onda1-vinculos.cjs` | Renomeação, exclusão com reversão e escopo de tags |
+| `node tools/testar-onda1-diagnostico.cjs` | Abertura de capa, explicação das tags e motivos de exportação sem conteúdo privado |
+| `node tools/testar-onda1-indice.cjs` | Invalidação, isolamento e contagem de leituras em 2.000 notas |
+| `node tools/testar-planos-apify.cjs` | Verificação independente de limites fictícios de uma ou duas contas, sem rede ou cobrança |
+
+O ensaio do índice compara consultas e leitura dos documentos. Meça separadamente a renderização no dispositivo. As limitações e os testes históricos pendentes estão no [roadmap](../docs/ROADMAP.md).
+
 ## Benchmark de afinidade (9.7)
 
 `node tools/bench-afinidade.cjs core/main.js` mede MAE, viés, AUC, Top 20%, Spearman, AUC de risco e ganho de tags em dados sintéticos (executado também na CI). Para validação retrospectiva local sobre `sync/` sem expor títulos privados, use `node tools/bench-afinidade.cjs core/main.js --sync`.

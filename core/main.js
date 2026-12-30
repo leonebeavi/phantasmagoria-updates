@@ -4759,7 +4759,46 @@ async function toggle22(core,f,sn,ep,desired,expected201){
  })
  core.files1?.delete(f.path);core.refresh()
 }
-const seasonFields344=['episodeRatings530','seasons','seasonPositions','checked22','episodeNames','episodeReleases','seasonReleases320','seasonReleaseStatus320','episodeReleaseStatus320','knownEpisodes320','seasonReleaseLocks320','episodeReleaseLocks320','imported174','manualTotals20','manualNames20','seasonTitles20','completedBefore20','seasonRatings230','episodeLayout345','seasonDurations440','episodeDurations440']
+// A seleção de arte é local e não cria obras ou edições no acervo.
+function seasonArt976(x,sn){
+ const cover=x.m.seasonCovers976?.[sn]
+ return cover?{...x,seasonArt976:sn,m:{...x.m,cover,coverShape267:x.m.seasonShapes976?.[sn]}}:null
+}
+function seasonFront976(app,x){
+ const m=x.m
+ if(x.seasonArt976||!m.showSeasonCovers976||!series(m.format))return x
+ const {rows}=seasonStats174(m)
+ const partial=r=>r.n>0&&!seasonComplete461(r)
+ const active=rows.find(r=>r.id===+m.season&&partial(r))||rows.find(partial)
+ const sn=active?.id||nextEpisode200(m)?.sn||rows.find(r=>!seasonComplete461(r))?.id||rows.at(-1)?.id
+ const pick=seasonArt976(x,sn)
+ return pick&&coverFile281(app,pick)?pick:x
+}
+function seasonDeck976(core,card,x,cover,signal){
+ const front=seasonFront976(core.app,x)
+ if(!series(x.m.format))return
+ const members=seasonStats174(x.m).rows.map(r=>seasonArt976(x,r.id)).filter(row=>row&&coverFile281(core.app,row))
+ const count=members.length
+ if(front===x){
+  if(!coverFile281(core.app,x))return
+  members.unshift(x)
+ }
+ const pile=card.querySelector('.lift1512')
+ if(!pile||members.length<2)return
+ deck700(core,card,pile,front,members,true,cover,signal)
+ pile.setAttribute('aria-description',count===1?'Uma capa de temporada':count+' capas de temporadas')
+}
+function saveSeasonArt976(m,sn,art){
+ if(!art)return
+ for(const [key,value] of [['seasonCovers976',art.value],['seasonShapes976',art.value&&art.shape]]){
+  const map={...m[key]}
+  if(value)map[sn]=value
+  else delete map[sn]
+  if(Object.keys(map).length)m[key]=map
+  else delete m[key]
+ }
+}
+const seasonFields344=['seasonCovers976','seasonShapes976','episodeRatings530','seasons','seasonPositions','checked22','episodeNames','episodeReleases','seasonReleases320','seasonReleaseStatus320','episodeReleaseStatus320','knownEpisodes320','seasonReleaseLocks320','episodeReleaseLocks320','imported174','manualTotals20','manualNames20','seasonTitles20','completedBefore20','seasonRatings230','episodeLayout345','seasonDurations440','episodeDurations440']
 function removeSeason344(m,entries,sn){
  if(!series(m.format)||!Number.isSafeInteger(sn)||sn<1)throw Error('Confira a temporada.')
  const rows=seasonStats174(m).rows,current=+m.season||1,r=rows.find(x=>x.id===sn)
@@ -4834,6 +4873,15 @@ async function editSeason20(core,f,id){
  const protection=id?Math.max(episodeProtectedThrough345(m,entries,id),episodeProtectedThrough345(view,entries,id)):0
  let extent=current?.known||0,deletedFrom=null,deletingEpisode=false
  const title=field(grid,'Nome da Temporada',m.seasonTitles20?.[id]||'')
+ let seasonCover
+ if(m.showSeasonCovers976){
+  dlg.core=core
+  const area=c.createDiv({cls:'seasonCoverEditor976'})
+  seasonCover=coverEditor(dlg,area,{cover:m.seasonCovers976?.[id],coverShape267:m.seasonShapes976?.[id]},()=>({
+   name:[m.title||f.basename,'Temporada '+(id||number.value),title.value.trim()].filter(Boolean).join(' · '),
+   format:m.format,creator:m.creator,seasonArt976:true
+  }))
+ }
  title.placeholder='Opcional';if(!id)title.parentElement.style.gridColumn='1/-1'
  const count=field(grid,'Total de Episódios',current?.t||'','number');count.placeholder='Opcional';if(!id)count.parentElement.style.order='-1'
  const premiere=field(grid,'Lançamento da Temporada',m.seasonReleases320?.[id]?displayDate320(m.seasonReleases320[id]):'');premiere.placeholder=m.episodeReleases?.[id]?.[1]?displayDate320(m.episodeReleases[id][1]):'DD/MM/AAAA'
@@ -5015,6 +5063,7 @@ async function editSeason20(core,f,id){
  if(updated.excludedSeasons344?.[sn]){delete updated.excludedSeasons344[sn];if(!Object.keys(updated.excludedSeasons344).length)delete updated.excludedSeasons344}
  updated.seasons={...updated.seasons};if(n!=null)updated.seasons[sn]=n;else delete updated.seasons[sn]
  updated.knownEpisodes320={...updated.knownEpisodes320,[sn]:max}
+ saveSeasonArt976(updated,sn,seasonCover)
  updated.episodeNames={...updated.episodeNames,[sn]:clean};updated.seasonTitles20={...updated.seasonTitles20,[sn]:title.value.trim()};updated.manualNames20={...updated.manualNames20,[sn]:locked}
  const seasonDates={...updated.seasonReleases320};if(release)seasonDates[sn]=release;else delete seasonDates[sn];updated.seasonReleases320=seasonDates
  if(release!==String(m.seasonReleases320?.[sn]||''))updated.seasonReleaseLocks320={...updated.seasonReleaseLocks320,[sn]:true}
@@ -5102,7 +5151,18 @@ function panel174(root,core,f,m,cached,aggregate230){
  quietField657(d,(x.seasonTitles20?.[r.id]||'Temporada '+r.id)+' · '+(done?'Concluída':r.n>0?'Em andamento':'Pendente'))
  panels.set(r.id,d)
  const h=d.createEl('summary')
- h.createEl('span',{cls:'number17',text:'T'+String(r.id).padStart(2,'0')})
+ const label976='T'+String(r.id).padStart(2,'0')
+ const row976=x.showSeasonCovers976&&seasonArt976({m:x,f},r.id)
+ const file976=row976&&coverFile281(core.app,row976)
+ const badge976=h.createEl('span',{cls:'number17',text:label976})
+ if(file976){
+  badge976.empty()
+  const poster=panelImage(badge976)
+  poster.alt=label976;poster.loading='lazy'
+  badge976.title=label976;badge976.addClass('seasonPoster976')
+  poster.onerror=()=>{badge976.removeClass('seasonPoster976');badge976.setText(label976)}
+  poster.src=core.app.vault.getResourcePath(file976)
+ }
  const body=h.createDiv({cls:'seasonSummary322'}),line=body.createDiv({cls:'line17'})
  line.createEl('strong',{text:x.seasonTitles20?.[r.id]||'Temporada '+r.id})
  if(r.available||r.n)line.createEl('span',{cls:'seasonCount322',text:r.n+(r.available?' / '+r.available:'')+' Ep.'})
@@ -10252,7 +10312,7 @@ const q=row('pair');if(!f){day=dayField(q,quick?this.quickDay677:null);state=for
  const want=button(pair,'Wishlist',()=>{wish=!wish;if(wish){owned=false;if(state?.value===states[0])state.value=states[2]}sync()});
  function sync(){links646.style.setProperty('display','inline-flex','important');own.setAttribute('aria-pressed',String(owned));want.setAttribute('aria-pressed',String(wish))}redrawChoices=sync;sync();
  const checkAcervo=()=>{refreshScore230();lib.hidden=!collect(format.value);lib.style.setProperty("display",lib.hidden?"none":"block","important");controls.classList.toggle('p7-solo',lib.hidden)};
- format.onchange=()=>{config();checkAcervo();picker21?.refresh21();paintIdentifiers330();refreshFormat342()};checkAcervo();addPlatform();
+ format.onchange=()=>{config();checkAcervo();picker21?.refresh21();paintIdentifiers330();refreshFormat342();cover?.showSwitch?.()};checkAcervo();addPlatform();
 
  summary=formField(row('wide'),'Resumo',m.summary,null,'textarea');summary.rows=3;
 const pub=row('pair');const releaseState2100=formField(pub,'Publicação',effectiveReleaseStatus971(m)||'',[['','Automática'],['announced','Anunciada'],['released','Lançada']]);this.releaseState2100=releaseState2100
@@ -10312,6 +10372,12 @@ isbnTool.addClass('isbn121');setIcon(isbnTool,'scan-barcode');quiet657(isbnTool,
 
 author.title='Separe vários nomes com ponto e vírgula.'
  cover=coverEditor(this,form,m,()=>({...details121(),creator:author.value,isbn:isbn.value}));
+ const seasonSwitch=form.createEl('label',{cls:'seasonSwitch976'})
+ cover.bySeason=seasonSwitch.createEl('input',{type:'checkbox'})
+ cover.bySeason.checked=!!m.showSeasonCovers976
+ seasonSwitch.createSpan({text:'Capas por temporada'})
+ cover.showSwitch=()=>seasonSwitch.style.setProperty('display',series(format.value)?'flex':'none','important')
+ cover.showSwitch()
  if(quick){
   const lookup=button(this.titleEl,'',()=>intake150(core,false,null,async item=>{
    if([author,publisher,isbn,release,volume,total,group].some(e=>e?.value)||cover.value||title.value.trim()&&title.value.trim()!==item.title){
@@ -10495,7 +10561,7 @@ const foot=c.createDiv({cls:'ph-foot'});
  if(cover){const explicit=t.artShapeExplicit270??cover.shapeExplicit;if(t.artMember273&&cover.setMember)cover.setMember(t.artMember273,t.artShape270,explicit);else cover.set(t.art||'',t.artShape270,explicit);}
  if(pos){const s=state.value;refreshPreview();state.value=s}
  }};
- const snapshot510=()=>JSON.stringify([title?.value,body?.value,day?.value,m.shopLinks639,cover?.cropPending510,this.releaseState2100?.value,this.extra.read()])
+ const snapshot510=()=>JSON.stringify([title?.value,body?.value,day?.value,m.shopLinks639,cover?.bySeason?.checked,cover?.cropPending510,this.releaseState2100?.value,this.extra.read()])
  const initial510=edit&&(work||k==='collection')?snapshot510():null
  const draft=log?draft10(this,['log',f.path,record?.data.id??(record?record.date+'-'+record.index:'new')],[body.heading12,body],foot):draft10(this,[({pensamento:'thought',ideia:'idea',obra:'work'})[k]||k,f?'edit':'new',f?.path||parent?.path||'',record?.data?.id??record?.index??null],[title,day,body].filter(Boolean),foot,linkField,linked);
  if(summary)editor625(summary)
@@ -10747,6 +10813,10 @@ if(k==='collection'){
  if(unit(m.format)!==u)m.position=null;
  m.total=tally;if(f)m.status=normalize(m.status,format.value);
  m.platinum=platinum;if(game(format.value)&&!platinum&&!u)m.position=null;
+ if(series(format.value)&&cover?.bySeason){
+  if(cover.bySeason.checked)m.showSeasonCovers976=true
+  else delete m.showSeasonCovers976
+ }
  if(series(format.value)){m.season=m.season||1;m.seasons={...seasonMap,[m.season]:tally}}
  else {for(const key of ['episodeRatings530','seasonRatings230','season','seasons','seasonPositions','checked22','tv174','episodeNames','episodeReleases','seasonReleases320','seasonReleaseStatus320','episodeReleaseStatus320','knownEpisodes320','seasonReleaseLocks320','episodeReleaseLocks320','imported174','manualTotals20','manualNames20','seasonTitles20','completedBefore20','excludedSeasons344','episodeLayout345'])delete m[key]}
 
@@ -17901,6 +17971,7 @@ const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  await MarkdownRenderer.render(this.app,source,box,x.f.path,owner)}catch{box.setText('Não foi possível ler a nota.')}finally{finishLocalScroll24(p,scrollTicket)}
  };
  const cover=(host,x,shape)=>{hoverThemes30(host,x);
+ x=seasonFront976(this.app,x)
  frameArt270(host,shape||x.m.coverShape267)
  const img=coverFile281(this.app,x);
  const cat=mediaCategory213(x.m)||'Outros';
@@ -18172,6 +18243,7 @@ const cards207=(results,grid,index)=>{
  if(!entry){
   const card=poster(grid,item)
   if(item.stack700?.length>1)deck700(this,card,card.querySelector('.lift1512'),item,item.stack700,true,cover,filterAbort313.signal,undefined,editionTitle706(card,w=>posterTitle21(title(w))))
+  else if(item.m.showSeasonCovers976)seasonDeck976(this,card,item,cover,filterAbort313.signal)
   return card
  }
  const {group,vs}=entry
@@ -19938,7 +20010,7 @@ function coverEditor(modal,form,m,info,portrait=null){
  const file=source,src=(portrait||file.path.startsWith('Anexos/Capas/'))&&originalFor(v,file)||file
  const path=file.path,time=file.stat.mtime
  const original=new Blob([await v.readBinary(src)],{type:src.extension==='svg'?'image/svg+xml':'image/'+(src.extension==='jpg'?'jpeg':src.extension)})
- if(original.type==='image/jpeg'&&!portrait&&!state.member&&exclusive176(modal.app,file,modal.file)){
+ if(original.type==='image/jpeg'&&!info270().seasonArt976&&!portrait&&!state.member&&exclusive176(modal.app,file,modal.file)){
  await crop(modal.app,original,{...info270(),preview150:true,replace176:true},out=>{
  if(source!==file||!wrap.isConnected)return
  reset176();pending176={file,path,time,original,out}
@@ -28333,7 +28405,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.7.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.7.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -15,6 +15,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.4.3** m
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
+## Capas por temporada · 9.7.6
+
+Na edição da série, ative **Capas por temporada** e salve. Abra a engrenagem de cada temporada para escolher a imagem. A Estante empilha as capas como nas edições de livros. O destaque acompanha a temporada em andamento ou a próxima a assistir. Ao concluir todas, fica a última.
+
+Se faltar a imagem, a linha mantém o número e o destaque usa a capa geral. Desativar a opção preserva as escolhas no vault. As imagens e seus caminhos ficam fora do GitHub Sync.
+
 ## Editor do Diário · 9.4.3
 
 Pensamento e Ideia usam a largura útil do modal, com título opcional e texto alinhados à esquerda. O contador permanece discreto; os botões de negrito e itálico foram removidos, conservando os atalhos Ctrl/Cmd+B e Ctrl/Cmd+I.

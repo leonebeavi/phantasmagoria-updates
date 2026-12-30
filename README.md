@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.6** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.7** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -57,6 +57,13 @@ Na paleta de comandos do Obsidian, use **Phantasmagoria → Copiar Resumo da Ses
 ## Busca e Datas · 9.8.17
 
 O Diagnóstico mantém a busca visível quando o teclado desloca a tela. Se uma consulta trouxer informações incompatíveis para o mesmo campo de uma temporada ou episódio, o Phantasmagoria descarta o valor em conflito e preserva os demais. Ao consultar a fundação ou o encerramento de um estúdio, o painel separa as datas que se aplicam só a uma razão social.
+
+## Afinidades · 9.9.7
+
+- A correção de créditos ou das notas individuais da narrativa invalida o modelo em memória. Painel e Sync voltam a calcular com as autorias do perfil.
+- No teste cronológico, cada narrativa entra como alvo no primeiro dia com nota registrada. Só os volumes daquele dia compõem o resultado observado. O treino usa exclusivamente dias anteriores, mantendo volumes já avaliados mesmo quando houver continuações posteriores. Toda data válida é considerada real, inclusive a registrada por estimativa.
+- A comparação com e sem tags agora reajusta o modelo de controle retirando as tags do treino e da previsão. Nas previsões prospectivas, os pares antigos ficam preservados no histórico e nas métricas gerais. A nova comparação de tags considera só pares capturados com os dois ajustes.
+- A previsão não recebe peso por formato de mídia. A média dinâmica, os interesses recentes e o uso da afinidade pelas telas de recomendação permanecem como antes.
 
 ## Diagnóstico e Afinidades · 9.8.16
 

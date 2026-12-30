@@ -3,6 +3,7 @@
 // Uso:
 //   node tools/bench-afinidade.cjs [core/main.js]          (dados sintéticos, seguro para CI)
 //   node tools/bench-afinidade.cjs [core/main.js] --sync   (validação local sobre sync/, sem imprimir títulos)
+//   node tools/bench-afinidade.cjs [core/main.js] --sync --profile=partner
 const fs=require('node:fs'),path=require('node:path')
 const args=process.argv.slice(2)
 const useSync=args.includes('--sync')
@@ -21,7 +22,7 @@ function readTable(dir){
    const o={}
    d.columns.forEach((c,i)=>{if(arr[i]!==undefined&&arr[i]!==null)o[c]=arr[i]})
    o.id=o.$id
-   if(o.id)rows.push(o)
+   if(o.id&&!o.deleted)rows.push(o)
   }
  }
  return rows
@@ -74,8 +75,7 @@ function buildSynthetic(){
  return {works:api.applyThemes330(works),groups:[],options:{...api.predictionSettings400({semantic810:reg}),today:day(120)}}
 }
 
-function buildFromSync(){
- const syncDir=path.resolve('sync')
+function buildFromSync(syncDir=path.resolve('sync')){
  const worksRaw=readTable(path.join(syncDir,'works'))
  const colsRaw=readTable(path.join(syncDir,'collections'))
  const conceptsRaw=readTable(path.join(syncDir,'concepts'))
@@ -83,40 +83,65 @@ function buildFromSync(){
  const partnerRaw=new Map(readTable(path.join(syncDir,'partner')).map(r=>[r.id,r]))
  const reg={}
  for(const c of conceptsRaw)if(!c.deleted){const entry={name:c.name,definition:c.definition||c.name};if(c.aliases?.length)entry.aliases=c.aliases;if(c.parents&&Object.keys(c.parents).length)entry.parents=c.parents;if(c.related&&Object.keys(c.related).length)entry.related=c.related;if(c.mergedInto)entry.mergedInto=c.mergedInto;reg[c.id]=entry}
+ // O núcleo espera nomes, não objetos {id} ou {name}. Use um identificador
+ // local estável por crédito para não reunir autorias em "[object Object]".
+ const authorKeys=new Map()
+ function creator(credits){
+  const keys=[]
+  for(const credit of credits||[]){
+   const ref=credit.id?'id:'+credit.id:credit.name?.trim()?'name:'+credit.name.trim().toLowerCase():''
+   if(!ref)continue
+   if(!authorKeys.has(ref))authorKeys.set(ref,'creator'+authorKeys.size)
+   keys.push(authorKeys.get(ref))
+  }
+  // Sem créditos próprios, deixar o núcleo herdar os da narrativa serial.
+  return keys.length?keys:undefined
+ }
  const colPath=id=>'Colecoes/'+id+'.md'
- const groups=colsRaw.map(c=>({id:c.id,f:{path:colPath(c.id),basename:c.id},m:{type:'collection',title:c.id,format:c.format,collectionMode:c.collectionMode,themeMode:c.themeMode,semanticMode:c.semanticMode,tags:(c.themes||[]).map(api.tag30),semanticIds:c.semanticIds||[],creator:c.credits||[],partner240:c.owner==='partner'}}))
+ function common(w){
+  return {title:w.title||w.id,format:w.format,tags:(w.themes||[]).map(api.tag30),
+   semanticIds:w.semanticIds||[],semanticMode:w.semanticMode,semanticParts:w.semanticParts,
+   creator:creator(w.credits),partner240:w.owner==='partner'}
+ }
+ const groups=colsRaw.map(c=>({id:c.id,f:{path:colPath(c.id),basename:c.id},
+  m:{type:'collection',...common(c),summary:c.summary,collectionMode:c.collectionMode,themeMode:c.themeMode}}))
  const works=[]
  for(const w of worksRaw){
-  const owner=w.owner==='partner'?'partner':'me'
-  const st=(owner==='partner'?partnerRaw:meRaw).get(w.id)||{}
-  works.push({id:w.id,f:{path:'Obras/'+w.id+'.md',basename:w.id},m:{type:'work',title:w.id,format:w.format,anime174:w.anime174,studio174:w.studio174,tv174:w.tv174,collection:w.collection?colPath(w.collection):undefined,volume:w.volume,tags:(w.themes||[]).map(api.tag30),semanticIds:w.semanticIds||[],creator:w.credits||[],partner240:owner==='partner',status:st.status,rating:st.rating,finished:st.date,date:st.date,ratedAt625:st.ratedAt625,owned:st.owned,wishlist:st.wishlist,seasonRatings230:st.seasonRatings230}})
+  const st=(w.owner==='partner'?partnerRaw:meRaw).get(w.id)||{}
+  works.push({id:w.id,f:{path:'Obras/'+w.id+'.md',basename:w.id},m:{
+   type:'work',...common(w),anime174:w.anime174,studio174:w.studio174,tv174:w.tv174,
+   collection:w.collection?colPath(w.collection):undefined,volume:w.volume,
+   status:st.status,rating:st.rating,finished:st.finished,date:st.date,
+   affinityRatedAt312:st.affinityRatedAt312,ratedAt625:st.ratedAt625,
+   owned:st.owned,wishlist:st.wishlist,seasonRatings230:st.seasonRatings230}})
  }
  const all=api.applyThemes330([...groups,...works])
- const prefsFile=path.join(syncDir,'preferences','0.json')
- let prefs={semantic810:reg}
- if(fs.existsSync(prefsFile)){
-  const p=JSON.parse(fs.readFileSync(prefsFile,'utf8')).rows?.common||[]
-  const pMe=JSON.parse(fs.readFileSync(prefsFile,'utf8')).rows?.me||[]
-  const pPa=JSON.parse(fs.readFileSync(prefsFile,'utf8')).rows?.partner||[]
-  const cols=JSON.parse(fs.readFileSync(prefsFile,'utf8')).columns||[]
-  const toObj=a=>Object.fromEntries(cols.map((c,i)=>[c,a[i]]).filter(([,v])=>v!=null))
-  const meO=toObj(pMe),paO=toObj(pPa)
-  prefs={...prefs,themeFavorites30:meO.favorite||[],themeAvoided315:meO.avoided||[],themeFavoritesPartner31:paO.favorite||[],themeAvoidedPartner315:paO.avoided||[]}
- }
- return {works:all.filter(x=>x.m.type==='work'),groups:all.filter(x=>x.m.type==='collection'),options:{...api.predictionSettings400(prefs),today:'2026-12-29'}}
+ const prefs=new Map(readTable(path.join(syncDir,'preferences')).map(r=>[r.id,r]))
+ const me=prefs.get('me')||{},partner=prefs.get('partner')||{}
+ const options=api.predictionSettings400({semantic810:reg,
+  themeFavorites30:me.favorite||[],themeAvoided315:me.avoided||[],
+  themeFavoritesPartner31:partner.favorite||[],themeAvoidedPartner315:partner.avoided||[]})
+ const favorites=rows=>new Set([...rows.values()].filter(r=>r.favorite).map(r=>authorKeys.get('id:'+r.id)).filter(Boolean))
+ const mine=favorites(meRaw),theirs=favorites(partnerRaw)
+ options.favoriteAuthorOf=k=>mine.has(k)
+ options.favoriteAuthorOfPartner=k=>theirs.has(k)
+ return {works:all.filter(x=>x.m.type==='work'),groups:all.filter(x=>x.m.type==='collection'),options}
 }
 
-;(async()=>{
+module.exports={api,buildFromSync}
+if(require.main===module)(async()=>{
+ const owner=args.find(a=>a.startsWith('--profile='))?.slice(10)??'me'
+ if(!['me','partner'].includes(owner)||(!useSync&&owner!=='me'))throw Error('Use --sync --profile=me ou --sync --profile=partner.')
  const {works,groups,options}=useSync?buildFromSync():buildSynthetic()
  const t0=performance.now()
  const profile=api.tasteProfile400(works,groups,options)
  const fitMs=+(performance.now()-t0).toFixed(2)
- const cv=await api.crossvalidate400(works,groups,options,'me')
- const bt=await api.backtest400(works,groups,options,'me')
+ const cv=await api.crossvalidate400(works,groups,options,owner)
+ const bt=await api.backtest400(works,groups,options,owner)
  const mCv=cv?.lab?.averages?.unified,mBt=bt?.lab?.averages?.unified
  const btItems=(bt?.items||[]).map(r=>({actual:r.actual,pred:r.lab.engines.unified.score,risk:r.lab.engines.unified.risk}))
  const out={
-  source:useSync?'sync':'synthetic',
+  source:useSync?'sync':'synthetic',...(useSync?{profile:owner}:{}),
   fitMs,
   meSamples:profile.models.me.samples.length,
   partnerSamples:profile.models.partner.samples.length,

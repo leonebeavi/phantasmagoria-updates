@@ -688,6 +688,11 @@ const key400=(...xs)=>JSON.stringify(xs)
 function predictionSettings400(settings={}){
  return {semantic810:settings.semantic810,semanticIdentity810:{identity500:settings.identity500,syncIds800:settings.syncIds800},...tasteOptions315(settings),mode:'auto',learning410:settings.affinityLearning410}
 }
+function narrativeSample400(id,rows){
+ const time=rows.reduce((s,r)=>s+r.timing.historyWeight,0)
+ const day=rows.every(r=>r.reliable)?rows.map(r=>r.timing.day).sort().at(-1):null
+ return {id,rows,day,weight:time/rows.length,rating:rows.reduce((s,r)=>s+r.rating*r.timing.historyWeight,0)/time}
+}
 function predictorData400(works,groups,options={}){
  if(works.some(x=>x.m.work700)){works=view700([...works,...groups]).culture.filter(x=>x.m.type==='work'&&(!x.m.work700||x.m.hub700))}
  works=works.filter(cultural570)
@@ -718,11 +723,7 @@ function predictorData400(works,groups,options={}){
   group.push(d);groupsByOwner[d.o].set(d.sample,group)
  }
  const samples={me:[],partner:[]}
- for(const o of ['me','partner'])for(const [id,rows] of groupsByOwner[o]){
-  const time=rows.reduce((s,r)=>s+r.timing.historyWeight,0)
-  const day=rows.every(r=>r.reliable)?rows.map(r=>r.timing.day).sort().at(-1):null
-  samples[o].push({id,rows,day,weight:time/rows.length,rating:rows.reduce((s,r)=>s+r.rating*r.timing.historyWeight,0)/time})
- }
+ for(const o of ['me','partner'])for(const [id,rows] of groupsByOwner[o])samples[o].push(narrativeSample400(id,rows))
  for(const o of ['me','partner'])samples[o].sort((a,b)=>String(a.id).localeCompare(String(b.id)))
  return {samples,describe:x=>byPath.get(x.f.path)||describe(x),byPath,today,registry810}
 }
@@ -770,7 +771,7 @@ function features400(d,tagDF=null,N=0,registry=null,includeTags=true){
 const fitMemo500=new Map()
 function fitCached500(samples,owner,registry=null){
  const regSig=registry?Object.keys(registry).sort().map(k=>[k,registry[k]?.mergedInto||'',registry[k]?.parents?Object.keys(registry[k].parents).sort():[]]):null
- const signature=hash141(JSON.stringify([regSig,samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(r=>[r.themes,r.size,r.timing.historyWeight,r.concepts810,r.narrative810])])]))
+ const signature=hash141(JSON.stringify([regSig,samples.map(s=>[s.id,s.rating,s.weight,s.rows.map(r=>[r.themes,r.size,r.timing.historyWeight,r.concepts810,r.narrative810,r.authors,r.rating])])]))
  const cached=fitMemo500.get(owner)
  if(cached?.signature===signature)return {...cached.model,samples,observations:cached.model.observations.map((x,i)=>({...x,sample:samples[i]}))}
  const model=fit400(samples,registry)
@@ -1147,7 +1148,7 @@ function advanceLearning410(data,ledger,options={},now=Date.now()){
   const modelSize=data.samples[o].length
   const training810=data.samples[o].some(s=>s.rows.some(d=>d.concepts810?.length))
    ?hash141(JSON.stringify(data.samples[o].map(s=>s.rows.map(d=>[d.narrative810,d.rating,d.timing.day,d.themes,d.authors,d.md,d.size,d.concepts810])))):null
-  let model=null
+  let model=null,untagged=null
   for(const {d,group,work} of eligible){
    const prior=pending.get(work)
    const signature=hash141(JSON.stringify([970,d.size,declared400(d,options),d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
@@ -1155,8 +1156,9 @@ function advanceLearning410(data,ledger,options={},now=Date.now()){
    model||=fitCached500(data.samples[o],o,data.registry810)
    const res=predict400(model,d,options)
    const supported=!!d.concepts810?.some(id=>(model.tagDF?.get(id)||0)>=2)
-   const without=res.semantic810?.before??res.score
-   const tagPair815={tagged:!!d.concepts810?.length,supported,rank:res.rankScore,without,rankWithout:clamp400(without+(res.interest600||0))}
+   untagged||=untaggedFit400(model)
+   const comparison=predict400(untagged,untaggedRow400(d),options)
+   const tagPair815={refit:true,tagged:!!d.concepts810?.length,supported,rank:res.rankScore,without:comparison.score,rankWithout:comparison.rankScore}
    p.pending.push({work,group,media:d.md,confidence:res.confidence,risk:res.risk600,interest:res.interest600||0,signature,capturedAt:now,samples:modelSize,active:'unified',mode:'auto',displayed:res.score,tagPair815,predictions:{unified:{score:res.score,rank:res.rankScore}}})
   }
   next.profiles[o]=p
@@ -1366,19 +1368,27 @@ function summarizePairs815(runs){
  return out
 }
 function prospectivePairs815(rows){
+ // Não misturar a estimativa antiga (subtração direta) com o treino pareado.
+ // Preservar o histórico original e suas métricas gerais.
  const pairs=[]
  for(const r of rows){
   const p=r.tagPair815
-  if(!p||!(r.ratedAt>r.capturedAt)||!scoreValid410(r.displayed)||![p.without,p.rank,p.rankWithout].every(scoreValid410))continue
+  if(!p?.refit||!(r.ratedAt>r.capturedAt)||!scoreValid410(r.displayed)||![p.without,p.rank,p.rankWithout].every(scoreValid410))continue
   pairs.push({sampleId:pairs.length,actual:r.actual,lab:{tags815:{mode:'auto',engine:'unified',tagged:!!p.tagged,supported:!!p.supported,
    score:r.displayed,rank:p.rank,without:p.without,rankWithout:p.rankWithout}}})
  }
  return summarizePairs815([pairs])
 }
 // 9.7: Validação 100% livre de vazamento de preferências declaradas atuais.
-function sample600(model,t,cold){
+// Uma segunda estimação por conjunto de treino, compartilhada por todos os seus alvos.
+// A explicação da nota no painel continua mostrando a contribuição direta das tags.
+function untaggedRow400(r){return {...r,concepts810:[]}}
+function untaggedFit400(model){
+ return fit400(model.samples.map(s=>({...s,rows:s.rows.map(untaggedRow400)})))
+}
+function sample600(model,t,cold,untagged=untaggedFit400(model)){
  const withTags=t.rows.map(d=>predict400(model,d,cold))
- const noTags=t.rows.map(d=>predict400(model,d,{...cold,semanticOff810:true}))
+ const noTags=t.rows.map(d=>predict400(untagged,untaggedRow400(d),cold))
  const score=mean400(withTags.map(p=>p.score)),rank=mean400(withTags.map(p=>p.rankScore))
  const without=mean400(noTags.map(p=>p.score)),rankWithout=mean400(noTags.map(p=>p.rankScore))
  const tagged=t.rows.some(d=>!!d.concepts810?.length)
@@ -1412,18 +1422,32 @@ function preferences600(model,owner,opt){
  }).filter(r=>r.n||r.sign)
 }
 async function backtest400(works,groups,options={},o='me',active=()=>true,progress=()=>{}){
- const data=predictorData400(works,groups,options),dated=data.samples[o].filter(s=>s.day).sort((a,b)=>a.day.localeCompare(b.day)||a.id.localeCompare(b.id))
+ const data=predictorData400(works,groups,options)
  const cold={...options,preferred:[],preferredPartner:[],avoided:[],avoidedPartner:[],favoriteAuthorOf:()=>false,favoriteAuthorOfPartner:()=>false,mode:'auto',learning410:null}
- const targets=dated.map(s=>({...s,day:s.rows.map(r=>r.timing.day).sort()[0]}))
-  .filter(s=>dated.length>=5&&dated[4].day<s.day)
-  .sort((a,b)=>a.day.localeCompare(b.day)||a.id.localeCompare(b.id)).slice(-48),items=[]
- for(const target of targets){
+ // A unidade do teste é o primeiro dia avaliado da narrativa. Uma continuação
+ // posterior não altera o alvo nem apaga volumes que já eram conhecidos.
+ const groupsById=new Map()
+ for(const r of data.byPath.values()){
+  if(r.o!==o||r.rating===null||!r.timing.day)continue
+  if(!groupsById.has(r.sample))groupsById.set(r.sample,[])
+  groupsById.get(r.sample).push(r)
+ }
+ const dated=Array.from(groupsById,([id,rows])=>{
+  const day=rows.map(r=>r.timing.day).sort()[0]
+  return {id,day,rows}
+ }).sort((a,b)=>a.day.localeCompare(b.day)||a.id.localeCompare(b.id))
+ const targets=dated.filter(s=>dated.length>=5&&dated[4].day<s.day).slice(-48),items=[]
+ for(const {id,day,rows} of targets){
   if(!active())return null
-  const earlier=dated.filter(s=>s.day<target.day&&s.id!==target.id)
-  const historical=earlier.flatMap(s=>s.rows.map(r=>r.x))
-  const opt={...cold,today:target.day,durationWorks:options.durationWorks||works}
-  const train=predictorData400(historical,groups,opt),model=fit400(train.samples[o],train.registry810)
-  const lab=sample600(model,target,opt)
+  const first=rows.filter(r=>r.timing.day===day)
+  const past=dated.filter(s=>s.day<day).map(s=>({id:s.id,rows:s.rows.filter(r=>r.timing.day<day)}))
+  const size=collectionLengthOf319([...past.flatMap(s=>s.rows),...first].map(r=>r.x),groups)
+  const earlier=past.map(s=>narrativeSample400(s.id,s.rows.map(r=>({
+   ...r,size:size(r.x),timing:tasteDate312({date:r.timing.day},day)
+  })))).sort((a,b)=>a.id.localeCompare(b.id))
+  const target={id,day,rows:first.map(r=>({...r,size:size(r.x)}))}
+  const model=fit400(earlier,data.registry810)
+  const lab=sample600(model,target,{...cold,today:day})
   items.push({lab,sampleId:target.id,title:target.rows[0].x.m.title||target.rows[0].x.f.basename,day:target.day,actual:mean400(target.rows.map(r=>r.rating)),new:lab.tags815.score,rank:lab.tags815.rank,previous:lab.tags815.without,old:clamp400(mean400(earlier.map(s=>s.rating))),baseline:clamp400(mean400(earlier.map(s=>s.rating)))})
   progress(items.length,targets.length)
   await new Promise(resolve=>setTimeout(resolve,0))
@@ -1442,9 +1466,9 @@ async function crossvalidate400(works,groups,options={},o='me',active=()=>true,p
   for(let f=0;f<folds;f++){
    if(!active())return null
    const training=ordered.filter((s,i)=>i%folds!==f),testing=ordered.filter((s,i)=>i%folds===f)
-   const model=fit400(training,data.registry810)
+   const model=fit400(training,data.registry810),untagged=untaggedFit400(model)
    for(const t of testing){
-    const lab=sample600(model,t,cold)
+    const lab=sample600(model,t,cold,untagged)
     if(rep){items.push({lab,sampleId:t.id,actual:mean400(t.rows.map(r=>r.rating))});continue}
     const baseMean=clamp400(mean400(training.map(s=>s.rating)))
     items.push({lab,sampleId:t.id,fold:f,title:t.rows[0].x.m.title||t.rows[0].x.f.basename,day:'',actual:mean400(t.rows.map(r=>r.rating)),new:lab.tags815.score,rank:lab.tags815.rank,previous:lab.tags815.without,old:baseMean,baseline:baseMean})

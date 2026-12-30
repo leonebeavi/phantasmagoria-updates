@@ -181,9 +181,11 @@ O grupo `sync` inclui quatro verificações da primeira onda. Os cenários traba
 
 O ensaio do índice compara consultas e leitura dos documentos. Meça separadamente a renderização no dispositivo. As limitações e os testes históricos pendentes estão no [roadmap](../docs/ROADMAP.md).
 
-## Benchmark de afinidade (9.7)
+## Benchmark de afinidade (9.9.7)
 
-`node tools/bench-afinidade.cjs core/main.js` mede MAE, viés, AUC, Top 20%, Spearman, AUC de risco e ganho de tags em dados sintéticos (executado também na CI). Para validação retrospectiva local sobre `sync/` sem expor títulos privados, use `node tools/bench-afinidade.cjs core/main.js --sync`.
+`node tools/bench-afinidade.cjs core/main.js` mede MAE, viés, AUC, Top 20%, Spearman, AUC de risco e ganho de tags em dados sintéticos (executado também na CI). Para validação retrospectiva local sobre `sync/` sem expor títulos privados, use `node tools/bench-afinidade.cjs core/main.js --sync`. Para o segundo perfil acrescente `--profile=partner`. O adaptador lê as colunas e os créditos por identidade, ignora registros excluídos e preserva as datas registradas.
+
+O grupo `afinidade` inclui testes sintéticos de cache no painel e no Sync, cortes temporais de volumes, comparação de tags com novo ajuste e adaptação das tabelas dos dois perfis.
 
 ## Testes históricos e limpeza (9.7)
 

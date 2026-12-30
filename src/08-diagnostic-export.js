@@ -1058,9 +1058,9 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   const snapshot=queueRead987(core)
   if(Object.values(snapshot.jobs).some(x=>x.kind==='metadata'&&x.state==='review'&&x.fields))queue988=snapshot
  }catch{}
- const snapshot550=core.settings.dates550||{}
- const recovery564=index564(snapshot550,rows)
  const targets550=rows.filter(x=>target552(x.m))
+ const snapshot550=broadcastSnapshot9910(core,targets550)
+ const recovery564=index564(snapshot550,rows)
  const dates997=diagnosticDates997(core,box,targets550,people540,()=>ready&&!busy&&!stopped)
  dateRow550(true,targets550,snapshot550)
  dateRow550(false,remaining551(people540,snapshot540),snapshot540)
@@ -2380,7 +2380,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    if(!active())break
    const added=new Set()
    if(job.kind==='metadata'){
-    if(candidate988(m)?.id!==job.id)continue
+    if(!sameJob9910(m,job))continue
     const release=existing.some(j=>j.issue.reason==='Datas de lançamento')
     const announced=m.releaseStatus==='announced'&&future261(by.get(m.collection)?.m,m,date())
     for(const plan of proposals988(raw,m,queue,release)){

@@ -1,6 +1,6 @@
 # Limites de consulta e rotas de catálogo
 
-## Rotas da 9.9.9
+## Rotas da 9.9.10
 
 | Serviço | Cadastro e capas | Diagnóstico |
 | --- | --- | --- |
@@ -12,6 +12,19 @@
 As consultas externas exigem conexão. As fichas e capas locais continuam acessíveis offline. O aplicativo pede identificadores de imagens para obter os arquivos dos provedores. Não desenha esses códigos, links ou logotipos sobre a capa. Uma imagem de origem pode já conter elementos editoriais.
 
 Os serviços com chave usam o acesso do aparelho. Sem esse acesso, as outras rotas continuam funcionando. A fila de metadados inicia depois que o Diagnóstico aparece, faz uma consulta por vez e respeita as pausas de cada fonte. Fechar a janela suspende o trabalho. Ao reabrir, o aparelho reutiliza os resultados concluídos ainda válidos. Uma consulta interrompida pode voltar à fila. Sugestões antigas sem a verificação atual exigem revisão. Para o Worker do IGDB, o campo `cover.image_id` permite obter a arte do jogo. A configuração de validação e os segredos são independentes desse campo. Veja [como configurar](CONFIGURAR.md).
+
+## Identificação de Idiomas
+
+Nos impressos, o ISBN identifica a edição. A consulta ao Wikidata pode usar a relação P629 para identificar uma única obra original. P407 da edição e P407 da obra alimentam campos diferentes. No audiovisual, P364 fornece o idioma original. Idiomas múltiplos aparecem juntos na prévia. O Diagnóstico preserva valores preenchidos e deixa dúvidas sem proposta. O país de produção e a nacionalidade do autor não determinam o idioma da edição.
+
+## Calendários de Anime
+
+Para uma temporada com ID MyAnimeList e apenas episódios pendentes, a consulta ao Jikan valida o ID, o título e a compatibilidade da série. Uma resposta de erro sem a lista esperada não conta como conferência válida.
+
+O catálogo de exibições públicas usa o dia civil no Japão. O encaixe exige ID, título, estreia da série e temporada, quantidade e numeração compatíveis. Os registros abaixo ficam disponíveis sem rede. As sugestões só preenchem lacunas e respeitam os bloqueios de episódios.
+
+- Em **Texhnolyze**, a [grade da Fuji TV](https://www.fujitv.co.jp/b_hp/texhno/backnumber/list.html) e o [horário de exibição](https://www.allcinema.net/cinema/241179) permitem identificar 20 datas na edição de 22 episódios. Os episódios 3 e 4 compartilham a exibição do remix. Os episódios 19 e 20 ficam sem data de TV. A [numeração final da transmissão](https://www.nbcuni.co.jp/rondorobe/anime/TEXHNOLYZE/news/news_bc-schedule.html) diverge da edição completa.
+- Os 13 episódios de **Kemonozume** seguem o [horário da WOWOW](https://www.allcinema.net/cinema/325579) e o [guia de exibições](https://anilist.org/anime/tv/1255-kemonozume/episodes). A sessão de sábado às 24h30 corresponde a domingo às 00h30 no Japão. O calendário não substitui a estreia geral nem a data da temporada.
 
 ## Consultas de Datas
 

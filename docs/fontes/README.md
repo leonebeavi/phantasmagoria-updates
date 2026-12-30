@@ -1,6 +1,6 @@
 # Fontes de pesquisa do Phantasmagoria
 
-**9.9.9** · [Configuração atual](CONFIGURAR.md) · [Rotas e limites](limites-consultas.md)
+**9.9.10** · [Configuração atual](CONFIGURAR.md) · [Rotas e limites](limites-consultas.md)
 
 O formato da ficha orienta as consultas ao Google Books, TMDB, IGDB e AniList. O levantamento abaixo documenta versões anteriores.
 

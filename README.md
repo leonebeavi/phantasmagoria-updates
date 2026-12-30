@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.9** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.10** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.9** m
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Idiomas e Episódios · 9.9.10
+
+O Diagnóstico busca o **Idioma Original** de um impresso mesmo quando o **Idioma da Edição** já está preenchido. O ISBN identifica a edição, e o vínculo confirmado no Wikidata permite conferir a obra original. A prévia separa os campos e aceita idiomas múltiplos. A edição audiovisual específica, como uma dublagem, requer informação própria.
+
+Quando só faltam datas de episódios de um anime com uma temporada e ID do MyAnimeList, o Diagnóstico verifica a identificação e consulta a lista de episódios diretamente pelo ID. Calendários históricos conferidos aparecem já na abertura local. Revise a sugestão em **Resolver**. A abertura preserva os dados da ficha.
 
 ## Conferência no Diagnóstico · 9.9.9
 

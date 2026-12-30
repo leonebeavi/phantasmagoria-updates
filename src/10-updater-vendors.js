@@ -1,4 +1,4 @@
-const VERSION140='9.9.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -249,7 +249,7 @@ function write989(core,update){
 }
 function descriptor989(t){
  if(!t||typeof t.source!=='string'||typeof t.field!=='string'||!Number.isFinite(t.at)||t.at<=0)return
- const providers=['Catálogo local','Link da LEGO','Título da ficha','Wikidata','TVmaze','Steam','Open Library','Google Books','BrasilAPI','MyAnimeList','Apple','AdoroCinema','Editora']
+ const providers=['Fuji TV','allcinema','Catálogo local','Link da LEGO','Título da ficha','Wikidata','TVmaze','Steam','Open Library','Google Books','BrasilAPI','MyAnimeList','Apple','AdoroCinema','Editora']
  const source=providers.includes(t.source)?t.source:null
  if(!source||!(/^(?:language|total|publisher|durationMinutes|steamAppId|isbn|imdb22|productCode|born|died|release(?:\/\d{1,5}\/\d{1,5})?)$/.test(t.field)))return
  return {source,field:t.field,at:t.at}
@@ -321,7 +321,7 @@ function decision989(core,key,keep,prior,trace){
 function provider989(url){
  let host
  try{host=new URL(url).hostname.replace(/^www\./,'')}catch{return ''}
- const known={'tvmaze.com':'TVmaze','wikidata.org':'Wikidata','store.steampowered.com':'Steam','openlibrary.org':'Open Library','googleapis.com':'Google Books','books.google.com':'Google Books','brasilapi.com.br':'BrasilAPI','myanimelist.net':'MyAnimeList','music.apple.com':'Apple','books.apple.com':'Apple','itunes.apple.com':'Apple','adorocinema.com':'AdoroCinema','themoviedb.org':'TMDB','anilist.co':'AniList'}
+ const known={'fujitv.co.jp':'Fuji TV','allcinema.net':'allcinema','tvmaze.com':'TVmaze','wikidata.org':'Wikidata','store.steampowered.com':'Steam','openlibrary.org':'Open Library','googleapis.com':'Google Books','books.google.com':'Google Books','brasilapi.com.br':'BrasilAPI','myanimelist.net':'MyAnimeList','music.apple.com':'Apple','books.apple.com':'Apple','itunes.apple.com':'Apple','adorocinema.com':'AdoroCinema','themoviedb.org':'TMDB','anilist.co':'AniList'}
  return known[host]||(['darksidebooks.com.br','companhiadasletras.com.br','antofagica.com.br','rocco.com.br','editoradraco.com','faroeditorial.com.br'].includes(host)?'Editora':'')
 }
 // Fotografia das lacunas elegíveis. Repetir a fila não soma outra amostra.
@@ -610,14 +610,19 @@ async function wikiFields988(m,source,active=()=>true){
   if(volume&&!part&&!new RegExp('(?:^|\\s)(?:vol(?:ume)?\\.?|n[º°])\\s*0*'+(/^\d{1,5}$/.test(volume)?Number(volume):'(?!)')+'$','i').test(m.title.trim()))return empty
  }
  const fields={},missing=k=>!String(m[k]??'').trim()
+ const languageList=raw=>{
+  if(!raw.length||raw.some(c=>!validId(read(c)?.id)))return []
+  const codes=wikiLanguage222({claims:{P364:raw}}).originalLanguage?.split(',')||[]
+  return codes.every(code=>Object.hasOwn(languages666,code)&&code!=='other'&&code!=='zxx')?codes:[]
+ }
  if(!game&&!m.languageAmbiguous222){
-  const code=book?'P407':'P364'
-  if(validId(only(code)?.id)){
-   const {language}=wikiLanguage222({claims:{P364:claims(code)}})
-   const known=[m.language,m.idioma,m.languageCode,...(book?[m.editionLanguage,m.bookLanguage]:[m.originalLanguage,m.original_language])].filter(x=>String(x??'').trim())
-   const conflict=language&&known.some(x=>!languageCodes993(x).includes(language))
-   if(conflict&&book)return empty
-   if(!conflict&&language&&missing('language'))fields.language=language
+  const list=languageList(claims(book?'P407':'P364'))
+  const hints=[m.language,m.idioma,m.languageCode,...(book?[m.editionLanguage,m.bookLanguage]:[m.originalLanguage,m.original_language])].filter(x=>String(x??'').trim())
+  const conflict=list.length&&hints.some(x=>!languageCodes993(x).some(code=>list.includes(code)))
+  if(conflict&&book)return empty
+  if(!conflict&&list.length&&!hints.length){
+   if(list.length===1)fields.language=list[0]
+   else fields[book?'editionLanguage':'originalLanguage']=list.join(',')
   }
  }
  function amount(k,units){
@@ -650,10 +655,28 @@ async function wikiFields988(m,source,active=()=>true){
    else if(names.length&&!names.some(x=>title983(x)===title983(m.publisher)))return empty
   }
  }
+ // O idioma da edição (P407) não comprova o da obra. Seguir exclusivamente
+ // o vínculo único da edição identificada por ISBN para a obra original.
+ if(book&&missing('originalLanguage')&&missing('original_language')&&active()){
+  const id=only('P629')?.id
+  if(validId(id)&&id!==qid){
+   try{
+    const work=(await items22([id],'claims'))?.[id]
+    if(work?.id===id&&work.type==='item'&&!('missing' in work)&&!work.redirects&&work.claims){
+     const live=k=>(Array.isArray(work.claims[k])?work.claims[k]:[]).filter(c=>c?.rank!=='deprecated')
+     if(!live('P629').length&&!live('P212').length&&!live('P957').length&&
+        !live('P31').some(c=>read(c)?.id==='Q3331189')){
+      const list=languageList(live('P407'))
+      if(list.length)fields.originalLanguage=list.join(',')
+     }
+    }
+   }catch(error){if(!Object.keys(fields).length)throw error}
+  }
+ }
  return active()?{qid,fields}:empty
 }
 // Propostas por campo. Nada desta fila integra as fichas ou o Sync sem seleção.
-const labels988={mal174:'ID do MyAnimeList',language:'idioma',publisher:'editora',total:'total de páginas',release:'lançamento',durationMinutes:'duração',steamAppId:'ID da Steam',isbn:'ISBN',imdb22:'ID do IMDb',productCode:'Código de Produto'}
+const labels988={originalLanguage:'Idioma Original',editionLanguage:'Idioma da Edição',mal174:'ID do MyAnimeList',language:'idioma',publisher:'editora',total:'total de páginas',release:'lançamento',durationMinutes:'duração',steamAppId:'ID da Steam',isbn:'ISBN',imdb22:'ID do IMDb',productCode:'Código de Produto'}
 const blank988=v=>v==null||typeof v==='string'&&!v.trim()
 // As APIs de catálogo só complementam a fila quando faltam dados locais e identificadores
 // para os provedores prioritários. Data e autoria ficam no dispositivo para validar homônimos.
@@ -718,7 +741,11 @@ function targets988(m){
   want('publisher');want('total');want('release')
  }else if(!['Filme','Documentário','Curta','Anime','Série','Minissérie'].includes(m.format))return []
  const hints=[m.idioma,m.languageCode,...(print?[m.editionLanguage,m.bookLanguage]:[m.originalLanguage,m.original_language])]
- if(!m.languageAmbiguous222&&!m.languageAuto222&&hints.every(blank988))want('language')
+ if(print&&blank988(m.original_language))want('originalLanguage')
+ if(!m.languageAmbiguous222&&!m.languageAuto222&&hints.every(blank988)&&blank988(m.language)){
+  want('language')
+  want(print?'editionLanguage':'originalLanguage')
+ }
  if(m.format==='Anime'&&blank988(m.mal174)&&nativeQuery994(m))want('mal174')
  if(eligibleDuration993(m))want('durationMinutes')
  return out
@@ -730,6 +757,11 @@ function safe988(m,fields,local=false,provider994=''){
   if(blank988(value))continue
   if(local&&idFields9811.includes(k)&&hints9811(m)[k]===value)clean[k]=value
   if(k==='language'&&typeof value==='string'&&candidate222(value)===value)clean[k]=value
+  if(!local&&!provider994&&['originalLanguage','editionLanguage'].includes(k)&&typeof value==='string'){
+   const codes=languageCodes993(value)
+   if(codes.length&&codes.join(',')===value&&codes.every(c=>c!=='other'&&c!=='zxx')&&
+      (k==='originalLanguage'&&print222(m.format)||blank988(fields.language)))clean[k]=value
+  }
   if(k==='total'&&Number.isSafeInteger(value)&&value>0&&value<=50000&&value>=Number(m.position||0))clean[k]=value
   if(k==='publisher'&&typeof value==='string'&&value.length<=130&&value.trim()&&!/[\u0000-\u001f<>\[\]{}|]/u.test(value)&&!/(?:https?:|www\.)/i.test(value))clean[k]=value.trim()
   if(k==='durationMinutes'&&Number.isSafeInteger(value)&&value>0&&value<=1440)clean[k]=value
@@ -791,13 +823,28 @@ function candidate988(m,access994={}){
  if(announced&&!identity9811&&!local.steamAppId)return
  let source
  if(Object.keys(local).length)source={property:'local'}
- else if(wanted.some(k=>k!=='release')&&googleEligible994(m,access994))source={property:'isbn',value:isbnBR(m.isbn)}
+ else if(wanted.some(k=>['language','publisher','total'].includes(k))&&googleEligible994(m,access994))source={property:'isbn',value:isbnBR(m.isbn)}
  else if(series(m.format)&&wanted.includes('language')&&Number.isSafeInteger(+m.tv174)&&+m.tv174>0)source={property:'tv',value:+m.tv174}
  else if(wanted.some(k=>!['steamAppId','release'].includes(k)))source=external988(m)
  if(!source)source=nativeSource994(m,wanted,access994)
  if(!source)return
  const revision=hash141(JSON.stringify([m.title,m.original,m.format,m.creator,m.author,m.volume,m.platform,m.isbn,m.imdb22,m.mal174,m.tv174,m.wdId22,m.position,m.language,m.languageAuto222,m.languageAmbiguous222,m.durationUnknown,m.durationMinutes,m.publisher,m.total,m.release,m.releaseStatus,m.steamAppId,m.platforms,m.anime174,m.originalRelease,m.durationEstimated,m.idioma,m.languageCode,m.editionLanguage,m.bookLanguage,m.originalLanguage,m.original_language,m.isbnUnavailable,m.issn,m.editionPending200,source,local,wanted]))
  return {kind:'metadata',key:revision,id:'m'+revision,revision,source,local,m,identity9811}
+}
+// Uma edição pode ser encontrada no Google ou no catálogo local sem que
+// se encontre o idioma da obra. A segunda consulta tem cache e prova próprios.
+function originalJob9910(m,base){
+ if(!base||base.identity9811||!['isbn','local'].includes(base.source.property)||!print222(m.format)||
+    !blank988(m.originalLanguage)||!blank988(m.original_language)||m.releaseStatus==='announced')return
+ if(base.source.property==='local'&&!editionCodes993(m).length)return
+ const source=external988(m)
+ if(source?.property!=='P212'||m.issn||m.editionPending200)return
+ const revision=hash141(JSON.stringify(['originalLanguage',base.revision,source]))
+ return {kind:'metadata',key:revision,id:'m'+revision,revision,source,m,originalOnly9910:true}
+}
+function sameJob9910(m,job){
+ const base=candidate988(m)
+ return (job.originalOnly9910?originalJob9910(m,base):base)?.id===job.id
 }
 async function lookup988(job,active){
  const {m,source}=job
@@ -815,6 +862,7 @@ function metadataResult988(job,found,at){
  const qid=qid22(found?.qid)?found.qid:''
  const channel=metadataChannel994(job,qid)
  const fields=channel?allowedFields994(job,found?.fields,channel):safe988(job.m,local?job.local:tv?{language:found?.fields?.language}:qid?found.fields:{},local)
+ if(job.originalOnly9910)for(const key of Object.keys(fields))if(key!=='originalLanguage')delete fields[key]
  const has=Object.keys(fields).length>0
  return {state:Object.keys(fields).some(k=>k!=='durationMinutes')?'review':'checked',at,due:at+(has?30:7)*day540,tries:0,kind:'metadata',
   ...(has?{fields,proof995:true,source:channel?.provider||(local?'local':tv?'tv':qid)}:{})}
@@ -822,7 +870,12 @@ function metadataResult988(job,found,at){
 function applyField988(m,k,v){
  if(!Object.hasOwn(labels988,k)||!blank988(m[k])||!targets988(m).includes(k))throw Error('O campo mudou. Refaça o Diagnóstico.')
  if(k==='language')saveLanguage222(m,'',v)
- else m[k]=v
+ else if(k==='originalLanguage'||k==='editionLanguage'){
+  const codes=languageCodes993(v)
+  if(!codes.length||codes.join(',')!==v)throw Error('Idioma inválido. Refaça o Diagnóstico.')
+  if((k==='editionLanguage')===print222(m.format)&&blank988(m.language))saveLanguage222(m,'',codes[0])
+  m[k]=v
+ }else m[k]=v
  if(m[k]!==v)throw Error('Não foi possível confirmar o campo.')
 }
 // 9.8.10 — Somente edições conferidas por ISBN. Uma edição nova começa em revisão.
@@ -932,8 +985,8 @@ function preview9810(list,footer=true){
  for(const j of list){
   const c=j.history460.change,a=c.meta988
   if(!lines.has(c.path))lines.set(c.path,[String(splitDoc(c.before).m.title).replace(/[\r\n]/g,' ')])
-  const value=a.key==='language'?languages666[a.value]||a.value:a.value
-  lines.get(c.path).push((idFields9811.includes(a.key)?labels988[a.key]:a.key==='steamAppId'?'ID Steam':a.key==='total'?'Páginas':a.key==='publisher'?'Editora':'Idioma')+' · '+value+' · '+a.provider)
+  const value=languagePreview9910(a.key,a.value)
+  lines.get(c.path).push(((idFields9811.includes(a.key)||['editionLanguage','originalLanguage'].includes(a.key))?labels988[a.key]:a.key==='steamAppId'?'ID Steam':a.key==='total'?'Páginas':a.key==='publisher'?'Editora':'Idioma')+' · '+value+' · '+a.provider)
  }
  return [...lines.values()].map(row=>row.join('\n')).join('\n\n')+(footer?'\n\nSomente campos vazios. Você poderá desfazer este lote.':'')
 }
@@ -971,9 +1024,20 @@ function safeProposal995(m,job,entry,key,value){
  if(key==='publisher')return property==='P1733'&&m.format==='Jogo'&&pc202(m)
  return key==='language'&&['P345','qid','P4086'].includes(property)
 }
+function languagePreview9910(key,value){
+ return ['language','originalLanguage','editionLanguage'].includes(key)?
+  languageCodes993(value).map(c=>languages666[c]).join(', ')||value:value
+}
 function proposals988(raw,m,q,releasePlan,access={}){
  if(!q||m?.type!=='work'||!raw)return []
- const job=candidate988(m,access),entry=job&&q.jobs[job.id]
+ const base=candidate988(m,access)
+ const plans=proposalsForJob9910(raw,m,q,releasePlan,base)
+ const extra=originalJob9910(m,base)
+ if(extra&&!plans.some(p=>p.key==='originalLanguage'))plans.push(...proposalsForJob9910(raw,m,q,releasePlan,extra))
+ return plans
+}
+function proposalsForJob9910(raw,m,q,releasePlan,job){
+ const entry=job&&q.jobs[job.id]
  if(!entry||entry.state!=='review'||!entry.fields||!Number.isFinite(entry.at)||entry.at<=0||entry.at>Date.now()||
   !Number.isFinite(entry.due)||entry.due<=Date.now()||entry.due>entry.at+30*day540)return []
  const local=entry.source==='local',tv=entry.source==='tv'
@@ -981,13 +1045,14 @@ function proposals988(raw,m,q,releasePlan,access={}){
  if(channel?entry.source!==channel.provider:local!==(job.source.property==='local')||tv!==(job.source.property==='tv')||!local&&!tv&&!qid22(entry.source))return []
  const fields=channel?allowedFields994(job,entry.fields,channel):safe988(m,entry.fields,local),plans=[]
   for(const [key,value] of Object.entries(fields)){
-  if(key==='durationMinutes')continue
+  if(key==='durationMinutes'||job.originalOnly9910&&key!=='originalLanguage')continue
   if(key==='release'&&releasePlan||local&&job.local[key]!==value||tv&&key!=='language')continue
   const copy=splitDoc(raw).m
   applyField988(copy,key,value)
-  const label=key==='publisher'&&m.format==='Jogo'?'publicadora':labels988[key]
-  const reason=key==='durationMinutes'?'Duração audiovisual ausente':'Falta preencher · '+label
-  const display=key==='language'?languages666[value]||value:key==='durationMinutes'?value+' min':value
+  const primary=print222(m.format)?'editionLanguage':'originalLanguage'
+  const label=key===primary?'idioma':key==='publisher'&&m.format==='Jogo'?'publicadora':labels988[key]
+  const reason=key==='durationMinutes'?'Duração audiovisual ausente':'Falta preencher · '+(label==='idioma'?labels988[primary]:label)
+  const display=key==='durationMinutes'?value+' min':languagePreview9910(key,value)
   const provider=channel?.provider||(local?provider9811(m,key):tv?'TVmaze':'Wikidata')
   const url=local||channel?'':tv?'https://www.tvmaze.com/shows/'+job.source.value:'https://www.wikidata.org/wiki/'+entry.source
   const meta988={key,value,provider,url,at:entry.at,...((local||entry.proof995===true)&&safeProposal995(m,job,entry,key,value)?{verified9810:true}:{})}
@@ -1060,6 +1125,8 @@ function scan995(rows){
  function work({m,f}){
   if(m?.private||m?.phPrivate||m?.demo||m?.phExample161)return
   const metadata=candidate988(m,access994),k=metadata?.identity9811
+  const original=metadata&&originalJob9910(m,metadata)
+  if(original)list.set('metadata:'+original.key,original)
   if(metadata&&(!k||(guard??=identityGuard9811(rows))(f?.path,m,k,metadata.local[k])))list.set('metadata:'+metadata.key,metadata)
   if(m?.type==='work'&&m.format==='Jogo'&&m.title&&!m.demo&&!m.phExample161&&!m.isbn&&pc202(m)&&
     steamId202(m.steamAppId)&&future261(null,m,date())&&fields550(m).length){
@@ -1252,7 +1319,7 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{},ar
   const r=refs.get(job.m)
   if(!r||r.path!==r.f.path||r.time!==r.f.stat?.mtime||r.size!==r.f.stat?.size)return
   if(core.app.vault?.getAbstractFileByPath&&core.app.vault.getAbstractFileByPath(r.path)!==r.f)return
-  if(job.kind==='metadata'&&candidate988(job.m)?.id!==job.id)return
+  if(job.kind==='metadata'&&!sameJob9910(job.m,job))return
   if(job.kind==='author'&&lifeRevision821(job.m)!==job.revision)return
   if(['steam','tv'].includes(job.kind)&&key550(job.m)!==job.key)return
   return job
@@ -1321,8 +1388,51 @@ function month550(value){
  const index='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(match[1].slice(0,3).toLowerCase())
  return index<0?'':match[2]+'-'+String(index+1).padStart(2,'0')
 }
+// Catálogo público por edição televisiva. Dias civis no Japão, sem interpolar intervalos.
+// Fuji TV · índice e horários em allcinema.net/cinema/241179. A grade juntou 3 e 4.
+// Os capítulos 19 e 20 não têm estreia televisiva original confirmada.
+// WOWOW · sábados às 24h30. Dias conferidos em anilist.org/anime/tv/1255-kemonozume/episodes.
+const broadcasts9910=new Map([
+ [26,{name:'texhnolyze',year:2003,first:'2003-04-17',url:'https://www.fujitv.co.jp/b_hp/texhno/backnumber/list.html',
+  days:['04-17','04-24','05-01','05-01','05-15','05-22','05-29','06-05','06-12','06-26','07-03',
+   '07-17','07-24','07-31','08-14','08-21','09-04','09-11',null,null,'09-18','09-25']}],
+ [1454,{name:'kemonozume',year:2006,first:'2006-08-05',url:'https://www.allcinema.net/cinema/325579',
+  days:['08-06','08-13','08-20','08-27','09-10','09-17','09-24','10-01','10-08','10-15','10-22','10-29','11-05']}]
+])
+function broadcast9910(m){
+ if(m.format!=='Anime'||m.tv174||m.imdb22||m.isbn||m.phExample161||m.private||m.phPrivate||m.demo)return
+ const series=broadcasts9910.get(+m.mal174)
+ if(!series||words1710(m.title)!==series.name||m.episodeLayout345&&Object.keys(m.episodeLayout345).length)return
+ const first=series.year+'-'+series.days[0]
+ if(![series.first,first].includes(m.release)||![series.first,first].includes(m.seasonReleases320?.[1]))return
+ const rows=seasonStats174(m).rows
+ if(rows.length!==1||rows[0].id!==1||rows[0].known!==series.days.length||rows[0].t!==series.days.length)return
+ return series
+}
+function calendar9910(m,series){
+ const dates={}
+ series.days.forEach((day,index)=>{
+  if(day&&!m.episodeReleases?.[1]?.[index+1]&&!m.episodeReleaseLocks320?.[1]?.[index+1])dates[index+1]=series.year+'-'+day
+ })
+ return {url:series.url,episodeReleases:{1:dates}}
+}
+function broadcastSnapshot9910(core,targets){
+ // Usar o catálogo já na leitura local, sem aguardar a fila de consultas externas.
+ const old=core.settings.dates550||{},now=Date.now()
+ let snapshot=old
+ for(const {m} of targets){
+  const calendar=broadcast9910(m)
+  if(!calendar)continue
+  const key=key550(m),entry=old[key]
+  if(entry&&!entry.failed541&&current541(entry,now)&&entry.revision821===key)continue
+  if(snapshot===old)snapshot={...old}
+  snapshot[key]={at:now,...compare550(m,calendar9910(m,calendar)),revision821:key}
+ }
+ if(snapshot!==old)core.settings.dates550=snapshot
+ return snapshot
+}
 function key550(m){
- return (isbnBR(m.isbn)?'print563:'+edition563(m)+':':categoryOf(m.format)==='Cinema'?'br554:':'r')+hash141(JSON.stringify([m.format,m.title,m.original,m.creator,m.publisher,m.volume,m.platform,m.isbn,m.steamAppId,m.imdb22,m.tv174,m.mal174,...(m.audioId22?[m.audioId22]:[]),m.release,m.releaseStatus,m.seasons,m.seasonReleases320,m.seasonReleaseStatus320,m.episodeReleases,m.episodeReleaseStatus320,m.episodeNames,m.knownEpisodes320,m.season,m.total,...(!isbnBR(m.isbn)&&m.aliases?.length?[m.aliases]:[]),...(series(m.format)?[m.seasonReleaseLocks320,m.episodeReleaseLocks320,m.excludedSeasons344,m.episodeLayout345]:[])]))
+ return (isbnBR(m.isbn)?'print563:'+edition563(m)+':':categoryOf(m.format)==='Cinema'?'br554:':'r')+hash141(JSON.stringify([m.format,m.title,m.original,m.creator,m.publisher,m.volume,m.platform,m.isbn,m.steamAppId,m.imdb22,m.tv174,m.mal174,...(m.format==='Anime'&&+m.mal174&&!m.tv174&&!m.imdb22?['episodes9910']:[]),...(m.audioId22?[m.audioId22]:[]),m.release,m.releaseStatus,m.seasons,m.seasonReleases320,m.seasonReleaseStatus320,m.episodeReleases,m.episodeReleaseStatus320,m.episodeNames,m.knownEpisodes320,m.season,m.total,...(!isbnBR(m.isbn)&&m.aliases?.length?[m.aliases]:[]),...(series(m.format)?[m.seasonReleaseLocks320,m.episodeReleaseLocks320,m.excludedSeasons344,m.episodeLayout345]:[])]))
 }
 function fields550(m,today=date()){
  if(m.type!=='work'||m.phExample161||!m.title)return []
@@ -1432,9 +1542,15 @@ function compare550(m,remote,today=date()){
  return {...(known&&remote.edition563?{edition563:remote.edition563,publisher563:!!remote.publisher563}:{}),id:known?remote.url:'',changes,review:!!remote.review,...(remote.region554==='BR'?{region554:'BR'}:{})}
 }
 function plan550(raw,item,today=date(),path='',kept){
- if(!item?.changes?.length||!/^https:\/\/(?:www\.themoviedb\.org\/(?:movie|tv)(?=\/[1-9]\d*$)|anilist\.co\/anime(?=\/[1-9]\d*$)|www\.googleapis\.com|openlibrary\.org|store\.steampowered\.com|www\.adorocinema\.com|www\.wikidata\.org|www\.tvmaze\.com|myanimelist\.net|books\.google\.com|www\.darksidebooks\.com\.br|www\.companhiadasletras\.com\.br|www\.antofagica\.com\.br|rocco\.com\.br|editoradraco\.com|faroeditorial\.com\.br|brasilapi\.com\.br|(?:music|books|itunes)\.apple\.com)\//.test(item.id)||item.pending542||item.failed541||!current541(item,Date.now()))return
+ const calendar=[...broadcasts9910.values()].find(x=>x.url===item?.id)
+ if(!item?.changes?.length||!calendar&&!/^https:\/\/(?:www\.themoviedb\.org\/(?:movie|tv)(?=\/[1-9]\d*$)|anilist\.co\/anime(?=\/[1-9]\d*$)|www\.googleapis\.com|openlibrary\.org|store\.steampowered\.com|www\.adorocinema\.com|www\.wikidata\.org|www\.tvmaze\.com|myanimelist\.net|books\.google\.com|www\.darksidebooks\.com\.br|www\.companhiadasletras\.com\.br|www\.antofagica\.com\.br|rocco\.com\.br|editoradraco\.com|faroeditorial\.com\.br|brasilapi\.com\.br|(?:music|books|itunes)\.apple\.com)\//.test(item.id)||item.pending542||item.failed541||!current541(item,Date.now()))return
  const {m,body}=splitDoc(raw),fields=new Map(fields550(m,today).map(x=>[x.s+'/'+x.e,x]))
  if(item.revision821&&item.revision821!==key550(m))return
+ if(calendar){
+  if(broadcast9910(m)!==calendar)return
+  const dates=calendar9910(m,calendar).episodeReleases[1]
+  if(item.changes.some(({s,e,old,d})=>s!==1||old||!Number.isInteger(e)||!d||dates[e]!==d))return
+ }
  if(item.id.startsWith('https://anilist.co/')&&m.format!=='Anime'||
     item.id.startsWith('https://www.themoviedb.org/movie/')&&m.format!=='Filme'||
     item.id.startsWith('https://www.themoviedb.org/tv/')&&!['Série','Minissérie'].includes(m.format))return
@@ -1689,6 +1805,25 @@ async function lookup550(m,active=()=>true,strictSteam=false){
   if(active())throw error
  }
 }
+async function jikanEpisodes9910(m,mal,count,remote,get,active){
+ const {jikan,checkNames}=episodeValues174(m)
+ const names={},dates={}
+ for(let page=1;page<=Math.min(10,Math.ceil(count/100));page++){
+  if(page>1)await new Promise(r=>setTimeout(r,550))
+  if(!active())return
+  const result=await get('https://api.jikan.moe/v4/anime/'+mal+'/episodes?page='+page)
+  if(!active())return
+  if(!Array.isArray(result?.data)||result.error||result.errors||
+     result.pagination?.current_page!=null&&Number(result.pagination.current_page)!==page)
+   throw sourceError999(new SyntaxError('Resposta de episódios inválida'),'Jikan')
+  for(const ep of result.data)if(ep&&ep.mal_id<=count)jikan(ep,names,dates)
+  if(!result.pagination?.has_next_page)break
+ }
+ checkNames(1,names,dates)
+ remote.episodeNames={1:names}
+ remote.episodeReleases={1:dates}
+ return remote
+}
 async function releaseLookup998(m,active,strictSteam){
  if(!active()||m.private||m.phPrivate||m.phExample161||m.demo)return
  const get=async url=>{
@@ -1704,6 +1839,24 @@ async function releaseLookup998(m,active,strictSteam){
    return result
  }
  const code=isbnBR(m.isbn),fmt=m.format
+ if(fmt==='Anime'&&!code&&!m.tv174&&!m.imdb22&&Number.isSafeInteger(+m.mal174)&&+m.mal174>0){
+  const calendar=broadcast9910(m)
+  if(calendar)return calendar9910(m,calendar)
+  const rows=seasonStats174(m).rows,fields=fields550(m)
+  // Uma temporada conhecida, com a estreia já conferida. Validar a série por ID
+  // e ler seus episódios sem repetir a busca geral de títulos e créditos.
+  if(rows.length===1&&rows[0].id===1&&rows[0].known>0&&fields.length&&fields.every(f=>f.s===1&&f.e>0)){
+   const mal=+m.mal174,info=await get('https://api.jikan.moe/v4/anime/'+mal)
+   if(!active())return
+   const hit=info?.data
+   if(!hit||info.error||info.errors||!Number.isSafeInteger(hit.mal_id))throw sourceError999(new SyntaxError('Identificação de anime inválida'),'Jikan')
+   const names=[hit.title_english,hit.title_japanese,...(Array.isArray(hit.titles)?hit.titles.map(x=>x?.title):[])].filter(Boolean)
+   if(hit.mal_id!==mal||hit.type==='Movie'||!avTitle22(m,{title:hit.title,names33:names})||
+      hit.episodes!=null&&rows[0].t&&hit.episodes!==rows[0].t||
+      hit.year&&m.release&&String(m.release).slice(0,4)!==String(hit.year))return
+   return jikanEpisodes9910(m,mal,rows[0].known,{url:'https://myanimelist.net/anime/'+mal},get,active)
+  }
+ }
  const title=t=>avTitle22(m,{title:t})
  const credit=a=>authorsOf(m.creator).length&&a&&avCredits22(m.creator,[a].flat().join('; '),true)
  if(code)return printDates552(m,code,get)
@@ -1769,16 +1922,7 @@ async function releaseLookup998(m,active,strictSteam){
    const rows=seasonStats174(m).rows
    if(+m.mal174===mal&&rows.length===1&&rows[0].id===1&&rows[0].known&&fields550(m).some(x=>x.s)){
     remote.seasonReleases320={1:h.release}
-    remote.episodeReleases={1:{}}
-    remote.episodeNames={1:{}}
-    const {jikan,checkNames}=episodeValues174(m)
-    for(let page=1;page<=Math.min(10,Math.ceil(rows[0].known/100));page++){
-     if(page>1)await new Promise(r=>setTimeout(r,550))
-     const result=await get('https://api.jikan.moe/v4/anime/'+mal+'/episodes?page='+page)
-     for(const ep of result.data||[])jikan(ep,remote.episodeNames[1],remote.episodeReleases[1])
-     if(!result.pagination?.has_next_page)break
-    }
-    checkNames(1,remote.episodeNames[1],remote.episodeReleases[1])
+    return jikanEpisodes9910(m,mal,rows[0].known,remote,get,active)
    }
    return remote
   }

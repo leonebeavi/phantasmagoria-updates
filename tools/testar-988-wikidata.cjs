@@ -68,7 +68,7 @@ async function test(){
  assert.equal((await get(film)).fields.durationMinutes,104)
  for(const bad of [[claim({...minutes,unit:'1'})],[{...claim(minutes),qualifiers:{P1:[]}}],[claim({...minutes,lowerBound:'+100'})]]){
   seed({...movie(),P2047:bad,P364:[item('Q5287'),item('Q1860')]})
-  assert.deepEqual((await get(film)).fields,{})
+  assert.deepEqual((await get(film)).fields,{originalLanguage:'ja,en'})
  }
  seed(movie())
  assert.deepEqual((await get({...film,durationUnknown:true,languageAmbiguous222:true})).fields,{})

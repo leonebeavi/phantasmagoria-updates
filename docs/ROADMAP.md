@@ -1,5 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
+## Idiomas e Episódios · 9.9.10
+
+- O Diagnóstico verifica lacunas de idioma original e de edição separadamente. Os resultados exigem identificação segura e preservam os idiomas já cadastrados.
+- Animes de temporada única com código confirmado podem consultar episódios diretamente. O catálogo local cobre duas grades japonesas históricas, incluindo numeração de TV diferente da edição completa.
+
 ## Consultas em Segundo Plano · 9.9.9
 
 - O Diagnóstico aberto mantém as verificações ao trocar de janela ou minimizar o Obsidian. Fechar a janela do Diagnóstico preserva os resultados concluídos.

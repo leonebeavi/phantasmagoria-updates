@@ -9,6 +9,13 @@ const stub=String.raw`
 // O ciclo é acionado manualmente neste teste, sem temporizador nem dependência de rede.
 startDiagnostic995=()=>{}
 const store987=new Map(),hits987=[]
+// O impresso de teste já tem idioma de edição e precisa consultar o original.
+request552=async ({url})=>{
+ const q=new URL(url)
+ if(q.hostname!=='query.wikidata.org'||!q.searchParams.get('query')?.includes('wdt:P212'))throw Error('Consulta não prevista')
+ hits987.push('ISBN · idioma original')
+ return {json:{results:{bindings:[]}}}
+}
 fixtureApp.loadLocalStorage=k=>store987.get(k)
 fixtureApp.saveLocalStorage=(k,v)=>store987.set(k,v)
 add('tv987','work','Série Exemplo',{format:'Série',language:'pt',tv174:2345,seasons:{1:2},episodeReleaseLocks320:{1:{2:true}}})
@@ -143,9 +150,11 @@ async function duplicates(p){
   assert.equal(await p.evaluate(()=>fixture.state().q.enabled),true)
   await p.evaluate(()=>fixture.tick())
   await p.evaluate(()=>fixture.tick())
+  await p.evaluate(()=>fixture.tick())
   const s=await p.evaluate(()=>fixture.state())
   assert.equal(s.q.enabled,true)
-  assert.deepEqual(s.hits.sort(),['Q123456 claims','https://api.tvmaze.com/shows/2345','https://api.tvmaze.com/shows/2345/episodes','https://api.tvmaze.com/shows/2345/seasons'])
+  assert(Object.values(s.q.jobs).some(j=>j.kind==='metadata'&&j.state==='checked'))
+  assert.deepEqual(s.hits.sort(),['ISBN · idioma original','Q123456 claims','https://api.tvmaze.com/shows/2345','https://api.tvmaze.com/shows/2345/episodes','https://api.tvmaze.com/shows/2345/seasons'])
   assert(s.untouched)
   assert.equal(s.tv.evidence987.fields['release/0/0'],'identified')
   assert.equal(s.tv.evidence987.fields['release/1/0'],'identified')

@@ -1,6 +1,6 @@
 # Fontes de pesquisa do Phantasmagoria
 
-**Onda 3 · 9.8.4 · 30/12/2026** · [Roadmap](../ROADMAP.md) · [Impressos](impressos.md) · [Outras mídias e autoria](complementares.md)
+**Onda 3 · 9.8.5 · 30/12/2026** · [Roadmap](../ROADMAP.md) · [Impressos](impressos.md) · [Outras mídias e autoria](complementares.md)
 
 **Recomendação atual · manter o custo adicional em R$ 0.** Antes de comprar dados, precisamos saber quantas lacunas uma fonte resolve na edição certa, sem trocar a versão, a pessoa ou a data de lançamento. Nenhuma assinatura foi contratada. A versão 9.8.3 não envia consultas de metadados ao Apify.
 
@@ -17,6 +17,8 @@
 Os dados de uma obra e a oferta de uma loja têm finalidades diferentes. Este conjunto de fontes nunca cria uma oferta, muda o preço, escolhe um vendedor ou substitui a Curadoria.
 
 ## Como usar o acesso opcional
+
+Siga o [passo a passo para configurar o TMDB e o IGDB](CONFIGURAR.md) no computador.
 
 1. Abra a ficha e toque em **Completar Dados**. As buscas habituais continuam disponíveis se você ignorar o botão adicional.
 2. Toque em **TMDB** em Filme, Série ou Minissérie, ou **IGDB** em Jogo. O botão ao lado da lupa abre a janela da fonte. Revise o título no campo de busca. Ele é o texto enviado ao serviço escolhido.

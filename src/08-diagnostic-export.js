@@ -1279,24 +1279,83 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  },true)
  choose.onchange=()=>save.disabled=!choose.value;choose.onchange();dlg.open()
  },true)
+ let restore985,restoring985=false
+ const ensure985=idx=>{
+  if(!row.isConnected||busy||core.sync800?.busy)throw Error('Aguarde a operação atual terminar.')
+  checkIndex831(v,idx)
+  validate()
+  if(idx.refs.has(path)){
+   const sources=Array.from(idx.sources985)
+   throw Error('Referência em '+(sources[0]||'outra nota')+(sources.length>1?' (+'+(sources.length-1)+')':''))
+  }
+ }
+ const stopped985=(error,operation)=>{
+  const reason=error.message||'Confira o arquivo.'
+  if(row.isConnected){
+   stamp.setText(operation+' cancelada.')
+   title.setText(label984+' · Revisar')
+   detail.setText(img.path.split('/').pop()+' · '+reason)
+  }
+  new Notice(reason)
+ }
+ const restoreOne985=item=>{
+  restore985=button(actions,'Restaurar Original',async()=>{
+   if(busy||restoring985||trash.disabled)return
+   restoring985=true
+   try{
+    if(!await ask(core.app,'Restaurar a imagem original?',path+'\nApenas esta imagem voltará à versão anterior à otimização. Ela continuará no vault.'))return
+    if(!row.isConnected||busy)return
+    validate()
+    const left=await recover830(core,[item],true,()=>{},async file=>{
+     if(file!==img)throw Error('A imagem mudou. Atualize o Diagnóstico.')
+     const idx=await index831(core,{},img)
+     ensure985(idx)
+    })
+    if(left)throw Error('A cópia mudou. Confira em Otimizar Armazenamento.')
+    if(row.isConnected){
+     const view=captureView981({batch22:'Imagem original restaurada.'})
+     box.close()
+     await inspectVault(core,pickFocus,editProfile21,view)
+    }
+   }catch(e){stopped985(e,'Restauração')}
+   finally{restoring985=false}
+  })
+ }
  const trash=button(actions,'',async()=>{
- if(trash.disabled||busy)return
+ if(trash.disabled||busy||restoring985)return
  trash.disabled=true
  try{
   if(!await ask(core.app,'Mover '+label984.toLowerCase()+' para a lixeira?',path))return
   if(!row.isConnected||busy)return
+  restore985?.remove();restore985=null
   await lock830(core,async()=>{
    validate()
    const idx=await index831(core,{},img)
-   const blocked=await protected830(core),saved=await saved830(core)
-   if(idx.refs.has(path)||blocked.has(path)||saved.some(x=>x.key===pathKey830(path)))throw Error('Imagem vinculada ou protegida. Atualize o Diagnóstico.')
-   if(!row.isConnected||busy||core.sync800?.busy)throw Error('Aguarde a operação atual terminar.')
-   checkIndex831(v,idx)
-   validate()
+   ensure985(idx)
+   const reasons=new Map(),blocked=await protected830(core,reasons)
+   if(blocked.has(path)){
+    const item=reasons.get(path)
+    if(item==='lote')throw Error('Protegido pelo lote de importação.')
+    // O desfazer já reconhece a ausência como estado inicial apenas para um
+    // arquivo novo. Confira os bytes e preserve o lote sem modificar seu registro.
+    let created=false
+    if(item?.before===null&&!item.binaryDelete2108&&item.sum){
+     try{created=await txState260(v,item)==='after'}catch{}
+    }
+    if(!created)throw Error('Protegido pelo Registro Rápido.')
+   }
+   const key=pathKey830(path),copies=(await saved830(core)).filter(item=>item.key===key)
+   if(copies.length){
+    const single=copies.length===1&&!blocked.has(path)&&mediaPath830(path)&&!await v.adapter.exists(copies[0].file+'.json')
+    ensure985(idx)
+    if(single)restoreOne985(copies[0])
+    throw Error(single?'Cópia de otimização disponível.':'Cópia de otimização · confira em Otimizar Armazenamento.')
+   }
+   ensure985(idx)
    await core.app.fileManager.trashFile(img)
   })
   done(portraitOrphan?'Retrato movido para a lixeira.':'Capa movida para a lixeira.')
- }catch(e){new Notice(e.message)}
+ }catch(e){stopped985(e,'Exclusão')}
  finally{trash.disabled=false}
  })
  trash.style.setProperty('--tone618','#ea8985')

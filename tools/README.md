@@ -26,13 +26,13 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
-## Regressões da 9.8.4
+## Regressões da 9.8.4 e 9.8.5
 
 As verificações usam apenas fichas, imagens e gerenciadores simulados. Execute na raiz.
 
 | Comando | Cobertura |
 | --- | --- |
-| `node tools/testar-984-lixeira.cjs core/main.js core/phantasmagoria.css` | Abrir, cancelar e mover capas e retratos JPG ou SVG. Proteger referências novas, backups e arquivos alterados. Identificar nascimento pendente com retrato presente. |
+| `node tools/testar-984-lixeira.cjs core/main.js core/phantasmagoria.css` | Abrir, cancelar e mover capas e retratos JPG ou SVG. Proteger referências novas, backups e arquivos alterados. Identificar nascimento pendente com retrato presente. Na 9.8.5, distinguir extensões e nomes parecidos, indicar a origem do bloqueio e restaurar uma única cópia sem apagar a imagem. |
 | `node tools/testar-onda2-autoria.cjs core/main.js` | Retrato por caminho, link, incorporação ou nome curto inequívoco. Ausência de arquivo e nomes repetidos. |
 | `node tools/testar-onda2-interface.cjs core/main.js core/phantasmagoria.css` | Diagnóstico sem atalhos repetidos ou seções recolhíveis, com filtro, seleção, rolagem e foco preservados. |
 | `node tools/testar-831-sistema.cjs core/main.js core/phantasmagoria.css` | Recuperação de vínculos somente em Backup e Recuperação, com controles iniciais e largura verificados. |

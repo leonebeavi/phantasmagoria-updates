@@ -1,14 +1,23 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.4 · 30/12/2026**
+**Ciclo 9.8.5 · 30/12/2026**
 
 **Próxima etapa** · Validar no iPad as Ondas 2 e 3. Medir ganho e precisão com as fontes gratuitas disponíveis antes de propor novas assinaturas ou consultas em lote. A próxima frente de desenvolvimento prevista é a fila da Onda 4.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
+## Diagnóstico e acesso às fontes · 9.8.5
+
+[Base 9.8.4](https://github.com/leonebeavi/phantasmagoria-updates/commit/78ff59a4c18c49f901e0bf7ebf083279d7e07087) · [Configurar TMDB e IGDB](fontes/CONFIGURAR.md)
+
+- [x] Diferenciar, na linha da imagem, uma referência em outro arquivo, uma proteção do lote e uma cópia da otimização. Evitar confundir nomes parecidos ou extensões diferentes na conferência individual.
+- [x] Testar a restauração isolada de um original sem excluir a imagem. Para arquivos novos do Registro Rápido, permitir a lixeira somente após conferir conteúdo, ausência de vínculo e compatibilidade com o desfazer.
+- [x] Documentar cadastro e geração do token de aplicativo da Twitch fora do vault. Credenciais reais não fazem parte dos testes.
+- [ ] Conferir no aparelho os dois retratos que tiveram a exclusão bloqueada. Validar cada API com uma consulta real antes da Onda 4.
+
 ## Correção de interface · 9.8.4
 
-[Base 9.8.3](https://github.com/leonebeavi/phantasmagoria-updates/commit/18b9a3c141ee27014cb8fffe391f0e03f4dfb46c) · [Verificações](../tools/README.md#regressões-da-984)
+[Base 9.8.3](https://github.com/leonebeavi/phantasmagoria-updates/commit/18b9a3c141ee27014cb8fffe391f0e03f4dfb46c) · [Verificações](../tools/README.md#regressões-da-984-e-985)
 
 - [x] Oferecer lixeira individual também para retratos sem vínculo, inclusive SVG, com confirmação e verificação dos vínculos no momento da ação.
 - [x] Distinguir nascimento e retrato nas pendências de autoria. Reconhecer caminho e link interno para a mesma imagem.

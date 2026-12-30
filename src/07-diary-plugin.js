@@ -4748,6 +4748,14 @@ const web831=p=>p.replace(/\.[^.]+$/,'.webp')
 const quarantine831='Anexos/Quarentena/'
 const text831=f=>/\.(md|base|canvas|txt|html|css|csv|json)$/i.test(f.path)
 function decoded831(s){try{return decodeURIComponent(s.replace(/%(?![\da-f]{2})/ig,'%25'))}catch{return s}}
+// Um nome contido em outro nome não é uma referência ao arquivo curto.
+function mentionsImage985(text,name){
+ for(let at=text.indexOf(name);at>=0;at=text.indexOf(name,at+1)){
+  const before=text[at-1]||'',after=text[at+name.length]||''
+  if(!/[\p{L}\p{N}\p{M}._-]/u.test(before)&&!/[\p{L}\p{N}\p{M}_-]/u.test(after))return true
+ }
+ return false
+}
 async function index831(d,job={},target984=null){
  // A lixeira do Diagnóstico confere uma imagem por vez, inclusive SVG, sem
  // incluir novos formatos entre os alvos de conversão do armazenamento.
@@ -4759,12 +4767,15 @@ async function index831(d,job={},target984=null){
   const p=f.path
   put(paths,norm831(p),p);put(stems,norm831(name831(p)),p)
  }
+ const sources985=new Set()
  const seen=(p,source)=>{
   refs.add(p)
+  if(target984&&source)sources985.add(source)
   if(!notes.get(p)?.some(n=>n.path===source))unsafe.add(p)
  }
  const affected=(link,source)=>{
   const s=clean831(decoded831(link)),key=s.replace(/\.(png|webp|jpe?g|svg|gif|avif)$/i,'').split('/').pop()
+  if(target984&&/\.(png|webp|jpe?g|svg|gif|avif)$/i.test(s)&&s.split('/').pop()!==names[0][0])return
   for(const path of paths.get(s)||stems.get(key)||[]){seen(path,source);unsafe.add(path)}
  }
  const stamps=new Map(docs.map(f=>[f.path,stampFile821(f)]))
@@ -4784,6 +4795,7 @@ async function index831(d,job={},target984=null){
       const file=paths.get(p)?.[0]
       if(file){
        refs.add(file)
+       if(target984)sources985.add(path)
        if(logo)logos.add(file)
        if(paths.get(p).length===1&&value.includes(file)&&header230(s)[0].includes(value)&&s.split(file).length===2){
         put(notes,file,{path,field,value})
@@ -4796,7 +4808,7 @@ async function index831(d,job={},target984=null){
    for(const link of rest.matchAll(/!?\[\[([^\]\n|]+)|\]\(([^)\n]+)\)/g))affected(link[1]||link[2],path)
    const text=norm831(decoded831(rest)).replaceAll('\\/','/')
    if(/\.(png|webp|jpe?g|svg|gif|avif)\b/.test(text))for(const [name,p] of names){
-    if(text.includes(name)){refs.add(p);unsafe.add(p)}
+    if(target984?mentionsImage985(text,name):text.includes(name)){seen(p,path);unsafe.add(p)}
    }
   }))
  }
@@ -4809,7 +4821,7 @@ async function index831(d,job={},target984=null){
  for(const f of files)if(!notes.has(f.path)||stems.get(norm831(name831(f.path))).length!==1||web831(f.path)!==f.path&&v.getAbstractFileByPath(web831(f.path)))unsafe.add(f.path)
  for(const group of notes.values())group.sort((a,b)=>a.path.localeCompare(b.path))
  for(const f of docs)if(stamps.get(f.path)!==stampFile821(f))throw Error('As notas mudaram. Analise novamente.')
- return {refs,notes,unsafe,logos,empty,stamps}
+ return {refs,notes,unsafe,logos,empty,stamps,sources985}
 }
 function checkIndex831(v,idx){
  const docs=v.getFiles().filter(text831)
@@ -5110,12 +5122,19 @@ async function auto830(v,blob,portrait,flex=true,logo=false){
  }catch{}
  return blob
 }
-async function protected830(d){
+async function protected830(d,why985){
  const {ad,undo,pending}=txFiles260(d)
  if(await ad.exists(pending))throw Error('Conclua a recuperação do Registro Rápido primeiro.')
- const protectedPaths=new Set(await ad.exists(undo)?txRead260(await ad.read(undo)).map(x=>x.path):[])
+ const protectedPaths=new Set()
+ if(await ad.exists(undo))for(const item of txRead260(await ad.read(undo))){
+  protectedPaths.add(item.path)
+  why985?.set(item.path,item)
+ }
  const old=log150(d)
- if(await ad.exists(old))for(const entry of JSON.parse(await ad.read(old))?.files||[])protectedPaths.add(entry.path)
+ if(await ad.exists(old))for(const entry of JSON.parse(await ad.read(old))?.files||[]){
+  protectedPaths.add(entry.path)
+  why985?.set(entry.path,'lote')
+ }
  return protectedPaths
 }
 async function saved830(d){
@@ -5215,7 +5234,7 @@ async function change830(d,rows,job,report){
   }
  })
 }
-async function recover830(d,items,restore,report){
+async function recover830(d,items,restore,report,check985){
  return lock830(d,async()=>{
   const v=d.app.vault,ad=v.adapter,files=new Map(list830(v).map(f=>[pathKey830(f.path),f]))
   const blocked=await protected830(d),valid=new Set((await saved830(d)).map(r=>r.file))
@@ -5224,6 +5243,7 @@ async function recover830(d,items,restore,report){
    report(++n,items.length)
    const {file,key,before,after}=item,f=files.get(key)
    if(valid.has(file)&&await ad.exists(file+'.json')){
+    if(check985)throw Error('A conversão precisa ser conferida em Otimizar Armazenamento.')
     idx??=await index831(d)
     if(!await reverse831(d,item,restore,idx,blocked))left++
     continue
@@ -5233,6 +5253,7 @@ async function recover830(d,items,restore,report){
    if(!mediaPath830(f.path)||pathKey830(f.path)!==key||await sum830(raw)!==before||![before,after].includes(now)){left++;continue}
    if(restore&&now===after){
     if(pathKey830(f.path)!==key||await sum830(await v.readBinary(f))!==after){left++;continue}
+    if(check985)await check985(f)
     await v.modifyBinary(f,raw)
    }
    if(await sum830(await v.readBinary(f))!==(restore?before:now)){left++;continue}

@@ -5,6 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require('playwright')
 const setup=fs.readFileSync(path.join(__dirname,'testar-822-diagnostico.cjs'),'utf8')
 const {program,icons,css}=Function('require','__dirname',setup.slice(0,setup.indexOf(';(async()=>'))+'\nreturn {program,icons,css}')(require,__dirname)
+const source=program.replace('Object.assign(window.fixture,{inspect:', 'Object.assign(window.fixture,{hash141,sum830,temp830,pathKey830,txFiles260,log150,inspect:')
 
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
@@ -13,25 +14,54 @@ const {program,icons,css}=Function('require','__dirname',setup.slice(0,setup.ind
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(3500)
-  await p.setContent('<meta name="viewport" content="width=device-width,initial-scale=1">')
+  // Origem segura inteiramente interceptada, para verificar os bytes da cópia via Web Crypto.
+  await p.route('**/*',r=>r.request().isNavigationRequest()
+   ?r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1">'})
+   :r.abort())
+  await p.goto('https://vault.test/')
   if(css)await p.addStyleTag({content:css})
-  await p.evaluate(({program,icons})=>new Function('icons','touch',program)(icons,true),{program,icons})
+  await p.evaluate(({source,icons})=>new Function('icons','touch',source)(icons,true),{source,icons})
   await p.evaluate(async()=>{
    const {d,docs}=fixture,{vault,metadataCache}=d.app
+   const {hash141,sum830,temp830,pathKey830,txFiles260,log150}=fixture
    const images=fixture.images=new Map(),moved=fixture.moved=[]
    for(const id of ['Retratos/icone.svg','Retratos/foto.jpg','Retratos/alterado.jpg','Retratos/associado.svg','Retratos/corpo.svg',
-      'Retratos/citado.jpg','Retratos/autor.jpg','Retratos/reserva.svg','Capas/livre.jpg','Capas/usada.jpg','Capas/temporada.jpg']){
+      'Retratos/citado.jpg','Retratos/autor.jpg','Retratos/reserva.svg','Retratos/lote.jpg','Retratos/novo.jpg','Retratos/otimizado.jpg',
+      'Capas/livre.jpg','Capas/usada.jpg','Capas/temporada.jpg']){
     const name=id.split('/')[1],path='Anexos/'+id
     images.set(path,{path,name,extension:name.split('.')[1],basename:name.split('.')[0],stat:{size:64,mtime:1,ctime:1}})
    }
    const find=vault.getAbstractFileByPath.bind(vault),files=vault.getFiles.bind(vault)
    const read=vault.read.bind(vault)
+   const original=new Uint8Array([255,216,255,224,1,255,217]).buffer
+   const reduced=new Uint8Array([255,216,255,224,255,217]).buffer
+   const optimized='Anexos/Retratos/otimizado.jpg',dir=temp830(d)
+   const saved=[pathKey830(optimized),await sum830(original),await sum830(reduced)].join('-')
+   const snapshot=dir+'/'+saved+'.bin'
+   const items=[{path:'Anexos/Retratos/lote.jpg',before:null,sum:hash141(new Uint8Array(original))},
+    {path:'Anexos/Retratos/novo.jpg',before:null,sum:hash141(new Uint8Array(reduced))}]
+   const store=new Map([[log150(d),JSON.stringify({files:[{path:'Anexos/Retratos/reserva.svg'}]})],
+    [txFiles260(d).undo,JSON.stringify({v:1,items,sum:hash141(JSON.stringify(items))})]])
+   fixture.restored=[]
+   fixture.removed=[]
+   fixture.snapshot=snapshot
+   let current=reduced
    fixture.checks=0
    vault.adapter={...vault.adapter,
-    exists:async p=>{fixture.checks++;return p.endsWith('/phantasmagoria-lote.json')},
-    read:async()=>JSON.stringify({files:[{path:'Anexos/Retratos/reserva.svg'}]})
+    exists:async p=>{fixture.checks++;return store.has(p)||p===dir||images.has(p)||p===snapshot&&!fixture.removed.length},
+    read:async p=>store.get(p),
+    list:async p=>({files:p===dir&&!fixture.removed.length?[snapshot]:[],folders:[]}),
+    readBinary:async p=>{if(p!==snapshot)throw Error('Cópia inesperada');return original},
+    remove:async p=>fixture.removed.push(p)
    }
-   vault.read=async f=>await read(f)+(f.path==='Obras/book4.md'?fixture.link||'':'')
+   vault.readBinary=async f=>f.path===optimized?current:reduced
+   vault.modifyBinary=async(f,bytes)=>{
+    if(f.path!==optimized||await sum830(bytes)!==await sum830(original))throw Error('Restauração inválida')
+    fixture.restored.push(f.path)
+    current=bytes
+   }
+   const other='\n![Foto](Anexos/Retratos/outra-foto.jpg)\n![[Anexos/Retratos/foto.png]]\n'
+   vault.read=async f=>await read(f)+(f.path==='Obras/book4.md'?other+(fixture.link||''):'')
    vault.getAbstractFileByPath=path=>images.get(path)||find(path)
    vault.getFiles=()=>[...files(),...images.values()]
    vault.getResourcePath=img=>'about:blank#'+img.name
@@ -71,7 +101,7 @@ const {program,icons,css}=Function('require','__dirname',setup.slice(0,setup.ind
    await p.waitForFunction(()=>fixture.opened.length===1&&!document.querySelector('.diag-alert .p9-trash:disabled'))
   }
   for(const id of ['Retratos/autor.jpg','Capas/usada.jpg','Capas/temporada.jpg'])assert.equal(await row(id).count(),0,id+' · protegido')
-  for(const id of ['Retratos/icone.svg','Retratos/foto.jpg','Capas/livre.jpg']){
+  for(const id of ['Retratos/icone.svg','Retratos/foto.jpg','Capas/livre.jpg','Retratos/novo.jpg']){
    const cover=id.startsWith('Capas/')
    const preview=row(id).getByRole('button',{name:cover?'Ver Capa':'Ver Retrato',exact:true})
    await preview.tap()
@@ -86,7 +116,10 @@ const {program,icons,css}=Function('require','__dirname',setup.slice(0,setup.ind
    assert.equal(await row(id).count(),0)
   }
   assert(await p.evaluate(()=>fixture.checks>0))
-  for(const id of ['Retratos/alterado.jpg','Retratos/associado.svg','Retratos/citado.jpg','Retratos/corpo.svg','Retratos/reserva.svg']){
+  const reason={'Retratos/corpo.svg':'Obras/book4.md','Retratos/reserva.svg':'Protegido pelo lote',
+   'Retratos/lote.jpg':'Protegido pelo Registro Rápido','Retratos/otimizado.jpg':'Cópia de otimização'}
+  for(const id of ['Retratos/alterado.jpg','Retratos/associado.svg','Retratos/citado.jpg',...Object.keys(reason)]){
+   const alert=await row(id).elementHandle()
    const modal=await ask(id)
    await p.evaluate(id=>{
     const file='Anexos/'+id
@@ -96,13 +129,27 @@ const {program,icons,css}=Function('require','__dirname',setup.slice(0,setup.ind
     if(id.includes('corpo'))fixture.link='\n![Logotipo]('+file+')\n'
    },id)
    await finish(modal,true)
-   const notice=await p.evaluate(()=>fixture.notifications.at(-1))
-   assert.match(notice,id.includes('corpo')||id.includes('reserva')?/vinculada ou protegida/i:/mudou ou já está vinculada/i)
+   if(reason[id])assert((await alert.textContent()).includes(reason[id]),id+' · '+reason[id])
+   if(id.includes('alterado'))assert.match(await p.evaluate(()=>fixture.notifications.at(-1)),/mudou|alterad/i)
    assert.deepEqual(await moves(),expected,id+' · mudou durante a confirmação')
    assert(await p.evaluate(id=>fixture.images.has('Anexos/'+id),id))
   }
+  assert.deepEqual(await p.evaluate(()=>fixture.removed),[])
+  const restore=diag.getByRole('button',{name:'Restaurar Original',exact:true})
+  await restore.tap()
+  await finish(p.locator('.modal').last(),false)
+  assert.deepEqual(await p.evaluate(()=>fixture.restored),[])
+  await restore.tap()
+  await finish(p.locator('.modal').last(),true)
+  await p.waitForFunction(()=>fixture.removed.length===1)
+  await diag.getByText('Imagem original restaurada.',{exact:true}).waitFor()
+  assert(await row('Retratos/otimizado.jpg').getByRole('button',{name:'Ver Retrato',exact:true}).isVisible())
+  assert.equal(await restore.count(),0)
+  assert.deepEqual(await p.evaluate(()=>fixture.restored),['Anexos/Retratos/otimizado.jpg'])
+  assert(await p.evaluate(()=>fixture.removed[0]===fixture.snapshot&&fixture.images.has('Anexos/Retratos/otimizado.jpg')))
+  assert.deepEqual(await moves(),expected)
   assert.deepEqual(errors,[])
   assert(await p.evaluate(()=>['Autores/a.md','Autores/b.md','Obras/book1.md','Obras/book2.md'].every(name=>fixture.docs.has(name))))
-  console.log('9.8.4 · Retratos SVG/JPG e capas · prévia, cancelamento, lixeira individual e proteção de vínculos OK')
+  console.log('9.8.5 · Lixeira, origens dos vínculos, arquivos protegidos e restauração individual OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

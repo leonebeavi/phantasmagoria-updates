@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.4** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.5** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -8,6 +8,7 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.4** m
 | Consultar o acervo | [Consulta remota](GITHUB-SYNC.md#consulta-remota) |
 | Cadastrar ou corrigir fichas | [Primeiro, GitHub Sync](IMPORTAR.md#primeiro-github-sync) |
 | Completar capas, retratos e logotipos | [Imagens locais](IMPORTAR.md#imagens-locais) |
+| Configurar acesso ao TMDB e IGDB | [Passo a passo no Windows](docs/fontes/CONFIGURAR.md) |
 | Conhecer as fontes de pesquisa e comparar custos | [Guia de fontes](docs/fontes/README.md) |
 | Ver o andamento da Curadoria e da Raridade | [Consulta de situação](CURADORIA.md#consulta-de-situação) |
 | Instalar uma atualização ou recuperar o painel | [Atualizar](#atualizar) · [Recuperar](#recuperar) |
@@ -16,6 +17,17 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.4** m
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Exclusão de imagens · 9.8.5
+
+A lista inicial de imagens sem vínculo usa uma conferência rápida. Antes de mover para a lixeira, o painel verifica outros documentos do vault e os arquivos de recuperação. Em caso de bloqueio, a própria linha mostra o motivo.
+
+| Indicação | Como proceder |
+| --- | --- |
+| Referência em uma nota ou arquivo | Confira o vínculo no arquivo indicado. Se quiser manter a referência, preserve a imagem. |
+| Cópia de otimização disponível | **Restaurar Original** recupera apenas aquela imagem e encerra a cópia temporária após conferir a restauração. A imagem continua no vault. Se ainda quiser excluí-la, use a lixeira outra vez. |
+| Protegido pelo Registro Rápido ou pelo lote | Preserve a recuperação da importação. Não remova os registros de controle para liberar uma imagem. |
+| A imagem mudou | Use **Reverificar** para obter a versão atual antes de decidir. |
 
 ## Diagnóstico · 9.8.4
 

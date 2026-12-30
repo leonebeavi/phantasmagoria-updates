@@ -89,7 +89,7 @@ jobs:
             node tools/curadoria-auto.cjs discover-asins --limit "${{ steps.params.outputs.budget }}" --summary-file "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          ARGS=("run" "--mode" "${{ steps.params.outputs.mode }}" "--budget" "${{ steps.params.outputs.budget }}" "--skip-publishers" "--summary-file" "$GITHUB_STEP_SUMMARY")
+          ARGS=("run" "--mode" "${{ steps.params.outputs.mode }}" "--budget" "${{ steps.params.outputs.budget }}" "--summary-file" "$GITHUB_STEP_SUMMARY")
           if [ "${{ steps.params.outputs.dry_run }}" = "true" ]; then
             ARGS+=("--dry-run")
           fi

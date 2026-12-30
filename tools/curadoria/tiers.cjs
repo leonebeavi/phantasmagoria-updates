@@ -259,11 +259,9 @@ function selectBatches(plan, options = {}) {
   const mode = options.mode || 'daily'
   const force = Boolean(options.force)
   const amazonBudget = Number.isFinite(options.amazonBudget) ? options.amazonBudget : 40
-  const publisherBudget = Number.isFinite(options.publisherBudget) ? options.publisherBudget : 60
 
   const steam = []
   const amazon = []
-  const publishers = []
   const needsSecondary = [] // sem ASIN/Steam ou esgotados/raros para revisão/fontes secundárias
 
   for (const g of plan.groups) {
@@ -285,16 +283,9 @@ function selectBatches(plan, options = {}) {
     } else if (g.inDaily || g.activeRare) {
       needsSecondary.push({ commerceKey: g.commerceKey, media: g.media, tier: g.tier, reason: 'missing_asin' })
     }
-
-    // Sinais editoriais gratuitos (VTEX) para itens com ISBN em modo rarity ou quando há suspeita/raridade
-    if (g.isbn && publishers.length < publisherBudget) {
-      if (force || mode === 'rarity' || g.activeRare || g.lastStatus === 'unavailable') {
-        publishers.push(g)
-      }
-    }
   }
 
-  return { steam, amazon, publishers, needsSecondary }
+  return { steam, amazon, needsSecondary }
 }
 
 function tierSummary(plan) {

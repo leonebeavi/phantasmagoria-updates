@@ -26,6 +26,10 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Coleta de ofertas
+
+O coletor VTEX foi removido. A publicação aceita as observações históricas. Para conferir as quatro modalidades de execução, o seletor de lojas e a preservação do histórico sem rede, use `node tools/testar-aposentadoria-vtex.cjs`. O cenário está no grupo `curadoria`.
+
 ## Cobertura e compatibilidade · 9.8.11
 
 As amostras usam fontes públicas congeladas. As medições e os testes abaixo dispensam o acervo e credenciais. A linha de base de 9.8.10 continua válida. As conferências com equipamento físico estão no [roteiro de validação](../docs/VALIDACAO-9811.md).

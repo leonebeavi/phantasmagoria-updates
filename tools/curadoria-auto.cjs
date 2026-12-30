@@ -14,23 +14,19 @@ const { buildAdaptivePlan, selectBatches, tierSummary } = require('./curadoria/t
 const { loadOrBootstrapState, recordObservation, recordFailure } = require('./curadoria/history.cjs')
 const { fetchSteamBatch } = require('./curadoria/collectors/steam.cjs')
 const { fetchAmazonApifyPool, resolveApifyAccounts } = require('./curadoria/collectors/amazon-apify.cjs')
-const { fetchPublisherSignals } = require('./curadoria/collectors/publishers.cjs')
 const { discoverMissingAsins } = require('./curadoria/collectors/amazon-search-apify.cjs')
 const { buildPublications } = require('./curadoria/publish.cjs')
 
 function parseArgs(argv) {
   const cmd = argv[0] || 'status'
-  const opts = { dir: '.', mode: 'daily', budget: 125, pubBudget: 0, limit: 25, dryRun: false, force: false, skipPublishers: true, summaryFile: null }
+  const opts = { dir: '.', mode: 'daily', budget: 125, limit: 25, dryRun: false, force: false, summaryFile: null }
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dry-run') opts.dryRun = true
     else if (a === '--force') opts.force = true
-    else if (a === '--skip-publishers') opts.skipPublishers = true
-    else if (a === '--with-publishers') opts.skipPublishers = false
     else if (a === '--dir') opts.dir = argv[++i]
     else if (a === '--mode') opts.mode = argv[++i]
     else if (a === '--budget') opts.budget = Math.max(0, Number(argv[++i] || 0))
-    else if (a === '--pub-budget') opts.pubBudget = Math.max(0, Number(argv[++i] || 0))
     else if (a === '--limit') opts.limit = Math.max(1, Number(argv[++i] || 25))
     else if (a === '--summary-file') opts.summaryFile = argv[++i]
   }
@@ -63,7 +59,6 @@ function renderMarkdownSummary(report) {
     '### Coleta desta execução',
     `- **Steam Brasil (\$0):** ${collectors.steam.requested} consultados · ${collectors.steam.available} disponíveis · ${collectors.steam.withDeadline} promoções com prazo exato`,
     `- **Amazon Brasil (Apify):** ${collectors.amazon.requested} consultados · ${collectors.amazon.succeeded} disponíveis · ${collectors.amazon.unavailable} esgotados · ${collectors.amazon.blocked} bloqueados · custo est. US\$ ${collectors.amazon.estimatedCostUsd}${collectors.amazon.skippedReason ? ` _(${collectors.amazon.skippedReason})_` : ''}${collectors.amazon.circuitTripped ? ` ⚠️ Circuit breaker: ${collectors.amazon.circuitError}` : ''}`,
-    `- **Editoras/VTEX (\$0):** ${collectors.publishers.requested} consultados · ${collectors.publishers.hits} sinais de catálogo`,
     '',
     '### Publicação',
     `- **Destaques ativos (\`daily.json\`):** ${pub.dailyHighlights}`,
@@ -110,7 +105,7 @@ async function runCli(argv) {
 
   if (cmd === 'status') {
     const tiers = tierSummary(plan)
-    const batches = selectBatches(plan, { mode: opts.mode, amazonBudget: opts.budget, publisherBudget: opts.pubBudget })
+    const batches = selectBatches(plan, { mode: opts.mode, amazonBudget: opts.budget })
     console.log(JSON.stringify({
       revision: revision.slice(0, 7),
       mode: opts.mode,
@@ -119,7 +114,6 @@ async function runCli(argv) {
       nextBatch: {
         steam: batches.steam.length,
         amazon: batches.amazon.length,
-        publishers: batches.publishers.length,
         missingAsin: batches.needsSecondary.length
       },
       apifyConfigured: Boolean(process.env.APIFY_TOKEN),
@@ -166,7 +160,6 @@ async function runCli(argv) {
   let batches = selectBatches(plan, {
     mode: opts.mode === 'audit-undecided' ? 'rarity' : opts.mode,
     amazonBudget: effectiveBudget,
-    publisherBudget: opts.skipPublishers ? 0 : opts.pubBudget,
     force: opts.force
   })
 
@@ -181,7 +174,6 @@ async function runCli(argv) {
     batches = {
       steam: [],
       amazon: targets.filter(g => g.asin).slice(0, effectiveBudget),
-      publishers: opts.skipPublishers ? [] : targets.filter(g => g.isbn),
       needsSecondary: targets.filter(g => !g.asin)
     }
   }
@@ -225,19 +217,7 @@ async function runCli(argv) {
     }
   }
 
-  // 3. Coleta Editoras/VTEX ($0 — sinais de raridade e preço de capa)
-  const freshPublishers = opts.skipPublishers
-    ? new Map()
-    : await fetchPublisherSignals(batches.publishers, { nowIso })
-  for (const [cKey, hits] of freshPublishers) {
-    const bestCover = hits.find(h => h.coverPrice)?.coverPrice
-    if (bestCover) {
-      state.items[cKey] ??= { points: [] }
-      state.items[cKey].coverPrice = bestCover
-    }
-  }
-
-  // 4. Montar e validar todas as publicações compatíveis
+  // 3. Montar e validar todas as publicações compatíveis
   const built = buildPublications({
     plan,
     revision,
@@ -249,12 +229,12 @@ async function runCli(argv) {
     prevQueueRarity,
     freshSteam,
     freshAmazon,
-    freshPublishers,
+    freshPublishers: new Map(), // Compatibilidade com a assinatura de publicação anterior.
     previousOosDaysByKey,
     nowIso
   })
 
-  // 5. Gravar apenas se não estiver em --dry-run
+  // 4. Gravar apenas se não estiver em --dry-run
   const wrote = []
   if (!opts.dryRun) {
     for (const [rel, data] of Object.entries(built.files)) {
@@ -282,8 +262,7 @@ async function runCli(argv) {
     tiers: tierSummary(afterPlan),
     collectors: {
       steam: { requested: batches.steam.length, available: steamAvail, withDeadline: steamDeadline },
-      amazon: amazonMeta,
-      publishers: { requested: batches.publishers.length, hits: freshPublishers.size }
+      amazon: amazonMeta
     },
     pub: built.summary
   }

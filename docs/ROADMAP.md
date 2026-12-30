@@ -2,7 +2,7 @@
 
 **Ciclo 9.8.11 · 30/12/2026**
 
-**Situação** · A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 avançou na compatibilidade e na documentação. A remoção do coletor VTEX segue separada do catálogo. As frentes independentes não entram nesta contagem.
+**Situação** · A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
 
 **Próximas verificações** · [Conferência no Obsidian](VALIDACAO-9811.md) para medir abertura, testar toque e teclado, conferir retratos e validar TMDB e IGDB após reabrir. O campo compartilhado de abandono continua condicionado à compatibilidade dos dispositivos. Use a [revisão de fontes](fontes/limites-consultas.md) antes de integrar outros serviços.
 
@@ -218,13 +218,13 @@ A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma fich
 
 ## Onda 5 · Limpeza e manutenção
 
-- [ ] **Remover o coletor VTEX** e opções exclusivas após testar dependências, desvincular o carregamento e garantir a preservação dos registros históricos. Entregar separadamente das mudanças do catálogo.
+- [x] **Remover o coletor VTEX** e opções exclusivas após testar dependências, desvincular o carregamento e garantir a preservação dos registros históricos. Entregar separadamente das mudanças do catálogo.
 - [x] Revisar campos, regras antigas e migrações com testes de compatibilidade e reversão. Preservar rotas anteriores de atualização.
 - [x] Consolidar documentação, testes e publicação. Manter o guia de entrada curto e os procedimentos específicos em documentos próprios.
 
 **Escopo da manutenção de 9.8.11** · Foram revistos os estados locais da fila, registros de origem e decisão, campos de edição, identificadores antigos e recibos de reversão. Os testes cobrem atualização dos formatos reconhecidos, preservação de dados, conflito, pausa e versões desconhecidas. A atualização continua pelo pacote diferencial. Os cenários de afinidade manual e do protocolo 8.1.5 agora exercitam o motor unificado e o protocolo vigente sem alterar o motor.
 
-**Dependência ainda aberta** · Em `tools/curadoria-auto.cjs`, `skipPublishers` começa ativo e `pubBudget` começa em zero. Há importação do coletor e opção de habilitação. Removê-los exigiria uma entrega no motor de Curadoria e Raridade, fora desta atualização. A rota de imagem da editora no núcleo é uma função distinta. O histórico de preços e raridade foi preservado.
+**Retirada do coletor VTEX · 30/12/2026** · O agendamento e o executor deixam de carregar o coletor. O seletor não prepara lotes de editoras. Foram retiradas as opções e a linha do relatório específicas da coleta. A publicação recebe o mesmo conjunto vazio de novas observações que já recebia no modo padrão. Preços de capa, referências históricas, regras de raridade e o carregador independente de imagens foram preservados. A comparação de 32 combinações de modo, limite e atualização forçada com a [revisão anterior](https://github.com/leonebeavi/phantasmagoria-updates/commit/9482b67dab07dcc76037b47131d62229c64ce88a) manteve os mesmos lotes de lojas e pendências.
 
 ## Frentes independentes
 

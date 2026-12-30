@@ -1,5 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
+## Afinidade de Compra · 10.0.1
+
+- Nota do perfil aplicada ao selo, aos detalhes, aos filtros e à prioridade de compra. A previsão continua disponível para avaliação do motor.
+- Testes de regressão cobrem edições, perfis, abandono, ordenação e abertura do selo por clique e toque.
+
 ## Idiomas e Episódios · 9.9.10
 
 - O Diagnóstico verifica lacunas de idioma original e de edição separadamente. Os resultados exigem identificação segura e preservam os idiomas já cadastrados.

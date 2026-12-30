@@ -2987,16 +2987,17 @@ if(tab==='Estatísticas'){
  const band=choose9(controls,'Afinidade ou Preço',recommendBands911,p.recommendBand372,v=>{p.recommendBand372=v;p.limit=this.size;redraw()},'recommendBand372');band.addClass('recommendBand372')
  themeButton30(controls)
  const taste=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(x=>x.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:today370})
- const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370)
+ const buyTaste1001=purchaseTaste1001(taste)
+ const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370,buyTaste1001)
  const cur900=curationContext900(this,scope240,editions700,Date.now(),'Recomendado'),rare904=rarityContext904(this,scope240,editions700)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!allRows.some(r=>r.x.f.path===x.f.path)){
-  const a=cultural570(x)?taste.evaluate(x.root700):null
+  const a=cultural570(x)?buyTaste1001.evaluate(x):null
   allRows.push({x,mode:'Comprar',reason:'Edição desejada',score:a?.score??null,rankScore:a?.rankScore??a?.score??-1})
  }
  {
   const existing=new Set(allRows.map(r=>r.x.f.path))
   for(const {x} of [...cur900.map.values(),...rare904.map.values()])if(!existing.has(x.f.path)){
-   const a=cultural570(x)?taste.evaluate(x.root700||x):null
+   const a=cultural570(x)?buyTaste1001.evaluate(x):null
    allRows.push({x,mode:'Comprar',reason:cur900.map.has(x.f.path)?'Curadoria':'Difícil de Encontrar',score:a?.score??null,rankScore:a?.rankScore??a?.score??-1,qualifies:!!a?.qualifies})
    existing.add(x.f.path)
   }
@@ -3035,7 +3036,7 @@ if(tab==='Estatísticas'){
   if(flagged900)curationPriceLine900(copy,flagged900)
   else copy.createEl('small',{cls:'recommendReason370',text:present(r.reason)})
   if(!flagged900)regularPriceLine957(copy,this,scope240,x)
-  if(Number.isFinite(r.score))affinitySeal963(row,this,x,taste.evaluate(x),'',r.score)
+  if(Number.isFinite(r.score))affinitySeal963(row,this,x,(r.mode==='Comprar'?buyTaste1001:taste).evaluate(x),'',r.score)
   const flag900=cur900.map.get(x.f.path)
   const rare=rare904.map.get(x.f.path)
   curationCardMark959(row,flag900,rare)
@@ -3156,10 +3157,11 @@ cal.createEl('small',{text:phase.replace(' ','\n')});
  }else button(bar(),'Adicionar Obra',()=>create('obra'));
 if(this.settings.filters630?.showEchoes253!==false)magic()
  const today325=date(),taste31=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(x=>x.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:today325})
+ const buyTaste1001=purchaseTaste1001(taste31)
  const affinity291=x=>taste31.evaluate(x).score
  const home290=homePlan290(works,groups,x=>favorite(x),today325,affinity291)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today325)&&!home290.buy.some(b=>b.x.f.path===x.f.path)){
-  home290.buy.push({x,rank:4,reason:'Edição desejada',when:'',fav:!!favorite(x),affinity:affinity291(x.root700)});home290.hasWishlist=true
+  home290.buy.push({x,rank:4,reason:'Edição desejada',when:'',fav:!!favorite(x),affinity:buyTaste1001.evaluate(x).score});home290.hasWishlist=true
  }
  const suggested290=new Map(home290.resume.map(r=>[r.x.f.path,r.reason]))
  const resumeRows291=[...new Map([...active,...home290.resume.map(r=>r.x)].map(x=>[x.f.path,x])).values()].filter(w=>w.f.path!==focus?.f.path)
@@ -3174,7 +3176,7 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
    if(!prices979.has(x.f.path))prices979.set(x.f.path,regularWorkPrice9510(this,scope240,x)?.price)
    return prices979.get(x.f.path)
  }
- const selectBuy979=(prefs,settings)=>buySelection979(base979,rare959.map,prefs,settings,home290.buy,taste31,rotation325,priceOf979)
+ const selectBuy979=(prefs,settings)=>buySelection979(base979,rare959.map,prefs,settings,home290.buy,buyTaste1001,rotation325,priceOf979)
  const {ctx:cur900,recommended:recommended31,paired:paired325,items:buyNext291}=selectBuy979(prefs291.buy,this.settings)
  for(const r of recommended31)reason291.set(r.x.f.path,r.reasonText||shortBuyReason312(r.reason))
  activityStyle252()
@@ -3247,7 +3249,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const row=scrollKey24(buy.createDiv(),'buy',x.f.path);hoverThemes30(row,x)
    homeRarity959(row,x)
    row.style.setProperty('--ink650',c)
-   if(cultural570(x))affinitySeal963(row,this,x,taste31.evaluate(x),'affinityBuy963')
+   if(cultural570(x))affinitySeal963(row,this,x,buyTaste1001.evaluate(x),'affinityBuy963')
    const go=row.createEl('button',{cls:'open650'})
    go.onclick=()=>open(x)
    cover(go.createDiv(),x)

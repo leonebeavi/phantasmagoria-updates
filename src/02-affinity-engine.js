@@ -1838,6 +1838,11 @@ function dashboard610(host,d,learning,preferences,reports,owner,manual,info,hist
 function affinityDetails400(core,x,result){
  const box=new Modal(core.app);utility618(box);box.modalEl.addClass('affinityModal401');box.titleEl.setText('Afinidade · '+(x.m.title||x.f.basename))
  const body=box.contentEl;body.addClass('ph-affinity400');affinityStyles400(body)
+ if(result.rating1001){
+  box.titleEl.setText('Nota Registrada · '+(x.m.title||x.f.basename))
+  affinityKpis401(body,[['Nota Registrada',result.score.toFixed(1),'#83bbae']])
+  box.open();return
+ }
  affinityKpis401(body,[['Nota Prevista',result.score.toFixed(1),'#b58af9'],['Confiança',result.confidence,'#83bbae']])
  affinityKpis401(body,[['Amostras Relacionadas',result.similar,'#83bbae'],['Amostras Independentes',result.samples,'#b58af9']])
 

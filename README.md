@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.0.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.0.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.0.0** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Afinidade de Compra · 10.0.1
+
+Quando o perfil já avaliou uma obra, a afinidade de compra usa essa nota no Início e em Recomendado. O selo, os filtros e a ordenação respeitam a nota mesmo sem aquisição ou após abandono. Edições vinculadas usam a nota da obra no mesmo perfil.
+
+Obras sem nota continuam com a previsão. O Diagnóstico Preditivo preserva a estimativa independente para medir o erro.
 
 ## Afinidades · 10.0.0
 

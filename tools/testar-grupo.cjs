@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..')
 const core = path.join(root, 'core')
 const fromRoot = new Set(['auditoria-sync', '930-sync'])
 const browser = new Set([
+  '1001-nota-interface',
   '995-interface', '999-falhas-interface', '9910-previa',
   '993-idiomas', '993-books', '993-anilist',
   'onda2-interface', 'onda3-interface', '984-lixeira', '987-interface', '988-metadados', '989-compacto', '9810-preencher', '9811-sugestoes', '9811-revisao', '9812-aparelho',
@@ -40,6 +41,7 @@ const groups = new Map([
     '830-imagens', '831-imagens', '831-sistema', 'cliques-imagens', '951-rotacao'
   ]],
   ['afinidade', [
+    '1001-nota', '1001-nota-interface',
     '800-afinidade', '810-afinidade', '810-classificacao', '811-temas',
     '812-afinidade', '812-frequencia', '812-listas', 'afinidade-cache', 'afinidade-temporal', '1000-continuidade', '1000-prospectivo', '1000-cronologico', 'bench-afinidade', '815-afinidade', '815-manual', '815-diagnostico', '9811-sugestoes', '940-descoberta', 'motivos',
     '810-interface', '811-editor', '917-guia', '931-inicio', '971-afinidades-ui'

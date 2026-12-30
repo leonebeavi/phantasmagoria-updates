@@ -9,7 +9,7 @@ const part=source.slice(start,source.indexOf(' // As dates pass',start))
 assert(start>0&&part.includes('allRows.sort'))
 assert.equal(part.match(/choose9\(controls,/g).length,2)
 assert(!part.includes('recommendOrder914'))
-const body=part.slice(part.indexOf(' const allRows='),part.indexOf('  if(!curationFilterStates904'))+'\n }\n'+part.slice(part.indexOf(' root.createEl(\'style\'')) 
+const body=part.slice(part.indexOf(' const buyTaste1001='),part.indexOf('  if(!curationFilterStates904'))+'\n }\n'+part.slice(part.indexOf(' root.createEl(\'style\''))
 const startCSS=source.indexOf('const activityStyle252=')
 const activity=source.slice(startCSS,source.indexOf('`})',startCSS)+3)
 const setup=`

@@ -2804,7 +2804,7 @@ function homePlan290(works,groups,isFav=()=>false,today=date(),affinity){
  const add=(map,x,rank,reason,ref,g)=>{
   const row=original.get(x.f.path)
   if(!row)return
-  const item={x:row,rank,reason,when:when(ref||row),fav:!!(isFav(row)||g&&isFav(g)),affinity:cultural570(row)?affinity(row):0}
+  const item={x:row,rank,reason,when:when(ref||row),fav:!!(isFav(row)||g&&isFav(g)),affinity:cultural570(row)?(map===shopping&&purchaseRating1001(row)||affinity(row)):0}
   const prior=map.get(row.f.path)
   if(!prior||(map===shopping?buyOrder:order)(item,prior)<0)map.set(row.f.path,item)
  }
@@ -2964,11 +2964,30 @@ const affinitySealCSS963=`
  }
  @keyframes lacre372{0%,100%{transform:rotate(5deg)}20%,60%{transform:rotate(-3deg)}40%,80%{transform:rotate(10deg)}}
 `
+// A nota pertence à obra do perfil. Edições vinculadas compartilham a mesma raiz.
+// Nunca alterar a previsão em cache usada pelo diagnóstico preditivo.
+function purchaseRating1001(x){
+ const root=x.root700||x
+ if(!cultural570(root)||x.m.partner240!==undefined&&!!x.m.partner240!==!!root.m.partner240)return 0
+ return rating170(root.m.rating)
+}
+function purchaseAffinity1001(x,result){
+ const score=purchaseRating1001(x)
+ if(!score||result.rating1001)return result
+ const priority=clamp400(score-(result.penalty||0))
+ return {...result,score,rankScore:score,rating1001:true,predicted1001:result.score,
+  priorityScore:priority,rankPriority:priority,purchasePriority600:priority,
+  purchaseRisk600:0,risk600:null,qualifies:score>=3.65,entries:[],reason:'Nota Registrada'}
+}
+function purchaseTaste1001(taste){
+ const evaluate=x=>purchaseAffinity1001(x,taste.evaluate(x))
+ return {...taste,evaluate,explainBuy:(x,row)=>purchaseReason420(row,evaluate(x))}
+}
 function affinitySeal963(host,core,x,result,placement='',displayScore=result?.score){
  if(!cultural570(x)||!Number.isFinite(displayScore))return null
  const affinity=affinityBand372(displayScore),score=host.createEl('span',{cls:'recommendScore370'+(placement?' '+placement:''),text:affinity.text})
  score.setAttribute('role','button');score.setAttribute('tabindex','0')
- quiet657(score,'Afinidade '+affinity.text+' de 5 · Ver detalhes')
+ quiet657(score,(result.rating1001?'Nota Registrada ':'Afinidade ')+affinity.text+' de 5 · Ver detalhes')
  const open=e=>{e.stopPropagation();affinityDetails400(core,x,result)}
  score.onclick=open;score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e)}}
  score.setAttribute('data-affinity372',affinity.name);score.style.setProperty('--score370',affinity.color)
@@ -3136,7 +3155,7 @@ function export580(app,rows,display){
  dlg.open()
 }
 
-function recommendRows370(works,groups,taste,isFav=()=>false,today=date()){
+function recommendRows370(works,groups,taste,isFav=()=>false,today=date(),buyTaste=purchaseTaste1001(taste)){
  works=works.filter(cultural570)
  const meta=new Map(groups.map(g=>[g.f.path,g.m]))
  const index=compositionIndex352(works,groups),blocked=new Set()
@@ -3149,8 +3168,8 @@ function recommendRows370(works,groups,taste,isFav=()=>false,today=date()){
  const rows=new Map()
  const add=(x,mode,priority='',buyRow=null)=>{
   if(!eligible(x)||rows.has(x.f.path))return
-  const a=taste.evaluate(x)
-  const reason=buyRow?(taste.explainBuy?taste.explainBuy(x,buyRow):purchaseReason420(buyRow,a))
+  const a=(mode==='Comprar'?buyTaste:taste).evaluate(x)
+  const reason=buyRow?purchaseReason420(buyRow,a)
    :priority||affinityReason420(a)||(isFav(x)?'Favorito':'Sem Afinidade Forte')
   rows.set(x.f.path,{x,mode,reason,score:a.score,rankScore:mode==='Comprar'&&a.purchaseRisk600?clamp400((a.rankScore??a.score)-a.purchaseRisk600):a.rankScore??a.score,qualifies:a.qualifies,priority:!!priority})
  }
@@ -7931,6 +7950,11 @@ function dashboard610(host,d,learning,preferences,reports,owner,manual,info,hist
 function affinityDetails400(core,x,result){
  const box=new Modal(core.app);utility618(box);box.modalEl.addClass('affinityModal401');box.titleEl.setText('Afinidade · '+(x.m.title||x.f.basename))
  const body=box.contentEl;body.addClass('ph-affinity400');affinityStyles400(body)
+ if(result.rating1001){
+  box.titleEl.setText('Nota Registrada · '+(x.m.title||x.f.basename))
+  affinityKpis401(body,[['Nota Registrada',result.score.toFixed(1),'#83bbae']])
+  box.open();return
+ }
  affinityKpis401(body,[['Nota Prevista',result.score.toFixed(1),'#b58af9'],['Confiança',result.confidence,'#83bbae']])
  affinityKpis401(body,[['Amostras Relacionadas',result.similar,'#83bbae'],['Amostras Independentes',result.samples,'#b58af9']])
 
@@ -10563,7 +10587,7 @@ function forecast510(core,scope,works,groups,x){
  const idx=authors177(files177(core))
  const fav=k=>!!core.settings.stars12?.some(([path,kind])=>kind==='ph-author'&&(path==='@autor/'+k||path.startsWith('@autor/')&&idx.key(path.slice(7))===k))
  const taste=tasteProfile400(works,groups,{durationWorks:scope.source.filter(y=>y.m.type==='work'),keyOf:idx.key,favoriteAuthorOf:fav,...predictionSettings400(core.settings),today:date()})
- return affinityDetails400(core,x,taste.evaluate(x))
+ return affinityDetails400(core,x,purchaseAffinity1001(x,taste.evaluate(x)))
 }
 function deferredPaths510(settings,kind,path){
  return queuePrefs291(settings,kind).deferred.filter(i=>i.path===path||kind==='launch'&&i.path.startsWith(path+'#ph-launch:')).map(i=>i.path)
@@ -19789,16 +19813,17 @@ if(tab==='Estatísticas'){
  const band=choose9(controls,'Afinidade ou Preço',recommendBands911,p.recommendBand372,v=>{p.recommendBand372=v;p.limit=this.size;redraw()},'recommendBand372');band.addClass('recommendBand372')
  themeButton30(controls)
  const taste=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(x=>x.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:today370})
- const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370)
+ const buyTaste1001=purchaseTaste1001(taste)
+ const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370,buyTaste1001)
  const cur900=curationContext900(this,scope240,editions700,Date.now(),'Recomendado'),rare904=rarityContext904(this,scope240,editions700)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!allRows.some(r=>r.x.f.path===x.f.path)){
-  const a=cultural570(x)?taste.evaluate(x.root700):null
+  const a=cultural570(x)?buyTaste1001.evaluate(x):null
   allRows.push({x,mode:'Comprar',reason:'Edição desejada',score:a?.score??null,rankScore:a?.rankScore??a?.score??-1})
  }
  {
   const existing=new Set(allRows.map(r=>r.x.f.path))
   for(const {x} of [...cur900.map.values(),...rare904.map.values()])if(!existing.has(x.f.path)){
-   const a=cultural570(x)?taste.evaluate(x.root700||x):null
+   const a=cultural570(x)?buyTaste1001.evaluate(x):null
    allRows.push({x,mode:'Comprar',reason:cur900.map.has(x.f.path)?'Curadoria':'Difícil de Encontrar',score:a?.score??null,rankScore:a?.rankScore??a?.score??-1,qualifies:!!a?.qualifies})
    existing.add(x.f.path)
   }
@@ -19837,7 +19862,7 @@ if(tab==='Estatísticas'){
   if(flagged900)curationPriceLine900(copy,flagged900)
   else copy.createEl('small',{cls:'recommendReason370',text:present(r.reason)})
   if(!flagged900)regularPriceLine957(copy,this,scope240,x)
-  if(Number.isFinite(r.score))affinitySeal963(row,this,x,taste.evaluate(x),'',r.score)
+  if(Number.isFinite(r.score))affinitySeal963(row,this,x,(r.mode==='Comprar'?buyTaste1001:taste).evaluate(x),'',r.score)
   const flag900=cur900.map.get(x.f.path)
   const rare=rare904.map.get(x.f.path)
   curationCardMark959(row,flag900,rare)
@@ -19958,10 +19983,11 @@ cal.createEl('small',{text:phase.replace(' ','\n')});
  }else button(bar(),'Adicionar Obra',()=>create('obra'));
 if(this.settings.filters630?.showEchoes253!==false)magic()
  const today325=date(),taste31=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(x=>x.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:today325})
+ const buyTaste1001=purchaseTaste1001(taste31)
  const affinity291=x=>taste31.evaluate(x).score
  const home290=homePlan290(works,groups,x=>favorite(x),today325,affinity291)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today325)&&!home290.buy.some(b=>b.x.f.path===x.f.path)){
-  home290.buy.push({x,rank:4,reason:'Edição desejada',when:'',fav:!!favorite(x),affinity:affinity291(x.root700)});home290.hasWishlist=true
+  home290.buy.push({x,rank:4,reason:'Edição desejada',when:'',fav:!!favorite(x),affinity:buyTaste1001.evaluate(x).score});home290.hasWishlist=true
  }
  const suggested290=new Map(home290.resume.map(r=>[r.x.f.path,r.reason]))
  const resumeRows291=[...new Map([...active,...home290.resume.map(r=>r.x)].map(x=>[x.f.path,x])).values()].filter(w=>w.f.path!==focus?.f.path)
@@ -19976,7 +20002,7 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
    if(!prices979.has(x.f.path))prices979.set(x.f.path,regularWorkPrice9510(this,scope240,x)?.price)
    return prices979.get(x.f.path)
  }
- const selectBuy979=(prefs,settings)=>buySelection979(base979,rare959.map,prefs,settings,home290.buy,taste31,rotation325,priceOf979)
+ const selectBuy979=(prefs,settings)=>buySelection979(base979,rare959.map,prefs,settings,home290.buy,buyTaste1001,rotation325,priceOf979)
  const {ctx:cur900,recommended:recommended31,paired:paired325,items:buyNext291}=selectBuy979(prefs291.buy,this.settings)
  for(const r of recommended31)reason291.set(r.x.f.path,r.reasonText||shortBuyReason312(r.reason))
  activityStyle252()
@@ -20049,7 +20075,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const row=scrollKey24(buy.createDiv(),'buy',x.f.path);hoverThemes30(row,x)
    homeRarity959(row,x)
    row.style.setProperty('--ink650',c)
-   if(cultural570(x))affinitySeal963(row,this,x,taste31.evaluate(x),'affinityBuy963')
+   if(cultural570(x))affinitySeal963(row,this,x,buyTaste1001.evaluate(x),'affinityBuy963')
    const go=row.createEl('button',{cls:'open650'})
    go.onclick=()=>open(x)
    cover(go.createDiv(),x)
@@ -31469,7 +31495,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.0.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.0.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

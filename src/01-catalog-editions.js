@@ -2804,7 +2804,7 @@ function homePlan290(works,groups,isFav=()=>false,today=date(),affinity){
  const add=(map,x,rank,reason,ref,g)=>{
   const row=original.get(x.f.path)
   if(!row)return
-  const item={x:row,rank,reason,when:when(ref||row),fav:!!(isFav(row)||g&&isFav(g)),affinity:cultural570(row)?affinity(row):0}
+  const item={x:row,rank,reason,when:when(ref||row),fav:!!(isFav(row)||g&&isFav(g)),affinity:cultural570(row)?(map===shopping&&purchaseRating1001(row)||affinity(row)):0}
   const prior=map.get(row.f.path)
   if(!prior||(map===shopping?buyOrder:order)(item,prior)<0)map.set(row.f.path,item)
  }
@@ -2964,11 +2964,30 @@ const affinitySealCSS963=`
  }
  @keyframes lacre372{0%,100%{transform:rotate(5deg)}20%,60%{transform:rotate(-3deg)}40%,80%{transform:rotate(10deg)}}
 `
+// A nota pertence à obra do perfil. Edições vinculadas compartilham a mesma raiz.
+// Nunca alterar a previsão em cache usada pelo diagnóstico preditivo.
+function purchaseRating1001(x){
+ const root=x.root700||x
+ if(!cultural570(root)||x.m.partner240!==undefined&&!!x.m.partner240!==!!root.m.partner240)return 0
+ return rating170(root.m.rating)
+}
+function purchaseAffinity1001(x,result){
+ const score=purchaseRating1001(x)
+ if(!score||result.rating1001)return result
+ const priority=clamp400(score-(result.penalty||0))
+ return {...result,score,rankScore:score,rating1001:true,predicted1001:result.score,
+  priorityScore:priority,rankPriority:priority,purchasePriority600:priority,
+  purchaseRisk600:0,risk600:null,qualifies:score>=3.65,entries:[],reason:'Nota Registrada'}
+}
+function purchaseTaste1001(taste){
+ const evaluate=x=>purchaseAffinity1001(x,taste.evaluate(x))
+ return {...taste,evaluate,explainBuy:(x,row)=>purchaseReason420(row,evaluate(x))}
+}
 function affinitySeal963(host,core,x,result,placement='',displayScore=result?.score){
  if(!cultural570(x)||!Number.isFinite(displayScore))return null
  const affinity=affinityBand372(displayScore),score=host.createEl('span',{cls:'recommendScore370'+(placement?' '+placement:''),text:affinity.text})
  score.setAttribute('role','button');score.setAttribute('tabindex','0')
- quiet657(score,'Afinidade '+affinity.text+' de 5 · Ver detalhes')
+ quiet657(score,(result.rating1001?'Nota Registrada ':'Afinidade ')+affinity.text+' de 5 · Ver detalhes')
  const open=e=>{e.stopPropagation();affinityDetails400(core,x,result)}
  score.onclick=open;score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e)}}
  score.setAttribute('data-affinity372',affinity.name);score.style.setProperty('--score370',affinity.color)
@@ -3136,7 +3155,7 @@ function export580(app,rows,display){
  dlg.open()
 }
 
-function recommendRows370(works,groups,taste,isFav=()=>false,today=date()){
+function recommendRows370(works,groups,taste,isFav=()=>false,today=date(),buyTaste=purchaseTaste1001(taste)){
  works=works.filter(cultural570)
  const meta=new Map(groups.map(g=>[g.f.path,g.m]))
  const index=compositionIndex352(works,groups),blocked=new Set()
@@ -3149,8 +3168,8 @@ function recommendRows370(works,groups,taste,isFav=()=>false,today=date()){
  const rows=new Map()
  const add=(x,mode,priority='',buyRow=null)=>{
   if(!eligible(x)||rows.has(x.f.path))return
-  const a=taste.evaluate(x)
-  const reason=buyRow?(taste.explainBuy?taste.explainBuy(x,buyRow):purchaseReason420(buyRow,a))
+  const a=(mode==='Comprar'?buyTaste:taste).evaluate(x)
+  const reason=buyRow?purchaseReason420(buyRow,a)
    :priority||affinityReason420(a)||(isFav(x)?'Favorito':'Sem Afinidade Forte')
   rows.set(x.f.path,{x,mode,reason,score:a.score,rankScore:mode==='Comprar'&&a.purchaseRisk600?clamp400((a.rankScore??a.score)-a.purchaseRisk600):a.rankScore??a.score,qualifies:a.qualifies,priority:!!priority})
  }

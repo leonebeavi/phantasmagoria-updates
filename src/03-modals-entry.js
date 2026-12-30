@@ -1494,7 +1494,7 @@ function forecast510(core,scope,works,groups,x){
  const idx=authors177(files177(core))
  const fav=k=>!!core.settings.stars12?.some(([path,kind])=>kind==='ph-author'&&(path==='@autor/'+k||path.startsWith('@autor/')&&idx.key(path.slice(7))===k))
  const taste=tasteProfile400(works,groups,{durationWorks:scope.source.filter(y=>y.m.type==='work'),keyOf:idx.key,favoriteAuthorOf:fav,...predictionSettings400(core.settings),today:date()})
- return affinityDetails400(core,x,taste.evaluate(x))
+ return affinityDetails400(core,x,purchaseAffinity1001(x,taste.evaluate(x)))
 }
 function deferredPaths510(settings,kind,path){
  return queuePrefs291(settings,kind).deferred.filter(i=>i.path===path||kind==='launch'&&i.path.startsWith(path+'#ph-launch:')).map(i=>i.path)

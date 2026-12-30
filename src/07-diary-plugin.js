@@ -5058,8 +5058,11 @@ function inventory831(host,rows){
   row.createEl('span',{text:name});row.createEl('strong',{text:Number(count).toLocaleString('pt-BR')})
  }
 }
+function unresolvedLinks981(d){
+ return Object.entries(d.app.metadataCache?.unresolvedLinks||{}).filter(([p,o])=>!p.startsWith('Sistema/')&&Object.keys(o).length)
+}
 function checkLinks831(d){
- const all=Object.entries(d.app.metadataCache?.unresolvedLinks||{}).filter(([p,o])=>!p.startsWith('Sistema/')&&Object.keys(o).length)
+ const all=unresolvedLinks981(d)
  if(!all.length)return new Notice('Nenhum link sem destino no índice atual.')
  const b=new Modal(d.app),host=b.contentEl
  utility618(b);b.titleEl.setText('Links sem destino');skin831(b,'link')
@@ -5255,7 +5258,7 @@ async function compare830(d,r){
  const toggle=button(bar,'Ver resultado',()=>{side=1-side;draw()}),size=button(bar,'Ampliar',()=>{zoom=!zoom;draw()}),note=body.createEl('small')
  box.onClose=()=>urls.forEach(u=>URL.revokeObjectURL(u));draw();box.open()
 }
-function storage830(d){
+function storage830(d,reviewClosed981){
  if(d.panel830){new Notice('Aguarde a pausa da otimização.');return}
  const v=d.app.vault,box=new Modal(d.app),root=box.contentEl
  utility618(box);box.titleEl.setText('Otimizar Armazenamento')
@@ -5413,7 +5416,7 @@ function storage830(d){
    backups.setText('Backups de atualização · '+paths.length+(paths.length===1?' arquivo · ':' arquivos · ')+mb830(bytes))
   }catch{backups.setText('Tamanho dos backups indisponível.')}
  }
- box.onClose=()=>{closed=true;if(job)job.pause=true;if(!busy)d.panel830=false}
+ box.onClose=()=>{closed=true;if(job)job.pause=true;if(!busy)d.panel830=false;if(typeof reviewClosed981==='function')reviewClosed981()}
  d.panel830=true;progress.hidden=pause.hidden=true
  box.open();refresh().catch(e=>status.setText(e.message))
 }
@@ -5658,6 +5661,9 @@ function data222(value){
 }
 // Exportar apenas motivos públicos. Detalhes livres podem conter nomes, caminhos ou anotações.
 const reasons222=new Set([
+ 'Início posterior à conclusão','Ano de consumo futuro','Vínculo entre perfis diferentes','Coleção repetida na ficha',
+ 'ASIN inválido','Link de compra inválido','Identificador de histórico repetido entre obras',
+ 'Avaliação fora dos intervalos de meia estrela','Percentual de conclusão inválido','Retrato sem vínculo','Texto provisório nos metadados',
  'Conferir horário no histórico','Conferir avaliação no histórico','Data futura no histórico',
  'Avaliação divergente do histórico','Conferir médias de episódios e temporadas',
  'Duração manual divergente da derivada','Data de fundação ou encerramento inválida',
@@ -5673,7 +5679,7 @@ function reason222(issue){
   const keys=more.split(', ').filter(k=>fields222.has(k))
   if(keys.length)return code+' · '+keys.join(', ')
  }
- if(['Tags','Histórico','Código de Produto repetido','Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
+ if(['Possível ficha repetida','Tags','Histórico','Código de Produto repetido','Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
  if(['Conferir avaliações dos episódios','Conferir exibição','Episódios inconsistentes'].includes(code))return code+(/^T\d+(?: Ep\. \d+)?$/.test(more)?' · '+more:'')
  return 'Revisão manual da ficha'
 }

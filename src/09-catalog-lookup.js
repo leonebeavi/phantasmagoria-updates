@@ -943,6 +943,7 @@ async function complete666(core,name,file,active=()=>true,report={}){
  report.before=missing666(v,m)
  if(m.organization)return report.before
  const data=await lookup666(m.title||name,m,report,()=>v.getMarkdownFiles().map(f=>core.meta(f)).filter(w=>w?.type==='work'&&!w.phExample161&&authorsOf(w.creator).some(a=>[key,folded(m.title)].includes(folded(a)))).map(w=>w.title).filter(Boolean))
+ if(report.hidden981?.size)respectDelays981(data,report.hidden981)
  if(report.preserveDates540){delete data.born;delete data.died}
  if(data.born&&(!validLaunch(data.born)||m.birthUnknown===true))delete data.born
  if(data.blob&&active()&&!m.portraitUnknown200)try{

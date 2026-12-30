@@ -26,6 +26,17 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Regressões da 9.8.1
+
+O grupo `sync` também exercita a Onda 2. As três primeiras suítes rodam sem interface. A última utiliza a base sintética de `testar-822-diagnostico.cjs`, Playwright e Chromium. Execute a partir da raiz.
+
+| Comando | Cobertura |
+| --- | --- |
+| `node tools/testar-onda2-identidade.cjs` | Correspondência, colisões, revisão e separação de perfis |
+| `node tools/testar-onda2-validacao.cjs` | Onze grupos de alertas e controles negativos |
+| `node tools/testar-onda2-dispensas.cjs` | Decisões por campo, adiamentos, renomeação e identidade dos pedidos |
+| `node tools/testar-onda2-interface.cjs core/main.js core/phantasmagoria.css` | Foco, rolagem, filtros, seleção, imagens e toque |
+
 ## Regressões da 9.8.0
 
 O grupo `sync` inclui quatro verificações da primeira onda. Os cenários trabalham com dados sintéticos e podem ser executados separadamente a partir da raiz.

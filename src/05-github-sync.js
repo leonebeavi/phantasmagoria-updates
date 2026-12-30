@@ -639,7 +639,7 @@ function preview823(app,links){
 function validate800(g,prior,legacyTime=false){
  let completeTimes=true
  validateSemanticGraph810(g)
- const {cards}=g,unique=new Map(),eventIds=new Set(),editions=new Map()
+ const {cards}=g,unique=new Map(),eventIds=new Set(),editions=new Map(),today981=date()
  applyPrefs800({},g.preferences)
  for(const [id,c] of Object.entries(cards)){
   const {table,meta,profile,edition,events}=c
@@ -663,15 +663,12 @@ function validate800(g,prior,legacyTime=false){
    check(new Set(a).size===a.length,'Coleção repetida.')
   }
   if(work&&profile.owned===null)check(false,'Aquisição sem estado definido.')
-  if(work&&profile.rating!=null&&!series(meta.format))check(Number.isInteger(profile.rating*2),'Use intervalos de meia estrela.')
+  if(work)for(const rule of violations981({...profile,format:meta.format},today981))check(false,rule.message)
   if(work&&profile.episodeRatings530)for(const group of Object.values(profile.episodeRatings530))check(Object.values(group.custom||{}).every(v=>v==null||Number.isInteger(v*2)),'Nota de episódio inválida.')
   if(meta.credits)check(!meta.credits.some(x=>x.id&&cards[x.id].meta.title.includes(';')),'Nome de autoria ambíguo.')
   if(work&&product570(meta.format))check(!checkProduct570({...meta,creator:(meta.credits||[]).map(a=>a.name||cards[a.id].meta.title).join('; ')}),'Confira o colecionável.')
   pick800(profile,work?personal800:author?{favorite:bool800}:collectionPersonal800,id,true)
   check(!(profile.owned&&profile.wishlist),'Aquisição e wishlist incompatíveis.')
-  check(!(profile.started&&profile.finished&&profile.started>profile.finished),'Conclusão anterior ao início.')
-  if(profile.completionPercent!=null)check(profile.completionPercent<=100,'Percentual inválido.')
-  if(profile.consumedYear)check(profile.consumedYear<=+date().slice(0,4),'Ano futuro.')
   pick800(edition,work?edition800:{},id,true)
   if(edition.edition700){
    check(!editions.has(edition.edition700),'Edição repetida.')
@@ -695,11 +692,7 @@ function validate800(g,prior,legacyTime=false){
    if(other)require800(false,'Possível duplicata entre '+other+' e '+id+'. Confira a identidade.','duplicate')
    unique.set(k,id)
   }
-  if(work&&isbnBR(meta.isbn))mark('isbn:'+isbnBR(meta.isbn))
-  if(work&&meta.productCode)mark('produto:'+meta.format+':'+JSON.stringify(meta.credits)+':'+meta.productCode)
-  if(author)mark('autoria:'+folded(meta.creatorKey||title))
-  if(!work&&!author)mark('coleção:'+folded(title)+':'+(meta.format||''))
-  if(work&&!meta.productCode&&!isbnBR(meta.isbn))mark(JSON.stringify([meta.format,folded(title),meta.collection,meta.volume,meta.release,meta.platform,meta.credits,meta.edition,meta.publisher]))
+  mark(identityKey981(meta,table))
  }
  for(const [id,c] of Object.entries(cards))if(c.edition.work700){
   const p=c.profile,refs=[p.active700,...(p.used700||[]),...Object.keys(p.positions700||{})]

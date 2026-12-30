@@ -1,4 +1,4 @@
-const VERSION140='9.8.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -308,7 +308,7 @@ function restoreDate564(raw,m,path,index,kept){
  if(!list)return
  const hits=list.filter(c=>c.path===path&&'r'+key550({...m,release:c.old}).slice(-64)===c.key)
  if(hits.length!==1)return
- const {old,url}=hits[0],key=dateKey561(path,m,'restore564',current,old)
+ const {old,url}=hits[0],key=dateKey561(path,m,'restore564',current,old,kept)
  if(kept?.(key,'Data atual '+displayDate320(current)+' · Anterior '+displayDate320(old)))return
  const before=splitDoc(raw).m
  if(internalDate320(before.release)!==current||key550(before)!==key550(m))return
@@ -324,8 +324,9 @@ function weakPrint561(m,old,d,proof,today){
  if(old<=today.slice(0,old.length)||d.length<old.length)return true
  return !proof.publisher563
 }
-function dateKey561(path,m,field,old,d){
- return hash141(JSON.stringify([path,m.type,m.title,m.format,m.isbn,m.volume,m.publisher,m.platform,m.imdb22,m.tv174,m.mal174,m.personId202,field,old,d]))
+function dateKey561(path,m,field,old,d,kept){
+ const legacy=hash141(JSON.stringify([path,m.type,m.title,m.format,m.isbn,m.volume,m.publisher,m.platform,m.imdb22,m.tv174,m.mal174,m.personId202,field,old,d]))
+ return kept?.key981?.(legacy,field,old,d)||legacy
 }
 function compare550(m,remote,today=date()){
  if(categoryOf(m.format)==='Cinema'&&remote.region554!=='BR')return {id:'',changes:[]}
@@ -354,7 +355,7 @@ function plan550(raw,item,today=date(),path='',kept){
   const label=!old?'Data encontrada':d.startsWith(old)?'Maior precisão':historical?'Datas divergentes':d<old?'Antecipação':'Adiamento'
   const name=!s?(item.region554==='BR'?'Brasil':'Obra'):'T'+s+(e?' Ep. '+e:'')
   if(old&&kept){
-   const key=dateKey561(path,m,'release/'+s+'/'+e,old,d)
+   const key=dateKey561(path,m,'release/'+s+'/'+e,old,d,kept)
    if(kept(key,name+' · '+displayDate320(old)+' mantida · Sugestão '+displayDate320(d)))continue
    keep561.push({key,name})
   }
@@ -746,7 +747,7 @@ function plan540(raw,item,path='',kept){
  const {m}=splitDoc(raw),keep561=[]
  const changes=changes540(m,item).filter(({k,prev,d})=>{
   if(!kept||!prev||!validLaunch(prev))return true
-  const key=dateKey561(path,m,k,prev,d)
+  const key=dateKey561(path,m,k,prev,d,kept)
   const name=m.organization?(k==='born'?'Fundação':'Encerramento'):(k==='born'?'Nascimento':'Falecimento')
   if(kept(key,name+' · '+displayDate320(prev)+' mantida · Sugestão '+displayDate320(d)))return false
   keep561.push({key,name})
@@ -1821,7 +1822,9 @@ function sameOwner240(rows,m){
  return rows.filter(r=>of(r.m)===owner)
 }
 function blocked173(a,b){
- return duplicate150(a,b)&&!(a.collection&&slot173(a)&&!b.collection&&!b.phExample161)
+ if(a.collection&&slot173(a)&&!b.collection&&!b.phExample161)return ''
+ const match=match981(a,b)
+ return match==='different'?'':match
 }
 function candidates173(rows,g,item,items=[]){
  const id=isbnBR(item.isbn),n=slot173(item),key=brWords(g.title)
@@ -1844,8 +1847,8 @@ function candidates173(rows,g,item,items=[]){
  if(num?num!==n:n!==1||b.volume)continue
  }
  const writer=brWords(b.creator),pub=brWords(b.publisher)
- const conflict=b.language&&(item.language||g.language)&&b.language!==(item.language||g.language)||author&&writer&&author!==writer||publisher&&pub&&publisher!==pub||b.format&&(item.format||g.format)&&b.format!==(item.format||g.format)
- const safe=exact?(!num||num===n):!conflict&&num===n&&!!author&&author===writer&&volumes22({format:wanted22},[])
+ const conflict=distinctEdition981(item,b)||b.language&&(item.language||g.language)&&b.language!==(item.language||g.language)||author&&writer&&author!==writer||publisher&&pub&&publisher!==pub||b.format&&(item.format||g.format)&&b.format!==(item.format||g.format)
+ const safe=exact?!conflict&&(!num||num===n):!conflict&&num===n&&!!author&&author===writer&&volumes22({format:wanted22},[])
  found.push({x,safe,exact})
  }
  return found.some(a=>a.exact)?found.filter(a=>a.exact):found
@@ -1906,14 +1909,7 @@ async function adopt173(d,f,m){
  if(count)new Notice(count===1?'1 obra vinculada.':count+' obras vinculadas.')
 }
 function duplicate150(a,b){
- if(product570(a.format)||product570(b.format))return sameProduct570(a,b)
- if(a.format==='Jogo'&&b.format==='Jogo'&&a.platform&&b.platform&&a.platform!==b.platform&&![a.platform,b.platform].includes('Outra'))return false
- if(a.format&&b.format&&format124(a.format)!==format124(b.format))return false
- if(isbnBR(a.isbn)&&isbnBR(b.isbn))return isbnBR(a.isbn)===isbnBR(b.isbn)
- const name=x=>brWords(volume150(x.title).collection||x.title||'')
- const vol=x=>brWords(String(x.volume||volume150(x.title).volume||''))
- const by=x=>brWords(x.author||x.creator||'')
- return name(a)&&name(a)===name(b)&&vol(a)===vol(b)&&(!by(a)||!by(b)||by(a)===by(b))&&(!a.format||!b.format||a.format===b.format)
+ return match981(a,b)!=='different'
 }
 function check150(m){
  if(product570(m.format)&&checkProduct570(m))return checkProduct570(m)
@@ -2278,7 +2274,14 @@ function intake150(core,batch=false,other,pick155=null,query155='',rapid=false,s
   return m=>{
    const matches=destinations240(m)
    const on=matches.length===1?!!matches[0].m.partner240:partner240
-   return same.some(r=>owner(r.m)===on&&blocked173(m,r.m))
+   let possible=false
+   for(const r of same){
+    if(owner(r.m)!==on)continue
+    const match=blocked173(m,r.m)
+    if(match==='same')return 'Esta obra já está na Estante.'
+    if(match==='review')possible=true
+   }
+   return possible?'Possível duplicata. Confira autoria, edição e volume no cadastro completo.':''
   }
  }
  let authorIdx178
@@ -2567,7 +2570,7 @@ function intake150(core,batch=false,other,pick155=null,query155='',rapid=false,s
  const seen=[],duplicate240=duplicateCheck240()
  let n=0
  for(const x of list){
- const reason=check150(x.m)||(seriesMode&&(!x.m.collection||!x.m.volume)?'Informe a coleção e a posição da obra':'')||(duplicate240(x.m)||seen.some(b=>blocked173(x.m,b))?'Já cadastrada ou repetida':'')
+ const reason=check150(x.m)||(seriesMode&&(!x.m.collection||!x.m.volume)?'Informe a coleção e a posição da obra':'')||duplicate240(x.m)||(seen.some(b=>blocked173(x.m,b))?'Confira possível repetição no lote.':'')
  if(reason)x.selected=false
  x.check.disabled=!!reason;x.check.checked=x.selected;x.note.setText(reason||x.reason)
  if(x.selected){seen.push(x.m);n++}
@@ -2693,7 +2696,8 @@ function intake150(core,batch=false,other,pick155=null,query155='',rapid=false,s
  const reason=check150(m)
  if(reason)return new Notice(reason)
  if(x){Object.assign(x,{m,selected:true,reason:''});review();return}
- if(duplicateCheck240()(m))return new Notice('Essa obra já está na Estante.')
+ const duplicate981=duplicateCheck240()(m)
+ if(duplicate981)return new Notice(duplicate981)
  await commit([m],again)
  }
  let previousUnit22=unit(m.format)
@@ -2813,8 +2817,8 @@ function intake150(core,batch=false,other,pick155=null,query155='',rapid=false,s
     changed240=()=>render(i)
     const repeated=duplicateCheck240()(m)
     const reason=check150(m)
-    save.disabled=!!reason||repeated
-    alert.setText(repeated?'Esta obra já está na Estante.':reason||(!hit.exact?'Título aproximado. Confira a obra antes de confirmar.':''))
+    save.disabled=!!(reason||repeated)
+    alert.setText(repeated||reason||(!hit.exact?'Título aproximado. Confira a obra antes de confirmar.':''))
    }
    render(0)
   }

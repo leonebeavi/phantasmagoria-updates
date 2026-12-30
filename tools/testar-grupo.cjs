@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..')
 const core = path.join(root, 'core')
 const fromRoot = new Set(['auditoria-sync', '930-sync'])
 const browser = new Set([
+  'onda2-interface',
   '704-ficha', '705-capas', '706-capas', '800-interface', '810-interface', '811-editor', '814-atalho', '814-barra',
   '815-diagnostico', '815-manual', '820-interface', '821-interface',
   '821-rapido', '822-diagnostico', '830-imagens', '831-imagens', '831-sistema',
@@ -16,6 +17,7 @@ const browser = new Set([
 ])
 const groups = new Map([
   ['sync', [
+    'onda2-identidade', 'onda2-validacao', 'onda2-dispensas', 'onda2-interface',
     'onda1-diagnostico', 'onda1-sync', 'onda1-vinculos', 'onda1-indice',
     '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
     '821-datas', '971-lancamentos', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,

@@ -1,8 +1,8 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.0 · 30/12/2026**
+**Ciclo 9.8.1 · 30/12/2026**
 
-**Próxima entrega** · Onda 2, identidade das fichas e regras de duplicidade.
+**Próxima entrega** · Onda 2, revisar as pendências de identidade e interface em aparelho antes da central de pesquisas.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -22,19 +22,19 @@ Este documento acompanha as decisões de produto, as entregas verificáveis e o 
 
 | Ref. | Constatação ou hipótese a validar | Encaminhamento |
 | --- | --- | --- |
-| P01 | Formulário, registro rápido e busca usam comparações diferentes. Medir falsos positivos em edições e volumes. | Onda 2 |
+| P01 | Cadastro e lotes distinguem coincidências de identidade e casos para revisão. O transporte usa a chave do contrato atual. | 9.8.1 · ampliar casos de autoria |
 | P02 | O estado de abandono da coleção e os vínculos de obras não eram tratados de forma uniforme. | 9.8.0 |
 | P03 | O visualizador de capa sem vínculo chamava um método inexistente. | 9.8.0 |
 | P04 | Motivos do Diagnóstico passavam a uma categoria genérica na exportação. | 9.8.0 e revisão contínua na onda 2 |
-| P05 | Diagnóstico, importação e Sync validam campos em lugares diferentes. Reproduzir as 11 lacunas alegadas uma a uma. | Onda 2 |
-| P06 | Dispensas e decisões de datas ainda dependem de caminhos ou do texto do alerta. Testar renomeação e alteração de campo. | Onda 2 |
+| P05 | Onze grupos de alertas têm testes de regressão. Quatro regras pessoais passam pelos mesmos critérios nas entradas. | 9.8.1 |
+| P06 | Decisões novas são associadas ao campo da ficha. Chaves antigas são consultadas quando ainda válidas. | 9.8.1 |
 | P07 | O preenchimento varia por mídia e campo. Medir cobertura antes de automatizar novas decisões. | Ondas 3 e 4 |
 | P08 | Algumas fontes dependem da estrutura das páginas. Verificar estabilidade, custo e alternativas oficiais. | Onda 3 |
-| P09 | Verificar se a identidade da ficha é preservada fora do fluxo principal do Sync e nos pedidos de correção. | Onda 2 |
+| P09 | Identidade conferida antes de emitir pedidos. Para correções locais, a referência continua vinculada ao conteúdo exibido. | 9.8.1 · recuperação fora do Sync em aberto |
 | P10 | Leituras repetidas do catálogo e da inspeção. O índice reduz o trabalho em consultas sucessivas. | 9.8.0 · medição em aparelho aberta |
-| P11 | Verificar foco, rolagem e alvos de toque nas telas de manutenção. | Ondas 2 e 4 |
+| P11 | Revisão com contexto de navegação preservado e controles de toque ampliados no Diagnóstico. | 9.8.1 · conferir no iPad |
 | P12 | Três funções sem referências foram retiradas. Campos, migrações e regras antigas precisam de prova de desuso. | 9.8.0 e onda 5 |
-| P13 | Ferramentas de imagens, vínculos e integridade continuam em fluxos distintos. | Onda 2 |
+| P13 | Links e imagens acessíveis pelo Diagnóstico. A análise de armazenamento depende de ação explícita. | 9.8.1 |
 
 ## Onda 1 · Estabilidade e desempenho
 
@@ -58,10 +58,20 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 
 ## Onda 2 · Catálogo e Diagnóstico
 
-- [ ] **Primeiro incremento** · Construir casos sintéticos de mesmo ISBN, edições distintas, volumes, títulos traduzidos, pseudônimos e homônimos. Comparar resultados das três entradas antes de unificar decisões. Proibir mescla automática por semelhança de título.
-- [ ] Compartilhar critérios de identidade e validação entre cadastro, importação, catálogo, Diagnóstico e Sync. Cobrir cada regra com exemplos válidos, inválidos e ambíguos.
-- [ ] Preservar dispensas por ID, regra e campo até que a informação relevante mude. Tratar ausências confirmadas e correções parciais.
-- [ ] Integrar vínculos, arquivos órfãos, duplicatas e imagens ao Diagnóstico. Preservar foco, seleção e rolagem no iPad.
+**Entrega 9.8.1** · [Base 9.8.0](https://github.com/leonebeavi/phantasmagoria-updates/commit/889c120e075a9daf286d6f63c1407bc9ba74e561) · [Testes](../tools/README.md#regressões-da-981)
+
+- [x] Comparar em dados sintéticos ISBN de 10 e 13 dígitos, títulos traduzidos, homônimos, nomes alternativos, produtos, volumes, editoras, plataformas, edições e perfis. Impedir colisões de ISBN na edição e criação. Indicar coincidências ambíguas no cadastro rápido sem combinar fichas.
+- [x] Compartilhar a chave de identidade entre a validação do Sync e o cadastro, com adaptação dos dados locais. Preservar o contrato do transporte. Sinalizar possíveis repetições no Diagnóstico.
+- [x] Compartilhar critérios de ordem das datas, ano de consumo, percentual e intervalo de notas. Preservar médias de séries e não impedir correções independentes por causa de pendências anteriores.
+- [x] Cobrir 11 grupos de falhas do Diagnóstico, incluindo referências, dados pessoais de consumo, códigos de compra, retratos sem vínculo e durações divergentes. Avisos não corrigem o acervo automaticamente.
+- [x] Respeitar adiamentos por campo nos pedidos e no preenchimento automático. Identificar decisões sobre datas pelos valores comparados. Conferir a identidade antes de emitir pedidos.
+- [x] Reunir atalhos para links e armazenamento em **Links e imagens**. Recuperar filtro, seleção, foco, rolagem e seções ao reverificar. Só aplicar ações aos itens visíveis selecionados.
+
+### Critérios ainda abertos
+
+- [ ] Verificar no iPad o foco com teclado virtual e a rolagem com muitas pendências. Os ensaios de toque foram feitos em Chromium.
+- [ ] Avaliar como recuperar identidades locais após perda das configurações, sem expor informações privadas nem substituir os IDs do Sync. Chaves antigas de datas não podem ser reconstruídas depois que o contexto original se perdeu.
+- [ ] Ampliar os testes de autoridade para pseudônimos compartilhados e homônimos sem identificador. Sem evidência, manter a decisão humana. Continuar a unificação de regras por campo sem substituir de uma vez os validadores de cada formato.
 
 ## Onda 3 · Pesquisa de metadados
 

@@ -44,6 +44,96 @@ function productKey570(m){
  if(!product570(m.format)||!maker570(m)||!code570(m.productCode,m.format))return ''
  return JSON.stringify([m.format,maker570(m),m.productCode.normalize('NFC').toUpperCase()])
 }
+// Mesmo critério nas quatro entradas. O importador e o Sync ainda validam os
+// tipos e formatos próprios. No editor, erros antigos não bloqueiam outros campos.
+const rules981=[
+ {fields:['started','finished'],label:'Início posterior à conclusão',message:'Conclusão anterior ao início.',
+  invalid:m=>m.started?.length===10&&m.finished?.length===10&&release800(m.started)&&release800(m.finished)&&m.started>m.finished},
+ {fields:['consumedYear'],label:'Ano de consumo futuro',message:'Ano futuro.',
+  invalid:(m,today)=>Number(m.consumedYear)>Number(today.slice(0,4))},
+ {fields:['completionPercent'],label:'Percentual de conclusão inválido',message:'Percentual inválido.',
+  invalid:m=>m.completionPercent!=null&&m.completionPercent!==''&&!(+m.completionPercent>=0&&+m.completionPercent<=100)},
+ {fields:['rating','format'],label:'Avaliação fora dos intervalos de meia estrela',message:'Use intervalos de meia estrela.',
+  invalid:m=>m.rating!=null&&m.rating!==''&&!series(m.format)&&!Number.isInteger(Number(m.rating)*2)}
+]
+function violations981(m,today=date(),previous){
+ return rules981.filter(rule=>(!previous||rule.fields.some(k=>previous[k]!==m[k]))&&rule.invalid(m,today))
+}
+// A chave de transporte segue o contrato 800. Uma semelhança local não é ID de Sync.
+function identityKey981(m,table){
+ if(table==='authors')return 'autoria:'+folded(m.creatorKey||m.title)
+ if(table==='collections')return 'coleção:'+folded(m.title)+':'+(m.format||'')
+ const isbn=isbnBR(m.isbn)
+ if(isbn)return 'isbn:'+isbn
+ if(m.productCode)return 'produto:'+m.format+':'+JSON.stringify(m.credits)+':'+m.productCode
+ return JSON.stringify([m.format,folded(m.title),m.collection,m.volume,m.release,m.platform,m.credits,m.edition,m.publisher])
+}
+function localIdentity981(m){
+ if(m.type==='collection')return identityKey981(m,'collections')
+ if(product570(m.format))return productKey570(m)
+ return identityKey981({...m,collection:m.collection||null,volume:m.volume?String(m.volume):null,
+  release:m.release||null,platform:m.platform||null,credits:folded(m.creator||m.author),
+  edition:m.edition||null,publisher:m.publisher||null},'works')
+}
+function titles981(m){
+ const titles=[m.title,m.original,...(Array.isArray(m.aliases)?m.aliases:[])]
+ return titles.filter(x=>typeof x==='string'&&x.trim()).map(x=>{
+  const base=volume150(x).collection||x
+  return folded(base).replace(/\s+/g,' ')
+ })
+}
+function distinctEdition981(a,b){
+ return ['publisher','edition','language'].some(k=>a[k]&&b[k]&&folded(a[k])!==folded(b[k]))
+}
+// Os chamadores separam perfis antes da comparação. "review" nunca autoriza mescla.
+function match981(a,b){
+ if(a.type==='collection'||b.type==='collection')
+  return a.type===b.type&&localIdentity981(a)===localIdentity981(b)?'same':'different'
+ if(product570(a.format)||product570(b.format)){
+  if(!sameProduct570(a,b))return 'different'
+  return productKey570(a)&&productKey570(b)?'same':'review'
+ }
+ const isbn=isbnBR(a.isbn),other=isbnBR(b.isbn)
+ if(isbn&&other)return isbn===other?'same':'different'
+ if(a.format&&b.format&&format124(a.format)!==format124(b.format))return 'different'
+ if(a.format==='Jogo'&&a.platform&&b.platform&&a.platform!==b.platform&&![a.platform,b.platform].includes('Outra'))return 'different'
+ const names=titles981(a),others=titles981(b)
+ if(!names.length||!names.some(t=>others.includes(t)))return 'different'
+ const vol=m=>folded(m.volume||volume150(m.title).volume).replace(/^0+(?=\d)/,'')
+ if(vol(a)!==vol(b))return 'different'
+ if(distinctEdition981(a,b))return 'different'
+ const year=m=>String(m.release||'').match(/^\d{4}/)?.[0]
+ if(year(a)&&year(b)&&year(a)!==year(b))return 'different'
+ const by=m=>folded(m.creator||m.author)
+ if(by(a)&&by(b)&&by(a)!==by(b))return 'different'
+ if(names[0]!==others[0]||!!isbn!==!!other||!!by(a)!==!!by(b))return 'review'
+ if(a.collection&&b.collection&&a.collection!==b.collection&&String(a.collection).endsWith('.md')&&String(b.collection).endsWith('.md'))return 'different'
+ if(!!a.collection!==!!b.collection||['platform','edition','publisher'].some(k=>!!a[k]!==!!b[k]))return 'review'
+ return 'same'
+}
+async function checkEntry981(core,m,file,previous,addEdition){
+ if(m.type!=='work'&&m.type!=='collection')return
+ const key=localIdentity981(m)
+ if(previous&&previous.type===m.type&&key&&key===localIdentity981(previous)&&
+    previous.partner240===m.partner240&&previous.collection===m.collection)return
+ const rows=core.rows()
+ let review=false
+ for(const row of sameOwner240(rows,m)){
+  const b=row.m
+  if(row.f.path===file?.path||b.type!==m.type)continue
+  if(addEdition&&!isbnBR(m.isbn)&&!productKey570(m))continue
+  if(key&&key===localIdentity981(b)){
+   if(isbnBR(m.isbn))throw Error('Este ISBN já está na Estante.')
+   if(product570(m.format))throw Error('Produto já cadastrado neste acervo.')
+   throw Error('Essa ficha já existe.')
+  }
+  if(m.type==='collection'&&folded(m.title)===folded(b.title)&&groupAccepts22(row,m.format,rows))throw Error('Essa ficha já existe.')
+  const match=match981(m,b)
+  if(match==='same'&&m.collection===b.collection)throw Error('Essa ficha já existe.')
+  if(match!=='different')review=true
+ }
+ if(review&&!await ask(core.app,'Conferir possível duplicata','Há outra ficha semelhante neste perfil. Confira autoria, volume e edição. Manter as fichas separadas?'))throw Error('Revise a identificação da ficha.')
+}
 function sameProduct570(a,b){
  if(a.format!==b.format||!product570(a.format)||maker570(a)!==maker570(b))return false
  if(a.productCode&&b.productCode)return !!productKey570(a)&&productKey570(a)===productKey570(b)

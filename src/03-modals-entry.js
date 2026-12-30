@@ -2262,7 +2262,6 @@ if(release&&!validLaunch(launch(release.value)))return new Notice('Lançamento i
  }
  if(work&&unit(format.value)==='Páginas'&&isbn.value.trim()&&!isbnBR(isbn.value))throw Error('ISBN inválido. Use ISBN de 10 ou 13 dígitos; periódicos usam ISSN.')
  if(work&&unit(format.value)==='Páginas'&&issn.value.trim()&&!issn330(issn.value))throw Error('ISSN inválido.')
- if(quick&&isbnBR(isbn.value)&&sameOwner240(core.rows(),{partner240:partnerValue240,collection:group?.value}).some(x=>x.m.type==="work"&&isbnBR(x.m.isbn)===isbnBR(isbn.value)))throw Error("Este ISBN já está na Estante.")
  const link222=work&&(only222||group.value!==(m.collection||'')||!f&&group.value)
  const transfer222=link222&&f&&paths222(m).length
  if(transfer222){
@@ -2432,6 +2431,12 @@ if(k==='collection'){
  }
  if(editionFields700)for(const [name,input] of editionFields700)if(input.value.trim())m[name]=input.value.trim();else delete m[name]
  if(work&&f&&m.work700)validateEdits700(m,splitDoc(src).m)
+ if(work||k==='collection'){
+  const previous=f?splitDoc(src).m:null
+  const invalid=work&&violations981(m,date(),previous)[0]
+  if(invalid)throw Error(invalid.message)
+  await checkEntry981(core,m,f,previous,this.addEdition700)
+ }
  let raw=writeDoc(m,next)
  if(k==='collection'&&f&&body.value===doc.body.trimEnd()){
  const tail=src.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/,'')
@@ -2447,7 +2452,6 @@ if(k==='collection'){
  }
  const stem=folder+'/'+(clean(t)||d+' '+(labelType[diaryType176?.value]||noun))+(work&&clean(m.volume)?' - '+clean(m.volume):'');
  let path=stem+'.md',n=2;
- if(!this.addEdition700&&(work||k==='collection')&&sameOwner240(core.rows(),m).some(x=>x.m.type===m.type&&x.m.title===t&&(!work&&groupAccepts22(x,m.format,core.rows())||work&&x.m.format===m.format&&(!game(m.format)||(x.m.platform||"")===(m.platform||""))&&String(x.m.volume||'')===m.volume&&String(x.m.collection||'')===m.collection)))throw Error('Essa ficha já existe.');
  while(v.getAbstractFileByPath(path))path=stem+' ('+(n++)+').md';
  target=this.addEdition700?await createEdition700(core,this.addEdition700,path,m,raw):await v.create(path,raw);
  if(k==='collection')try{await adopt173(core,target,m)}catch(err){new Notice('Coleção criada. '+err.message)}

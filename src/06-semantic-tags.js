@@ -2282,7 +2282,11 @@ function diagnoseSync800(core,root,box,expand,update){
   }else select()
   undo(s,busy)
  }
- panel.open=expand
+ if(expand){
+  panel.tabIndex=-1
+  panel.focus?.({preventScroll:true})
+  panel.scrollIntoView?.({block:'start'})
+ }
  const stop=watchSync800(core,paint)
  const close=box.onClose
  box.onClose=()=>{stop();close?.call(box)}

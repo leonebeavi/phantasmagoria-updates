@@ -533,12 +533,10 @@ function diagnosticView981(root,jobs){
  const controls='button,input,select,textarea,summary,[tabindex]'
  const index=root.contains(focus)?Array.from(host.querySelectorAll(controls)).indexOf(focus):-1
  const row=rows.get(host),top=root.scrollTop,outer=root.parentElement?.scrollTop
- const open=[...root.querySelectorAll('details')].map(el=>el.open)
  const start=focus?.selectionStart,end=focus?.selectionEnd
  return {
   checked,
   restore(next,active){
-   next.querySelectorAll('details').forEach((el,i)=>{if(open[i]!=null)el.open=open[i]})
    const target=row?[...active].find(job=>issueKey981(job)===row)?.row:next
    const field=index<0?null:target?.querySelectorAll(controls)[index]
    if(field&&!field.disabled&&field.getClientRects().length){
@@ -674,10 +672,11 @@ async function recoverLocal982(core,plan,undo=false,active=()=>true){
  core.vaultIndex?.resetRows()
  return plan.items.length
 }
-function localRecovery982(core,root){
- const panel=root.createEl('details',{cls:'health981'})
- panel.createEl('summary',{text:'Identificadores locais'})
- panel.createEl('small',{text:'Ponto opcional para este vault e aparelho. Recupera apenas os identificadores locais personalizados de fichas intactas. Não restaura notas, preferências gerais ou IDs do GitHub.'})
+function localRecovery982(core){
+ const dlg=new Modal(core.app),panel=dlg.contentEl
+ utility618(dlg);skin831(dlg,'link-2')
+ dlg.titleEl.setText('Vínculos Locais')
+ panel.addClass('local984')
  const actions=panel.createDiv({cls:'diag-tools'}),status=panel.createEl('small'),list=panel.createDiv()
  status.setAttribute('aria-live','polite')
  let busy=false,preview,selection=[],undo
@@ -691,19 +690,20 @@ function localRecovery982(core,root){
  }
  const reset=()=>{
   preview=null;selection=[];list.empty()
-  apply.disabled=true;back.hidden=!undo;create.disabled=!!undo
+  apply.disabled=true;apply.hidden=true;back.hidden=!undo;create.disabled=!!undo
  }
  const create=button(actions,'Criar Ponto',run(async()=>{
   if(!await ask(core.app,'Criar ponto local?','Substitui o ponto anterior deste aparelho. Só faça isso enquanto os vínculos estiverem corretos.'))return
   const count=await checkpoint982(core,active)
   reset()
-  status.setText('Identificadores protegidos · '+count)
+  status.setText('Vínculos protegidos · '+count)
  }))
  button(actions,'Conferir Ponto',run(async()=>{
   reset()
   preview=await recoveryPreview982(core)
   if(!active())return
-  status.setText(preview.items.length?'Selecione as fichas que deseja restaurar.':'Nenhum identificador ausente com correspondência exata.')
+  apply.hidden=!preview.items.length||!!undo
+  status.setText(preview.items.length?'Fichas disponíveis · '+preview.items.length:'Nenhum vínculo para restaurar.')
   for(const item of preview.items){
    const label=list.createEl('label')
    label.style.cssText='display:flex;gap:8px;align-items:center;min-height:44px'
@@ -717,10 +717,10 @@ function localRecovery982(core,root){
  const apply=button(actions,'Restaurar Seleção',run(async()=>{
   if(!preview||undo)return
   const plan={...preview,items:selection.filter(x=>x.check.checked).map(x=>x.item)}
-  if(!plan.items.length||!await ask(core.app,'Restaurar '+plan.items.length+' vínculo(s)?','Somente os identificadores ausentes serão preenchidos. É possível desfazer até fechar este Diagnóstico.'))return
+  if(!plan.items.length||!await ask(core.app,'Restaurar '+plan.items.length+' vínculo(s)?','Somente os identificadores ausentes serão preenchidos. É possível desfazer até fechar esta janela.'))return
   const count=await recoverLocal982(core,plan,false,active)
   undo=plan;reset()
-  status.setText('Vínculos restaurados · '+count+' · Desfazer disponível até fechar o Diagnóstico.')
+  status.setText('Vínculos restaurados · '+count)
  }))
  const back=button(actions,'Desfazer',run(async()=>{
   if(!undo)return
@@ -729,22 +729,7 @@ function localRecovery982(core,root){
   status.setText('Vínculos revertidos · '+count)
  }))
  reset()
-}
-function healthTools981(core,root){
- const tools=root.createEl('details',{cls:'health981'})
- const label=tools.createEl('summary'),note=tools.createEl('small')
- const actions=tools.createDiv({cls:'diag-tools'})
- function update(){
-  const count=unresolvedLinks981(core).length,job=core.job830
-  const links=count?count+(count===1?' ficha com links sem destino':' fichas com links sem destino'):'Links sem pendências'
-  const images=job?.complete?job.orphans.length+' sem vínculo · '+job.dupes.length+' duplicatas':job?'Análise em andamento':'Análise sob demanda'
-  label.setText('Links e imagens')
-  note.setText(links+' · '+(job?.complete?'Última análise de imagens · ':'')+images)
- }
- button(actions,'Verificar Links',()=>checkLinks831(core))
- button(actions,'Otimizar Armazenamento',()=>storage830(core,update))
- tools.ontoggle=()=>{if(tools.open)update()}
- update()
+ dlg.open()
 }
 async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const box=new Modal(core.app),root=box.contentEl,v=core.app.vault
@@ -753,11 +738,6 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const head=root.createDiv({cls:'diag-head diag-top230'}),summary=head.createDiv()
  root.createEl('style',{text:`
  .ph-util618.diag230{container-type:inline-size}
- .diag230 .health981{margin-block:8px}
- .diag230 .health981 summary{min-height:44px;line-height:44px;cursor:pointer}
- .diag230 .health981 small{display:block;color:var(--text-muted);margin-bottom:8px}
- .diag230 .health981 .diag-tools{display:flex;gap:6px;flex-wrap:wrap}
- .diag230 .health981 button.pd-control{min-height:44px!important}
  .diag230 .pick982{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
  @media(any-pointer:coarse){
   .ph-util618.diag230 .tools200>:is(input,select){min-height:44px!important;max-height:44px!important;font-size:16px!important}
@@ -829,8 +809,6 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const recheck=button(tools,'Reverificar',refresh)
  diagnoseSync800(core,root,box,!!view211.sync800,()=>{if(ready){recount();if(syncAttention800(core.sync800)&&stamp.textContent.startsWith('Nenhuma pendência'))stamp.setText(stamp.textContent.replace('Nenhuma pendência · ',''))}})
  diagnoseCoverage910(core,root,box)
- healthTools981(core,root)
- localRecovery982(core,root)
  diagnose700(core,root,rows,refresh)
  const people540=lifeRows543(rows,rows),eligible543=new Set(people540.map(x=>x.f.path))
  const snapshot540=core.settings.life540||{}
@@ -1188,8 +1166,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  stamp.setText(summary)
  }finally{solve.disabled=false;lock(false);if(saved||dirty33)core.refresh()}
  }
- const resolveCover=(m,f)=>m.cover&&core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\[\[|\]\]$/g,'').split('|')[0],f.path)
- const linked=img=>Object.values(core.app.metadataCache.resolvedLinks||{}).some(refs=>refs[img.path])||v.getMarkdownFiles().some(f=>localCoverPaths978(core.meta(f),f,resolveCover).includes(img.path))
+ const resolveCover=(m,f)=>m.cover&&(portraitFile984(v,m.cover,false)||core.app.metadataCache.getFirstLinkpathDest(String(m.cover).replace(/^!?\[\[|\]\]$/g,'').split('|')[0],f.path))
+ const linked=img=>Object.values(core.app.metadataCache.resolvedLinks||{}).some(refs=>refs[img.path])||v.getMarkdownFiles().some(f=>{
+  const m=core.meta(f)
+  return localCoverPaths978(m,f,resolveCover).includes(img.path)||m?.portrait&&resolveCover({cover:m.portrait},f)?.path===img.path
+ })
  function warn(f,text,img,person,plan460,review810){
  const portraitOrphan=img?.path.startsWith('Anexos/Retratos/')
  const issue={path:review810?.path|| (person?"@autor/"+person.key:img?.path||f?.path||core.settings.focus9),reason:person?'Autor incompleto':portraitOrphan?'Retrato sem vínculo':img?'Capa sem vínculo':text}
@@ -1235,9 +1216,12 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   job.langReview222=job.langOnly222
   if(job.langOnly222)job.local230=!!language222(profile21,rows,f.path)
   }
- const manualProfile21=person&&profile21&&(profile21.organization||profile21.portrait&&!imageFile(v.getAbstractFileByPath(profile21.portrait))&&text==='Falta preencher · retrato')
+ const manualProfile21=person&&profile21&&(profile21.organization||profile21.portrait&&!portraitFile984(v,profile21.portrait)&&text==='Falta preencher · retrato')
  const automatic33=!!plan460||person&&!manualProfile21||!product570(profile21?.format)&&f&&['work','collection'].includes(by.get(f.path)?.m.type)&&(text.startsWith('Falta preencher · ')||text==='Capa ausente')
- if(!automatic33)detail.setText(text+' · Revisão manual')
+ if(img){
+  detail.setText(img.path.split('/').pop())
+  detail.title=img.path
+ }else if(!automatic33)detail.setText(text+' · Revisão manual')
  title.style.overflowWrap='anywhere';title.style.minWidth='0'
  if(review810){
   if(review810.action)button(actions,review810.label,review810.action,true)
@@ -1254,12 +1238,17 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  photo.style.cssText='display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto'
  viewer.open()
  })
- const path=img.path,mtime=img.stat?.mtime
- if(portraitOrphan){previewImage.setText('Ver Retrato');return}
+ const path=img.path,mtime=img.stat?.mtime,stamp984=stampFile821(img)
+ row.addClass('image984')
+ const file984=actions.createDiv({cls:'file984'})
+ file984.append(title,detail)
+ pick982.after(file984)
+ const label984=portraitOrphan?'Retrato':'Capa'
+ if(portraitOrphan)previewImage.setText('Ver Retrato')
  const validate=()=>{
- if(v.getAbstractFileByPath(path)!==img||img.stat?.mtime!==mtime||linked(img))throw Error('A capa mudou ou já está vinculada. Reverifique o diagnóstico.')
+ if(img.path!==path||v.getAbstractFileByPath(path)!==img||img.stat?.mtime!==mtime||stampFile821(img)!==stamp984||linked(img))throw Error('A imagem mudou ou já está vinculada. Atualize o Diagnóstico.')
  }
- button(actions,'Vincular',()=>{
+ if(!portraitOrphan)button(actions,'Vincular',()=>{
  const dlg=new Modal(core.app),host=dlg.contentEl
  utility618(dlg);dlg.titleEl.setText('Vincular Capa')
  const group=host.createDiv()
@@ -1291,12 +1280,28 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  choose.onchange=()=>save.disabled=!choose.value;choose.onchange();dlg.open()
  },true)
  const trash=button(actions,'',async()=>{
- if(!await ask(core.app,'Mover capa para a lixeira?',path+'\nConfira se a imagem está em uso em algum rascunho.'))return
- try{validate();await core.app.fileManager.trashFile(img);done('Capa movida para a lixeira.')}catch(e){new Notice(e.message)}
+ if(trash.disabled||busy)return
+ trash.disabled=true
+ try{
+  if(!await ask(core.app,'Mover '+label984.toLowerCase()+' para a lixeira?',path))return
+  if(!row.isConnected||busy)return
+  await lock830(core,async()=>{
+   validate()
+   const idx=await index831(core,{},img)
+   const blocked=await protected830(core),saved=await saved830(core)
+   if(idx.refs.has(path)||blocked.has(path)||saved.some(x=>x.key===pathKey830(path)))throw Error('Imagem vinculada ou protegida. Atualize o Diagnóstico.')
+   if(!row.isConnected||busy||core.sync800?.busy)throw Error('Aguarde a operação atual terminar.')
+   checkIndex831(v,idx)
+   validate()
+   await core.app.fileManager.trashFile(img)
+  })
+  done(portraitOrphan?'Retrato movido para a lixeira.':'Capa movida para a lixeira.')
+ }catch(e){new Notice(e.message)}
+ finally{trash.disabled=false}
  })
  trash.style.setProperty('--tone618','#ea8985')
  trash.addClass('p9-trash')
- setIcon(trash,'trash-2');quiet657(trash,'Mover Capa para a Lixeira')
+ setIcon(trash,'trash-2');quiet657(trash,'Mover '+label984+' para a Lixeira')
  return
  }
  if(!f&&!person){
@@ -1775,7 +1780,14 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  return
  }
  if(person){
- const action='Completar Autor'
+ const displayFields984=()=>{
+  const keys=issue.fields?.startsWith('Falta preencher · ')?issue.fields.slice('Falta preencher · '.length).split(', '):[]
+  const labels={nascimento:'Data de nascimento',fundação:'Data de fundação',retrato:'Retrato',logotipo:'Logotipo',nacionalidade:'Nacionalidade',país:'País',biografia:'Biografia'}
+  if(keys.length)detail.setText(keys.map(k=>labels[k]||k).join(' · '))
+  return keys.length===1?({nascimento:'Buscar Data',retrato:'Buscar Retrato',nacionalidade:'Buscar País',biografia:'Buscar Biografia'}[keys[0]]||'Completar Autor'):'Completar Autor'
+ }
+ detail.addClass('pending984')
+ let action=displayFields984()
  const run=button(actions,action,async()=>{
  if(busy||run.disabled)return
  stopped=false;lock(true);run.setText('Buscando…')
@@ -1796,7 +1808,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  left=missing666(v,data).filter(show981)
  })
  if(!left.length){jobs.delete(job);done('Nascimento marcado como desconhecido · '+name)}
- else{mark.remove();issue.fields='Falta preencher · '+left.join(', ');detail.setText(issue.fields);core.refresh()}
+ else{mark.remove();issue.fields='Falta preencher · '+left.join(', ');action=displayFields984();run.setText(action);core.refresh()}
  }catch(err){new Notice(err.message)}
  finally{solve.disabled=false;lock(false)}
  })
@@ -1815,7 +1827,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  left=missing666(v,data).filter(show981)
  })
  if(!left.length){jobs.delete(job);done('Ausência de retrato registrada · '+name)}
- else{markPhoto.remove();issue.fields='Falta preencher · '+left.join(', ');detail.setText(issue.fields);core.refresh()}
+ else{markPhoto.remove();issue.fields='Falta preencher · '+left.join(', ');action=displayFields984();run.setText(action);core.refresh()}
  }catch(err){new Notice(err.message)}
  finally{solve.disabled=false;lock(false)}
  })
@@ -1834,6 +1846,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(!left.includes('retrato'))markPhoto?.remove()
  if(left.length){
  if(!by.get(f?.path)?.m.organization)issue.fields='Falta preencher · '+left.join(', ')
+ action=displayFields984()
+ if(bulk)run.setText(action)
  const filled=(report.before||[]).filter(label=>!left.includes(label))
  if(filled.length){job.partial22=true;dirty33=true}
  const reason=bulk&&stopped?'Busca interrompida.':person&&f&&by.get(f.path)?.m.organization?'Revise os dados do estúdio ou coletivo na ficha.':report.failed?'Falha ao buscar os dados. Tente novamente.':report.ambiguous?'Há homônimos. Confira a autoria em Editar Autor.':left.length===1&&left[0]==='nascimento'?'Data de nascimento não encontrada.':'Nenhum dado novo encontrado.'

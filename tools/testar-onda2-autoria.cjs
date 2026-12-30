@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const source = require('node:fs').readFileSync(process.argv[2] || require('node:path').join(__dirname,'../core/main.js'),'utf8')
 const obs = {Plugin:class {},Modal:class {},MarkdownRenderChild:class {},Component:class {},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
 const api = require('node:vm').runInNewContext(source + `
- ;({authors177,people177,matchAuthor982,project800,authorLinked272,complete666,reason222})
+ ;({authors177,people177,matchAuthor982,project800,authorLinked272,complete666,reason222,missing666})
 `,{module:{exports:{}},require(n){assert.equal(n,'obsidian');return obs},
  TextEncoder,TextDecoder,URL,crypto:require('node:crypto').webcrypto,ArrayBuffer,Uint8Array,setTimeout,clearTimeout})
 function author(id,title,fields={}) {
@@ -17,6 +17,17 @@ const left=author('alpha','Ana Sol',{personId202:'Q100',born:'1985-03-12',aliase
 const right=author('beta','Iara Luz',{personId202:'Q200',aliases:['Chama'],portrait:'x',summary:'Ficha completa'})
 const other=author('gamma','ANA SOL',{personId202:'Q300',born:'1987',summary:'Outra pessoa'})
 async function main(){
+ const photo={path:'Anexos/Retratos/ficticio.jpg',extension:'jpg'}
+ const photos=[photo]
+ const vault={getAbstractFileByPath:p=>photos.find(f=>f.path===p),getFiles:()=>photos}
+ const pending=(portrait,extra={})=>Array.from(api.missing666(vault,{title:'Ficha sintética',summary:'Teste',country:'Brasil',portrait,...extra}))
+ for(const value of [photo.path,'[['+photo.path+']]','![['+photo.path+'|120]]','[[ficticio.jpg]]']){
+  assert.deepEqual(pending(value),['nascimento'])
+  assert.deepEqual(pending(value,{birthUnknown:true}),[])
+ }
+ assert.deepEqual(pending('[[ausente.jpg]]',{born:'1980'}),['retrato'])
+ photos.push({...photo,path:'Anexos/Outros/ficticio.jpg'})
+ assert.deepEqual(pending('[[ficticio.jpg]]'),['nascimento','retrato'])
  for(const rows of [[left,right],[right,left]]){
   const index=api.authors177(rows)
   assert.equal(index.find(' ana Sól '),left)

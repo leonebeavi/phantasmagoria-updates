@@ -1495,7 +1495,7 @@ function logo202(img,m={}){
 }
 function face160(host,a){
  frameArt270(host,a.m?.portraitShape267)
- const file=a.m?.portrait&&vault160.getAbstractFileByPath(a.m.portrait)
+ const file=portraitFile984(vault160,a.m?.portrait)
  const fallback=()=>{host.empty();host.createDiv({cls:'face160',text:a.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase()})}
  if(!file&&(!a.m?.photo||presets160.get(name177(a.name)==='maruo suehiro'?'suehiro maruo':authorId(a))?.photo!==a.m.photo))return fallback()
  const img=panelImage(host,{cls:'artImage270'});img.loading='lazy';img.alt=a.name;img.onerror=fallback
@@ -1694,7 +1694,7 @@ const editAuthor160=async (a,fromDiag21=false)=>{
  const incoming177={title,country:country.value,source,born:b,died:e}
  if([...authors240.values()].some(o=>o!==a&&(authorId(o)===folded(title)||name177(o.name)===name177(title)||reverse177(title)===name177(o.name)&&pair177(incoming177,{...o.m,title:o.name}))))throw Error('Este autor já aparece em Autores. Confira também a ordem do nome.')
  let portrait=photoUnknown.checked?'':path.value.trim()
- if(portrait&&!imageFile(v.getAbstractFileByPath(portrait)))throw Error('Confira o caminho da imagem.')
+ if(portrait&&!portraitFile984(v,portrait))throw Error('Confira o caminho da imagem.')
  if(blob&&!photoUnknown.checked){
  blob=await auto830(v,blob,true,true,org200.checked||!!m.logo200)
  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[blob.type]
@@ -4748,8 +4748,10 @@ const web831=p=>p.replace(/\.[^.]+$/,'.webp')
 const quarantine831='Anexos/Quarentena/'
 const text831=f=>/\.(md|base|canvas|txt|html|css|csv|json)$/i.test(f.path)
 function decoded831(s){try{return decodeURIComponent(s.replace(/%(?![\da-f]{2})/ig,'%25'))}catch{return s}}
-async function index831(d,job={}){
- const v=d.app.vault,all=v.getFiles(),docs=all.filter(text831),files=list830(v),cache=d.app.metadataCache
+async function index831(d,job={},target984=null){
+ // A lixeira do Diagnóstico confere uma imagem por vez, inclusive SVG, sem
+ // incluir novos formatos entre os alvos de conversão do armazenamento.
+ const v=d.app.vault,all=v.getFiles(),docs=all.filter(text831),files=target984?[target984]:list830(v),cache=d.app.metadataCache
  const names=files.map(f=>[norm831(f.path.split('/').pop()),f.path])
  const refs=new Set(),notes=new Map(),unsafe=new Set(),logos=new Set(),empty=[],paths=new Map(),stems=new Map()
  const put=(map,k,p)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(p)}
@@ -4762,7 +4764,7 @@ async function index831(d,job={}){
   if(!notes.get(p)?.some(n=>n.path===source))unsafe.add(p)
  }
  const affected=(link,source)=>{
-  const s=clean831(decoded831(link)),key=s.replace(/\.(png|webp|jpe?g)$/i,'').split('/').pop()
+  const s=clean831(decoded831(link)),key=s.replace(/\.(png|webp|jpe?g|svg|gif|avif)$/i,'').split('/').pop()
   for(const path of paths.get(s)||stems.get(key)||[]){seen(path,source);unsafe.add(path)}
  }
  const stamps=new Map(docs.map(f=>[f.path,stampFile821(f)]))
@@ -4793,7 +4795,7 @@ async function index831(d,job={}){
    }
    for(const link of rest.matchAll(/!?\[\[([^\]\n|]+)|\]\(([^)\n]+)\)/g))affected(link[1]||link[2],path)
    const text=norm831(decoded831(rest)).replaceAll('\\/','/')
-   if(/\.(png|webp|jpe?g)\b/.test(text))for(const [name,p] of names){
+   if(/\.(png|webp|jpe?g|svg|gif|avif)\b/.test(text))for(const [name,p] of names){
     if(text.includes(name)){refs.add(p);unsafe.add(p)}
    }
   }))
@@ -4801,7 +4803,7 @@ async function index831(d,job={}){
  for(const map of [cache?.resolvedLinks,cache?.unresolvedLinks])for(const [src,targets] of Object.entries(map||{})){
   for(const [p,count] of Object.entries(targets)){
    if(paths.has(norm831(p)))for(const path of paths.get(norm831(p))){seen(path,src);if(count>1)unsafe.add(path)}
-   else if(/\.(jpg|jpeg|png|webp)$/i.test(p))affected(p,src)
+   else if(target984||/\.(jpg|jpeg|png|webp)$/i.test(p))affected(p,src)
   }
  }
  for(const f of files)if(!notes.has(f.path)||stems.get(norm831(name831(f.path))).length!==1||web831(f.path)!==f.path&&v.getAbstractFileByPath(web831(f.path)))unsafe.add(f.path)

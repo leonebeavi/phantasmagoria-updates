@@ -1,10 +1,21 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.3 · 30/12/2026**
+**Ciclo 9.8.4 · 30/12/2026**
 
 **Próxima etapa** · Validar no iPad as Ondas 2 e 3. Medir ganho e precisão com as fontes gratuitas disponíveis antes de propor novas assinaturas ou consultas em lote. A próxima frente de desenvolvimento prevista é a fila da Onda 4.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
+
+## Correção de interface · 9.8.4
+
+[Base 9.8.3](https://github.com/leonebeavi/phantasmagoria-updates/commit/18b9a3c141ee27014cb8fffe391f0e03f4dfb46c) · [Verificações](../tools/README.md#regressões-da-984)
+
+- [x] Oferecer lixeira individual também para retratos sem vínculo, inclusive SVG, com confirmação e verificação dos vínculos no momento da ação.
+- [x] Distinguir nascimento e retrato nas pendências de autoria. Reconhecer caminho e link interno para a mesma imagem.
+- [x] Remover do Diagnóstico os atalhos duplicados, blocos recolhíveis e explicações de manutenção. Mover Vínculos Locais para Backup e Recuperação. Abrir TMDB e IGDB em janelas próprias.
+- [ ] Conferir no aparelho a leitura dos retratos e o uso por toque. Não apagar arquivos reais para testar.
+
+**Preferência de interface** · Usar rótulos curtos e ações diretas. Evitar textos recolhíveis, parágrafos de instrução e atalhos repetidos. Manter ajuda extensa na documentação. Preservar confirmações de exclusão, mensagens de erro e créditos obrigatórios.
 
 ## Como retomar
 
@@ -34,7 +45,7 @@ Este documento acompanha as decisões de produto, as entregas verificáveis e o 
 | P10 | Leituras repetidas do catálogo e da inspeção. O índice reduz o trabalho em consultas sucessivas. | 9.8.0 · medição em aparelho aberta |
 | P11 | Busca e seleção no Diagnóstico com espaço reduzido pelo teclado. Controles de toque ampliados. | 9.8.2 · conferir no iPad |
 | P12 | Três funções sem referências foram retiradas. Campos, migrações e regras antigas precisam de prova de desuso. | 9.8.0 e onda 5 |
-| P13 | Links e imagens acessíveis pelo Diagnóstico. A análise de armazenamento depende de ação explícita. | 9.8.1 |
+| P13 | Ações de links e armazenamento em Sistema. Vínculos Locais dentro de Backup e Recuperação. Lixeira individual de retratos e capas no Diagnóstico. | 9.8.4 |
 
 ## Onda 1 · Estabilidade e desempenho
 
@@ -65,7 +76,7 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 - [x] Compartilhar critérios de ordem das datas, ano de consumo, percentual e intervalo de notas. Preservar médias de séries e não impedir correções independentes por causa de pendências anteriores.
 - [x] Cobrir 11 grupos de falhas do Diagnóstico, incluindo referências, dados pessoais de consumo, códigos de compra, retratos sem vínculo e durações divergentes. Avisos não corrigem o acervo automaticamente.
 - [x] Respeitar adiamentos por campo nos pedidos e no preenchimento automático. Identificar decisões sobre datas pelos valores comparados. Conferir a identidade antes de emitir pedidos.
-- [x] Reunir atalhos para links e armazenamento em **Links e imagens**. Recuperar filtro, seleção, foco, rolagem e seções ao reverificar. Só aplicar ações aos itens visíveis selecionados.
+- [x] Recuperar filtro, seleção, foco e rolagem no Diagnóstico. Os atalhos extras de manutenção desta versão foram retirados na 9.8.4.
 
 **Entrega 9.8.2** · [Base 9.8.1](https://github.com/leonebeavi/phantasmagoria-updates/commit/979d79f35e948da0e986c99e17cb516fe54b56dd) · [Testes](../tools/README.md#regressões-da-982) · [Recuperação local](../README.md#como-proteger-os-identificadores-locais)
 
@@ -76,7 +87,7 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 
 ### Confirmação em aparelho
 
-- [ ] Instalar a 9.8.2 no iPad e verificar busca, rolagem e seleção com o teclado aberto nas duas orientações. Confirmar a leitura da prévia local se houver identificadores elegíveis. O ensaio em Chromium não confirma o comportamento do teclado no iPadOS.
+- [ ] Instalar a versão atual no iPad e verificar busca, rolagem e seleção com o teclado aberto nas duas orientações. Confirmar a leitura da prévia local se houver identificadores elegíveis. O ensaio em Chromium não confirma o comportamento do teclado no iPadOS.
 
 ## Onda 3 · Pesquisa de metadados
 

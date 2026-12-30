@@ -38,8 +38,10 @@ obs.requestUrl=async opts=>{
 const mount=String.raw`
 ;(()=>{
  const app={vault:{},workspace:{},settings:{}}
- const h=document.body.createDiv({cls:'echo-box'})
- const q=h.createEl('input')
+ const h=document.body.createDiv({cls:'meta121'})
+ const line=h.createDiv(),q=line.createEl('input')
+ button(line,'Busca',()=>{})
+ h.createDiv()
  q.value='Estrelas 2'
  const fields={}
  for(const [name,value] of Object.entries({title:q.value,author:'',release:'',format:'Jogo'})){
@@ -61,13 +63,14 @@ const mount=String.raw`
   minutes(n){Date.now=()=>clock()+n*60000},
   reopen(format='Jogo'){
    close()
-   h.querySelector('details.sources983')?.remove()
+
    info.format=format;fields.format.value=format
    close=sources983(app,h,info,q,()=>{})
   },
   wait(){hold=true},
   flush(){deliver()},
   close(){close()},
+  dismiss(){opened.at(-1).close()},
   values(){return [fields.title.value,fields.author.value,fields.release.value]},
   disclosed(){const text=document.body.innerText+JSON.stringify(app.settings)+JSON.stringify(notifications)
    return text.includes(token)||text.includes(client)}
@@ -86,12 +89,23 @@ async function run(browser,width){
   await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}*{box-sizing:border-box}</style>')
   await page.addStyleTag({content:css})
   await page.evaluate(({program,client,token})=>new Function('icons','touch','client','token',program)({},true,client,token),{program,client,token})
-  const box=page.locator('details.sources983')
+  const box=page.locator('.modal .sources983')
+  const trigger=page.locator('.meta121 .source984')
+  const openSource=async(source='IGDB')=>{
+   assert.equal(await box.count(),0)
+   assert.equal(await trigger.textContent(),source)
+   assert.equal(await trigger.getAttribute('aria-haspopup'),'dialog')
+   assert(await trigger.evaluate(b=>b.previousElementSibling.tagName==='BUTTON'&&b.getBoundingClientRect().right<=innerWidth))
+   await trigger.tap()
+   await box.waitFor({state:'visible'})
+   assert.equal(await page.locator('details,summary,.sources983 p').count(),0)
+   assert.equal(await box.locator('input[type=search]').inputValue(),'Estrelas 2')
+  }
   const id=box.locator('[name="client983"]'),secret=box.locator('[name="token983"]')
   const keep=box.locator('.keep983 input[type=checkbox]')
   const reopen=async(format='Jogo')=>{
    await page.evaluate(format=>test983.reopen(format),format)
-   if(!await box.evaluate(e=>e.open))await box.locator('summary').tap()
+   await openSource(format==='Filme'?'TMDB':'IGDB')
   }
   const pick=box.locator('button.pick983'),request=box.locator('button.query983')
   const state=()=>page.evaluate(()=>({calls:test983.calls,picks:test983.openedPicks,values:test983.values(),disclosed:test983.disclosed()}))
@@ -102,9 +116,9 @@ async function run(browser,width){
    assert.equal((await state()).disclosed,false)
   }
   const fill=async()=>{
-   if(!await box.evaluate(e=>e.open))await box.locator('summary').tap()
    await id.fill(client);await secret.fill(token)
   }
+  await openSource()
   assert.equal(await box.count(),1)
   assert(!await keep.isChecked())
   for(const field of [id,secret]){
@@ -125,8 +139,9 @@ async function run(browser,width){
   assert(await box.evaluate(b=>b.scrollWidth<=b.clientWidth+2&&b.getBoundingClientRect().right<=innerWidth+2),'A busca excedeu a largura da tela')
   await pick.first().tap()
   assert.deepEqual((await state()).picks,[{valid:true,source:'IGDB',author:'Estúdio Fictício',release:'2023',withoutImage:true}])
-  // Sem consentimento, a nova janela não reaproveita o acesso.
-  await reopen()
+  // Fechar a janela de fonte mantém a busca principal e descarta os dados sem opt-in.
+  await page.evaluate(()=>test983.dismiss())
+  await openSource()
   assert(await secret.isVisible())
   await clean()
   await fill()
@@ -148,6 +163,7 @@ async function run(browser,width){
   await clean()
   // A janela de filme só consulta após a seleção de um PNG local. Crie-o em memória.
   await reopen('Filme')
+  assert.equal(await box.getByText('This product uses the TMDB API',{exact:false}).count(),1)
   await secret.fill(token)
   await request.tap()
   assert.equal((await state()).calls.length,3)
@@ -177,7 +193,8 @@ async function run(browser,width){
   await page.waitForFunction(()=>test983.calls.length===6)
   await page.evaluate(()=>{test983.close();test983.flush()})
   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
-  await clean()
+  assert.equal(await box.count(),0)
+  assert.equal(await trigger.count(),0)
   const end=await state()
   assert.deepEqual(end.calls,[true,true,true,true,true,true])
   assert.equal(end.picks.length,2)
@@ -201,6 +218,7 @@ async function run(browser,width){
   await options.filter({hasText:'Estúdio Fictício'}).locator('input').check()
   await apply.tap()
   assert.equal(await page.evaluate(()=>test983.saved()),1)
+  assert.equal(await box.count(),0)
   assert.deepEqual((await state()).values,['Estrelas 2','Estúdio Fictício',''])
   await page.evaluate(()=>test983.minutes(29))
   await reopen()

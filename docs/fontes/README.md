@@ -1,6 +1,6 @@
 # Fontes de pesquisa do Phantasmagoria
 
-**Onda 3 · 9.8.3 · 30/12/2026** · [Roadmap](../ROADMAP.md) · [Impressos](impressos.md) · [Outras mídias e autoria](complementares.md)
+**Onda 3 · 9.8.4 · 30/12/2026** · [Roadmap](../ROADMAP.md) · [Impressos](impressos.md) · [Outras mídias e autoria](complementares.md)
 
 **Recomendação atual · manter o custo adicional em R$ 0.** Antes de comprar dados, precisamos saber quantas lacunas uma fonte resolve na edição certa, sem trocar a versão, a pessoa ou a data de lançamento. Nenhuma assinatura foi contratada. A versão 9.8.3 não envia consultas de metadados ao Apify.
 
@@ -18,9 +18,9 @@ Os dados de uma obra e a oferta de uma loja têm finalidades diferentes. Este co
 
 ## Como usar o acesso opcional
 
-1. Abra a ficha e toque em **Completar Dados**. As buscas habituais continuam disponíveis se você ignorar a seção adicional.
-2. Expanda **Consultar TMDB** em Filme, Série ou Minissérie, ou **Consultar IGDB** em Jogo. Revise o título no campo de busca. Ele é o texto enviado ao serviço escolhido.
-3. Informe o acesso somente na janela do plugin. Não cole credenciais em notas, conversas, arquivos do repositório ou pedidos de suporte. Para revisar várias fichas, marque **Reutilizar por 30 minutos neste vault e aparelho**. O prazo começa quando uma consulta encontra candidatos. O padrão descarta o acesso ao fechar a janela.
+1. Abra a ficha e toque em **Completar Dados**. As buscas habituais continuam disponíveis se você ignorar o botão adicional.
+2. Toque em **TMDB** em Filme, Série ou Minissérie, ou **IGDB** em Jogo. O botão ao lado da lupa abre a janela da fonte. Revise o título no campo de busca. Ele é o texto enviado ao serviço escolhido.
+3. Informe o acesso somente na janela do plugin. Não cole credenciais em notas, conversas, arquivos do repositório ou pedidos de suporte. Para revisar várias fichas, marque **Lembrar por 30 min neste aparelho**. O prazo começa quando uma consulta encontra candidatos. O padrão descarta o acesso ao fechar a janela.
 4. Toque em **Consultar**, confira a obra e marque os campos desejados. Eles aparecem desmarcados. A seleção só preenche campos vazios no formulário. Confira e salve a ficha como de costume.
 5. Use **Limpar acesso** para encerrar antes do prazo. O reuso é por fonte e por vault, em memória. Ao descarregar o plugin, a sessão temporária é encerrada.
 

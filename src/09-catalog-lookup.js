@@ -869,10 +869,24 @@ function birthControl669(side,born,m){
  born.oninput();check.onchange()
  return check
 }
+// O editor grava o caminho. Fichas locais também podem conter um link do
+// Obsidian, com marcador de incorporação e tamanho ou legenda opcionais.
+function portraitFile984(v,value,short=true){
+ if(typeof value!=='string'||!value.trim())return
+ const raw=value.trim(),link=raw.match(/^!?\[\[([^\]\n|]+)(?:\|[^\]\n]*)?\]\]$/)
+ const path=link?link[1].trim():raw
+ if(!path||/^(?:[a-z]+:|\/)|(?:^|\/)\.\.(?:\/|$)/i.test(path))return
+ const file=v.getAbstractFileByPath(path)
+ if(imageFile(file))return file
+ if(!short||!link||!v.getFiles||!path.includes('.')||path.startsWith('./'))return
+ // Um nome abreviado só identifica a imagem se ela for única no vault.
+ const matches=v.getFiles().filter(f=>imageFile(f)&&f.path.endsWith('/'+path))
+ if(matches.length===1)return matches[0]
+}
 function missing666(v,m){
  const missing=[]
  for(const [key,label] of [['summary','biografia'],['country','nacionalidade'],['born','nascimento']])if(!(key==='born'&&m.birthUnknown===true)&&!String(m[key]??'').trim())missing.push(label)
- if(m.portrait?!imageFile(v.getAbstractFileByPath(m.portrait)):!m.portraitUnknown200&&!(m.presetPhoto&&presets160.has(name177(m.title)==='maruo suehiro'?'suehiro maruo':folded(m.creatorKey||m.title))))missing.push('retrato')
+ if(m.portrait?!portraitFile984(v,m.portrait):!m.portraitUnknown200&&!(m.presetPhoto&&presets160.has(name177(m.title)==='maruo suehiro'?'suehiro maruo':folded(m.creatorKey||m.title))))missing.push('retrato')
  return missing
 }
 // Keep each field tied to a single human Wikidata item. A page hit alone is not proof of identity.
@@ -1469,11 +1483,22 @@ function remember983(app,source,auth,logo){
 function sources983(app,h,info,q,finish){
  const game=info.format==='Jogo',source=game?'IGDB':'TMDB'
  if(!game&&!['Filme','Série','Minissérie'].includes(info.format))return ()=>{}
- const panel=h.createEl('details',{cls:'sources983'})
- panel.createEl('summary',{text:'Consultar '+source+' · opcional'})
- const body=panel.createDiv()
- body.createEl('small',{text:'Uso pessoal gratuito. Envia o título ao '+source+' ao tocar em Consultar. Por padrão, o acesso é descartado ao fechar esta janela.'})
- const entry=body.createDiv()
+ let dialog
+ const trigger=button(q.parentElement||h,source,open984)
+ trigger.addClass('source984')
+ trigger.setAttribute('aria-haspopup','dialog')
+ trigger.setAttribute('aria-label','Consultar '+source)
+ function open984(){
+ if(dialog)return
+ const modal=dialog=new Modal(app)
+ modal.titleEl.setText(source)
+ const body=modal.contentEl
+ body.addClass('sources983')
+ const term=body.createEl('input',{type:'search'})
+ term.placeholder='Título'
+ term.setAttribute('aria-label','Título para '+source)
+ term.value=q.value
+ const entry=body.createDiv({cls:'access983'})
  const field=(name,label,type='password')=>{
   const el=entry.createEl('label',{text:label})
   const input=el.createEl('input')
@@ -1486,22 +1511,21 @@ function sources983(app,h,info,q,finish){
  const secret=field('token983',game?'Token de aplicativo da Twitch · sem o Client Secret':'Token de leitura da API do TMDB')
  secret.maxLength=game?512:2048
  const credit=body.createDiv({cls:'credit983'})
- credit.createEl('strong',{text:'Créditos · '+source})
- const link=credit.createEl('a',{text:game?'Acesso e condições do IGDB':'Acesso e marca oficial do TMDB'})
+ const link=credit.createEl('a',{text:game?'IGDB · Acesso e termos':'TMDB · Marca e acesso'})
  link.href=game?'https://api-docs.igdb.com/':'https://developer.themoviedb.org/docs/faq'
  link.target='_blank';link.rel='noopener noreferrer'
  let file,logo,url=''
  if(!game){
   credit.createEl('small',{text:'This product uses the TMDB API but is not endorsed or certified by TMDB.'})
-  file=field('logo983','Selecione o logotipo oficial do TMDB em PNG para os créditos locais','file')
+  file=field('logo983','Logotipo oficial do TMDB · PNG','file')
   file.accept='image/png'
   logo=credit.createEl('img');logo.alt='TMDB';logo.hidden=true
  }
  const option=entry.createEl('label',{cls:'keep983'})
  const keep=option.createEl('input');keep.type='checkbox'
- option.createEl('span',{text:'Reutilizar por 30 minutos neste vault e aparelho'})
+ option.createEl('span',{text:'Lembrar por 30 min neste aparelho'})
  const valid=body.createEl('small')
- const controls=body.createDiv(),msg=body.createEl('small'),results=body.createDiv()
+ const controls=body.createDiv({cls:'controls983'}),msg=body.createEl('small'),results=body.createDiv({cls:'results983'})
  msg.setAttribute('role','status')
  let seq=0,closed=false,session=session983(app,source),localLogo
  const show=()=>{
@@ -1527,10 +1551,10 @@ function sources983(app,h,info,q,finish){
   session=undefined
   show()
  }
- const go=button(controls,'Consultar '+source,search)
+ const go=button(controls,'Consultar',search,true)
  go.addClass('query983')
  button(controls,'Limpar acesso',reset).addClass('reset983')
- const watch=[q,secret,...(client?[client]:[])]
+ const watch=[term,secret,...(client?[client]:[])]
  for(const input of watch)input.addEventListener('input',clear)
  async function loadLogo(f){
   clear();release()
@@ -1558,13 +1582,13 @@ function sources983(app,h,info,q,finish){
    session=undefined;release();wipe();show()
    return msg.setText('O acesso expirou. Informe os dados de novo.')
   }
-  const title=clean983(q.value),token=session?.auth.token||secret.value.trim(),clientId=session?.auth.clientId||client?.value.trim()
-  if(!title)return msg.setText('Digite um título na busca acima.')
+  const title=clean983(term.value),token=session?.auth.token||secret.value.trim(),clientId=session?.auth.clientId||client?.value.trim()
+  if(!title)return msg.setText('Informe o título.')
   if(!token||!/^[a-zA-Z0-9._~-]{8,2048}$/.test(token)||game&&(!clientId||!/^[a-zA-Z0-9._~-]{1,512}$/.test(clientId)||token.length>512))return msg.setText('Confira o acesso. Cole apenas o token, sem o prefixo Bearer.')
-  if(!game&&(!url||logo.hidden))return msg.setText('Para consultar, exiba o logotipo oficial nos créditos.')
+  if(!game&&(!url||logo.hidden))return msg.setText('Selecione o logotipo oficial em PNG.')
   const fields=info.fields,existing=fields.title?.value.trim(),id=seq
   const query={title,format:info.format,release:fields.release?.value.trim(),creator:fields.author?.value.trim(),platform:info.platform983,steamAppId:info.steam983,original:info.original983}
-  const active=()=>!closed&&seq===id&&title===clean983(q.value)
+  const active=()=>!closed&&seq===id&&title===clean983(term.value)
   go.disabled=true;msg.setText('Consultando '+source+'…')
   try{
    const request=async opts=>{
@@ -1590,16 +1614,26 @@ function sources983(app,h,info,q,finish){
     const pick=button(results,[row.name,row.context,m.author,m.release].filter(Boolean).join(' · '),()=>{
      if(!active())return
      // Os identificadores externos usados na conferência não são gravados.
-     assist(app,info,{meta,preview:true,optional983:source},null,()=>finish())
+     assist(app,info,{meta,preview:true,optional983:source},null,()=>{if(!closed){modal.close();finish()}})
     })
     pick.addClass('pick983')
     count++
    }
-   msg.setText(count?'Selecione a obra para conferir os campos vazios.':'Sem novos campos seguros para este título. Confira o nome, o formato e a edição.')
+   msg.setText(count?'':'Sem novos campos confirmados.')
   }catch{if(active())msg.setText('Consulta indisponível. Confira o acesso ou aguarde e tente de novo.')}
   finally{if(active())go.disabled=false}
  }
- return ()=>{closed=true;clear();release();wipe();session=undefined;for(const input of watch)input.removeEventListener('input',clear)}
+ term.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();search()}
+ })
+ modal.onClose=()=>{
+  closed=true;clear();release();wipe();session=undefined
+  for(const input of watch)input.removeEventListener('input',clear)
+  dialog=null
+ }
+ modal.open()
+ }
+ return ()=>{dialog?.close();trigger.remove()}
 }
 // FONTES983_END
 

@@ -1,4 +1,4 @@
-const VERSION140='9.8.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -1263,6 +1263,7 @@ function panel140(d,mode){
  }))
  body.createEl('small',{cls:'eyebrow831',text:'Recuperação de dados'})
  const recovery831=controls()
+ button(recovery831,'Vínculos Locais',()=>localRecovery982(d))
  button(recovery831,'Desfazer Correções de Fichas',()=>run(async()=>{
   const ad=d.app.vault.adapter,{journal,marker}=storage230(d)
   if(d.cards230)throw Error('Aguarde o fim da atualização das fichas.')

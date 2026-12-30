@@ -28,13 +28,10 @@ async function run(engine){
    fixture.core.job830={complete:true,orphans:['Teste.png'],dupes:[['A.png','B.png'],['C.png','D.png']]}
    await fixture.inspect()
   })
-  const diag=page.locator('.diag230'),health=diag.locator('.health981').filter({hasText:'Links e imagens'})
+  const diag=page.locator('.diag230')
   assert(await diag.locator('.diag-alert').count()>=180)
-  const local=diag.locator('.health981').filter({hasText:'Identificadores locais'})
-  assert.equal(await local.count(),1)
-  assert.equal(await local.evaluate(el=>el.open),false)
-  await health.locator('summary').tap()
-  assert.match(await health.textContent(),/1 ficha com links sem destino.*1 sem vínculo.*2 duplicatas/)
+  assert.equal(await diag.locator('details,summary,.health981').count(),0)
+  assert.doesNotMatch(await diag.innerText(),/Identificadores locais|Vínculos Locais|Verificar Links|Otimizar Armazenamento|Links e imagens/)
   assert.equal(await page.evaluate(()=>fixture.reads),0)
   const check=diag.locator('.diag-alert:visible input[type=checkbox]').first()
   const query=diag.locator('.tools200 input').first()
@@ -67,17 +64,17 @@ async function run(engine){
    btn.click()
   })
   await diag.locator('.diag-alert:visible input:checked').first().waitFor()
-  assert.equal(await health.evaluate(e=>e.open),true)
+  assert.equal(await diag.locator('details,summary,.health981').count(),0)
   assert.equal(await diag.evaluate(el=>el.scrollTop),150)
   assert(await page.evaluate(()=>document.activeElement.matches('.diag-top230 button')&&document.activeElement.textContent.includes('Reverificar')))
   for(const width of [768,390,320]){
    await page.setViewportSize({width,height:960})
-   const sizes=await diag.locator('.diag-top230 button:visible,.dates542 button:visible,.health981 button:visible').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height))
+   const sizes=await diag.locator('.diag-top230 button:visible,.dates542 button:visible').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height))
    assert(sizes.length>=5&&sizes.every(h=>h>=44),'Alturas '+width+': '+sizes.join('/'))
   }
   assert.deepEqual(errors,[])
   assert.equal(await page.evaluate(()=>fixture.reads),0)
-  console.log('Onda 2 · '+engine.name()+' · Diagnóstico mantém foco, rolagem, seleção, seções e toque sob carga e redimensionamento. Sem leitura de imagens.')
+  console.log('Onda 2 · '+engine.name()+' · Diagnóstico mantém foco, rolagem, seleção e toque sob carga e redimensionamento. Sem leitura de imagens.')
  }finally{await browser.close()}
 }
 ;(async()=>{

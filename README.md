@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.4** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -17,9 +17,17 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.3** m
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
+## Diagnóstico · 9.8.4
+
+Um alerta de autoria mostra o campo que falta. **Buscar Data** ao lado de **Data de nascimento** indica que o nascimento está pendente. **Buscar Retrato** indica uma pendência de imagem.
+
+Para conferir uma imagem sem vínculo, use **Ver Retrato** ou **Ver Capa**. A lixeira ao lado atua em um arquivo por vez. Depois da confirmação, o painel verifica novamente as notas, os vínculos, as alterações no arquivo e as proteções de recuperação. Se houver conflito, a imagem permanece no lugar. **Resolver Tudo** não exclui imagens.
+
+O menu **Sistema** concentra **Verificar Links**, **Otimizar Armazenamento** e **Backup e Recuperação**. A recuperação de vínculos de fichas está dentro de **Backup e Recuperação**.
+
 ## Pesquisa de metadados · 9.8.3
 
-Em **Completar Dados**, uma seção opcional permite consultar o TMDB para filmes, séries e minisséries ou o IGDB para jogos. Você escolhe a obra e marca os campos vazios que deseja preencher. As consultas exigem acesso próprio. Sem configurar nada, a busca habitual continua disponível.
+Em **Completar Dados**, um botão ao lado da lupa permite consultar o TMDB para filmes, séries e minisséries ou o IGDB para jogos. Você escolhe a obra e marca os campos vazios que deseja preencher. As consultas exigem acesso próprio. Sem configurar nada, a busca habitual continua disponível.
 
 O acesso é descartado ao fechar a janela, salvo se você optar por reutilizá-lo durante 30 minutos no mesmo aparelho e vault. **Limpar acesso** encerra a sessão antes disso. As credenciais ficam fora das notas e do GitHub. Consultas públicas elegíveis podem reaproveitar respostas por até cinco minutos em memória.
 
@@ -33,9 +41,11 @@ As verificações de ISBN, ISSN, “Sem ISBN”, códigos de produtos e quantida
 
 ### Como proteger os identificadores locais
 
-1. Com os vínculos corretos, abra **Sistema → Diagnóstico → Identificadores locais → Criar Ponto**. O recurso é opcional. Um ponto novo substitui o anterior. Se não houver identificadores personalizados elegíveis, não há nada a salvar.
+São códigos que mantêm a identidade de uma ficha quando seu arquivo muda de nome. O ponto de recuperação serve para repor códigos personalizados que se perderam depois da cópia.
+
+1. Com os vínculos corretos, abra **Sistema → Backup e Recuperação → Vínculos Locais → Criar Ponto**. O recurso é opcional. Um ponto novo substitui o anterior. Se não houver identificadores personalizados elegíveis, não há nada a salvar.
 2. Se perder esses identificadores, use **Conferir Ponto** no mesmo vault e aparelho. Selecione as fichas na prévia. Fichas alteradas, movidas ou com vínculo conflitante ficam de fora.
-3. Para restaurar ou desfazer, pause a sincronização automática do GitHub e aguarde a gravação terminar. Confira o resultado antes de fechar o Diagnóstico, enquanto **Desfazer** está disponível. Retome a sincronização ao final.
+3. Para restaurar ou desfazer, pause a sincronização automática do GitHub e aguarde a gravação terminar. Confira o resultado antes de fechar a janela de vínculos, enquanto **Desfazer** está disponível. Retome a sincronização ao final.
 
 O ponto depende do armazenamento local do aparelho. Ele só repõe identificadores personalizados ausentes. Não recupera o texto das notas, preferências, perdas anteriores à criação do ponto ou IDs do GitHub Sync. Mantenha o backup habitual do vault.
 
@@ -43,7 +53,7 @@ O ponto depende do armazenamento local do aparelho. Ele só repõe identificador
 
 Ao cadastrar ou editar uma obra, o painel verifica se o ISBN já pertence a outra ficha do mesmo perfil. Se houver dúvida sobre uma edição, confira autoria, volume e editora no cadastro completo.
 
-No Diagnóstico, adiar uma pendência mantém os outros campos disponíveis para revisão. **Reverificar** recupera o contexto da tela. Em **Links e imagens**, confira vínculos e abra a análise de armazenamento quando quiser procurar duplicatas de arquivos. O painel reutiliza o resultado da última análise na sessão.
+No Diagnóstico, adiar uma pendência mantém os outros campos disponíveis para revisão. **Reverificar** recupera o contexto da tela. Para procurar arquivos duplicados, abra **Sistema → Otimizar Armazenamento**.
 
 ## Estabilidade e integridade · 9.8.0
 

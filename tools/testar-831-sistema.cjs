@@ -35,6 +35,17 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
    await panel.waitFor()
    assert.equal(await panel.locator('details,summary').count(),0)
    assert(await panel.evaluate(x=>x.scrollWidth<=x.clientWidth+1))
+   const recovery=panel.getByRole('button',{name:'Vínculos Locais',exact:true})
+   assert.equal(await recovery.count(),Number(mode==='Backup e Recuperação'))
+   if(mode==='Backup e Recuperação'){
+    await recovery.click()
+    const view=p.locator('.local984')
+    await view.waitFor({timeout:3000})
+    assert.equal(await view.locator('details,summary').count(),0)
+    assert.equal(await view.locator('button:visible').count(),2)
+    assert(await view.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    await p.evaluate(()=>fixture.opened.at(-1).close())
+   }
    if(process.env.PH_SHOTS)await p.locator('.modal').last().screenshot({path:process.env.PH_SHOTS+'/'+mode.split(' ')[0]+width+'.png'})
    await p.evaluate(()=>fixture.opened.at(-1).close())
   }

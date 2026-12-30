@@ -7,7 +7,28 @@ const base=fs.readFileSync(path.join(__dirname,'testar-800-interface.cjs'),'utf8
 const css=process.argv[3]?fs.readFileSync(process.argv[3],'utf8'):''
 const source=fs.readFileSync(process.argv[2],'utf8')
 const {harness,launch,style,icons}=new Function('source','require',base.slice(base.indexOf('const icons='),base.indexOf('const program=harness'))+'\nreturn {harness,launch,style,icons}')(source,require)
+// Exercita o trecho real da página sem abrir cada ferramenta ou disparar consultas.
+const start995=source.indexOf(" const opts=bar();opts.addClass('ph-options')")
+const end995=source.indexOf(" section3(root,'Preferências');",start995)
+assert(start995>0&&end995>start995)
 const fixture=String.raw`
+window.order995=withInstaller=>{
+ const host=document.body.createDiv({cls:'ph-home p140'})
+ const bar=()=>host.createDiv({cls:'ph-bar'})
+ const calls=[],core={app:{vault:{getMarkdownFiles:()=>withInstaller?[{path:'Phantasmagoria-9.9.4-Instalador.md'}]:[]}},openNative:f=>calls.push(f.path)}
+ const openDiagnostics800=()=>calls.push('diag'),checkLinks831=c=>calls.push(c===core&&'links'),
+ storage830=c=>calls.push(c===core&&'storage'),exportCatalog352=c=>calls.push(c===core&&'export'),
+ apiSettings986=app=>calls.push(app===core.app&&'access'),panel140=(c,title)=>calls.push(c===core&&title)
+ ;(function(){
+ ${source.slice(start995,end995)}
+ }).call(core)
+ const rows=Array.from(host.children,row=>Array.from(row.querySelectorAll('button'),b=>{
+  b.click()
+  return {name:b.textContent.trim(),top:b.offsetTop}
+ }))
+ host.remove()
+ return {rows,calls}
+}
 window.panel831=mode=>{
  d.catalog140={date:'2026-12-01T12:00:00Z',summary:['Alfa · 120 ISBNs','Beta · 87 ISBNs']}
  refresh140=async(_d,notify)=>{notify('Alfa · Página 1');return '3 novas edições · 1 atualizada\nCatálogo Complementar · Revisão 1\nAlfa · 120 ISBNs\nBeta · 87 ISBNs'}
@@ -29,6 +50,14 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
   if(css)await p.addStyleTag({content:css})
   if(width===1210)await p.addStyleTag({content:'body{max-width:664px;margin:auto;background:#100f0f;--background-primary:#100f0f;--text-muted:#928f8b;--text-normal:#cecdc3;--background-modifier-border:#292828}'})
   await p.evaluate(({program,icons,touch})=>new Function('icons','touch',program)(icons,touch),{program,icons,touch})
+  for(const legacy of [false,true]){
+   const {rows,calls}=await p.evaluate(legacy=>window.order995(legacy),legacy)
+   const expected=[['Diagnóstico','Verificar Links','Otimizar Armazenamento','Exportar Acervo'],['Verificar Atualizações','Atualizar Catálogo','APIs','Backup e Recuperação']]
+   if(legacy)expected.push(['Instalador'])
+   assert.deepEqual(rows.map(row=>row.map(b=>b.name)),expected)
+   if(width===1210)for(const row of rows)assert.equal(new Set(row.map(b=>b.top)).size,1)
+   assert.deepEqual(calls,['diag','links','storage','export','Verificar Atualizações','Atualizar Catálogo','access','Backup e Recuperação',...(legacy?['Phantasmagoria-9.9.4-Instalador.md']:[])])
+  }
   for(const mode of ['Atualizar Catálogo','Backup e Recuperação','Verificar Atualizações']){
    await p.evaluate(m=>window.panel831(m),mode)
    const panel=p.locator('.system831')

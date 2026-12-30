@@ -1,5 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
+## Diagnóstico · 9.9.5
+
+- Concluído. Conferência ao abrir, progresso por aparelho, pausa ao fechar e retomada das pendências. Campos verificados podem ser aplicados em um clique, com prévia e possibilidade de desfazer.
+- Próxima etapa. Medir a cobertura e a precisão das sugestões por fonte e por campo, usando as decisões locais para identificar lacunas recorrentes e reduzir consultas inconclusivas.
+
 ## Fontes Integradas · 9.9.4
 
 - [x] Integrar Google Books à pesquisa de edições e ao cadastro por ISBN, retirando a consulta avulsa de Sistema.

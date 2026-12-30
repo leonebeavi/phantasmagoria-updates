@@ -364,7 +364,6 @@ module.exports=class Diary extends Plugin{
   try{await this.cards230}catch{new Notice('Atualização de fichas interrompida. Reabra o Obsidian para tentar novamente e confira o Diagnóstico.',12000)}
   finally{this.cards230=null;this.affinityReady410=true;this.scheduleAffinity410()}
   resume558(this)
-  start987(this)
   this.sync800.start().catch(()=>{})
  })
 
@@ -3730,18 +3729,16 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
  const sort=formField(settings.createDiv({cls:'sort121'}),'Continuar',this.settings.order12||'Recentes',['Recentes','Há mais tempo','A – Z','Por afinidade'])
  master(sort,'select');sort.onchange=()=>{this.settings.order12=sort.value;this.save()}
  const opts=bar();opts.addClass('ph-options')
-
-
-
-
- button(opts,'Verificar Links',()=>checkLinks831(this));;button(opts,'Diagnóstico',()=>openDiagnostics800());
- button(opts,'Exportar Acervo',()=>exportCatalog352(this));
- button(opts,'APIs',()=>apiSettings986(this.app))
- const install=this.app.vault.getMarkdownFiles().filter(f=>/^Phantasmagoria-[0-9.]+-Instalador\.md$/.test(f.path)).sort((a,b)=>b.path.localeCompare(a.path,'en',{numeric:true}))[0];
- if(install)button(opts,'Instalador',()=>this.openNative(install));
+ button(opts,'Diagnóstico',()=>openDiagnostics800())
+ button(opts,'Verificar Links',()=>checkLinks831(this))
+ button(opts,'Otimizar Armazenamento',()=>storage830(this))
+ button(opts,'Exportar Acervo',()=>exportCatalog352(this))
  const tools140=bar();tools140.addClass('ph-options')
- for(const title of ['Verificar Atualizações','Atualizar Catálogo','Backup e Recuperação'])button(tools140,title,()=>panel140(this,title))
- button(tools140,'Otimizar Armazenamento',()=>storage830(this))
+ for(const title of ['Verificar Atualizações','Atualizar Catálogo'])button(tools140,title,()=>panel140(this,title))
+ button(tools140,'APIs',()=>apiSettings986(this.app))
+ button(tools140,'Backup e Recuperação',()=>panel140(this,'Backup e Recuperação'))
+ const install=this.app.vault.getMarkdownFiles().filter(f=>/^Phantasmagoria-[0-9.]+-Instalador\.md$/.test(f.path)).sort((a,b)=>b.path.localeCompare(a.path,'en',{numeric:true}))[0];
+ if(install)button(bar(),'Instalador',()=>this.openNative(install))
  section3(root,'Preferências');preferences630(this,works,root,groups)
  section3(root,'Temas')
  favoriteThemes314(root,{p,core:this,icon,showPartner:scope240.include,ownerScope:'both'})

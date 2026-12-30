@@ -216,3 +216,7 @@ Execute `node tools/testar-grupo.cjs sync` com Chromium e Playwright para inclui
 ## Integração de Fontes · 9.9.4
 
 O grupo `sync` inclui `testar-994-cadastro.cjs`, `testar-994-capas.cjs`, `testar-994-metadados.cjs` e `testar-994-fila.cjs`. Use `node tools/testar-grupo.cjs sync` para executar também o fluxo de acesso e preenchimento em tela estreita de `testar-993-books.cjs`. Os testes usam credenciais e respostas simuladas. O teste do Worker verifica o envio do campo de capa.
+
+## Conferência no Diagnóstico · 9.9.5
+
+O grupo `node tools/testar-grupo.cjs sync` inclui os testes da conferência. `testar-995-sessao.cjs` simula 2.344 fichas, interrupções e alterações concorrentes. `testar-995-interface.cjs` verifica a barra e a retomada no Chromium. `testar-995-seguranca.cjs` cobre as condições para preencher campos verificados. Os três usam dados sintéticos.

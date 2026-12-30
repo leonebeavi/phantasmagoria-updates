@@ -872,6 +872,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const info=summary.createDiv({text:'Conferindo fichas…'}),stamp=summary.createEl('small')
  info.setAttribute('aria-live','polite')
  const tools=head.createDiv({cls:'diag-tools'})
+ const meter995=root.createDiv({cls:'diag-progress995'}),bar995=meter995.createEl('progress'),count995=meter995.createEl('small')
+ meter995.hidden=true;bar995.setAttribute('aria-label','Consultas do Diagnóstico')
  const run=button(tools,'Testar Funções',()=>{
   selfCheck(results)
   run.querySelector('span').setText('Testar Novamente')
@@ -987,6 +989,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   update()
  }
  let queue988,guard9811
+ const access995={}
  try{
   const snapshot=queueRead987(core)
   if(Object.values(snapshot.jobs).some(x=>x.kind==='metadata'&&x.state==='review'&&x.fields))queue988=snapshot
@@ -996,7 +999,6 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const targets550=rows.filter(x=>target552(x.m))
  dateRow550(true,targets550,snapshot550)
  dateRow550(false,remaining551(people540,snapshot540),snapshot540)
- panel987(core,root,box)
  for(const [b,icon] of [[run,'list-checks'],[exportButton,'file-output'],[recheck,'refresh-cw']]){
   const text=b.textContent
   b.empty();setIcon(b,icon)
@@ -1219,6 +1221,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const offer9810=ready&&!busy&&(n?selected():visible).some(eligible9810)
  fill9810.style.setProperty('display',offer9810?'inline-flex':'none','important')
  fill9810.disabled=!offer9810
+ if(offer9810)fill9810.setAttribute('aria-description','Aplicar os campos verificados '+(n?'selecionados':'visíveis')+' · '+(n?selected():visible).filter(eligible9810).length)
  group661.classList.toggle('hasFill9810',offer9810)
  const eligible822=ready&&!busy&&plan822&&(n?selected():visible).some(j=>plan822.has(j,imagesOnly822()))
  bot.style.setProperty('display',eligible822?'inline-flex':'none','important')
@@ -1269,7 +1272,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  ].filter(Boolean).join(' ')
  const ids9811=local.filter(j=>idFields9811.includes(j.history460.change.meta988?.key))
  const prompt9811=ids9811.length?prompt988+'\n\nConfira os identificadores antes de aplicar.\n\n'+preview9810(ids9811,false):prompt988
- if(!await ask(core.app,only9810?'Preencher Campos?':'Resolver em lote?',only9810?preview9810(local):prompt9811))return
+ const direct995=only9810||!manual&&!remote.length&&local.length>0&&local.every(eligible9810)
+ if(!direct995&&!await ask(core.app,'Resolver em lote?',prompt9811))return
  if(local.length&&!stopped&&root.isConnected){
   stamp.setText('Aplicando correções locais · '+localFiles988+(localFiles988===1?' ficha':' fichas'))
   try{
@@ -1588,7 +1592,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    if(busy||!ready||run.disabled)return
    lock(true)
    try{
-    if(!await ask(core.app,plan460.restore564?'Restaurar a data anterior desta edição?':plan460.release550?'Atualizar datas de lançamento?':plan460.life540?'Atualizar datas de autoria?':plan460.theme500?'Confirmar temas compartilhados?':plan460.meta988?'Preencher '+labels988[plan460.meta988.key]+'?':'Corrigir histórico?',name+' · '+preview))return
+    if(!meta?.verified9810&&!await ask(core.app,plan460.restore564?'Restaurar a data anterior desta edição?':plan460.release550?'Atualizar datas de lançamento?':plan460.life540?'Atualizar datas de autoria?':plan460.theme500?'Confirmar temas compartilhados?':plan460.meta988?'Preencher '+labels988[plan460.meta988.key]+'?':'Corrigir histórico?',name+' · '+preview))return
     await resolve()
    }catch(e){detail.setText(text+' · '+preview+' · '+e.message);new Notice(e.message)}
    finally{lock(false)}
@@ -2178,7 +2182,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const announced=m.type==='work'&&m.releaseStatus==='announced'&&future261(by.get(m.collection)?.m,m,date())
  const filled988=new Set()
  if(queue988&&disk33?.m?.type==='work'){
-  for(const plan of proposals988(disk33.raw,disk33.m,queue988,release550)){
+  for(const plan of proposals988(disk33.raw,disk33.m,queue988,release550,access995)){
    if(announced&&!idFields9811.includes(plan.key)&&plan.key!=='steamAppId')continue
    if(idFields9811.includes(plan.key)&&!(guard9811??=identityGuard9811(rows))(f.path,disk33.m,plan.key,plan.meta988.value))continue
    filled988.add(plan.label)
@@ -2294,6 +2298,67 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  recount();ready=true;sync()
  view211.context?.restore(root,jobs)
  painted9818?.()
+ // Atualizar somente as linhas correspondentes à ficha consultada.
+ async function present995(batch995,queue,active){
+  let changed=false
+  for(const {job,f} of batch995){
+   if(!active())break
+   const existing=[...jobs].filter(j=>j.file260?.path===f.path)
+   const fields=queue.jobs[job.id]?.fields
+   if(job.kind==='metadata'&&fields&&Object.keys(fields).every(k=>k==='durationMinutes'||existing.some(j=>j.history460?.change.meta988?.key===k)))continue
+   let raw,m
+   try{
+    raw=await (v.cachedRead?v.cachedRead(f):v.read(f))
+    m=splitDoc(raw).m
+   }catch{continue}
+   if(!active())break
+   const added=new Set()
+   if(job.kind==='metadata'){
+    if(candidate988(m)?.id!==job.id)continue
+    const release=existing.some(j=>j.issue.reason==='Datas de lançamento')
+    const announced=m.releaseStatus==='announced'&&future261(by.get(m.collection)?.m,m,date())
+    for(const plan of proposals988(raw,m,queue,release)){
+     if(announced&&!idFields9811.includes(plan.key)&&plan.key!=='steamAppId')continue
+     if(idFields9811.includes(plan.key)&&!(guard9811??=identityGuard9811(rows))(f.path,m,plan.key,plan.meta988.value))continue
+     if(existing.some(j=>j.history460?.change.meta988?.key===plan.key))continue
+     if(plan.key==='total'&&!partitionDelay981(bindIssue981({path:f.path,reason:'Duração ou extensão ausente'},f,m,core.settings),waiting981).active)continue
+     if(warn(f,plan.reason,null,null,plan))added.add(plan.label)
+    }
+   }else if(job.kind==='author'){
+    if(key540(m)!==job.key||lifeRevision821(m)!==job.revision||existing.some(j=>j.issue.reason.startsWith('Datas de autoria')))continue
+    const plan=plan540(raw,cache987(core,job),f.path,decide561(f))
+    if(plan&&warn(f,'Datas de autoria · Wikidata',null,null,plan))added.add(m.organization?'fundação':'nascimento')
+   }else{
+    if(key550(m)!==job.key||existing.some(j=>j.issue.reason.startsWith('Datas de lançamento')))continue
+    const plan=plan550(raw,cache987(core,job),date(),f.path,decide561(f))
+    if(plan&&warn(f,'Datas de lançamento',null,null,plan))added.add('lançamento')
+   }
+   if(!added.size)continue
+   changed=true
+   for(const j of existing){
+    if(j.history460||j.check.checked)continue
+    const text=j.issue.reason
+    const total=text==='Duração ou extensão ausente'&&added.has('total de páginas')
+    if(!total&&!text.startsWith('Falta preencher · '))continue
+    const before=total?[]:text.slice('Falta preencher · '.length).split(', ')
+    const left=before.filter(k=>!added.has(k))
+    if(!total&&before.length===left.length)continue
+    jobs.delete(j);j.row.remove();errors--
+    if(left.length)warn(f,'Falta preencher · '+left.join(', '))
+   }
+  }
+  if(changed&&root.isConnected){
+   if(stamp.textContent.startsWith('Nenhuma pendência · '))stamp.setText(stamp.textContent.replace('Nenhuma pendência · ',''))
+   recount();sync()
+  }
+ }
+ function progress995(done,total,paused){
+  meter995.hidden=total<1||done>=total
+  if(meter995.hidden)return
+  bar995.max=total;bar995.value=done
+  count995.setText((paused?'Pausado · ':'')+done+' / '+total)
+ }
+ startDiagnostic995(core,box,rows,people540,()=>ready&&!busy&&!stopped&&!filterText.value&&![...jobs].some(j=>j.check.checked),present995,progress995)
 }
 function preview1(source){
  const text=String(source||'').trim(),lines=text.split(/\r?\n/),chars=Array.from(lines.slice(0,6).join('\n'))

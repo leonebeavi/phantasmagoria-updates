@@ -45,6 +45,10 @@ Object.assign(window.fixture,{
   for(let i=0;i<2;i++)await cycle987(d)
   await fixture.inspect()
  },
+ conflict:async()=>{
+  const paper='Obras/paper.md'
+  body9810.set(paper,(await fixtureVault.read(docs.get(paper).f))+'Atualizado externamente\n')
+ },
  expire:()=>{
   const now=Date.now()
   Date.now=()=>now+31*86400000
@@ -59,7 +63,7 @@ const html=fixture.match(/await p\.setContent\('([^']+)'\)/)[1]
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
  try{
-  for(const mode of ['cancel','expire','mixed','all']){
+  for(const mode of ['cancel','expire','conflict','mixed','single','filtered','all']){
    const p=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:320,height:844}})
    p.setDefaultTimeout(4000)
    const errors=[]
@@ -71,7 +75,9 @@ const html=fixture.match(/await p\.setContent\('([^']+)'\)/)[1]
    await p.evaluate(()=>fixture.prepare())
    const diag=p.locator('.diag230'),fill=diag.locator('.fill9810')
    const filter=diag.locator('.tools200 input').first(),batch=diag.locator('.diag-batch230')
-   const checks=text=>diag.locator('.diag-alert:visible').filter({hasText:text}).locator('input[type=checkbox]').first()
+   const row=text=>diag.locator('.diag-alert:visible').filter({hasText:text})
+   const checks=text=>row(text).locator('input[type=checkbox]').first()
+   const run=text=>row(text).getByRole('button',{name:'Resolver',exact:true})
    const state=()=>p.evaluate(()=>fixture.state())
    const before=await state()
    assert.match(await diag.innerText(),/Kodansha/)
@@ -93,30 +99,36 @@ const html=fixture.match(/await p\.setContent\('([^']+)'\)/)[1]
     await checks('Kodansha').tap()
     await fill.waitFor({state:'visible'})
     await fits(batch)
-   }else if(mode==='cancel'){
+   }else if(mode==='filtered'){
     await filter.fill('Gleipnir')
    }
-   await fill.tap()
-   const prompt=p.locator('.modal').filter({hasText:'Preencher Campos?'})
-   const preview=await prompt.innerText()
-   assert.match(preview,/Gleipnir Vol\. 1/)
-   assert.match(preview,/Kodansha/)
-   assert.match(preview,/Catálogo local/i)
-   assert.doesNotMatch(preview,/2019-03-19|56789|100 min|texto privado|Nota privada/)
-   if(mode==='mixed')assert.doesNotMatch(preview,/192|Inglês/)
-   else{
-    assert.match(preview,/192/)
-    assert.match(preview,/Inglês/)
-   }
-   if(mode==='cancel'||mode==='mixed')assert.doesNotMatch(preview,/12345|Exemplo Steam/)
-   else assert.match(preview,/12345/)
-   await fits(prompt)
+   const preview=await diag.locator('.diag-alert:visible').allInnerTexts()
+   const visible=preview.join('\n')
+   assert.match(visible,/Gleipnir Vol\. 1/)
+   assert.match(visible,/Kodansha/)
+   assert.match(visible,/Catálogo local/i)
+   assert.match(visible,/192/)
+   assert.match(visible,/Inglês/)
+   assert.doesNotMatch(visible,/100 min|texto privado|Nota privada/)
+   if(mode==='filtered')assert.doesNotMatch(visible,/12345|Exemplo Steam/)
+   else assert.match(visible,/12345/)
    assert.deepEqual(await state(),before)
+   const prompts=p.locator('.modal').filter({has:p.getByRole('button',{name:'Confirmar',exact:true})})
    if(mode==='expire')await p.evaluate(()=>fixture.expire())
-   await prompt.getByRole('button',{name:mode==='cancel'?'Voltar':'Confirmar',exact:true}).tap()
-   await prompt.waitFor({state:'hidden'})
-   if(mode==='expire'||mode==='cancel'){
-    if(mode==='expire')await p.waitForFunction(()=>/venc|expir|mudou|refaça|reverifi|atualiz|inválid/i.test(document.querySelector('.diag-top230 small')?.textContent||''))
+   if(mode==='conflict')await p.evaluate(()=>fixture.conflict())
+   if(mode==='cancel'){
+    await run('56789').tap()
+    await prompts.waitFor({state:'visible'})
+    assert.match(await prompts.innerText(),/56789/)
+    await prompts.getByRole('button',{name:'Voltar',exact:true}).tap()
+    await prompts.waitFor({state:'hidden'})
+   }else{
+    if(mode==='single')await run('Kodansha').tap()
+    else await fill.tap()
+    assert.equal(await prompts.count(),0,'A prévia da própria linha deve bastar')
+   }
+   if(['expire','conflict','cancel'].includes(mode)){
+    if(mode!=='cancel')await p.waitForFunction(()=>/venc|expir|mudou|refaça|reverifi|atualiz|inválid|alterad/i.test(document.querySelector('.diag-top230 small')?.textContent||''))
     assert.deepEqual(await state(),before)
     assert.deepEqual(await p.evaluate(()=>fixture.writes9810),[])
     if(mode==='cancel')assert(await fill.isEnabled())
@@ -126,14 +138,15 @@ const html=fixture.match(/await p\.setContent\('([^']+)'\)/)[1]
     const paper='Obras/paper.md',pc='Obras/pc.md'
     const expected=structuredClone(before)
     expected[paper].publisher='Kodansha'
+    if(all||mode==='filtered')Object.assign(expected[paper],{language:'en',languageAuto222:'en',total:192})
     if(all){
-     Object.assign(expected[paper],{language:'en',languageAuto222:'en',total:192})
      expected[pc].steamAppId='12345'
      await fill.waitFor({state:'hidden'})
     }
     assert.deepEqual(await state(),expected)
     assert.deepEqual(await p.evaluate(()=>fixture.writes9810.slice().sort()),all?[paper,pc]:[paper])
     assert((await p.evaluate(()=>fixture.raw())).every(raw=>raw.endsWith('\n\nNota privada\n')))
+    if(mode==='filtered')await filter.fill('')
     assert.match(await diag.innerText(),/56789/)
     assert.equal(await p.evaluate(()=>fixture.duration()),100)
     await p.evaluate(()=>fixture.undo())
@@ -142,6 +155,6 @@ const html=fixture.match(/await p\.setContent\('([^']+)'\)/)[1]
    assert.deepEqual(errors,[])
    await p.close()
   }
-  console.log('Preencher · prévia, filtro, seleção mista, cancelamento, vencimento, lote e Desfazer em 320 px passaram.')
+  console.log('Preencher · prévia na lista, um toque, filtro, seleção mista, cancelamento, conflito, vencimento, lote e Desfazer em 320 px passaram.')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

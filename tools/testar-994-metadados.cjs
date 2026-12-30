@@ -45,7 +45,11 @@ async function test(){
  const queue={jobs:{[job.id]:entry}},raw=api.writeDoc(m,'')
  const plans=api.proposals988(raw,m,queue)
  assert.equal(plans.length,3)
- assert(plans.every(p=>p.meta988.url===''&&p.meta988.provider==='Google Books'&&!p.meta988.verified9810))
+ assert(plans.every(p=>p.meta988.url===''&&p.meta988.provider==='Google Books'&&!!p.meta988.verified9810===(p.key!=='total')), 'Páginas de leitura em andamento exigem confirmação')
+ const previous={...entry};delete previous.proof995
+ const manual=api.proposals988(raw,m,{jobs:{[job.id]:previous}})
+ assert.equal(manual.length,plans.length)
+ assert(manual.every(p=>!p.meta988.verified9810),'Sugestão anterior à validação deve manter a confirmação')
  assert(plans.every(p=>api.splitDoc(p.after).m.originalLanguage==='ja'))
  assert.deepEqual(api.proposals988(raw,{...m,total:232},queue),[])
  const untrusted={jobs:{[job.id]:{...entry,source:'TMDB'}}}

@@ -1,0 +1,87 @@
+'use strict'
+// node tools/testar-995-interface.cjs core/main.js core/phantasmagoria.css
+// Diagnóstico real. Dois resultados controlados em memória, sem rede ou edição de fichas.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const setup=fs.readFileSync(path.join(__dirname,'testar-987-interface.cjs'),'utf8')
+const {source,icons,css}=Function('require','__dirname',
+ setup.slice(0,setup.lastIndexOf(';(async()=>'))+'\nreturn {source,icons,css}')(require,__dirname)
+const marker='Object.assign(window.fixture,{inspect:'
+const fixture=String.raw`
+catalogApp993=fixtureApp
+nativeRows994=async(_app,q)=>[{name:q.title,names:[q.title],source:'AniList',mal994:235,
+ meta:{title:q.title,author:'Sora Autoria',release:'2020'}}]
+const originalLookup995=lookup987,calls995=[],pending995=[]
+lookup987=async(job,active)=>{
+ const found=await originalLookup995(job,active)
+ calls995.push(job.kind)
+ await new Promise(resolve=>pending995.push(resolve))
+ return found
+}
+window.test995={
+ calls:calls995,release:()=>pending995.shift()(),busy:()=>!!d.running987,empty:()=>!store987.size,
+ entries:()=>Object.values(queueRead987(d).jobs).map(x=>[x.kind,x.state])
+}
+`
+assert(source.includes(marker)&&source.includes('startDiagnostic995=()=>{}'))
+const program=source.replace('startDiagnostic995=()=>{}','docs.clear()')
+ .replace(/^add\('tv987'.+$/m,"add('anime995','work','Neblina Inventada',{format:'Anime',release:'2020',creator:'Sora Autoria'})")
+ .replace(marker,fixture+'\n'+marker)
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
+ try{
+  const page=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:840}})
+  const errors=[]
+  page.setDefaultTimeout(6500)
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('**/*',r=>r.abort())
+  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1">')
+  await page.addStyleTag({content:css+'\n.diag230{height:85vh!important;overflow:auto!important}'})
+  await page.evaluate(({program,icons})=>new Function('icons','touch',program)(icons,true),{program,icons})
+  const diag=page.locator('.diag230')
+  const bar=diag.locator('.diag-progress995 progress')
+  const open=()=>page.evaluate(()=>fixture.inspect())
+  const close=()=>page.evaluate(()=>fixture.opened.at(-1).close())
+  const release=()=>page.evaluate(()=>test995.release())
+  const calls=()=>page.evaluate(()=>test995.calls)
+  const entries=()=>page.evaluate(()=>test995.entries())
+  const wait=async (n,done)=>{
+   await page.waitForFunction(n=>test995.calls.length===n,n)
+   assert(await bar.isVisible())
+   assert.deepEqual(await bar.evaluate(e=>[e.value,e.max]),[done,2])
+  }
+  assert(await page.evaluate(()=>test995.empty()))
+  await open()
+  await wait(1,0)
+  assert.deepEqual(await calls(),['metadata'])
+  assert.equal(await diag.locator('.auto987').count(),0)
+  await release()
+  await wait(2,1)
+  assert.match(await diag.innerText(),/MyAnimeList/i)
+  assert.deepEqual(await calls(),['metadata','author'])
+  const partial=await entries()
+  assert.deepEqual(partial,[['metadata','review'],['author','pending']])
+  await close()
+  assert.equal(await diag.count(),0)
+  await release()
+  await page.waitForFunction(()=>!test995.busy())
+  // Ultrapassa o intervalo de um ciclo para detectar trabalho fora do Diagnóstico.
+  await page.waitForTimeout(1950)
+  assert.deepEqual(await calls(),['metadata','author'])
+  assert.deepEqual(await entries(),partial)
+  assert(!await page.evaluate(()=>fixture.state().author))
+  await open()
+  await wait(3,1)
+  assert.deepEqual(await calls(),['metadata','author','author'])
+  await release()
+  await bar.waitFor({state:'hidden'})
+  await page.waitForFunction(()=>!test995.busy())
+  assert.equal(await diag.count(),1)
+  assert.match(await diag.innerText(),/Datas de autoria/i)
+  assert.deepEqual(await entries(),[['metadata','review'],['author','review']])
+  assert(await page.evaluate(()=>fixture.state().untouched))
+  assert.deepEqual(errors,[])
+  await close()
+  console.log('Diagnóstico · progresso, pausa ao fechar, descarte tardio, retomada e sugestões em tela OK')
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1})

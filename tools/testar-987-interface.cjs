@@ -6,6 +6,8 @@ const fixture=fs.readFileSync(path.join(__dirname,'testar-822-diagnostico.cjs'),
 const base=fixture.slice(0,fixture.indexOf(';(async()=>'))
 const {program,icons,css}=Function('require','__dirname',base+'\nreturn {program,icons,css}')(require,__dirname)
 const stub=String.raw`
+// O ciclo é acionado manualmente neste teste, sem temporizador nem dependência de rede.
+startDiagnostic995=()=>{}
 const store987=new Map(),hits987=[]
 fixtureApp.loadLocalStorage=k=>store987.get(k)
 fixtureApp.saveLocalStorage=(k,v)=>store987.set(k,v)
@@ -129,16 +131,17 @@ async function duplicates(p){
   await p.addStyleTag({content:css+'\n.diag230{height:85vh!important;overflow:auto!important}'})
   await p.evaluate(({source,icons})=>new Function('icons','touch',source)(icons,true),{source,icons})
   await p.evaluate(()=>fixture.inspect())
-  const row=p.locator('.diag230 .auto987'),action=row.locator('button[aria-pressed]')
-  assert.equal(await action.innerText(),'Ativar')
+  const diag=p.locator('.diag230')
   for(const width of [768,1024,390,320]){
    await p.setViewportSize({width,height:850})
-   const size=await row.evaluate(r=>[r.scrollWidth-r.clientWidth,Math.min(...Array.from(r.querySelectorAll('button'),b=>b.offsetHeight))])
-   assert(size[0]<=2&&size[1]>=44,JSON.stringify({width,size}))
+   assert.equal(await diag.locator('.auto987,.about988').count(),0)
+   assert.doesNotMatch(await diag.innerText(),/Consultas Automáticas/i)
+   const sizes=await diag.locator('.dates542').evaluateAll(rows=>rows.map(r=>[r.scrollWidth-r.clientWidth,r.querySelector('button').getBoundingClientRect().height]))
+   assert(sizes.length&&sizes.every(([overflow,height])=>overflow<=2&&height>=44),JSON.stringify({width,sizes}))
   }
   assert.deepEqual(await p.evaluate(()=>fixture.state().hits),[])
-  await action.tap()
-  await p.waitForFunction(()=>fixture.state().tv||fixture.state().author)
+  assert.equal(await p.evaluate(()=>fixture.state().q.enabled),true)
+  await p.evaluate(()=>fixture.tick())
   await p.evaluate(()=>fixture.tick())
   const s=await p.evaluate(()=>fixture.state())
   assert.equal(s.q.enabled,true)
@@ -151,12 +154,9 @@ async function duplicates(p){
   assert.equal(s.author.evidence987.fields.born,'identified')
   assert.equal(s.author.born,'1975-01-02')
   assert.deepEqual(await p.evaluate(()=>fixture.plan()),{release:'2021-01-31',manual:true,held:true})
-  await action.tap()
-  assert.equal(await p.evaluate(()=>fixture.state().q.enabled),false)
-  assert.equal(await action.innerText(),'Ativar')
   assert.deepEqual(await p.evaluate(()=>fixture.interrupt()),['https://api.tvmaze.com/shows/2345'])
   await duplicates(p)
   assert.deepEqual(errors,[])
-  console.log('9.8.7 · Diagnóstico, toque 320–1024px, TVmaze, Wikidata, prévia, proteção e pausa OK')
+  console.log('Diagnóstico silencioso, toque 320–1024px, TVmaze, Wikidata, prévia, proteção e cancelamento OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -18,9 +18,9 @@ d.meta=f=>docs.get(f.path)?.m||{}
 const due989=Date.now()+86400000
 queueWrite987(d,{version:1,enabled:true,jobs:Object.fromEntries(Array.from({length:85},(_,i)=>
  ['item'+i,{kind:i%2?'tv':'author',state:'checked',due:due989,tries:0}]))})
-// Exercita o controle e a persistência local, sem iniciar a rotina de rede.
-schedule987=()=>{}
-window.fixture.enabled989=()=>queueRead987(d).enabled
+// Mesmo uma fila antiga com muitos resultados não deve gerar cartão, botão ou contador.
+startDiagnostic995=()=>{}
+window.fixture.jobs989=()=>Object.keys(queueRead987(d).jobs).length
 `
 const marker='Object.assign(window.fixture,{inspect:'
 assert(program.includes(marker),'Ponto de montagem do Diagnóstico não encontrado')
@@ -36,15 +36,14 @@ button,input,select{color:inherit;border:1px solid #424142;background:transparen
 .modal{margin:10px auto;padding:16px;width:min(558px,100vw);background:#201f20;border-radius:8px}
 @media(max-width:420px){.modal{padding:12px}}
 </style>`
-const inspect=(root,on)=>{
- const cards=[...root.querySelectorAll('.dates542,.auto987')],problems=[],sizes=[]
+const inspect=root=>{
+ const cards=[...root.querySelectorAll('.dates542')],problems=[],sizes=[]
  const within=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1
  const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1
  const mobile=matchMedia('(pointer:coarse)').matches
- let title,status
  for(const card of cards){
-  const auto=card.classList.contains('auto987'),box=card.getBoundingClientRect(),button=card.querySelector('button')
-  const rect=button.getBoundingClientRect(),kind=auto?'Consultas':card.querySelector('.label564')?.innerText||'Datas'
+  const box=card.getBoundingClientRect(),button=card.querySelector('button')
+  const rect=button.getBoundingClientRect(),kind=card.querySelector('.label564')?.innerText||'Datas'
   sizes.push([kind.split('\n')[0],Math.round(box.width),Math.ceil(box.height),Math.round(rect.height)])
   if(box.left< -1||box.right>innerWidth+1||card.scrollWidth>card.clientWidth+1)problems.push(kind+' · largura')
   if(!within(rect,box))problems.push(kind+' · controle fora da linha')
@@ -57,12 +56,6 @@ const inspect=(root,on)=>{
    const range=document.createRange()
    range.selectNodeContents(node)
    const lines=[...range.getClientRects()].filter(r=>r.width&&r.height)
-   if(auto&&txt==='Consultas Automáticas'){
-    title=lines[0]
-    if(el.closest('a,button,[role="button"],[title],[aria-describedby],[data-tooltip],[tabindex]')||getComputedStyle(el).cursor==='pointer')problems.push('Título interativo ou com dica')
-    if(!mobile&&lines.length!==1)problems.push('Título quebrado')
-   }
-   if(auto&&txt.includes('Em Dia'))status=lines[0]
    for(const r of lines){
     if(!within(r,box)||(!button.contains(el)&&overlap(rect,r)))problems.push('Texto cortado ou sobreposto: '+txt)
     for(let p=el;p&&p!==card;p=p.parentElement){
@@ -73,10 +66,6 @@ const inspect=(root,on)=>{
    }
   }
  }
- if(!title)problems.push('Título ausente ou invisível')
- if(on&&!status)problems.push('Em Dia ausente ou invisível')
- if(on&&!mobile&&title&&status&&(Math.abs(title.top+title.height/2-status.top-status.height/2)>5||status.left<title.right-1))
-  problems.push('Título e status em linhas diferentes ou sobrepostos')
  return {sizes,mobile,problems}
 }
 ;(async()=>{
@@ -92,32 +81,17 @@ const inspect=(root,on)=>{
    await p.addStyleTag({content:css+'\n.diag230{height:85vh!important;overflow:auto!important}'})
    await p.evaluate(({source,icons,touch})=>new Function('icons','touch',source)(icons,touch),{source,icons,touch})
    await p.evaluate(()=>fixture.inspect())
-   const diag=p.locator('.diag230'),row=diag.locator('.auto987'),action=row.locator('button[aria-pressed]')
+   const diag=p.locator('.diag230')
    assert((await diag.locator('.dates542').count())>0,'Sem linhas de datas')
-   assert.equal(await row.count(),1)
-   assert.equal(await row.locator('button').count(),1,'Apenas o controle de pausa deve ser um botão')
-   assert.equal(await diag.locator('.about988,.auto987 .lucide-info,.auto987 [data-lucide="info"]').count(),0)
-   const title=row.getByText('Consultas Automáticas',{exact:true})
-   assert(await title.isVisible())
-   const use=loc=>touch?loc.tap():loc.click()
-   const check=async on=>{
-    assert.equal(await p.evaluate(()=>fixture.enabled989()),on)
-    assert.equal(await action.getAttribute('aria-pressed'),String(on))
-    assert.equal((await action.innerText()).trim(),on?'Pausar':'Ativar')
-    if(on)assert.match(await row.innerText(),/85\s*\/\s*85/)
-    const result=await diag.evaluate(inspect,on)
-    assert.equal(result.mobile,touch)
-    if(!touch)assert.equal(result.sizes.find(x=>x[0]==='Consultas')[1],526,'Largura do cenário desktop')
-    assert.deepEqual(result.problems,[],JSON.stringify({width,on,...result}))
-    return result.sizes
-   }
-   await row.scrollIntoViewIfNeeded()
-   const sizes=await check(true)
-   await use(title)
-   assert.equal(await p.evaluate(()=>fixture.opened.length),1,'Título abriu uma janela')
-   assert.equal(await p.evaluate(()=>fixture.enabled989()),true)
-   await use(action);await check(false)
-   await use(action);await check(true)
+   assert.equal(await p.evaluate(()=>fixture.jobs989()),85)
+   assert.equal(await diag.locator('.auto987,.about988').count(),0)
+   assert.doesNotMatch(await diag.innerText(),/Consultas Automáticas|85\s*\/\s*85/i)
+   assert.equal(await p.evaluate(()=>fixture.opened.length),1,'A fila abriu uma janela')
+   const result=await diag.evaluate(inspect)
+   const sizes=result.sizes
+   assert.equal(result.mobile,touch)
+   if(!touch)assert.equal(sizes[0][1],526,'Largura do cenário desktop')
+   assert.deepEqual(result.problems,[],JSON.stringify({width,...result}))
    assert.deepEqual(errors,[])
    console.log(width+' px · largura, altura, toque · '+JSON.stringify(sizes))
    await p.close()

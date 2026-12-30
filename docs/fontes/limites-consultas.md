@@ -1,6 +1,6 @@
 # Limites de consulta e rotas de catálogo
 
-## Rotas da 9.9.4
+## Rotas da 9.9.5
 
 | Serviço | Cadastro e capas | Diagnóstico |
 | --- | --- | --- |
@@ -11,7 +11,7 @@
 
 As consultas externas exigem conexão. As fichas e capas locais continuam acessíveis offline. O aplicativo pede identificadores de imagens para obter os arquivos dos provedores. Não desenha esses códigos, links ou logotipos sobre a capa. Uma imagem de origem pode já conter elementos editoriais.
 
-Os serviços com chave usam o acesso do aparelho. Sem esse acesso, as outras rotas continuam funcionando. A fila respeita as pausas das fontes e a preferência de Consultas Automáticas. Para o Worker do IGDB, o campo `cover.image_id` permite obter a arte do jogo. A configuração de validação e os segredos são independentes desse campo. Veja [como configurar](CONFIGURAR.md).
+Os serviços com chave usam o acesso do aparelho. Sem esse acesso, as outras rotas continuam funcionando. A fila de metadados inicia depois que o Diagnóstico aparece, faz uma consulta por vez e respeita as pausas de cada fonte. Fechar a janela suspende o trabalho. Ao reabrir, o aparelho reutiliza os resultados concluídos ainda válidos. Uma consulta interrompida pode voltar à fila. Sugestões antigas sem a verificação atual exigem revisão. Para o Worker do IGDB, o campo `cover.image_id` permite obter a arte do jogo. A configuração de validação e os segredos são independentes desse campo. Veja [como configurar](CONFIGURAR.md).
 
 ## Histórico das Avaliações de 9.8
 

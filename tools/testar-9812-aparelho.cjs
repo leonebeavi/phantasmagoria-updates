@@ -6,6 +6,9 @@ function harness(name){
  const file=fs.readFileSync(path.join(__dirname,'testar-'+name+'.cjs'),'utf8')
  const data=Function('require','__dirname',file.slice(0,file.indexOf(';(async()=>'))+'\nreturn {program,icons,css}')(require,__dirname)
  data.html=file.match(/await p\.setContent\('([^']+)'/)[1]
+ const marker=name==='811-editor'?'window.fixture.edit(0)':'Object.assign(window.fixture,{inspect:'
+ assert(data.program.includes(marker))
+ data.program=data.program.replace(marker,'window.summary9818=()=>sessionSummary9818(d.app);'+marker)
  return data
 }
 ;(async()=>{
@@ -24,6 +27,11 @@ function harness(name){
   await p.addStyleTag({content:css})
   await p.evaluate(({program,icons})=>new Function('icons','touch',program)(icons,true),{program:probe,icons})
   await p.evaluate(()=>fixture.inspect())
+  const kind='Diagnóstico · '+(width>height?'Paisagem':'Retrato')
+  await p.waitForFunction(label=>summary9818().includes(label),kind)
+  const measured=await p.evaluate(()=>summary9818())
+  assert.match(measured,/Primeira \d+ ms/)
+  assert.doesNotMatch(measured,/Reabertura|Edição Especial|Obras\/|\.md/i)
   const diag=p.locator('.diag230').last()
   const trigger=diag.locator('.diag-top230 button.test618:not(.bot822)')
   const results=diag.locator('.tests618')
@@ -46,10 +54,14 @@ function harness(name){
   await p.evaluate(()=>{window.failTheme9814=false})
   await trigger.tap()
   assert.equal(await results.locator(':scope > .fail618').count(),0)
+  await diag.locator('.diag-top230 button').filter({hasText:'Reverificar'}).tap()
+  await trigger.waitFor()
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+  assert.equal(await p.evaluate(()=>summary9818()),measured,'Reverificar não conta como reabertura')
   assert.deepEqual(requests,[])
   assert.deepEqual(errors,[])
   await p.close()
-  console.log('PASS '+width+' · Diagnóstico em uma linha, sem controles nem rede')
+  console.log('PASS '+width+' · Diagnóstico em uma linha, sem controles nem rede, medição sem recontar atualização')
  }
  const {program,icons,css,html}=harness('811-editor')
  const p=await browser.newPage({viewport:{width:810,height:1080},hasTouch:true})
@@ -66,8 +78,30 @@ function harness(name){
   await tabs.waitFor({state:'visible'})
   assert.equal(await p.locator('.modal').count(),1)
   assert.deepEqual(await tabs.locator('button').allTextContents(),['Ficha','Ações da Obra'])
+  await p.waitForFunction(n=>summary9818().includes(n?'Reabertura':'Editor · Retrato'),i)
  }
+ const measured=await p.evaluate(()=>summary9818())
+ assert.match(measured,/Editor · Retrato · Primeira \d+ ms · Reabertura \d+ ms/)
+ assert.doesNotMatch(measured,/Título|Obras\/|\.md/i)
+ await p.evaluate(()=>{fixture.edit(0);fixture.opened.at(-1).close()})
+ await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ assert.equal(await p.evaluate(()=>summary9818()),measured,'Janela fechada antes do primeiro quadro')
+ await p.evaluate(()=>{
+  fixture.edit(0)
+  const previous=Object.getOwnPropertyDescriptor(window,'innerWidth')
+  try{
+   Object.defineProperty(window,'innerWidth',{value:innerHeight+80,configurable:true})
+   window.dispatchEvent(new Event('resize'))
+  }finally{
+   if(previous)Object.defineProperty(window,'innerWidth',previous)
+   else delete window.innerWidth
+  }
+  window.dispatchEvent(new Event('resize'))
+ })
+ await tabs.waitFor({state:'visible'})
+ await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ assert.equal(await p.evaluate(()=>summary9818()),measured,'Giro e retorno durante a montagem devem descartar a abertura')
  assert.deepEqual(errors,[])
- console.log('PASS · Editor abre e reabre sem duplicar a janela')
+ console.log('PASS · Editor abre e reabre sem duplicar a janela e descarta aberturas interrompidas')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

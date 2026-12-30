@@ -1690,6 +1690,7 @@ class Entry extends Modal{
  constructor(core,kind,file,parent,record=null){super(core.app);Object.assign(this,{core,kind,file,parent,record})}
  async onOpen(){
  const {contentEl:c,kind:k,file:f,parent,record}=this,core=this.core,v=this.app.vault;
+ const painted9818=f&&(k==='obra'||k==='work')?startOpening9818(this,'editor'):null
  this.modalEl?.addClass('ph-form-modal');c.addClass('ph-form');writing(this);
  const quick=k==='quick',work=quick||k==='obra'||k==='work',log=k==='log',edit=!!f&&(!log||!!record);
  const noun=labelType[k],fem=['Obra','Coleção','Ideia','Citação','Anotação'].includes(noun);
@@ -2468,6 +2469,7 @@ draft?.clear(); this.close();core.refresh();if(!f)await core.openNative(target);
  }catch(e){if(work)restore22(m,initial222);submit.disabled=false;new Notice(e.message)}finally{submit.disabled=false;paintPartner240()}
  },true);
  this.scope?.register(['Mod'],'Enter',()=>{submit.click();return false});
+ painted9818?.()
  }catch(e){new Notice(e.message);this.close()}
  }
 }

@@ -71,4 +71,25 @@ legacy.cards.work1 = {
 validate(legacy, true)
 assert.throws(() => validate(legacy), /Horário/)
 assert.throws(() => validate(structuredClone(legacy)), /Horário/)
+// Um aparelho retoma a própria coleção. O outro mantém o abandono.
+// Depois, o segundo retoma enquanto o primeiro volta a abandonar.
+const home=structuredClone(incoming)
+delete home.cards.alpha.profile.status
+const first=api.merge800(incoming,home,incoming)
+for(const g of [first.local,first.remote]){
+ validate(g,true)
+ const t=api.flatten800(g)
+ assert.equal(t.me.alpha?.status,undefined)
+ assert.equal(t.partner.beta.status,'Abandonado')
+ assert.equal(t.collections.beta.status,undefined)
+}
+const second=api.merge800(first.remote,incoming,resumed)
+for(const g of [second.local,second.remote]){
+ validate(g,true)
+ const t=api.flatten800(g)
+ assert.equal(t.me.alpha.status,'Abandonado')
+ assert.equal(t.partner.beta?.status,undefined)
+ assert.equal(t.collections.alpha.status,undefined)
+ assert.equal(t.collections.beta.status,undefined)
+}
 console.log('Sync · abandono, retomada, perfis e validação estrita OK · validações sem divergências:', count)

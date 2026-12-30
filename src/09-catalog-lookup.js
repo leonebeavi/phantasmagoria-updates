@@ -1220,7 +1220,12 @@ function assist(app,info,item,blob,done){
   if(lang)input?.apply222?.(lang.value)
   else if(item.meta.languageAmbiguous222&&use.some(e=>e.key!=='art'))input?.apply222?.('',true)
  }
- info.persist();d.close();done(f)}
+ info.persist()
+ if(item.optional983){
+  const applied=use.filter(e=>String(e.input?.value??'').trim()).length
+  if(applied)sourceEvent9818(app,item.meta.format,'applied',applied)
+ }
+ d.close();done(f)}
  if(use.some(e=>e.key==='art'))crop(app,blob,{...info,name:use.find(e=>e.key==='title')?.value||info.name},apply)
  else apply()
  },true);d.open()
@@ -1868,6 +1873,7 @@ function sources983(app,h,info,q,finish){
   const query={title,format:info.format,release,creator:fields.author?.value.trim(),platform:info.platform983,steamAppId:info.steam983,original:info.original983}
   const active=()=>!closed&&seq===id&&title===clean983(term.value)&&sameAccess986(app,source,auth)
   go.disabled=true;msg.setText('Consultando '+source+'…')
+  sourceEvent9818(app,query.format,'search')
   try{
    if(!await credits.ready())throw sourceError986('Créditos do TMDB indisponíveis. Tente novamente.')
    if(!active())return
@@ -1909,9 +1915,11 @@ function sources983(app,h,info,q,finish){
     pick.addClass('pick983')
     count++
    }
+   sourceEvent9818(app,query.format,count?'found':'empty')
    msg.setText(count?'':'Sem novos campos confirmados.')
   }catch(e){
    if(active()){
+    sourceEvent9818(app,query.format,'error')
     msg.setText(e.source986?e.message:'Consulta indisponível. Confira o acesso em Sistema → APIs.')
    }
   }finally{

@@ -16,7 +16,7 @@ function example(format,mode){
  const title='Véu Sintético',author=game?'Estúdio Alfa':'Pessoa Alfa',release='2021-03-06'
  const saved={parcial:'2021',mes:'03/2021',invalida:'31/02/2021',data:'06/03/2021',dataDivergente:'07/03/2021',conflito:game?'':'2010'}
  const before={title,format,author:'',release:saved[mode]||''}
- const expected=mode==='exata'?{author,release}:['parcial','mes','data'].includes(mode)?{author}:{}
+ const expected=mode==='exata'?{author,release}:['parcial','mes','data','dupla'].includes(mode)?{author}:{}
  const other=mode==='outroTipo'
  const payload=game?{
   id:111,name:title+'™',game_type:{type:other?'Expansion':'Main Game'},
@@ -51,15 +51,17 @@ obs.requestUrl=async opt=>{
   return reply({client_id:client,expires_in:86400,scopes:[]})
  }
  const kind=film?'movie':'tv',search=u.pathname==='/3/search/'+kind
+ const second=mode==='dupla'?{...payload,id:223,first_air_date:'2020-05-03',created_by:[{name:'Pessoa Gama'}]}:null
+ const detail=second&&u.pathname==='/3/tv/223'?second:payload
  const valid=game?opt.url==='https://api.igdb.com/v4/games'&&opt.method==='POST'&&
   opt.headers?.['Client-ID']===client&&body.includes(JSON.stringify(before.title)):
   u.origin==='https://api.themoviedb.org'&&opt.method==='GET'&&
-  (search?u.searchParams.get('query')===before.title:u.pathname==='/3/'+kind+'/'+payload.id)
+  (search?u.searchParams.get('query')===before.title:u.pathname==='/3/'+kind+'/'+detail.id)
  if(!valid||bearer!=='Bearer '+token){stats.invalid++;throw Error('Rota inesperada')}
  stats.requests++
  if(mode==='falha')throw Error(privateText)
- const hits=mode==='vazia'?[]:[payload]
- return reply(game?hits:search?{results:hits,total_pages:1}:payload)
+ const hits=mode==='vazia'?[]:second?[payload,second]:[payload]
+ return reply(game?hits:search?{results:hits,total_pages:1}:detail)
 }
 `
 const mount=String.raw`
@@ -70,6 +72,12 @@ const mount=String.raw`
   canvas.width=96;canvas.height=40;canvas.toBlob(r,'image/png')
  })
  const app={vault:{getName:()=>'Teste',configDir:'.obsidian'},workspace:{},settings:{}}
+ const events=[],record=sourceEvent9818
+ sourceEvent9818=(target,...args)=>{
+  if(target!==app)stats.invalid++
+  events.push(args)
+  return record(target,...args)
+ }
  const host=document.body.createDiv({cls:'meta121'})
  const box=host.createDiv(),q=box.createEl('input')
  button(box,'Busca',()=>{});host.createDiv()
@@ -83,7 +91,7 @@ const mount=String.raw`
  if(game)Object.assign(info,{platform983:'Steam',steam983:'343434'})
  sources983(app,host,info,q,()=>{})
  window.inspect9816=()=>({
-  ...stats,fields:Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.value])),
+  ...stats,events,summary:sessionSummary9818(app),fields:Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.value])),
   visibleLeak:[privateText,token,client].some(x=>document.body.innerText.includes(x))
  })
 })()
@@ -115,19 +123,22 @@ async function verify(browser,testCase){
    assert.equal(snapshot.requests,0)
    assert.equal(await dialog.locator('[role=status]').first().innerText(),'Confira a data de lançamento da ficha.')
   }else assert(snapshot.requests>=1)
-  assert.equal(n,Number(required.length>0))
+  assert.equal(n,mode==='dupla'?2:Number(required.length>0))
   const failed=/indisponível|erro|tente novamente/i.test(await dialog.locator('[role=status]').first().innerText())
   assert.equal(failed,mode==='falha')
+  const events=mode==='invalida'?[]:[[before.format,'search'],[before.format,failed?'error':n?'found':'empty']]
+  assert.deepEqual(snapshot.events,events)
   let proposals=0
   if(n){
-   assert((await picks.innerText()).includes(before.title))
-   await picks.click()
+   assert((await picks.first().innerText()).includes(before.title))
+   await picks.first().click()
    const options=page.locator('.modal .echo-check')
    const apply=page.getByRole('button',{name:'Aplicar Seleção'})
    await apply.waitFor({state:'visible'})
    proposals=await options.count()
-   assert.equal(proposals,required.length)
+   assert.equal(proposals,mode==='dupla'?2:required.length)
    assert.equal(await options.locator('input:checked').count(),0)
+   assert.deepEqual((await inspect()).events,events)
    for(const key of required){
     const option=options.filter({hasText:expected[key]})
     assert.equal(await option.count(),1)
@@ -141,9 +152,15 @@ async function verify(browser,testCase){
   if(expected.release)form.release='06/03/2021'
   assert.deepEqual(result.fields,form)
   assert.equal(result.visibleLeak,false)
-  assert.equal(result.submits,n)
+  assert.equal(result.submits,Number(n>0))
   assert.equal(result.privateData+result.invalid+network+faults,0)
   const filled=required.filter(k=>!before[k]&&result.fields[k]===form[k]).length
+  if(filled)events.push([before.format,'applied',filled])
+  assert.deepEqual(result.events,events)
+  const entries=result.summary.split('\n').slice(2)
+  assert.deepEqual(entries,mode==='invalida'?[]:[
+   [before.format,1,Number(n>0),Number(!n&&!failed),Number(failed),Number(filled>0),filled].join(' | ')
+  ])
   return {casos:1,acertos:n,propostas:proposals,lacunas:required.length,preenchidas:filled,
    rejeições:Number(['conflito','dataDivergente','outroTipo'].includes(mode)&&!n),vazias:Number(mode==='vazia'&&!n),
    inválidas:Number(mode==='invalida'&&!n),erros:Number(failed),vazamentos:result.privateData+Number(result.visibleLeak)}
@@ -153,6 +170,9 @@ async function verify(browser,testCase){
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
  const table={}
  try{
+  // Controle separado da amostra. Duas opções e dois campos na prévia.
+  // Selecionar só um campo deve contar uma consulta, uma aplicação e uma lacuna.
+  await verify(browser,example('Série','dupla'))
   for(const format of formats){
    const totals=table[format]={}
    for(const mode of modes){

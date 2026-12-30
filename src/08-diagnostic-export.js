@@ -205,8 +205,7 @@ async function exportCatalog352(core){
 function export222(app,{rows,active,visible,checked,delayed,core}){
  const dialog=new Modal(app),host=dialog.contentEl,v=app.vault
  utility618(dialog);dialog.titleEl.setText('Exportar Diagnóstico');skin831(dialog,'file-output')
- const tests=selfCheck(),failed=tests.filter(t=>!t[1]),now=new Date(),p=require('obsidian').Platform
- const device=p?.isIosApp?(p.isTablet?'iPadOS':'iOS'):p?.isAndroidApp?'Android':p?.isMobile?'Celular ou tablet':p?.isDesktop?'Desktop':'Obsidian'
+ const tests=selfCheck(),failed=tests.filter(t=>!t[1]),now=new Date(),device=device9818()
  const counts=new Map()
  for(const {m} of rows){
   const label=m.type==='work'?'Obras':m.type==='collection'?'Coleções':m.type==='ph-author'?'Autores':'Diário'
@@ -519,6 +518,62 @@ function checkRepeatedEvents981(logs,by,warn){
   }
  }
 }
+// Contagens por sessão do plugin. Sem identificadores, títulos, texto digitado
+// ou valores de ficha. Os únicos destinos são a memória e a cópia explícita.
+const sessions9818=new WeakMap()
+const formats9818=['Filme','Série','Minissérie','Jogo']
+function session9818(app){
+ if(!sessions9818.has(app))sessions9818.set(app,{times:new Map(),sources:new Map()})
+ return sessions9818.get(app)
+}
+function opening9818(app,kind,orientation,ms){
+ if(!app||!['editor','diagnostic'].includes(kind)||!['portrait','landscape'].includes(orientation)||
+    !Number.isFinite(ms)||ms<0)return
+ const times=session9818(app).times,key=kind+'/'+orientation
+ if(!times.has(key))times.set(key,{first:Math.round(ms),last:[]})
+ else{
+  const row=times.get(key)
+  row.last.push(Math.round(ms))
+  if(row.last.length>5)row.last.shift()
+ }
+}
+function sourceEvent9818(app,format,event,fields=0){
+ if(!app||!formats9818.includes(format)||!['search','found','empty','error','applied'].includes(event))return
+ const sources=session9818(app).sources
+ if(!sources.has(format))sources.set(format,{search:0,found:0,empty:0,error:0,applied:0,fields:0})
+ const row=sources.get(format)
+ row[event]++
+ if(event==='applied'&&Number.isSafeInteger(fields)&&fields>0)row.fields+=fields
+}
+function device9818(){
+ const p=require('obsidian').Platform
+ return p?.isIosApp?(p.isTablet?'iPadOS':'iOS'):p?.isAndroidApp?'Android':p?.isMobile?'Celular ou tablet':p?.isDesktop?'Desktop':'Obsidian'
+}
+function sessionSummary9818(app){
+ const {times,sources}=session9818(app)
+ const lines=['Phantasmagoria '+VERSION140+' · '+device9818()+' · Sessão Atual']
+ for(const [key,row] of times){
+  const [kind,orientation]=key.split('/')
+  const name=kind==='editor'?'Editor':'Diagnóstico',mode=orientation==='portrait'?'Retrato':'Paisagem'
+  const values=row.last.slice().sort((a,b)=>a-b),n=values.length
+  const median=n?Math.round((values[(n-1)>>1]+values[n>>1])/2):0
+  lines.push(name+' · '+mode+' · Primeira '+row.first+' ms'+
+   (n===1?' · Reabertura '+median+' ms':n?' · Mediana das Últimas '+n+' Reaberturas '+median+' ms':''))
+ }
+ if(sources.size)lines.push('Mídia | Consultas | Com opções | Sem opções | Erros | Aplicações | Lacunas preenchidas')
+ for(const format of formats9818){
+  const r=sources.get(format)
+  if(r)lines.push([format,r.search,r.found,r.empty,r.error,r.applied,r.fields].join(' | '))
+ }
+ if(!times.size&&!sources.size)lines.push('Sem aberturas ou consultas registradas.')
+ return lines.join('\n')
+}
+async function copySession9818(app){
+ try{
+  await navigator.clipboard.writeText(sessionSummary9818(app))
+  new Notice('Resumo da sessão copiado.')
+ }catch{new Notice('Não foi possível copiar o resumo da sessão.')}
+}
 // Guarda apenas o contexto do modal atual. Nunca persiste seleções no acervo.
 function issueKey981(job){
  return JSON.stringify([job.issue.path,job.issue.reason,job.issue.fields])
@@ -733,8 +788,43 @@ function localRecovery982(core){
  reset()
  dlg.open()
 }
+// Mede até o quadro seguinte à primeira oportunidade de pintar a janela pronta.
+function startOpening9818(modal,kind){
+ const {contentEl:root,app}=modal,doc=root?.ownerDocument,win=doc?.defaultView
+ if(!app||doc?.hidden||typeof win?.performance?.now!=='function'||typeof win?.requestAnimationFrame!=='function')return
+ const start=win.performance.now(),wide=()=>win.innerWidth>win.innerHeight,landscape=wide()
+ let active=true,frame
+ const stop=()=>{
+  if(!active)return
+  active=false
+  if(frame!=null)win.cancelAnimationFrame?.(frame)
+  doc.removeEventListener('visibilitychange',stop)
+  win.removeEventListener('pagehide',stop)
+  win.removeEventListener('resize',resize)
+ }
+ const resize=()=>{if(wide()!==landscape)stop()}
+ doc.addEventListener('visibilitychange',stop)
+ win.addEventListener('pagehide',stop)
+ win.addEventListener('resize',resize)
+ const close=modal.onClose
+ modal.onClose=function(...args){stop();return close?.apply(this,args)}
+ const valid=()=>active&&root.isConnected&&root.ownerDocument===doc&&!doc.hidden&&wide()===landscape
+ return ()=>{
+  if(!valid())return stop()
+  frame=win.requestAnimationFrame(()=>{
+   if(!valid())return stop()
+   frame=win.requestAnimationFrame(()=>{
+    if(!valid())return stop()
+    const ms=win.performance.now()-start
+    stop()
+    if(Number.isFinite(ms)&&ms>=0)opening9818(app,kind,landscape?'landscape':'portrait',ms)
+   })
+  })
+ }
+}
 async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const box=new Modal(core.app),root=box.contentEl,v=core.app.vault
+ const painted9818=view211.context||view211.sync800?null:startOpening9818(box,'diagnostic')
  utility618(box);box.titleEl.setText('Diagnóstico · '+VERSION140);skin831(box,'list-checks')
  root.addClass('diag230')
  const head=root.createDiv({cls:'diag-head diag-top230'}),summary=head.createDiv()
@@ -2202,6 +2292,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(view211.context)for(const job of jobs)job.check.checked=view211.context.checked.has(issueKey981(job))
  recount();ready=true;sync()
  view211.context?.restore(root,jobs)
+ painted9818?.()
 }
 function preview1(source){
  const text=String(source||'').trim(),lines=text.split(/\r?\n/),chars=Array.from(lines.slice(0,6).join('\n'))

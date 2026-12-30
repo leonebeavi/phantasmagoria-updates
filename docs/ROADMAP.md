@@ -1,8 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.17 · 30/12/2026**
+**Ciclo 9.8.18 · 30/12/2026**
 
-**Situação** · 41 dos 46 itens das cinco ondas estão concluídos. A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
+**Situação** · 42 dos 46 itens das cinco ondas estão concluídos. A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 foi concluída com a remoção do coletor VTEX em uma entrega separada do catálogo. As frentes independentes não entram nesta contagem.
+
+**Conferência em uso na 9.8.18** · A compatibilidade das coleções foi confirmada. Um ensaio de sincronização com dois clientes verificou retomada e abandono simultâneos em perfis distintos. O [resumo local da sessão](VALIDACAO-9812.md) reúne os tempos do editor e do Diagnóstico e os resultados das consultas manuais ao TMDB e ao IGDB. O comando da paleta copia apenas as contagens e os tempos por categoria, com versão e tipo de aparelho. Nenhuma ficha é gravada pela medição.
 
 **Busca e Datas na 9.8.17** · A busca acompanha deslocamentos da área visível sem redimensionamento. No Chromium, o teste reproduziu o corte do campo antes da correção e confirmou foco, seleção, rolagem e limpeza dos eventos ao fechar. Falta a verificação no iPad. Consultas de temporadas e episódios descartam conflitos por campo no TVmaze e no Jikan. A consulta de organizações separa os eventos ligados a um nome anterior. A [amostra ampliada](fontes/limites-consultas.md#amostra-de-temporadas-e-organizações) encontrou 36 correspondências exatas, duas parciais e duas divergentes entre 40 campos públicos.
 
@@ -16,7 +18,7 @@
 
 **Verificação local na 9.8.12** · O Diagnóstico registra tempos de abertura na sessão. Em Testar Funções há testes de tela, acesso ao TMDB e IGDB e cópia de um resumo local. A medição de [temporadas e organizações](fontes/limites-consultas.md#amostra-de-temporadas-e-organizações) encontrou 14 datas exatas, uma parcial e uma divergente entre 16 campos.
 
-**Próximas verificações** · [Conferência no Obsidian](VALIDACAO-9812.md) para medir abertura, testar toque e teclado, conferir retratos e validar TMDB e IGDB no iPad após reabrir. O campo compartilhado de abandono continua condicionado à compatibilidade dos dispositivos. Use a [revisão de fontes](fontes/limites-consultas.md) antes de integrar outros serviços.
+**Próximas verificações** · [Conferência no Obsidian](VALIDACAO-9812.md) para medir abertura, testar toque e teclado, conferir retratos e validar TMDB e IGDB no iPad após reabrir. Use a [revisão de fontes](fontes/limites-consultas.md) antes de integrar outros serviços.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -98,8 +100,8 @@ Esta entrega continua na Onda 3. Permanecem os mesmos limites de preço e os age
 
 No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira passagem com índice, exigiram uma. Na repetição sem alterações, nenhuma. A leitura de documentos no Diagnóstico passou de 2.000 na primeira inspeção para zero na repetição. Os tempos variam por equipamento e o ensaio não renderiza a tela. No caso simples de sincronização, houve uma validação integral. Conflitos e normalizações podem exigir verificações adicionais.
 
-- [ ] Medir abertura completa do editor e do Diagnóstico no iPad, com e sem dados já carregados. A meta de redução de 50% no tempo total segue em avaliação.
-- [ ] Confirmar a atualização nos dispositivos antes de compartilhar o novo campo de abandono. A publicação no GitHub não confirma instalação.
+- [ ] Medir abertura completa do editor e do Diagnóstico no iPad, com e sem dados já carregados. A 9.8.18 separa a primeira abertura das reaberturas por orientação. Falta uma medição no iPad em condições comparáveis para avaliar a meta de redução de 50%.
+- [x] Confirmar a atualização nos dispositivos antes de compartilhar o novo campo de abandono. Em 30/12/2026 foi confirmado que todos os clientes participantes abriram a versão 9.8.0 ou superior. O status continua separado por perfil no Sync.
 - [x] Atualizar os cenários antigos de afinidade manual e protocolo 8.1.5 para o motor unificado, preservando testes equivalentes de isolamento, privacidade e precisão.
 
 ## Onda 2 · Catálogo e Diagnóstico
@@ -133,7 +135,7 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 - [x] Conferir filme, série ou minissérie, título original, origem, idioma e estreia brasileira no cinema. Recusar buscas de episódios e temporadas na nova fonte. Para jogos, filtrar edição, plataforma e datas conforme a evidência.
 - [x] Reaproveitar respostas públicas elegíveis em memória por até cinco minutos, com limites de tamanho, validade e pausas. Nenhuma solicitação autenticada usa esse mecanismo.
 - [x] Conferir o comportamento com respostas sintéticas e navegação por toque em Chromium. A amostra pública está descrita no guia de fontes. Os testes com credenciais simuladas não demonstram a precisão das APIs reais.
-- [ ] Medir, por mídia, acertos, lacunas resolvidas e erros em uso. Na 9.8.16, o [controle do formulário](../tools/medir-9816-fontes.cjs) cobriu 40 cenários simulados de filmes, séries, minisséries e jogos. As 16 identificações esperadas preencheram as 20 lacunas previstas. Falta medir a precisão no uso real. No computador, a 9.8.12 confirmou três consultas autenticadas, uma por formato (filme, série e jogo). A amostra de controle não demonstra quantos campos foram preenchidos no uso real. Na [amostra pública de 1984](fontes/README.md), BrasilAPI e Open Library coincidiram em ISBN, título, editora, ano e páginas. O Google Books retornou 429 e ficou inconclusivo.
+- [ ] Medir, por mídia, acertos, lacunas resolvidas e erros em uso. Desde a 9.8.18, o resumo distingue resultados oferecidos, campos aplicados no formulário e erros. Uma aplicação não comprova que o dado está correto ou que foi salvo. Na 9.8.16, o [controle do formulário](../tools/medir-9816-fontes.cjs) cobriu 40 cenários simulados de filmes, séries, minisséries e jogos. As 16 identificações esperadas preencheram as 20 lacunas previstas. Falta medir a precisão no uso real. No computador, a 9.8.12 confirmou três consultas autenticadas, uma por formato (filme, série e jogo). A amostra de controle não demonstra quantos campos foram preenchidos no uso real. Na [amostra pública de 1984](fontes/README.md), BrasilAPI e Open Library coincidiram em ISBN, título, editora, ano e páginas. O Google Books retornou 429 e ficou inconclusivo.
 - [ ] Concluir a verificação de acesso, cotas e atribuição e medir temporadas e organizações antes de ampliar as integrações. A 9.8.17 mediu as estreias de 23 temporadas e as datas de oito organizações. A [revisão das fontes](fontes/limites-consultas.md) ainda depende das permissões do AniList e do JustWatch e da identificação e cota do projeto no Google Books. A fila periódica não usa esses serviços.
 
 ## Onda 4 · Atualização autônoma

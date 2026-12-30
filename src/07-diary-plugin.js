@@ -371,6 +371,7 @@ module.exports=class Diary extends Plugin{
  this.addCommand({id,name,callback:()=>k==='obra'?intake150(this):new Entry(this,k).open()});
  }
  this.addCommand({id:'diagnostic',name:'Diagnóstico',callback:()=>inspectVault(this,()=>this.app.commands.executeCommandById(this.manifest.id+':change-focus'))})
+ this.addCommand({id:'copy-session-summary',name:'Copiar Resumo da Sessão',callback:()=>copySession9818(this.app)})
  this.addCommand({id:'import-works',name:'Importar em Lote',callback:()=>intake150(this,true)});
  this.addCommand({id:'quick-entry',name:'Registro Rápido',callback:()=>intake150(this,false,null,null,'',true)})
  this.addCommand({id:'undo-import',name:'Desfazer Importação em Lote',callback:()=>undo150(this)});

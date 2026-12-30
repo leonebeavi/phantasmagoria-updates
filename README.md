@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.17** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.18** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.17** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Resumo da Sessão · 9.8.18
+
+Na paleta de comandos do Obsidian, use **Phantasmagoria → Copiar Resumo da Sessão** para obter [tempos de abertura e contagens por mídia](docs/VALIDACAO-9812.md). A medição acompanha o uso normal, dura apenas até o plugin ser recarregado e não envia informações. A cópia só acontece por esse comando.
 
 ## Busca e Datas · 9.8.17
 

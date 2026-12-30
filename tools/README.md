@@ -30,6 +30,13 @@ Se mudar a troca de títulos nas coleções, execute também `node tools/testar-
 
 O coletor VTEX foi removido. A publicação aceita as observações históricas. Para conferir as quatro modalidades de execução, o seletor de lojas e a preservação do histórico sem rede, use `node tools/testar-aposentadoria-vtex.cjs`. O cenário está no grupo `curadoria`.
 
+## Uso local e sincronização · 9.8.18
+
+- `node tools/testar-9818-sessao.cjs core/main.js` verifica a cópia explícita, o isolamento por sessão, a mediana das últimas cinco reaberturas, a recusa de valores fora das categorias e a falha de permissão para copiar.
+- `testar-9812-aparelho.cjs` cobre a abertura real dos modais com dados sintéticos em Chromium. Confere o descarte de aberturas interrompidas, mudanças de orientação e reaberturas internas.
+- `testar-onda1-sync.cjs` verifica a separação dos perfis em duas rodadas de abandono e retomada de coleções.
+- `medir-9816-fontes.cjs` confere os eventos no formulário e separa consultas, opções, erros e campos aceitos. Uma escolha parcial conta só os campos aplicados.
+
 ## Identificação e preenchimento por mídia · 9.8.16
 
 `node tools/medir-9816-fontes.cjs core/main.js core/phantasmagoria.css` executa o formulário em Chromium com respostas simuladas do TMDB e do IGDB. Não consulta serviços externos nem grava fichas.

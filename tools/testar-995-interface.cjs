@@ -18,7 +18,20 @@ lookup987=async(job,active)=>{
  await new Promise(resolve=>pending995.push(resolve))
  return found
 }
+let checks995=0
 window.test995={
+ block:()=>{
+  checks995=0
+  Object.defineProperty(d,'lock150',{configurable:true,get(){checks995++;return true}})
+ },
+ checks:()=>checks995,unblock:()=>delete d.lock150,
+ session:()=>!!d.session995,
+ deferMetadata:()=>{
+  const q=queueRead987(d),id=Object.keys(q.jobs).find(k=>q.jobs[k].kind==='metadata')
+  if(!id)throw Error('Falta uma consulta de metadados no cenário')
+  q.jobs[id]={kind:'metadata',state:'retry',tries:1,due:Date.now()+3600000}
+  queueWrite987(d,q)
+ },
  calls:calls995,release:()=>pending995.shift()(),busy:()=>!!d.running987,empty:()=>!store987.size,
  entries:()=>Object.values(queueRead987(d).jobs).map(x=>[x.kind,x.state])
 }
@@ -40,16 +53,17 @@ const program=source.replace('startDiagnostic995=()=>{}','docs.clear()')
   await page.evaluate(({program,icons})=>new Function('icons','touch',program)(icons,true),{program,icons})
   const diag=page.locator('.diag230')
   const bar=diag.locator('.diag-progress995 progress')
-  const open=async()=>{
-   const instant=await page.evaluate(async()=>{
+  const open=async(block=false)=>{
+   const instant=await page.evaluate(async block=>{
     const ready=fixture.inspect()
     // Medir antes da primeira espera, sem dar tempo de a fila responder.
     const meter=document.querySelector('.diag230 .diag-progress995 progress')
     const rect=meter?.getBoundingClientRect()
     const shown=!!rect&&rect.width>0&&rect.height>0&&getComputedStyle(meter).visibility==='visible'
     await ready
+    if(block)test995.block()
     return shown
-   })
+   },block)
    assert(instant,'A barra precisa aparecer já na abertura do Diagnóstico')
    const layout=await diag.evaluate(root=>{
     const meter=root.querySelector('.diag-progress995').getBoundingClientRect()
@@ -59,25 +73,40 @@ const program=source.replace('startDiagnostic995=()=>{}','docs.clear()')
    assert(layout,'A barra deve ficar acima da contagem de fichas e das linhas de datas')
   }
   const complete=async()=>{
-   await page.waitForFunction(()=>document.querySelector('.diag230 .diag-progress995 progress')?.position===1)
+   await page.waitForFunction(()=>!test995.session())
+   assert.equal(await bar.evaluate(e=>e.position),1)
    assert(await bar.isVisible(),'A barra concluída precisa permanecer visível')
+   assert.doesNotMatch(await diag.locator('.diag-progress995').innerText(),/pausado/i)
   }
   const close=()=>page.evaluate(()=>fixture.opened.at(-1).close())
   const release=()=>page.evaluate(()=>test995.release())
   const calls=()=>page.evaluate(()=>test995.calls)
   const entries=()=>page.evaluate(()=>test995.entries())
+  const blocked=async (n,position)=>{
+   // Aguardar a leitura do sinal de exclusão mútua, sem estimar o atraso da fila.
+   await page.waitForFunction(()=>test995.checks()>0)
+   assert.equal((await calls()).length,n)
+   const label=await diag.locator('.diag-progress995').innerText()
+   assert.doesNotMatch(label,/pausado/i)
+   assert.equal(await bar.evaluate(e=>e.position),position,'O bloqueio temporário deve preservar o progresso anterior')
+   await page.evaluate(()=>test995.unblock())
+  }
   const wait=async (n,done)=>{
    await page.waitForFunction(n=>test995.calls.length===n,n)
    assert(await bar.isVisible())
    assert.deepEqual(await bar.evaluate(e=>[e.value,e.max]),[done,2])
   }
   assert(await page.evaluate(()=>test995.empty()))
-  await open()
+  await open(true)
   assert(await diag.locator('.dates542').count()>0,'Cenário sem linhas de datas')
+  await blocked(0,1)
   await wait(1,0)
   assert.deepEqual(await calls(),['metadata'])
   assert.equal(await diag.locator('.auto987').count(),0)
   await release()
+  await page.waitForFunction(()=>document.querySelector('.diag-progress995 progress')?.position===0.5)
+  await page.evaluate(()=>test995.block())
+  await blocked(1,0.5)
   await wait(2,1)
   assert.match(await diag.innerText(),/MyAnimeList/i)
   assert.deepEqual(await calls(),['metadata','author'])
@@ -106,6 +135,12 @@ const program=source.replace('startDiagnostic995=()=>{}','docs.clear()')
   await open()
   await complete()
   assert.deepEqual(await calls(),['metadata','author','author'],'O cache válido dispensa novas consultas')
+  await close()
+  await page.evaluate(()=>test995.deferMetadata())
+  await open()
+  await complete()
+  assert.deepEqual(await calls(),['metadata','author','author'],'Uma tentativa futura não deve rodar agora')
+  assert.deepEqual(await entries(),[['metadata','retry'],['author','review']])
   assert.deepEqual(errors,[])
   await close()
   console.log('Diagnóstico · barra imediata e persistente, posição, pausa, descarte tardio, retomada e cache OK')

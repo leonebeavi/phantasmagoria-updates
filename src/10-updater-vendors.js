@@ -1,4 +1,4 @@
-const VERSION140='9.9.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -321,7 +321,7 @@ function decision989(core,key,keep,prior,trace){
 function provider989(url){
  let host
  try{host=new URL(url).hostname.replace(/^www\./,'')}catch{return ''}
- const known={'tvmaze.com':'TVmaze','wikidata.org':'Wikidata','store.steampowered.com':'Steam','openlibrary.org':'Open Library','googleapis.com':'Google Books','books.google.com':'Google Books','brasilapi.com.br':'BrasilAPI','myanimelist.net':'MyAnimeList','music.apple.com':'Apple','books.apple.com':'Apple','itunes.apple.com':'Apple','adorocinema.com':'AdoroCinema'}
+ const known={'tvmaze.com':'TVmaze','wikidata.org':'Wikidata','store.steampowered.com':'Steam','openlibrary.org':'Open Library','googleapis.com':'Google Books','books.google.com':'Google Books','brasilapi.com.br':'BrasilAPI','myanimelist.net':'MyAnimeList','music.apple.com':'Apple','books.apple.com':'Apple','itunes.apple.com':'Apple','adorocinema.com':'AdoroCinema','themoviedb.org':'TMDB','anilist.co':'AniList'}
  return known[host]||(['darksidebooks.com.br','companhiadasletras.com.br','antofagica.com.br','rocco.com.br','editoradraco.com','faroeditorial.com.br'].includes(host)?'Editora':'')
 }
 // Fotografia das lacunas elegíveis. Repetir a fila não soma outra amostra.
@@ -1058,6 +1058,7 @@ function scan995(rows){
  }
  let guard
  function work({m,f}){
+  if(m?.private||m?.phPrivate||m?.demo||m?.phExample161)return
   const metadata=candidate988(m,access994),k=metadata?.identity9811
   if(metadata&&(!k||(guard??=identityGuard9811(rows))(f?.path,m,k,metadata.local[k])))list.set('metadata:'+metadata.key,metadata)
   if(m?.type==='work'&&m.format==='Jogo'&&m.title&&!m.demo&&!m.phExample161&&!m.isbn&&pc202(m)&&
@@ -1210,19 +1211,19 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now(),scope=null){
  }finally{core.running987=false}
 }
 // Uma sessão por janela. Sem temporizador na inicialização ou na Estante.
-function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
+function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{},armDates=()=>{}){
  if(!box.contentEl?.isConnected)return
- if(!core.app?.loadLocalStorage||!core.app?.saveLocalStorage){progress(0,0,true);return}
+ if(!core.app?.loadLocalStorage||!core.app?.saveLocalStorage){armDates();return}
  core.session995?.close()
- progress(0,0,false,'Consultas')
  const root=box.contentEl,prior=box.onClose
  let timer=null,closed=false,stage=0,index=0,scheduled=false
  const scan=scan995(rows),refs=new Map(),local=[],session={close}
  const mounted=()=>!closed&&core.session995===session&&root.isConnected&&!core.dead541&&!core.restart140
  const available=()=>mounted()&&!globalThis.document?.hidden&&!core.updating&&!core.sync800?.applying&&!core.sync800?.busy&&!core.lock150&&!core.cards230&&!core.scanning540&&!core.releaseState550?.scanning540&&free()
  const active=()=>available()&&globalThis.navigator?.onLine!==false
- function close(){
+ function close(settled=false){
   if(closed)return
+  if(settled&&mounted())armDates()
   closed=true
   clearTimeout(timer)
   globalThis.document?.removeEventListener?.('visibilitychange',wake)
@@ -1252,16 +1253,14 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
   return job
  }
  const scope={active,fresh}
- function paint(paused=false){
-  if(!mounted())return
-  if(!scope.queue){progress(0,0,paused,'Consultas');return}
-  const {ok,n}=totals988(scope.queue)
-  progress(ok,n,ok<n&&(paused||!scope.due.length))
+ function paint(){
+  // A rodada mede o que resta agora. Uma nova tentativa futura já foi tratada nesta rodada.
+  if(mounted()&&scope.queue)progress(scope.total-scope.due.length,scope.total)
  }
  async function run(){
   if(!mounted()){close();return}
   if(globalThis.document?.hidden)return
-  if(!available()||core.running987){paint(true);schedule(1500);return}
+  if(!available()||core.running987){schedule(1500);return}
   scheduled=true
   try{
    if(stage===0){
@@ -1279,31 +1278,30 @@ function startDiagnostic995(core,box,rows,people,free,present,progress=()=>{}){
     queue.coverage989=coverage989(core,candidates,queue,now)
     if(!mounted())return
     queueWrite987(core,queue)
-    Object.assign(scope,{candidates,queue,due})
+    Object.assign(scope,{candidates,queue,due,total:Object.keys(queue.jobs).length})
     for(const job of candidates.values())if(job.kind==='metadata'&&job.source.property==='local'&&queue.jobs[job.id]?.state==='review')local.push(job)
     stage=1
    }
-   paint(!active())
+   paint()
    if(local.length){
     const batch=local.splice(0,6).filter(fresh)
     if(batch.length)await present(batch.map(job=>({job,f:refs.get(job.m).f})),scope.queue,available)
     if(local.length){schedule(35);return}
    }
-   if(!scope.due.length){close();return}
+   if(!scope.due.length){close(true);return}
    if(!active())return
    const before=scope.due.length
    scope.current=null
    const job=await cycle987(core,lookup987,()=>Date.now(),scope)
    if(!mounted())return
-   paint(!active())
+   paint()
    if(job&&scope.queue.jobs[job.id]?.state==='review'&&fresh(job)&&available())
     await present([{job,f:refs.get(job.m).f}],scope.queue,available)
-   if(!scope.due.length||!scope.current&&scope.due.length===before){close();return}
+   if(!scope.due.length||!scope.current&&scope.due.length===before){close(true);return}
    schedule(1800)
   }catch{
    // Preservar o cache e os comandos manuais se a fila local estiver indisponível.
-   if(mounted())progress(0,0,true)
-   close()
+   close(true)
   }finally{scheduled=false}
  }
  core.session995=session
@@ -1431,10 +1429,13 @@ function compare550(m,remote,today=date()){
  return {...(known&&remote.edition563?{edition563:remote.edition563,publisher563:!!remote.publisher563}:{}),id:known?remote.url:'',changes,review:!!remote.review,...(remote.region554==='BR'?{region554:'BR'}:{})}
 }
 function plan550(raw,item,today=date(),path='',kept){
- if(!item?.changes?.length||!/^https:\/\/(?:www\.googleapis\.com|openlibrary\.org|store\.steampowered\.com|www\.adorocinema\.com|www\.wikidata\.org|www\.tvmaze\.com|myanimelist\.net|books\.google\.com|www\.darksidebooks\.com\.br|www\.companhiadasletras\.com\.br|www\.antofagica\.com\.br|rocco\.com\.br|editoradraco\.com|faroeditorial\.com\.br|brasilapi\.com\.br|(?:music|books|itunes)\.apple\.com)\//.test(item.id)||item.pending542||item.failed541||!current541(item,Date.now()))return
+ if(!item?.changes?.length||!/^https:\/\/(?:www\.themoviedb\.org\/(?:movie|tv)(?=\/[1-9]\d*$)|anilist\.co\/anime(?=\/[1-9]\d*$)|www\.googleapis\.com|openlibrary\.org|store\.steampowered\.com|www\.adorocinema\.com|www\.wikidata\.org|www\.tvmaze\.com|myanimelist\.net|books\.google\.com|www\.darksidebooks\.com\.br|www\.companhiadasletras\.com\.br|www\.antofagica\.com\.br|rocco\.com\.br|editoradraco\.com|faroeditorial\.com\.br|brasilapi\.com\.br|(?:music|books|itunes)\.apple\.com)\//.test(item.id)||item.pending542||item.failed541||!current541(item,Date.now()))return
  const {m,body}=splitDoc(raw),fields=new Map(fields550(m,today).map(x=>[x.s+'/'+x.e,x]))
  if(item.revision821&&item.revision821!==key550(m))return
- if(categoryOf(m.format)==='Cinema'&&(item.region554!=='BR'||!/^https:\/\/www\.(?:adorocinema\.com\/filmes\/filme-\d+\/?|wikidata\.org\/wiki\/Q\d+)$/.test(item.id)))return
+ if(item.id.startsWith('https://anilist.co/')&&m.format!=='Anime'||
+    item.id.startsWith('https://www.themoviedb.org/movie/')&&m.format!=='Filme'||
+    item.id.startsWith('https://www.themoviedb.org/tv/')&&!['Série','Minissérie'].includes(m.format))return
+ if(categoryOf(m.format)==='Cinema'&&(item.region554!=='BR'||!/^https:\/\/www\.(?:adorocinema\.com\/filmes\/filme-\d+\/?|wikidata\.org\/wiki\/Q\d+|themoviedb\.org\/movie\/[1-9]\d*)$/.test(item.id)))return
  const details=[],keep561=[],trace989=[]
  let manual=false
  for(const {s,e,old,d} of item.changes){
@@ -1577,7 +1578,7 @@ async function audioDates552(m,get){
  if(hits.size===1)return [...hits.values()][0]
 }
 function target552(m){
- if(m.type!=='work'||m.phExample161||!m.title)return false
+ if(m.type!=='work'||m.private||m.phPrivate||m.phExample161||m.demo||!m.title)return false
  const supported=isbnBR(m.isbn)||categoryOf(m.format)==='Cinema'||series(m.format)||m.format==='Jogo'&&(pc202(m)||!m.platform&&steamId202(m.steamAppId))||['Música','Álbum','EP','Audiolivro'].includes(m.format)&&(/^apple:\d+$/.test(m.audioId22)||authorsOf(m.creator).length)
  return !!supported&&fields550(m).length>0
 }
@@ -1599,10 +1600,45 @@ function brazilClaim554(e){
  }
  return hits.size===1?[...hits][0]:''
 }
-async function cinema554(m,search=catalog){
+// Consultar só a obra. Os calendários de episódios continuam vinculados ao provedor original.
+async function nativeDates997(m,active){
+ if(!active()||m.private||m.phPrivate||m.phExample161||m.demo||m.kind==='collection')return
+ const app=getCatalogApp993()
+ if(!app)return
+ const {format}=m,game=format==='Jogo',anime=format==='Anime',film=format==='Filme'
+ if(!game&&!anime&&!film&&!['Série','Minissérie'].includes(format))return
+ if(!game&&!fields550(m).some(f=>!f.s))return
+ const title=clean983(m.title),original=clean983(m.original),creators=authorsOf(m.creator||m.author)
+ if(!title||!title983(title)||[title,original].some(x=>/[@\[\]{}\\]|www\.|:\/\/|(?:^|\s)\w+:\/|[^\s]+\.(?:md|pdf)$/i.test(x)))return
+ if(!creators.length||creators.some(n=>!clean983(n)||!words1710(n)||/^(?:desconhecid[oa]|sem autoria|varios|diversos|unknown)$/i.test(words1710(n))))return
+ const platform=m.platform||(Array.isArray(m.platforms)&&m.platforms.length===1?m.platforms[0]:'')
+ if(game&&(!pc202(m)||!clean983(platform)||creators.length!==1||m.steamAppId))return
+ if(!film&&!game&&(m.tv174||m.imdb22))return
+ const query={format,title,original,creator:creators.join('; '),platform:game?platform:'',dates997:true}
+ // Uma fonte complementar indisponível não deve prender a consulta principal em novas tentativas.
+ let rows
+ try{rows=await nativeRows994(app,query,active)}catch{return}
+ if(!active()||rows.length!==1)return
+ const row=rows[0],meta=row.meta
+ if(!meta?.author||!avCredits22(creators,meta.author,true)||!avTitle22(m,{...meta,names33:row.names}))return
+ if(game)return row.source==='IGDB'?steamId202(meta.steamAppId):undefined
+ const {dateId997:id}=row,release=meta.release
+ if(!Number.isSafeInteger(id)||id<=0||!/^\d{4}-\d\d-\d\d$/.test(release)||!validLaunch(release))return
+ const old=internalDate320(m.release)
+ if(old&&!release.startsWith(old))return
+ if(anime){
+  if(row.source!=='AniList'||m.mal174&&+m.mal174!==row.mal994)return
+  return {release,url:'https://anilist.co/anime/'+id}
+ }
+ // tmdb983 fornece exclusivamente cinema no Brasil (tipos 2/3) ou série de origem brasileira.
+ if(row.source!=='TMDB'||m.imdb22&&m.imdb22!==row.imdb997)return
+ return {release,url:'https://www.themoviedb.org/'+(film?'movie/':'tv/')+id,...(film?{region554:'BR'}:{})}
+}
+async function cinema554(m,search=catalog,active=()=>true){
  const title=x=>avTitle22(m,{...x.meta,names33:x.names})
  const director=x=>authorsOf(m.creator).length&&x.meta.author&&avCredits22(m.creator,x.meta.author,true)
  const sources=sources565()
+ if(!active())return
  if(authorsOf(m.creator).length)try{
   const rows=(await search('adoroBR',m.title)).filter(x=>title(x)&&director(x))
   sources.ok()
@@ -1610,17 +1646,35 @@ async function cinema554(m,search=catalog){
   const r=rows[0]
   if(r?.brDate554&&r.brLink554)return {release:r.brDate554,url:r.brLink554,region554:'BR'}
  }catch(e){sources.fail(e)}
+ if(!active())return
  try{
  const matches=(await search('wdFilm',m.title)).filter(x=>title(x)&&(m.imdb22?x.meta.imdb22===m.imdb22:director(x)))
  sources.ok()
  const film=matches[0]
  if(matches.length===1&&film.brDate554&&qid22(film.meta.wdId22))return {release:film.brDate554,url:wiki22+'/wiki/'+film.meta.wdId22,region554:'BR',review:true}
  }catch(e){sources.fail(e)}
+ if(active()){
+  const result=await nativeDates997(m,active)
+  if(result)return result
+ }
  sources.finish()
 }
 async function lookup550(m,active=()=>true,strictSteam=false){
+ try{
+  const remote=await releaseLookup998(m,active,strictSteam)
+  return active()?remote:undefined
+ }catch(error){
+  // Uma sessão encerrada descarta a resposta sem consumir uma tentativa nem sinalizar erro de rede.
+  if(active())throw error
+ }
+}
+async function releaseLookup998(m,active,strictSteam){
+ if(!active()||m.private||m.phPrivate||m.phExample161||m.demo)return
  const get=async url=>{
-   return fetchCoverURL(url,true)
+   if(!active())throw Error('Consulta interrompida.')
+   const result=await fetchCoverURL(url,true)
+   if(!active())throw Error('Consulta interrompida.')
+   return result
  }
  const code=isbnBR(m.isbn),fmt=m.format
  const title=t=>avTitle22(m,{title:t})
@@ -1632,7 +1686,9 @@ async function lookup550(m,active=()=>true,strictSteam=false){
   return hits.length===1?hits[0].meta:null
  }
  if(fmt==='Jogo'&&(pc202(m)||!m.platform&&m.steamAppId)){
-  const saved=steamId202(m.steamAppId),id=saved||steamId202((await match('game'))?.steamAppId)
+  const saved=steamId202(m.steamAppId)
+  let id=saved||steamId202((await match('game'))?.steamAppId)
+  if(!id&&!strictSteam&&active())id=await nativeDates997(m,active)
   if(!id)return
   const result=(await get('https://store.steampowered.com/api/appdetails?appids='+id+'&l=english&cc=BR'))?.[id]
   const x=result?.data
@@ -1646,7 +1702,7 @@ async function lookup550(m,active=()=>true,strictSteam=false){
   }
   return {url:'https://store.steampowered.com/app/'+id+'/',release}
  }
- if(categoryOf(fmt)==='Cinema')return cinema554(m)
+ if(categoryOf(fmt)==='Cinema')return cinema554(m,catalog,active)
  if(!series(fmt))return
  const anime=fmt==='Anime'
  const id=+m.tv174||(anime&&m.mal174&&!m.imdb22?0:+(await match('tv',x=>(!m.imdb22||x.imdb22===m.imdb22)&&(!anime||x.animation174)))?.tv174)
@@ -1658,9 +1714,11 @@ async function lookup550(m,active=()=>true,strictSteam=false){
    return {...extra,url:'https://www.tvmaze.com/shows/'+id,release:x.premiered}
   }
  }
+ if(!active())return
  if(anime){
   const hits=(await catalog('ani31',m.title,+m.mal174||0)).filter(x=>x.meta&&!x.meta.movie34&&+x.meta.mal174>0&&avTitle22(m,{...x.meta,names33:x.names})&&(m.mal174?+m.mal174===+x.meta.mal174:credit(x.meta.author)))
   if(hits.length===1){
+   if(!active())return
    const h=hits[0].meta,mal=Number(h.mal174)
    const remote={url:'https://myanimelist.net/anime/'+mal,release:h.release}
    const rows=seasonStats174(m).rows
@@ -1680,24 +1738,60 @@ async function lookup550(m,active=()=>true,strictSteam=false){
    return remote
   }
  }
+ return nativeDates997(m,active)
 }
 function backoff558(n,base=5000){
  return Math.min(900000,base*2**Math.min(9,Math.max(0,n-1)))
 }
-// Device-local intent only. Never initiate a new round on startup.
-function intent558(core,releases,value){
- try{
-  const key='phantasmagoria.dates.558.'+JSON.stringify([core.app.vault.getName(),releases])
-  const store=globalThis.localStorage
-  if(value===undefined)return store.getItem(key)==='1'
-  if(value)store.setItem(key,'1')
-  else store.removeItem(key)
- }catch{}
-}
-function resume558(core){
- if(core.dead541||core.updating||core.restart140)return
- if(intent558(core,true)&&!core.releaseState550?.scanning540)void consult550(core,core.rows(),undefined,undefined,true)
- if(intent558(core,false)&&!core.scanning540)void consult542(core,undefined,undefined,true)
+// Só o Diagnóstico aberto é dono das consultas. O cache indica o que falta ao reabrir.
+function diagnosticDates997(core,box,targets,people,free){
+ core.dateSession997?.close()
+ const root=box.contentEl,previous=box.onClose,owned=new Set(),started=new Set()
+ let closed=false,timer=null
+ const session={arm,run,stop,close}
+ const mounted=()=>!closed&&core.dateSession997===session&&root.isConnected&&!core.dead541&&!core.restart140&&!core.updating
+ const state=releases=>releases?(core.releaseState550??={}):core
+ function stop(releases){
+  started.add(releases)
+  if(owned.has(releases))state(releases).pause542=true
+ }
+ function close(){
+  if(closed)return
+  closed=true
+  clearTimeout(timer)
+  for(const releases of owned)stop(releases)
+  if(core.dateSession997===session)delete core.dateSession997
+ }
+ async function run(releases,automatic=false){
+  if(!mounted()||state(releases).scanning540)return
+  started.add(releases)
+  const now=Date.now()
+  if(automatic&&(releases?!targets.some(x=>!current541(core.settings.dates550?.[key550(x.m)],now)):
+     !queue540(people,core.settings.life540||{},now).length))return
+  owned.add(releases)
+  try{
+   if(releases)await consult550(core,targets,undefined,undefined,automatic,mounted)
+   else await consult542(core,undefined,undefined,automatic,mounted)
+  }finally{owned.delete(releases)}
+ }
+ function arm(){
+  if(!mounted()||timer!==null)return
+  // Começar após as verificações compartilhadas evita repetir consultas de séries, jogos e autorias.
+  timer=setTimeout(()=>{
+   timer=null
+   if(!mounted())return
+   if(!free()||globalThis.document?.hidden||globalThis.navigator?.onLine===false||core.running987||
+      core.sync800?.applying||core.sync800?.busy||core.lock150||core.cards230){arm();return}
+   for(const releases of [false,true]){
+    if(started.has(releases))continue
+    if(state(releases).scanning540){arm();continue}
+    void run(releases,true)
+   }
+  },450)
+ }
+ core.dateSession997=session
+ box.onClose=()=>{close();previous?.call(box)}
+ return session
 }
 async function persist558(core,state,wait){
  for(let n=1;!core.dead541;n++){
@@ -1715,16 +1809,15 @@ function retryText558(ms){
  const s=Math.max(1,Math.ceil(ms/1000))
  return 'Nova tentativa automática em '+(s<60?s+' s':Math.floor(s/60)+' min '+s%60+' s')
 }
-async function consult550(core,rows,lookup=lookup550,wait=ms=>new Promise(r=>setTimeout(r,ms)),restore=false){
+async function consult550(core,rows,lookup=lookup550,wait=ms=>new Promise(r=>setTimeout(r,ms)),restore=false,mounted=()=>true){
  core.epoch987=(core.epoch987||0)+1
  const state=core.releaseState550??={}
  if(core.dead541||core.restart140||core.updating||state.scanning540)return
- const active=()=>!core.dead541&&!core.restart140&&!core.updating&&!state.pause542
+ const active=()=>mounted()&&!core.dead541&&!core.restart140&&!core.updating&&!state.pause542
  const all=new Map(rows.filter(({m})=>target552(m)).map(({m})=>[key550(m),m])),cache={...core.settings.dates550}
  for(const k of Object.keys(cache))if(!all.has(k)&&!current541(cache[k],Date.now())&&!suspect564(k,cache[k]))delete cache[k]
  let todo=[...all].filter(([k])=>!current541(cache[k],Date.now()))
- if(restore&&!todo.length){intent558(core,true,false);return}
- intent558(core,true,true)
+ if(restore&&!todo.length)return
  if(!todo.length){todo=[...all];for(const [k] of todo)cache[k]={...cache[k],pending542:true}}
  todo.sort(([a],[b])=>(cache[a]?.failed541||0)-(cache[b]?.failed541||0))
  Object.assign(state,{scanning540:true,pause542:false,retry540:false})
@@ -1761,11 +1854,11 @@ async function consult550(core,rows,lookup=lookup550,wait=ms=>new Promise(r=>set
    const job=queue.splice(index,1)[0],{k,m}=job
    status(job.attempt?'Tentativa '+(job.attempt+1):'')
    try{
-    const remote=await lookup(m)
-    if(core.dead541)break
+    const remote=await lookup(m,active)
+    if(!active())break
     cache[k]={at:Date.now(),...compare550(m,remote||{}),revision821:k}
    }catch(error){
-    if(core.dead541)break
+    if(!active())break
     if(navigator.onLine===false){queue.unshift(job);continue}
     if([404,410].includes(error?.status560)){
      cache[k]={at:Date.now(),id:'',changes:[]}
@@ -1790,7 +1883,6 @@ async function consult550(core,rows,lookup=lookup550,wait=ms=>new Promise(r=>set
    if(++dirty>=5||cache[k].changes?.length)await flush()
   }
   await flush()
-  if(!queue.length||state.pause542)intent558(core,true,false)
   if(!active())state.pause542=true
  }catch{state.saveError556=state.retry540=true;new Notice('Não foi possível salvar a consulta de lançamentos.')}
  finally{state.wait556='';state.scanning540=false;state.lifeProgress540?.(true)}
@@ -1811,7 +1903,7 @@ function migrateLife821(settings){
  }
 }
 function key540(m){
- if(m?.type!=='ph-author'||m.phExample161||!String(m.title||'').trim())return ''
+ if(m?.type!=='ph-author'||m.phExample161||m.private||m.phPrivate||m.demo||!String(m.title||'').trim())return ''
  const id=personId202(m)
  return (m.organization?'studio:':'')+(qid22(id)?id:'a'+hash141(JSON.stringify([m.title,m.born,m.died,m.birthUnknown])))
 }
@@ -1876,17 +1968,30 @@ function plan540(raw,item,path='',kept){
  const conflict=m.born&&m.died&&m.born>m.died&&!datesMatch22(m.born,m.died)
  return {before:raw,after:manual||conflict?raw:updateText260(raw,m),details,life540:item.id,manual:manual||!!conflict,keep561,trace989:changes.map(({k})=>({source:'Wikidata',field:k,at:item.at}))}
 }
-async function discover540(m,titles,search=authors22,verify=corroborate22){
+async function discover540(m,titles,search=authors22,verify=corroborate22,workIds=new Set(),active=()=>true){
  // Never submit dates, work titles or personal metadata as search terms.
- const hits=await search(m.title,true,'',true,!!m.organization)
+ if(!active())return
+ const hits=await search(m.title,true,'',true,!!m.organization,active)
+ if(!active())return
  if(!hits)throw Error('Busca indisponível.')
  if(hits?.length!==1)return
  const e=hits[0].e
+ if(typeof e?.id!=='string'||!qid22(e.id)||personId202(m)&&personId202(m)!==e.id)return
  if(!(m.organization?studioEntity543(e):human22(e))||!nameMatch22(e,m.title))return
  const oldBirth=String(m.born||''),oldDeath=String(m.died||'')
- if(oldBirth.length===10&&oldBirth===fact540(e,m.organization?'P571':'P569',date())||oldDeath.length===10&&oldDeath===fact540(e,m.organization?'P576':'P570',date()))return e
- if(m.organization&&titles.length&&oldBirth.length===4&&fact540(e,'P571',date()).startsWith(oldBirth))return e
- if(titles.length&&await verify(e,{...m,born:''},titles))return e
+ const born=fact540(e,m.organization?'P571':'P569',date()),died=fact540(e,m.organization?'P576':'P570',date())
+ if(!datesMatch22(oldBirth,born)||!datesMatch22(oldDeath,died))return
+ if(oldBirth.length===10&&oldBirth===born||oldDeath.length===10&&oldDeath===died)return e
+ if(m.organization&&titles.length&&oldBirth.length===4&&born.startsWith(oldBirth))return e
+ // Confirmar pelo vínculo explícito com uma obra já identificada, sem procurar títulos na rede.
+ if(titles.length&&workIds.size&&Array.isArray(e.claims?.P800)&&e.claims.P800.some(c=>{
+  const s=c?.mainsnak,v=s?.datavalue?.value
+  return ['normal','preferred'].includes(c?.rank)&&s?.snaktype==='value'&&s.property==='P800'&&
+   s.datavalue?.type==='wikibase-entityid'&&v?.['entity-type']==='item'&&typeof v.id==='string'&&
+   /^Q[1-9]\d{0,12}$/.test(v.id)&&v.id!==e.id&&workIds.has(v.id)&&
+   (v['numeric-id']==null||v['numeric-id']===Number(v.id.slice(1)))
+ }))return e
+ if(titles.length&&active()&&await verify(e,{...m,born:''},titles,active)&&active())return e
 }
 function current541(item,now){
  return !item?.pending542&&item?.at<=now&&item.at>now-(item.id?day540:7*day540)
@@ -1986,11 +2091,19 @@ async function scan540(core,rows,active,lookup=items22,discover=discover540,wait
      const index=authors177(rows)
      for(const x of core.rows())if(['work','collection'].includes(x.m.type)&&x.m.title)for(const n of authorsOf(x.m.creator)){
       const target=index.find(n)
-      if(target){const k=key540(target.m);if(!books.has(k))books.set(k,[]);books.get(k).push(x.m.title)}
+      if(!target)continue
+      const k=key540(target.m)
+      if(!books.has(k))books.set(k,{titles:[],ids:new Set()})
+      const links=books.get(k),id=x.m.wdId22
+      links.titles.push(x.m.title)
+      if(x.m.type!=='work'||x.m.phExample161||x.m.demo||typeof id!=='string'||!/^Q[1-9]\d{0,12}$/.test(id))continue
+      const source=personId202(x.m)
+      if((!source||source===id)&&index.find(target.m.title)===target)links.ids.add(id)
      }
     }
     let e,ok=true
-    try{e=await discover(first.m,books.get(first.key)||[])}catch{ok=false}
+    const links=books.get(first.key)
+    try{e=await discover(first.m,links?.titles||[],undefined,undefined,links?.ids,active)}catch{ok=false}
     if(!active())return
     if(limited())throw Error('Limite do Wikidata.')
     if(ok){accept(first,e);streak=0}else{miss(first);streak++}
@@ -2000,19 +2113,18 @@ async function scan540(core,rows,active,lookup=items22,discover=discover540,wait
   if(failed||limited())throw Error('Consulta parcial.')
  }finally{await flush()}
 }
-async function consult542(core,scan=scan540,wait=ms=>new Promise(r=>setTimeout(r,ms)),restore=false){
+async function consult542(core,scan=scan540,wait=ms=>new Promise(r=>setTimeout(r,ms)),restore=false,mounted=()=>true){
  core.epoch987=(core.epoch987||0)+1
  if(core.dead541||core.restart140||core.updating||core.scanning540)return
  Object.assign(core,{scanning540:true,pause542:false,retry540:false,limited556:false,saveError556:false,wait556:''})
- const running=()=>!core.dead541&&!core.restart140&&!core.updating&&!core.pause542
+ const running=()=>mounted()&&!core.dead541&&!core.restart140&&!core.updating&&!core.pause542
  const status=msg=>{if(core.wait556!==msg){core.wait556=msg;core.lifeProgress540?.()}}
  const until=()=>coverPause.get('www.wikidata.org')||0
  try{
   const people=lifeRows543(files177(core),core.rows())
   const cache=core.settings.life540||{}
   const remaining=remaining551(people,cache)
-  if(people.length&&!remaining.length||restore&&!queue540(remaining,cache,Date.now()).length){intent558(core,false,false);return}
-  intent558(core,false,true)
+  if(people.length&&!remaining.length||restore&&!queue540(remaining,cache,Date.now()).length)return
   if(remaining.length&&!queue540(remaining,cache,Date.now()).length){
    // A deliberate new round. Keep the previous evidence until each response arrives.
    const pending={...cache}
@@ -2039,7 +2151,6 @@ async function consult542(core,scan=scan540,wait=ms=>new Promise(r=>setTimeout(r
     await scan(core,people,active)
     if(!running())break
     if(interrupted||!active()||until()>Date.now())continue
-    intent558(core,false,false)
     break
    }catch(error){
     if(error?.saveError556)throw error
@@ -2053,7 +2164,7 @@ async function consult542(core,scan=scan540,wait=ms=>new Promise(r=>setTimeout(r
    }
   }
  }catch(error){core.retry540=true;core.saveError556=!!error?.saveError556;core.limited556=!core.saveError556}
- finally{if(core.pause542)intent558(core,false,false);core.wait556='';core.scanning540=false;core.lifeProgress540?.(true)}
+ finally{core.wait556='';core.scanning540=false;core.lifeProgress540?.(true)}
 }
 function schedule143(d){
  let dead=false

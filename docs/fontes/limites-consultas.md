@@ -1,6 +1,6 @@
 # Limites de consulta e rotas de catálogo
 
-## Rotas da 9.9.5
+## Rotas da 9.9.8
 
 | Serviço | Cadastro e capas | Diagnóstico |
 | --- | --- | --- |
@@ -12,6 +12,21 @@
 As consultas externas exigem conexão. As fichas e capas locais continuam acessíveis offline. O aplicativo pede identificadores de imagens para obter os arquivos dos provedores. Não desenha esses códigos, links ou logotipos sobre a capa. Uma imagem de origem pode já conter elementos editoriais.
 
 Os serviços com chave usam o acesso do aparelho. Sem esse acesso, as outras rotas continuam funcionando. A fila de metadados inicia depois que o Diagnóstico aparece, faz uma consulta por vez e respeita as pausas de cada fonte. Fechar a janela suspende o trabalho. Ao reabrir, o aparelho reutiliza os resultados concluídos ainda válidos. Uma consulta interrompida pode voltar à fila. Sugestões antigas sem a verificação atual exigem revisão. Para o Worker do IGDB, o campo `cover.image_id` permite obter a arte do jogo. A configuração de validação e os segredos são independentes desse campo. Veja [como configurar](CONFIGURAR.md).
+
+## Consultas de Datas
+
+Ao abrir o Diagnóstico, a conferência compartilhada aproveita os resultados em cache. Em seguida, as duas filas de datas procuram o que falta. A atualização manual continua disponível. Fechar a janela suspende o trabalho. Uma requisição já enviada pode terminar, mas o resultado tardio é descartado. A próxima abertura retoma a partir dos resultados salvos.
+
+| Linha | Fontes e critérios |
+| --- | --- |
+| Data de Autores | O Wikidata fornece nascimento e morte ou fundação e encerramento. Sem identificador, o sistema pode confirmar a identidade por uma obra notável identificada no Wikidata e creditada no acervo ou por vínculos na Wikipédia em inglês e português. |
+| Filmes | AdoroCinema, Wikidata e, se necessário, TMDB. Apenas cinema brasileiro, inclusive lançamento limitado. A estreia mundial, a sessão em festival e o lançamento digital não substituem a estreia brasileira nos cinemas. |
+| Séries e Animes | TVmaze e, para animes, MyAnimeList via Jikan. O TMDB pode complementar a estreia de séries brasileiras. O AniList pode completar a data da obra em animes identificados. |
+| Jogos de PC | A Steam confirma a data. O IGDB pode ajudar a encontrar o aplicativo quando faltam identificadores. |
+| Impressos | ISBN da edição, catálogo da editora quando compatível, Google Books e Open Library. |
+| Música e Audiolivros | Catálogo da Apple via iTunes. |
+
+Uma data encontrada passa pelo Diagnóstico. O resultado de uma fonte inconclusiva pode ficar em cache e ser reavaliado quando perder a validade.
 
 ## Histórico das Avaliações de 9.8
 

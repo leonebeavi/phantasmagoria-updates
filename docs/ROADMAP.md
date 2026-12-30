@@ -1,5 +1,11 @@
 # Phantasmagoria · Plano de evolução
 
+## Datas no Diagnóstico · 9.9.8
+
+- A barra superior conserva o progresso durante esperas e conclui a rodada independentemente das tentativas futuras. As duas linhas de datas mantêm suas próprias contagens.
+- A abertura do Diagnóstico retoma as consultas pendentes de pessoas, estúdios e lançamentos. Fechar interrompe novas solicitações e descarta respostas tardias. A inicialização do plugin não retoma essas consultas.
+- Autoria pode ser confirmada por um vínculo explícito do Wikidata com uma obra do acervo. TMDB, AniList e IGDB complementam lacunas de lançamento sem substituir a estreia brasileira no cinema.
+
 ## Progresso do Diagnóstico · 9.9.6
 
 A barra aparece desde a abertura e permanece acima do resumo das fichas. Mostra a etapa atual e a contagem, indica pausas e mantém a conclusão visível mesmo com resultados em cache.

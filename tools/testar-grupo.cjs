@@ -27,6 +27,7 @@ const groups = new Map([
     'onda1-diagnostico', 'onda1-sync', 'onda1-vinculos', 'onda1-indice', '9818-sessao',
     '993-idiomas', '993-books', '993-anilist', '993-fontes', '993-duracao', '993-tmdb',
     '995-interface', '995-seguranca', '995-sessao',
+    '998-autores', '998-fontes', '998-datas',
     '994-cadastro', '994-capas', '994-metadados', '994-fila',
     '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
     '821-datas', '971-lancamentos', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,

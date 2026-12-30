@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.7** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.8** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -20,9 +20,13 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.7** m
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
-## Conferência no Diagnóstico · 9.9.6
+## Conferência no Diagnóstico · 9.9.8
 
 Abra **Sistema → Diagnóstico** para iniciar a conferência. A barra aparece logo abaixo do título, antes da contagem de fichas e das datas. Mostra o avanço de cada etapa, primeiro das fichas e depois das consultas. Ao terminar, mantém 100% visível. Fechar pausa a fila. Ao reabrir no mesmo aparelho, a conferência aproveita as consultas concluídas ainda válidas e retoma o que falta. Uma busca interrompida pode se repetir.
+
+**Data de Autores** e **Datas de Lançamento** têm contadores próprios. A retomada acontece no Diagnóstico aberto, depois da conferência compartilhada, e usa as consultas válidas deste aparelho. Fechar interrompe as duas filas. O Obsidian pode ser reiniciado sem disparar buscas de datas. O botão **Consultar** permite solicitar uma nova rodada mesmo quando tudo já foi conferido.
+
+A barra superior mostra o avanço da rodada. Durante uma espera, mantém o último avanço. Uma consulta agendada para outra ocasião não impede a conclusão em 100%. Esse percentual indica o fim da rodada, mesmo que a fonte não tenha confirmado todos os dados.
 
 Confira a ficha, o campo, a proposta e a fonte. **Preencher** aplica em um clique os campos verificados da seleção ou, sem seleção, os verificados visíveis. Sugestões com dúvidas continuam disponíveis para revisão. Use **Desfazer Último Lote** para reverter o preenchimento.
 

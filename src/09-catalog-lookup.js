@@ -1030,17 +1030,20 @@ async function profile22(id){
 function nameMatch22(e,name){
  return name177(e.sitelinks?.ptwiki?.title)===name177(name)&&!!String(name||'').trim()||['pt','en','mul'].some(k=>[e.labels?.[k],...(e.aliases?.[k]||[])].some(a=>a?.value&&name177(a.value)===name177(name)))
 }
-async function authors22(term,auto=false,known='',strict540=false,studio=false){
+async function authors22(term,auto=false,known='',strict540=false,studio=false,active=()=>true){
+ if(!active())return []
  let failed=false,multiple=false
  try{
  const search=async lang=>(await api22('action=wbsearchentities&language='+lang+(auto?'&limit=10':'&uselang=pt&limit=8')+'&search='+encodeURIComponent(term))).search
  let hits=known?[{id:known}]:await search('pt')
  const exact=h=>[h.label,h.match?.text,...h.aliases||[]].some(s=>s&&name177(s)===name177(term))
  if(auto&&!known)hits=hits.filter(exact)
+ if(!active())return []
  if(!hits.length&&!known){hits=await search('en');if(auto)hits=hits.filter(exact)}
  const ids=[...new Set(hits.map(h=>h.id).filter(qid22))]
  if(ids.length){
  multiple=auto&&ids.length>1
+ if(!active())return []
  const data=await items22(ids,auto?(strict540?'claims|labels|aliases|sitelinks':'claims|labels|descriptions|sitelinks'):'claims|labels|descriptions')
  const people=ids.map(id=>data[id]).filter(e=>e&&ids.includes(e.id)&&(studio?studioEntity543(e):human22(e)))
  if(people.length||auto&&!known)return people.map(e=>({e,display:hits.find(h=>h.id===e.id)?.label}))
@@ -1103,12 +1106,13 @@ async function portrait22(pic,page){
 }
 // A single result from a direct article may have namesakes. Require a known id,
 // a matching full birth date or independent evidence from a linked work.
-async function corroborate22(e,m,works){
+async function corroborate22(e,m,works,active=()=>true){
  const born=date22(claim22(e,'P569'))
  if(m.born&&born===String(m.born)&&born.length===10)return true
  const titles=new Set(works.map(t=>folded(t).replaceAll('_',' ')).filter(t=>t.length>=6))
  if(!titles.size)return false
  for(const lang of ['en','pt']){
+  if(!active())return false
  const name=e.sitelinks?.[lang+'wiki']?.title
  if(!name)continue
  const html=await fetchCoverURL('https://'+lang+'.wikipedia.org/wiki/'+slug22(name),'html').catch(()=>'')
@@ -1483,7 +1487,7 @@ async function tmdb983(query,auth,request){
   if(release)meta.release=release
   const image=query.covers994&&(item.poster_path||row.poster_path)
   const url=typeof image==='string'&&/^\/[A-Za-z0-9_-]{1,128}\.(?:jpg|png|webp)$/i.test(image)?'https://image.tmdb.org/t/p/w500'+image:''
-  out.push({name:meta.title,names,source:'TMDB',meta,...(url?{url}:{}),primary993:item.original_language,context:[item[original],ref.slice(0,4),countries.join('/'),item.original_language.toUpperCase()].filter(Boolean).join(' · ')})
+  out.push({name:meta.title,names,source:'TMDB',meta,...(query.dates997?{dateId997:item.id,imdb997:item.imdb_id}:{}),...(url?{url}:{}),primary993:item.original_language,context:[item[original],ref.slice(0,4),countries.join('/'),item.original_language.toUpperCase()].filter(Boolean).join(' · ')})
  }
  return out
 }
@@ -2119,7 +2123,7 @@ async function aniChoices993(query,request=request552){
   if(!manga&&release&&validLaunch(release))meta.release=release
   ids.add(b.id)
   const image=query.covers994&&[b.coverImage?.extraLarge,b.coverImage?.large].find(x=>typeof x==='string'&&/^https:\/\/s[0-9]+\.anilist\.co\/file\/anilistcdn\/media\/(?:anime|manga)\/cover\/[a-z]+\/[a-zA-Z0-9_-]+\.(?:png|jpg|jpeg|webp)$/i.test(x))
-  rows.push({name,names,source:'AniList',meta,...(Number.isSafeInteger(b.idMal)&&b.idMal>0?{mal994:b.idMal}:{}),...(image?{url:image}:{}),context:[b.format,year||'',manga?'':studios[0]].filter(Boolean).join(' · ')})
+  rows.push({name,names,source:'AniList',meta,...(query.dates997?{dateId997:b.id}:{}),...(Number.isSafeInteger(b.idMal)&&b.idMal>0?{mal994:b.idMal}:{}),...(image?{url:image}:{}),context:[b.format,year||'',manga?'':studios[0]].filter(Boolean).join(' · ')})
  }
  return rows
 }

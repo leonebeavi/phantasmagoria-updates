@@ -830,7 +830,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  box.modalEl?.classList?.add('diag-modal996')
  const meter995=root.createDiv({cls:'diag-progress995'}),bar995=meter995.createEl('progress'),count995=meter995.createEl('small')
  bar995.setAttribute('aria-label','Progresso do Diagnóstico')
- progress995(0,0,false,'Fichas')
+ progress995(0,0,'Fichas')
  const head=root.createDiv({cls:'diag-head diag-top230'}),summary=head.createDiv()
  root.createEl('style',{text:`
  .ph-util618.diag230{container-type:inline-size}
@@ -951,8 +951,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   const count542=caption.createEl('small')
   const track=body.createDiv({cls:'track542'}),fill=track.createDiv()
   const action=button(line,'',()=>{
-   if(state.scanning540){state.pause542=true;intent558(core,releases,false);update();return}
-   return releases?consult550(core,people540):consult542(core)
+   if(state.scanning540){dates997.stop(releases);update();return}
+   return dates997.run(releases)
   })
   const status=label564.createEl('small',{cls:'hint542'})
   status.setAttribute('aria-live','polite')
@@ -1002,6 +1002,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const snapshot550=core.settings.dates550||{}
  const recovery564=index564(snapshot550,rows)
  const targets550=rows.filter(x=>target552(x.m))
+ const dates997=diagnosticDates997(core,box,targets550,people540,()=>ready&&!busy&&!stopped)
  dateRow550(true,targets550,snapshot550)
  dateRow550(false,remaining551(people540,snapshot540),snapshot540)
  for(const [b,icon] of [[run,'list-checks'],[exportButton,'file-output'],[recheck,'refresh-cw']]){
@@ -2159,7 +2160,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(!root.isConnected)return
  if(i33%6===0){
  if(i33%24===0){
- progress995(i33,rows.length,false,'Fichas')
+ progress995(i33,rows.length,'Fichas')
  await new Promise(r=>setTimeout(r,0))
  }
  reads33.clear()
@@ -2275,7 +2276,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  }
  if(!m.work700&&historyMismatch460(disk33.m,list)&&historyMismatch460(proposed.m,history(proposed.body).sort(order)))warn(f,'Conferir data, situação e progresso')
  }catch(e){warn(f,'Histórico · '+e.message)}
- progress995(rows.length,rows.length,false,'Fichas')
+ progress995(rows.length,rows.length,'Fichas')
  await diagnoseThemes811(v,themeRows811,warn,()=>root.isConnected)
  if(!root.isConnected)return
  // Comparar os arquivos antes da visão de histórico compartilhada entre edições.
@@ -2358,20 +2359,20 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    recount();sync()
   }
  }
- function progress995(done,total,paused,phase=''){
-  const complete=!phase&&!paused&&done===total
-  const label=complete?'100%':paused?'Pausado':phase||'Consultas'
+ function progress995(done,total,phase=''){
+  const complete=!phase&&done===total
+  const label=complete?'100%':phase||'Consultas'
   const message=total&&!complete?label+' · '+done+' / '+total:label
   bar995.max=total||1
   if(complete)bar995.value=bar995.max
-  else if(total||paused)bar995.value=done
+  else if(total)bar995.value=done
   else bar995.removeAttribute('value')
   if(count995.textContent!==message){
    count995.setText(message)
    bar995.setAttribute('aria-valuetext',complete?'Concluído · 100%':message)
   }
  }
- startDiagnostic995(core,box,rows,people540,()=>ready&&!busy&&!stopped&&!filterText.value&&![...jobs].some(j=>j.check.checked),present995,progress995)
+ startDiagnostic995(core,box,rows,people540,()=>ready&&!busy&&!stopped&&!filterText.value&&![...jobs].some(j=>j.check.checked),present995,progress995,dates997.arm)
 }
 function preview1(source){
  const text=String(source||'').trim(),lines=text.split(/\r?\n/),chars=Array.from(lines.slice(0,6).join('\n'))

@@ -1,8 +1,8 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.2 · 30/12/2026**
+**Ciclo 9.8.3 · 30/12/2026**
 
-**Próxima etapa** · Conferir a Onda 2 no iPad. A primeira tarefa prevista para a Onda 3 é medir a qualidade, os limites e o custo das fontes de metadados antes de ativar qualquer integração.
+**Próxima etapa** · Validar no iPad as Ondas 2 e 3. Medir ganho e precisão com as fontes gratuitas disponíveis antes de propor novas assinaturas ou consultas em lote. A próxima frente de desenvolvimento prevista é a fila da Onda 4.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -29,7 +29,7 @@ Este documento acompanha as decisões de produto, as entregas verificáveis e o 
 | P05 | Onze grupos de alertas cobertos. Critérios comuns para datas, notas, progresso, ISBN, ISSN, “Sem ISBN” e campos de produtos. | 9.8.2 · ampliar por campo conforme necessário |
 | P06 | Decisões novas são associadas ao campo da ficha. Chaves antigas são consultadas quando ainda válidas. | 9.8.1 |
 | P07 | O preenchimento varia por mídia e campo. Medir cobertura antes de automatizar novas decisões. | Ondas 3 e 4 |
-| P08 | Algumas fontes dependem da estrutura das páginas. Verificar estabilidade, custo e alternativas oficiais. | Onda 3 |
+| P08 | [Fontes oficiais e custos](fontes/README.md), reaproveitamento de consultas e duas integrações opcionais. Ainda há rotas antigas sem garantia de estabilidade. | 9.8.3 · validação externa pendente |
 | P09 | Pedidos conferidos por identidade e conteúdo. Ponto opcional para recuperar identificadores locais personalizados em fichas intactas. | 9.8.2 · mesmo aparelho e vault |
 | P10 | Leituras repetidas do catálogo e da inspeção. O índice reduz o trabalho em consultas sucessivas. | 9.8.0 · medição em aparelho aberta |
 | P11 | Busca e seleção no Diagnóstico com espaço reduzido pelo teclado. Controles de toque ampliados. | 9.8.2 · conferir no iPad |
@@ -80,10 +80,15 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 
 ## Onda 3 · Pesquisa de metadados
 
-- [ ] Medir cobertura, precisão, custo e permissões por fonte e campo. Priorizar TMDB para audiovisual e IGDB para jogos. Validar acesso, atribuição e proteção das chaves.
-- [ ] Investigar Metabooks para edições brasileiras. Comparar com as fontes já instaladas. Revisar condições de uso do AniList, Wikidata e demais integrações.
-- [ ] Avaliar Rebrickable, fontes de colecionáveis e MusicBrainz conforme a demanda. Padronizar autoria, organizações, imagens e reaproveitamento de consultas.
-- [ ] Validar edição, idioma, país e temporada antes de sugerir um preenchimento. Manter capas, retratos e seus endereços somente no aparelho.
+**Entrega 9.8.3** · [Base 9.8.2](https://github.com/leonebeavi/phantasmagoria-updates/commit/4344b2ccd17deef6853a536de0c557008dea877c) · [Matriz de fontes, custos e instruções](fontes/README.md) · [Testes](../tools/README.md#regressões-da-983)
+
+- [x] Revisar preços, limites, atribuição e adequação por campo. Comparar [Metabooks e alternativas para impressos](fontes/impressos.md). Avaliar [Wikidata, TVmaze, AniList, MusicBrainz, Rebrickable e fontes de colecionáveis](fontes/complementares.md). Manter despesas adicionais em zero.
+- [x] Integrar TMDB e IGDB em **Completar Dados**, por solicitação, com acesso temporário, créditos, prévia e seleção de campos vazios. Separar direção, criação e desenvolvimento. Conservar imagens e endereços fora do Sync.
+- [x] Conferir filme, série ou minissérie, título original, origem, idioma e estreia brasileira no cinema. Recusar buscas de episódios e temporadas na nova fonte. Para jogos, filtrar edição, plataforma e datas conforme a evidência.
+- [x] Reaproveitar respostas públicas elegíveis em memória por até cinco minutos, com limites de tamanho, validade e pausas. Nenhuma solicitação autenticada usa esse mecanismo.
+- [x] Conferir o comportamento com respostas sintéticas e navegação por toque em Chromium. A amostra pública está descrita no guia de fontes. Os testes com credenciais simuladas não demonstram a precisão das APIs reais.
+- [ ] Verificar as consultas autenticadas no aparelho com acesso próprio e medir, por mídia, acertos, lacunas resolvidas e erros. A consulta pública de teste da edição brasileira ficou inconclusiva.
+- [ ] Antes de ampliar a automação, esclarecer permissões de AniList e JustWatch, revisar as rotas de Google Books e medir cobertura de idiomas, edições, temporadas e organizações. Não aplicar pesquisas em massa a serviços que restringem esse uso.
 
 ## Onda 4 · Atualização autônoma
 

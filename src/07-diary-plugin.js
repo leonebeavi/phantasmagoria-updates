@@ -97,6 +97,7 @@ module.exports=class Diary extends Plugin{
  })
  }
  async onload(){
+ this.register(()=>forget983(this.app))
  {
  const sheet=document.createElement('style')
  if(phone29())sheet.textContent=`.ph-home.ph-home .ep17{grid-template-columns:46px minmax(0,1fr) 32px!important}

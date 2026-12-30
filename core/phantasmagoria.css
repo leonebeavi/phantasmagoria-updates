@@ -1114,3 +1114,21 @@ button.curationRareExempt974:disabled {opacity:.5}
 @media (prefers-reduced-motion:reduce){
  .ph-home .season17 .number17.seasonPoster976{transition:none}
 }
+
+/* Catálogos opcionais · o acesso existe apenas na janela de busca. */
+.sources983{margin:12px 0;border:1px solid var(--background-modifier-border);border-radius:12px;background:var(--background-secondary);overflow-wrap:anywhere}
+.sources983 summary{padding:12px;cursor:pointer;min-height:44px;color:var(--text-normal);font-size:var(--font-ui-small);font-weight:600}
+.sources983>div,.sources983 label,.sources983 .credit983{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.sources983>div{padding:0 12px 12px;gap:12px}
+.sources983 label,.sources983 .credit983{font-size:var(--font-ui-small)}
+.sources983 input,.sources983 button.pd-control{width:100%;max-width:100%;min-height:44px;box-sizing:border-box}
+.sources983 input[type=file]{white-space:normal}
+.sources983 .credit983 img{max-width:94px;max-height:36px;object-fit:contain}
+.sources983 button.pd-control{height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding:8px 10px;margin:3px 0}
+.sources983 .reset983{color:var(--text-muted)}
+.sources983 button.pick983{justify-content:flex-start;text-align:left}
+.sources983 small:empty,.sources983 div:empty{display:none}
+.sources983 [hidden]{display:none!important}
+.sources983>div>div:first-of-type:not([hidden]){display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.sources983 label.keep983{display:flex;align-items:center;gap:10px;min-height:44px}
+.sources983 label.keep983 input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:none}

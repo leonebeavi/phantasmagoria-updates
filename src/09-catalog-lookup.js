@@ -35,12 +35,82 @@ async function request552(req,ms=15000){
 function json552(res){
  return typeof res.text==='string'&&res.text.trim()?JSON.parse(res.text):JSON.parse(JSON.stringify(res.json))
 }
+// Somente consultas públicas do catálogo. O transporte compartilhado continua
+// responsável por requisições simultâneas, intervalos e pausas por serviço.
+const publicJSON983=new Map()
+let publicBytes983=0
+function publicLookup983(u){
+ if(u.hash||u.href.length>2048||coverPause.get(u.hostname)>Date.now())return false
+ const p=u.pathname,q=u.searchParams
+ const only=names=>{
+  const allowed=names.split(' ')
+  for(const [key,value] of q)if(!allowed.includes(key)||q.getAll(key).length!==1||/@|https?:\/\/|(?:token|password|secret|api[-_]?key|authorization)\s*[:=]|\bbearer\s/i.test(value))return false
+  return true
+ }
+ switch(u.hostname){
+ case 'brasilapi.com.br':return !u.search&&/^\/api\/isbn\/v1\/(?:\d{9}[\dX]|\d{13})$/i.test(p)
+ case 'openlibrary.org':
+  if(/^\/isbn\/(?:\d{9}[\dX]|\d{13})\.json$/i.test(p))return !u.search
+  return /^\/search(?:\/authors)?\.json$/.test(p)&&q.has('q')&&only('q lang fields limit')
+ case 'api.tvmaze.com':
+  if(/^\/shows\/\d+\/(?:crew|seasons|episodes)$/.test(p))return !u.search
+  return /^\/search\/(?:shows|people)$/.test(p)&&q.has('q')&&only('q')
+ case 'www.wikidata.org':
+  return p==='/w/api.php'&&['wbsearchentities','wbgetentities'].includes(q.get('action'))&&only('action format origin search language languages props ids uselang limit')
+ case 'pt.wikipedia.org':case 'en.wikipedia.org':
+  if(p==='/w/rest.php/v1/search/page')return q.has('q')&&only('q limit')
+  return p==='/w/api.php'&&q.get('action')==='query'&&only('action format formatversion origin generator gsrnamespace gsrlimit gsrsearch prop exintro explaintext titles exlimit exchars lllang redirects')
+ default:return false
+ }
+}
+function freshUntil983(headers,now){
+ const h=Object.fromEntries(Object.entries(headers||{}).map(([k,v])=>[k.toLowerCase(),String(v).trim()]))
+ const cc=h['cache-control']||''
+ if('set-cookie' in h||/\b(?:private|no-store|no-cache)\b/i.test(cc+' '+h.pragma)||/\*|authorization|cookie/i.test(h.vary))return 0
+ const date=h.date?Date.parse(h.date):now,age=Number(h.age||0)*1000
+ if(!Number.isFinite(date)||!Number.isFinite(age)||age<0)return 0
+ let ttl=300000
+ if(/\bmax-age\b/i.test(cc)){
+  const max=cc.match(/(?:^|,)\s*max-age\s*=\s*"?(\d+)"?\s*(?:,|$)/i)
+  if(!max||(cc.match(/\bmax-age\b/ig)||[]).length!==1)return 0
+  ttl=Number(max[1])*1000
+ }else if(h.expires)ttl=Date.parse(h.expires)-date
+ return now+Math.min(300000,ttl-Math.max(age,now-date))
+}
+function rememberPublic983(key,res,value){
+ if(res.status!==200||!value||typeof value!=='object'||value.error||value.errors||value.warnings||value.success===false||value.missing!==undefined)return
+ const now=Date.now(),until=freshUntil983(res.headers,now)
+ if(!(until>now)||res.text?.length>131072)return
+ const payload=Array.isArray(value)?value:value.docs??value.search??value.entities??value.query?.pages??value.pages
+ if(payload){
+  if(!Object.values(payload).some(item=>item&&typeof item==='object'&&item.missing===undefined&&!item.error&&Object.keys(item).length))return
+ }else if(!value.title&&!value.isbn&&!value.name)return
+ const json=JSON.stringify(value)
+ if(json.length>131072||/"(?:password|(?:refresh[-_]?|access[-_]?)?token|api[-_]?key|authorization|cookie|(?:client[-_]?)?secret|email|session|credentials)"\s*:/i.test(json))return
+ const size=new TextEncoder().encode(key+json).length
+ if(size>131072)return
+ for(const [id,item] of publicJSON983)if(id===key||item.until<=now){
+  publicBytes983-=item.size;publicJSON983.delete(id)
+ }
+ while(publicJSON983.size>=64||publicBytes983+size>2097152){
+  const id=publicJSON983.keys().next().value
+  publicBytes983-=publicJSON983.get(id).size;publicJSON983.delete(id)
+ }
+ publicJSON983.set(key,{json,size,until});publicBytes983+=size
+}
 async function fetchCoverURL(raw,asJSON=false){
  const u=new URL(raw)
  if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.')||/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)||/\.(local|internal|localhost)$/.test(u.hostname))throw Error('Informe um endereço HTTPS público.')
+ const reuse=asJSON===true&&publicLookup983(u)
+ const hit=reuse&&publicJSON983.get(u.href)
+ if(hit&&hit.until>Date.now())return JSON.parse(hit.json)
  const res=await request552({url:u.href,throw:false,...(u.hostname==='www.wikidata.org'?{headers:{'Api-User-Agent':'Phantasmagoria/'+VERSION140+' (https://github.com/leonebeavi/phantasmagoria-updates)'}}:{})},asJSON?15000:11000)
  if(asJSON==="html")return res.text
- if(asJSON)return json552(res)
+ if(asJSON){
+  const value=json552(res)
+  if(reuse)rememberPublic983(u.href,res,value)
+  return value
+ }
  const data=res.arrayBuffer
  if(!data||data.byteLength>20971520)throw Error('Imagem ausente ou acima de 20 MB.')
  const sig=String.fromCharCode(...new Uint8Array(data,0,Math.min(data.byteLength,16)))
@@ -1098,7 +1168,8 @@ function assist(app,info,item,blob,done){
  const warning261=blob&&selectedArt261.get(blob)?.warning
  if(warning261)c.createEl('small',{text:warning261+' Marque Capa apenas se quiser usar ou ajustar a imagem.'})
  const choices=[]
- item={...item,meta:import178({...item.meta,format:type150(item.meta)})}
+ if(item.optional983)c.createEl('small',{text:'Fonte · '+item.optional983+' · Selecione os campos vazios que deseja preencher.'})
+ else item={...item,meta:import178({...item.meta,format:type150(item.meta)})}
  const [credit32,company32]=labels32(info.fields.format?.value||info.format||item.meta.format)
  if(item.meta.isbnUnavailable===true&&info.markISBNUnavailable330&&!info.isbnUnavailable?.()&&!info.fields.isbn?.value){
   const l=c.createEl('label',{cls:'echo-check'}),b=check343(l);l.createEl('span',{text:'Sem ISBN'});choices.push({key:'isbnUnavailable',b,value:true})
@@ -1108,13 +1179,15 @@ function assist(app,info,item,blob,done){
  if(key==='art'&&!blob)continue;const value=key==='art'?'Ajustar Imagem':item.meta[key],input=info.fields[key]
  if(key==='total'&&unit(info.format)!=='Páginas')continue
  if(key==='language'&&(!input||input.value||!languages666[value]||item.meta.languageAmbiguous222))continue
+ if(item.optional983&&(!['title','author','release'].includes(key)||String(input?.value??'').trim()))continue
  if(!value||key!=='art'&&!input||key==='release'&&!validLaunch(value))continue
- const l=c.createEl('label',{cls:'echo-check'}),b=check343(l);b.checked=key==='art'?!info.hasCover&&!warning261:!String(input.value??'').trim()||key==='release'&&precise29(input.value,value)
+ const l=c.createEl('label',{cls:'echo-check'}),b=check343(l);b.checked=!item.optional983&&(key==='art'?!info.hasCover&&!warning261:!String(input.value??'').trim()||key==='release'&&precise29(input.value,value))
  l.createEl('span',{text:label+' · '+(key==='language'?languages666[value]:value)+(key==='author'&&item.meta.original31?' (obra original)':'')+(input?.value?'   /   Atual · '+input.value:'')})
  choices.push({key,b,input,value})
  }
  button(c,'Aplicar Seleção',()=>{
  const use=choices.filter(e=>e.b.checked)
+ if(item.optional983&&use.some(e=>String(e.input?.value??'').trim()))return new Notice('A ficha mudou. Refaça a consulta.')
  if(!use.length)return new Notice('Marque ao menos um campo para aplicar.')
  if(use.some(e=>e.key==='format'&&unit(e.value)!=='Páginas')&&use.some(e=>e.key==='total'))return new Notice('Desmarque as páginas para mudar de formato.')
  const lang=use.find(e=>e.key==='language')
@@ -1126,7 +1199,7 @@ function assist(app,info,item,blob,done){
  info.fields.format.onchange?.()
  if(info.fields.currentTotal)info.fields.currentTotal.value=use.find(e=>e.key==='total')?.value??prev??''
  }
- if(use.some(e=>e.key!=='art'))info.selectedScreen21?.(item.meta)
+ if(!item.optional983&&use.some(e=>e.key!=='art'))info.selectedScreen21?.(item.meta)
  if(use.some(e=>e.key!=='art'))info.selectedGame202?.(item.meta)
  const input=info.fields.language
  if(!input?.value){
@@ -1180,6 +1253,356 @@ function firstVolume22(term,title){
  if(!v.volume||brWords(v.collection)!==brWords(term))return 0
  return +v.volume===1?32:1/(+v.volume||1)
 }
+// FONTES983_START
+// Credenciais são lidas apenas ao tocar em Consultar. A rota autenticada não usa
+// as chaves de deduplicação da rede pública e nunca envia o objeto da ficha.
+const gates983=new Map()
+async function privateRequest983(opts,active,send=requestUrl){
+ const api=new URL(opts.url),host=api.hostname
+ const tm=api.origin==='https://api.themoviedb.org'&&/^\/3\/(?:search\/(?:movie|tv)|(?:movie|tv)\/\d+)$/.test(api.pathname)
+ const game=opts.url==='https://api.igdb.com/v4/games'
+ if(!tm&&!game||api.username||api.password||!active())throw Error('Consulta inválida.')
+ const now=Date.now(),gate=gates983.get(host)
+ if(gate?.busy||gate?.after>now)throw Error('Aguarde antes de consultar a fonte novamente.')
+ const state={busy:true,after:now+(tm?200:350)}
+ gates983.set(host,state)
+ let timer,network
+ try{
+  network=Promise.resolve(send({...opts,throw:false}))
+  const res=await Promise.race([network,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error()),12000)})])
+  if(!active())throw Error()
+  if(res.status===429||res.status===503){
+   const wait=res.headers?.['retry-after']??res.headers?.['Retry-After']
+   const until=/^\d+$/.test(wait)?Date.now()+Number(wait)*1000:Date.parse(wait)
+   state.after=Math.max(Date.now()+1000,Number.isFinite(until)?until:Date.now()+60000)
+  }
+  if(res.status!==200)throw Error()
+  return json552(res)
+ }catch{
+  throw Error('Serviço indisponível. Confira o acesso e tente mais tarde.')
+ }finally{
+  clearTimeout(timer)
+  // Não abrir outra consulta se o limite de espera venceu com a anterior em andamento.
+  const release=()=>{state.busy=false}
+  if(network)network.then(release,release)
+  else release()
+ }
+}
+function clean983(value,n=180){
+ return typeof value==='string'&&value.length<=n&&!/[\u0000-\u001f\u007f<>\u202a-\u202e\u2066-\u2069]|\[\[|\]\]|https?:\/\//i.test(value)?value.trim():''
+}
+function day983(value){
+ const s=String(value||'').split('T')[0]
+ return /^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().startsWith(s)?s:''
+}
+function cinema983(list){
+ const dates=[]
+ for(const row of Array.isArray(list)?list:[]){
+  if(row?.iso_3166_1!=='BR'||!Array.isArray(row.release_dates))continue
+  for(const event of row.release_dates){
+   if(![2,3].includes(event?.type))continue
+   const date=day983(event.release_date)
+   if(date)dates.push(date)
+  }
+ }
+ return dates.sort()[0]||''
+}
+function title983(s){
+ return String(s||'').normalize('NFC').toLocaleLowerCase('pt-BR').trim().replace(/\s+/g,' ')
+}
+async function tmdb983(query,auth,request){
+ const title=clean983(query?.title),token=auth?.token
+ const film=query?.format==='Filme'
+ if(!title||!film&&!['Série','Minissérie'].includes(query?.format)||!token||!/^[a-zA-Z0-9._~-]{8,2048}$/.test(token))return []
+ if(/\b(?:s\d{1,3}(?:e\d+)?|(?:temporada|season|episódio|episode)\s*\d+|\d+\s*[ªaº]?\s*temporada)\b/i.test(title))return []
+ const type=film?'movie':'tv',field=film?'title':'name',original='original_'+field
+ const call=path=>request({method:'GET',url:'https://api.themoviedb.org/3/'+path,headers:{Authorization:'Bearer '+token,Accept:'application/json'}})
+ const data=await call('search/'+type+'?language=pt-BR&include_adult=false&query='+encodeURIComponent(title))
+ if(!Array.isArray(data?.results))throw Error('Resposta inválida do TMDB.')
+ const wanted=[title,query.original].filter(Boolean).map(title983)
+ const matches=r=>r&&Number.isSafeInteger(r.id)&&r.id>0&&!r.adult&&wanted.every(k=>[r[field],r[original]].some(t=>title983(clean983(t))===k))
+ const candidates=data.results.filter(matches)
+ // Não escolher por popularidade nem consultar uma lista inteira de homônimos.
+ if(candidates.length>3||data.total_pages>1&&candidates.length>1)return []
+ const out=[]
+ for(const row of candidates){
+  const item=await call(type+'/'+row.id+'?language=pt-BR'+(film?'&append_to_response=credits,release_dates':''))
+  if(!matches(item)||item.id!==row.id||item.original_language!==row.original_language||!/[a-z]/.test(item.original_language||'')||!/^[a-z]{2}$/.test(item.original_language)||!clean983(item[original])||title983(row[original])!==title983(item[original]))continue
+  const countries=item.origin_country
+  if(!Array.isArray(countries)||!countries.length||countries.some(v=>typeof v!=='string'||!/^[A-Z]{2}$/.test(v)))continue
+  if(!film){
+   const mini=['miniseries','minissérie','limited series'].includes(title983(item.type))
+   if(!item.type||mini!==(query.format==='Minissérie'))continue
+  }
+  const release=film?cinema983(item.release_dates?.results):countries.length===1&&countries[0]==='BR'?day983(item.first_air_date):''
+  const ref=day983(film?item.release_date:item.first_air_date)
+  if(query.release&&!(release||ref).startsWith(query.release))continue
+  const crew=film?item.credits?.crew:item.created_by
+  const people=Array.isArray(crew)?crew.filter(p=>!film||p?.job==='Director').map(p=>clean983(p?.name,100)):[]
+  const names=[...new Set([item[field],item[original]].map(t=>clean983(t)).filter(Boolean))]
+  const meta={title:names[0]}
+  if(!meta.title||!people.every(Boolean))continue
+  if(people.length&&people.length<=10)meta.author=[...new Set(people)].join(', ')
+  if(query.creator&&(!meta.author||!avCredits22(authorsOf(query.creator),meta.author,true)))continue
+  if(release)meta.release=release
+  out.push({name:meta.title,names,source:'TMDB',meta,context:[item[original],ref.slice(0,4),countries.join('/'),item.original_language.toUpperCase()].filter(Boolean).join(' · ')})
+ }
+ return out
+}
+
+// IGDB983_START
+// Pesquisa manual de candidatos. Uma consulta limitada, sem imagens, persistência ou aplicação direta.
+// https://api-docs.igdb.com/#game · autenticação e controle de taxa na sessão do painel.
+async function igdb983(query,auth,request){
+ const clean=(s,n=180)=>typeof s==='string'&&s.length<=n&&!/[\u0000-\u001f\u007f<>\u202a-\u202e\u2066-\u2069]/u.test(s)?s.trim():''
+ const title=clean(query?.title),clientId=auth?.clientId,token=auth?.token
+ const credential=x=>typeof x==='string'&&/^[a-zA-Z0-9._~-]{1,512}$/.test(x)
+ if(!title||query.format!=='Jogo'||!credential(clientId)||!credential(token)||typeof request!=='function')return []
+ if(/["\\]|https?:\/\/|\[\[|\]\]/i.test(title))return []
+ const arr=a=>Array.isArray(a)?a:[]
+ const key=s=>clean(s).replace(/[™®©]/g,'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()
+ const steam=x=>/^[1-9]\d{0,9}$/.test(String(x))&&Number(x)<=4294967295?String(x):''
+ const known=steam(query.steamAppId),year=String(query.release||'').trim()
+ if(query.steamAppId&&!known||year&&!/^\d{4}(?:-\d\d(?:-\d\d)?)?$/.test(year))return []
+ const aliases=new Map([['pc (microsoft windows)','pc'],['windows','pc'],['steam','pc'],['win','pc'],['macos','mac'],['os x','mac'],['playstation','ps1'],['ps','ps1'],['nintendo switch','switch'],['nintendo switch 2','switch 2']])
+ function platform(s){
+  const p=key(s).replace(/^playstation ([1-5])$/,'ps$1')
+  return aliases.get(p)||p
+ }
+ const wanted=platform(query.platform)
+ if(query.platform&&!wanted)return []
+ const scoped=wanted&&wanted!=='outra'
+ const fields=[
+  'name','alternative_names.name','game_type.type','version_parent','parent_game',
+  'platforms.name','platforms.abbreviation','websites.url',
+  'involved_companies.company.name','involved_companies.developer','involved_companies.porting','involved_companies.supporting',
+  'release_dates.platform','release_dates.y','release_dates.date','release_dates.date_format.format',
+  'release_dates.release_region.region','release_dates.status.name'
+ ]
+ let games
+ try{
+  games=await request({
+   url:'https://api.igdb.com/v4/games',method:'POST',
+   headers:{'Client-ID':clientId,Authorization:'Bearer '+token,'Content-Type':'text/plain',Accept:'application/json'},
+   body:'search '+JSON.stringify(title)+'; fields '+fields.join(',')+'; limit 20;'
+  })
+ }catch{throw Error('IGDB indisponível. Confira a sessão e tente novamente.')}
+ if(!Array.isArray(games))throw Error('Resposta inválida da IGDB.')
+ function releaseFor(game,platformIds){
+  const regional=[[],[]]
+  for(const d of arr(game.release_dates)){
+   if(!d||scoped&&!platformIds.has(d.platform)||d.status&&!['full release','released'].includes(key(d.status.name)))continue
+   const region=key(d.release_region?.region)
+   if(!['brazil','worldwide'].includes(region)||!Number.isInteger(d.y)||d.y<1950||d.y>2100)continue
+   const fmt=key(d.date_format?.format).replace(/[\s./_-]/g,'')
+   if(fmt==='tbd')continue
+   let value=String(d.y)
+   if(Number.isInteger(d.date)&&d.date>0&&d.date<4200000000){
+    const iso=new Date(d.date*1000).toISOString().slice(0,10)
+    if(!iso.startsWith(value+'-'))continue
+    if(['yyyymmmmdd','yyyymmdd'].includes(fmt))value=iso
+    else if(['yyyymmmm','yyyymm'].includes(fmt))value=iso.slice(0,7)
+   }
+   regional[region==='brazil'?0:1].push(value)
+  }
+  const dates=regional[0].length?regional[0]:regional[1]
+  if(!dates.length)return ''
+  // Várias plataformas podem ter datas distintas. Manter somente a precisão comum.
+  for(const length of [10,7,4])if(dates.every(d=>d.length>=length&&d.slice(0,length)===dates[0].slice(0,length)))return dates[0].slice(0,length)
+  return ''
+ }
+ const results=[],seen=new Set()
+ for(const g of games.slice(0,20)){
+  if(!g||!Number.isSafeInteger(g.id)||g.id<1||seen.has(g.id)||g.parent_game||g.version_parent)continue
+  if(key(g.game_type?.type).replace(/_/g,' ')!=='main game'||!clean(g.name))continue
+  const names=[...new Set([g.name,...arr(g.alternative_names).map(a=>a?.name)].map(t=>clean(t)).filter(Boolean))]
+  const same=s=>names.some(t=>key(t)===key(s))
+  if(!same(title)||query.original&&!same(query.original))continue
+  const ids=new Set(arr(g.platforms).filter(p=>Number.isInteger(p?.id)&&[p.name,p.abbreviation].some(s=>platform(s)===wanted)).map(p=>p.id))
+  if(scoped&&!ids.size)continue
+  const pc=!scoped||['pc','mac','linux'].includes(wanted)
+  const apps=new Set(arr(g.websites).map(w=>steam(clean(w?.url,500).match(/^https:\/\/store\.steampowered\.com\/app\/(\d+)(?:\/[^?#]*)?(?:[?#].*)?$/i)?.[1])).filter(Boolean))
+  const appId=pc&&apps.size===1?[...apps][0]:''
+  if(known&&known!==appId)continue
+  const authors=[...new Set(arr(g.involved_companies).filter(c=>c?.developer===true&&!c.porting&&!c.supporting).map(c=>clean(c.company?.name)).filter(Boolean))]
+  if(query.creator&&!authors.some(t=>key(t)===key(query.creator))&&key(authors.join(', '))!==key(query.creator))continue
+  const release=releaseFor(g,ids)
+  if(year&&(!release||!year.startsWith(release)&&!release.startsWith(year)))continue
+  const meta={title:names[0]}
+  if(authors.length)meta.author=authors.join(', ')
+  if(release)meta.release=release
+  if(appId)meta.steamAppId=appId
+  seen.add(g.id)
+  results.push({name:meta.title,names,source:'IGDB',meta})
+ }
+ return results
+}
+// IGDB983_END
+
+// Só uma escolha explícita permite reuso por outros diálogos do mesmo vault.
+// Não há persistência nem acesso a partir das pesquisas automáticas.
+const sessions983=new WeakMap()
+function forget983(app,source){
+ const slots=sessions983.get(app)
+ if(!slots)return
+ for(const [key,entry] of slots)if(!source||source===key){
+  clearTimeout(entry.timer)
+  entry.auth=entry.logo=undefined
+  slots.delete(key)
+ }
+ if(!slots.size)sessions983.delete(app)
+}
+function session983(app,source){
+ const item=sessions983.get(app)?.get(source)
+ if(item&&item.until>Date.now())return item
+ if(item)forget983(app,source)
+}
+function remember983(app,source,auth,logo){
+ forget983(app,source)
+ const slots=sessions983.get(app)||new Map(),ttl=30*60*1000
+ const item={auth,logo,until:Date.now()+ttl}
+ item.timer=setTimeout(()=>{if(slots.get(source)===item)forget983(app,source)},ttl)
+ slots.set(source,item)
+ sessions983.set(app,slots)
+ return item
+}
+function sources983(app,h,info,q,finish){
+ const game=info.format==='Jogo',source=game?'IGDB':'TMDB'
+ if(!game&&!['Filme','Série','Minissérie'].includes(info.format))return ()=>{}
+ const panel=h.createEl('details',{cls:'sources983'})
+ panel.createEl('summary',{text:'Consultar '+source+' · opcional'})
+ const body=panel.createDiv()
+ body.createEl('small',{text:'Uso pessoal gratuito. Envia o título ao '+source+' ao tocar em Consultar. Por padrão, o acesso é descartado ao fechar esta janela.'})
+ const entry=body.createDiv()
+ const field=(name,label,type='password')=>{
+  const el=entry.createEl('label',{text:label})
+  const input=el.createEl('input')
+  input.name=name;input.type=type;input.autocomplete='off';input.spellcheck=false
+  input.setAttribute('autocapitalize','none')
+  input.setAttribute('autocorrect','off')
+  return input
+ }
+ const client=game?field('client983','Client ID da Twitch'):null
+ const secret=field('token983',game?'Token de aplicativo da Twitch · sem o Client Secret':'Token de leitura da API do TMDB')
+ secret.maxLength=game?512:2048
+ const credit=body.createDiv({cls:'credit983'})
+ credit.createEl('strong',{text:'Créditos · '+source})
+ const link=credit.createEl('a',{text:game?'Acesso e condições do IGDB':'Acesso e marca oficial do TMDB'})
+ link.href=game?'https://api-docs.igdb.com/':'https://developer.themoviedb.org/docs/faq'
+ link.target='_blank';link.rel='noopener noreferrer'
+ let file,logo,url=''
+ if(!game){
+  credit.createEl('small',{text:'This product uses the TMDB API but is not endorsed or certified by TMDB.'})
+  file=field('logo983','Selecione o logotipo oficial do TMDB em PNG para os créditos locais','file')
+  file.accept='image/png'
+  logo=credit.createEl('img');logo.alt='TMDB';logo.hidden=true
+ }
+ const option=entry.createEl('label',{cls:'keep983'})
+ const keep=option.createEl('input');keep.type='checkbox'
+ option.createEl('span',{text:'Reutilizar por 30 minutos neste vault e aparelho'})
+ const valid=body.createEl('small')
+ const controls=body.createDiv(),msg=body.createEl('small'),results=body.createDiv()
+ msg.setAttribute('role','status')
+ let seq=0,closed=false,session=session983(app,source),localLogo
+ const show=()=>{
+  entry.hidden=!!session
+  valid.setText(session?'Acesso temporário até '+new Date(session.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.':'')
+ }
+ const clear=()=>{seq++;results.empty();msg.setText('');go.disabled=false}
+ const release=()=>{
+  if(url)URL.revokeObjectURL(url)
+  url=''
+  if(logo){logo.removeAttribute('src');logo.hidden=true}
+ }
+ const wipe=()=>{
+  secret.value=''
+  if(client)client.value=''
+  if(file)file.value=''
+  keep.checked=false
+  localLogo=undefined
+ }
+ const reset=()=>{
+  clear();release();wipe()
+  forget983(app,source)
+  session=undefined
+  show()
+ }
+ const go=button(controls,'Consultar '+source,search)
+ go.addClass('query983')
+ button(controls,'Limpar acesso',reset).addClass('reset983')
+ const watch=[q,secret,...(client?[client]:[])]
+ for(const input of watch)input.addEventListener('input',clear)
+ async function loadLogo(f){
+  clear();release()
+  localLogo=f
+  if(!f)return
+  if(f.type!=='image/png'||!f.size||f.size>1024*1024)return msg.setText('Selecione o logotipo oficial em PNG de até 1 MB.')
+  try{
+   const bytes=new Uint8Array(await f.slice(0,8).arrayBuffer())
+   if(closed||localLogo!==f)return
+   if(bytes.join(',')!=='137,80,78,71,13,10,26,10')throw Error()
+   url=URL.createObjectURL(f);logo.src=url
+   await logo.decode()
+   if(!closed&&url&&localLogo===f)logo.hidden=false
+  }catch{if(!closed&&localLogo===f){release();msg.setText('Não foi possível exibir o logotipo. Confira o PNG.')}}
+ }
+ show()
+ if(file){
+  file.onchange=()=>loadLogo(file.files?.[0])
+  if(session?.logo)loadLogo(session.logo)
+ }
+ async function search(){
+  if(closed||go.disabled)return
+  clear()
+  if(session&&session!==session983(app,source)){
+   session=undefined;release();wipe();show()
+   return msg.setText('O acesso expirou. Informe os dados de novo.')
+  }
+  const title=clean983(q.value),token=session?.auth.token||secret.value.trim(),clientId=session?.auth.clientId||client?.value.trim()
+  if(!title)return msg.setText('Digite um título na busca acima.')
+  if(!token||!/^[a-zA-Z0-9._~-]{8,2048}$/.test(token)||game&&(!clientId||!/^[a-zA-Z0-9._~-]{1,512}$/.test(clientId)||token.length>512))return msg.setText('Confira o acesso. Cole apenas o token, sem o prefixo Bearer.')
+  if(!game&&(!url||logo.hidden))return msg.setText('Para consultar, exiba o logotipo oficial nos créditos.')
+  const fields=info.fields,existing=fields.title?.value.trim(),id=seq
+  const query={title,format:info.format,release:fields.release?.value.trim(),creator:fields.author?.value.trim(),platform:info.platform983,steamAppId:info.steam983,original:info.original983}
+  const active=()=>!closed&&seq===id&&title===clean983(q.value)
+  go.disabled=true;msg.setText('Consultando '+source+'…')
+  try{
+   const request=async opts=>{
+    const gate=gates983.get(new URL(opts.url).hostname)
+    const delay=(gate?.after||0)-Date.now()
+    if(delay>0&&delay<=400)await new Promise(ok=>setTimeout(ok,delay+1))
+    if(session&&session!==session983(app,source))throw Error('Acesso encerrado.')
+    return privateRequest983(opts,active)
+   }
+   const rows=await (game?igdb983:tmdb983)(query,{clientId,token},request)
+   if(!active())return
+   if(!session&&keep.checked&&rows.length){
+    session=remember983(app,source,{clientId,token},localLogo?.slice(0,localLogo.size,'image/png'))
+    wipe();show()
+   }
+   let count=0
+   for(const row of rows){
+    if(existing&&!row.names.some(n=>title983(n)===title983(existing)))continue
+    const m=row.meta,meta={title:existing||m.title,format:info.format}
+    if(!query.creator&&m.author)meta.author=m.author
+    if(!query.release&&m.release)meta.release=m.release
+    if(existing&&!meta.author&&!meta.release)continue
+    const pick=button(results,[row.name,row.context,m.author,m.release].filter(Boolean).join(' · '),()=>{
+     if(!active())return
+     // Os identificadores externos usados na conferência não são gravados.
+     assist(app,info,{meta,preview:true,optional983:source},null,()=>finish())
+    })
+    pick.addClass('pick983')
+    count++
+   }
+   msg.setText(count?'Selecione a obra para conferir os campos vazios.':'Sem novos campos seguros para este título. Confira o nome, o formato e a edição.')
+  }catch{if(active())msg.setText('Consulta indisponível. Confira o acesso ou aguarde e tente de novo.')}
+  finally{if(active())go.disabled=false}
+ }
+ return ()=>{closed=true;clear();release();wipe();session=undefined;for(const input of watch)input.removeEventListener('input',clear)}
+}
+// FONTES983_END
+
 function metadata121(app,info,booksOnly=false){
  const d=new Modal(app),h=d.contentEl
  d.titleEl.setText(booksOnly?'Buscar ISBN':'Completar Dados')
@@ -1188,9 +1611,10 @@ function metadata121(app,info,booksOnly=false){
  q.placeholder='Título ou ISBN';q.value=info.query132||info.fields.isbn.value.trim()||info.fields.title.value.trim()
  q.enterKeyHint='search';master(q,'input')
  const find=button(line,'',search);setIcon(find,'search');quiet657(find,'Buscar Dados')
+ const close983=booksOnly?null:sources983(app,h,info,q,()=>d.close())
  const msg=h.createEl('small'),out=h.createDiv()
  let seq=0
- d.onClose=()=>seq++
+ d.onClose=()=>{seq++;close983?.()}
  q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();search()}}
  q.oninput=()=>{seq++;out.empty();msg.setText('Toque na lupa para pesquisar.')}
  async function search(){

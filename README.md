@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -8,6 +8,7 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.2** m
 | Consultar o acervo | [Consulta remota](GITHUB-SYNC.md#consulta-remota) |
 | Cadastrar ou corrigir fichas | [Primeiro, GitHub Sync](IMPORTAR.md#primeiro-github-sync) |
 | Completar capas, retratos e logotipos | [Imagens locais](IMPORTAR.md#imagens-locais) |
+| Conhecer as fontes de pesquisa e comparar custos | [Guia de fontes](docs/fontes/README.md) |
 | Ver o andamento da Curadoria e da Raridade | [Consulta de situação](CURADORIA.md#consulta-de-situação) |
 | Instalar uma atualização ou recuperar o painel | [Atualizar](#atualizar) · [Recuperar](#recuperar) |
 | Acompanhar entregas e retomar o desenvolvimento | [Roadmap](docs/ROADMAP.md) |
@@ -15,6 +16,14 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.2** m
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Pesquisa de metadados · 9.8.3
+
+Em **Completar Dados**, uma seção opcional permite consultar o TMDB para filmes, séries e minisséries ou o IGDB para jogos. Você escolhe a obra e marca os campos vazios que deseja preencher. As consultas exigem acesso próprio. Sem configurar nada, a busca habitual continua disponível.
+
+O acesso é descartado ao fechar a janela, salvo se você optar por reutilizá-lo durante 30 minutos no mesmo aparelho e vault. **Limpar acesso** encerra a sessão antes disso. As credenciais ficam fora das notas e do GitHub. Consultas públicas elegíveis podem reaproveitar respostas por até cinco minutos em memória.
+
+Veja [como usar as fontes, os custos e as limitações](docs/fontes/README.md). Nenhuma assinatura, gasto no Apify ou mudança no agendamento decorre desta atualização.
 
 ## Catálogo e Diagnóstico · 9.8.2
 

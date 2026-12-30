@@ -26,6 +26,19 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Regressões da 9.8.3
+
+As três primeiras suítes entram no grupo `sync` sem interface. A última usa Chromium e Playwright. Todas usam respostas sintéticas e funcionam sem credenciais reais. Execute os comandos na raiz.
+
+| Comando | Cobertura |
+| --- | --- |
+| `node tools/testar-onda3-cache.cjs core/main.js` | Escopo público, separação de consultas, cópias independentes, validade HTTP, limites de memória e pausa. |
+| `node tools/testar-onda3-tmdb.cjs core/main.js` | Filmes, séries, minisséries, bloqueio de temporadas, direção, origem, estreia em cinema brasileiro, erros e limite da fonte. |
+| `node tools/testar-onda3-igdb.cjs core/main.js` | Título, jogo principal, plataforma, edição, desenvolvimento, data parcial, privacidade e divergência de identificação. |
+| `node tools/testar-onda3-interface.cjs core/main.js core/phantasmagoria.css` | Toque em 390 e 1024 px, créditos, PNG em memória, expiração, reabertura, limpeza de acesso, resposta tardia e seleção de campos. |
+
+A simulação testa o comportamento do plugin. Anote as medições independentes de qualidade e cobertura conforme o [guia de fontes](../docs/fontes/README.md#evidência-e-próximos-testes). Não inclua tokens, respostas brutas ou conteúdo do acervo nos testes.
+
 ## Regressões da 9.8.2
 
 Execute na raiz com dados sintéticos. As três primeiras suítes fazem parte do grupo `sync` sem interface. O último comando estende o teste de interface da 9.8.1.

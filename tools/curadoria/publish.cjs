@@ -151,7 +151,10 @@ function assertContinuity(expected, obs, links) {
 
 // Trava independente anti-apagão: impede sobrescrever uma seleção saudável com queda abrupta
 // de destaques ou preços que não tenha sido explicada por reconsultas reais nesta rodada.
-function assertNoCollapse({ prevDaily, prevObs, dailyOut, obs, dailyItems, newFreshResults }) {
+// Também evita deadlock na recuperação após uma queda prolongada da Apify: se houve reconsultas
+// reais nesta rodada, apenas destaques que ainda estavam dentro de HELD_TTL_MS contam como perda inexplicada.
+function assertNoCollapse({ prevDaily, prevObs, dailyOut, obs, dailyItems, newFreshResults, nowIso }) {
+  const nowMs = nowIso ? Date.parse(nowIso) : NaN
   const dailyByPid = new Map(dailyItems.map(i => [i.profileId, i]))
   const recheckedPids = new Set()
   for (const item of dailyItems) {
@@ -161,10 +164,10 @@ function assertNoCollapse({ prevDaily, prevObs, dailyOut, obs, dailyItems, newFr
     }
   }
 
-  const prevHighlightIds = new Set()
+  const prevHighlightRows = new Map()
   for (const p of PROFILES) {
-    for (const r of prevDaily?.profiles?.[p]?.rows || []) if (dailyByPid.has(p + '/' + r.id)) prevHighlightIds.add(p + '/' + r.id)
-    for (const r of prevObs?.heldOffers?.profiles?.[p] || []) if (dailyByPid.has(p + '/' + r.id)) prevHighlightIds.add(p + '/' + r.id)
+    for (const r of prevObs?.heldOffers?.profiles?.[p] || []) if (dailyByPid.has(p + '/' + r.id)) prevHighlightRows.set(p + '/' + r.id, r)
+    for (const r of prevDaily?.profiles?.[p]?.rows || []) if (dailyByPid.has(p + '/' + r.id)) prevHighlightRows.set(p + '/' + r.id, r)
   }
   const nextHighlightIds = new Set()
   for (const p of PROFILES) {
@@ -172,12 +175,26 @@ function assertNoCollapse({ prevDaily, prevObs, dailyOut, obs, dailyItems, newFr
     for (const r of obs?.heldOffers?.profiles?.[p] || []) nextHighlightIds.add(p + '/' + r.id)
   }
 
-  const prevTotal = prevHighlightIds.size
+  const prevTotal = prevHighlightRows.size
   const nextTotal = nextHighlightIds.size
   if (prevTotal >= 10) {
     let recheckedHighlights = 0
-    for (const pid of prevHighlightIds) if (recheckedPids.has(pid)) recheckedHighlights++
-    const unexplainedDrop = prevTotal - nextTotal - recheckedHighlights
+    let expiredNaturally = 0
+    for (const [pid, row] of prevHighlightRows) {
+      if (recheckedPids.has(pid)) {
+        recheckedHighlights++
+        continue
+      }
+      if (Number.isFinite(nowMs) && recheckedPids.size > 0 && !nextHighlightIds.has(pid)) {
+        const allExpired = (row.offers || []).every(o => {
+          if (o.validUntil) return Date.parse(o.validUntil) <= nowMs
+          const t = Date.parse(o.checkedAt)
+          return Number.isFinite(t) && nowMs - t >= HELD_TTL_MS
+        })
+        if (allExpired) expiredNaturally++
+      }
+    }
+    const unexplainedDrop = prevTotal - nextTotal - recheckedHighlights - expiredNaturally
     if (unexplainedDrop > 0 && nextTotal < Math.ceil(prevTotal * 0.65)) {
       throw new Error(`Guardrail anti-apagão: destaques caíram de ${prevTotal} para ${nextTotal} (apenas ${recheckedHighlights} reconsultados nesta rodada)`)
     }
@@ -532,7 +549,7 @@ function buildPublications({
   // 6. Auto-validação rigorosa antes de devolver qualquer arquivo
   assertContinuity(preserved, obs, linksProfiles)
   if (!allowCollapse) {
-    assertNoCollapse({ prevDaily, prevObs, dailyOut, obs, dailyItems, newFreshResults })
+    assertNoCollapse({ prevDaily, prevObs, dailyOut, obs, dailyItems, newFreshResults, nowIso })
   }
   verifySnapshot(queueDaily, dailyOut, obs)
   verifySnapshot(queueRarity, rarityOut)

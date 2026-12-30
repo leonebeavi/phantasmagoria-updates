@@ -231,7 +231,8 @@ async function buildAdaptivePlan(read, options = {}) {
     const inBackoff = retryAtMs > nowMs
     const neverChecked = !lastCheckedMs
 
-    let due = !inBackoff && (neverChecked || ageMs >= windowMs)
+    const expiringSoon = Boolean(g.activeHighlight && !g.steamHeld && Number.isFinite(ageMs) && ageMs >= 72 * HOUR)
+    let due = !inBackoff && (neverChecked || ageMs >= windowMs || expiringSoon)
     if (g.isSteam && g.steamHeld) due = false
 
     const overdueRatio = Number.isFinite(ageMs) ? ageMs / windowMs : 999
@@ -242,14 +243,17 @@ async function buildAdaptivePlan(read, options = {}) {
       retryAt: sched.retryAt || null,
       inBackoff,
       neverChecked,
+      expiringSoon,
       due,
       overdueRatio,
       windowMs
     })
   }
 
-  // Ordenação determinística: T0 -> T1 -> T2 -> T3, destaques ativos primeiro, nunca verificados, maior atraso, maior prioridade
+  // Ordenação determinística: destaques perto de expirar (>= 72h) primeiro, depois T0 -> T1 -> T2 -> T3,
+  // destaques ativos, raros, nunca verificados, maior atraso, maior prioridade
   allGroups.sort((a, b) =>
+    Number(b.expiringSoon) - Number(a.expiringSoon) ||
     TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
     Number(b.activeHighlight) - Number(a.activeHighlight) ||
     Number(b.activeRare) - Number(a.activeRare) ||

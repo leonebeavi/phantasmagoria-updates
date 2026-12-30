@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import { modulos, separar } from './lib/modulos.mjs';
 // Prepara uma publicação local. Não envia arquivos ao GitHub.
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
@@ -65,12 +67,17 @@ function gerar(to,dir) {
   assert(ler('core/integridade.json')===anterior('core/integridade.json'),'O recibo é gerado automaticamente');
   assert(nova.core.includes("const VERSION140='"+from+"'") && JSON.parse(nova.manifest).version===from,
     'Deixe a versão de origem em main.js e manifest.json. O comando fará a troca.');
-  if(existsSync('src/manifest.json')){
-    const sm=JSON.parse(ler('src/manifest.json'));
-    const montado=sm.modules.map(m=>ler('src/'+m.file)).join('\n');
-    assert(montado===nova.core,'src/ diverge de core/main.js. Execute node tools/build-core.mjs antes de publicar.');
+  const {paths, partes} = modulos(ler);
+  let alinhadas = partes;
+  if (partes.join('\n') !== nova.core) {
+    assert(ler('src/manifest.json') === anterior('src/manifest.json') &&
+      partes.join('\n') === base.core && paths.every((p,i)=>anterior(p)===partes[i]),
+      'Divergência entre src/ e core/main.js. Revise os dois lados antes de publicar.');
+    alinhadas = separar(nova.core, partes);
   }
+  const finais = alinhadas.map(s=>s.replace("const VERSION140='"+from+"'","const VERSION140='"+to+"'"));
   nova.core=nova.core.replace("const VERSION140='"+from+"'","const VERSION140='"+to+"'");
+  assert(finais.join('\n') === nova.core, 'Versão divergente nos módulos');
   nova.manifest=nova.manifest.replace(/("version"\s*:\s*")[^"]+"/,'$1'+to+'"');
   const recibo=integridade(nova,to);
   conferirNucleo(nova,to,recibo);
@@ -92,13 +99,16 @@ function gerar(to,dir) {
   mkdirSync('updates',{recursive:true});
   writeFileSync(nome,bytes,{flag:'wx'});
   writeFileSync('core/main.js',nova.core);
-  if(existsSync('src/10-updater-vendors.js')){
-    const u=ler('src/10-updater-vendors.js');
-    if(u.includes("const VERSION140='"+from+"'"))writeFileSync('src/10-updater-vendors.js',u.replace("const VERSION140='"+from+"'","const VERSION140='"+to+"'"));
-  }
+  paths.forEach((p,i)=>{
+    if(finais[i] !== partes[i]) {
+      writeFileSync(p,finais[i]);
+      console.log('Incluir no commit: '+p);
+    }
+  });
   writeFileSync('core/manifest.json',nova.manifest);
   writeFileSync('core/integridade.json',json(recibo));
   writeFileSync('version.json',saida);
+  execFileSync(process.execPath,[fileURLToPath(new URL('./verificar.mjs',import.meta.url))],{stdio:'inherit'});
   console.log(nome+' preparado e testado localmente. Confira o diff e os testes antes do commit.');
 }
 const dir=mkdtempSync(join(tmpdir(),'ph-publicar-'));

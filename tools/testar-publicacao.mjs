@@ -34,6 +34,9 @@ try {
   escrever('core/manifest.json',base.manifest);
   escrever('core/main.js',base.core);
   escrever('core/phantasmagoria.css',base.style);
+  mkdirSync(join(dir,'src'));
+  escrever('src/manifest.json',json({target:'core/main.js',modules:[{file:'versao.js'}]}));
+  escrever('src/versao.js',base.core);
   commit();
   node('verificar.mjs','--completo');
   const gerar=()=>node('publicar-core.mjs',nova);
@@ -43,7 +46,14 @@ try {
   assert(!existsSync(join(dir,pacote(v,nova))));
   escrever('core/main.js',base.core+'// atualização 🌙\n');
   escrever('core/phantasmagoria.css','b{}\na{}\n');
+  escrever('src/versao.js',base.core+'// edição paralela');
+  assert.throws(gerar);
+  assert.throws(()=>node('verificar.mjs'));
+  assert(!existsSync(join(dir,pacote(v,nova))));
+  escrever('src/versao.js',base.core);
   gerar();
+  assert.equal(ler('src/versao.js'),ler('core/main.js'));
+  node('build-core.mjs','--check');
   for (const f of JSON.parse(ler(pacote(v,nova))).files) {
     const nome={core:'main.js',style:'phantasmagoria.css',manifest:'manifest.json'}[f.key];
     assert.equal(aplicar(base[f.key],f),ler('core/'+nome));

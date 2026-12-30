@@ -3,7 +3,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { arquivos, pacote, conferirIndice, conferirNucleo, verificarPacote, sha, numero } from './lib/versao.mjs';
 
+import { modulos } from './lib/modulos.mjs';
+
 function verificar() {
+  const ler = p => readFileSync(p,'utf8');
+  assert(modulos(ler).partes.join('\n') === ler('core/main.js'), 'Divergência entre src/ e core/main.js');
   const completo = process.argv.includes('--completo');
   assert(process.argv.slice(2).every(x=>x==='--completo'), 'Use node tools/verificar.mjs [--completo]');
   const {version, updates} = conferirIndice(readFileSync('version.json','utf8'));

@@ -1,10 +1,22 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.5 · 30/12/2026**
+**Ciclo 9.8.6 · 30/12/2026**
 
 **Próxima etapa** · Validar no iPad as Ondas 2 e 3. Medir ganho e precisão com as fontes gratuitas disponíveis antes de propor novas assinaturas ou consultas em lote. A próxima frente de desenvolvimento prevista é a fila da Onda 4.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
+
+## Configuração das fontes · 9.8.6
+
+[Base 9.8.5](https://github.com/leonebeavi/phantasmagoria-updates/commit/4c58b91e30308ea02fee7121cfcb0ae0fbfa13d9) · [Guia de configuração](fontes/CONFIGURAR.md)
+
+- [x] Separar a configuração da pesquisa. Salvar cada acesso no cofre local do Obsidian e permitir sua remoção individual. Retirar o prazo de 30 minutos.
+- [x] Obter e validar a marca oficial do TMDB automaticamente. Reutilizar a cópia local nos créditos.
+- [x] Oferecer emissão automática de tokens do IGDB por um Worker pessoal opcional. A instalação e a ativação ficam a cargo do titular.
+- [x] Verificar o pacote, 43 testes sem interface e 9 suítes de interface com dados sintéticos. Cobertura de reinício, avanço do relógio, revogação, falhas de rede, marca e renovação.
+- [ ] Confirmar com uma consulta real por fonte, reabrir o Obsidian e verificar no iPad. Nenhuma credencial de produção foi usada nos testes.
+
+Esta entrega continua na Onda 3. Permanecem os mesmos limites de preço e os agendamentos de Curadoria e Raridade.
 
 ## Diagnóstico e acesso às fontes · 9.8.5
 

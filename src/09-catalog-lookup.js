@@ -1268,7 +1268,7 @@ function firstVolume22(term,title){
  return +v.volume===1?32:1/(+v.volume||1)
 }
 // FONTES983_START
-// Credenciais são lidas apenas ao tocar em Consultar. A rota autenticada não usa
+// A rota de consulta autenticada não usa
 // as chaves de deduplicação da rede pública e nunca envia o objeto da ficha.
 const gates983=new Map()
 async function privateRequest983(opts,active,send=requestUrl){
@@ -1371,7 +1371,7 @@ async function igdb983(query,auth,request){
  const clean=(s,n=180)=>typeof s==='string'&&s.length<=n&&!/[\u0000-\u001f\u007f<>\u202a-\u202e\u2066-\u2069]/u.test(s)?s.trim():''
  const title=clean(query?.title),clientId=auth?.clientId,token=auth?.token
  const credential=x=>typeof x==='string'&&/^[a-zA-Z0-9._~-]{1,512}$/.test(x)
- if(!title||query.format!=='Jogo'||!credential(clientId)||!credential(token)||typeof request!=='function')return []
+ if(!title||query.format!=='Jogo'||!auth?.worker&&!credential(clientId)||!credential(token)||typeof request!=='function')return []
  if(/["\\]|https?:\/\/|\[\[|\]\]/i.test(title))return []
  const arr=a=>Array.isArray(a)?a:[]
  const key=s=>clean(s).replace(/[™®©]/g,'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()
@@ -1395,7 +1395,7 @@ async function igdb983(query,auth,request){
  ]
  let games
  try{
-  games=await request({
+  games=auth?.worker?await request({workerTitle:title}):await request({
    url:'https://api.igdb.com/v4/games',method:'POST',
    headers:{'Client-ID':clientId,Authorization:'Bearer '+token,'Content-Type':'text/plain',Accept:'application/json'},
    body:'search '+JSON.stringify(title)+'; fields '+fields.join(',')+'; limit 20;'
@@ -1452,44 +1452,356 @@ async function igdb983(query,auth,request){
  return results
 }
 // IGDB983_END
-
-// Só uma escolha explícita permite reuso por outros diálogos do mesmo vault.
-// Não há persistência nem acesso a partir das pesquisas automáticas.
-const sessions983=new WeakMap()
-function forget983(app,source){
- const slots=sessions983.get(app)
- if(!slots)return
- for(const [key,entry] of slots)if(!source||source===key){
-  clearTimeout(entry.timer)
-  entry.auth=entry.logo=undefined
-  slots.delete(key)
+// LOGO986_START
+const logoJobs986=new WeakMap(),logoKey986='phantasmagoria.tmdb.logo.1'
+const brandSites986=['www.themoviedb.org','developer.themoviedb.org','media.themoviedb.org']
+function brandSource986(url,docs=false){
+ return url.protocol==='https:'&&(brandSites986.includes(url.hostname)||docs&&url.hostname==='files.readme.io'&&/(tmdb|themoviedb)/i.test(url.pathname)&&/logo/i.test(url.pathname))&&!url.username&&!url.password&&!url.port&&!url.search&&!url.hash
+}
+function brandChoices986(html,page){
+ const candidates=new Map()
+ const docs=new URL(page).hostname==='developer.themoviedb.org'
+ for(const [tag] of html.matchAll(/<(?:img|a|source|meta)\s[^<>]{1,4096}>/gi)){
+  if(/^<meta/i.test(tag)&&(!docs||!/(?:og|twitter):image\b/i.test(tag)))continue
+  const src=tag.match(/\s(?:src|href|content)\s*=\s*["']([^"'<>]+)["']/i)?.[1]
+  if(!src)continue
+  let u
+  try{u=new URL(src,page)}catch{continue}
+  if(!brandSource986(u,docs)||!/\.(svg|png)$/i.test(u.pathname))continue
+  if(!/\/logos?\//i.test(u.pathname)&&!/(?:tmdb|themoviedb).*logo|logo.*(?:tmdb|themoviedb)/i.test(u.pathname))continue
+  if(/(?:social|facebook|twitter|instagram|appstore|google|partner|favicon)/i.test(u.pathname))continue
+  const rank=(/short|horizontal|long/i.test(u.pathname)?4:0)+(/blue|green/i.test(u.pathname)?2:0)+(/\.svg$/i.test(u.pathname)?1:0)
+  candidates.set(u.href,rank)
  }
- if(!slots.size)sessions983.delete(app)
+ return [...candidates.keys()].sort((a,b)=>candidates.get(b)-candidates.get(a)).slice(0,3)
 }
-function session983(app,source){
- const item=sessions983.get(app)?.get(source)
- if(item&&item.until>Date.now())return item
- if(item)forget983(app,source)
+async function brandBlob986(bytes){
+ if(!bytes.length||bytes.length>1048576)throw Error()
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ const png=bytes.length>=33&&view.getUint32(0)===0x89504e47&&view.getUint32(4)===0x0d0a1a0a
+ if(png){
+  const w=view.getUint32(16),h=view.getUint32(20)
+  if(view.getUint32(12)!==0x49484452||!w||!h||w>4096||h>4096||w*h>4194304)throw Error()
+ }else{
+  // Só formas e gradientes estáticos. O SVG nunca entra como marcação no DOM.
+  const svg=new TextDecoder('utf-8',{fatal:true}).decode(bytes).trim().replace(/^<\?xml\s[^<>]*\?>\s*/i,'').replace(/<!--[\s\S]*?-->/g,'').trim()
+  if(!/^<svg\s/i.test(svg)||!/<\/svg>$/i.test(svg)||/<(?!\/?(?:svg|title|desc|defs|style|linearGradient|radialGradient|stop|g|path|rect|circle|ellipse|polygon|polyline|line|clipPath|mask|use|symbol)(?=[\s/>]))/i.test(svg))throw Error()
+  const attrs=svg.replace(/\burl\(\s*["']?#[\w.-]+["']?\s*\)/gi,'').replace(/\b(?:xlink:)?href\s*=\s*["']#[\w.-]+["']/gi,'')
+  if(/[\u0000&\\@]|\s(?:on[\w.-]*|xml:base)\s*=|\bhref\s*=|url\s*\(|\/\*|(?:javascript|data|blob):/i.test(attrs))throw Error()
+ }
+ const blob=new Blob([bytes],{type:png?'image/png':'image/svg+xml'}),url=URL.createObjectURL(blob)
+ try{
+  const img=new Image()
+  img.src=url
+  await img.decode()
+  if(!img.naturalWidth||!img.naturalHeight)throw Error()
+ }finally{URL.revokeObjectURL(url)}
+ return blob
 }
-function remember983(app,source,auth,logo){
- forget983(app,source)
- const slots=sessions983.get(app)||new Map(),ttl=30*60*1000
- const item={auth,logo,until:Date.now()+ttl}
- item.timer=setTimeout(()=>{if(slots.get(source)===item)forget983(app,source)},ttl)
- slots.set(source,item)
- sessions983.set(app,slots)
- return item
+async function logoTMDB986(app){
+ if(logoJobs986.has(app))return logoJobs986.get(app)
+ const load=async()=>{
+  try{
+   const raw=app.loadLocalStorage(logoKey986)
+   if(typeof raw==='string'&&raw.length<=1398104&&raw){
+    const decoded=atob(raw)
+    if(btoa(decoded)===raw)return await brandBlob986(Uint8Array.from(decoded,c=>c.charCodeAt(0)))
+   }
+  }catch{}
+  const get=async url=>{
+   let timer
+   try{
+    const res=await Promise.race([requestUrl({url,method:'GET',throw:false}),new Promise((_,reject)=>{timer=setTimeout(reject,6000)})])
+    if(res.status!==200||res.url&&(!brandSource986(new URL(res.url),true)||new URL(res.url).hostname!==new URL(url).hostname))throw Error()
+    return res
+   }finally{clearTimeout(timer)}
+  }
+  const seen=new Set()
+  for(const page of ['https://www.themoviedb.org/about/logos-attribution','https://www.themoviedb.org/','https://developer.themoviedb.org/']){
+   try{
+    const html=(await get(page)).text
+    if(!html||html.length>2000000)continue
+    for(const url of brandChoices986(html,page)){
+     if(seen.has(url))continue
+     seen.add(url)
+     try{
+      const bytes=new Uint8Array((await get(url)).arrayBuffer),blob=await brandBlob986(bytes)
+      try{
+       let data=''
+       for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
+       await app.saveLocalStorage(logoKey986,btoa(data))
+      }catch{}
+      return blob
+     }catch{}
+    }
+   }catch{}
+  }
+  throw Error('Não foi possível carregar o logotipo oficial do TMDB.')
+ }
+ const job=load()
+ logoJobs986.set(app,job)
+ try{return await job}finally{logoJobs986.delete(app)}
+}
+// LOGO986_END
+
+// ACESSO986_START
+// Configuração por vault. O plugin nunca grava as chaves nas notas, preferências,
+// relatórios, logs, URLs, cache público ou no GitHub Sync.
+const sourceSecrets986={TMDB:'phantasmagoria-tmdb-api',IGDB:'phantasmagoria-igdb-api'}
+const volatile986=new WeakMap(),saving986=new WeakSet()
+function secretStore986(app){
+ const s=app.secretStorage
+ return typeof s?.getSecret==='function'&&typeof s?.setSecret==='function'?s:null
+}
+function forget983(app){volatile986.delete(app)}
+function workerURL986(value){
+ if(typeof value!=='string'||!/^https:\/\/[a-z0-9][a-z0-9-]{0,62}\.[a-z0-9][a-z0-9-]{0,62}\.workers\.dev\/?$/i.test(value))return ''
+ return new URL(value).origin+'/'
+}
+function credential986(source,obj){
+ if(!obj||typeof obj.token!=='string')return
+ const token=obj.token
+ if(source==='TMDB'&&/^[A-Za-z0-9._~-]{8,2048}$/.test(token))return {token}
+ if(source!=='IGDB')return
+ if(obj.worker){
+  const worker=workerURL986(obj.worker)
+  if(worker&&/^[A-Za-z0-9_-]{32,128}$/.test(token))return {worker,token}
+ }else if(typeof obj.clientId==='string'&&/^[A-Za-z0-9._~-]{1,512}$/.test(obj.clientId)&&/^[A-Za-z0-9._~-]{8,512}$/.test(token))return {clientId:obj.clientId,token}
+}
+function readAccess986(app,source){
+ const key=sourceSecrets986[source]
+ if(!key)throw Error('Fonte inválida.')
+ const store=secretStore986(app)
+ try{
+  const raw=store?store.getSecret(key):volatile986.get(app)?.[source]
+  if(!raw)return
+  const value=JSON.parse(raw)
+  if(value.v!==1||value.source!==source)throw Error()
+  const auth=credential986(source,value)
+  if(!auth)throw Error()
+  return auth
+ }catch{throw Error('Confira o segredo '+key+' no Obsidian.')}
+}
+function sameAccess986(app,source,expected){
+ try{return JSON.stringify(readAccess986(app,source))===JSON.stringify(expected)}catch{return false}
+}
+async function writeAccess986(app,source,auth,expected){
+ const next=auth&&credential986(source,auth),key=sourceSecrets986[source]
+ if(!key||auth&&!next||saving986.has(app)||!sameAccess986(app,source,expected))throw Error('O acesso mudou. Abra a configuração novamente.')
+ const value=next?JSON.stringify({v:1,source,...next}):''
+ const store=secretStore986(app)
+ if(!store){
+  const temp=volatile986.get(app)||{}
+  if(next)temp[source]=value
+  else delete temp[source]
+  volatile986.set(app,temp)
+  return
+ }
+ saving986.add(app)
+ let before
+ try{
+  before=store.getSecret(key)||''
+  await store.setSecret(key,value)
+  if((store.getSecret(key)||'')!==value)throw Error()
+ }catch{
+  try{if(before!==undefined&&(store.getSecret(key)||'')===value)await store.setSecret(key,before)}catch{}
+  throw Error('O Obsidian não confirmou a gravação. Confira o cofre de chaves.')
+ }finally{saving986.delete(app)}
+}
+function sourceError986(label){return Object.assign(Error(label),{source986:true})}
+async function accessCall986(source,auth,body,active,send=requestUrl){
+ const access=credential986(source,auth)
+ if(!access||!active())throw sourceError986('Confira o acesso.')
+ const {token,worker,clientId}=access
+ const opts=worker?{url:worker,method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body?{title:body}:{check:true})}
+ :source==='TMDB'?{url:'https://api.themoviedb.org/3/authentication',method:'GET',headers:{Authorization:'Bearer '+token}}
+ :{url:'https://id.twitch.tv/oauth2/validate',method:'GET',headers:{Authorization:'OAuth '+token}}
+ let timer,res,data
+ try{
+  res=await Promise.race([send({...opts,throw:false}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error()),15000)})])
+  if(!active())throw Error()
+  if(res.status===401||res.status===403)throw sourceError986(source==='IGDB'&&!worker?'Token da Twitch inválido ou expirado. Atualize em Sistema → APIs.':'Acesso recusado. Confira a chave.')
+  if(res.status===429)throw sourceError986('Limite temporário. Tente mais tarde.')
+  if(res.status!==200)throw Error()
+  data=json552(res)
+ }catch(e){
+  if(e?.source986)throw e
+  throw sourceError986('Fonte indisponível. Tente novamente.')
+ }finally{clearTimeout(timer)}
+ if(worker){
+  if(body&&Array.isArray(data))return data
+  if(!body&&data?.ok===true)return
+ }else if(source==='TMDB'){
+  if(data?.success===true)return
+ }else if(data?.client_id===clientId&&!data.user_id&&!data.login&&Number.isFinite(data.expires_in)&&data.expires_in>0)return
+ throw sourceError986('Confira as credenciais de '+source+'.')
+}
+// ACESSO986_END
+
+function credits986(app,body,source){
+ let url='',closed=false,job
+ const area=body.createDiv({cls:'credit983'})
+ const link=area.createEl('a',{text:source==='IGDB'?'IGDB · Acesso e termos':'Créditos · TMDB'})
+ link.href=source==='IGDB'?'https://api-docs.igdb.com/':'https://developer.themoviedb.org/docs/faq'
+ link.target='_blank';link.rel='noopener noreferrer'
+ if(source!=='TMDB')return {ready:async()=>true,close(){}}
+ const logo=area.createEl('img')
+ logo.alt='TMDB';logo.hidden=true
+ area.createEl('small',{text:'This product uses the TMDB API but is not endorsed or certified by TMDB.'})
+ const ready=async()=>{
+  if(closed)return false
+  if(job)return job
+  if(url)return true
+  if(!job)job=logoTMDB986(app).then(async blob=>{
+   if(closed)return false
+   url=URL.createObjectURL(blob)
+   logo.src=url
+   try{await logo.decode()}catch{URL.revokeObjectURL(url);url='';return false}
+   if(!closed)logo.hidden=false
+   return !closed
+  }).catch(()=>false).finally(()=>{job=null})
+  return job
+ }
+ ready()
+ return {ready,close(){closed=true;if(url)URL.revokeObjectURL(url);url='';logo.removeAttribute('src')}}
+}
+function setup986(app,source,done=()=>{}){
+ const modal=new Modal(app),body=modal.contentEl,game=source==='IGDB'
+ modal.titleEl.setText(source)
+ body.addClass('setup986')
+ let previous
+ try{previous=readAccess986(app,source)}catch(e){new Notice(e.message);return}
+ const entry=body.createDiv({cls:'access983'})
+ const field=(name,text,type='password')=>{
+  const label=entry.createEl('label')
+  const title=label.createEl('span',{text})
+  const input=label.createEl('input')
+  input.name=name;input.type=type;input.autocomplete='off';input.spellcheck=false
+  input.setAttribute('autocapitalize','none')
+  input.setAttribute('autocorrect','off')
+  return {title,input}
+ }
+ let method
+ if(game){
+  method=entry.createEl('select')
+  method.setAttribute('aria-label','Tipo de conexão')
+  method.createEl('option',{value:'direct',text:'Token da Twitch'})
+  method.createEl('option',{value:'worker',text:'Renovação automática · Worker pessoal'})
+  method.value=previous?.worker?'worker':'direct'
+ }
+ const client=game?field('client983','Client ID da Twitch'):null
+ const secret=field('token983',game?'Token de aplicativo da Twitch':'Token de leitura da API do TMDB')
+ const worker=()=>method?.value==='worker'
+ const generate=game?button(entry,'Gerar e copiar chave',async()=>{
+  if(!worker()||closed||busy)return
+  if(secret.input.value&&!await ask(app,'Gerar outra chave?','A chave deste formulário será substituída.'))return
+  if(!worker()||closed||busy)return
+  try{
+   const bytes=globalThis.crypto.getRandomValues(new Uint8Array(32))
+   const key=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('')
+   await navigator.clipboard.writeText(key)
+   if(!closed&&worker()&&!busy){
+    secret.input.value=key
+    msg.setText('Chave copiada · cole em CHAVE_PAINEL no Worker.')
+   }
+  }catch{msg.setText('Use uma chave de 32 a 128 letras e números.')}
+ }):null
+ const paint=()=>{
+  if(!game)return
+  generate.hidden=!worker()
+  client.title.setText(worker()?'Endereço do Worker pessoal':'Client ID da Twitch')
+  secret.title.setText(worker()?'Chave do painel':'Token de aplicativo da Twitch')
+  client.input.value='';secret.input.value=''
+  client.input.placeholder=previous&&!!previous.worker===worker()?'Manter atual':''
+ }
+ if(method){method.onchange=()=>{paint();msg.setText('')};paint()}
+ const persistent=!!secretStore986(app)
+ const controls=body.createDiv({cls:'controls983'})
+ const msg=body.createEl('small')
+ msg.setAttribute('role','status')
+ if(!persistent)msg.setText('Atualize o Obsidian para salvar o acesso.')
+ const guide=body.createEl('a',{text:'Como configurar'})
+ guide.href='https://github.com/leonebeavi/phantasmagoria-updates/blob/main/docs/fontes/CONFIGURAR.md'
+ guide.target='_blank';guide.rel='noopener noreferrer'
+ const credit=credits986(app,body,source)
+ let closed=false,busy=false,remove
+ const toggle=value=>{
+  busy=value
+  for(const el of [secret.input,client?.input,method,save,remove,generate])if(el)el.disabled=value
+ }
+ const save=button(controls,persistent?'Salvar acesso':'Usar nesta sessão',async()=>{
+  if(closed||busy)return
+  const token=secret.input.value.trim().replace(/^Bearer\s+/i,'')
+  const id=client?.input.value.trim()||(worker()?previous?.worker:previous?.clientId)
+  const auth=credential986(source,worker()?{worker:id,token}:{clientId:id,token})
+  if(!auth||!!auth.worker!==worker()){msg.setText('Confira os dados de acesso.');return}
+  toggle(true);msg.setText('Verificando…')
+  try{
+   await accessCall986(source,auth,null,()=>!closed)
+   if(closed)return
+   await writeAccess986(app,source,auth,previous)
+   if(!closed){modal.close();done(true)}
+  }catch(e){if(!closed)msg.setText(e.source986?e.message:'Não foi possível salvar o acesso no Obsidian.')}
+  finally{if(!closed)toggle(false)}
+ },true)
+ save.addClass('save986')
+ if(previous){
+  remove=button(controls,'Remover acesso',async()=>{
+   if(closed||busy)return
+   toggle(true)
+   try{
+    if(!await ask(app,'Remover acesso ao '+source+'?','Somente neste aparelho.')||closed)return
+    await writeAccess986(app,source,null,previous)
+    modal.close();done(false)
+   }catch{if(!closed)msg.setText('Não foi possível remover o acesso.')}
+   finally{if(!closed)toggle(false)}
+  })
+  remove.addClass('reset983')
+ }
+ modal.onClose=()=>{
+  closed=true;credit.close();secret.input.value=''
+  if(client)client.input.value=''
+  previous=undefined
+ }
+ modal.open()
+ return modal
+}
+function apiSettings986(app){
+ const modal=new Modal(app),body=modal.contentEl
+ modal.titleEl.setText('APIs')
+ body.addClass('providers986')
+ function paint(){
+  body.empty()
+  for(const source of ['TMDB','IGDB']){
+   const row=body.createDiv()
+   let auth,error=false
+   try{auth=readAccess986(app,source)}catch{error=true}
+   const name=row.createDiv()
+   name.createEl('strong',{text:source})
+   const status=error?'Confira o cofre':!auth?'Sem acesso':!secretStore986(app)?'Nesta sessão':auth.worker?'Automático':'Salvo'
+   name.createEl('small',{text:status})
+   button(row,auth?'Alterar':'Configurar',()=>setup986(app,source,paint))
+  }
+ }
+ paint()
+ modal.open()
 }
 function sources983(app,h,info,q,finish){
  const game=info.format==='Jogo',source=game?'IGDB':'TMDB'
  if(!game&&!['Filme','Série','Minissérie'].includes(info.format))return ()=>{}
- let dialog
+ let dialog,disposed=false
  const trigger=button(q.parentElement||h,source,open984)
  trigger.addClass('source984')
  trigger.setAttribute('aria-haspopup','dialog')
  trigger.setAttribute('aria-label','Consultar '+source)
  function open984(){
- if(dialog)return
+ if(disposed||dialog?.contentEl?.isConnected)return
+ let auth
+ try{auth=readAccess986(app,source)}catch(e){new Notice(e.message);return}
+ if(!auth){
+  dialog=setup986(app,source,saved=>{dialog=null;if(saved)open984()})
+  return
+ }
  const modal=dialog=new Modal(app)
  modal.titleEl.setText(source)
  const body=modal.contentEl
@@ -1498,112 +1810,47 @@ function sources983(app,h,info,q,finish){
  term.placeholder='Título'
  term.setAttribute('aria-label','Título para '+source)
  term.value=q.value
- const entry=body.createDiv({cls:'access983'})
- const field=(name,label,type='password')=>{
-  const el=entry.createEl('label',{text:label})
-  const input=el.createEl('input')
-  input.name=name;input.type=type;input.autocomplete='off';input.spellcheck=false
-  input.setAttribute('autocapitalize','none')
-  input.setAttribute('autocorrect','off')
-  return input
- }
- const client=game?field('client983','Client ID da Twitch'):null
- const secret=field('token983',game?'Token de aplicativo da Twitch · sem o Client Secret':'Token de leitura da API do TMDB')
- secret.maxLength=game?512:2048
- const credit=body.createDiv({cls:'credit983'})
- const link=credit.createEl('a',{text:game?'IGDB · Acesso e termos':'TMDB · Marca e acesso'})
- link.href=game?'https://api-docs.igdb.com/':'https://developer.themoviedb.org/docs/faq'
- link.target='_blank';link.rel='noopener noreferrer'
- let file,logo,url=''
- if(!game){
-  credit.createEl('small',{text:'This product uses the TMDB API but is not endorsed or certified by TMDB.'})
-  file=field('logo983','Logotipo oficial do TMDB · PNG','file')
-  file.accept='image/png'
-  logo=credit.createEl('img');logo.alt='TMDB';logo.hidden=true
- }
- const option=entry.createEl('label',{cls:'keep983'})
- const keep=option.createEl('input');keep.type='checkbox'
- option.createEl('span',{text:'Lembrar por 30 min neste aparelho'})
- const valid=body.createEl('small')
  const controls=body.createDiv({cls:'controls983'}),msg=body.createEl('small'),results=body.createDiv({cls:'results983'})
  msg.setAttribute('role','status')
- let seq=0,closed=false,session=session983(app,source),localLogo
- const show=()=>{
-  entry.hidden=!!session
-  valid.setText(session?'Acesso temporário até '+new Date(session.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.':'')
- }
+ const credits=credits986(app,body,source)
+ let seq=0,closed=false
  const clear=()=>{seq++;results.empty();msg.setText('');go.disabled=false}
- const release=()=>{
-  if(url)URL.revokeObjectURL(url)
-  url=''
-  if(logo){logo.removeAttribute('src');logo.hidden=true}
- }
- const wipe=()=>{
-  secret.value=''
-  if(client)client.value=''
-  if(file)file.value=''
-  keep.checked=false
-  localLogo=undefined
- }
- const reset=()=>{
-  clear();release();wipe()
-  forget983(app,source)
-  session=undefined
-  show()
- }
  const go=button(controls,'Consultar',search,true)
  go.addClass('query983')
- button(controls,'Limpar acesso',reset).addClass('reset983')
- const watch=[term,secret,...(client?[client]:[])]
- for(const input of watch)input.addEventListener('input',clear)
- async function loadLogo(f){
-  clear();release()
-  localLogo=f
-  if(!f)return
-  if(f.type!=='image/png'||!f.size||f.size>1024*1024)return msg.setText('Selecione o logotipo oficial em PNG de até 1 MB.')
-  try{
-   const bytes=new Uint8Array(await f.slice(0,8).arrayBuffer())
-   if(closed||localLogo!==f)return
-   if(bytes.join(',')!=='137,80,78,71,13,10,26,10')throw Error()
-   url=URL.createObjectURL(f);logo.src=url
-   await logo.decode()
-   if(!closed&&url&&localLogo===f)logo.hidden=false
-  }catch{if(!closed&&localLogo===f){release();msg.setText('Não foi possível exibir o logotipo. Confira o PNG.')}}
- }
- show()
- if(file){
-  file.onchange=()=>loadLogo(file.files?.[0])
-  if(session?.logo)loadLogo(session.logo)
- }
+ term.addEventListener('input',clear)
  async function search(){
   if(closed||go.disabled)return
   clear()
-  if(session&&session!==session983(app,source)){
-   session=undefined;release();wipe();show()
-   return msg.setText('O acesso expirou. Informe os dados de novo.')
-  }
-  const title=clean983(term.value),token=session?.auth.token||secret.value.trim(),clientId=session?.auth.clientId||client?.value.trim()
+  const title=clean983(term.value)
   if(!title)return msg.setText('Informe o título.')
-  if(!token||!/^[a-zA-Z0-9._~-]{8,2048}$/.test(token)||game&&(!clientId||!/^[a-zA-Z0-9._~-]{1,512}$/.test(clientId)||token.length>512))return msg.setText('Confira o acesso. Cole apenas o token, sem o prefixo Bearer.')
-  if(!game&&(!url||logo.hidden))return msg.setText('Selecione o logotipo oficial em PNG.')
+  if(!sameAccess986(app,source,auth))return msg.setText('O acesso mudou. Reabra a consulta.')
   const fields=info.fields,existing=fields.title?.value.trim(),id=seq
   const query={title,format:info.format,release:fields.release?.value.trim(),creator:fields.author?.value.trim(),platform:info.platform983,steamAppId:info.steam983,original:info.original983}
-  const active=()=>!closed&&seq===id&&title===clean983(term.value)
+  const active=()=>!closed&&seq===id&&title===clean983(term.value)&&sameAccess986(app,source,auth)
   go.disabled=true;msg.setText('Consultando '+source+'…')
   try{
-   const request=async opts=>{
-    const gate=gates983.get(new URL(opts.url).hostname)
-    const delay=(gate?.after||0)-Date.now()
-    if(delay>0&&delay<=400)await new Promise(ok=>setTimeout(ok,delay+1))
-    if(session&&session!==session983(app,source))throw Error('Acesso encerrado.')
-    return privateRequest983(opts,active)
-   }
-   const rows=await (game?igdb983:tmdb983)(query,{clientId,token},request)
+   if(!await credits.ready())throw sourceError986('Créditos do TMDB indisponíveis. Tente novamente.')
    if(!active())return
-   if(!session&&keep.checked&&rows.length){
-    session=remember983(app,source,{clientId,token},localLogo?.slice(0,localLogo.size,'image/png'))
-    wipe();show()
+   let serviceError
+   const request=async opts=>{
+    try{
+     if(!active())throw Error()
+     if(game&&auth.worker){
+      if(!opts.workerTitle||opts.workerTitle!==title)throw Error()
+      return await accessCall986(source,auth,opts.workerTitle,active)
+     }
+     if(game)await accessCall986(source,auth,null,active)
+     const gate=gates983.get(new URL(opts.url).hostname)
+     const delay=(gate?.after||0)-Date.now()
+     if(delay>0&&delay<=400)await new Promise(ok=>setTimeout(ok,delay+1))
+     return await privateRequest983(opts,active)
+    }catch(e){if(e.source986)serviceError=e;throw e}
    }
+   let rows
+   try{rows=await (game?igdb983:tmdb983)(query,auth,request)}
+   catch(e){throw serviceError||e}
+   if(!active())return
+
    let count=0
    for(const row of rows){
     if(existing&&!row.names.some(n=>title983(n)===title983(existing)))continue
@@ -1620,20 +1867,26 @@ function sources983(app,h,info,q,finish){
     count++
    }
    msg.setText(count?'':'Sem novos campos confirmados.')
-  }catch{if(active())msg.setText('Consulta indisponível. Confira o acesso ou aguarde e tente de novo.')}
-  finally{if(active())go.disabled=false}
+  }catch(e){
+   if(active())msg.setText(e.source986?e.message:'Consulta indisponível. Confira o acesso em Sistema → APIs.')
+  }finally{
+   if(!closed&&seq===id){
+    go.disabled=false
+    if(!sameAccess986(app,source,auth))msg.setText('O acesso mudou. Reabra a consulta.')
+   }
+  }
  }
  term.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();search()}
  })
  modal.onClose=()=>{
-  closed=true;clear();release();wipe();session=undefined
-  for(const input of watch)input.removeEventListener('input',clear)
+  closed=true;clear();credits.close();auth=undefined
+  term.removeEventListener('input',clear)
   dialog=null
  }
  modal.open()
  }
- return ()=>{dialog?.close();trigger.remove()}
+ return ()=>{disposed=true;dialog?.close();trigger.remove()}
 }
 // FONTES983_END
 

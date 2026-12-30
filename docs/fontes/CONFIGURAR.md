@@ -1,14 +1,23 @@
 # Configurar o TMDB e o IGDB
 
-**Phantasmagoria 9.8.5 · Uso pessoal no Windows** · [Fontes e custos](README.md) · [Voltar ao guia do projeto](../../README.md)
+**Phantasmagoria 9.8.6 · Uso pessoal** · [Fontes e custos](README.md) · [Voltar ao guia do projeto](../../README.md)
 
 Os dois serviços oferecem acesso gratuito para uso pessoal não comercial, sujeito às condições de cada um. Você pode configurar e usar só um deles. Não é preciso contratar um plano do Apify para pesquisar metadados.
+
+| Quero usar | Configuração inicial | Depois |
+| --- | --- | --- |
+| TMDB | Token de leitura | A marca é obtida automaticamente. O acesso fica salvo enquanto o token for válido. |
+| IGDB com renovação automática | Serviço pessoal na Cloudflare | O serviço pede novos tokens à Twitch quando necessário. |
+| IGDB direto | Client ID e token da Twitch | Quando o token vencer, gere outro. |
 
 ## Antes de começar
 
 1. No Obsidian, abra **Sistema → Verificar Atualizações** e confirme a versão instalada.
 2. Faça o cadastro pelo computador. Use contas suas e guarde os dados de acesso em um gerenciador de senhas. Não envie tokens, segredos, senhas ou capturas deles por mensagem. Não os escreva nas notas do Obsidian.
 3. Para testar uma consulta sem mexer no acervo, inicie uma ficha nova, escolha o formato e preencha só o título. Feche sem salvar ao concluir a conferência.
+4. Abra **Sistema → APIs**. Se aparecer **Usar nesta sessão** ao configurar a fonte, atualize o Obsidian para uma versão com [cofre de segredos](https://docs.obsidian.md/plugins/guides/secret-storage). Escolha **Salvar acesso** para manter os dados depois de fechar o Obsidian.
+
+O cofre é local para cada vault e aparelho. Outros plugins desse vault também podem ler os segredos. Use somente plugins de confiança. Os dois perfis do Phantasmagoria no mesmo vault e aparelho compartilham a configuração. Para usar também no iPad, salve o acesso uma vez por lá.
 
 ## 1. TMDB para filmes e séries
 
@@ -18,17 +27,21 @@ Os dois serviços oferecem acesso gratuito para uso pessoal não comercial, suje
 2. Abra [Configurações → API](https://www.themoviedb.org/settings/api). Solicite o acesso de desenvolvedor para uso pessoal. Leia os termos antes de aceitar. Se a tela oferecer a escolha, selecione **Developer**.
 3. Use **Phantasmagoria** como nome. Se pedirem a finalidade, você pode usar o texto abaixo. Se solicitarem um endereço do projeto, use a URL real do repositório caso seja adequada ao formulário. Não invente um site público nem torne um repositório privado público só para o cadastro.
 4. Quando o acesso estiver disponível, localize **API Read Access Token**. É o token longo de leitura. A chave curta de API não preenche esse campo do painel.
-5. Na [página oficial de atribuição](https://www.themoviedb.org/about/logos-attribution), obtenha uma marca aprovada do TMDB. O painel aceita **PNG de até 1 MB**. O arquivo fica no dispositivo. Se o site oferecer apenas outro formato, não basta renomear a extensão. Mantenha o desenho e as proporções oficiais.
 
 > Phantasmagoria is a personal, non-commercial media diary for Obsidian. It uses TMDB to look up films, TV series, credits and Brazilian theatrical release dates for manual review in a private library.
+
+### Salvar no Phantasmagoria
+
+1. Abra **Sistema → APIs** e toque em **Configurar** na linha **TMDB**.
+2. Cole o **API Read Access Token** sem a palavra `Bearer` e toque em **Salvar acesso**.
+3. Confira se aparece **Salvo**. O plugin busca a [marca oficial](https://www.themoviedb.org/about/logos-attribution) e a mantém no aparelho. Se ela estiver indisponível, verifique a conexão e reabra a consulta. Nenhum arquivo precisa ser escolhido.
 
 ### Primeiro teste
 
 1. No Phantasmagoria, abra uma ficha do tipo **Filme**. Um exemplo de busca é **Parasita**.
 2. Toque em **Completar Dados → TMDB** ao lado da lupa. Confira o título.
-3. Cole o **API Read Access Token** sem a palavra `Bearer`. Selecione o PNG oficial no seletor de arquivo e aguarde a marca aparecer nos créditos.
-4. Toque em **Consultar**. Se houver candidatos, confira título original, ano e país. Escolha a obra para abrir a prévia. Marque somente o que deseja preencher.
-5. Um resultado sem lançamento pode ser legítimo. A busca de cinema exige uma data brasileira de exibição em sala. Um filme estrangeiro não recebe a data de estreia de outro país nesse campo.
+3. Toque em **Consultar**. Se houver candidatos, confira título original, ano e país. Escolha a obra para abrir a prévia. Marque somente o que deseja preencher.
+4. Um resultado sem lançamento pode ser legítimo. A busca de cinema exige uma data brasileira de exibição em sala. Um filme estrangeiro não recebe a data de estreia de outro país nesse campo.
 
 [Cadastro](https://developer.themoviedb.org/docs/getting-started) · [Autenticação](https://developer.themoviedb.org/docs/authentication-application) · [Termos de uso e créditos](https://developer.themoviedb.org/docs/faq)
 
@@ -47,6 +60,40 @@ Os dois serviços oferecem acesso gratuito para uso pessoal não comercial, suje
 | OAuth Redirect URLs | `http://localhost:3000` e depois **Add**. O IGDB não usa esse redirecionamento no fluxo deste guia. |
 | Category | A categoria que melhor descreve o diário pessoal. Se disponível e nenhuma outra servir, use **Other**. |
 | Client Type | **Confidential** |
+
+Escolha **uma** das opções a seguir. Em ambas, mantenha o **Client Secret** fora do Phantasmagoria.
+
+### Opção A · Renovação automática
+
+O Worker é um pequeno serviço na sua conta da Cloudflare. Ele recebe o título do jogo e pede ao IGDB os dados da obra. A chave que você gera no Phantasmagoria permite usar esse serviço. O segredo da Twitch fica nos segredos da Cloudflare e o token de aplicativo fica no armazenamento KV. A atualização do painel não cria essa conta nem instala o serviço.
+
+#### Preparar a Cloudflare uma vez
+
+1. Entre no [painel da Cloudflare](https://dash.cloudflare.com/). Mantenha o plano **Workers Free**. Confira os limites de [Workers](https://developers.cloudflare.com/workers/platform/pricing/) e [KV](https://developers.cloudflare.com/kv/platform/pricing/). Não é preciso ativar cobrança para este procedimento.
+2. Em **Workers & Pages → Create application**, crie um Worker com **Hello World**. Dê um nome disponível, publique em **Deploy** e copie o endereço HTTPS terminado em `.workers.dev`. Se for solicitado, escolha seu subdomínio.
+3. Abra [worker.mjs](../../tools/igdb/worker.mjs) e copie todo o código pelo botão de copiar o arquivo bruto. Em **Edit code**, substitua o exemplo pelo código copiado. Clique em **Deploy**. Mantenha todos os segredos fora do código.
+4. Em **Storage & Databases → Workers KV**, crie um espaço chamado `phantasmagoria-igdb`. Volte ao Worker e abra **Bindings → Add binding → KV namespace**. No campo do nome da variável, digite exatamente `IGDB_CACHE`. Selecione o espaço recém-criado e salve. Veja o [guia do KV](https://developers.cloudflare.com/kv/get-started/).
+
+#### Conectar ao painel
+
+1. Em **Sistema → APIs → IGDB → Configurar**, selecione **Renovação automática · Worker pessoal**. Cole o endereço principal do Worker, sem caminho extra. Se houver acesso salvo, use **Alterar**.
+2. Toque uma vez em **Gerar e copiar chave**. Guarde essa chave no seu gerenciador de senhas e mantenha a janela aberta. Ela já preencheu **Chave do painel**.
+3. Na Cloudflare, entre no Worker e abra **Settings → Variables and Secrets**. Adicione os três itens da tabela abaixo como [Secret](https://developers.cloudflare.com/workers/configuration/secrets/). Confira os nomes e publique as alterações.
+
+| Nome exato | O que colar |
+| --- | --- |
+| `CHAVE_PAINEL` | Chave copiada do Phantasmagoria |
+| `CLIENT_ID` | Client ID do aplicativo registrado na Twitch |
+| `CLIENT_SECRET` | Client Secret do mesmo aplicativo |
+
+4. Em **Settings → Triggers** ou **Trigger Events**, adicione um [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) com a expressão `0 * * * *`. Salve. Ele [valida o acesso na Twitch](https://dev.twitch.tv/docs/authentication/validate-tokens/) a cada hora. A validação não pesquisa jogos nem consulta o vault.
+5. Volte ao Obsidian e toque em **Salvar acesso**. Confira o estado **Automático**. Se o serviço tiver acabado de ser publicado, aguarde a propagação das alterações antes de tentar de novo. No iPad, use o mesmo endereço e cole a mesma chave. Não gere outra.
+
+**Teste** · Abra uma ficha **Jogo** e selecione **Completar Dados → IGDB**. Pesquise **Hollow Knight** e confira o resultado antes de preencher. Pode fechar a ficha sem gravar. A cada consulta o serviço verifica o token e solicita outro se necessário. Se você revogar as credenciais do aplicativo ou desativar o serviço, será preciso corrigir a configuração.
+
+### Opção B · Token direto pelo Windows
+
+Em **Sistema → APIs → IGDB → Configurar**, escolha **Token da Twitch**. Se houver acesso salvo, use **Alterar**.
 
 ### Gerar o token de aplicativo no computador
 
@@ -77,17 +124,15 @@ O **Client Secret** é usado somente para pedir um token à Twitch. O painel rec
 }
 ```
 
-### Primeiro teste
+### Salvar e testar
 
-1. Abra uma ficha **Jogo** e selecione **Completar Dados → IGDB**. Use um jogo principal, por exemplo **Hollow Knight**.
-2. Cole primeiro o token gerado, sem `Bearer`. Depois preencha o **Client ID** do mesmo aplicativo. Limpe os itens sensíveis do histórico da área de transferência se estiver ativo.
+1. Cole o token gerado, sem `Bearer`. Preencha o **Client ID** do mesmo aplicativo e toque em **Salvar acesso**. Confira o estado **Salvo**. Limpe o histórico da área de transferência se estiver ativo.
+2. Abra uma ficha **Jogo** e selecione **Completar Dados → IGDB**. Busque **Hollow Knight**.
 3. Toque em **Consultar**. Confira desenvolvedora, plataforma e lançamento. A consulta pode recusar uma edição derivada ou não encontrar campos vazios. A data pode ter somente o ano quando for a única precisão segura.
 4. Quando o token da Twitch expirar ou for revogado, repita a geração do token com o mesmo aplicativo. Não é preciso registrar outro aplicativo.
 
 [IGDB](https://api-docs.igdb.com/) · [Registro na Twitch](https://dev.twitch.tv/docs/authentication/register-app/) · [Token de aplicativo](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#client-credentials-grant-flow) · [PowerShell](https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/invoke-restmethod?view=powershell-5.1)
 
-## Próximas consultas
+## Trocar ou remover o acesso
 
-**Lembrar por 30 min neste aparelho** permite reaproveitar o acesso por um período curto após uma busca com resultados. O prazo é do painel. Cada serviço controla a validade do próprio token. Se não marcar a opção, o acesso é descartado ao fechar aquela janela. **Limpar acesso** encerra o reuso local antes do prazo. O plugin não sincroniza as credenciais pelo GitHub. No iPad é preciso fornecer o acesso no próprio aparelho.
-
-As buscas são manuais. Para relatar um problema, informe apenas a etapa, o nome da fonte e o texto do aviso, sem os valores de acesso.
+Em **Sistema → APIs**, toque em **Alterar** ao lado da fonte desejada. Salve os novos dados ou escolha **Remover acesso** e confirme. Isso desconecta a fonte neste aparelho. Para invalidar uma credencial exposta, revogue-a no serviço de origem. Para encerrar também o serviço automático, desative o agendamento e remova o Worker e o espaço KV dedicado na Cloudflare.

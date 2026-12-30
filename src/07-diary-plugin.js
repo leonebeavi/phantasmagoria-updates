@@ -3733,6 +3733,7 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
 
  button(opts,'Verificar Links',()=>checkLinks831(this));;button(opts,'Diagnóstico',()=>openDiagnostics800());
  button(opts,'Exportar Acervo',()=>exportCatalog352(this));
+ button(opts,'APIs',()=>apiSettings986(this.app))
  const install=this.app.vault.getMarkdownFiles().filter(f=>/^Phantasmagoria-[0-9.]+-Instalador\.md$/.test(f.path)).sort((a,b)=>b.path.localeCompare(a.path,'en',{numeric:true}))[0];
  if(install)button(opts,'Instalador',()=>this.openNative(install));
  const tools140=bar();tools140.addClass('ph-options')

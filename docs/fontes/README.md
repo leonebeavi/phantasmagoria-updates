@@ -1,6 +1,6 @@
 # Fontes de pesquisa do Phantasmagoria
 
-**Onda 3 · 9.8.5 · 30/12/2026** · [Roadmap](../ROADMAP.md) · [Impressos](impressos.md) · [Outras mídias e autoria](complementares.md)
+**Onda 3 · 9.8.6 · 30/12/2026** · [Roadmap](../ROADMAP.md) · [Impressos](impressos.md) · [Outras mídias e autoria](complementares.md)
 
 **Recomendação atual · manter o custo adicional em R$ 0.** Antes de comprar dados, precisamos saber quantas lacunas uma fonte resolve na edição certa, sem trocar a versão, a pessoa ou a data de lançamento. Nenhuma assinatura foi contratada. A versão 9.8.3 não envia consultas de metadados ao Apify.
 
@@ -20,17 +20,17 @@ Os dados de uma obra e a oferta de uma loja têm finalidades diferentes. Este co
 
 Siga o [passo a passo para configurar o TMDB e o IGDB](CONFIGURAR.md) no computador.
 
-1. Abra a ficha e toque em **Completar Dados**. As buscas habituais continuam disponíveis se você ignorar o botão adicional.
-2. Toque em **TMDB** em Filme, Série ou Minissérie, ou **IGDB** em Jogo. O botão ao lado da lupa abre a janela da fonte. Revise o título no campo de busca. Ele é o texto enviado ao serviço escolhido.
-3. Informe o acesso somente na janela do plugin. Não cole credenciais em notas, conversas, arquivos do repositório ou pedidos de suporte. Para revisar várias fichas, marque **Lembrar por 30 min neste aparelho**. O prazo começa quando uma consulta encontra candidatos. O padrão descarta o acesso ao fechar a janela.
+1. Em **Sistema → APIs**, use **Configurar** para salvar o acesso de cada fonte no cofre de segredos do Obsidian. Faça isso uma vez por aparelho e vault. Use apenas plugins de confiança, pois eles também podem ler esse cofre.
+2. Na ficha, abra **Completar Dados** e toque em **TMDB** em Filme, Série ou Minissérie, ou **IGDB** em Jogo. A busca habitual continua disponível ao lado desses botões.
+3. Confira o título que será enviado. No IGDB automático, ele também passa pelo serviço pessoal criado por você.
 4. Toque em **Consultar**, confira a obra e marque os campos desejados. Eles aparecem desmarcados. A seleção só preenche campos vazios no formulário. Confira e salve a ficha como de costume.
-5. Use **Limpar acesso** para encerrar antes do prazo. O reuso é por fonte e por vault, em memória. Ao descarregar o plugin, a sessão temporária é encerrada.
+5. Em **Sistema → APIs → Alterar**, você pode substituir ou remover o acesso de uma fonte. A remoção é local. Para revogar a credencial na origem, use o serviço correspondente.
 
 Se o serviço ficar indisponível, o acesso vencer ou faltar evidência, a busca pode ficar sem resultado. Nenhum plano pago é acionado como alternativa. As novas fontes não participam das filas automáticas.
 
 ### Filmes e séries
 
-Use o [token de leitura do TMDB](https://developer.themoviedb.org/docs/authentication-application) sem o prefixo Bearer. A [página oficial de atribuição](https://developer.themoviedb.org/docs/faq) orienta como obter a marca aprovada. Selecione no aparelho o PNG oficial, sem alterações, de até 1 MB. O arquivo é exibido nos créditos locais. O plugin não o envia nem o inclui no Sync. Sem a marca, a consulta opcional fica indisponível.
+Use o [token de leitura do TMDB](https://developer.themoviedb.org/docs/authentication-application) sem o prefixo Bearer. O painel busca a marca aprovada, mantém uma cópia local e a exibe nos [créditos obrigatórios](https://developer.themoviedb.org/docs/faq). Se a primeira obtenção falhar, tente de novo com conexão à internet. O painel só consulta com a marca disponível.
 
 O painel consulta [filmes](https://developer.themoviedb.org/reference/search-movie) ou [séries](https://developer.themoviedb.org/reference/search-tv) em português do Brasil. Confere título, formato, ID, título original, idioma original e país de origem. Exibe o idioma como contexto. Não presume que ele seja o idioma da cópia. Para filmes, usa direção e a primeira [estreia em cinema no Brasil](https://developer.themoviedb.org/reference/movie-release-dates) entre lançamentos limitados e gerais. Festivais, locação, streaming e datas de outros países não preenchem essa data. Para séries, considera criação e só oferece a data de estreia para origem exclusivamente brasileira. Consultas de temporada e episódio ficam fora dessa busca.
 
@@ -38,7 +38,7 @@ Uma consulta envolve a busca e, no máximo, três verificações individuais de 
 
 ### Jogos
 
-A [documentação do IGDB](https://api-docs.igdb.com/) explica como registrar uma aplicação na Twitch. O painel recebe **Client ID** e **token de aplicativo** válidos. A geração do token acontece fora do vault, conforme o [fluxo oficial da Twitch](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#client-credentials-grant-flow). O segredo da aplicação nunca deve ser fornecido ao painel. Sem esses dados, basta continuar usando a busca comum.
+A [documentação do IGDB](https://api-docs.igdb.com/) explica como registrar uma aplicação na Twitch. O modo direto usa o **Client ID** e um **token de aplicativo** até a expiração ou revogação. O modo automático delega a [emissão de novos tokens](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#client-credentials-grant-flow) a um Worker que você administra. O segredo da Twitch fica fora do Obsidian. O Worker e o armazenamento KV têm cotas gratuitas próprias. Consulte os limites no [guia de configuração](CONFIGURAR.md).
 
 Uma consulta manual ao IGDB usa um pedido com até vinte candidatos. O limite oficial é de quatro pedidos por segundo. O plugin processa uma solicitação por vez. Exige o jogo principal e compara nome, plataforma, data, autoria e identificação da Steam quando disponíveis. Desconsidera expansões e versões derivadas na dúvida. Mantém somente a precisão de data comprovada e separa desenvolvimento de suporte e adaptação. Essa consulta não grava um novo identificador de loja.
 

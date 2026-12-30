@@ -26,6 +26,16 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Acesso ao catálogo · 9.8.6
+
+Execute os testes na raiz com respostas simuladas. O [Worker opcional do IGDB](igdb/worker.mjs) é um módulo separado do plugin. O núcleo funciona sem instalá-lo. O [guia](../docs/fontes/CONFIGURAR.md) descreve a configuração no painel da Cloudflare.
+
+| Comando | Cobertura |
+| --- | --- |
+| `node tools/testar-986-acesso.cjs core/main.js` | Cofre, persistência, isolamento entre fontes e falhas de acesso |
+| `node tools/testar-986-logo.cjs core/main.js` | Escolha e validação da marca, bloqueios e reaproveitamento local |
+| `node tools/testar-986-worker.cjs` | Autorização, entrada limitada, validação e emissão de tokens com armazenamento simulado |
+
 ## Regressões da 9.8.4 e 9.8.5
 
 As verificações usam apenas fichas, imagens e gerenciadores simulados. Execute na raiz.
@@ -47,7 +57,7 @@ As três primeiras suítes entram no grupo `sync` sem interface. A última usa C
 | `node tools/testar-onda3-cache.cjs core/main.js` | Escopo público, separação de consultas, cópias independentes, validade HTTP, limites de memória e pausa. |
 | `node tools/testar-onda3-tmdb.cjs core/main.js` | Filmes, séries, minisséries, bloqueio de temporadas, direção, origem, estreia em cinema brasileiro, erros e limite da fonte. |
 | `node tools/testar-onda3-igdb.cjs core/main.js` | Título, jogo principal, plataforma, edição, desenvolvimento, data parcial, privacidade e divergência de identificação. |
-| `node tools/testar-onda3-interface.cjs core/main.js core/phantasmagoria.css` | Toque em 390 e 1024 px, créditos, PNG em memória, expiração, reabertura, limpeza de acesso, resposta tardia e seleção de campos. |
+| `node tools/testar-onda3-interface.cjs core/main.js core/phantasmagoria.css` | Toque em 390 e 1024 px, créditos, marca automática, persistência, reabertura, remoção de acesso, resposta tardia e seleção de campos. |
 
 A simulação testa o comportamento do plugin. Anote as medições independentes de qualidade e cobertura conforme o [guia de fontes](../docs/fontes/README.md#evidência-e-próximos-testes). Não inclua tokens, respostas brutas ou conteúdo do acervo nos testes.
 

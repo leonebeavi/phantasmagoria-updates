@@ -4,13 +4,12 @@
 
 const crypto = require('node:crypto')
 const assert = require('node:assert/strict')
-const { cycle, dailyFingerprint, verifySnapshot, verifyHeldOffers, liveSteam, resolved } = require('../curadoria-910.cjs')
+const { HELD_TTL_MS, cycle, dailyFingerprint, verifySnapshot, verifyHeldOffers, liveSteam, resolved } = require('../curadoria-910.cjs')
 const { orderSeries, currentRare, isUnreleased } = require('../fila-910.cjs')
 const { allowed915, closed, steamOnly } = require('../evidencias-910.cjs')
 const { evaluateOpportunity, collectSecondaryTriggers } = require('./opportunities.cjs')
 const { updateContinuousRarity } = require('./rarity-engine.cjs')
 const { computeStats, pruneState } = require('./history.cjs')
-const { TIER_WINDOWS } = require('./tiers.cjs')
 
 const PROFILES = ['me', 'partner']
 const DAY_MS = 86400000
@@ -110,7 +109,7 @@ function carryForward({prevDaily, prevObs, prevQueueDaily, dailyItems, dailyEntr
       const checked = Date.parse(entry.checkedAt)
       if (!Number.isFinite(checked) || checked > at || !allowed915(item, entry.url)) return false
       if (highlight && (entry.validUntil || entry.store === 'Steam' ||
-          entry.url.startsWith('https://store.steampowered.com/') || at - checked >= TIER_WINDOWS.T0)) return false
+          entry.url.startsWith('https://store.steampowered.com/') || at - checked >= HELD_TTL_MS)) return false
       // Uma observação mais nova prevalece, inclusive a de indisponibilidade.
       if (last && Date.parse(last.lastCheckedAt) >= checked) {
         if (Date.parse(last.lastCheckedAt) > checked) return false
@@ -150,6 +149,56 @@ function assertContinuity(expected, obs, links) {
   }
 }
 
+// Trava independente anti-apagão: impede sobrescrever uma seleção saudável com queda abrupta
+// de destaques ou preços que não tenha sido explicada por reconsultas reais nesta rodada.
+function assertNoCollapse({ prevDaily, prevObs, dailyOut, obs, dailyItems, newFreshResults }) {
+  const dailyByPid = new Map(dailyItems.map(i => [i.profileId, i]))
+  const recheckedPids = new Set()
+  for (const item of dailyItems) {
+    const fresh = newFreshResults.get(item.commerceKey)
+    if (fresh && (fresh.status === 'available' || fresh.status === 'unavailable')) {
+      recheckedPids.add(item.profileId)
+    }
+  }
+
+  const prevHighlightIds = new Set()
+  for (const p of PROFILES) {
+    for (const r of prevDaily?.profiles?.[p]?.rows || []) if (dailyByPid.has(p + '/' + r.id)) prevHighlightIds.add(p + '/' + r.id)
+    for (const r of prevObs?.heldOffers?.profiles?.[p] || []) if (dailyByPid.has(p + '/' + r.id)) prevHighlightIds.add(p + '/' + r.id)
+  }
+  const nextHighlightIds = new Set()
+  for (const p of PROFILES) {
+    for (const r of dailyOut?.profiles?.[p]?.rows || []) nextHighlightIds.add(p + '/' + r.id)
+    for (const r of obs?.heldOffers?.profiles?.[p] || []) nextHighlightIds.add(p + '/' + r.id)
+  }
+
+  const prevTotal = prevHighlightIds.size
+  const nextTotal = nextHighlightIds.size
+  if (prevTotal >= 10) {
+    let recheckedHighlights = 0
+    for (const pid of prevHighlightIds) if (recheckedPids.has(pid)) recheckedHighlights++
+    const unexplainedDrop = prevTotal - nextTotal - recheckedHighlights
+    if (unexplainedDrop > 0 && nextTotal < Math.ceil(prevTotal * 0.65)) {
+      throw new Error(`Guardrail anti-apagão: destaques caíram de ${prevTotal} para ${nextTotal} (apenas ${recheckedHighlights} reconsultados nesta rodada)`)
+    }
+  }
+
+  const prevCheckIds = new Set()
+  const nextCheckIds = new Set()
+  for (const p of PROFILES) {
+    for (const id of Object.keys(prevObs?.defaultChecks?.[p] || {})) if (dailyByPid.has(p + '/' + id)) prevCheckIds.add(p + '/' + id)
+    for (const id of Object.keys(obs?.defaultChecks?.[p] || {})) nextCheckIds.add(p + '/' + id)
+  }
+  if (prevCheckIds.size >= 20) {
+    let recheckedChecks = 0
+    for (const pid of prevCheckIds) if (recheckedPids.has(pid)) recheckedChecks++
+    const unexplainedPriceDrop = prevCheckIds.size - nextCheckIds.size - recheckedChecks
+    if (unexplainedPriceDrop > 0 && nextCheckIds.size < Math.ceil(prevCheckIds.size * 0.75)) {
+      throw new Error(`Guardrail anti-apagão: preços observados caíram de ${prevCheckIds.size} para ${nextCheckIds.size} (apenas ${recheckedChecks} reconsultados)`)
+    }
+  }
+}
+
 function buildPublications({
   plan,
   revision,
@@ -163,7 +212,8 @@ function buildPublications({
   freshAmazon,
   freshPublishers,
   previousOosDaysByKey,
-  nowIso
+  nowIso,
+  allowCollapse = false
 }) {
   const nowMs = Date.parse(nowIso)
   const todayCycle = cycle('daily', nowIso)
@@ -481,6 +531,9 @@ function buildPublications({
 
   // 6. Auto-validação rigorosa antes de devolver qualquer arquivo
   assertContinuity(preserved, obs, linksProfiles)
+  if (!allowCollapse) {
+    assertNoCollapse({ prevDaily, prevObs, dailyOut, obs, dailyItems, newFreshResults })
+  }
   verifySnapshot(queueDaily, dailyOut, obs)
   verifySnapshot(queueRarity, rarityOut)
   for (const [name, data] of Object.entries({ dailyOut, rarityOut, linksOut, obs, queueDaily, queueRarity })) {
@@ -503,6 +556,7 @@ function buildPublications({
       dailyProfiles: dailyProfilesReport,
       rarityProfiles: rarityProfilesReport,
       dailyHighlights: dailyOut.profiles.me.rows.length + dailyOut.profiles.partner.rows.length,
+      heldHighlights: (obs.heldOffers?.profiles?.me?.length || 0) + (obs.heldOffers?.profiles?.partner?.length || 0),
       activeRare: rarityOut.profiles.me.rows.length + rarityOut.profiles.partner.rows.length,
       linksCount: Object.keys(linksOut.profiles.me).length + Object.keys(linksOut.profiles.partner).length,
       auditQueue: rarityUpdate.auditQueue,
@@ -511,4 +565,4 @@ function buildPublications({
   }
 }
 
-module.exports = { buildPublications, reportQueue, isProductUrl, carryForward, assertContinuity }
+module.exports = { buildPublications, reportQueue, isProductUrl, carryForward, assertContinuity, assertNoCollapse }

@@ -99,8 +99,8 @@ function normalizeApifyRow(row, actorId, expectedAsin, nowIso) {
   const amazonDirect = isAmazonRetailSeller(soldBy, fulfilledBy)
   const sellerKnown = Boolean(soldBy || fulfilledBy)
   // Actors sem campo de vendedor (como siteacs) só sinalizam estoque regular de varejo quando o preço
-  // é compatível com varejo normal (tem listPrice maior ou <= R$ 150), evitando falsos positivos de revenda inflada.
-  const plausibleRetailPrice = Boolean(listPriceCents && listPriceCents > priceCents) || priceCents <= 15000
+  // é compatível com varejo normal (tem listPrice maior, <= R$ 150 ou vendido diretamente pela Amazon).
+  const plausibleRetailPrice = Boolean(listPriceCents && listPriceCents > priceCents) || priceCents <= 15000 || (amazonDirect && priceCents <= 150000)
   const retailStock = actorId.includes('siteacs') ? (!preorder && plausibleRetailPrice) : (amazonDirect && !preorder)
 
   return {
@@ -229,6 +229,34 @@ async function fetchAmazonApifyBatch(groups, options = {}) {
 }
 
 const DEFAULT_SAFETY_MARGIN_USD = 0.06
+const DAY_MS = 86400000
+
+function parseSafetyMarginUsd(raw) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return DEFAULT_SAFETY_MARGIN_USD
+  const n = Number(raw)
+  return Number.isFinite(n) ? Math.max(0, n) : DEFAULT_SAFETY_MARGIN_USD
+}
+
+// Calcula o teto seguro por rodada com base no saldo real e nas rodadas restantes até o fim do ciclo.
+function computePacingCap(states, options = {}) {
+  const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now()
+  const runsPerDay = Number.isFinite(options.runsPerDay) && options.runsPerDay > 0 ? options.runsPerDay : 2
+  let totalPaced = 0
+  let hasLiveCycle = false
+  for (const st of states) {
+    if (st.capacity <= 0) continue
+    const endMs = st.usage?.cycleEndAt ? Date.parse(st.usage.cycleEndAt) : NaN
+    if (st.usageSource === 'live' && Number.isFinite(endMs) && endMs > nowMs) {
+      hasLiveCycle = true
+      const daysLeft = Math.max(0.5, (endMs - nowMs) / DAY_MS)
+      const runsLeft = Math.max(1, Math.ceil(daysLeft * runsPerDay))
+      totalPaced += Math.max(1, Math.floor(st.capacity / runsLeft))
+    } else {
+      totalPaced += st.capacity
+    }
+  }
+  return { totalPaced, hasLiveCycle }
+}
 
 function unitCostForActor(actorId) {
   return String(actorId || DEFAULT_ACTOR).includes('siteacs') ? 0.00128 : 0.001
@@ -286,13 +314,11 @@ async function fetchAmazonApifyPool(groups, options = {}) {
   const actorId = (options.actorId || process.env.APIFY_AMAZON_ACTOR || DEFAULT_ACTOR).replace('/', '~')
   const fetchFn = options.fetch || globalThis.fetch
   const nowIso = options.nowIso || new Date().toISOString()
+  const nowMs = Date.parse(nowIso)
   const unitCost = unitCostForActor(actorId)
-  const safetyMarginUsd = Number.isFinite(Number(options.safetyMarginUsd ?? process.env.APIFY_SAFETY_MARGIN_USD))
-    ? Math.max(0, Number(options.safetyMarginUsd ?? process.env.APIFY_SAFETY_MARGIN_USD))
-    : DEFAULT_SAFETY_MARGIN_USD
-  const fallbackCapPerAccount = Number.isFinite(Number(options.fallbackCapPerAccount))
-    ? Math.max(0, Number(options.fallbackCapPerAccount))
-    : 3850
+  const safetyMarginUsd = parseSafetyMarginUsd(options.safetyMarginUsd ?? process.env.APIFY_SAFETY_MARGIN_USD)
+  const enablePacing = options.enablePacing !== false
+  const runsPerDay = Number.isFinite(options.runsPerDay) && options.runsPerDay > 0 ? options.runsPerDay : 2
 
   const valid = groups.filter(g => g.asin)
   const accounts = resolveApifyAccounts(options)
@@ -304,6 +330,7 @@ async function fetchAmazonApifyPool(groups, options = {}) {
     unavailable: 0,
     blocked: 0,
     estimatedCostUsd: 0,
+    safetyMarginUsd,
     circuitTripped: false,
     accounts: []
   }
@@ -313,7 +340,7 @@ async function fetchAmazonApifyPool(groups, options = {}) {
     return { results, meta }
   }
 
-  // 1. Consultar saldo real de cada conta em paralelo (nunca expõe tokens em meta)
+  // 1. Consultar saldo real de cada conta em paralelo (fail-closed: sem confirmação de saldo, capacidade = 0)
   const states = await Promise.all(accounts.map(async acc => {
     try {
       const usage = await getApifyAccountUsage(acc.token, { fetch: fetchFn })
@@ -324,16 +351,22 @@ async function fetchAmazonApifyPool(groups, options = {}) {
       return {
         ...acc,
         usage: null,
-        capacity: fallbackCapPerAccount,
-        usageSource: 'fallback',
+        capacity: 0,
+        usageSource: 'error',
         usageError: String(e.message || e).slice(0, 80)
       }
     }
   }))
 
-  // 2. Calcular alocação proporcional ao saldo disponível em cada conta
+  // 2. Calcular alocação proporcional ao saldo disponível com pacing mensal automático
   const totalCap = states.reduce((sum, s) => sum + s.capacity, 0)
-  const targetTotal = Math.min(valid.length, totalCap)
+  const pacing = enablePacing ? computePacingCap(states, { nowMs, runsPerDay }) : { totalPaced: totalCap, hasLiveCycle: false }
+  const effectiveCap = pacing.hasLiveCycle ? Math.min(totalCap, pacing.totalPaced) : totalCap
+  if (pacing.hasLiveCycle) meta.pacedCap = pacing.totalPaced
+  const targetTotal = Math.min(valid.length, effectiveCap)
+  if (totalCap === 0 && states.some(s => s.usageSource === 'error')) {
+    meta.skippedReason = 'Saldo Apify não confirmado (fail-closed)'
+  }
   const allocations = states.map(() => 0)
 
   if (targetTotal > 0 && totalCap > 0) {
@@ -426,6 +459,8 @@ module.exports = {
   DEFAULT_ACTOR,
   ALT_ACTOR,
   DEFAULT_SAFETY_MARGIN_USD,
+  parseSafetyMarginUsd,
+  computePacingCap,
   unitCostForActor,
   parseBrlCents,
   isUnavailableText,

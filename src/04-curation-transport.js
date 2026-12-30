@@ -2,7 +2,7 @@
 // Camada de transporte. Só recebe a projeção pública validada pelo adaptador.
 // 9.0 · Remote buying curation. A read-only sibling of sync/ preserves older clients.
 const curationSchema900='phantasmagoria/curation/1',curationTTL900=36*60*60*1000,curationDay935=24*60*60*1000,linksTTL950=7*24*60*60*1000
-const heldTTL9819=54*60*60*1000,heldTag9819=Symbol('oferta-retida')
+const heldTTL9819=96*60*60*1000,heldTag9819=Symbol('oferta-retida')
 const curationReasons900={deal:'Boa Oferta',rare:'Edição Rara',restock:'Disponível Novamente',preorder:'Pré-Venda',used:'Edição Usada',lowPrice:'Preço Vantajoso'}
 const curationProfiles900=['me','partner']
 const curationObject900=x=>!!x&&typeof x==='object'&&!Array.isArray(x)

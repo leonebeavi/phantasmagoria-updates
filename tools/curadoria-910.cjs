@@ -340,11 +340,12 @@ function reconcileLegacy(plan,text,prior,baseItems,now){
   next.outputHash=digest(output)
   return {[queuePath('rarity')]:next,...(merged?{[fileName('rarity')]:output}:{})}
 }
+const HELD_TTL_MS=96*hour
 const heldTime=s=>isoTime(s)&&new Date(s).toISOString().replace('.000Z','Z')===s.replace('.000Z','Z')
 const heldPending=e=>e&&!e.suppress&&['pending','blocked','inconclusive'].includes(e.status)
 function heldOffer(o,at,item){
   const age=at-Date.parse(o.checkedAt)
-  return heldTime(o.checkedAt)&&age>=0&&age<54*hour&&!Object.hasOwn(o,'validUntil')&&
+  return heldTime(o.checkedAt)&&age>=0&&age<HELD_TTL_MS&&!Object.hasOwn(o,'validUntil')&&
     typeof o.store==='string'&&o.store.trim()&&!/steam/i.test(o.store)&&typeof o.url==='string'&&
     allowed915({},o.url)&&(!item||allowed915(item,o.url))&&
     Number.isSafeInteger(o.price)&&o.price>=0&&o.price<=100000000&&['new','used'].includes(o.condition)
@@ -501,4 +502,4 @@ async function main(args){
   console.log(JSON.stringify({kind,cycle:queue.cycle,profiles:(files[queuePath(kind)]||queue).profiles,...(op==='plan'?{ready:ready.length}:{}),files:Object.keys(files)}))
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e.message.slice(0,250));process.exitCode=1})
-module.exports={currentRare,activeDeal,liveSteam,dailyFingerprint,resolved,makePlan,apply,parseLegacy,verifySnapshot,verifyHeldOffers,reconcileLegacy,loadPlan,cycle,queuePath}
+module.exports={HELD_TTL_MS,currentRare,activeDeal,liveSteam,dailyFingerprint,resolved,makePlan,apply,parseLegacy,verifySnapshot,verifyHeldOffers,reconcileLegacy,loadPlan,cycle,queuePath}

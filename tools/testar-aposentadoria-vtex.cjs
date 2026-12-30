@@ -28,14 +28,14 @@ const load=name=>{
  if(name==='node:fs')return {readFileSync:p=>JSON.stringify(p.endsWith('observations.json')?{adaptive:prior}:{})}
  if(name==='node:child_process')return {execFileSync:()=> '0'.repeat(40)}
  if(name==='./curadoria/tiers.cjs')return {...tiers,buildAdaptivePlan:async()=>plan}
- if(name==='./curadoria/collectors/amazon-apify.cjs')return {resolveApifyAccounts:()=>[],fetchAmazonApifyPool:async()=>({results:new Map(),meta:{requested:1}})}
- if(name==='./curadoria/collectors/steam.cjs')return {fetchSteamBatch:async()=>new Map()}
+ if(name==='./curadoria/collectors/amazon-apify.cjs')return {resolveApifyAccounts:()=>[],fetchAmazonApifyPool:async()=>{throw new Error('dry-run não deve chamar Apify')}}
+ if(name==='./curadoria/collectors/steam.cjs')return {fetchSteamBatch:async()=>{throw new Error('dry-run não deve chamar Steam')}}
  if(name==='./curadoria/collectors/amazon-search-apify.cjs')return {}
  if(name==='./curadoria/publish.cjs')return {buildPublications:data=>{
    assert.equal(data.freshPublishers.size,0)
    assert.deepEqual(data.state.items,prior.items)
    assert.deepEqual(data.state.rarity,prior.rarity)
-   assert.equal(data.state.metrics.totalAmazonCallsMonth,1)
+   assert.equal(data.state.metrics?.totalAmazonCallsMonth||0,0)
    publishes++
    return {files:{},summary:{dailyHighlights:0,activeRare:0,linksCount:0,secondaryTriggers:[],auditQueue:{expiringRare:[],scarcityCandidates:[],reprintCandidates:[]}}}
  }}

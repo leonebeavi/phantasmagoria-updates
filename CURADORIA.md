@@ -1,13 +1,13 @@
 # Phantasmagoria · Curadoria Inteligente e Raridade
 <a name="phantasmagoria-925--curadoria-inteligente-e-raridade"></a>
 
-## Continuidade da publicação · 9.8.19
+## Continuidade da publicação · 9.9.0
 
-A data do ciclo contabiliza o trabalho da fila. Os destaques válidos da rodada anterior ficam em `observations.heldOffers`, vinculados à revisão e ao horário de geração de `daily.json`. O resumo mostra essa parcela separadamente. O aplicativo combina as duas seleções por perfil e ID, com preferência pela diária.
+A data do ciclo contabiliza o trabalho da fila. Os destaques válidos da rodada anterior ficam em `observations.heldOffers`, vinculados à revisão e ao horário de geração de `daily.json`. O resumo mostra essa parcela separadamente. O aplicativo combina as duas seleções por perfil e ID, com preferência pela diária, e o motor adaptativo reconhece ambos os conjuntos como destaques ativos (T0 em 48h para excepcionais/raros e T1 em 66h para os demais destaques), aplicando renovação proativa (smoothing) com ritmo mensal automático pela Apify (pacing) e proteção financeira fail-closed.
 
-Na virada do dia, cada oferta reaproveitada conserva preço, condição, loja, destino e `checkedAt`. O limite é de 54 horas desde a consulta original, a janela T0. Um lote parcial ou um bloqueio temporário mantém a oferta dentro do prazo. Uma nova verificação conclusiva, troca de identidade, perda de elegibilidade ou expiração encerra o reaproveitamento. Promoções da Steam seguem seu próprio vencimento.
+Na virada do dia, cada oferta reaproveitada conserva preço, condição, loja, destino e `checkedAt`. O limite de retenção é de 96 horas desde a consulta original, garantindo folga sobre todas as janelas adaptativas (T0–T2) e eventuais atrasos de execução. Um lote parcial ou um bloqueio temporário mantém a oferta dentro do prazo. Uma nova verificação conclusiva, troca de identidade, perda de elegibilidade ou expiração encerra o reaproveitamento. Promoções da Steam seguem seu próprio vencimento.
 
-A publicação confere as ofertas anteriores, os preços dos links padrão e os destinos antes de gravar. Uma inconsistência interrompe a gravação. O cache local de até 512 KiB prioriza as observações recentes e o cliente tenta recuperar novamente os dados incompletos. Os preços de referência manuais continuam separados. A recuperação usa dados já verificados e dispensa consultas extras.
+A publicação confere as ofertas anteriores, os preços dos links padrão e os destinos antes de gravar, e aplica uma trava anti-apagão que interrompe a gravação diante de quedas abruptas sem reconsultas equivalentes. O cache local de até 512 KiB prioriza as observações recentes e o cliente tenta recuperar novamente os dados incompletos. Os preços de referência manuais continuam separados. A recuperação usa dados já verificados e dispensa consultas extras.
 
 ## Consulta de situação
 

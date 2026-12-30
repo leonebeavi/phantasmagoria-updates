@@ -89,6 +89,7 @@ async function runCli(argv) {
     now: nowIso,
     rarity: prevRarity,
     daily: prevDaily,
+    heldOffers: prevObs.heldOffers,
     state: prevObs.adaptive || { items: {}, schedule: {} },
     excludedGames
   })
@@ -99,6 +100,7 @@ async function runCli(argv) {
     now: nowIso,
     rarity: prevRarity,
     daily: prevDaily,
+    heldOffers: prevObs.heldOffers,
     state,
     excludedGames
   })
@@ -123,7 +125,7 @@ async function runCli(argv) {
   }
 
   if (cmd === 'discover-asins') {
-    const out = await discoverMissingAsins(plan, { limit: opts.limit })
+    const out = await discoverMissingAsins(plan, { limit: opts.limit, dryRun: opts.dryRun })
     if (opts.summaryFile) {
       const md = [
         '## Descoberta de ASINs na Amazon Brasil (para revisão)',
@@ -185,8 +187,8 @@ async function runCli(argv) {
     if (prevOos > 0) previousOosDaysByKey.set(g.commerceKey, prevOos)
   }
 
-  // 1. Coleta Steam ($0)
-  const freshSteam = await fetchSteamBatch(batches.steam, { nowIso })
+  // 1. Coleta Steam ($0) — pulada em --dry-run para manter simulação 100% offline/gratuita
+  const freshSteam = opts.dryRun ? new Map() : await fetchSteamBatch(batches.steam, { nowIso })
   let steamAvail = 0, steamDeadline = 0
   for (const [cKey, res] of freshSteam) {
     if (res.status === 'available' || res.status === 'unavailable') {
@@ -198,13 +200,24 @@ async function runCli(argv) {
     }
   }
 
-  // 2. Coleta Amazon BR via Apify Pool (saldo e ciclo real de cada conta em USD)
-  const { results: freshAmazon, meta: amazonMeta } = await fetchAmazonApifyPool(batches.amazon, {
-    nowIso,
-    fallbackCapPerAccount: Number.isFinite(envMonthlyCap) && envMonthlyCap > 0
-      ? Math.max(0, Math.floor((envMonthlyCap - usedMonth) / accountCount))
-      : perAccountFallbackCap
-  })
+  // 2. Coleta Amazon BR via Apify Pool (saldo e ciclo real de cada conta em USD) — pulada em --dry-run
+  const { results: freshAmazon, meta: amazonMeta } = opts.dryRun
+    ? {
+        results: new Map(),
+        meta: {
+          actorId: (process.env.APIFY_AMAZON_ACTOR || 'siteacs~amazon-product-details').replace('/', '~'),
+          requested: 0,
+          planned: batches.amazon.length,
+          succeeded: 0,
+          unavailable: 0,
+          blocked: 0,
+          estimatedCostUsd: 0,
+          circuitTripped: false,
+          skippedReason: 'dry-run (sem chamadas externas)',
+          accounts: []
+        }
+      }
+    : await fetchAmazonApifyPool(batches.amazon, { nowIso })
   if (amazonMeta.requested > 0) {
     state.metrics ??= { totalAmazonCallsMonth: 0, month: nowIso.slice(0, 7) }
     state.metrics.totalAmazonCallsMonth = (state.metrics.totalAmazonCallsMonth || 0) + amazonMeta.requested
@@ -250,6 +263,7 @@ async function runCli(argv) {
     now: nowIso,
     rarity: built.files['curation/rarity.json'],
     daily: built.files['curation/daily.json'],
+    heldOffers: built.files['curation/observations.json']?.heldOffers,
     state,
     excludedGames
   })

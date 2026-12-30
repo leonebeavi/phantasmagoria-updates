@@ -18,7 +18,7 @@ const daily=(me=[],other=[])=>({schema:'phantasmagoria/curation/1',...stamp,prof
 const held=(me=[],partner=[])=>({schema:'phantasmagoria/held-offers/1',...stamp,profiles:{me,partner}})
 const base=held([row('w1')])
 assert.equal(ui.heldOffers9819(base,now),base)
-assert.equal(ui.heldOffers9819(held([row('w1',-54)]),now),null)
+assert.equal(ui.heldOffers9819(held([row('w1',-96)]),now),null)
 assert.equal(ui.heldOffers9819(daily(),now),null)
 assert.throws(()=>ui.validateCuration900(base,now))
 assert.throws(()=>ui.validateCuration900(daily([row('w1')]),now))
@@ -43,12 +43,12 @@ const menu=(flag,h=0)=>ui.shopMenu917(core,x.f,x.m,flag,now+hour*h).offers
 const snapshot=JSON.stringify(sync)
 const flag=chosen()
 assert.equal(flag?.id,'w1')
-assert.equal(ctx().expires,now+14*hour)
+assert.equal(ctx().expires,now+24*hour)
 assert.equal(menu(flag)[0]?.checkedAt,iso(-40))
-assert.equal(menu(flag,14).length,0)
+assert.equal(menu(flag,56).length,0)
 assert.equal(ui.workCommerce960(core,scope,[x],x,now)?.offer?.price,14990)
-assert(chosen(13.99))
-assert(!chosen(14))
+assert(chosen(55.99))
+assert(!chosen(56))
 assert.equal(JSON.stringify(sync),snapshot)
 let tip=''
 ui.curationPriceLine900({createEl(){return {createSpan(){},createEl(){},setAttribute(k,t){if(k==='title')tip=t}}}},flag)
@@ -75,8 +75,8 @@ assert.equal(chosen().offers[0].checkedAt,iso(-23))
 assert(!chosen(1))
 sync.curation900=daily()
 sync.observations957.held=held([row('w1',-23)])
-assert(chosen(29))
-assert(!chosen(31))
+assert(chosen(71))
+assert(!chosen(73))
 
 const steam='https://store.steampowered.com/app/367520/'
 const deal={...row('w1'),reason:'deal',offers:[{store:'Steam',url:steam,price:2500,condition:'new',
@@ -99,5 +99,5 @@ for(const mode of ['held','daily']){
  assert(chosen(55))
  assert(!chosen(80))
 }
-console.log('OK · Oferta retida 54h, versão diária legada, vínculo da edição, perfil, prazo, ficha, menu e promoção Steam.')
+console.log('OK · Oferta retida 96h, versão diária legada, vínculo da edição, perfil, prazo, ficha, menu e promoção Steam.')
 

@@ -62,12 +62,12 @@ for(const remove of [
 }
 
 // Em passadas consecutivas, nunca renovar a origem do relógio da oferta.
-const late = publish({...fixture(53*hour), ...structuredClone(next)})
+const late = publish({...fixture(95*hour), ...structuredClone(next)})
 assert.deepEqual(late.prevObs.heldOffers.profiles.me, [row])
 assert.equal(late.prevDaily.profiles.me.checked, 0)
-const limit = publish({...fixture(54*hour-1), ...structuredClone(late)})
+const limit = publish({...fixture(96*hour-1), ...structuredClone(late)})
 assert.equal(limit.prevObs.heldOffers.profiles.me[0].offers[0].checkedAt, checkedAt)
-const expired = publish({...fixture(54*hour), ...structuredClone(limit)})
+const expired = publish({...fixture(96*hour), ...structuredClone(limit)})
 assert.deepEqual(expired.prevObs.heldOffers?.profiles.me || [], [])
 assert.equal(expired.prevDaily.profiles.me.checked, 0)
 
@@ -124,7 +124,7 @@ for(const mutate of [
   ({entry})=>entry.validUntil=after(10*hour),
   ({entry})=>entry.url='https://store.steampowered.com/app/123/',
   ({entry})=>entry.checkedAt=after(120001),
-  ({entry})=>entry.checkedAt=after(120000-54*hour)
+  ({entry})=>entry.checkedAt=after(120000-96*hour)
 ]){
   const {prevQueueDaily:queue,prevDaily:published,prevObs:obs}=structuredClone(next)
   const held=obs.heldOffers

@@ -7,11 +7,11 @@ const { steamOnly } = require('../evidencias-910.cjs')
 const HOUR = 3600000
 const DAY = 24 * HOUR
 
-// Janelas de frescor por Tier (ms)
+// Janelas de frescor por Tier (ms) — todas com margem confortável abaixo de HELD_TTL_MS (96h)
 const TIER_WINDOWS = {
-  T0: 54 * HOUR,       // Crítico: destaques ativos, raros, favoritos, próximo vol, Steam (~204/dia)
-  T1: 72 * HOUR,       // Alta: janela de lançamento (-3d a +7d), alta afinidade, voláteis ou recém-esgotados
-  T2: 84 * HOUR,       // Média: restante da fila diária estável (todos os ativos giram em ~2,2–3,5d)
+  T0: 48 * HOUR,       // Crítico: raros, favoritos, próximo vol, ofertas excepcionais, Steam ($0)
+  T1: 66 * HOUR,       // Alta: demais destaques ativos, janela de lançamento (-3d a +7d), alta afinidade, voláteis ou recém-esgotados
+  T2: 84 * HOUR,       // Média: restante da fila diária estável
   T3: 30 * DAY         // Cauda longa: volumes futuros fora da sequência / ainda não lançados
 }
 
@@ -75,7 +75,7 @@ function futureRelease(release, nowMs) {
 }
 
 function classifyTier(item, ctx) {
-  const { inDaily, activeHighlight, activeRare, hist, nowMs } = ctx
+  const { inDaily, activeHighlight, exceptionalHighlight, activeRare, hist, nowMs } = ctx
   const isSteam = steamOnly(item)
   const isFuture = futureRelease(item.release, nowMs) || item.releaseStatus === 'announced'
 
@@ -85,10 +85,13 @@ function classifyTier(item, ctx) {
   // Steam custa $0 (API oficial em lote) -> sempre T0 (salvo promoção com validUntil ainda ativa)
   if (isSteam) return 'T0'
 
-  // Destaques ativos, raros vigentes, favoritos/próximo volume
-  if (activeHighlight || activeRare) return 'T0'
+  // Raros vigentes, ofertas excepcionais, favoritos/próximo volume
+  if (exceptionalHighlight || activeRare) return 'T0'
   if (item.seriesPriority >= 2) return 'T0' // próximo volume ou raro excepcional na série
   if (item.priority >= 550) return 'T0'     // favorito + alta afinidade ou combinação forte
+
+  // Demais destaques ativos (daily ou heldOffers) mantêm alta prioridade em T1 (nunca caem para T2/T3)
+  if (activeHighlight) return 'T1'
 
   // Lançamento distante ainda sem venda
   if (isFuture && !activeHighlight) return 'T3'
@@ -138,8 +141,12 @@ async function buildAdaptivePlan(read, options = {}) {
     }
   }
 
+  const heldOffers = options.heldOffers || options.observations?.heldOffers || null
   const highlightMap = new Map()
   for (const p of ['me', 'partner']) {
+    for (const row of heldOffers?.profiles?.[p] || []) {
+      highlightMap.set(p + '/' + row.id, row)
+    }
     for (const row of daily?.profiles?.[p]?.rows || []) {
       highlightMap.set(p + '/' + row.id, row)
     }
@@ -159,6 +166,7 @@ async function buildAdaptivePlan(read, options = {}) {
     const tier = classifyTier(item, {
       inDaily,
       activeHighlight: !!activeRow,
+      exceptionalHighlight: Boolean(activeRow?.exceptional),
       activeRare,
       hist,
       nowMs
@@ -254,14 +262,18 @@ async function buildAdaptivePlan(read, options = {}) {
   return { nowIso, nowMs, allItems: [...itemsByProfileId.values()], itemsByProfileId, groups: allGroups }
 }
 
-// Seleciona lotes por coletor respeitando orçamento pago (Amazon) e rodando gratuitos (Steam/Editoras) livremente.
+// Seleciona lotes por coletor respeitando orçamento pago (Amazon) e rodando gratuitos (Steam) livremente.
+// No modo daily, aplica preenchimento proativo (smoothing) para espalhar renovações e evitar vencimentos em massa.
 function selectBatches(plan, options = {}) {
   const mode = options.mode || 'daily'
   const force = Boolean(options.force)
   const amazonBudget = Number.isFinite(options.amazonBudget) ? options.amazonBudget : 40
+  const proactive = options.proactive !== false && mode === 'daily' && !force
+  const proactiveMinRatio = Number.isFinite(options.proactiveMinRatio) ? options.proactiveMinRatio : 0.5
 
   const steam = []
   const amazon = []
+  const pickedKeys = new Set()
   const needsSecondary = [] // sem ASIN/Steam ou esgotados/raros para revisão/fontes secundárias
 
   for (const g of plan.groups) {
@@ -278,10 +290,38 @@ function selectBatches(plan, options = {}) {
       if (eligibleByDue && amazon.length < amazonBudget) {
         if (mode !== 'rarity' || g.activeRare || g.tier === 'T0' || g.tier === 'T3' || g.overdueRatio >= 1) {
           amazon.push(g)
+          pickedKeys.add(g.commerceKey)
         }
       }
     } else if (g.inDaily || g.activeRare) {
       needsSecondary.push({ commerceKey: g.commerceKey, media: g.media, tier: g.tier, reason: 'missing_asin' })
+    }
+  }
+
+  // Smoothing proativo: se sobrou orçamento na rodada diária, adianta itens ativos que já passaram
+  // de 50% da sua janela de frescor (priorizando destaques ativos e mais antigos), eliminando efeito manada.
+  if (proactive && amazon.length < amazonBudget) {
+    const candidates = plan.groups
+      .filter(g =>
+        !g.isSteam &&
+        g.asin &&
+        !pickedKeys.has(g.commerceKey) &&
+        !g.inBackoff &&
+        (g.inDaily || g.activeRare) &&
+        g.tier !== 'T3' &&
+        g.overdueRatio >= proactiveMinRatio
+      )
+      .sort((a, b) =>
+        Number(b.activeHighlight) - Number(a.activeHighlight) ||
+        b.overdueRatio - a.overdueRatio ||
+        TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
+        b.maxPriority - a.maxPriority ||
+        a.commerceKey.localeCompare(b.commerceKey)
+      )
+    for (const g of candidates) {
+      if (amazon.length >= amazonBudget) break
+      amazon.push(g)
+      pickedKeys.add(g.commerceKey)
     }
   }
 

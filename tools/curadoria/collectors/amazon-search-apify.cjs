@@ -3,7 +3,7 @@
 // Nunca grava em sync/ automaticamente: apenas devolve candidatos filtrados para revisão humana.
 
 const SEARCH_ACTOR = 'siteacs~amazon-search'
-const { parseBrlCents } = require('./amazon-apify.cjs')
+const { parseBrlCents, getApifyAccountUsage, parseSafetyMarginUsd } = require('./amazon-apify.cjs')
 
 // Identifica itens que legitimamente NÃO têm ASIN de varejo na Amazon BR (anúncios futuros ou brindes LEGO GWP/Insiders).
 function isNonRetailItem(group) {
@@ -112,12 +112,33 @@ async function discoverMissingAsins(plan, options = {}) {
     }
   }
 
-  if (!targets.length || !token) {
+  if (!targets.length || !token || options.dryRun) {
     return {
       skippedNonRetail,
       proposals: [],
       notFound: targets.map(t => ({ id: t.group.members[0].id, title: t.group.title, media: t.group.media, query: t.query })),
-      meta: { requested: 0, skippedReason: !token ? 'APIFY_TOKEN ausente' : 'Sem alvos' }
+      meta: { requested: 0, skippedReason: options.dryRun ? 'dry-run (sem chamadas externas)' : !token ? 'APIFY_TOKEN ausente' : 'Sem alvos' }
+    }
+  }
+
+  const safetyMarginUsd = parseSafetyMarginUsd(options.safetyMarginUsd ?? process.env.APIFY_SAFETY_MARGIN_USD)
+  const estimatedCostUsd = Math.round((0.025 + targets.length * 5 * 0.001) * 10000) / 10000
+  try {
+    const usage = await getApifyAccountUsage(token, { fetch: fetchFn })
+    if (usage.remainingUsd - safetyMarginUsd < estimatedCostUsd) {
+      return {
+        skippedNonRetail,
+        proposals: [],
+        notFound: targets.map(t => ({ id: t.group.members[0].id, title: t.group.title, media: t.group.media, query: t.query })),
+        meta: { requested: 0, skippedReason: `Saldo insuficiente na Apify (restante US$ ${usage.remainingUsd})`, estimatedCostUsd }
+      }
+    }
+  } catch (e) {
+    return {
+      skippedNonRetail,
+      proposals: [],
+      notFound: targets.map(t => ({ id: t.group.members[0].id, title: t.group.title, media: t.group.media, query: t.query })),
+      meta: { requested: 0, skippedReason: `Saldo Apify não confirmado (fail-closed): ${String(e.message || e).slice(0, 80)}` }
     }
   }
 

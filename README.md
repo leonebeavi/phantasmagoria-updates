@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.19** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.19** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Motor Contínuo de Curadoria · 9.9.0
+
+O motor adaptativo reconhece destaques retidos (`heldOffers`) no planejamento de prioridades, renova ofertas de forma contínua (smoothing proativo com ritmo mensal automático pela Apify) e amplia a margem de retenção para 96 horas — garantindo continuidade contra viradas de dia, atrasos do GitHub Actions e quedas abruptas com trava anti-apagão e proteção financeira fail-closed.
 
 ## Preços e Curadoria · 9.8.19
 

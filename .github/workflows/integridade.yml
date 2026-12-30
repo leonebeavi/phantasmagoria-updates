@@ -31,6 +31,7 @@ jobs:
             /tools/
             /updates/
             /sync/
+            /curation/
             /version.json
       - run: node tools/build-core.mjs --check
       - run: node tools/verificar.mjs --completo

@@ -110,7 +110,7 @@
 ["w379664c4b81b9726",null,null,null,null,null,"",true,null,null,null,false,false,null,null,null,null,null,null,null,"Pendente",null,true],
 ["w37bd681155945092",null,null,null,null,null,"",true,null,null,null,false,false,null,null,null,null,1,{},null,"Pendente",null,true],
 ["w38b39eb5c81a56d8",null,null,null,null,null,"",true,null,null,null,false,null,null,null,null,null,null,null,null,"Pendente",null,true],
-["w39153d3f050b8dfb",null,null,null,null,null,"",true,null,null,null,false,false,null,null,null,null,null,null,null,"Pendente",null,true],
+["w39153d3f050b8dfb",null,null,null,null,null,"",true,null,null,null,true,false,null,null,null,null,null,null,null,"Pendente",null,false],
 ["w39ba64d33359e121",null,null,1798133183357,null,null,"2026-12-20",null,null,null,null,true,false,160,null,1798133183357,4.5,null,null,null,"Concluído",null,false],
 ["w3a17a9c712f753cf",null,1798062005004,null,null,null,"",true,null,null,null,false,false,null,null,null,null,null,null,null,"Pendente",null,true],
 ["w3a3f3df7a2c0de7d",null,null,null,null,null,"",true,null,null,null,false,false,null,null,null,null,null,null,null,"Pendente",null,true],

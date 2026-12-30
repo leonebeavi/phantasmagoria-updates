@@ -1063,3 +1063,14 @@ button.pd-control.isbn121{height:34px!important}
 .ph-affinity400 .affinityReportTitle402 small{color:var(--text-muted)}
 .ph-affinity400 .affinityPairTitles402{text-align:center}
 @media(max-width:400px){.ph-affinity400 .affinityKpis401.affinityPairEvidence420{grid-template-columns:repeat(2,minmax(0,1fr))}.ph-affinity400 .affinityKpi401 strong{font-size:clamp(13px,4vw,18px)}.ph-affinity400 .affinityKpi401 small{font-size:10px}.ph-affinity400 .affinityBlock401{padding:6px}}
+
+/* O brilho da raridade funciona também como preferência local de isenção. */
+button.curationRareExempt974 {
+ display:grid!important;place-items:center;flex:0 0 30px;min-width:30px;width:30px;height:30px;min-height:30px;padding:0!important;
+ color:#a98ae0!important;border:0!important;background:transparent!important;box-shadow:none!important;opacity:.3;
+}
+button.curationRareExempt974[aria-pressed="true"] {opacity:1}
+button.curationRareExempt974 svg {display:block;width:22px;height:22px;pointer-events:none}
+button.curationRareExempt974[aria-pressed="true"] svg {filter:drop-shadow(0 0 4px #a98ae066)}
+button.curationRareExempt974:focus-visible {outline:2px solid #a98ae0!important;outline-offset:1px}
+button.curationRareExempt974:disabled {opacity:.5}

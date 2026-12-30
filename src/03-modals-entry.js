@@ -1065,9 +1065,9 @@ function destinations917(core,profile,id,m,now=Date.now()){
  }
  return items
 }
-function verifiedOffers917(row,core,view,items,now,m,profile){
+function verifiedOffers917(row,core,view,items,now,m,profile,rare=false){
  const links=core.sync800?.links917
- return visibleOffers914(row,core.settings,view,now).flatMap(o=>{
+ return visibleOffers914(row,core.settings,view,now,rare).flatMap(o=>{
   const dest=items.get(curationShopKey903(o.url))
   if(o.validUntil){
    // A promoção tem seu próprio prazo. Nunca redirecionar para outro produto ou país.
@@ -1141,7 +1141,7 @@ function shopMenu917(core,file,m,flag,now=Date.now()){
  const id=assetId820(file,m,core.settings),items=destinations917(core,profile,id,m,now)
  const doc=core.sync800?.curation900
  const live=flag&&flag.profile===profile&&flag.id===id&&curationTime900(doc?.generatedAt)<=now+300000&&doc.profiles[profile]?.rows.find(r=>r.id===id)
- const offers=live?unique915(m,verifiedOffers917(live,core,flag.view914,items,now,m,profile)):[]
+ const offers=live?unique915(m,verifiedOffers917(live,core,flag.view914,items,now,m,profile,flag.rare915)):[]
  const options=items.size?unique915(m,[...items.values()],offers):searchOptions917(m)
  return {offers,options}
 }

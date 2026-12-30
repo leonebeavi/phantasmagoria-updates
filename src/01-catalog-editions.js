@@ -2078,7 +2078,7 @@ async function resetPreferences446(core,tab,works,collections,root){
  if(!fields)throw Error('Aba inválida.')
  const keys=['filters630','viewPrefs30','viewSearch319','lastMedia30']
  if(tab==='Estante')keys.push('motion700','groupEditions700')
- if(tab==='Início')keys.push('curation900','curationMax902')
+ if(tab==='Início')keys.push('curation900','curationMax902','curationRareExempt974')
  const previous=keys.map(k=>[k,Object.hasOwn(settings,k),settings[k]])
  const filters={...settings.filters630}
  // Also clear stored fields that are conditionally absent from the current media.
@@ -2092,7 +2092,7 @@ async function resetPreferences446(core,tab,works,collections,root){
  for(const key of Object.keys(next.viewPrefs30))if(key.startsWith(tab+'|'))delete next.viewPrefs30[key]
  delete next.viewSearch319[tab];delete next.lastMedia30[tab]
  if(tab==='Estante')for(const pref of ['motion700','groupEditions700'])if(Object.hasOwn(settings,pref))next[pref]=true
- if(tab==='Início'){next.curation900=false;next.curationMax902=null}
+ if(tab==='Início'){next.curation900=false;next.curationMax902=null;next.curationRareExempt974=true}
  const pending=core.prefTimer30
  clearTimeout(pending);core.prefTimer30=null
  Object.assign(settings,next)
@@ -2110,6 +2110,43 @@ async function resetPreferences446(core,tab,works,collections,root){
    initialDashboard341(core,other,tab,works,collections)
    core.queue24(other)
   }else if(other.tab==='Sistema'&&other.el!==root)core.queue24(other)
+ }
+}
+function curationPriceSettings974(grid,core){
+ const val=curationMax902(core.settings),format=n=>n===null?'':(n/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})
+ const priceField=grid.createDiv({cls:'curationPriceField974'})
+ priceField.style.cssText='display:flex;align-items:flex-end;gap:5px;min-width:0;flex:1 0 var(--basis211)'
+ const star=priceField.createEl('button',{cls:'curationRareExempt974'})
+ star.type='button';curationShine900(star,'rarity')
+ const paintStar=()=>{
+  const exempt=curationRareExempt974(core.settings)
+  star.setAttribute('aria-pressed',String(exempt))
+  star.setAttribute('aria-label','Isentar itens raros do preço máximo')
+  star.title=exempt?'Raros isentos do preço máximo':'Raros sujeitos ao preço máximo'
+ }
+ paintStar()
+ star.onclick=async()=>{
+  const prior=core.settings.curationRareExempt974
+  core.settings.curationRareExempt974=!curationRareExempt974(core.settings)
+  star.disabled=true;paintStar()
+  try{if(await core.save()===false)throw Error('Não foi possível salvar a preferência.')}
+  catch(e){core.settings.curationRareExempt974=prior;new Notice(e.message);return}
+  finally{star.disabled=false;paintStar()}
+  redrawCuration900(core)
+ }
+ const input=formField(priceField,'Preço Máximo (R$)',format(val));master(input,'input')
+ input.parentElement.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;font-size:12px;color:var(--text-muted);flex:1 1 0'
+ input.style.setProperty('width','100%','important');input.inputMode='decimal';input.placeholder='Sem Limite'
+ input.setAttribute('aria-description','Aplica-se aos destaques da Curadoria no Início. A estrela roxa permite isentar itens raros.')
+ input.onchange=async()=>{
+  const prior=core.settings.curationMax902
+  let next
+  try{next=parseCurationMax902(input.value)}catch(e){input.value=format(curationMax902(core.settings));new Notice(e.message);return}
+  core.settings.curationMax902=next;input.disabled=true
+  try{if(await core.save()===false)throw Error('Não foi possível salvar o preço máximo.')}
+  catch(e){core.settings.curationMax902=prior;new Notice(e.message);return}
+  finally{input.disabled=false;input.value=format(curationMax902(core.settings))}
+  redrawCuration900(core)
  }
 }
 function preferences630(core,works,root,collections){
@@ -2202,23 +2239,7 @@ function preferences630(core,works,root,collections){
    finally{selector.disabled=false}
    redrawCuration900(core);core.sync800?.schedule(500);paint()
   })
-  if(curationMode900(core.settings)){
-   const val=curationMax902(core.settings),format=n=>n===null?'':(n/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})
-   const input=formField(grid,'Preço Máximo (R$)',format(val));master(input,'input')
-   input.parentElement.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;font-size:12px;color:var(--text-muted);flex:1 0 var(--basis211)'
-   input.style.setProperty('width','100%','important');input.inputMode='decimal';input.placeholder='Sem Limite'
-   input.setAttribute('aria-description','Aplica-se apenas às oportunidades por preço no Início. Edições raras, reposições e pré-vendas continuam visíveis.')
-   input.onchange=async()=>{
-    const prior=core.settings.curationMax902
-    let next
-    try{next=parseCurationMax902(input.value)}catch(e){input.value=format(curationMax902(core.settings));new Notice(e.message);return}
-    core.settings.curationMax902=next;input.disabled=true
-    try{if(await core.save()===false)throw Error('Não foi possível salvar o preço máximo.')}
-    catch(e){core.settings.curationMax902=prior;new Notice(e.message);return}
-    finally{input.disabled=false;input.value=format(curationMax902(core.settings))}
-    redrawCuration900(core)
-   }
-  }
+  if(curationMode900(core.settings))curationPriceSettings974(grid,core)
  }
  if(tab==='Estante'){
   const row=grid.createDiv()

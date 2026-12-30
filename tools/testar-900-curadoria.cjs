@@ -28,6 +28,22 @@ const prefs={bands:[],themes:[],media:[],deferred:[]}
 const taste={evaluate:x=>({score:x===rows[1]?5:1})}
 const sorted=api.curationOrder900(ctx,prefs,taste,[])
 assert.equal(sorted.length,42);assert.equal(sorted[0].x,rows[1])
+// Outros participam do mérito pela média de afinidade virtual, sem pontuação persistida.
+const mixedRows=[
+ ['Livro','alto',4,1000],['Livro','baixo',2,1000],
+ ['LEGO','lego',null,900],['LEGO','lego-caro',null,1200],
+ ['Figures','figure',null,1000]
+].map(([format,id,score,price])=>({id,x:{f:{path:id+'.md'},m:{type:'work',format,wishlist:true},score},opportunity:50,offers:[{price}]}))
+const mixedContext={map:new Map(mixedRows.map(r=>[r.x.f.path,r]))}
+const mixedTaste={evaluate:x=>{assert(Number.isFinite(x.score),'Outros não devem ser avaliados pelo motor de afinidade');return {score:x.score}}}
+const mixed=api.curationOrder900(mixedContext,prefs,mixedTaste,[])
+assert.equal(mixed[0].id,'alto');assert.equal(mixed.at(-1).id,'baixo')
+assert.deepEqual(new Set(mixed.slice(1,-1).map(r=>r.id)),new Set(['lego','figure']))
+assert(mixed.slice(1,-1).every(r=>r.affinity===3&&r.x.score===null))
+assert(mixedRows.every(r=>!Object.hasOwn(r,'affinity')))
+const onlyOthers={map:new Map(mixedRows.filter(r=>r.x.score===null).map(r=>[r.x.f.path,r]))}
+assert(api.curationOrder900(onlyOthers,prefs,mixedTaste,[]).every(r=>r.affinity===2.5))
+
 assert.equal(api.curationOrder900(ctx,{...prefs,deferred:[{path:rows[1].f.path,until:null}]},taste,[]).length,41)
 core.settings.curation900=false;assert.equal(api.curationContext900(core,scope,rows,at).active,false);assert.equal(api.curationContext900(core,{...scope,include:true},rows,at).active,false);core.settings.curation900=true;assert.equal(api.curationContext900(core,scope,rows,at).map.size,42);assert.equal(api.curationContext900(core,{...scope,include:true},rows,at).map.size,43);assert.equal(api.curationMode900({curation900:{me:false,partner:true}}),true);assert.equal(api.curationMode900({curation900:{me:false,partner:false}}),false);assert.equal(api.curationMode900({}),false);assert(!source.includes("function curationSettings900("));assert(source.includes("if(tab==='Início'){\n  const selector=add(grid,'Comprar'"));assert(!source.includes("curationSettings900(this"))
 assert.equal(api.curationContext900(core,scope,rows,at+36*3600000).active,false)

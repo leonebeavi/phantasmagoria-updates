@@ -2078,7 +2078,7 @@ async function resetPreferences446(core,tab,works,collections,root){
  if(!fields)throw Error('Aba inválida.')
  const keys=['filters630','viewPrefs30','viewSearch319','lastMedia30']
  if(tab==='Estante')keys.push('motion700','groupEditions700')
- if(tab==='Início')keys.push('curation900','curationMax902')
+ if(tab==='Início')keys.push('curation900','curationMax902','curationRareExempt974')
  const previous=keys.map(k=>[k,Object.hasOwn(settings,k),settings[k]])
  const filters={...settings.filters630}
  // Also clear stored fields that are conditionally absent from the current media.
@@ -2092,7 +2092,7 @@ async function resetPreferences446(core,tab,works,collections,root){
  for(const key of Object.keys(next.viewPrefs30))if(key.startsWith(tab+'|'))delete next.viewPrefs30[key]
  delete next.viewSearch319[tab];delete next.lastMedia30[tab]
  if(tab==='Estante')for(const pref of ['motion700','groupEditions700'])if(Object.hasOwn(settings,pref))next[pref]=true
- if(tab==='Início'){next.curation900=false;next.curationMax902=null}
+ if(tab==='Início'){next.curation900=false;next.curationMax902=null;next.curationRareExempt974=true}
  const pending=core.prefTimer30
  clearTimeout(pending);core.prefTimer30=null
  Object.assign(settings,next)
@@ -2110,6 +2110,43 @@ async function resetPreferences446(core,tab,works,collections,root){
    initialDashboard341(core,other,tab,works,collections)
    core.queue24(other)
   }else if(other.tab==='Sistema'&&other.el!==root)core.queue24(other)
+ }
+}
+function curationPriceSettings974(grid,core){
+ const val=curationMax902(core.settings),format=n=>n===null?'':(n/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})
+ const priceField=grid.createDiv({cls:'curationPriceField974'})
+ priceField.style.cssText='display:flex;align-items:flex-end;gap:5px;min-width:0;flex:1 0 var(--basis211)'
+ const star=priceField.createEl('button',{cls:'curationRareExempt974'})
+ star.type='button';curationShine900(star,'rarity')
+ const paintStar=()=>{
+  const exempt=curationRareExempt974(core.settings)
+  star.setAttribute('aria-pressed',String(exempt))
+  star.setAttribute('aria-label','Isentar itens raros do preço máximo')
+  star.title=exempt?'Raros isentos do preço máximo':'Raros sujeitos ao preço máximo'
+ }
+ paintStar()
+ star.onclick=async()=>{
+  const prior=core.settings.curationRareExempt974
+  core.settings.curationRareExempt974=!curationRareExempt974(core.settings)
+  star.disabled=true;paintStar()
+  try{if(await core.save()===false)throw Error('Não foi possível salvar a preferência.')}
+  catch(e){core.settings.curationRareExempt974=prior;new Notice(e.message);return}
+  finally{star.disabled=false;paintStar()}
+  redrawCuration900(core)
+ }
+ const input=formField(priceField,'Preço Máximo (R$)',format(val));master(input,'input')
+ input.parentElement.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;font-size:12px;color:var(--text-muted);flex:1 1 0'
+ input.style.setProperty('width','100%','important');input.inputMode='decimal';input.placeholder='Sem Limite'
+ input.setAttribute('aria-description','Aplica-se aos destaques da Curadoria no Início. A estrela roxa permite isentar itens raros.')
+ input.onchange=async()=>{
+  const prior=core.settings.curationMax902
+  let next
+  try{next=parseCurationMax902(input.value)}catch(e){input.value=format(curationMax902(core.settings));new Notice(e.message);return}
+  core.settings.curationMax902=next;input.disabled=true
+  try{if(await core.save()===false)throw Error('Não foi possível salvar o preço máximo.')}
+  catch(e){core.settings.curationMax902=prior;new Notice(e.message);return}
+  finally{input.disabled=false;input.value=format(curationMax902(core.settings))}
+  redrawCuration900(core)
  }
 }
 function preferences630(core,works,root,collections){
@@ -2202,23 +2239,7 @@ function preferences630(core,works,root,collections){
    finally{selector.disabled=false}
    redrawCuration900(core);core.sync800?.schedule(500);paint()
   })
-  if(curationMode900(core.settings)){
-   const val=curationMax902(core.settings),format=n=>n===null?'':(n/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})
-   const input=formField(grid,'Preço Máximo (R$)',format(val));master(input,'input')
-   input.parentElement.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;font-size:12px;color:var(--text-muted);flex:1 0 var(--basis211)'
-   input.style.setProperty('width','100%','important');input.inputMode='decimal';input.placeholder='Sem Limite'
-   input.setAttribute('aria-description','Aplica-se apenas às oportunidades por preço no Início. Edições raras, reposições e pré-vendas continuam visíveis.')
-   input.onchange=async()=>{
-    const prior=core.settings.curationMax902
-    let next
-    try{next=parseCurationMax902(input.value)}catch(e){input.value=format(curationMax902(core.settings));new Notice(e.message);return}
-    core.settings.curationMax902=next;input.disabled=true
-    try{if(await core.save()===false)throw Error('Não foi possível salvar o preço máximo.')}
-    catch(e){core.settings.curationMax902=prior;new Notice(e.message);return}
-    finally{input.disabled=false;input.value=format(curationMax902(core.settings))}
-    redrawCuration900(core)
-   }
-  }
+  if(curationMode900(core.settings))curationPriceSettings974(grid,core)
  }
  if(tab==='Estante'){
   const row=grid.createDiv()
@@ -9429,9 +9450,9 @@ function destinations917(core,profile,id,m,now=Date.now()){
  }
  return items
 }
-function verifiedOffers917(row,core,view,items,now,m,profile){
+function verifiedOffers917(row,core,view,items,now,m,profile,rare=false){
  const links=core.sync800?.links917
- return visibleOffers914(row,core.settings,view,now).flatMap(o=>{
+ return visibleOffers914(row,core.settings,view,now,rare).flatMap(o=>{
   const dest=items.get(curationShopKey903(o.url))
   if(o.validUntil){
    // A promoção tem seu próprio prazo. Nunca redirecionar para outro produto ou país.
@@ -9505,7 +9526,7 @@ function shopMenu917(core,file,m,flag,now=Date.now()){
  const id=assetId820(file,m,core.settings),items=destinations917(core,profile,id,m,now)
  const doc=core.sync800?.curation900
  const live=flag&&flag.profile===profile&&flag.id===id&&curationTime900(doc?.generatedAt)<=now+300000&&doc.profiles[profile]?.rows.find(r=>r.id===id)
- const offers=live?unique915(m,verifiedOffers917(live,core,flag.view914,items,now,m,profile)):[]
+ const offers=live?unique915(m,verifiedOffers917(live,core,flag.view914,items,now,m,profile,flag.rare915)):[]
  const options=items.size?unique915(m,[...items.values()],offers):searchOptions917(m)
  return {offers,options}
 }
@@ -10885,6 +10906,7 @@ function curationFresh900(s,now=Date.now()){
 }
 function curationMode900(settings){const v=settings?.curation900;return typeof v==='boolean'?v:v?.me===true||v?.partner===true}
 function curationMax902(settings){const n=settings?.curationMax902;return curationMoney900(n)?n:null}
+function curationRareExempt974(settings){return settings?.curationRareExempt974!==false}
 function parseCurationMax902(raw){
  let v=String(raw??'').trim().replace(/^R\$\s*/i,'').replace(/\s/g,'')
  if(!v)return null
@@ -10985,12 +11007,12 @@ function curationShopKey903(raw){
   return u.href
  }catch{return raw}
 }
-function curationPriceLimit902(row,settings,now=Date.now()){
- const max=curationMax902(settings),priceBased=['deal','lowPrice','used'].includes(row.reason)
- return row.offers.filter(o=>store915(o.url)&&now<offerEnd935(row,o)&&(!priceBased||max===null||o.price<=max))
+function curationPriceLimit902(row,settings,now=Date.now(),rare=false){
+ const max=curationMax902(settings),exempt=curationRareExempt974(settings)&&(rare||row.reason==='rare')
+ return row.offers.filter(o=>store915(o.url)&&now<offerEnd935(row,o)&&(exempt||max===null||o.price<=max))
 }
-function visibleOffers914(row,settings,view,now=Date.now()){
- return curationPriceLimit902(row,view==='Recomendado'?{}:settings,now)
+function visibleOffers914(row,settings,view,now=Date.now(),rare=false){
+ return curationPriceLimit902(row,view==='Recomendado'?{}:settings,now,rare)
 }
 function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
  const data=core.sync800?.curation900,enabled=curationMode900(core.settings)?curationProfiles900.filter(p=>p==='me'||scope.include):[]
@@ -11007,7 +11029,7 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
    const id=assetId820(x.f,x.m,core.settings)
    const hit=byOwner[p]?.get(id),rare915=rare.has(x.f.path)
    if(hit&&(rare915||eligible(x))){
-    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,id,x.m,now),now,x.m,p)
+    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,id,x.m,now),now,x.m,p,rare915)
     if(offers.length){
      map.set(x.f.path,{...hit,offers,x,profile:p,view914:view,rare915})
      // O fim do selo pode alterar a sequência de volumes e a seleção do Início.
@@ -11074,13 +11096,19 @@ function paintCurationFilter904(b,state){
 function curationOrder900(ctx,prefs,taste,plan){
  const allowed=new Set(queueVisible291([...ctx.map.values()].map(r=>r.x),prefs,taste).map(x=>x.f.path))
  const priorities=new Map(plan.map(r=>[r.x.f.path,r]))
- const merit=r=>{
+ const candidates=[...ctx.map.values()].filter(r=>allowed.has(r.x.f.path)).map(r=>{
+  const cultural=cultural570(r.x)
+  return {r,cultural,score:cultural?taste.evaluate(r.x.root700||r.x).score:null}
+ })
+ const scores=candidates.filter(c=>c.cultural&&Number.isFinite(c.score)).map(c=>c.score)
+ const neutral=scores.length?scores.reduce((sum,score)=>sum+score,0)/scores.length:2.5
+ // A média é apenas um mérito virtual de ordenação no Início; não muda a afinidade real.
+ const merit=({r,cultural,score})=>{
   const p=priorities.get(r.x.f.path),sequence=p?.rank<=3?(4-p.rank)/4:0,bonus=p?.fav?1:0
-  const cultural=cultural570(r.x),a=cultural?taste.evaluate(r.x.root700||r.x).score:null
-  const acquisition=Math.max(sequence,bonus*.5)*10
-  return {rank:cultural?(Number.isFinite(a)?a:0)*8+r.opportunity*.5+acquisition:r.opportunity*.9+acquisition,affinity:Number.isFinite(a)?a:-1}
+  const a=cultural?score:neutral,acquisition=Math.max(sequence,bonus*.5)*10
+  return {...r,rank:(Number.isFinite(a)?a:0)*8+r.opportunity*.5+acquisition,affinity:Number.isFinite(a)?a:-1}
  }
- return samples915([...ctx.map.values()].filter(r=>allowed.has(r.x.f.path)).map(r=>({...r,...merit(r)})).sort((a,b)=>b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)))
+ return samples915(candidates.map(merit).sort((a,b)=>b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)))
 }
 function curationReason900(row){return row.reason==='lowPrice'&&row.offers?.[0]?.referencePrice===undefined?'Menor Preço':curationReasons900[row.reason]||'Curadoria'}
 function curationPrice900(value){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value/100)}
@@ -28276,7 +28304,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.7.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.7.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

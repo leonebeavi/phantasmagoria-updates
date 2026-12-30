@@ -10,7 +10,11 @@ const now=Date.now(),time=new Date(now).toISOString(),offer=(price)=>({price,che
 const row={reason:'deal',offers:[offer(10001),offer(10000),offer(9999)]}
 assert.deepEqual(api.curationPriceLimit902(row,{curationMax902:10000},now).map(o=>o.price),[10000,9999])
 assert.equal(api.curationPriceLimit902(row,{},now).length,3)
-for(const reason of ['rare','restock','preorder'])assert.equal(api.curationPriceLimit902({...row,reason},{curationMax902:100},now).length,3)
+assert.equal(api.curationPriceLimit902({...row,reason:'rare'},{curationMax902:100},now).length,3)
+for(const reason of ['rare','restock','preorder','deal','lowPrice','used'])assert.equal(api.curationPriceLimit902({...row,reason},{curationMax902:100,curationRareExempt974:false},now,true).length,0)
+for(const reason of ['restock','preorder'])assert.equal(api.curationPriceLimit902({...row,reason},{curationMax902:100},now).length,0)
+assert.equal(api.curationPriceLimit902(row,{curationMax902:100},now,true).length,3)
+assert.equal(api.visibleOffers914(row,{curationMax902:100,curationRareExempt974:false},'Recomendado',now,true).length,3)
 for(const reason of ['deal','lowPrice','used'])assert.equal(api.curationPriceLimit902({...row,reason},{curationMax902:100},now).length,0)
 assert.equal(api.curationPriceLimit902(row,{},now+36*3600000).length,0)
 const doc={generatedAt:time,profiles:{me:{rows:[{id:'work1',...row}]},partner:{rows:[{id:'work2',...row,reason:'rare'}]}}}
@@ -19,6 +23,10 @@ const core={settings:{curation900:true,curationMax902:100,syncIds800:{'Obras/1.m
 core.sync800.links917={schema:'phantasmagoria/links/1',generatedAt:core.sync800.curation900.generatedAt,profiles:Object.fromEntries(Object.entries(core.sync800.curation900.profiles).map(([profile,group])=>[profile,Object.fromEntries(group.rows.map(row=>[row.id,row.offers.map(o=>o.url)]))]))}
 const scope={include:true,full:new Set(['Obras/2.md'])}
 assert.equal(api.curationContext900(core,scope,[one,two],now).map.size,1)
+core.settings.curationRareExempt974=false
+assert.equal(api.curationContext900(core,scope,[one,two],now).map.size,0)
+assert.equal(api.curationContext900(core,scope,[one,two],now,'Recomendado').map.size,2)
+delete core.settings.curationRareExempt974
 assert.equal(api.curationContext900(core,{...scope,include:false},[one,two],now).map.size,0)
 assert.equal(api.curationContext900(core,{...scope,include:false},[one,two],now).active,true)
 const rec=api.curationContext900(core,scope,[one,two],now,'Recomendado')

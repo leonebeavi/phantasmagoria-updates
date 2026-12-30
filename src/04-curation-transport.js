@@ -86,6 +86,7 @@ function curationFresh900(s,now=Date.now()){
 }
 function curationMode900(settings){const v=settings?.curation900;return typeof v==='boolean'?v:v?.me===true||v?.partner===true}
 function curationMax902(settings){const n=settings?.curationMax902;return curationMoney900(n)?n:null}
+function curationRareExempt974(settings){return settings?.curationRareExempt974!==false}
 function parseCurationMax902(raw){
  let v=String(raw??'').trim().replace(/^R\$\s*/i,'').replace(/\s/g,'')
  if(!v)return null
@@ -186,12 +187,12 @@ function curationShopKey903(raw){
   return u.href
  }catch{return raw}
 }
-function curationPriceLimit902(row,settings,now=Date.now()){
- const max=curationMax902(settings),priceBased=['deal','lowPrice','used'].includes(row.reason)
- return row.offers.filter(o=>store915(o.url)&&now<offerEnd935(row,o)&&(!priceBased||max===null||o.price<=max))
+function curationPriceLimit902(row,settings,now=Date.now(),rare=false){
+ const max=curationMax902(settings),exempt=curationRareExempt974(settings)&&(rare||row.reason==='rare')
+ return row.offers.filter(o=>store915(o.url)&&now<offerEnd935(row,o)&&(exempt||max===null||o.price<=max))
 }
-function visibleOffers914(row,settings,view,now=Date.now()){
- return curationPriceLimit902(row,view==='Recomendado'?{}:settings,now)
+function visibleOffers914(row,settings,view,now=Date.now(),rare=false){
+ return curationPriceLimit902(row,view==='Recomendado'?{}:settings,now,rare)
 }
 function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
  const data=core.sync800?.curation900,enabled=curationMode900(core.settings)?curationProfiles900.filter(p=>p==='me'||scope.include):[]
@@ -208,7 +209,7 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início'){
    const id=assetId820(x.f,x.m,core.settings)
    const hit=byOwner[p]?.get(id),rare915=rare.has(x.f.path)
    if(hit&&(rare915||eligible(x))){
-    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,id,x.m,now),now,x.m,p)
+    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,id,x.m,now),now,x.m,p,rare915)
     if(offers.length){
      map.set(x.f.path,{...hit,offers,x,profile:p,view914:view,rare915})
      // O fim do selo pode alterar a sequência de volumes e a seleção do Início.
@@ -275,13 +276,19 @@ function paintCurationFilter904(b,state){
 function curationOrder900(ctx,prefs,taste,plan){
  const allowed=new Set(queueVisible291([...ctx.map.values()].map(r=>r.x),prefs,taste).map(x=>x.f.path))
  const priorities=new Map(plan.map(r=>[r.x.f.path,r]))
- const merit=r=>{
+ const candidates=[...ctx.map.values()].filter(r=>allowed.has(r.x.f.path)).map(r=>{
+  const cultural=cultural570(r.x)
+  return {r,cultural,score:cultural?taste.evaluate(r.x.root700||r.x).score:null}
+ })
+ const scores=candidates.filter(c=>c.cultural&&Number.isFinite(c.score)).map(c=>c.score)
+ const neutral=scores.length?scores.reduce((sum,score)=>sum+score,0)/scores.length:2.5
+ // A média é apenas um mérito virtual de ordenação no Início; não muda a afinidade real.
+ const merit=({r,cultural,score})=>{
   const p=priorities.get(r.x.f.path),sequence=p?.rank<=3?(4-p.rank)/4:0,bonus=p?.fav?1:0
-  const cultural=cultural570(r.x),a=cultural?taste.evaluate(r.x.root700||r.x).score:null
-  const acquisition=Math.max(sequence,bonus*.5)*10
-  return {rank:cultural?(Number.isFinite(a)?a:0)*8+r.opportunity*.5+acquisition:r.opportunity*.9+acquisition,affinity:Number.isFinite(a)?a:-1}
+  const a=cultural?score:neutral,acquisition=Math.max(sequence,bonus*.5)*10
+  return {...r,rank:(Number.isFinite(a)?a:0)*8+r.opportunity*.5+acquisition,affinity:Number.isFinite(a)?a:-1}
  }
- return samples915([...ctx.map.values()].filter(r=>allowed.has(r.x.f.path)).map(r=>({...r,...merit(r)})).sort((a,b)=>b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)))
+ return samples915(candidates.map(merit).sort((a,b)=>b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)))
 }
 function curationReason900(row){return row.reason==='lowPrice'&&row.offers?.[0]?.referencePrice===undefined?'Menor Preço':curationReasons900[row.reason]||'Curadoria'}
 function curationPrice900(value){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value/100)}

@@ -1,8 +1,8 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.1 · 30/12/2026**
+**Ciclo 9.8.2 · 30/12/2026**
 
-**Próxima entrega** · Onda 2, revisar as pendências de identidade e interface em aparelho antes da central de pesquisas.
+**Próxima etapa** · Conferir a Onda 2 no iPad. A primeira tarefa prevista para a Onda 3 é medir a qualidade, os limites e o custo das fontes de metadados antes de ativar qualquer integração.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -22,17 +22,17 @@ Este documento acompanha as decisões de produto, as entregas verificáveis e o 
 
 | Ref. | Constatação ou hipótese a validar | Encaminhamento |
 | --- | --- | --- |
-| P01 | Cadastro e lotes distinguem coincidências de identidade e casos para revisão. O transporte usa a chave do contrato atual. | 9.8.1 · ampliar casos de autoria |
+| P01 | Identidade de obras e autorias. Homônimos e pseudônimos sem evidência suficiente ficam para revisão. Créditos anteriores inequívocos são preservados por perfil. | 9.8.2 |
 | P02 | O estado de abandono da coleção e os vínculos de obras não eram tratados de forma uniforme. | 9.8.0 |
 | P03 | O visualizador de capa sem vínculo chamava um método inexistente. | 9.8.0 |
 | P04 | Motivos do Diagnóstico passavam a uma categoria genérica na exportação. | 9.8.0 e revisão contínua na onda 2 |
-| P05 | Onze grupos de alertas têm testes de regressão. Quatro regras pessoais passam pelos mesmos critérios nas entradas. | 9.8.1 |
+| P05 | Onze grupos de alertas cobertos. Critérios comuns para datas, notas, progresso, ISBN, ISSN, “Sem ISBN” e campos de produtos. | 9.8.2 · ampliar por campo conforme necessário |
 | P06 | Decisões novas são associadas ao campo da ficha. Chaves antigas são consultadas quando ainda válidas. | 9.8.1 |
 | P07 | O preenchimento varia por mídia e campo. Medir cobertura antes de automatizar novas decisões. | Ondas 3 e 4 |
 | P08 | Algumas fontes dependem da estrutura das páginas. Verificar estabilidade, custo e alternativas oficiais. | Onda 3 |
-| P09 | Identidade conferida antes de emitir pedidos. Para correções locais, a referência continua vinculada ao conteúdo exibido. | 9.8.1 · recuperação fora do Sync em aberto |
+| P09 | Pedidos conferidos por identidade e conteúdo. Ponto opcional para recuperar identificadores locais personalizados em fichas intactas. | 9.8.2 · mesmo aparelho e vault |
 | P10 | Leituras repetidas do catálogo e da inspeção. O índice reduz o trabalho em consultas sucessivas. | 9.8.0 · medição em aparelho aberta |
-| P11 | Revisão com contexto de navegação preservado e controles de toque ampliados no Diagnóstico. | 9.8.1 · conferir no iPad |
+| P11 | Busca e seleção no Diagnóstico com espaço reduzido pelo teclado. Controles de toque ampliados. | 9.8.2 · conferir no iPad |
 | P12 | Três funções sem referências foram retiradas. Campos, migrações e regras antigas precisam de prova de desuso. | 9.8.0 e onda 5 |
 | P13 | Links e imagens acessíveis pelo Diagnóstico. A análise de armazenamento depende de ação explícita. | 9.8.1 |
 
@@ -67,11 +67,16 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 - [x] Respeitar adiamentos por campo nos pedidos e no preenchimento automático. Identificar decisões sobre datas pelos valores comparados. Conferir a identidade antes de emitir pedidos.
 - [x] Reunir atalhos para links e armazenamento em **Links e imagens**. Recuperar filtro, seleção, foco, rolagem e seções ao reverificar. Só aplicar ações aos itens visíveis selecionados.
 
-### Critérios ainda abertos
+**Entrega 9.8.2** · [Base 9.8.1](https://github.com/leonebeavi/phantasmagoria-updates/commit/979d79f35e948da0e986c99e17cb516fe54b56dd) · [Testes](../tools/README.md#regressões-da-982) · [Recuperação local](../README.md#como-proteger-os-identificadores-locais)
 
-- [ ] Verificar no iPad o foco com teclado virtual e a rolagem com muitas pendências. Os ensaios de toque foram feitos em Chromium.
-- [ ] Avaliar como recuperar identidades locais após perda das configurações, sem expor informações privadas nem substituir os IDs do Sync. Chaves antigas de datas não podem ser reconstruídas depois que o contexto original se perdeu.
-- [ ] Ampliar os testes de autoridade para pseudônimos compartilhados e homônimos sem identificador. Sem evidência, manter a decisão humana. Continuar a unificação de regras por campo sem substituir de uma vez os validadores de cada formato.
+- [x] Proteger créditos em casos de homônimos e pseudônimos compartilhados. Exigir evidência antes de associar ou completar uma ficha ambígua, mesmo que ela tenha retrato ou descrição.
+- [x] Compartilhar verificações de ISBN, ISSN, “Sem ISBN”, código de produto e quantidade de peças. No envio, verificar erros novos nas edições locais sem bloquear o recebimento de dados antigos ou correções independentes.
+- [x] Oferecer ponto opcional, prévia, seleção e desfazer para identificadores locais personalizados. Exigir o ponto anterior à perda, o marcador do mesmo aparelho e fichas intactas. Preservar IDs existentes e o Sync. Permanecem fora do alcance dados perdidos antes do ponto e antigas chaves de datas sem contexto.
+- [x] Manter a busca visível com espaço reduzido e ampliar controles de toque. Validar em Chromium com 208 alertas sintéticos em retrato e paisagem. Passaram as 37 suítes sem interface do conjunto de integração.
+
+### Confirmação em aparelho
+
+- [ ] Instalar a 9.8.2 no iPad e verificar busca, rolagem e seleção com o teclado aberto nas duas orientações. Confirmar a leitura da prévia local se houver identificadores elegíveis. O ensaio em Chromium não confirma o comportamento do teclado no iPadOS.
 
 ## Onda 3 · Pesquisa de metadados
 

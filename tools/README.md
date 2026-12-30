@@ -26,6 +26,19 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Regressões da 9.8.2
+
+Execute na raiz com dados sintéticos. As três primeiras suítes fazem parte do grupo `sync` sem interface. O último comando estende o teste de interface da 9.8.1.
+
+| Comando | Cobertura |
+| --- | --- |
+| `node tools/testar-onda2-autoria.cjs core/main.js` | Homônimos em ordens diferentes, pseudônimos, identificadores incompatíveis e créditos já vinculados por perfil. |
+| `node tools/testar-onda2-campos.cjs core/main.js` | ISBN, ISSN, “Sem ISBN”, produtos, edições locais e preservação de registros antigos. |
+| `node tools/testar-onda2-recuperacao.cjs core/main.js` | Conferência do ponto, seleção, isolamento entre vaults, conflitos, falha de gravação e reversão. |
+| `node tools/testar-onda2-interface.cjs core/main.js core/phantasmagoria.css` | 208 alertas, busca com altura reduzida, rolagem, controles de toque e seleção nas duas orientações. |
+
+O ensaio em navegador simula o espaço ocupado pelo teclado. Para validar no iPad, abra o Diagnóstico com várias pendências, role a lista, toque na busca e gire o aparelho. Confira se o campo continua visível, o cursor permanece ativo e a seleção é preservada ao fechar o teclado.
+
 ## Regressões da 9.8.1
 
 O grupo `sync` também exercita a Onda 2. As três primeiras suítes rodam sem interface. A última utiliza a base sintética de `testar-822-diagnostico.cjs`, Playwright e Chromium. Execute a partir da raiz.

@@ -408,7 +408,17 @@ async function commitSemantic810(core,registry,edits=[],expected){
  }finally{sync.busy=false;sync.notify()}
 }
 
-function project800(rows,settings){
+// Um pseudônimo ambíguo nunca escolhe o primeiro resultado nem remove um vínculo já confirmado.
+function credit982(index,name,previous){
+ const hit=index.resolve(name)
+ if(hit.row)return {id:hit.row.id}
+ if(hit.candidates.length&&previous){
+  const matches=hit.candidates.filter(r=>previous.some(c=>c.id===r.id))
+  if(matches.length===1)return {id:matches[0].id}
+ }
+ return {name}
+}
+function project800(rows,settings,prior){
  const concepts=publicRegistry810(settings.semantic810),active=!!Object.keys(concepts).length
  const people=authors177(rows.filter(x=>x.table==='authors')),ownerOf=identities240(rows),paths=new Map(rows.map(x=>[x.f.path,x.id]))
  const cards={},favorites=new Set((settings.stars12||[]).filter(x=>Array.isArray(x)&&['work','collection','ph-author'].includes(x[1])).map(x=>x[1]==='ph-author'&&x[0].startsWith('@autor/')?'@autor/'+people.key(x[0].slice(7)):x[0]))
@@ -425,7 +435,8 @@ function project800(rows,settings){
   if(table!=='authors'){
    if(!active&&!meta.semanticIds?.length&&!Object.values(meta.semanticParts||{}).some(v=>v.length))for(const k of syncFields810)delete meta[k]
    meta.owner=ownerOf(m)?'partner':'me'
-   if(authorsOf(m.creator).length)meta.credits=authorsOf(m.creator).map(n=>{const a=people.find(n);return a?{id:a.id}:{name:n}})
+   const names982=authorsOf(m.creator),before982=prior?.cards?.[id]?.meta
+   if(names982.length)meta.credits=names982.map(n=>credit982(people,n,before982?.owner===meta.owner?before982.credits:null))
    const themes=rawManualThemes330(m)
    if(themes.length)meta.themes=themes
    else delete meta.themes
@@ -635,6 +646,22 @@ function links823(snapshot,base,incoming,remote,prev,removed){
 function preview823(app,links){
  return ask(app,'Restaurar vínculos do GitHub?',links.map(p=>p.title+' · '+p.from+' → '+p.to).join('\n')+
   '\n\nConfirmar vincula o grupo inteiro, mantém os arquivos locais e continua a sincronização. Para desfazer, use Recuperar. Voltar mantém a fila pendente.')
+}
+// Guarda de saída, separada da leitura do protocolo. Só bloqueia um novo
+// erro nos campos editados localmente, se chegaram à versão a publicar.
+// Um valor legado, remoto ou sem base comparável continua no Diagnóstico.
+function checkLocalCatalog982(base,local,incoming,outgoing,today=date()){
+ for(const [id,card] of Object.entries(outgoing.cards)){
+  if(card.table!=='works')continue
+  const before=base.cards[id]?.meta,edit=local.cards[id]?.meta,remote=incoming.cards[id]?.meta
+  if(!before||!edit||!remote||edit===before)continue
+  for(const rule of violations981(edit,today,before,catalogRules982)){
+   if(rule.invalid(before)||rule.invalid(remote))continue
+   if(rule.fields.every(k=>card.meta[k]===edit[k]&&remote[k]===before[k])){
+    require800(false,id+' · '+rule.message+' Confira o Diagnóstico.')
+   }
+  }
+ }
 }
 function validate800(g,prior,legacyTime=false){
  let completeTimes=true
@@ -895,7 +922,7 @@ function normalize800(graph,baseline,today=date()){
  return {...graph,cards}
 }
 function checkPlan800(plan,graph){
- const projection=project800(plan.rows,plan.prefs)
+ const projection=project800(plan.rows,plan.prefs,graph)
  require800(eq800(projection.concepts,graph.concepts||{}),'Vocabulário divergente na gravação.')
  const identity=c=>[...syncFields810.map(k=>c.meta[k]),c.meta.owner,c.meta.collection,c.meta.memberships,c.meta.credits?.map(x=>x.id||x.name),c.edition,Object.keys(c.events).sort()]
  for(const [id,c] of Object.entries(graph.cards)){
@@ -1079,7 +1106,7 @@ class Sync800{
   this.notify();this.schedule(1300)
  }
  stop(){this.stopped=true;clearTimeout(this.timer);session800.delete(this);this.memory.clear()}
- async scan(){
+ async scan(prior){
   const rows=[],settings=prefs800(this.core.settings)
   const files=this.v.getMarkdownFiles().filter(f=>file800(f.path))
   const keys=new Set(files.map(f=>f.path))
@@ -1100,7 +1127,7 @@ class Sync800{
    if(this.stopped)throw Error()
    if(i%120===108)await new Promise(resolve=>setTimeout(resolve,0))
   }
-  return {rows,graph:project800(rows,settings),settings}
+  return {rows,graph:project800(rows,settings,prior),settings}
  }
  async apply(tx,recovering=false,begin){
   const v=this.v,core=this.core,seen=new Set()
@@ -1282,9 +1309,9 @@ class Sync800{
   if(this.timeAudit835&&remote===prev.cache&&!this.pending&&!this.conflicts.length&&!this.needsScan&&prev.day===date()&&!['history_me','history_partner'].some(t=>Object.values(remote.rows?.[t]||{}).some(e=>!e.deleted&&emptyHistoryTime835(e.time)))){
    this.checked=Date.now();return
   }
-  const tick=this.tick,snapshot=await this.scan()
   const base=prev.cache?expand800(prev.cache.rows):empty800()
   const incoming=remote.files['manifest.json']?expand800(remote.rows):empty800()
+  const tick=this.tick,snapshot=await this.scan(base)
   const validate=validationPass800(base)
   validate(snapshot.graph,true);validate(incoming,true)
   const links=links823(snapshot,base,incoming,remote,prev,this.queue.removed)
@@ -1295,7 +1322,7 @@ class Sync800{
    const changed='A prévia mudou. Sincronize novamente para revisar.'
    local800((await api.read(remote)).head===remote.head,changed)
    this.memory.clear()
-   const fresh=await this.scan()
+   const fresh=await this.scan(base)
    local800(tick===this.tick&&available()&&eq800(snapshot.settings,fresh.settings)&&eq800(snapshot.graph,fresh.graph)&&
     eq800(links,links823(fresh,base,incoming,remote,prev,this.queue.removed)),changed)
    effective={...core.settings,syncIds800:{...core.settings.syncIds800},identity500:{...core.settings.identity500}}
@@ -1304,7 +1331,7 @@ class Sync800{
     if(/^[aw][0-9a-f]{16}$/.test(to))effective.identity500[path]=to.slice(1)
    }
    snapshot.rows=fresh.rows.map(r=>({...r,id:assetId820(r.f,r.m,effective)}))
-   snapshot.graph=project800(snapshot.rows,effective)
+   snapshot.graph=project800(snapshot.rows,effective,base)
    validate(snapshot.graph,true)
   }
   const uncertain=new Set()
@@ -1322,6 +1349,7 @@ class Sync800{
   const plan=materialize(merged.local)
   const target=merged.conflicts.length?materialize(merged.remote):plan
   const day=date()
+  checkLocalCatalog982(base,snapshot.graph,incoming,merged.remote,day)
   const publicRows=flatten800(merged.remote,remote.rows)
   Object.assign(publicRows,await derive800(target.rows,target.prefs,day))
   const stable=()=>available()&&tick===this.tick&&eq800(snapshot.settings,prefs800(core.settings))

@@ -2260,8 +2260,7 @@ if(release&&!validLaunch(launch(release.value)))return new Notice('Lançamento i
   if(f&&!product570(m.format)&&(m.started||m.finished||m.position||history(doc.body).some(e=>!e.data.initial)))throw Error('Esta ficha já tem consumo. Preserve o histórico.')
   if(sameOwner240(core.rows(),{partner240:partnerValue240,collection:group?.value}).some(x=>x.m.type==='work'&&x.f.path!==f?.path&&sameProduct570(item,x.m)))throw Error('Produto já cadastrado neste acervo.')
  }
- if(work&&unit(format.value)==='Páginas'&&isbn.value.trim()&&!isbnBR(isbn.value))throw Error('ISBN inválido. Use ISBN de 10 ou 13 dígitos; periódicos usam ISSN.')
- if(work&&unit(format.value)==='Páginas'&&issn.value.trim()&&!issn330(issn.value))throw Error('ISSN inválido.')
+ if(work&&unit(format.value)==='Páginas')entryIdentifiers982(isbn.value.trim(),issn.value.trim(),isbnUnavailable.checked,doc?.m)
  const link222=work&&(only222||group.value!==(m.collection||'')||!f&&group.value)
  const transfer222=link222&&f&&paths222(m).length
  if(transfer222){

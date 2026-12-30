@@ -18,6 +18,7 @@ const browser = new Set([
 const groups = new Map([
   ['sync', [
     'onda2-identidade', 'onda2-validacao', 'onda2-dispensas', 'onda2-interface',
+    'onda2-autoria', 'onda2-campos', 'onda2-recuperacao',
     'onda1-diagnostico', 'onda1-sync', 'onda1-vinculos', 'onda1-indice',
     '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
     '821-datas', '971-lancamentos', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,

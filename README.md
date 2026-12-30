@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -15,6 +15,20 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.1** m
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Catálogo e Diagnóstico · 9.8.2
+
+O Diagnóstico sinaliza homônimos e pseudônimos que precisam de confirmação. Se duas pessoas tiverem o mesmo nome, a ficha mais completa deixa de ganhar preferência. O Sync preserva o vínculo anterior quando ele ainda identifica uma única pessoa entre as candidatas do mesmo perfil.
+
+As verificações de ISBN, ISSN, “Sem ISBN”, códigos de produtos e quantidades de peças agora compartilham critérios entre cadastro, correção, Diagnóstico e envio. A busca do Diagnóstico volta à área visível com a redução da tela e os controles de toque ganharam espaço.
+
+### Como proteger os identificadores locais
+
+1. Com os vínculos corretos, abra **Sistema → Diagnóstico → Identificadores locais → Criar Ponto**. O recurso é opcional. Um ponto novo substitui o anterior. Se não houver identificadores personalizados elegíveis, não há nada a salvar.
+2. Se perder esses identificadores, use **Conferir Ponto** no mesmo vault e aparelho. Selecione as fichas na prévia. Fichas alteradas, movidas ou com vínculo conflitante ficam de fora.
+3. Para restaurar ou desfazer, pause a sincronização automática do GitHub e aguarde a gravação terminar. Confira o resultado antes de fechar o Diagnóstico, enquanto **Desfazer** está disponível. Retome a sincronização ao final.
+
+O ponto depende do armazenamento local do aparelho. Ele só repõe identificadores personalizados ausentes. Não recupera o texto das notas, preferências, perdas anteriores à criação do ponto ou IDs do GitHub Sync. Mantenha o backup habitual do vault.
 
 ## Catálogo e Diagnóstico · 9.8.1
 

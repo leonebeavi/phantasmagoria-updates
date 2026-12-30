@@ -56,8 +56,31 @@ const rules981=[
  {fields:['rating','format'],label:'Avaliação fora dos intervalos de meia estrela',message:'Use intervalos de meia estrela.',
   invalid:m=>m.rating!=null&&m.rating!==''&&!series(m.format)&&!Number.isInteger(Number(m.rating)*2)}
 ]
-function violations981(m,today=date(),previous){
- return rules981.filter(rule=>(!previous||rule.fields.some(k=>previous[k]!==m[k]))&&rule.invalid(m,today))
+// Identificadores opcionais: a ausência não é um valor inválido. Cada entrada
+// conserva seus campos obrigatórios e seu próprio tipo de transporte.
+const identifiers982={
+ isbn:{fields:['isbn'],label:'ISBN inválido',message:'ISBN inválido.',invalid:m=>!!m.isbn&&!isbnBR(m.isbn)},
+ issn:{fields:['issn'],label:'ISSN inválido',message:'ISSN inválido.',invalid:m=>!!m.issn&&!issn330(m.issn)},
+ isbnUnavailable:{fields:['isbnUnavailable'],label:'Disponibilidade de ISBN inválida',message:'Use true ou false em isbnUnavailable.',
+  invalid:m=>m.isbnUnavailable!=null&&typeof m.isbnUnavailable!=='boolean'},
+ incompatible:{fields:['isbn','isbnUnavailable'],label:'ISBN e Sem ISBN incompatíveis',message:'ISBN e Sem ISBN são incompatíveis.',
+  invalid:m=>m.isbnUnavailable===true&&!!m.isbn}
+}
+const productRules982=[
+ {fields:['format','productCode'],label:'Código de Produto inválido',message:'Confira o Código de Produto.',
+  invalid:m=>product570(m.format)&&m.productCode!=null&&m.productCode!==''&&!code570(m.productCode,m.format)},
+ {fields:['format','total'],label:'Total de peças inválido',message:'Confira o total de peças.',
+  invalid:m=>m.format==='LEGO'&&m.total!=null&&(!Number.isSafeInteger(+m.total)||+m.total<1||+m.total>1000000)}
+]
+const catalogRules982=[...Object.values(identifiers982),...productRules982]
+function violations981(m,today=date(),previous,rules=rules981){
+ return rules.filter(rule=>(!previous||rule.fields.some(k=>previous[k]!==m[k]))&&rule.invalid(m,today))
+}
+function entryIdentifiers982(isbn,issn,isbnUnavailable,previous){
+ const rule=violations981({isbn,issn,isbnUnavailable},date(),null,Object.values(identifiers982))[0]
+ if(rule===identifiers982.incompatible&&previous?.isbnUnavailable===true&&isbnBR(previous.isbn)===isbnBR(isbn))return
+ if(rule===identifiers982.isbn)throw Error('ISBN inválido. Use ISBN de 10 ou 13 dígitos. Periódicos usam ISSN.')
+ if(rule)throw Error(rule.message)
 }
 // A chave de transporte segue o contrato 800. Uma semelhança local não é ID de Sync.
 function identityKey981(m,table){
@@ -141,8 +164,10 @@ function sameProduct570(a,b){
 }
 function checkProduct570(m){
  if(!maker570(m)||maker570(m).includes(';'))return 'Informe o fabricante.'
- if((m.productCode||m.format==='LEGO')&&!code570(m.productCode,m.format))return 'Confira o Código de Produto.'
- if(m.format==='LEGO'&&(!Number.isSafeInteger(+m.total)||+m.total<1||+m.total>1000000))return 'Confira o total de peças.'
+ if(m.format==='LEGO'&&!m.productCode)return 'Confira o Código de Produto.'
+ if(m.format==='LEGO'&&m.total==null)return 'Confira o total de peças.'
+ const bad=violations981(m,date(),null,productRules982)[0]
+ if(bad)return bad.message
  if(m.format==='Figures'&&m.total)return 'Figures não utiliza total.'
 }
 function noConsumption570(s){return ['status','progress','started','finished','consumedMonth','consumedYear','history','records','focus'].some(k=>Object.hasOwn(s,k))}
@@ -3172,19 +3197,14 @@ function fieldWarnings200(m,ids,name){
  if(m.type==='work'){
   if(product570(m.format)){
    const key=productKey570(m)
-   if(m.productCode!=null&&m.productCode!==''&&!code570(m.productCode,m.format))out.push('Código de Produto inválido')
    if(key&&ids.has(key))out.push('Código de Produto repetido · '+ids.get(key))
    else if(key)ids.set(key,name)
-   if(m.format==='LEGO'&&m.total!=null&&(!Number.isSafeInteger(+m.total)||+m.total<1||+m.total>1000000))out.push('Total de peças inválido')
   }
-  if(m.issn&&!issn330(m.issn))out.push('ISSN inválido')
-  if(m.isbnUnavailable===true&&m.isbn)out.push('ISBN e Sem ISBN incompatíveis')
-  if(m.isbnUnavailable!=null&&typeof m.isbnUnavailable!=='boolean')out.push('Disponibilidade de ISBN inválida')
+  for(const rule of violations981(m,date(),null,catalogRules982))out.push(rule.label)
   if(m.isbn){
    const id=isbnBR(m.isbn)
-   if(!id)out.push('ISBN inválido')
-   else if(ids.has(id))out.push('ISBN repetido · '+ids.get(id))
-   else ids.set(id,name)
+   if(id&&ids.has(id))out.push('ISBN repetido · '+ids.get(id))
+   else if(id)ids.set(id,name)
   }
   if(m.position!=null&&m.position!==''&&(!Number.isFinite(+m.position)||+m.position<0))out.push('Progresso inválido')
   if(m.total!=null&&m.total!==''&&(!Number.isFinite(+m.total)||+m.total<0))out.push('Total inválido')

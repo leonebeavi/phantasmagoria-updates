@@ -687,39 +687,91 @@ function pair177(a,b){
  if(a.country&&!japanese177(a)||b.country&&!japanese177(b))return false
  return japanese177(a)||japanese177(b)||!!(id(a)&&id(a)===id(b))
 }
+// Uma grafia pode representar várias pessoas. Retrato e biografia não distinguem homônimos.
+function incompatibleAuthor982(a,b){
+ if(personId202(a)&&personId202(b)&&personId202(a)!==personId202(b))return true
+ if(a.organization!=null&&b.organization!=null&&a.organization!==b.organization)return true
+ return ['born','died'].some(field=>{
+  const x=String(a[field]||''),y=String(b[field]||'')
+  return x&&y&&x!==y&&!x.startsWith(y+'-')&&!y.startsWith(x+'-')
+ })
+}
 function authors177(records){
- const exact=new Map(),aliases=new Map(),primary=new Map()
+ const exact=new Map(),alternate=new Map(),primary=new Map()
+ function add(map,name,r){
+  const k=name177(name)
+  if(!k)return
+  if(!map.has(k))map.set(k,new Set())
+  map.get(k).add(r)
+ }
+ // A preferência de apresentação legada só é aplicada se a inversão já for inequívoca.
  const rank=m=>8*!!m.portrait+4*!!m.summary+2*!!m.born+Number(m.title!==m.title.toUpperCase())
  const sorted=records.filter(r=>r.m.title).sort((a,b)=>rank(b.m)-rank(a.m)||a.f.path.localeCompare(b.f.path))
- for(const r of sorted)for(const n of [r.m.title,r.m.creatorKey]){
- const k=name177(n)
- if(k&&!exact.has(k))exact.set(k,r)
- }
  for(const r of sorted){
- if(primary.has(r))continue
- primary.set(r,r)
- const rev=reverse177(r.m.title),other=exact.get(rev)
- if(other&&other!==r&&!primary.has(other)&&reverse177(other.m.title)===name177(r.m.title)&&pair177(r.m,other.m))primary.set(other,r)
+  for(const n of [r.m.title,r.m.creatorKey])add(exact,n,r)
+  if(Array.isArray(r.m.aliases))for(const n of r.m.aliases)if(typeof n==='string')add(alternate,n,r)
  }
- for(const [key,r] of exact){
- const best=primary.get(r)
- aliases.set(key,best)
- const rev=reverse177(key)
- if(rev&&!exact.has(rev)&&japanese177(best.m))aliases.set(rev,best)
+ // Preserva a inversão japonesa conhecida somente entre grafias sem disputa.
+ for(const r of sorted){
+  if(primary.has(r))continue
+  primary.set(r,r)
+  const k=name177(r.m.title),rev=reverse177(k),matches=exact.get(rev)
+  if(!rev||exact.get(k)?.size!==1||matches?.size!==1||alternate.has(k)||alternate.has(rev))continue
+  const [other]=matches
+  if(other===r||primary.has(other)||reverse177(other.m.title)!==k)continue
+  if(!incompatibleAuthor982(r.m,other.m)&&pair177(r.m,other.m))primary.set(other,r)
  }
- const find=n=>aliases.get(name177(n))
+ const direct=new Map()
+ for(const [k,rows] of exact)for(const r of rows){
+  const best=primary.get(r)
+  add(direct,k,best)
+  const rev=reverse177(k)
+  if(rev&&!exact.has(rev)&&japanese177(best.m))add(direct,rev,best)
+ }
+ const lookup=new Map()
+ for(const k of new Set([...direct.keys(),...alternate.keys()])){
+  const rows=new Set(direct.get(k))
+  for(const r of alternate.get(k)||[])rows.add(primary.get(r))
+  const candidates=[...rows]
+  const state=candidates.length>1?'ambiguous':direct.has(k)?'direct':'alias'
+  lookup.set(k,{state,candidates,row:state==='direct'?candidates[0]:undefined})
+ }
+ const absent={state:'missing',candidates:[]}
+ const resolve=(n,evidence)=>{
+  const hit=lookup.get(name177(n))||absent
+  if(!evidence||hit===absent)return hit
+  const id=personId202(evidence)
+  const matched=id?hit.candidates.filter(r=>personId202(r.m)===id):[]
+  if(matched.length===1&&!incompatibleAuthor982(matched[0].m,evidence))
+   return {...hit,state:'identified',row:matched[0]}
+  if(hit.row&&incompatibleAuthor982(hit.row.m,evidence))return {...hit,state:'conflict',row:undefined}
+  return hit
+ }
+ const find=n=>resolve(n).row
  const key=n=>{
- const m=find(n)?.m
- return m?folded(m.creatorKey||m.title):name177(n)==='maruo suehiro'||name177(n)==='suehiro maruo'?'suehiro maruo':folded(n)
+  if(review(n))return folded(n)
+  const m=find(n)?.m
+  return m?folded(m.creatorKey||m.title):name177(n)==='maruo suehiro'||name177(n)==='suehiro maruo'?'suehiro maruo':folded(n)
  }
- return {key,find,main:r=>primary.get(r)||r,display:n=>find(n)?.m.title||(key(n)==='suehiro maruo'?'Suehiro Maruo':n)}
+ const review=n=>['ambiguous','alias'].includes(resolve(n).state)
+ return {key,find,resolve,review,main:r=>primary.get(r)||r,display:n=>find(n)?.m.title||(key(n)==='suehiro maruo'?'Suehiro Maruo':n)}
+}
+function matchAuthor982(index,a){
+ const hit=index.resolve(a.title,a)
+ if(hit.state==='missing')return
+ // Um ID inequívoco ainda precisa de um crédito que possa ser relido sem ambiguidade.
+ if(!hit.row||index.find(hit.row.m.title)!==hit.row)throw Error(a.title+' · Confira a identidade desta autoria antes de vincular.')
+ return hit.row
 }
 function files177(core){
  return core.app.vault.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>({f,m:core.meta(f)})).filter(x=>x.m.type==='ph-author'&&x.m.title&&!x.m.phExample161)
 }
 function people177(records,works,index){
  const people=new Map()
- for(const r of records)if(index.main(r)===r)people.set(index.key(r.m.title),{...r,name:r.m.title,books:[]})
+ for(const r of records)if(index.main(r)===r){
+  const n=index.review(r.m.title)?r.m.creatorKey:r.m.title
+  if(n&&!index.review(n))people.set(index.key(n),{...r,name:r.m.title,books:[]})
+ }
  for(const x of works)for(const name of authorsOf(x.m.creator)){
  const k=index.key(name)
  if(!people.has(k))people.set(k,{name:index.display(name),books:[]})
@@ -928,8 +980,11 @@ async function complete666(core,name,file,active=()=>true,report={}){
  let key=folded(name)
  const path='Autores/'+clean(name)+'.md'
  if(!clean(name))throw Error('Confira o nome.')
+ let index982
  if(!file){
- const match177=authors177(files177(core)).find(name)
+ index982=authors177(files177(core))
+ if(index982.review(name))throw Error('Confira a autoria antes de completar esta ficha.')
+ const match177=index982.find(name)
  if(match177){file=match177.f;key=folded(match177.m.creatorKey||match177.m.title)}else file=v.getAbstractFileByPath(path)
  if(!file){
  if(!await v.adapter.exists('Autores'))await v.createFolder('Autores')
@@ -938,6 +993,8 @@ async function complete666(core,name,file,active=()=>true,report={}){
  }
  const m=v.read?splitDoc(await v.read(file)).m:core.meta(file)
  if(m.type!=='ph-author'||m.phExample161||folded(m.creatorKey||m.title)!==key)throw Error('Confira a ficha de autoria.')
+ // A chave local pode ser única mesmo quando o nome consultado pertence a duas pessoas.
+ if(!personId202(m)&&(index982||authors177(files177(core))).review(m.title||name))throw Error('Confira a autoria antes de completar esta ficha.')
  if(report.queued540&&changes540(m,core.settings.life540?.[key540(m)]).length)report.preserveDates540=true
  if(!missing666(v,m).length)return []
  report.before=missing666(v,m)
@@ -974,6 +1031,7 @@ function queue666(core,m,file){
  const jobs=core.authorJobs666??=new Set()
  const idx=authors177(files177(core))
  for(const raw177 of file?[m.creatorKey||m.title]:authorsOf(m.creator)){
+ if(idx.review(raw177)||(file&&!personId202(m)&&idx.review(m.title)))continue
  const name=file?raw177:idx.display(raw177)
  const key=folded(name)
  if(!key||jobs.has(key))continue

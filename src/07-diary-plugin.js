@@ -884,6 +884,7 @@ const photo160=async url=>{
 const authorId=a=>folded(a.m?.creatorKey||a.name)
 const authorFile=a=>({f:{path:'@autor/'+authorId(a)},m:{type:'ph-author'}})
 const profile=async name=>{
+ if(idx177.review(name))return new Notice('Confira a autoria no Diagnóstico antes de abrir o perfil.')
  const key=idx177.key(name),a=people.get(key)
  if(!a)return
  if(a.f)return this.openNative(a.f)
@@ -5679,7 +5680,7 @@ function reason222(issue){
   const keys=more.split(', ').filter(k=>fields222.has(k))
   if(keys.length)return code+' · '+keys.join(', ')
  }
- if(['Possível ficha repetida','Tags','Histórico','Código de Produto repetido','Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
+ if(['Autoria ambígua','Pseudônimo a confirmar','Possível ficha repetida','Tags','Histórico','Código de Produto repetido','Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
  if(['Conferir avaliações dos episódios','Conferir exibição','Episódios inconsistentes'].includes(code))return code+(/^T\d+(?: Ep\. \d+)?$/.test(more)?' · '+more:'')
  return 'Revisão manual da ficha'
 }

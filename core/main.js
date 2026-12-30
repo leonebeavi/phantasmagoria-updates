@@ -56,8 +56,31 @@ const rules981=[
  {fields:['rating','format'],label:'Avaliação fora dos intervalos de meia estrela',message:'Use intervalos de meia estrela.',
   invalid:m=>m.rating!=null&&m.rating!==''&&!series(m.format)&&!Number.isInteger(Number(m.rating)*2)}
 ]
-function violations981(m,today=date(),previous){
- return rules981.filter(rule=>(!previous||rule.fields.some(k=>previous[k]!==m[k]))&&rule.invalid(m,today))
+// Identificadores opcionais: a ausência não é um valor inválido. Cada entrada
+// conserva seus campos obrigatórios e seu próprio tipo de transporte.
+const identifiers982={
+ isbn:{fields:['isbn'],label:'ISBN inválido',message:'ISBN inválido.',invalid:m=>!!m.isbn&&!isbnBR(m.isbn)},
+ issn:{fields:['issn'],label:'ISSN inválido',message:'ISSN inválido.',invalid:m=>!!m.issn&&!issn330(m.issn)},
+ isbnUnavailable:{fields:['isbnUnavailable'],label:'Disponibilidade de ISBN inválida',message:'Use true ou false em isbnUnavailable.',
+  invalid:m=>m.isbnUnavailable!=null&&typeof m.isbnUnavailable!=='boolean'},
+ incompatible:{fields:['isbn','isbnUnavailable'],label:'ISBN e Sem ISBN incompatíveis',message:'ISBN e Sem ISBN são incompatíveis.',
+  invalid:m=>m.isbnUnavailable===true&&!!m.isbn}
+}
+const productRules982=[
+ {fields:['format','productCode'],label:'Código de Produto inválido',message:'Confira o Código de Produto.',
+  invalid:m=>product570(m.format)&&m.productCode!=null&&m.productCode!==''&&!code570(m.productCode,m.format)},
+ {fields:['format','total'],label:'Total de peças inválido',message:'Confira o total de peças.',
+  invalid:m=>m.format==='LEGO'&&m.total!=null&&(!Number.isSafeInteger(+m.total)||+m.total<1||+m.total>1000000)}
+]
+const catalogRules982=[...Object.values(identifiers982),...productRules982]
+function violations981(m,today=date(),previous,rules=rules981){
+ return rules.filter(rule=>(!previous||rule.fields.some(k=>previous[k]!==m[k]))&&rule.invalid(m,today))
+}
+function entryIdentifiers982(isbn,issn,isbnUnavailable,previous){
+ const rule=violations981({isbn,issn,isbnUnavailable},date(),null,Object.values(identifiers982))[0]
+ if(rule===identifiers982.incompatible&&previous?.isbnUnavailable===true&&isbnBR(previous.isbn)===isbnBR(isbn))return
+ if(rule===identifiers982.isbn)throw Error('ISBN inválido. Use ISBN de 10 ou 13 dígitos. Periódicos usam ISSN.')
+ if(rule)throw Error(rule.message)
 }
 // A chave de transporte segue o contrato 800. Uma semelhança local não é ID de Sync.
 function identityKey981(m,table){
@@ -141,8 +164,10 @@ function sameProduct570(a,b){
 }
 function checkProduct570(m){
  if(!maker570(m)||maker570(m).includes(';'))return 'Informe o fabricante.'
- if((m.productCode||m.format==='LEGO')&&!code570(m.productCode,m.format))return 'Confira o Código de Produto.'
- if(m.format==='LEGO'&&(!Number.isSafeInteger(+m.total)||+m.total<1||+m.total>1000000))return 'Confira o total de peças.'
+ if(m.format==='LEGO'&&!m.productCode)return 'Confira o Código de Produto.'
+ if(m.format==='LEGO'&&m.total==null)return 'Confira o total de peças.'
+ const bad=violations981(m,date(),null,productRules982)[0]
+ if(bad)return bad.message
  if(m.format==='Figures'&&m.total)return 'Figures não utiliza total.'
 }
 function noConsumption570(s){return ['status','progress','started','finished','consumedMonth','consumedYear','history','records','focus'].some(k=>Object.hasOwn(s,k))}
@@ -3172,19 +3197,14 @@ function fieldWarnings200(m,ids,name){
  if(m.type==='work'){
   if(product570(m.format)){
    const key=productKey570(m)
-   if(m.productCode!=null&&m.productCode!==''&&!code570(m.productCode,m.format))out.push('Código de Produto inválido')
    if(key&&ids.has(key))out.push('Código de Produto repetido · '+ids.get(key))
    else if(key)ids.set(key,name)
-   if(m.format==='LEGO'&&m.total!=null&&(!Number.isSafeInteger(+m.total)||+m.total<1||+m.total>1000000))out.push('Total de peças inválido')
   }
-  if(m.issn&&!issn330(m.issn))out.push('ISSN inválido')
-  if(m.isbnUnavailable===true&&m.isbn)out.push('ISBN e Sem ISBN incompatíveis')
-  if(m.isbnUnavailable!=null&&typeof m.isbnUnavailable!=='boolean')out.push('Disponibilidade de ISBN inválida')
+  for(const rule of violations981(m,date(),null,catalogRules982))out.push(rule.label)
   if(m.isbn){
    const id=isbnBR(m.isbn)
-   if(!id)out.push('ISBN inválido')
-   else if(ids.has(id))out.push('ISBN repetido · '+ids.get(id))
-   else ids.set(id,name)
+   if(id&&ids.has(id))out.push('ISBN repetido · '+ids.get(id))
+   else if(id)ids.set(id,name)
   }
   if(m.position!=null&&m.position!==''&&(!Number.isFinite(+m.position)||+m.position<0))out.push('Progresso inválido')
   if(m.total!=null&&m.total!==''&&(!Number.isFinite(+m.total)||+m.total<0))out.push('Total inválido')
@@ -5870,6 +5890,7 @@ function resolveThemes330(m,ctx){
  if(m.type==='work'||m.type==='obra'){const info=inheritedFor330(m,ctx);if(info)m[inherited330]=info}
  return m
 }
+
 function applyThemes330(rows){
  const ctx=themeContext330(rows)
  for(const x of rows)resolveThemes330(x.m,ctx)
@@ -10834,8 +10855,7 @@ if(release&&!validLaunch(launch(release.value)))return new Notice('Lançamento i
   if(f&&!product570(m.format)&&(m.started||m.finished||m.position||history(doc.body).some(e=>!e.data.initial)))throw Error('Esta ficha já tem consumo. Preserve o histórico.')
   if(sameOwner240(core.rows(),{partner240:partnerValue240,collection:group?.value}).some(x=>x.m.type==='work'&&x.f.path!==f?.path&&sameProduct570(item,x.m)))throw Error('Produto já cadastrado neste acervo.')
  }
- if(work&&unit(format.value)==='Páginas'&&isbn.value.trim()&&!isbnBR(isbn.value))throw Error('ISBN inválido. Use ISBN de 10 ou 13 dígitos; periódicos usam ISSN.')
- if(work&&unit(format.value)==='Páginas'&&issn.value.trim()&&!issn330(issn.value))throw Error('ISSN inválido.')
+ if(work&&unit(format.value)==='Páginas')entryIdentifiers982(isbn.value.trim(),issn.value.trim(),isbnUnavailable.checked,doc?.m)
  const link222=work&&(only222||group.value!==(m.collection||'')||!f&&group.value)
  const transfer222=link222&&f&&paths222(m).length
  if(transfer222){
@@ -12418,7 +12438,17 @@ async function commitSemantic810(core,registry,edits=[],expected){
  }finally{sync.busy=false;sync.notify()}
 }
 
-function project800(rows,settings){
+// Um pseudônimo ambíguo nunca escolhe o primeiro resultado nem remove um vínculo já confirmado.
+function credit982(index,name,previous){
+ const hit=index.resolve(name)
+ if(hit.row)return {id:hit.row.id}
+ if(hit.candidates.length&&previous){
+  const matches=hit.candidates.filter(r=>previous.some(c=>c.id===r.id))
+  if(matches.length===1)return {id:matches[0].id}
+ }
+ return {name}
+}
+function project800(rows,settings,prior){
  const concepts=publicRegistry810(settings.semantic810),active=!!Object.keys(concepts).length
  const people=authors177(rows.filter(x=>x.table==='authors')),ownerOf=identities240(rows),paths=new Map(rows.map(x=>[x.f.path,x.id]))
  const cards={},favorites=new Set((settings.stars12||[]).filter(x=>Array.isArray(x)&&['work','collection','ph-author'].includes(x[1])).map(x=>x[1]==='ph-author'&&x[0].startsWith('@autor/')?'@autor/'+people.key(x[0].slice(7)):x[0]))
@@ -12435,7 +12465,8 @@ function project800(rows,settings){
   if(table!=='authors'){
    if(!active&&!meta.semanticIds?.length&&!Object.values(meta.semanticParts||{}).some(v=>v.length))for(const k of syncFields810)delete meta[k]
    meta.owner=ownerOf(m)?'partner':'me'
-   if(authorsOf(m.creator).length)meta.credits=authorsOf(m.creator).map(n=>{const a=people.find(n);return a?{id:a.id}:{name:n}})
+   const names982=authorsOf(m.creator),before982=prior?.cards?.[id]?.meta
+   if(names982.length)meta.credits=names982.map(n=>credit982(people,n,before982?.owner===meta.owner?before982.credits:null))
    const themes=rawManualThemes330(m)
    if(themes.length)meta.themes=themes
    else delete meta.themes
@@ -12645,6 +12676,22 @@ function links823(snapshot,base,incoming,remote,prev,removed){
 function preview823(app,links){
  return ask(app,'Restaurar vínculos do GitHub?',links.map(p=>p.title+' · '+p.from+' → '+p.to).join('\n')+
   '\n\nConfirmar vincula o grupo inteiro, mantém os arquivos locais e continua a sincronização. Para desfazer, use Recuperar. Voltar mantém a fila pendente.')
+}
+// Guarda de saída, separada da leitura do protocolo. Só bloqueia um novo
+// erro nos campos editados localmente, se chegaram à versão a publicar.
+// Um valor legado, remoto ou sem base comparável continua no Diagnóstico.
+function checkLocalCatalog982(base,local,incoming,outgoing,today=date()){
+ for(const [id,card] of Object.entries(outgoing.cards)){
+  if(card.table!=='works')continue
+  const before=base.cards[id]?.meta,edit=local.cards[id]?.meta,remote=incoming.cards[id]?.meta
+  if(!before||!edit||!remote||edit===before)continue
+  for(const rule of violations981(edit,today,before,catalogRules982)){
+   if(rule.invalid(before)||rule.invalid(remote))continue
+   if(rule.fields.every(k=>card.meta[k]===edit[k]&&remote[k]===before[k])){
+    require800(false,id+' · '+rule.message+' Confira o Diagnóstico.')
+   }
+  }
+ }
 }
 function validate800(g,prior,legacyTime=false){
  let completeTimes=true
@@ -12905,7 +12952,7 @@ function normalize800(graph,baseline,today=date()){
  return {...graph,cards}
 }
 function checkPlan800(plan,graph){
- const projection=project800(plan.rows,plan.prefs)
+ const projection=project800(plan.rows,plan.prefs,graph)
  require800(eq800(projection.concepts,graph.concepts||{}),'Vocabulário divergente na gravação.')
  const identity=c=>[...syncFields810.map(k=>c.meta[k]),c.meta.owner,c.meta.collection,c.meta.memberships,c.meta.credits?.map(x=>x.id||x.name),c.edition,Object.keys(c.events).sort()]
  for(const [id,c] of Object.entries(graph.cards)){
@@ -13089,7 +13136,7 @@ class Sync800{
   this.notify();this.schedule(1300)
  }
  stop(){this.stopped=true;clearTimeout(this.timer);session800.delete(this);this.memory.clear()}
- async scan(){
+ async scan(prior){
   const rows=[],settings=prefs800(this.core.settings)
   const files=this.v.getMarkdownFiles().filter(f=>file800(f.path))
   const keys=new Set(files.map(f=>f.path))
@@ -13110,7 +13157,7 @@ class Sync800{
    if(this.stopped)throw Error()
    if(i%120===108)await new Promise(resolve=>setTimeout(resolve,0))
   }
-  return {rows,graph:project800(rows,settings),settings}
+  return {rows,graph:project800(rows,settings,prior),settings}
  }
  async apply(tx,recovering=false,begin){
   const v=this.v,core=this.core,seen=new Set()
@@ -13292,9 +13339,9 @@ class Sync800{
   if(this.timeAudit835&&remote===prev.cache&&!this.pending&&!this.conflicts.length&&!this.needsScan&&prev.day===date()&&!['history_me','history_partner'].some(t=>Object.values(remote.rows?.[t]||{}).some(e=>!e.deleted&&emptyHistoryTime835(e.time)))){
    this.checked=Date.now();return
   }
-  const tick=this.tick,snapshot=await this.scan()
   const base=prev.cache?expand800(prev.cache.rows):empty800()
   const incoming=remote.files['manifest.json']?expand800(remote.rows):empty800()
+  const tick=this.tick,snapshot=await this.scan(base)
   const validate=validationPass800(base)
   validate(snapshot.graph,true);validate(incoming,true)
   const links=links823(snapshot,base,incoming,remote,prev,this.queue.removed)
@@ -13305,7 +13352,7 @@ class Sync800{
    const changed='A prévia mudou. Sincronize novamente para revisar.'
    local800((await api.read(remote)).head===remote.head,changed)
    this.memory.clear()
-   const fresh=await this.scan()
+   const fresh=await this.scan(base)
    local800(tick===this.tick&&available()&&eq800(snapshot.settings,fresh.settings)&&eq800(snapshot.graph,fresh.graph)&&
     eq800(links,links823(fresh,base,incoming,remote,prev,this.queue.removed)),changed)
    effective={...core.settings,syncIds800:{...core.settings.syncIds800},identity500:{...core.settings.identity500}}
@@ -13314,7 +13361,7 @@ class Sync800{
     if(/^[aw][0-9a-f]{16}$/.test(to))effective.identity500[path]=to.slice(1)
    }
    snapshot.rows=fresh.rows.map(r=>({...r,id:assetId820(r.f,r.m,effective)}))
-   snapshot.graph=project800(snapshot.rows,effective)
+   snapshot.graph=project800(snapshot.rows,effective,base)
    validate(snapshot.graph,true)
   }
   const uncertain=new Set()
@@ -13332,6 +13379,7 @@ class Sync800{
   const plan=materialize(merged.local)
   const target=merged.conflicts.length?materialize(merged.remote):plan
   const day=date()
+  checkLocalCatalog982(base,snapshot.graph,incoming,merged.remote,day)
   const publicRows=flatten800(merged.remote,remote.rows)
   Object.assign(publicRows,await derive800(target.rows,target.prefs,day))
   const stable=()=>available()&&tick===this.tick&&eq800(snapshot.settings,prefs800(core.settings))
@@ -16950,6 +16998,7 @@ const photo160=async url=>{
 const authorId=a=>folded(a.m?.creatorKey||a.name)
 const authorFile=a=>({f:{path:'@autor/'+authorId(a)},m:{type:'ph-author'}})
 const profile=async name=>{
+ if(idx177.review(name))return new Notice('Confira a autoria no Diagnóstico antes de abrir o perfil.')
  const key=idx177.key(name),a=people.get(key)
  if(!a)return
  if(a.f)return this.openNative(a.f)
@@ -21745,7 +21794,7 @@ function reason222(issue){
   const keys=more.split(', ').filter(k=>fields222.has(k))
   if(keys.length)return code+' · '+keys.join(', ')
  }
- if(['Possível ficha repetida','Tags','Histórico','Código de Produto repetido','Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
+ if(['Autoria ambígua','Pseudônimo a confirmar','Possível ficha repetida','Tags','Histórico','Código de Produto repetido','Conferir vínculo','ISBN repetido','Possível autoria repetida','Volume repetido','Posição repetida'].includes(code))return code
  if(['Conferir avaliações dos episódios','Conferir exibição','Episódios inconsistentes'].includes(code))return code+(/^T\d+(?: Ep\. \d+)?$/.test(more)?' · '+more:'')
  return 'Revisão manual da ficha'
 }
@@ -22078,7 +22127,17 @@ function export222(app,{rows,active,visible,checked,delayed,core}){
  dialog.open();render()
 }
 function authorCredits272(rows,index=authors177(rows.filter(x=>x.m.type==='ph-author'))){
- return new Set(rows.filter(x=>!x.m.phExample161&&['work','collection'].includes(x.m.type)).flatMap(x=>authorsOf(x.m.creator).map(index.key)))
+ // Uma referência não resolvida protege todas as candidatas contra a limpeza.
+ const protectedKeys=new Set()
+ for(const {m} of rows)if(!m.phExample161&&['work','collection'].includes(m.type)){
+  for(const n of authorsOf(m.creator)){
+   protectedKeys.add(index.key(n))
+   if(index.review(n))for(const r of index.resolve(n).candidates){
+    for(const field of [r.m.title,r.m.creatorKey])if(field)protectedKeys.add(index.key(field))
+   }
+  }
+ }
+ return protectedKeys
 }
 function authorLinked272(rows,f){
  const index=authors177(rows.filter(x=>x.m.type==='ph-author'&&!x.m.phExample161)),target=rows.find(x=>x.f===f)
@@ -22315,6 +22374,186 @@ function diagnosticView981(root,jobs){
   }
  }
 }
+// Ponto privado e opcional. O marcador no dispositivo não faz parte do data.json nem do arquivo.
+const recoveryKey982='phantasmagoria.local-identities.982'
+function recoveryCheck982(ok,message='A ficha ou o ponto mudou. Refaça a prévia.'){
+ if(!ok)throw Object.assign(new Error(message),{recovery982:true})
+}
+function recoveryGuard982(core,write=false){
+ const sync=core.sync800
+ recoveryCheck982(!sync?.busy&&!sync?.applying&&!core.write211,'Aguarde o fim da gravação ou sincronização.')
+ if(write)recoveryCheck982(!sync?.auto,'Pause a sincronização automática antes de restaurar ou desfazer.')
+ const {app}=core
+ recoveryCheck982(app.loadLocalStorage&&app.saveLocalStorage&&app.vault.getName?.(),'O armazenamento local deste vault está indisponível.')
+}
+function pathKey982(f,nonce){
+ return hash141(JSON.stringify([nonce,f.path,f.stat.ctime]))
+}
+function owners982(core){
+ const owners=new Map(),s=core.settings
+ const add=(id,path)=>{
+  if(!owners.has(id))owners.set(id,new Set())
+  owners.get(id).add(path)
+ }
+ for(const [path,id] of Object.entries(s.syncIds800||{}))add(id,path)
+ for(const [id,path] of Object.entries(core.sync800?.state?.paths||{}))add(id,path)
+ for(const f of core.app.vault.getMarkdownFiles().filter(f=>file800(f.path))){
+  const type=f.path.startsWith('Autores/')?'ph-author':f.path.startsWith('Coleções/')?'collection':'work'
+  add(assetId820(f,{type},{identity500:s.identity500}),f.path)
+ }
+ return owners
+}
+function compatible982(core,f,id,owners){
+ const saved=core.settings.syncIds800?.[f.path],sync=core.sync800,prior=sync?.state?.paths
+ if(saved&&saved!==id||[...(owners.get(id)||[])].some(p=>p!==f.path))return false
+ if(sync?.configured||sync?.state?.cache||prior){
+  if(prior?.[id]!==f.path||Object.keys(prior).some(key=>key!==id&&prior[key]===f.path))return false
+  if(sync.queue?.removed?.includes(f.path)||sync.conflicts?.length)return false
+ }
+ return true
+}
+async function checkNote982(core,f,nonce,id,owners){
+ const v=core.app.vault,stamp=stampFile821(f),path=f.path
+ if(!f.stat?.ctime||!file800(path)||!compatible982(core,f,id,owners))return
+ const raw=await v.read(f)
+ recoveryCheck982(v.getAbstractFileByPath(path)===f&&stamp===stampFile821(f)&&f.path===path)
+ const {m}=splitDoc(raw)
+ const prefix=({work:'w',obra:'w',collection:'c','ph-author':'a'})[m.type]
+ const root=({w:'Obras/',c:'Coleções/',a:'Autores/'})[prefix]
+ if(m.phExample161||m.demo||!root||!path.startsWith(root)||id[0]!==prefix)return
+ return {path,f,stamp,entry:{key:pathKey982(f,nonce),id,content:hash141(nonce+'|'+raw)}}
+}
+async function checkpoint982(core,active=()=>true){
+ recoveryGuard982(core)
+ const {app,settings}=core,v=app.vault,path=core140(core)+'identidades-locais-982.json'
+ const prior=await file140(v.adapter,path),old=app.loadLocalStorage(recoveryKey982)
+ const nonce=recordId121(),owners=owners982(core),entries=[]
+ for(const [p,seed] of Object.entries(settings.identity500||{})){
+  const f=file800(p)&&v.getAbstractFileByPath(p)
+  if(!f||!/^[0-9a-f]{16}$/.test(seed))continue
+  const prefix=p.startsWith('Autores/')?'a':p.startsWith('Coleções/')?'c':'w'
+  const row=await checkNote982(core,f,nonce,prefix+seed,owners)
+  if(row)entries.push(row.entry)
+ }
+ recoveryCheck982(entries.length,'Não há identificadores locais personalizados elegíveis.')
+ const payload=JSON.stringify({version:1,vault:hash141(nonce+'|'+v.getName()),entries})
+ const marker=JSON.stringify({nonce,digest:hash141(payload)})
+ recoveryCheck982(active()&&prior===await file140(v.adapter,path)&&old===app.loadLocalStorage(recoveryKey982))
+ recoveryGuard982(core)
+ try{
+  await verified140(v.adapter,path,payload)
+  app.saveLocalStorage(recoveryKey982,marker)
+  recoveryCheck982(app.loadLocalStorage(recoveryKey982)===marker)
+ }catch(error){
+  await verified140(v.adapter,path,prior)
+  app.saveLocalStorage(recoveryKey982,old??null)
+  throw error
+ }
+ return entries.length
+}
+async function recoveryPreview982(core,undo=false){
+ recoveryGuard982(core)
+ const {app,settings}=core,v=app.vault
+ const raw=await file140(v.adapter,core140(core)+'identidades-locais-982.json')
+ const marker=app.loadLocalStorage(recoveryKey982)
+ recoveryCheck982(raw&&marker,'Nenhum ponto local disponível neste aparelho.')
+ const {nonce,digest}=JSON.parse(marker)
+ recoveryCheck982(digest===hash141(raw),'Ponto alterado ou de outro aparelho.')
+ const point=JSON.parse(raw)
+ recoveryCheck982(point.version===1&&point.vault===hash141(nonce+'|'+v.getName()),'O ponto pertence a outro vault.')
+ const byKey=new Map(point.entries.map(entry=>[entry.key,entry]))
+ recoveryCheck982(byKey.size===point.entries.length&&new Set(point.entries.map(x=>x.id)).size===byKey.size)
+ const owners=owners982(core),items=[]
+ for(const f of v.getMarkdownFiles()){
+  if(!file800(f.path)||!f.stat?.ctime)continue
+  const entry=byKey.get(pathKey982(f,nonce))
+  if(!entry||!/^([wca])[0-9a-f]{16}$/.test(entry.id))continue
+  if(undo?settings.identity500?.[f.path]!==entry.id.slice(1):Object.hasOwn(settings.identity500||{},f.path))continue
+  const row=await checkNote982(core,f,nonce,entry.id,owners)
+  if(row&&row.entry.content===entry.content)items.push(row)
+ }
+ return {items,marker,seq:core.sync800?.state?.seq}
+}
+async function recoverLocal982(core,plan,undo=false,active=()=>true){
+ recoveryGuard982(core,true)
+ const fresh=await recoveryPreview982(core,undo)
+ recoveryGuard982(core,true)
+ const sync=core.sync800,prior=core.settings.identity500,next={...prior},owners=owners982(core)
+ recoveryCheck982(active()&&plan.marker===fresh.marker&&plan.seq===fresh.seq&&plan.items.length)
+ for(const {path,f,entry,stamp} of plan.items){
+  recoveryCheck982(f.path===path&&stamp===stampFile821(f)&&fresh.items.some(x=>x.f===f&&x.entry.id===entry.id)&&compatible982(core,f,entry.id,owners))
+  recoveryCheck982(undo?prior?.[path]===entry.id.slice(1):!Object.hasOwn(next,path))
+  if(undo)delete next[path]
+  else next[path]=entry.id.slice(1)
+ }
+ if(sync)sync.busy=true
+ try{
+  core.settings.identity500=next
+  recoveryCheck982(await core.save(),'Falha ao salvar os vínculos locais.')
+ }catch(error){
+  if(prior===undefined)delete core.settings.identity500
+  else core.settings.identity500=prior
+  throw error
+ }finally{if(sync)sync.busy=false}
+ core.vaultIndex?.resetRows()
+ return plan.items.length
+}
+function localRecovery982(core,root){
+ const panel=root.createEl('details',{cls:'health981'})
+ panel.createEl('summary',{text:'Identificadores locais'})
+ panel.createEl('small',{text:'Ponto opcional para este vault e aparelho. Recupera apenas os identificadores locais personalizados de fichas intactas. Não restaura notas, preferências gerais ou IDs do GitHub.'})
+ const actions=panel.createDiv({cls:'diag-tools'}),status=panel.createEl('small'),list=panel.createDiv()
+ status.setAttribute('aria-live','polite')
+ let busy=false,preview,selection=[],undo
+ const active=()=>panel.isConnected
+ const run=task=>async()=>{
+  if(busy)return
+  busy=true
+  try{await task()}catch(e){
+   status.setText(e.recovery982?e.message:'Não foi possível conferir o ponto local. Verifique o armazenamento.')
+  }finally{busy=false}
+ }
+ const reset=()=>{
+  preview=null;selection=[];list.empty()
+  apply.disabled=true;back.hidden=!undo;create.disabled=!!undo
+ }
+ const create=button(actions,'Criar Ponto',run(async()=>{
+  if(!await ask(core.app,'Criar ponto local?','Substitui o ponto anterior deste aparelho. Só faça isso enquanto os vínculos estiverem corretos.'))return
+  const count=await checkpoint982(core,active)
+  reset()
+  status.setText('Identificadores protegidos · '+count)
+ }))
+ button(actions,'Conferir Ponto',run(async()=>{
+  reset()
+  preview=await recoveryPreview982(core)
+  if(!active())return
+  status.setText(preview.items.length?'Selecione as fichas que deseja restaurar.':'Nenhum identificador ausente com correspondência exata.')
+  for(const item of preview.items){
+   const label=list.createEl('label')
+   label.style.cssText='display:flex;gap:8px;align-items:center;min-height:44px'
+   const check=check343(label)
+   check.checked=false
+   label.createEl('span',{text:item.f.basename})
+   selection.push({item,check})
+   check.onchange=()=>{apply.disabled=!!undo||!selection.some(x=>x.check.checked)}
+  }
+ }))
+ const apply=button(actions,'Restaurar Seleção',run(async()=>{
+  if(!preview||undo)return
+  const plan={...preview,items:selection.filter(x=>x.check.checked).map(x=>x.item)}
+  if(!plan.items.length||!await ask(core.app,'Restaurar '+plan.items.length+' vínculo(s)?','Somente os identificadores ausentes serão preenchidos. É possível desfazer até fechar este Diagnóstico.'))return
+  const count=await recoverLocal982(core,plan,false,active)
+  undo=plan;reset()
+  status.setText('Vínculos restaurados · '+count+' · Desfazer disponível até fechar o Diagnóstico.')
+ }))
+ const back=button(actions,'Desfazer',run(async()=>{
+  if(!undo)return
+  const count=await recoverLocal982(core,undo,true,active)
+  undo=null;reset()
+  status.setText('Vínculos revertidos · '+count)
+ }))
+ reset()
+}
 function healthTools981(core,root){
  const tools=root.createEl('details',{cls:'health981'})
  const label=tools.createEl('summary'),note=tools.createEl('small')
@@ -22343,6 +22582,12 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  .diag230 .health981 small{display:block;color:var(--text-muted);margin-bottom:8px}
  .diag230 .health981 .diag-tools{display:flex;gap:6px;flex-wrap:wrap}
  .diag230 .health981 button.pd-control{min-height:44px!important}
+ .diag230 .pick982{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+ @media(any-pointer:coarse){
+  .ph-util618.diag230 .tools200>:is(input,select){min-height:44px!important;max-height:44px!important;font-size:16px!important}
+  .ph-util618.diag230 .diag-alert :is(.pick982,button.pd-control){min-width:44px!important;min-height:44px!important}
+  .ph-util618.diag230 .diag-batch230>label{min-height:44px}
+ }
  .ph-util618 .diag-top230{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:6px 0 8px}
  .ph-util618 .diag-top230 small{display:block;line-height:1.35}
  .ph-util618 .diag-top230 .diag-tools{flex-wrap:nowrap;align-items:center;gap:5px}
@@ -22409,6 +22654,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  diagnoseSync800(core,root,box,!!view211.sync800,()=>{if(ready){recount();if(syncAttention800(core.sync800)&&stamp.textContent.startsWith('Nenhuma pendência'))stamp.setText(stamp.textContent.replace('Nenhuma pendência · ',''))}})
  diagnoseCoverage910(core,root,box)
  healthTools981(core,root)
+ localRecovery982(core,root)
  diagnose700(core,root,rows,refresh)
  const people540=lifeRows543(rows,rows),eligible543=new Set(people540.map(x=>x.f.path))
  const snapshot540=core.settings.life540||{}
@@ -22644,13 +22890,24 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  quietField657(filterMode,'Filtrar Pendências')
  for(const s of ['Tudo','Automáticos','Manuais','Obras','Autores','Lançamentos','Coleções','Imagens','Histórico'])filterMode.createEl('option',{value:s,text:s})
  const languageFilter222=filterMode.createEl('option',{value:'Idiomas',text:'Idiomas'})
+ const viewport982=root.ownerDocument.defaultView?.visualViewport
+ const keepFilterVisible982=()=>{
+  const field=root.ownerDocument.activeElement
+  if(field!==filterText&&field!==filterMode)return
+  const rect=field.getBoundingClientRect(),bounds=root.getBoundingClientRect()
+  const top=Math.max(bounds.top,viewport982?.offsetTop||0)
+  const bottom=Math.min(bounds.bottom,viewport982?viewport982.offsetTop+viewport982.height:bounds.bottom)
+  if(bottom-top>=rect.height)root.scrollTop+=Math.min(0,rect.top-top)+Math.max(0,rect.bottom-bottom)
+ }
  const narrow230=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
-  const width=entries[0].contentRect.width
-  filterText.placeholder=width<158?'Buscar':'Buscar Ficha ou Aviso'
+  for(const entry of entries)if(entry.target===filterText)filterText.placeholder=entry.contentRect.width<158?'Buscar':'Buscar Ficha ou Aviso'
+  keepFilterVisible982()
  })
  narrow230?.observe(filterText)
+ narrow230?.observe(root)
+ viewport982?.addEventListener('resize',keepFilterVisible982)
  const close230=box.onClose
- box.onClose=()=>{narrow230?.disconnect();close230?.call(box)}
+ box.onClose=()=>{narrow230?.disconnect();viewport982?.removeEventListener('resize',keepFilterVisible982);close230?.call(box)}
  filterText.value=view211.q||''
  if(view211.mode)filterMode.value=view211.mode
  root.insertBefore(filterRow,batch)
@@ -22790,8 +23047,9 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const detail=birthLine669.createEl('small',{text})
  const pause=button(actions,'',()=>chooseDelay([issue]))
  pause.addClass('jump654');setIcon(pause,'clock');quiet657(pause,'Adiar Aviso · '+name)
- const check=checkbox(actions,'Selecionar Aviso de '+name+' · '+issue.reason.split(' · ')[0])
- actions.prepend(check);check.onchange=sync
+ const pick982=actions.createEl('label',{cls:'pick982'})
+ const check=checkbox(pick982,'Selecionar Aviso de '+name+' · '+issue.reason.split(' · ')[0])
+ actions.prepend(pick982);check.onchange=sync
  const job={check,name,issue,detail,row,...dataForReport,file260:f,initialFields822:issue.fields}
  jobs.add(job)
  const profile21=by.get(f?.path)?.m
@@ -23467,7 +23725,11 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const idx=authors177(rows.filter(x=>x.m.type==='ph-author'))
  const uniq200=new Map(),hers240=new Map(),owner240=identities240(rows),credited200=authorCredits272(rows,idx)
  const seen666=new Set(rows.filter(x=>x.m.type==='ph-author').map(x=>idx.key(x.m.title||x.m.creatorKey)))
- for(const {m} of rows)if(['work','collection'].includes(m.type))for(const name of creators682(m)){
+ for(const {f,m} of rows)if(['work','collection'].includes(m.type))for(const name of creators682(m)){
+ if(idx.review(name)){
+  warn(f,(idx.resolve(name).state==='ambiguous'?'Autoria ambígua':'Pseudônimo a confirmar')+' · '+name)
+  continue
+ }
  const key=idx.key(name)
  if(!seen666.has(key)){seen666.add(key);warn(null,'Autor sem ficha',null,{name:idx.display(name),key})}
  }
@@ -23522,6 +23784,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(m.type==='work'&&series(m.format))for(const msg of extraEpisodes200(m))warn(f,msg)
  if(m.type==='ph-author'&&!credited200.has(idx.key(m.title))&&(!m.creatorKey||!credited200.has(idx.key(m.creatorKey))))warn(f,'Autoria sem obra vinculada')
  if(m.type==='ph-author'){
+ if(idx.review(m.title)){warn(f,'Autoria ambígua · '+m.title);continue}
  if(idx.find(m.title)&&idx.find(m.title).f!==f){warn(f,'Possível autoria repetida · '+idx.find(m.title).f.basename);continue}
  const item540=eligible543.has(f.path)?snapshot540[key540(m)]:null
  let dates540
@@ -24399,9 +24662,10 @@ function validPack260(raw,plans){
   else if(k==='language'){if(typeof x!=='string'||!Object.hasOwn(languages666,x))fail('Use o código do idioma.')}
   else if(k==='platform'){if(![...platforms15,'PC'].includes(x))fail('Confira a plataforma.')}
   else if(k==='productCode'){if(!code570(x))fail('Código de Produto inválido.')}
-  else if(k==='isbn'){if(typeof x!=='string'||!isbnBR(x))fail('ISBN inválido.')}
-  else if(k==='issn'){if(!issn330(x))fail('ISSN inválido.')}
-  else if(k==='isbnUnavailable'){if(typeof x!=='boolean')fail('Use true ou false em isbnUnavailable.')}
+  else if(k==='isbn'||k==='issn'||k==='isbnUnavailable'){
+   const rule=identifiers982[k]
+   if((k==='isbnUnavailable'?x==null:typeof x!=='string'||!x)||rule.invalid({[k]:x}))fail(rule.message)
+  }
   else if(k==='themeMode'){if(!['shared','individual'].includes(x))fail('Use shared ou individual em themeMode.')}
   else if(k==='collectionMode'){if(!['serial','independent'].includes(x))fail('Use serial ou independent em collectionMode.')}
   else if(k==='summary'){txt(x,k,4000);if(x.length<15)fail('Resumo incompleto.')}
@@ -24471,7 +24735,7 @@ function validPack260(raw,plans){
     pairDuration440(f.set,'durationMinutes','durationEstimated')
     pairDuration440(f.set,'episodeDurationMinutes','episodeDurationEstimated')
    }else if('episodeDurationMinutes' in f.set)pairDuration440(f.set,'episodeDurationMinutes','episodeDurationEstimated')
-   if(f.set.isbnUnavailable===true&&'isbn' in f.set)fail('ISBN e Sem ISBN são incompatíveis.')
+   if(identifiers982.incompatible.invalid(f.set))fail(identifiers982.incompatible.message)
    checkArt(f,f.set.cover)
    if(f.replace&&Object.keys(f.set).some(k=>!['cover','summary','creator','publisher','release','language','asin','shopLinks639','productCode','isbn','total','platform','seasons','issn','isbnUnavailable','themes','themeMode','collectionMode','durationMinutes','durationEstimated',...durationKeys440].includes(k)))fail('Campo fora da substituição direcionada.')
   }
@@ -24548,7 +24812,7 @@ function validPack260(raw,plans){
   }else if('stock' in w)fail('Omita stock neste formato.')
   fields(w,['original','isbn','issn','isbnUnavailable','volume','total','themes','durationMinutes','durationEstimated',...durationKeys440]);pairDuration440(w,'episodeDurationMinutes','episodeDurationEstimated');if(!series(w.format)&&durationKeys440.filter(k=>k!=='durationUnknown').some(k=>k in w))fail('Duração por episódio exige Série, Minissérie ou Anime.');if(!timedFormat30(w.format)&&'durationUnknown' in w)fail('Duração desconhecida incompatível com o formato.');if('durationEstimated' in w&&!w.durationMinutes)fail('Estimativa exige duração.');if('durationMinutes' in w&&!timedFormat30(w.format))fail('Use a extensão própria do formato.')
   if(['isbn','issn','isbnUnavailable'].some(k=>k in w)&&unit(w.format)!=='Páginas')fail('Identificador editorial incompatível com o formato.')
-  if(w.isbnUnavailable===true&&'isbn' in w)fail('ISBN e Sem ISBN são incompatíveis.')
+  if(identifiers982.incompatible.invalid(w))fail(identifiers982.incompatible.message)
   if(w.isbn)claim(books,w.owner+'/'+identityKey981(w,'works'),'ISBN')
   if(!partial&&(unit(w.format)==='Páginas'||['Podcast','EP','Álbum','Audiolivro'].includes(w.format)))field('total',w.total)
   if(series(w.format)){if('seasons' in w)seasons(w.seasons)}
@@ -25749,8 +26013,7 @@ async function plan260(core,raw,active=()=>true){
  }else{
   const refs=new Map(),groups=new Map()
   for(const a of p.authors){
-   const wanted=name177(a.title),same=records.filter(r=>r.m.type==='ph-author'&&[r.m.title,r.m.creatorKey].some(x=>name177(x)===wanted))
-   let r=one260(same,a.title)||people.find(a.title)
+   let r=matchAuthor982(people,a)
    if(!r&&japanese177(a))r=one260(records.filter(x=>x.m.type==='ph-author'&&name177(x.m.title)===reverse177(a.title)&&pair177(a,x.m)),a.title)
    if(r&&(r.m.born&&a.born&&!datesMatch22(r.m.born,a.born)||r.m.organization&&a.organization===false))throw Error(a.title+' · Confira a identidade desta autoria.')
    if(r&&a.organization&&!r.m.organization&&p.works.some(w=>product570(w.format)&&w.authors.includes(a.id)))throw Error(a.title+' · Autoria existente não identificada como empresa.')
@@ -27959,39 +28222,91 @@ function pair177(a,b){
  if(a.country&&!japanese177(a)||b.country&&!japanese177(b))return false
  return japanese177(a)||japanese177(b)||!!(id(a)&&id(a)===id(b))
 }
+// Uma grafia pode representar várias pessoas. Retrato e biografia não distinguem homônimos.
+function incompatibleAuthor982(a,b){
+ if(personId202(a)&&personId202(b)&&personId202(a)!==personId202(b))return true
+ if(a.organization!=null&&b.organization!=null&&a.organization!==b.organization)return true
+ return ['born','died'].some(field=>{
+  const x=String(a[field]||''),y=String(b[field]||'')
+  return x&&y&&x!==y&&!x.startsWith(y+'-')&&!y.startsWith(x+'-')
+ })
+}
 function authors177(records){
- const exact=new Map(),aliases=new Map(),primary=new Map()
+ const exact=new Map(),alternate=new Map(),primary=new Map()
+ function add(map,name,r){
+  const k=name177(name)
+  if(!k)return
+  if(!map.has(k))map.set(k,new Set())
+  map.get(k).add(r)
+ }
+ // A preferência de apresentação legada só é aplicada se a inversão já for inequívoca.
  const rank=m=>8*!!m.portrait+4*!!m.summary+2*!!m.born+Number(m.title!==m.title.toUpperCase())
  const sorted=records.filter(r=>r.m.title).sort((a,b)=>rank(b.m)-rank(a.m)||a.f.path.localeCompare(b.f.path))
- for(const r of sorted)for(const n of [r.m.title,r.m.creatorKey]){
- const k=name177(n)
- if(k&&!exact.has(k))exact.set(k,r)
- }
  for(const r of sorted){
- if(primary.has(r))continue
- primary.set(r,r)
- const rev=reverse177(r.m.title),other=exact.get(rev)
- if(other&&other!==r&&!primary.has(other)&&reverse177(other.m.title)===name177(r.m.title)&&pair177(r.m,other.m))primary.set(other,r)
+  for(const n of [r.m.title,r.m.creatorKey])add(exact,n,r)
+  if(Array.isArray(r.m.aliases))for(const n of r.m.aliases)if(typeof n==='string')add(alternate,n,r)
  }
- for(const [key,r] of exact){
- const best=primary.get(r)
- aliases.set(key,best)
- const rev=reverse177(key)
- if(rev&&!exact.has(rev)&&japanese177(best.m))aliases.set(rev,best)
+ // Preserva a inversão japonesa conhecida somente entre grafias sem disputa.
+ for(const r of sorted){
+  if(primary.has(r))continue
+  primary.set(r,r)
+  const k=name177(r.m.title),rev=reverse177(k),matches=exact.get(rev)
+  if(!rev||exact.get(k)?.size!==1||matches?.size!==1||alternate.has(k)||alternate.has(rev))continue
+  const [other]=matches
+  if(other===r||primary.has(other)||reverse177(other.m.title)!==k)continue
+  if(!incompatibleAuthor982(r.m,other.m)&&pair177(r.m,other.m))primary.set(other,r)
  }
- const find=n=>aliases.get(name177(n))
+ const direct=new Map()
+ for(const [k,rows] of exact)for(const r of rows){
+  const best=primary.get(r)
+  add(direct,k,best)
+  const rev=reverse177(k)
+  if(rev&&!exact.has(rev)&&japanese177(best.m))add(direct,rev,best)
+ }
+ const lookup=new Map()
+ for(const k of new Set([...direct.keys(),...alternate.keys()])){
+  const rows=new Set(direct.get(k))
+  for(const r of alternate.get(k)||[])rows.add(primary.get(r))
+  const candidates=[...rows]
+  const state=candidates.length>1?'ambiguous':direct.has(k)?'direct':'alias'
+  lookup.set(k,{state,candidates,row:state==='direct'?candidates[0]:undefined})
+ }
+ const absent={state:'missing',candidates:[]}
+ const resolve=(n,evidence)=>{
+  const hit=lookup.get(name177(n))||absent
+  if(!evidence||hit===absent)return hit
+  const id=personId202(evidence)
+  const matched=id?hit.candidates.filter(r=>personId202(r.m)===id):[]
+  if(matched.length===1&&!incompatibleAuthor982(matched[0].m,evidence))
+   return {...hit,state:'identified',row:matched[0]}
+  if(hit.row&&incompatibleAuthor982(hit.row.m,evidence))return {...hit,state:'conflict',row:undefined}
+  return hit
+ }
+ const find=n=>resolve(n).row
  const key=n=>{
- const m=find(n)?.m
- return m?folded(m.creatorKey||m.title):name177(n)==='maruo suehiro'||name177(n)==='suehiro maruo'?'suehiro maruo':folded(n)
+  if(review(n))return folded(n)
+  const m=find(n)?.m
+  return m?folded(m.creatorKey||m.title):name177(n)==='maruo suehiro'||name177(n)==='suehiro maruo'?'suehiro maruo':folded(n)
  }
- return {key,find,main:r=>primary.get(r)||r,display:n=>find(n)?.m.title||(key(n)==='suehiro maruo'?'Suehiro Maruo':n)}
+ const review=n=>['ambiguous','alias'].includes(resolve(n).state)
+ return {key,find,resolve,review,main:r=>primary.get(r)||r,display:n=>find(n)?.m.title||(key(n)==='suehiro maruo'?'Suehiro Maruo':n)}
+}
+function matchAuthor982(index,a){
+ const hit=index.resolve(a.title,a)
+ if(hit.state==='missing')return
+ // Um ID inequívoco ainda precisa de um crédito que possa ser relido sem ambiguidade.
+ if(!hit.row||index.find(hit.row.m.title)!==hit.row)throw Error(a.title+' · Confira a identidade desta autoria antes de vincular.')
+ return hit.row
 }
 function files177(core){
  return core.app.vault.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>({f,m:core.meta(f)})).filter(x=>x.m.type==='ph-author'&&x.m.title&&!x.m.phExample161)
 }
 function people177(records,works,index){
  const people=new Map()
- for(const r of records)if(index.main(r)===r)people.set(index.key(r.m.title),{...r,name:r.m.title,books:[]})
+ for(const r of records)if(index.main(r)===r){
+  const n=index.review(r.m.title)?r.m.creatorKey:r.m.title
+  if(n&&!index.review(n))people.set(index.key(n),{...r,name:r.m.title,books:[]})
+ }
  for(const x of works)for(const name of authorsOf(x.m.creator)){
  const k=index.key(name)
  if(!people.has(k))people.set(k,{name:index.display(name),books:[]})
@@ -28200,8 +28515,11 @@ async function complete666(core,name,file,active=()=>true,report={}){
  let key=folded(name)
  const path='Autores/'+clean(name)+'.md'
  if(!clean(name))throw Error('Confira o nome.')
+ let index982
  if(!file){
- const match177=authors177(files177(core)).find(name)
+ index982=authors177(files177(core))
+ if(index982.review(name))throw Error('Confira a autoria antes de completar esta ficha.')
+ const match177=index982.find(name)
  if(match177){file=match177.f;key=folded(match177.m.creatorKey||match177.m.title)}else file=v.getAbstractFileByPath(path)
  if(!file){
  if(!await v.adapter.exists('Autores'))await v.createFolder('Autores')
@@ -28210,6 +28528,8 @@ async function complete666(core,name,file,active=()=>true,report={}){
  }
  const m=v.read?splitDoc(await v.read(file)).m:core.meta(file)
  if(m.type!=='ph-author'||m.phExample161||folded(m.creatorKey||m.title)!==key)throw Error('Confira a ficha de autoria.')
+ // A chave local pode ser única mesmo quando o nome consultado pertence a duas pessoas.
+ if(!personId202(m)&&(index982||authors177(files177(core))).review(m.title||name))throw Error('Confira a autoria antes de completar esta ficha.')
  if(report.queued540&&changes540(m,core.settings.life540?.[key540(m)]).length)report.preserveDates540=true
  if(!missing666(v,m).length)return []
  report.before=missing666(v,m)
@@ -28246,6 +28566,7 @@ function queue666(core,m,file){
  const jobs=core.authorJobs666??=new Set()
  const idx=authors177(files177(core))
  for(const raw177 of file?[m.creatorKey||m.title]:authorsOf(m.creator)){
+ if(idx.review(raw177)||(file&&!personId202(m)&&idx.review(m.title)))continue
  const name=file?raw177:idx.display(raw177)
  const key=folded(name)
  if(!key||jobs.has(key))continue
@@ -28924,7 +29245,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.8.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -22681,7 +22681,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  let dirty33=false
  const recount=()=>{
   const reviews=[...jobs].filter(j=>j.langReview222).length,n=errors-reviews+syncCount800(core.sync800)
-  info.setText(rows.length+(rows.length===1?' ficha':' fichas')+' · '+n+(n===1?' alerta':' alertas')+(reviews?' · '+reviews+(reviews===1?' revisão de idioma':' revisões de idioma'):''))
+  info.setText(rows.length+(rows.length===1?' Ficha':' Fichas')+' · '+n+(n===1?' Alerta':' Alertas')+(reviews?' · '+reviews+(reviews===1?' Revisão de Idioma':' Revisões de Idioma'):''))
  }
  const captureView981=extra=>({q:filterText.value,mode:filterMode.value,context:diagnosticView981(root,jobs),...extra})
  const refresh=()=>{
@@ -22706,8 +22706,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   const line=root.createDiv({cls:'dates542'})
   head.after(line)
   line.createEl('style',{text:`
-   .diag230 .dates542{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;padding:10px 0;margin:10px 0 12px;border-block:1px solid var(--background-modifier-border);font-size:12px}
-   .diag230 .dates542+.dates542{margin-top:-12px;border-top:0}
+   .diag230 .dates542{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;padding:4px 0;margin:6px 0 8px;border-block:1px solid var(--background-modifier-border);font-size:12px}
+   .diag230 .dates542+.dates542{margin-top:-8px;border-top:0}
    .dates542 .calendar542{display:flex;color:#b58af9;align-items:center}
    .dates542 .calendar542 svg{width:16px;height:16px}
    .dates542 .caption542{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 7px;align-items:center;line-height:1.35;font-weight:500}
@@ -22720,9 +22720,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    .dates542 .hint542[hidden]{display:none}
    .dates542 .track542{height:3px;overflow:hidden;border-radius:3px;margin-top:5px;background:var(--background-modifier-border)}
    .dates542 .track542 div{height:100%;background:#71bba8;border-radius:inherit;transition:width .25s}
-   .diag230 .dates542 button.pd-control{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;padding:0 9px!important;height:44px!important;min-width:92px;white-space:nowrap;box-shadow:none!important;background:transparent!important;border:1px solid #71bba880!important;border-radius:5px!important;color:#71bba8!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important}
+   .diag230 .dates542 button.pd-control{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;padding:0 9px!important;height:32px!important;min-height:32px!important;min-width:90px;white-space:nowrap;box-shadow:none!important;background:transparent!important;border:1px solid #71bba880!important;border-radius:5px!important;color:#71bba8!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important}
    .diag230 .dates542 button.pd-control:is(:hover,:focus-visible){background:#71bba814!important;border-color:#71bba8!important}
    .dates542 button svg{width:13px;height:13px}
+   @media (pointer:coarse){.diag230 .dates542{padding:2px 0}.diag230 .dates542 button.pd-control{height:44px!important;min-height:44px!important}}
    @container(max-width:370px){.diag230 .dates542{gap:5px 7px}.diag230 .dates542 button.pd-control{min-width:82px;height:44px!important;padding:0 6px!important}}
   `})
   setIcon(line.createEl('span',{cls:'calendar542'}),releases?'calendar-clock':'calendar-days')
@@ -22752,21 +22753,21 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
     action.setAttribute('aria-labelledby',verb.id+' '+name553.id);previous=text
    }
    action.disabled=!!pausing
-   count542.setText(!running&&complete?checked+' / '+total+' ✓':!running&&!resume?total+(total===1?' ficha':' fichas'):checked+' / '+total)
+   count542.setText(!running&&complete?checked+' / '+total+' ✓':!running&&!resume?total+(total===1?' Ficha':' Fichas'):checked+' / '+total)
    track.hidden=!running&&(!resume||complete)
    fill.style.width=100*checked/total+'%'
    const parts=[]
-   if(unknown)parts.push(unknown+(releases?' sem data segura':' sem identificação segura'))
+   if(unknown)parts.push(unknown+(releases?' sem Data Segura':' sem Identificação Segura'))
    const blocked=releases&&failed?keys.filter(k=>cache[k]?.unavailable565).length:0
-   if(blocked)parts.push(blocked+(blocked===1?' indisponível':' indisponíveis'))
-   if(failed>blocked)parts.push((failed-blocked)+(running&&releases&&!pausing?' em nova tentativa':' com falha'))
+   if(blocked)parts.push(blocked+(blocked===1?' Indisponível':' Indisponíveis'))
+   if(failed>blocked)parts.push((failed-blocked)+(running&&releases&&!pausing?' em Nova Tentativa':' com Falha'))
    if(running&&state.wait556&&!pausing)parts.unshift(state.wait556)
-   if(!running&&!complete&&state.retry540&&state.saveError556)parts.push('Falha ao salvar')
-   if(!running&&state.limited556&&!complete)parts.push('Fonte temporariamente indisponível')
-   if(!running&&failed&&checked+failed===total)parts.push('Retomar repete só as falhas')
+   if(!running&&!complete&&state.retry540&&state.saveError556)parts.push('Falha ao Salvar')
+   if(!running&&state.limited556&&!complete)parts.push('Fonte Temporariamente Indisponível')
+   if(!running&&failed&&checked+failed===total)parts.push('Retomar Somente Falhas')
    const changed=!running&&cache!==snapshot540&&people540.some((x,i)=>cache[keys[i]]!==snapshot540[keys[i]]&&(releases?cache[keys[i]]?.changes?.length||snapshot540[keys[i]]?.changes?.length:changes540(x.m,cache[keys[i]]).length||changes540(x.m,snapshot540[keys[i]]).length))
    const settled551=finished&&!releases&&people540.some((x,i)=>verified551(x.m,cache[keys[i]]))
-   if(changed||settled551)parts.push('Resultados atualizados · Reverificar')
+   if(changed||settled551)parts.push('Resultados Atualizados · Reverificar')
    status.setText(parts.join(' · '));status.hidden=!parts.length
    if(finished&&(changed||settled551)&&root.isConnected&&ready&&!busy&&![...jobs].some(j=>j.check.checked)&&!filterText.value)refresh()
   }
@@ -22865,7 +22866,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const title561=kept561.createEl('strong',{cls:'eyebrow831'})
  kept561.hidden=true
  let count561=0
- async function toggle561(key,keep,f,before){
+ async function toggle561(key,keep,f,before,trace){
   if(busy||!ready||!root.isConnected)return
   lock(true)
   const prior=core.settings.keptDates561||{}
@@ -22874,6 +22875,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    const next=adjustDates981(prior,key,keep)
    core.settings.keptDates561=next
    if(!await core.save())throw Error()
+   decision989(core,key,keep,prior,trace)
   }catch{
    core.settings.keptDates561=prior
    stamp.setText('Não foi possível salvar a decisão. Tente novamente.')
@@ -23040,7 +23042,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(local.length&&!stopped&&root.isConnected){
   stamp.setText('Aplicando correções locais · '+localFiles988+(localFiles988===1?' ficha':' fichas'))
   try{
-   await commit260(core,batch501(local))
+   await commit260(core,batch501(local),local.map(j=>j.history460.change))
    for(const j of local){j.history460.finish();saved++;attempted++}
   }catch(e){for(const j of local)j.detail.setText(j.history460.preview+' · '+e.message);attempted+=local.length}
  }
@@ -23310,8 +23312,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    const link=actions.createEl('a',{text:'Fonte ↗'})
    link.href=plan460.meta988.url;link.target='_blank';link.rel='noopener noreferrer'
   }
-  for(const {key,name} of plan460.keep561||[]){
-   button(choices,plan460.details.length-(plan460.life540?1:0)>1?'Manter · '+name:'Manter minha data',()=>toggle561(key,true,f,plan460.before))
+  for(const {key,name,trace} of plan460.keep561||[]){
+   button(choices,plan460.details.length-(plan460.life540?1:0)>1?'Manter · '+name:'Manter Minha Data',()=>toggle561(key,true,f,plan460.before,trace))
   }
   if(plan460.release550){
    if(plan460.checked987)detail.createSpan({text:'TVmaze · '+new Date(plan460.checked987).toLocaleDateString('pt-BR')})
@@ -23330,7 +23332,9 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
     return job
    }
   }
-  const change={path:f.path,before:plan460.before,after:plan460.after,...(plan460.meta988?{meta988:plan460.meta988}:{})}
+  const meta=plan460.meta988
+  const trace989=meta?[{source:meta.provider,at:meta.at,field:meta.key}]:plan460.trace989
+  const change={path:f.path,before:plan460.before,after:plan460.after,...(meta?{meta988:meta}:{}),...(trace989?{trace989}:{})}
   const finish=()=>{
    // A name-only lookup uses the dates as part of its cache key. Carry the evidence
    // across a confirmed edit, without adding a Wikidata ID to the note.
@@ -26598,7 +26602,7 @@ async function txRun260(core,run){
   core.refresh?.()
  }
 }
-async function commit260(core,changes){
+async function commit260(core,changes,decisions=changes){
  return txRun260(core,async()=>{
   const v=core.app.vault,{ad,undo,pending}=txFiles260(core)
   if(await ad.exists(pending))throw Error('Use Desfazer para recuperar a importação interrompida.')
@@ -26660,6 +26664,7 @@ async function commit260(core,changes){
   }
   // Se faltar espaço ao limpar o marcador, o mesmo registro continua recuperável.
   try{await verified140(ad,pending,null)}catch{}
+  if(core.app.loadLocalStorage)record989(core,raw,decisions,items)
   return items.length
  })
 }
@@ -26673,6 +26678,7 @@ async function undo260(core){
   const count=await txRevert260(core,items,staged===null?()=>txStage260(ad,pending,raw):null)
   if(prior===raw)await verified140(ad,undo,null)
   await verified140(ad,pending,null)
+  if(core.app.loadLocalStorage)revert989(core,raw)
   return count
  })
 }
@@ -30138,7 +30144,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.8.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -30364,6 +30370,135 @@ function due143(d,now){
  return days>0&&(!Number.isFinite(last)||now-last>=(d.catalog140?.retry143?6:days*24)*3600000)&&now>=(d.next143||0)
 }
 // Independent of catalog updates. The scheduler only writes a local comparison cache.
+// INICIO DECISOES 989
+// Dados locais e separados do Sync. O recibo original permanece inalterado.
+const ledgerKey989='phantasmagoria.decisions.989'
+function read989(core){
+ const raw=core.app.loadLocalStorage?.(ledgerKey989)
+ if(raw==null)return {version:1,counts:{},fields:{},kept:{}}
+ const data=JSON.parse(raw)
+ if(data?.version!==1||!data.counts||!data.fields||!data.kept)throw Error('Registro de revisão incompatível')
+ return data
+}
+function write989(core,update){
+ if(!core.app?.loadLocalStorage||!core.app.saveLocalStorage)return
+ try{
+  const data=read989(core)
+  if(update(data))core.app.saveLocalStorage(ledgerKey989,JSON.stringify(data))
+ }catch{
+  // O registro auxiliar nunca reverte uma edição ou um desfazer confirmado.
+  if(!core.ledgerWarning989){
+   core.ledgerWarning989=true
+   try{new Notice('O Diagnóstico não conseguiu registrar a origem desta revisão no dispositivo.')}catch{}
+  }
+ }
+}
+function descriptor989(t){
+ if(!t||typeof t.source!=='string'||typeof t.field!=='string'||!Number.isFinite(t.at)||t.at<=0)return
+ const providers=['Catálogo local','Wikidata','TVmaze','Steam','Open Library','Google Books','BrasilAPI','MyAnimeList','Apple','AdoroCinema','Editora']
+ const source=providers.includes(t.source)?t.source:null
+ if(!source||!(/^(?:language|total|publisher|durationMinutes|steamAppId|born|died|release(?:\/\d{1,5}\/\d{1,5})?)$/.test(t.field)))return
+ return {source,field:t.field,at:t.at}
+}
+function count989(data,t,decision){
+ const [name,s,e]=t.field.split('/')
+ const field=+e?'episode':+s?'season':name
+ const row=data.counts[t.source+'/'+field]??={applied:0,undone:0,kept:0,reopened:0}
+ row[decision]++
+}
+function record989(core,raw,changes,items){
+ if(!items.length||!changes.some(c=>c.trace989?.length))return
+ write989(core,data=>{
+  const id=hash141(raw)
+  if(data.last?.id===id)return false
+  const committed=new Set(items.map(x=>x.path)),previous={},now=Date.now()
+  for(const c of changes){
+   if(!committed.has(c.path))continue
+   for(const rawTrace of c.trace989||[]){
+    const t=descriptor989(rawTrace)
+    if(!t)continue
+    const key=hash141(JSON.stringify([c.path,t.field]))
+    if(Object.hasOwn(previous,key))continue
+    previous[key]=data.fields[key]||null
+    data.fields[key]={...t,appliedAt:now}
+    count989(data,t,'applied')
+   }
+  }
+  if(!Object.keys(previous).length)return false
+  data.last={id,previous}
+  return true
+ })
+}
+function revert989(core,raw){
+ write989(core,data=>{
+  if(!data.last||data.last.id!==hash141(raw))return false
+  for(const [key,prior] of Object.entries(data.last.previous)){
+   const current=descriptor989(data.fields[key])
+   if(current)count989(data,current,'undone')
+   if(prior)data.fields[key]=prior
+   else delete data.fields[key]
+  }
+  delete data.last
+  return true
+ })
+}
+function decision989(core,key,keep,prior,trace){
+ write989(core,data=>{
+  const keys=Array.isArray(key)?key:[key]
+  if(keep){
+   const t=descriptor989(trace)
+   if(!t||!keys[0]||keys.some(k=>prior[k]))return false
+   const id=hash141(keys[0])
+   if(data.kept[id])return false
+   data.kept[id]=t
+   count989(data,t,'kept')
+  }else{
+   const found=keys.find(k=>prior[k]&&data.kept[hash141(k)])
+   if(!found)return false
+   const id=hash141(found),t=descriptor989(data.kept[id])
+   if(!t)return false
+   count989(data,t,'reopened')
+   delete data.kept[id]
+  }
+  return true
+ })
+}
+// FIM DECISOES 989
+function provider989(url){
+ let host
+ try{host=new URL(url).hostname.replace(/^www\./,'')}catch{return ''}
+ const known={'tvmaze.com':'TVmaze','wikidata.org':'Wikidata','store.steampowered.com':'Steam','openlibrary.org':'Open Library','googleapis.com':'Google Books','books.google.com':'Google Books','brasilapi.com.br':'BrasilAPI','myanimelist.net':'MyAnimeList','music.apple.com':'Apple','books.apple.com':'Apple','itunes.apple.com':'Apple','adorocinema.com':'AdoroCinema'}
+ return known[host]||(['darksidebooks.com.br','companhiadasletras.com.br','antofagica.com.br','rocco.com.br','editoradraco.com','faroeditorial.com.br'].includes(host)?'Editora':'')
+}
+// Fotografia das lacunas elegíveis. Repetir a fila não soma outra amostra.
+function coverage989(core,candidates,q,now){
+ const result={}
+ function add(source,field,current,suggested){
+  const counts=result[source+'/'+field]??={eligible:0,checked:0,proposed:0}
+  counts.eligible++
+  if(current){counts.checked++;if(suggested)counts.proposed++}
+ }
+ for(const job of candidates.values()){
+  const entry=q.jobs[job.id]
+  if(!entry)continue
+  const current=entry.due>now&&['review','checked'].includes(entry.state)
+  if(job.kind==='metadata'){
+   const source=job.source.property==='local'?'Catálogo local':job.source.property==='tv'?'TVmaze':'Wikidata'
+   const keys=source==='Catálogo local'?Object.keys(job.local):source==='TVmaze'?['language']:targets988(job.m).filter(k=>k!=='release'&&k!=='steamAppId')
+   for(const key of keys)add(source,key,current,Object.hasOwn(entry.fields||{},key))
+  }else{
+   const item=cache987(core,job),m=job.m
+   if(job.kind==='author'){
+    const proposed=new Set(current?changes540(m,item,now).map(x=>x.k):[])
+    for(const key of ['born','died'])if(key!=='born'||!m.birthUnknown)add('Wikidata',key,current,proposed.has(key))
+   }else{
+    const proposed=new Set((item?.changes||[]).map(x=>x.s+'/'+x.e))
+    for(const {s,e} of fields550(m))add('TVmaze',e?'episode':s?'season':'release',current,proposed.has(s+'/'+e))
+   }
+  }
+ }
+ return result
+}
 // INICIO METADADOS 988
 // Referências incorporadas ao painel e links de compra já informados na própria obra.
 // Um candidato não é confirmação de preenchimento. A revisão é refeita antes da aplicação.
@@ -30625,7 +30760,7 @@ function proposals988(raw,m,q,releasePlan){
   const display=key==='language'?languages666[value]||value:key==='durationMinutes'?value+' min':value
   const provider=local?'Catálogo local':tv?'TVmaze':'Wikidata'
   const url=local?'':tv?'https://www.tvmaze.com/shows/'+job.source.value:'https://www.wikidata.org/wiki/'+entry.source
-  const meta988={key,value,provider,url}
+  const meta988={key,value,provider,url,at:entry.at}
   plans.push({reason,label,key,meta988,before:raw,after:updateText260(raw,copy),
    details:[String(display),provider,new Date(entry.at).toLocaleDateString('pt-BR')]})
  }
@@ -30646,40 +30781,20 @@ function totals988(q,now=Date.now()){
  const entries=Object.values(q.jobs),count=state=>entries.filter(x=>x.state===state).length
  const n=entries.length,ok=entries.filter(j=>['checked','review'].includes(j.state)&&j.due>now).length
  const next=entries.reduce((when,j)=>Math.min(when,j.due),Infinity)
- const group=kind=>entries.filter(j=>j.kind===kind).length
  const review=entries.filter(j=>j.state==='review'&&j.due>now).length
- return {n,ok,review,next,group,retry:count('retry'),unavailable:count('unavailable')}
+ return {n,ok,review,next,retry:count('retry'),unavailable:count('unavailable')}
 }
 function status988(core,q,now=Date.now()){
- if(core.error987)return 'Falha ao salvar a fila local'
- if(!q.enabled)return Object.keys(q.jobs).length?'Pausada neste dispositivo':'Desativada neste dispositivo'
+ if(core.error987)return 'Falha ao Salvar a Fila Local'
+ if(!q.enabled)return Object.keys(q.jobs).length?'Pausada neste Dispositivo':'Desativada neste Dispositivo'
  const {n,ok,review,retry,unavailable}=totals988(q,now)
- const state=globalThis.navigator?.onLine===false?'Sem conexão':core.scanning540||core.releaseState550?.scanning540?'Aguardando consulta manual':!n?'Ativa':n===ok?'Em dia':n===ok+retry+unavailable?'Aguardando nova tentativa':'Ativa'
+ const state=globalThis.navigator?.onLine===false?'Sem Conexão':core.scanning540||core.releaseState550?.scanning540?'Aguardando Consulta Manual':!n?'Ativa':n===ok?'Em Dia':n===ok+retry+unavailable?'Aguardando Nova Tentativa':'Ativa'
  const parts=[state]
- if(n)parts.push(ok+'/'+n+' verificadas')
- if(review)parts.push(review+' com sugestões')
- if(retry)parts.push(retry+' em nova tentativa')
- if(unavailable)parts.push(unavailable+' sem acesso')
+ if(n)parts.push(ok+'/'+n+' Verificadas')
+ if(review)parts.push(review+' com Sugestões')
+ if(retry)parts.push(retry+' em Nova Tentativa')
+ if(unavailable)parts.push(unavailable+' sem Acesso')
  return parts.join(' · ')
-}
-function explain988(core){
- const q=queueRead987(core),s=totals988(q)
- const d=new Modal(core.app)
- utility618(d)
- d.titleEl.setText('Consultas automáticas')
- const root=d.contentEl
- root.createEl('strong',{text:status988(core,q)})
- root.createEl('p',{text:'A contagem inclui consultas recentes ainda válidas, mesmo sem resultados. Uma obra pode ter uma consulta de datas e outra de metadados. Uma busca de série pode conferir vários episódios.'})
- const rows=root.createDiv({cls:'queue988'})
- for(const [label,value] of [['Datas de séries e episódios',s.group('tv')],['Datas de pessoas e estúdios',s.group('author')],['Outros campos de obras',s.group('metadata')]]){
-  rows.createSpan({text:label});rows.createEl('strong',{text:String(value)})
- }
- const old=s.n-s.group('tv')-s.group('author')-s.group('metadata')
- if(old){rows.createSpan({text:'Aguardando classificação'});rows.createEl('strong',{text:String(old)})}
- root.createEl('p',{text:'A opção fica salva neste dispositivo. Com o Obsidian aberto, visível e conectado, a fila procura novas pendências e renova consultas vencidas. As buscas usam o catálogo local, o TVmaze e o Wikidata.'})
- root.createEl('p',{text:'Use Reverificar no Diagnóstico para ver as sugestões. Confira os dados e escolha o que aplicar. Pausar preserva a fila.'})
- button(root,'Fechar',()=>d.close())
- d.open()
 }
 // FIM METADADOS 988
 // INICIO FILA 987
@@ -30803,6 +30918,7 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now()){
  try{
   const now=clock(),candidates=candidates987(core)
   const due=reconcile987(core,queue,candidates,now)
+  queue.coverage989=coverage989(core,candidates,queue,now)
   queueWrite987(core,queue)
   const host=j=>j.kind==='tv'||j.source?.property==='tv'?'api.tvmaze.com':j.kind==='metadata'&&j.source?.property!=='qid'?'query.wikidata.org':'www.wikidata.org'
   const job=due.find(j=>!(coverPause.get(host(j))>now)&&!(j.kind==='metadata'&&host(j)==='query.wikidata.org'&&coverPause.get('www.wikidata.org')>now))
@@ -30837,7 +30953,7 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now()){
    queue.jobs[job.id]={kind:job.kind,state:needsReview987(fresh,item,at)?'review':'checked',due:at+(item.id?1:7)*day540,tries:0}
    ;(job.kind==='tv'?core.releaseState550:core)?.lifeProgress540?.()
   }
-  if(active())queueWrite987(core,queue)
+  if(active()){queue.coverage989=coverage989(core,candidates,queue,at);queueWrite987(core,queue)}
  }finally{core.running987=false}
 }
 function schedule987(core,delay=30000){
@@ -30870,10 +30986,8 @@ function panel987(core,root,box){
  const row=root.createDiv({cls:'auto987'})
  setIcon(row.createSpan(),'calendar-sync')
  const label=row.createDiv()
- const info=button(label,'Consultas automáticas',()=>explain988(core))
- info.addClass('about988')
- info.setAttribute('aria-label','Entender as consultas automáticas')
- setIcon(info.createSpan(),'info')
+ const title=label.createSpan({text:'Consultas Automáticas'})
+ title.id='ph-auto-title-'+(++labelId657)
  const status=label.createEl('small')
  status.setAttribute('aria-live','polite')
  const action=button(row,'',()=>{
@@ -30890,12 +31004,13 @@ function panel987(core,root,box){
  function paint(){
   let q
   try{q=queueRead987(core)}catch{
-   info.disabled=action.disabled=true;action.setText('Pausada');status.setText('Fila local incompatível');return
+   action.disabled=true;action.setText('Pausada');status.setText('Fila Local Incompatível');return
   }
   const on=q.enabled
-  info.disabled=false
+  action.disabled=false
   action.setText(on?'Pausar':'Ativar')
-  action.setAttribute('aria-label',(on?'Pausar':'Ativar')+' consultas automáticas neste dispositivo')
+  if(!action.id)action.id='ph-auto-action-'+(++labelId657)
+  action.setAttribute('aria-labelledby',action.id+' '+title.id)
   action.setAttribute('aria-pressed',String(on))
   status.setText(status988(core,q))
  }
@@ -31027,28 +31142,30 @@ function plan550(raw,item,today=date(),path='',kept){
  const {m,body}=splitDoc(raw),fields=new Map(fields550(m,today).map(x=>[x.s+'/'+x.e,x]))
  if(item.revision821&&item.revision821!==key550(m))return
  if(categoryOf(m.format)==='Cinema'&&(item.region554!=='BR'||!/^https:\/\/www\.(?:adorocinema\.com\/filmes\/filme-\d+\/?|wikidata\.org\/wiki\/Q\d+)$/.test(item.id)))return
- const details=[],keep561=[]
+ const details=[],keep561=[],trace989=[]
  let manual=false
  for(const {s,e,old,d} of item.changes){
   const f=fields.get(s+'/'+e)
   if(!f||old!==f.old||!d||!validLaunch(d)||old.startsWith(d)||!s&&weakPrint561(m,old,d,item,today))continue
+  const trace={source:provider989(item.id),field:'release/'+s+'/'+e,at:item.at}
   const historical=!!old&&old<today&&d<today&&!d.startsWith(old)
   const label=!old?'Data encontrada':d.startsWith(old)?'Maior precisão':historical?'Datas divergentes':d<old?'Antecipação':'Adiamento'
   const name=!s?(item.region554==='BR'?'Brasil':'Obra'):'T'+s+(e?' Ep. '+e:'')
   if(old&&kept){
    const key=dateKey561(path,m,'release/'+s+'/'+e,old,d,kept)
    if(kept(key,name+' · '+displayDate320(old)+' mantida · Sugestão '+displayDate320(d)))continue
-   keep561.push({key,name})
+   keep561.push({key,name,trace})
   }
   const first=!s&&[m.started,m.finished,...history(body).filter(x=>x.status!==states[2]).map(x=>x.date)].filter(x=>x&&validLaunch(x)).sort()[0]
   const conflict=d.length<old.length||d>today&&f.seen||first&&d.slice(0,first.length)>first||item.review||!!(item.evidence987&&old&&!d.startsWith(old))
+  trace989.push(trace)
   details.push(name+' · '+label+' · '+(old?displayDate320(old):'Sem data')+' → '+displayDate320(d)+(conflict?' (revisar)':''))
   if(conflict){manual=true;continue}
   if(e){m.episodeReleases??={};m.episodeReleases[s]??={};m.episodeReleases[s][e]=d}
   else if(s){m.seasonReleases320??={};m.seasonReleases320[s]=d}
   else m.release=d
  }
- if(details.length)return {release550:item.id,checked987:item.evidence987?item.at:0,keep561,before:raw,after:manual?raw:updateText260(raw,m),details,manual}
+ if(details.length)return {release550:item.id,trace989,checked987:item.evidence987?item.at:0,keep561,before:raw,after:manual?raw:updateText260(raw,m),details,manual}
 }
 function published552(value){
  const d=String(value||'').trim()
@@ -31432,7 +31549,7 @@ function plan540(raw,item,path='',kept){
   const key=dateKey561(path,m,k,prev,d,kept)
   const name=m.organization?(k==='born'?'Fundação':'Encerramento'):(k==='born'?'Nascimento':'Falecimento')
   if(kept(key,name+' · '+displayDate320(prev)+' mantida · Sugestão '+displayDate320(d)))return false
-  keep561.push({key,name})
+  keep561.push({key,name,trace:{source:'Wikidata',field:k,at:item.at}})
   return true
  })
  if(!changes.length)return null
@@ -31441,7 +31558,7 @@ function plan540(raw,item,path='',kept){
  const manual=changes.some(x=>x.manual)
  for(const {k,d} of changes)m[k]=d
  const conflict=m.born&&m.died&&m.born>m.died&&!datesMatch22(m.born,m.died)
- return {before:raw,after:manual||conflict?raw:updateText260(raw,m),details,life540:item.id,manual:manual||!!conflict,keep561}
+ return {before:raw,after:manual||conflict?raw:updateText260(raw,m),details,life540:item.id,manual:manual||!!conflict,keep561,trace989:changes.map(({k})=>({source:'Wikidata',field:k,at:item.at}))}
 }
 async function discover540(m,titles,search=authors22,verify=corroborate22){
  // Never submit dates, work titles or personal metadata as search terms.

@@ -796,7 +796,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  let dirty33=false
  const recount=()=>{
   const reviews=[...jobs].filter(j=>j.langReview222).length,n=errors-reviews+syncCount800(core.sync800)
-  info.setText(rows.length+(rows.length===1?' ficha':' fichas')+' · '+n+(n===1?' alerta':' alertas')+(reviews?' · '+reviews+(reviews===1?' revisão de idioma':' revisões de idioma'):''))
+  info.setText(rows.length+(rows.length===1?' Ficha':' Fichas')+' · '+n+(n===1?' Alerta':' Alertas')+(reviews?' · '+reviews+(reviews===1?' Revisão de Idioma':' Revisões de Idioma'):''))
  }
  const captureView981=extra=>({q:filterText.value,mode:filterMode.value,context:diagnosticView981(root,jobs),...extra})
  const refresh=()=>{
@@ -821,8 +821,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   const line=root.createDiv({cls:'dates542'})
   head.after(line)
   line.createEl('style',{text:`
-   .diag230 .dates542{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;padding:10px 0;margin:10px 0 12px;border-block:1px solid var(--background-modifier-border);font-size:12px}
-   .diag230 .dates542+.dates542{margin-top:-12px;border-top:0}
+   .diag230 .dates542{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;padding:4px 0;margin:6px 0 8px;border-block:1px solid var(--background-modifier-border);font-size:12px}
+   .diag230 .dates542+.dates542{margin-top:-8px;border-top:0}
    .dates542 .calendar542{display:flex;color:#b58af9;align-items:center}
    .dates542 .calendar542 svg{width:16px;height:16px}
    .dates542 .caption542{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 7px;align-items:center;line-height:1.35;font-weight:500}
@@ -835,9 +835,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    .dates542 .hint542[hidden]{display:none}
    .dates542 .track542{height:3px;overflow:hidden;border-radius:3px;margin-top:5px;background:var(--background-modifier-border)}
    .dates542 .track542 div{height:100%;background:#71bba8;border-radius:inherit;transition:width .25s}
-   .diag230 .dates542 button.pd-control{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;padding:0 9px!important;height:44px!important;min-width:92px;white-space:nowrap;box-shadow:none!important;background:transparent!important;border:1px solid #71bba880!important;border-radius:5px!important;color:#71bba8!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important}
+   .diag230 .dates542 button.pd-control{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;padding:0 9px!important;height:32px!important;min-height:32px!important;min-width:90px;white-space:nowrap;box-shadow:none!important;background:transparent!important;border:1px solid #71bba880!important;border-radius:5px!important;color:#71bba8!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important}
    .diag230 .dates542 button.pd-control:is(:hover,:focus-visible){background:#71bba814!important;border-color:#71bba8!important}
    .dates542 button svg{width:13px;height:13px}
+   @media (pointer:coarse){.diag230 .dates542{padding:2px 0}.diag230 .dates542 button.pd-control{height:44px!important;min-height:44px!important}}
    @container(max-width:370px){.diag230 .dates542{gap:5px 7px}.diag230 .dates542 button.pd-control{min-width:82px;height:44px!important;padding:0 6px!important}}
   `})
   setIcon(line.createEl('span',{cls:'calendar542'}),releases?'calendar-clock':'calendar-days')
@@ -867,21 +868,21 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
     action.setAttribute('aria-labelledby',verb.id+' '+name553.id);previous=text
    }
    action.disabled=!!pausing
-   count542.setText(!running&&complete?checked+' / '+total+' ✓':!running&&!resume?total+(total===1?' ficha':' fichas'):checked+' / '+total)
+   count542.setText(!running&&complete?checked+' / '+total+' ✓':!running&&!resume?total+(total===1?' Ficha':' Fichas'):checked+' / '+total)
    track.hidden=!running&&(!resume||complete)
    fill.style.width=100*checked/total+'%'
    const parts=[]
-   if(unknown)parts.push(unknown+(releases?' sem data segura':' sem identificação segura'))
+   if(unknown)parts.push(unknown+(releases?' sem Data Segura':' sem Identificação Segura'))
    const blocked=releases&&failed?keys.filter(k=>cache[k]?.unavailable565).length:0
-   if(blocked)parts.push(blocked+(blocked===1?' indisponível':' indisponíveis'))
-   if(failed>blocked)parts.push((failed-blocked)+(running&&releases&&!pausing?' em nova tentativa':' com falha'))
+   if(blocked)parts.push(blocked+(blocked===1?' Indisponível':' Indisponíveis'))
+   if(failed>blocked)parts.push((failed-blocked)+(running&&releases&&!pausing?' em Nova Tentativa':' com Falha'))
    if(running&&state.wait556&&!pausing)parts.unshift(state.wait556)
-   if(!running&&!complete&&state.retry540&&state.saveError556)parts.push('Falha ao salvar')
-   if(!running&&state.limited556&&!complete)parts.push('Fonte temporariamente indisponível')
-   if(!running&&failed&&checked+failed===total)parts.push('Retomar repete só as falhas')
+   if(!running&&!complete&&state.retry540&&state.saveError556)parts.push('Falha ao Salvar')
+   if(!running&&state.limited556&&!complete)parts.push('Fonte Temporariamente Indisponível')
+   if(!running&&failed&&checked+failed===total)parts.push('Retomar Somente Falhas')
    const changed=!running&&cache!==snapshot540&&people540.some((x,i)=>cache[keys[i]]!==snapshot540[keys[i]]&&(releases?cache[keys[i]]?.changes?.length||snapshot540[keys[i]]?.changes?.length:changes540(x.m,cache[keys[i]]).length||changes540(x.m,snapshot540[keys[i]]).length))
    const settled551=finished&&!releases&&people540.some((x,i)=>verified551(x.m,cache[keys[i]]))
-   if(changed||settled551)parts.push('Resultados atualizados · Reverificar')
+   if(changed||settled551)parts.push('Resultados Atualizados · Reverificar')
    status.setText(parts.join(' · '));status.hidden=!parts.length
    if(finished&&(changed||settled551)&&root.isConnected&&ready&&!busy&&![...jobs].some(j=>j.check.checked)&&!filterText.value)refresh()
   }
@@ -980,7 +981,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  const title561=kept561.createEl('strong',{cls:'eyebrow831'})
  kept561.hidden=true
  let count561=0
- async function toggle561(key,keep,f,before){
+ async function toggle561(key,keep,f,before,trace){
   if(busy||!ready||!root.isConnected)return
   lock(true)
   const prior=core.settings.keptDates561||{}
@@ -989,6 +990,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    const next=adjustDates981(prior,key,keep)
    core.settings.keptDates561=next
    if(!await core.save())throw Error()
+   decision989(core,key,keep,prior,trace)
   }catch{
    core.settings.keptDates561=prior
    stamp.setText('Não foi possível salvar a decisão. Tente novamente.')
@@ -1155,7 +1157,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(local.length&&!stopped&&root.isConnected){
   stamp.setText('Aplicando correções locais · '+localFiles988+(localFiles988===1?' ficha':' fichas'))
   try{
-   await commit260(core,batch501(local))
+   await commit260(core,batch501(local),local.map(j=>j.history460.change))
    for(const j of local){j.history460.finish();saved++;attempted++}
   }catch(e){for(const j of local)j.detail.setText(j.history460.preview+' · '+e.message);attempted+=local.length}
  }
@@ -1425,8 +1427,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
    const link=actions.createEl('a',{text:'Fonte ↗'})
    link.href=plan460.meta988.url;link.target='_blank';link.rel='noopener noreferrer'
   }
-  for(const {key,name} of plan460.keep561||[]){
-   button(choices,plan460.details.length-(plan460.life540?1:0)>1?'Manter · '+name:'Manter minha data',()=>toggle561(key,true,f,plan460.before))
+  for(const {key,name,trace} of plan460.keep561||[]){
+   button(choices,plan460.details.length-(plan460.life540?1:0)>1?'Manter · '+name:'Manter Minha Data',()=>toggle561(key,true,f,plan460.before,trace))
   }
   if(plan460.release550){
    if(plan460.checked987)detail.createSpan({text:'TVmaze · '+new Date(plan460.checked987).toLocaleDateString('pt-BR')})
@@ -1445,7 +1447,9 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
     return job
    }
   }
-  const change={path:f.path,before:plan460.before,after:plan460.after,...(plan460.meta988?{meta988:plan460.meta988}:{})}
+  const meta=plan460.meta988
+  const trace989=meta?[{source:meta.provider,at:meta.at,field:meta.key}]:plan460.trace989
+  const change={path:f.path,before:plan460.before,after:plan460.after,...(meta?{meta988:meta}:{}),...(trace989?{trace989}:{})}
   const finish=()=>{
    // A name-only lookup uses the dates as part of its cache key. Carry the evidence
    // across a confirmed edit, without adding a Wikidata ID to the note.
@@ -4713,7 +4717,7 @@ async function txRun260(core,run){
   core.refresh?.()
  }
 }
-async function commit260(core,changes){
+async function commit260(core,changes,decisions=changes){
  return txRun260(core,async()=>{
   const v=core.app.vault,{ad,undo,pending}=txFiles260(core)
   if(await ad.exists(pending))throw Error('Use Desfazer para recuperar a importação interrompida.')
@@ -4775,6 +4779,7 @@ async function commit260(core,changes){
   }
   // Se faltar espaço ao limpar o marcador, o mesmo registro continua recuperável.
   try{await verified140(ad,pending,null)}catch{}
+  if(core.app.loadLocalStorage)record989(core,raw,decisions,items)
   return items.length
  })
 }
@@ -4788,6 +4793,7 @@ async function undo260(core){
   const count=await txRevert260(core,items,staged===null?()=>txStage260(ad,pending,raw):null)
   if(prior===raw)await verified140(ad,undo,null)
   await verified140(ad,pending,null)
+  if(core.app.loadLocalStorage)revert989(core,raw)
   return count
  })
 }

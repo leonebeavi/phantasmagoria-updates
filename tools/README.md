@@ -26,6 +26,16 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Diagnóstico e revisões · 9.8.9
+
+Execute na raiz com os dados sintéticos das suítes.
+
+| Comando | Cobertura |
+| --- | --- |
+| `node tools/testar-989-compacto.cjs core/main.js core/phantasmagoria.css` | Altura das três linhas, quebra de texto, botões de toque e funcionamento da fila sem o painel de ajuda. Requer Playwright e Chromium. |
+| `node tools/testar-989-decisoes.cjs core/main.js` | Procedência, decisões locais, desfazer e proteção de dados. |
+| `node tools/testar-988-metadados.cjs core/main.js` | Cobertura por fonte e por campo, revisão de sugestões e conflitos. |
+
 ## Metadados e retratos · 9.8.8
 
 Os testes abaixo usam somente dados controlados. As suítes de interface utilizam Chromium com Playwright.

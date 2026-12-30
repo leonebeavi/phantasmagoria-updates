@@ -125,7 +125,7 @@ const program=harness+'\nobs.parseYaml=JSON.parse;obs.stringifyYaml=JSON.stringi
    fixture.d.settings.snoozed661=[]
    await fixture.inspect()
   })
-  assert.match(await diag.locator('.diag-top230').textContent(),/2 fichas · 1 alerta/)
+  assert.match(await diag.locator('.diag-top230').textContent(),/2 Fichas · 1 Alerta/)
   await click(master)
   assert(await btn(batch,'Resolver Tudo').isEnabled())
   assert.equal(await batch.locator('button[data-icon=clock]:visible').count(),0)

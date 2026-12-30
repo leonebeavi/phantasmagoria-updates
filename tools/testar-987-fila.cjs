@@ -2,7 +2,7 @@
 // node tools/testar-987-fila.cjs core/main.js · sem rede, credenciais ou arquivos do acervo.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const script=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'../core/main.js'),'utf8')
-const code=script.split('// INICIO FILA 987')[1]?.split('// FIM FILA 987')[0]
+const code=script.slice(script.indexOf('function coverage989('),script.indexOf('// INICIO METADADOS 988'))+script.split('// INICIO FILA 987')[1]?.split('// FIM FILA 987')[0]
 assert(code&&script.includes('// FIM FILA 987'),'Bloco da fila ausente')
 const key='phantasmagoria.queue.987',day=86400000,start=Date.parse('2026-12-30T11:00:00Z')
 // Exercita os mesmos critérios de revisão, validade do cache e elegibilidade da interface.

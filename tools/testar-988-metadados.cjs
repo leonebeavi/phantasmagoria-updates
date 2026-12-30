@@ -52,7 +52,7 @@ Object.assign(window.fixture,{
   let repeated=false,conflict=false
   try{batch501([...part,part[0]])}catch{repeated=true}
   try{batch501([...part,asJob({...plans[0],before:raw+'x'})])}catch{conflict=true}
-  return {enabled:q.enabled,review:totals988(q).review,hits:hits988,summary:status988(d,q),privateData:/Texto privado|Nota privada|Obras\/|tt1234567|Sun Takeda|Gleipnir|partner240|shopLinks639/i.test(JSON.stringify(q)),
+  return {coverage:q.coverage989,enabled:q.enabled,review:totals988(q).review,hits:hits988,summary:status988(d,q),privateData:/Texto privado|Nota privada|Obras\/|tt1234567|Sun Takeda|Gleipnir|partner240|shopLinks639/i.test(JSON.stringify(q)),
    untouched:snap988===JSON.stringify([...docs]),fields:plans.map(x=>x.key).sort(),only:splitDoc(only.after).m,all:splitDoc(all.after).m,
    other:other.length,wrong,link:link?.meta988.value,screen:screen.map(x=>x.key).sort(),lang:language[0]?.meta988.value,locked:locked.length,repeated,conflict}
  }
@@ -74,7 +74,9 @@ const source=program.replace('Object.assign(window.fixture,{inspect:',mock+'\nOb
   assert(s.enabled&&s.untouched&&!s.privateData)
   assert.deepEqual(s.hits.sort(),['P345','https://api.tvmaze.com/shows/100'])
   assert.equal(s.review,5)
-  assert.match(s.summary,/Em dia · 5\/5/)
+  assert.deepEqual(s.coverage['Wikidata/durationMinutes'],{eligible:1,checked:1,proposed:1})
+  assert.equal(s.coverage['TVmaze/language'].proposed,1)
+  assert.match(s.summary,/Em Dia · 5\/5/)
   assert.deepEqual(s.fields,['language','publisher','release','total'])
   assert.equal(s.only.publisher,undefined)
   assert.equal(s.only.release,undefined)
@@ -96,8 +98,8 @@ const source=program.replace('Object.assign(window.fixture,{inspect:',mock+'\nOb
   const diag=p.locator('.diag230')
   assert.match(await diag.innerText(),/Kodansha/)
   assert.match(await diag.innerText(),/100 min/)
-  await diag.locator('button.about988').tap()
-  assert.match(await p.locator('body').innerText(),/Outros campos de obras/)
+  assert.equal(await diag.locator('.about988, .queue988').count(),0)
+  assert.equal(await diag.locator('.auto987 button').count(),1)
   assert.deepEqual(errors,[])
   console.log('9.8.8 · fila, 5 fichas, prévia, seleção por campo, lote e proteção de conflitos OK')
  }finally{await browser.close()}

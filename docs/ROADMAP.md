@@ -1,8 +1,8 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.8 · 30/12/2026**
+**Ciclo 9.8.9 · 30/12/2026**
 
-**Próxima etapa** · Medir a cobertura das novas consultas, acompanhar as decisões do Diagnóstico após aplicação e ampliar a procedência para campos adicionais. A validação de toque no iPad e os testes de busca autenticada por obra no TMDB e IGDB continuam pendentes.
+**Próxima etapa** · Conferir a precisão das sugestões por fonte e campo em uma amostra com referências independentes. Priorizar as lacunas de cobertura observadas. A validação de toque no iPad e os testes de busca autenticada por obra no TMDB e IGDB continuam pendentes.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -124,6 +124,14 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 
 ## Onda 4 · Atualização autônoma
 
+**Entrega 9.8.9 · Diagnóstico e revisão por campo** · [Base 9.8.8](https://github.com/leonebeavi/phantasmagoria-updates/commit/b46df8830e0b2e4776bec819935bbe9159d03e0b)
+
+- [x] Compactar as três linhas de consulta. Manter o estado junto ao título e retirar o botão de ajuda e o painel explicativo da 9.8.8. Preservar áreas de toque em telas móveis.
+- [x] Medir, por fonte e campo, quantos itens da fila são elegíveis, quantos têm uma consulta válida e quantos receberam uma sugestão. Uma consulta pode verificar vários campos.
+- [x] Guardar no dispositivo a origem dos campos de datas e metadados aplicados pelo Diagnóstico. Contar aplicações e reversões, além das decisões de manter datas e de reabrir a revisão. Ao desfazer o lote, restaurar a procedência anterior. O registro usa identificadores locais e dispensa o conteúdo das fichas e os valores sugeridos.
+
+A medição começa nesta versão. Os totais por campo podem exceder o total de consultas. A aceitação de uma sugestão, por si só, não comprova a precisão da fonte. A aplicação continua dependendo da revisão.
+
 **Entrega 9.8.8 · Metadados e revisão** · [Base 9.8.7](https://github.com/leonebeavi/phantasmagoria-updates/commit/352402ce1ce22e48fe4a47f84352d9a012589ca8) · [Testes](../tools/README.md#metadados-e-retratos--988)
 
 - [x] Preservar a ativação da 9.8.7. Exibir o estado da fila e a divisão de consultas por tipo. A contagem inclui resultados recentes e consultas sem dados seguros. Uma obra pode gerar verificações distintas e uma consulta pode conferir vários episódios.
@@ -154,7 +162,7 @@ A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma fich
 
 - [x] Estender a fila a outros campos e formatos com identificadores verificáveis.
 - [ ] Ampliar a cobertura de anúncios, colecionáveis e formatos sem identificadores externos seguros.
-- [ ] Ampliar a procedência por campo para os demais metadados e acompanhar as decisões após a revisão. Medir a precisão por fonte antes de permitir preenchimento autônomo.
+- [ ] Medir a precisão por fonte e campo com referências independentes antes de permitir preenchimento autônomo.
 - [ ] Sugerir temas e tags com evidência e herança correta. Reservar a revisão humana para escolhas de interpretação e casos ambíguos.
 
 ## Onda 5 · Limpeza e manutenção

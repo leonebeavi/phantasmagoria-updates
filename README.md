@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.8** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.9** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -211,13 +211,13 @@ Se o instalador detectar divergências, guarde suas modificações. Confira a ve
 
 ## Manutenção
 
-### Consultas automáticas · 9.8.8
+### Consultas Automáticas · 9.8.9
 
-Abra **Sistema → Diagnóstico → Consultas automáticas**. Se o botão mostrar **Pausar**, a automação já está ativa. Ao atualizar da 9.8.7, o painel conserva sua escolha. A ativação fica salva por dispositivo. Mantenha o Obsidian aberto, visível e conectado para executar a fila.
+Em **Sistema → Diagnóstico**, use **Ativar** uma vez por dispositivo. Se aparecer **Pausar**, a fila já está ativa. A atualização preserva sua escolha. Com o Obsidian aberto, visível e conectado, a fila procura novas pendências e renova as consultas vencidas.
 
-Toque no título **Consultas automáticas** para ver a divisão por tipo. **Em dia** indica que as consultas elegíveis estão válidas. O total pode mudar quando novas fichas ou campos passam a ser elegíveis. Uma consulta pode abranger vários episódios e uma ficha pode ter consultas distintas de datas e de metadados. Uma busca sem resultado seguro também conta como verificada.
+O estado aparece ao lado de **Consultas Automáticas**. **Em Dia · 85/85 Verificadas** indica que as 85 consultas elegíveis têm uma verificação válida, inclusive as que voltaram sem resultado seguro. O total varia com o acervo. Uma consulta pode abranger vários episódios e uma ficha pode ter buscas separadas de datas e metadados.
 
-Use **Reverificar** para ver as sugestões. Selecione os campos desejados e confira a origem antes de aplicar. A preparação das sugestões preserva as notas. O último lote local aplicado pode ser desfeito. [Escopo e limites](docs/ROADMAP.md#onda-4--atualização-autônoma).
+Use **Reverificar** para ver sugestões. Confira a origem, selecione os campos e aplique as alterações desejadas. A busca preserva as fichas. É possível desfazer o último lote local aplicado. O registro de revisão fica no dispositivo e acompanha a origem por campo e as decisões tomadas. [Escopo e limites](docs/ROADMAP.md#onda-4--atualização-autônoma).
 
 ### Retratos sem vínculo · 9.8.8
 

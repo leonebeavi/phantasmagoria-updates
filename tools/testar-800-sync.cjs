@@ -4,7 +4,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const {git,token}=require('./testar-800-transporte.cjs')
 function harness(){
- const server=git(),obs={requestUrl:server.request,Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
+ const server=git(),obs={requestUrl:p=>server.request(p),Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{},parseYaml:JSON.parse,stringifyYaml:JSON.stringify}
  const code=fs.readFileSync(process.argv[2]||'main.js','utf8')
  const api=new Function('require','module',code+'\nreturn {Sync800,GitHub800,unlink700,hash141,history,writeDoc,splitDoc,block,prepare141,apply141,parseState800,state800,project800,expand800,flatten800,validate800,materialize800,merge800,derive800,eq800,ref500}')(name=>name==='obsidian'?obs:require(name),{exports:{}})
  function vault(settings={}){
@@ -28,7 +28,69 @@ function harness(){
  return {api,server,vault}
 }
 module.exports={harness}
+// Pausar uma leitura não descarta mudanças. Uma publicação já enviada deve terminar.
+async function testUpdatePause(){
+ const {api,server,vault}=harness()
+ const local=vault(),sync=await local.start(),request=server.request
+ const path='Obras/Pausa.md'
+ const gate=()=>{
+  let signal,release
+  const started=new Promise(r=>signal=r),wait=new Promise(r=>release=r)
+  return {started,release,async block(){signal();await wait}}
+ }
+ const bounded=async task=>{
+  let timer
+  try{return await Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Sync bloqueado')),4000)})])}
+  finally{clearTimeout(timer)}
+ }
+ try{
+  await sync.setToken(token)
+  await sync.setAuto(true)
+  local.put(path,api.writeDoc({type:'work',format:'Livro',title:'Pausa',wishlist:true},''))
+  sync.dirty(path)
+  const read=gate()
+  server.request=async p=>{await read.block();return request(p)}
+  const before=server.head(),first=sync.run()
+  await bounded(read.started)
+  const release=sync.pauseForUpdate(),releaseOther=sync.pauseForUpdate()
+  await bounded(sync.whenIdleForUpdate())
+  assert.equal(await first,false)
+  assert.equal(sync.busy,false)
+  assert.equal(sync.pending,1)
+  assert.equal(sync.auto,true)
+  assert.equal(sync.failures,0)
+  assert.equal(sync.error,'')
+  assert.equal(server.head(),before)
+  release();release()
+  assert(sync.updatePaused)
+  await assert.rejects(sync.run(),/pausada/)
+  read.release()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(server.head(),before)
+  releaseOther()
+  assert(!sync.updatePaused)
+  const write=gate()
+  server.request=async p=>{if(p.method==='PATCH')await write.block();return request(p)}
+  const second=sync.run()
+  await bounded(write.started)
+  const resume=sync.pauseForUpdate()
+  let finished=false
+  const ready=sync.whenIdleForUpdate().then(()=>{finished=true})
+  await new Promise(resolve=>setImmediate(resolve))
+  assert(sync.busy&&!finished)
+  write.release()
+  await bounded(Promise.all([ready,second]))
+  assert.notEqual(server.head(),before)
+  assert.equal(sync.pending,0)
+  assert.equal(sync.busy,false)
+  local.core.restart140=true
+  resume()
+  await assert.rejects(sync.run(),/pausada/)
+  assert.equal(sync.auto,true)
+ }finally{sync.stop()}
+}
 async function main(){
+ await testUpdatePause()
  const {api,server,vault}=harness()
  const a=vault({themeFavorites30:['Terror'],themeAvoidedPartner315:['Comédia'],secret:'PRIVATE'}),b=vault()
  const author='Autores/Autoria.md',w='Obras/Primeiro.md',p='Obras/Segundo.md',g='Coleções/Ciclo.md'

@@ -1892,7 +1892,7 @@ function syncSettings800(core,root,open,signal){
   paint();d.box.open()
  }
  async function attempt(fn){
-  if(working||sync.busy)return
+  if(working||sync.busy||sync.updatePaused)return
   working=true;clearTimeout(timer);verified=false
   message.setText('');dialog?.warning.setText('')
   try{const task=fn();paint();await task}
@@ -1900,11 +1900,11 @@ function syncSettings800(core,root,open,signal){
   finally{working=false;refreshSync800(core)}
  }
  function paint(){
-  const busy=working||sync.busy,alert=syncAttention800(sync)
+  const busy=working||sync.busy||sync.updatePaused,alert=syncAttention800(sync)
   const connected=sync.configured
   if(sync.busy||sync.error)verified=false
   check.setText(verified?'Conexão verificada':'Verificar Conexão')
-  const state=sync.busy?'Sincronizando…':alert?.title||(sync.last?'Última sincronização':'Pronto para sincronizar')
+  const state=sync.updatePaused?'Sincronização pausada para atualização':sync.busy?'Sincronizando…':alert?.title||(sync.last?'Última sincronização':'Pronto para sincronizar')
   status.setText(connected||alert?state:repo)
   status.style.color=alert?.color||'var(--dim)'
   session.hidden=connected||!sessionOnly||!!alert
@@ -2233,13 +2233,13 @@ function diagnoseSync800(core,root,box,expand,update){
   resolved=true;choices.clear()
  }))
  async function attempt(fn){
-  if(working||core.sync800.busy)return
+  if(working||core.sync800.busy||core.sync800.updatePaused)return
   working=true;message.setText('');paint(true)
   try{await fn()}catch(e){message.setText(e.message||'Tente novamente.')}
   finally{working=false;refreshSync800(core)}
  }
  function select(){
-  const locked=working||!!core.sync800.busy
+  const locked=working||!!core.sync800.busy||!!core.sync800.updatePaused
   for(const [button,key,side] of controls){
    button.setAttribute('aria-pressed',String(choices.get(key)===side))
    button.disabled=locked

@@ -65,6 +65,66 @@ const d=Object.assign(Object.create(module.exports.prototype),{app:fixtureApp,si
 const fixturePanel={el:document.querySelector('main'),native:false,path:null,tab:'Sistema',sub:'Visão Geral',stack:[],limit:100}
 window.fixture={d,opened,calls,notifications,sync,paint:v=>{Object.assign(sync,v);refreshSync800(d)},redraw:()=>d.drawBody24(fixturePanel),listeners:()=>syncViews800.get(d).size}
 window.fixture.redraw()
+// Exercita o agendador real sem consultar o GitHub.
+window.fixture.checkUpdatePause=async()=>{
+ const prior=d.sync800,open=Modal.prototype.open,release=release153
+ const real=d.sync800=new Sync800(d),events=[]
+ const tick=()=>new Promise(resolve=>setTimeout(resolve,16))
+ let fired=false
+ const record=step=>events.push([step,real.updatePaused,fired])
+ real.queue.auto=real.ready=real.configured=true
+ real.run=async()=>{fired=true}
+ const button=Array.from(document.querySelectorAll('main button')).find(b=>b.textContent==='Verificar Atualizações')
+ try{
+  Modal.prototype.open=function(){record('open');return open.call(this)}
+  for(const fail of [true,false]){
+   fired=false
+   release153=async()=>{
+    record('check')
+    if(fail)throw Error('Falha simulada')
+    return {id:'phantasmagoria-core',version:VERSION140}
+   }
+   real.schedule(0)
+   button.click()
+   await tick()
+   real.schedule(0)
+   await tick()
+   const box=opened.at(-1)
+   record(box.contentEl.textContent.includes('Falha simulada')?'error':'dialog')
+   box.close()
+   await tick()
+   real.schedule(0)
+   await tick()
+   record('closed')
+  }
+  // A janela pode ser aberta enquanto o Sync termina uma publicação indivisível.
+  const prepare=prepare141,install=install821,restart=d.restart140
+  Modal.prototype.open=open
+  try{
+   let writes=0
+   release153=async()=>({id:'phantasmagoria-core',version:'99.0.0'})
+   prepare141=async()=>({to:'99.0.0',changes:[{path:'main.js'}]})
+   install821=async()=>{writes++;d.restart140=true}
+   const press=(dialog,text)=>Array.from(dialog.contentEl.querySelectorAll('button')).find(b=>b.textContent===text).click()
+   fired=false;real.busy=true
+   button.click();await tick()
+   const update=opened.at(-1)
+   press(update,'Instalar Atualização')
+   press(opened.at(-1),'Confirmar')
+   await tick()
+   events.push(['waiting',real.updatePaused,writes])
+   real.finishBusy800()
+   await tick()
+   events.push(['installed',real.updatePaused,writes])
+   update.close()
+   real.schedule(0);await tick()
+   record('restart')
+  }finally{prepare141=prepare;install821=install;d.restart140=restart}
+  return events
+ }finally{
+  real.stop();d.sync800=prior;release153=release;Modal.prototype.open=open
+ }
+}
 `
 const style=source.slice(source.indexOf(" const sheet=document.createElement('style')",source.indexOf('module.exports=class Diary')),source.indexOf(' document.head.appendChild(sheet)'))
 const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)\n})();\n'+launch+'\n})();'
@@ -237,6 +297,10 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
   assert.equal(await p.evaluate(()=>fixture.listeners()),2)
   assert.deepEqual(await p.evaluate(()=>fixture.notifications),[])
   assert.equal(await navRows(),original)
+  if(width===1210){
+   const trace=result=>[['open',true,false],['check',true,false],[result,true,false],['closed',false,true]]
+   assert.deepEqual(await p.evaluate(()=>fixture.checkUpdatePause()),[...trace('error'),...trace('dialog'),['waiting',true,0],['installed',true,1],['restart',false,false]])
+  }
   assert.deepEqual(errors,[])
   console.log(width+' px · '+(touch?'toque':'mouse')+' · conexão, automação, pendência, falha, conflitos, prévia e recuperação OK')
   await p.close()

@@ -1,4 +1,4 @@
-const VERSION140='9.9.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -1876,13 +1876,15 @@ async function consult542(core,scan=scan540,wait=ms=>new Promise(r=>setTimeout(r
 function schedule143(d){
  let dead=false
  const tick=async()=>{
- if(dead||document.hidden||navigator.onLine===false||d.busy140||d.updating||d.restart140||d.sync143||!due143(d,Date.now()))return
+ if(dead||document.hidden||navigator.onLine===false||d.busy140||d.updating||d.restart140||d.sync143||d.sync800?.updatePaused||!due143(d,Date.now()))return
  d.next143=Date.now()+6*3600000
  const job=d.sync143={message:'Pesquisando…',cancel:false}
+  let complete
+  job.done=new Promise(resolve=>{complete=resolve})
  try{
  job.result=await refresh140(d,s=>job.message=s,()=>dead||job.cancel||d.restart140)
  }catch(e){job.result='Sincronização interrompida · '+e.message}
- finally{d.sync143=null;job.finish?.(job.result)}
+ finally{d.sync143=null;complete();job.finish?.(job.result)}
  }
  const timer=window.setTimeout(tick,15000)
  d.register(()=>{dead=true;window.clearTimeout(timer)})
@@ -2092,14 +2094,16 @@ function panel140(d,mode){
  const stats=body.createDiv()
  const paintStats=()=>metrics831(stats,catalog?[['Edições',local132.length.toLocaleString('pt-BR')],['Última consulta',d.catalog140?.date?new Date(d.catalog140.date).toLocaleDateString('pt-BR'):'Pendente']]:backup?[['Versão',VERSION140],['Edições',local132.length.toLocaleString('pt-BR')]]:[['Versão instalada',VERSION140]])
  paintStats()
- let closed=false
- box.onClose=()=>{closed=true}
+ const isUpdate=mode==='Verificar Atualizações'
+ let closed=false,installing=false,resumeSync
+ box.onClose=()=>{closed=true;if(!installing)resumeSync?.()}
  const line=t=>body.createDiv({text:t,cls:'p140-msg'})
  const controls=()=>body.createDiv({cls:'ph-bar ph-options'})
  const msg=line(''),set=s=>{msg.setText(s);paintStats()}
  msg.setAttribute('role','status')
  const run=async fn=>{
- if(d.updating||d.busy140||d.sync143)return new Notice('Aguarde a operação atual.')
+ if(isUpdate&&closed)return
+  if(d.updating||d.busy140||(!isUpdate&&d.sync143))return new Notice('Aguarde a operação atual.')
  if(d.restart140)return set('Reinicie o Obsidian para aplicar a versão.')
  d.busy140=true
  try{await fn()}catch(e){set(e.message||'Não foi possível concluir.')}finally{d.busy140=false}
@@ -2108,7 +2112,11 @@ function panel140(d,mode){
  const c=new Modal(d.app);utility618(c);c.titleEl.setText(title);c.contentEl.createEl('p',{text:description})
  const foot=c.contentEl.createDiv({cls:'ph-foot'});button(foot,'Cancelar',()=>c.close());button(foot,'Confirmar',()=>{c.close();run(fn)},true);c.open()
  }
- box.open()
+ if(isUpdate){
+  resumeSync=d.sync800?.pauseForUpdate?.()
+  if(d.sync143)d.sync143.cancel=true
+ }
+ try{box.open()}catch(e){resumeSync?.();throw e}
  if(mode==='Atualizar Catálogo'){
  const pref=controls(),frequency=formField(pref,'Atualização Automática',d.settings.period143||'Semanal',Object.keys(periods143))
  frequency.parentElement.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted)'
@@ -2155,8 +2163,14 @@ function panel140(d,mode){
  if(closed)return
  set('Versão '+VERSION140+' → '+plan.to+' · Pacote conferido.')
  install=updateButton('Instalar Atualização',()=>confirm('Instalar '+plan.to+'?', 'O sistema salvará um backup antes de atualizar. Mantenha o Obsidian aberto até concluir.\n'+plan.changes.map(x=>x.path).join('\n'),async()=>{
- clearInstall();set('Salvando backup e instalando…')
- try{await apply141(d,plan)}catch(e){if(closed)new Notice(e.message,10000);throw e}
+ clearInstall();installing=true
+ try{
+     if(d.sync800?.busy||d.sync143)set('Concluindo a gravação em andamento…')
+     await Promise.all([d.sync800?.whenIdleForUpdate?.(),d.sync143?.done])
+     set('Salvando backup e instalando…')
+     await apply141(d,plan)
+    }catch(e){if(closed)new Notice(e.message,10000);throw e}
+    finally{installing=false;if(closed)resumeSync?.()}
  const message='Versão '+plan.to+' instalada. Feche o Obsidian por completo e reabra.'
  set(message);new Notice(message,9000)
  }),true)
@@ -4773,6 +4787,7 @@ function guides240(){
  docs['Guia de uso'][1]+='\n\n### Filtros de Comprar\n\nNo Início, abra os filtros de Comprar. Com a estrela roxa acesa, raros podem aparecer acima do preço máximo e fora das faixas de afinidade. Para ver volumes além das lacunas e do primeiro ou próximo volume, ative Todos os Volumes. Apague o valor para remover o teto. A contagem mostra a prévia. Toque em Aplicar para salvar ou feche para cancelar.\n'
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.7.9 · Filtros de Comprar\n\n- O preço máximo e a estrela roxa saíram de Preferências e agora ficam com os outros filtros de Comprar. A estrela também libera raros da afinidade e da ordem dos volumes.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.1 · Ordem dos volumes em Comprar\n\n- A estrela roxa isenta raros apenas de preço e afinidade. O filtro Todos os Volumes continua independente.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.2 · Atualização e GitHub Sync\n\n- Verificar Atualizações pausa o GitHub Sync ao abrir a janela. Gravações já iniciadas terminam antes da instalação. Ao fechar sem instalar, a sincronização automática volta se estava ativada.\n\n')
  return docs
 }
 async function updateDocs666(core){

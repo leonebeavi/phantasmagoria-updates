@@ -13317,11 +13317,60 @@ class Sync800{
   if(this.prefSig!==undefined&&s!==this.prefSig)this.dirty()
   this.prefSig=s
  }
+ get updatePaused(){return !!this.updateHolds}
+ pauseForUpdate(){
+  this.updateHolds=(this.updateHolds||0)+1
+  clearTimeout(this.timer)
+  this.cycle800?.interrupt()
+  this.notify()
+  let released=false
+  return ()=>{
+   if(released)return
+   released=true
+   if(--this.updateHolds)return
+   this.notify()
+   if(!this.core.restart140)this.schedule(800)
+  }
+ }
+ whenIdleForUpdate(){
+  if(!this.busy)return Promise.resolve()
+  return new Promise(resolve=>(this.updateWaiters??=[]).push(resolve))
+ }
+ finishBusy800(){
+  this.busy=false
+  for(const done of this.updateWaiters||[])done()
+  this.updateWaiters=[]
+  this.notify()
+ }
+ beginCycle800(){
+  let interrupt
+  const stop=new Promise(resolve=>{interrupt=resolve})
+  const cycle={
+   interrupted:false,writing:false,
+   interrupt(){
+    if(this.writing||this.interrupted)return
+    this.interrupted=true;interrupt()
+   },
+   check(){if(this.interrupted)throw Error('Sincronização pausada para atualização.')},
+   async wait(task){
+    const result=await Promise.race([task,stop])
+    cycle.check()
+    return result
+   },
+   request:p=>{
+    cycle.check()
+    // Não abandone o avanço de main já enviado. As leituras tardias são descartadas.
+    if(p.method==='PATCH'){cycle.writing=true;return requestUrl(p)}
+    return cycle.wait(requestUrl(p))
+   }
+  }
+  return cycle
+ }
  schedule(delay){
-  if(this.stopped||!this.auto||!this.configured||!this.ready)return
+  if(this.stopped||this.updatePaused||this.core.restart140||!this.auto||!this.configured||!this.ready)return
   clearTimeout(this.timer)
   this.timer=setTimeout(()=>{
-   if(!this.auto||this.stopped||globalThis.document?.hidden)return
+   if(!this.auto||this.stopped||this.updatePaused||globalThis.document?.hidden)return
    if(this.core.restart140)return
    if(this.busy||this.core.lock150||this.core.updating||this.core.cards230){this.schedule(15000);return}
    this.run().catch(()=>{})
@@ -13394,12 +13443,13 @@ class Sync800{
   this.notify();this.schedule(1300)
  }
  stop(){this.stopped=true;clearTimeout(this.timer);session800.delete(this);this.memory.clear()}
- async scan(prior){
+ async scan(prior,cycle){
   const rows=[],settings=prefs800(this.core.settings)
   const files=this.v.getMarkdownFiles().filter(f=>file800(f.path))
   const keys=new Set(files.map(f=>f.path))
   for(const p of this.memory.keys())if(!keys.has(p))this.memory.delete(p)
   for(let i=0;i<files.length;i+=12){
+   cycle?.check()
    const batch=await Promise.all(files.slice(i,i+12).map(async f=>{
     const path=f.path,key=[f.stat?.ctime,f.stat?.mtime,f.stat?.size,settings.identity500?.[path],settings.syncIds800?.[path]].join('|')
     const prior=this.memory.get(path)
@@ -13497,7 +13547,7 @@ class Sync800{
   else await save()
  }
  async undo(){
-  local800(!this.busy&&this.canUndo,'Nenhum lote disponível para desfazer.')
+  local800(!this.busy&&!this.updatePaused&&this.canUndo,'Nenhum lote disponível para desfazer.')
   this.busy=true;this.notify()
   try{
    await this.recover()
@@ -13509,37 +13559,39 @@ class Sync800{
    for(const c of tx.changes)if(c.after===null)this.dirty(c.path,true)
    this.dirty();this.error=''
   }catch(e){this.error=safeError800(e);throw Error(this.error)}
-  finally{this.busy=false;this.notify()}
+  finally{this.finishBusy800()}
  }
  resolve(choices){return this.run(choices)}
  async refreshLinks917(api,tree){
   if(this.linksTree917===tree)return
   try{
    const parsed=await api.readCuration900(tree,'links')
+   if(this.cycle800?.interrupted)return
    if(JSON.stringify(parsed)!==JSON.stringify(this.links917)){
     await verified140(this.ad,this.path('links917'),parsed===null?null:JSON.stringify(parsed))
     this.links917=parsed;redrawCuration900(this.core)
    }
    this.linksTree917=tree
   }catch{
+   if(this.cycle800?.interrupted)return
    // Preserve somente o cache ainda vigente. Sem comprovação, oferecer pesquisa.
    if(!curationFresh900(this.links917))this.links917=null
   }
  }
  // Cache opcional, em segundo plano. Erros não alteram resultados ou estado do Sync/Curadoria.
  async refreshManualPrices968(api,tree){
-  if(this.stopped||this.manualPriceTree968===tree)return
+  if(this.stopped||this.updatePaused||this.manualPriceTree968===tree)return
   this.manualPriceTarget968={api,tree}
   if(this.manualPriceBusy968)return
   this.manualPriceBusy968=true
   try{
-   while(this.manualPriceTarget968&&!this.stopped){
+   while(this.manualPriceTarget968&&!this.stopped&&!this.updatePaused){
     const target=this.manualPriceTarget968;this.manualPriceTarget968=null
     if(this.manualPriceTree968===target.tree)continue
     try{
      const previous=this.manualPrices968
      const parsed=await target.api.readManualPrices968(target.tree,previous)
-     if(this.stopped||this.manualPriceTarget968&&this.manualPriceTarget968.tree!==target.tree)continue
+     if(this.stopped||this.updatePaused||this.manualPriceTarget968&&this.manualPriceTarget968.tree!==target.tree)continue
      if(parsed!==previous){
       await verified140(this.ad,this.path('referencias968'),parsed===null?null:JSON.stringify({blob:parsed.blob,document:parsed.document}))
       if(this.stopped)continue
@@ -13556,6 +13608,7 @@ class Sync800{
   try{
    const progress={previous:this.dailyBreakdown9111,prices:this.observations957}
    const parsed=await api.readCuration900(tree,'daily',progress)
+   if(this.cycle800?.interrupted)return
    const changed=JSON.stringify(parsed)!==JSON.stringify(this.curation900)
    // Se apenas a diária nova chegou, preserve o último par íntegro até a próxima tentativa.
    const prior=this.observations957?.held
@@ -13581,50 +13634,59 @@ class Sync800{
    await rememberBreakdown9111(this,'daily',progress.next)
    if(!progress.retryPrices9819)this.curationTree900=tree
    this.curationError900=false
-  }catch{this.curationError900=true}
+  }catch{if(!this.cycle800?.interrupted)this.curationError900=true}
  }
  async refreshRarity904(api,tree){
   if(this.rarityTree904===tree)return
   try{
    const progress={previous:this.rarityBreakdown9111}
    const parsed=await api.readCuration900(tree,'rarity',progress)
+   if(this.cycle800?.interrupted)return
    if(JSON.stringify(parsed)!==JSON.stringify(this.rarity904)){
     await verified140(this.ad,this.path('raridade904'),parsed===null?null:JSON.stringify(parsed))
     this.rarity904=parsed;redrawCuration900(this.core)
    }
    await rememberBreakdown9111(this,'rarity',progress.next)
    this.rarityTree904=tree;this.rarityError904=false
-  }catch{this.rarityError904=true}
+  }catch{if(!this.cycle800?.interrupted)this.rarityError904=true}
  }
- async reconcile(choices,approve823){
+ async reconcile(choices,approve823,cycle){
   if(!this.ready)await this.load()
+  cycle?.check()
   await this.recover()
-  const core=this.core,prev=this.state,api=new GitHub800(this.secret())
+  cycle?.check()
+  const core=this.core,prev=this.state,api=new GitHub800(this.secret(),cycle?.request)
   const available=()=>!this.stopped&&!core.lock150&&!core.cards230&&!core.updating&&!core.restart140
   local800(available(),'Conclua a operação em andamento antes de sincronizar.')
   local800(!await pending260(core),'Conclua ou desfaça a importação antes de sincronizar.')
   const remote=await api.read(prev.cache)
+  cycle?.check()
   await this.refreshLinks917(api,remote.tree)
+  cycle?.check()
   await this.refreshCuration900(api,remote.tree)
+  cycle?.check()
   await this.refreshRarity904(api,remote.tree)
+  cycle?.check()
   void this.refreshManualPrices968(api,remote.tree)
   if(this.timeAudit835&&remote===prev.cache&&!this.pending&&!this.conflicts.length&&!this.needsScan&&prev.day===date()&&!['history_me','history_partner'].some(t=>Object.values(remote.rows?.[t]||{}).some(e=>!e.deleted&&emptyHistoryTime835(e.time)))){
    this.checked=Date.now();return
   }
   const base=prev.cache?expand800(prev.cache.rows):empty800()
   const incoming=remote.files['manifest.json']?expand800(remote.rows):empty800()
-  const tick=this.tick,snapshot=await this.scan(base)
+  const tick=this.tick,snapshot=await this.scan(base,cycle)
+  cycle?.check()
   const validate=validationPass800(base)
   validate(snapshot.graph,true);validate(incoming,true)
   const links=links823(snapshot,base,incoming,remote,prev,this.queue.removed)
   let effective=core.settings
   if(links.length){
    const paused='Vínculos divergentes em '+links[0].title+'. Toque em Sincronizar Agora para revisar.'
-   require800(approve823&&await approve823(links),paused,'duplicate')
+   require800(approve823&&await (cycle?cycle.wait(approve823(links)):approve823(links)),paused,'duplicate')
    const changed='A prévia mudou. Sincronize novamente para revisar.'
    local800((await api.read(remote)).head===remote.head,changed)
    this.memory.clear()
-   const fresh=await this.scan(base)
+   const fresh=await this.scan(base,cycle)
+  cycle?.check()
    local800(tick===this.tick&&available()&&eq800(snapshot.settings,fresh.settings)&&eq800(snapshot.graph,fresh.graph)&&
     eq800(links,links823(fresh,base,incoming,remote,prev,this.queue.removed)),changed)
    effective={...core.settings,syncIds800:{...core.settings.syncIds800},identity500:{...core.settings.identity500}}
@@ -13654,6 +13716,7 @@ class Sync800{
   checkLocalCatalog982(base,snapshot.graph,incoming,merged.remote,day)
   const publicRows=flatten800(merged.remote,remote.rows)
   Object.assign(publicRows,await derive800(target.rows,target.prefs,day))
+  cycle?.check()
   const stable=()=>available()&&tick===this.tick&&eq800(snapshot.settings,prefs800(core.settings))
   // Uma importação interrompida pode ter deixado um diário durante a leitura do Git.
   const guard=async()=>{
@@ -13661,33 +13724,40 @@ class Sync800{
    local800(stable())
   }
   await guard()
+  cycle?.check()
   const cache=await api.write(remote,publicRows)
   await guard()
+  cycle?.check()
   const paths=Object.fromEntries(plan.rows.map(r=>[r.id,r.f.path]))
   const next={cache,paths,last:Date.now(),conflicts:merged.conflicts,day}
   const tx={changes:plan.changes,settings:settingsDelta800(snapshot.settings,prefs800(plan.prefs))}
   if(links.length)tx.links823=links.map(p=>p.title)
+  // A partir daqui a transação local deve terminar ou ser revertida por inteiro.
+  if(cycle)cycle.writing=true
   if(cache!==prev.cache||tx.changes.length||tx.settings.length||!eq800(prev.conflicts,next.conflicts)||prev.day!==day)await this.commit(next,tx)
   this.checked=next.last;this.needsScan=false;this.timeAudit835=true
   if(this.tick===tick){this.queue.pending=0;this.queue.removed=[]}
   await this.persistQueue()
  }
  async run(choices={},approve823){
+  local800(!this.updatePaused&&!this.core.restart140,'Sincronização pausada para atualização.')
   local800(!this.busy,'A sincronização já está em andamento.')
+  const cycle=this.cycle800=this.beginCycle800()
   this.busy=true;this.notify();clearTimeout(this.timer)
   let delay=300000
   try{
-   await this.reconcile(choices,approve823)
+   await this.reconcile(choices,approve823,cycle)
    this.error='';this.failures=0;this.retryAt=0;this.failureCode=''
    if(this.pending)delay=15000
   }catch(e){
+   if(cycle.interrupted){this.needsScan=true;delay=800;return false}
    this.error=safeError800(e);this.needsScan=true
    this.failures=this.failureCode===e.code?Math.min(this.failures+1,8):1
    this.failureCode=e.code
    delay=retryDelay930(e.code,this.failures,e.retryAfter)
    this.retryAt=Date.now()+delay
    throw Error(this.error)
-  }finally{this.busy=false;this.notify();this.schedule(delay)}
+  }finally{this.cycle800=null;this.finishBusy800();this.schedule(delay)}
  }
 }
 
@@ -15585,7 +15655,7 @@ function syncSettings800(core,root,open,signal){
   paint();d.box.open()
  }
  async function attempt(fn){
-  if(working||sync.busy)return
+  if(working||sync.busy||sync.updatePaused)return
   working=true;clearTimeout(timer);verified=false
   message.setText('');dialog?.warning.setText('')
   try{const task=fn();paint();await task}
@@ -15593,11 +15663,11 @@ function syncSettings800(core,root,open,signal){
   finally{working=false;refreshSync800(core)}
  }
  function paint(){
-  const busy=working||sync.busy,alert=syncAttention800(sync)
+  const busy=working||sync.busy||sync.updatePaused,alert=syncAttention800(sync)
   const connected=sync.configured
   if(sync.busy||sync.error)verified=false
   check.setText(verified?'Conexão verificada':'Verificar Conexão')
-  const state=sync.busy?'Sincronizando…':alert?.title||(sync.last?'Última sincronização':'Pronto para sincronizar')
+  const state=sync.updatePaused?'Sincronização pausada para atualização':sync.busy?'Sincronizando…':alert?.title||(sync.last?'Última sincronização':'Pronto para sincronizar')
   status.setText(connected||alert?state:repo)
   status.style.color=alert?.color||'var(--dim)'
   session.hidden=connected||!sessionOnly||!!alert
@@ -15926,13 +15996,13 @@ function diagnoseSync800(core,root,box,expand,update){
   resolved=true;choices.clear()
  }))
  async function attempt(fn){
-  if(working||core.sync800.busy)return
+  if(working||core.sync800.busy||core.sync800.updatePaused)return
   working=true;message.setText('');paint(true)
   try{await fn()}catch(e){message.setText(e.message||'Tente novamente.')}
   finally{working=false;refreshSync800(core)}
  }
  function select(){
-  const locked=working||!!core.sync800.busy
+  const locked=working||!!core.sync800.busy||!!core.sync800.updatePaused
   for(const [button,key,side] of controls){
    button.setAttribute('aria-pressed',String(choices.get(key)===side))
    button.disabled=locked
@@ -30605,7 +30675,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.9.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.9.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -32483,13 +32553,15 @@ async function consult542(core,scan=scan540,wait=ms=>new Promise(r=>setTimeout(r
 function schedule143(d){
  let dead=false
  const tick=async()=>{
- if(dead||document.hidden||navigator.onLine===false||d.busy140||d.updating||d.restart140||d.sync143||!due143(d,Date.now()))return
+ if(dead||document.hidden||navigator.onLine===false||d.busy140||d.updating||d.restart140||d.sync143||d.sync800?.updatePaused||!due143(d,Date.now()))return
  d.next143=Date.now()+6*3600000
  const job=d.sync143={message:'Pesquisando…',cancel:false}
+  let complete
+  job.done=new Promise(resolve=>{complete=resolve})
  try{
  job.result=await refresh140(d,s=>job.message=s,()=>dead||job.cancel||d.restart140)
  }catch(e){job.result='Sincronização interrompida · '+e.message}
- finally{d.sync143=null;job.finish?.(job.result)}
+ finally{d.sync143=null;complete();job.finish?.(job.result)}
  }
  const timer=window.setTimeout(tick,15000)
  d.register(()=>{dead=true;window.clearTimeout(timer)})
@@ -32699,14 +32771,16 @@ function panel140(d,mode){
  const stats=body.createDiv()
  const paintStats=()=>metrics831(stats,catalog?[['Edições',local132.length.toLocaleString('pt-BR')],['Última consulta',d.catalog140?.date?new Date(d.catalog140.date).toLocaleDateString('pt-BR'):'Pendente']]:backup?[['Versão',VERSION140],['Edições',local132.length.toLocaleString('pt-BR')]]:[['Versão instalada',VERSION140]])
  paintStats()
- let closed=false
- box.onClose=()=>{closed=true}
+ const isUpdate=mode==='Verificar Atualizações'
+ let closed=false,installing=false,resumeSync
+ box.onClose=()=>{closed=true;if(!installing)resumeSync?.()}
  const line=t=>body.createDiv({text:t,cls:'p140-msg'})
  const controls=()=>body.createDiv({cls:'ph-bar ph-options'})
  const msg=line(''),set=s=>{msg.setText(s);paintStats()}
  msg.setAttribute('role','status')
  const run=async fn=>{
- if(d.updating||d.busy140||d.sync143)return new Notice('Aguarde a operação atual.')
+ if(isUpdate&&closed)return
+  if(d.updating||d.busy140||(!isUpdate&&d.sync143))return new Notice('Aguarde a operação atual.')
  if(d.restart140)return set('Reinicie o Obsidian para aplicar a versão.')
  d.busy140=true
  try{await fn()}catch(e){set(e.message||'Não foi possível concluir.')}finally{d.busy140=false}
@@ -32715,7 +32789,11 @@ function panel140(d,mode){
  const c=new Modal(d.app);utility618(c);c.titleEl.setText(title);c.contentEl.createEl('p',{text:description})
  const foot=c.contentEl.createDiv({cls:'ph-foot'});button(foot,'Cancelar',()=>c.close());button(foot,'Confirmar',()=>{c.close();run(fn)},true);c.open()
  }
- box.open()
+ if(isUpdate){
+  resumeSync=d.sync800?.pauseForUpdate?.()
+  if(d.sync143)d.sync143.cancel=true
+ }
+ try{box.open()}catch(e){resumeSync?.();throw e}
  if(mode==='Atualizar Catálogo'){
  const pref=controls(),frequency=formField(pref,'Atualização Automática',d.settings.period143||'Semanal',Object.keys(periods143))
  frequency.parentElement.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted)'
@@ -32762,8 +32840,14 @@ function panel140(d,mode){
  if(closed)return
  set('Versão '+VERSION140+' → '+plan.to+' · Pacote conferido.')
  install=updateButton('Instalar Atualização',()=>confirm('Instalar '+plan.to+'?', 'O sistema salvará um backup antes de atualizar. Mantenha o Obsidian aberto até concluir.\n'+plan.changes.map(x=>x.path).join('\n'),async()=>{
- clearInstall();set('Salvando backup e instalando…')
- try{await apply141(d,plan)}catch(e){if(closed)new Notice(e.message,10000);throw e}
+ clearInstall();installing=true
+ try{
+     if(d.sync800?.busy||d.sync143)set('Concluindo a gravação em andamento…')
+     await Promise.all([d.sync800?.whenIdleForUpdate?.(),d.sync143?.done])
+     set('Salvando backup e instalando…')
+     await apply141(d,plan)
+    }catch(e){if(closed)new Notice(e.message,10000);throw e}
+    finally{installing=false;if(closed)resumeSync?.()}
  const message='Versão '+plan.to+' instalada. Feche o Obsidian por completo e reabra.'
  set(message);new Notice(message,9000)
  }),true)
@@ -35380,6 +35464,7 @@ function guides240(){
  docs['Guia de uso'][1]+='\n\n### Filtros de Comprar\n\nNo Início, abra os filtros de Comprar. Com a estrela roxa acesa, raros podem aparecer acima do preço máximo e fora das faixas de afinidade. Para ver volumes além das lacunas e do primeiro ou próximo volume, ative Todos os Volumes. Apague o valor para remover o teto. A contagem mostra a prévia. Toque em Aplicar para salvar ou feche para cancelar.\n'
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.7.9 · Filtros de Comprar\n\n- O preço máximo e a estrela roxa saíram de Preferências e agora ficam com os outros filtros de Comprar. A estrela também libera raros da afinidade e da ordem dos volumes.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.1 · Ordem dos volumes em Comprar\n\n- A estrela roxa isenta raros apenas de preço e afinidade. O filtro Todos os Volumes continua independente.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.2 · Atualização e GitHub Sync\n\n- Verificar Atualizações pausa o GitHub Sync ao abrir a janela. Gravações já iniciadas terminam antes da instalação. Ao fechar sem instalar, a sincronização automática volta se estava ativada.\n\n')
  return docs
 }
 async function updateDocs666(core){

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.9.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -224,6 +224,8 @@ Consulte a [taxonomia de temas](IMPORTAR-REFERENCIA.md#taxonomia-definitiva-de-t
 O coração antes de **Início** alterna entre o seu acervo e a visão conjunta. Cada perfil mantém suas notas e seu histórico. A visibilidade no painel não restringe o acesso aos arquivos do vault. O Diagnóstico considera os dois perfis.
 
 ## Atualizar
+
+Ao abrir **Verificar Atualizações**, o painel pausa o GitHub Sync. A consulta da nova versão começa imediatamente. Se já houver uma gravação em curso, a instalação aguarda sua conclusão e prossegue sozinha. Fechar a janela sem instalar retoma a sincronização automática se ela estava ligada. As mudanças pendentes continuam na fila. Após instalar, reabra o Obsidian para carregar a nova versão e retomar o Sync.
 
 1. Salve os rascunhos e faça uma cópia completa do vault, incluindo `.obsidian` e os anexos. Aguarde o fim da sincronização e feche o vault nos outros aparelhos.
 2. Abra **Sistema → Verificar Atualizações → Instalar Atualização**. Confira o destino e mantenha o Obsidian aberto até terminar.

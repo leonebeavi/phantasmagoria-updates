@@ -1640,7 +1640,9 @@ async function accessCall986(source,auth,body,active,send=requestUrl){
 
 function credits986(app,body,source){
  let url='',closed=false,job
- const area=body.createDiv({cls:'credit983'})
+ const disclosure=body.createEl('details',{cls:'credits9813'})
+ disclosure.createEl('summary',{text:'Créditos'})
+ const area=disclosure.createDiv({cls:'credit983'})
  const link=area.createEl('a',{text:source==='IGDB'?'IGDB · Acesso e termos':'Créditos · TMDB'})
  link.href=source==='IGDB'?'https://api-docs.igdb.com/':'https://developer.themoviedb.org/docs/faq'
  link.target='_blank';link.rel='noopener noreferrer'

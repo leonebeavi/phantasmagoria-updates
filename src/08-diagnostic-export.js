@@ -789,8 +789,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   selfCheck(results)
   authReport9812=renderAuth9812(core,results)
   renderDevice9812(core,results,authReport9812)
-  renderTiming9812(core,results)
   run.querySelector('span').setText('Testar Novamente')
+  run.setAttribute('aria-label','Testar Novamente')
   results.scrollIntoView?.({block:'nearest'})
  })
  run.addClass('test618')
@@ -2198,7 +2198,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(view211.context)for(const job of jobs)job.check.checked=view211.context.checked.has(issueKey981(job))
  recount();ready=true;sync()
  view211.context?.restore(root,jobs)
- finish9812(root,()=>{if(results.childElementCount)renderTiming9812(core,results)})
+ finish9812(root)
 }
 function preview1(source){
  const text=String(source||'').trim(),lines=text.split(/\r?\n/),chars=Array.from(lines.slice(0,6).join('\n'))
@@ -5855,13 +5855,20 @@ function prompt260(term='',partner=false,targets=null){
 
 function selfCheck(root){
  const cases=[
-  ["Versão e temas",()=>Boolean(VERSION140)&&themeNames30.length>=18],
-  ["Motor unificado 9.7",()=>{const w=[{f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},{f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/comedia"],status:states[1],rating:2,finished:"2026-10-02"}},{f:{path:"c"},m:{type:"work",format:"Livro",tags:["tema/terror"]}}];const p=tasteProfile400(w,[],{today:"2026-12-29"});const r=p.evaluate(w[2]);return r.engine==="unified"&&Number.isFinite(r.score)&&r.score>3&&r.confidence==="Limitada"}],
-  ["Separação entre perfis",()=>{const a={f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},b={f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/terror"],partner240:true}};const p=tasteProfile400([a,b],[],{today:"2026-12-29"});return p.evaluate(b).samples===0}],
-  ["Notas e datas",()=>rating170("4,5")===4.5&&!rating170(6)&&validLaunch("2027")&&!validLaunch("2026-04-31")],
-  ["Acervo e busca",()=>ranges(inventory({total:5},[{m:{volume:2,owned:true}}]).gaps)==="1, 3-5"&&matchesText("anotacao","Anotação")]
+  ["Versão e Temas",()=>Boolean(VERSION140)&&themeNames30.length>=18],
+  ["Motor de Afinidade",()=>{const w=[{f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},{f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/comedia"],status:states[1],rating:2,finished:"2026-10-02"}},{f:{path:"c"},m:{type:"work",format:"Livro",tags:["tema/terror"]}}];const p=tasteProfile400(w,[],{today:"2026-12-29"});const r=p.evaluate(w[2]);return r.engine==="unified"&&Number.isFinite(r.score)&&r.score>3&&r.confidence==="Limitada"}],
+  ["Separação entre Perfis",()=>{const a={f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},b={f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/terror"],partner240:true}};const p=tasteProfile400([a,b],[],{today:"2026-12-29"});return p.evaluate(b).samples===0}],
+  ["Notas e Datas",()=>rating170("4,5")===4.5&&!rating170(6)&&validLaunch("2027")&&!validLaunch("2026-04-31")],
+  ["Acervo e Busca",()=>ranges(inventory({total:5},[{m:{volume:2,owned:true}}]).gaps)==="1, 3-5"&&matchesText("anotacao","Anotação")]
  ].map(([name,test])=>{try{return [name,Boolean(test())]}catch(e){return [root?name+" · "+e.message:name,false]}})
  if(!root)return cases
- root.empty();root.createEl("p",{text:cases.filter(c=>c[1]).length+" de "+cases.length+" verificações rápidas passaram."})
- for(const [name,ok] of cases)root.createDiv({cls:ok?"pass618":"fail618",text:(ok?"✓ ":"Falha · ")+name})
+ root.empty()
+ const passed=cases.filter(c=>c[1]).length,ok=passed===cases.length
+ const details=root.createEl('details',{cls:'checks9813'})
+ const header=details.createEl('summary')
+ header.createEl('span',{text:'Verificações'})
+ const score=header.createEl('strong',{text:(ok?'✓ ':'')+passed+'/'+cases.length})
+ score.setAttribute('data-tone',ok?'ok':'warn')
+ details.open=!ok
+ for(const [name,pass] of cases)details.createDiv({cls:'detail9813 '+(pass?'pass618':'fail618'),text:(pass?'✓ ':'Falha · ')+name})
 }

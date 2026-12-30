@@ -15,11 +15,11 @@ const game={id:7,game_type:{type:'Main Game'},name:'Hollow Knight',platforms:[{i
 const secret='segredo-totalmente-sintetico'
 function scenario(mode){
  const calls=[],labels=[]
- let click,read=0,cleaned=0
+ let click,read=0,creditCalls=0
  const dom=()=>({isConnected:true,createDiv:dom,createEl:dom,setAttribute(){},setText(t){labels.push(t)}})
  const deps={...api,gates983:new Map(),
   button(node,text,fn){click=fn;return {}},
-  credits986(){return {ready:async()=>mode!=='logo',close(){cleaned++}}},
+  credits986(){creditCalls++;throw Error('O diagnóstico não deve criar créditos')},
   readAccess986(app,source){
    read++
    if(mode==='missing')return
@@ -47,7 +47,7 @@ function scenario(mode){
  assert.equal(read,0)
  assert(!calls.length)
  assert.equal((report().match(/Não Testado/g)||[]).length,3)
- return {calls,click,report,labels,cleaned:()=>cleaned}
+ return {calls,click,report,labels,creditCalls:()=>creditCalls}
 }
 ;(async()=>{
  for(const mode of ['missing','normal','worker','wrong','failure','logo','changed','closed']){
@@ -58,19 +58,19 @@ function scenario(mode){
   const summary=t.report()
   assert(![summary,...t.labels].some(s=>s.includes(secret)))
   assert(!/https?:|Hollow|Stranger|Parasita|367520|2019/.test(summary))
-  if(mode==='normal'||mode==='worker'){
+  if(mode==='normal'||mode==='worker'||mode==='logo'){
    assert.equal((summary.match(/1\/1 Compatível/g)||[]).length,3,summary)
    assert.equal(t.calls.length,mode==='worker'?5:6)
    assert(t.calls.includes(mode==='worker'?'proxy':'session'))
   }
   if(mode==='wrong')assert.equal((summary.match(/0\/1 Sem Correspondência/g)||[]).length,3,summary)
   if(mode==='failure')assert.equal((summary.match(/Erro de Consulta/g)||[]).length,2)
-  if(mode==='logo'||mode==='missing'||mode==='changed'||mode==='closed')assert.equal(t.calls.length,0)
+  if(mode==='missing'||mode==='changed'||mode==='closed')assert.equal(t.calls.length,0)
   const before=t.calls.length
   t.report.close()
   await t.click()
   assert.equal(t.calls.length,before)
-  if(mode==='normal')assert.equal(t.cleaned(),2)
+  assert.equal(t.creditCalls(),0)
  }
  console.log('9.8.12 · Teste manual de três mídias, sessão direta e Worker, falhas, cancelamento e sigilo OK')
 })().catch(e=>{console.error(e);process.exitCode=1})

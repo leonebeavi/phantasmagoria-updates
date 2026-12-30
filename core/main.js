@@ -10429,23 +10429,6 @@ function timingRows9812(core){
   return {kind,wide,cached,docs,count,last:ms.at(-1),median}
  })
 }
-function renderTiming9812(core,results){
- const list=timingRows9812(core)
- if(!list.length)return
- results.querySelector?.('.timing9812')?.remove()
- const box=results.createDiv({cls:'timing9812'})
- box.style.gridColumn='1 / -1'
- box.createEl('strong',{text:'Abertura Nesta Sessão'})
- for(const r of list){
-  const labels=[r.kind==='editor'?'Editor':'Diagnóstico',r.wide?'Paisagem':'Retrato']
-  if(r.cached!==null)labels.push(r.cached?'Com Índice':'Sem Índice')
-  if(r.docs!==null)labels.push(r.docs?'Com Leituras em Cache':'Sem Leituras em Cache')
-  labels.push(r.last+' ms')
-  if(r.count>1)labels.push('Mediana das Últimas '+Math.min(r.count,5)+' · '+r.median+' ms')
-  box.createDiv({text:labels.join(' · ')})
- }
-}
-
 // AUTOTESTE9812_START
 // O painel só consulta as fontes por toque. Nenhum dado vem de uma ficha.
 function renderAuth9812(core,results){
@@ -10455,34 +10438,38 @@ function renderAuth9812(core,results){
   {source:'TMDB',format:'Série',title:'Stranger Things',release:'2016'},
   {source:'IGDB',format:'Jogo',title:'Hollow Knight',release:'2017',platform:'Steam',steamAppId:'367520'}
  ]
- const action=button(block,'Testar Fontes',run)
- block.createEl('small',{text:'Testa Parasita, Stranger Things e Hollow Knight nas fontes configuradas, sem salvar fichas.'})
- const lines=samples.map(()=>block.createDiv())
- const status=block.createDiv()
+ const details=block.createEl('details',{cls:'checks9813'})
+ const summary=details.createEl('summary')
+ summary.createEl('span',{text:'Fontes'})
+ const status=summary.createEl('strong')
+ status.setText('—')
  status.setAttribute('aria-live','polite')
- const creditsArea=block.createDiv()
+ const lines=samples.map(()=>details.createDiv({cls:'detail9813'}))
+ const actions=block.createDiv({cls:'deviceActions9812'})
+ const action=button(actions,'Testar Fontes',run)
  let running=false,closed=false
- const credits=new Map(),states=samples.map(()=>'Não Testado')
+ const states=samples.map(()=>'Não Testado')
  function render(i,label){
   states[i]=label
-  const {source,format}=samples[i]
-  lines[i].setText(source+' · '+format+' · '+label)
+  const {source,format}=samples[i],ok=label==='1/1 Compatível'
+  const wait=['Não Testado','Aguardando','Consultando'].includes(label)
+  lines[i].setAttribute('data-tone',ok?'ok':wait?'idle':'warn')
+  lines[i].setText(source+' · '+format+'   '+(ok?'✓':label.replace('0/1 ','')))
  }
  function report(){
   return samples.map(({source,format},i)=>source+' · '+format+' · '+states[i]).join('\n')
  }
- report.close=()=>{
-  closed=true
-  for(const credit of credits.values())credit.close()
-  credits.clear()
- }
+ report.actions=actions
+ report.close=()=>{closed=true}
  states.forEach((s,i)=>render(i,s))
  async function run(){
   if(running||closed||!block.isConnected)return
   running=true;action.disabled=true
-  status.setText('Verificando…')
+  status.setAttribute('data-tone','idle')
+  status.setText('…')
   const failed=new Set()
   states.forEach((_,i)=>render(i,'Aguardando'))
+  await Promise.resolve() // Aceita o fechamento no mesmo ciclo antes de consultar.
   try{
    for(const [i,sample] of samples.entries()){
     if(closed||!block.isConnected)return
@@ -10494,10 +10481,6 @@ function renderAuth9812(core,results){
      if(!auth){render(i,'Sem Acesso Configurado');continue}
      const active=()=>!closed&&block.isConnected&&sameAccess986(app,source,auth)
      render(i,'Consultando')
-     if(!credits.has(source))credits.set(source,credits986(app,creditsArea,source))
-     if(!await credits.get(source).ready()){
-      render(i,'Créditos Indisponíveis');failed.add(source);continue
-     }
      const request=async opts=>{
       if(!active())throw Error()
       if(game&&auth.worker){
@@ -10524,8 +10507,11 @@ function renderAuth9812(core,results){
     }
    }
    const matches=states.filter(s=>s==='1/1 Compatível').length
-   const tested=states.filter(s=>['Ambíguo','1/1 Compatível','0/1 Sem Correspondência','Erro de Consulta'].includes(s)).length
-   status.setText(tested?matches+'/'+tested+' compatíveis · '+(samples.length-tested)+' sem teste':'Nenhuma Consulta Concluída')
+   if(closed||!block.isConnected)return
+   const ok=matches===samples.length
+   status.setAttribute('data-tone',ok?'ok':'warn')
+   status.setText((ok?'✓ ':'')+matches+'/'+samples.length)
+   details.open=!ok
   }finally{running=false;action.disabled=closed}
  }
  return report
@@ -10536,12 +10522,7 @@ function renderAuth9812(core,results){
 // acervo, nomes de dispositivos, títulos pesquisados ou o texto de erros.
 const screenSamples9812=new WeakMap()
 function renderDevice9812(core,results,auth){
- const box=results.createDiv({cls:'device9812'}),actions=box.createDiv({cls:'deviceActions9812'})
- const interactions=searchReport9812(core.app)
- if(interactions.length){
-  box.createEl('strong',{text:'Consultas Nesta Sessão'})
-  for(const row of interactions)box.createDiv({text:row})
- }
+ const box=results.createDiv({cls:'device9812'}),actions=auth.actions
  const screen=screenSamples9812.get(core)||new Map()
  screenSamples9812.set(core,screen)
  const test=button(actions,'Testar Tela',toggle)
@@ -10632,7 +10613,8 @@ function renderDevice9812(core,results,auth){
   const text=cleanReport()
   try{
    await win.navigator.clipboard.writeText(text)
-   message.setText('Resultado copiado.')
+   message.setText('Resultado Copiado')
+   win.setTimeout(()=>{if(message.isConnected&&message.textContent==='Resultado Copiado')message.setText('')},2000)
   }catch{
    let manual=box.querySelector('textarea')
    if(!manual)manual=box.createEl('textarea',{attr:{readonly:'','aria-label':'Resultado local'}})
@@ -23048,8 +23030,8 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   selfCheck(results)
   authReport9812=renderAuth9812(core,results)
   renderDevice9812(core,results,authReport9812)
-  renderTiming9812(core,results)
   run.querySelector('span').setText('Testar Novamente')
+  run.setAttribute('aria-label','Testar Novamente')
   results.scrollIntoView?.({block:'nearest'})
  })
  run.addClass('test618')
@@ -24457,7 +24439,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(view211.context)for(const job of jobs)job.check.checked=view211.context.checked.has(issueKey981(job))
  recount();ready=true;sync()
  view211.context?.restore(root,jobs)
- finish9812(root,()=>{if(results.childElementCount)renderTiming9812(core,results)})
+ finish9812(root)
 }
 function preview1(source){
  const text=String(source||'').trim(),lines=text.split(/\r?\n/),chars=Array.from(lines.slice(0,6).join('\n'))
@@ -28114,15 +28096,22 @@ function prompt260(term='',partner=false,targets=null){
 
 function selfCheck(root){
  const cases=[
-  ["Versão e temas",()=>Boolean(VERSION140)&&themeNames30.length>=18],
-  ["Motor unificado 9.7",()=>{const w=[{f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},{f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/comedia"],status:states[1],rating:2,finished:"2026-10-02"}},{f:{path:"c"},m:{type:"work",format:"Livro",tags:["tema/terror"]}}];const p=tasteProfile400(w,[],{today:"2026-12-29"});const r=p.evaluate(w[2]);return r.engine==="unified"&&Number.isFinite(r.score)&&r.score>3&&r.confidence==="Limitada"}],
-  ["Separação entre perfis",()=>{const a={f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},b={f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/terror"],partner240:true}};const p=tasteProfile400([a,b],[],{today:"2026-12-29"});return p.evaluate(b).samples===0}],
-  ["Notas e datas",()=>rating170("4,5")===4.5&&!rating170(6)&&validLaunch("2027")&&!validLaunch("2026-04-31")],
-  ["Acervo e busca",()=>ranges(inventory({total:5},[{m:{volume:2,owned:true}}]).gaps)==="1, 3-5"&&matchesText("anotacao","Anotação")]
+  ["Versão e Temas",()=>Boolean(VERSION140)&&themeNames30.length>=18],
+  ["Motor de Afinidade",()=>{const w=[{f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},{f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/comedia"],status:states[1],rating:2,finished:"2026-10-02"}},{f:{path:"c"},m:{type:"work",format:"Livro",tags:["tema/terror"]}}];const p=tasteProfile400(w,[],{today:"2026-12-29"});const r=p.evaluate(w[2]);return r.engine==="unified"&&Number.isFinite(r.score)&&r.score>3&&r.confidence==="Limitada"}],
+  ["Separação entre Perfis",()=>{const a={f:{path:"a"},m:{type:"work",format:"Livro",tags:["tema/terror"],status:states[1],rating:5,finished:"2026-10-01"}},b={f:{path:"b"},m:{type:"work",format:"Livro",tags:["tema/terror"],partner240:true}};const p=tasteProfile400([a,b],[],{today:"2026-12-29"});return p.evaluate(b).samples===0}],
+  ["Notas e Datas",()=>rating170("4,5")===4.5&&!rating170(6)&&validLaunch("2027")&&!validLaunch("2026-04-31")],
+  ["Acervo e Busca",()=>ranges(inventory({total:5},[{m:{volume:2,owned:true}}]).gaps)==="1, 3-5"&&matchesText("anotacao","Anotação")]
  ].map(([name,test])=>{try{return [name,Boolean(test())]}catch(e){return [root?name+" · "+e.message:name,false]}})
  if(!root)return cases
- root.empty();root.createEl("p",{text:cases.filter(c=>c[1]).length+" de "+cases.length+" verificações rápidas passaram."})
- for(const [name,ok] of cases)root.createDiv({cls:ok?"pass618":"fail618",text:(ok?"✓ ":"Falha · ")+name})
+ root.empty()
+ const passed=cases.filter(c=>c[1]).length,ok=passed===cases.length
+ const details=root.createEl('details',{cls:'checks9813'})
+ const header=details.createEl('summary')
+ header.createEl('span',{text:'Verificações'})
+ const score=header.createEl('strong',{text:(ok?'✓ ':'')+passed+'/'+cases.length})
+ score.setAttribute('data-tone',ok?'ok':'warn')
+ details.open=!ok
+ for(const [name,pass] of cases)details.createDiv({cls:'detail9813 '+(pass?'pass618':'fail618'),text:(pass?'✓ ':'Falha · ')+name})
 }
 
 const inflight552=new Map(),next552=new Map()
@@ -29767,7 +29756,9 @@ async function accessCall986(source,auth,body,active,send=requestUrl){
 
 function credits986(app,body,source){
  let url='',closed=false,job
- const area=body.createDiv({cls:'credit983'})
+ const disclosure=body.createEl('details',{cls:'credits9813'})
+ disclosure.createEl('summary',{text:'Créditos'})
+ const area=disclosure.createDiv({cls:'credit983'})
  const link=area.createEl('a',{text:source==='IGDB'?'IGDB · Acesso e termos':'Créditos · TMDB'})
  link.href=source==='IGDB'?'https://api-docs.igdb.com/':'https://developer.themoviedb.org/docs/faq'
  link.target='_blank';link.rel='noopener noreferrer'
@@ -30575,7 +30566,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.8.12',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.13',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -31876,7 +31867,9 @@ function sources565(){
    if([404,410].includes(e?.status560)||/\b404$/.test(e?.message))answered=true
    else if(!failure||permanent565(failure)||!permanent565(e)&&(e?.retryAt558||0)>(failure?.retryAt558||0))failure=e
   },
-  finish(){if(!answered&&failure)throw failure}
+  finish(inconclusive=false){
+   if(failure&&(!answered||inconclusive&&!permanent565(failure)))throw failure
+  }
  }
 }
 async function printDates552(m,code,get){
@@ -31934,13 +31927,17 @@ async function printDates552(m,code,get){
    add({...b,publisher:b.publishers?.[0]},published552(d),link)
   })
  }
- sources.finish()
+ // Uma fonte vazia ou um único registro sem confirmação não encerram a
+ // consulta se a outra fonte pediu uma nova tentativa.
  const best=results.sort((a,b)=>b.release.length-a.release.length)[0]
- if(!best||!results.every(x=>best.release.startsWith(x.release)))return
+ if(!best)return sources.finish(true)
+ if(!results.every(x=>best.release.startsWith(x.release)))return
  if(!old&&!best.publisher563){
   const agreeing=new Set(results.filter(x=>x.release===best.release).map(x=>new URL(x.url).hostname))
   if(agreeing.size<2){
-   return results.find(x=>x.publisher563)
+   const publisher=results.find(x=>x.publisher563)
+   if(!publisher)return sources.finish(true)
+   return publisher
   }
  }
  return best

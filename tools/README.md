@@ -30,6 +30,10 @@ Se mudar a troca de títulos nas coleções, execute também `node tools/testar-
 
 O coletor VTEX foi removido. A publicação aceita as observações históricas. Para conferir as quatro modalidades de execução, o seletor de lojas e a preservação do histórico sem rede, use `node tools/testar-aposentadoria-vtex.cjs`. O cenário está no grupo `curadoria`.
 
+## Apresentação e datas de impressos · 9.8.13
+
+Use os grupos `sync` e `afinidade` para conferir o painel resumido, os créditos recolhidos, a cópia dos tempos e os dois perfis. O teste `9813-impressos` cobre respostas parciais, indisponibilidade temporária e confirmação por edição.
+
 ## Conferência e limites · 9.8.12
 
 - `node tools/medir-9812-cobertura.cjs core/main.js` reproduz a [amostra pública de temporadas e organizações](amostra-9812-cobertura.json). Compara precisão de dia e ano separadamente.

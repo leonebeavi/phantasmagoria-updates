@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.12** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.13** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -20,7 +20,13 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.12** 
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
-## Conferência no aparelho · 9.8.12
+## Diagnóstico e Afinidades · 9.8.13
+
+Em **Sistema → Diagnóstico**, o primeiro botão da barra abre **Testar Funções**. Os totais de **Verificações** e **Fontes** abrem os respectivos detalhes. As falhas aparecem automaticamente. Os tempos de abertura e as contagens da sessão ficam no resumo de **Copiar Resultado**. No cadastro assistido e na configuração de acesso, abra **Créditos** para ver as atribuições.
+
+Em **Sistema → Afinidades**, as contagens por perfil ficam ao lado de **Diagnóstico Preditivo** quando há espaço. O cálculo de afinidade e a separação entre perfis permanecem iguais.
+
+### Conferência no aparelho
 
 Em **Sistema → Diagnóstico → Testar Funções**, use **Testar Tela** para conferir busca e toque. **Testar Fontes** consulta três exemplos públicos por meio dos acessos já configurados. Não é preciso criar ou salvar fichas. **Copiar Resultado** reúne as verificações e os tempos de abertura da sessão. [Roteiro e interpretação](docs/VALIDACAO-9812.md).
 

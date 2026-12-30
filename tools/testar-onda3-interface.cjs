@@ -141,7 +141,7 @@ async function run(browser,width){
    disclosed:test983.disclosed(),secretCount:test983.secretCount()
   }))
   const compact=async panel=>{
-   assert.equal(await page.locator('details,summary,.keep983,input[type=file]').count(),0)
+   assert.equal(await page.locator('details:not(.credits9813),summary:not(.credits9813>summary),.keep983,input[type=file]').count(),0)
    assert(await panel.evaluate(b=>b.scrollWidth<=b.clientWidth+2&&b.getBoundingClientRect().right<=innerWidth+2),'A janela excedeu a largura da tela')
   }
   const searchReady=async()=>{
@@ -212,7 +212,11 @@ async function run(browser,width){
   await reopen('Filme',true)
   await configure('TMDB')
   assert.equal(await box.getByText('This product uses the TMDB API',{exact:false}).count(),1)
+  assert.equal(await box.locator('.credit983 :is(a,img):visible').count(),0)
+  await box.locator('.credits9813 summary').tap()
   await box.locator('img[alt=TMDB]').waitFor({state:'visible'})
+  await box.locator('.credits9813 summary').tap()
+  assert.equal(await box.locator('.credit983 :is(a,img):visible').count(),0)
   await request.tap()
   await pick.first().waitFor({state:'visible'})
   await pick.first().tap()

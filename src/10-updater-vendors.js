@@ -1,4 +1,4 @@
-const VERSION140='9.8.12',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.13',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -1299,7 +1299,9 @@ function sources565(){
    if([404,410].includes(e?.status560)||/\b404$/.test(e?.message))answered=true
    else if(!failure||permanent565(failure)||!permanent565(e)&&(e?.retryAt558||0)>(failure?.retryAt558||0))failure=e
   },
-  finish(){if(!answered&&failure)throw failure}
+  finish(inconclusive=false){
+   if(failure&&(!answered||inconclusive&&!permanent565(failure)))throw failure
+  }
  }
 }
 async function printDates552(m,code,get){
@@ -1357,13 +1359,17 @@ async function printDates552(m,code,get){
    add({...b,publisher:b.publishers?.[0]},published552(d),link)
   })
  }
- sources.finish()
+ // Uma fonte vazia ou um único registro sem confirmação não encerram a
+ // consulta se a outra fonte pediu uma nova tentativa.
  const best=results.sort((a,b)=>b.release.length-a.release.length)[0]
- if(!best||!results.every(x=>best.release.startsWith(x.release)))return
+ if(!best)return sources.finish(true)
+ if(!results.every(x=>best.release.startsWith(x.release)))return
  if(!old&&!best.publisher563){
   const agreeing=new Set(results.filter(x=>x.release===best.release).map(x=>new URL(x.url).hostname))
   if(agreeing.size<2){
-   return results.find(x=>x.publisher563)
+   const publisher=results.find(x=>x.publisher563)
+   if(!publisher)return sources.finish(true)
+   return publisher
   }
  }
  return best

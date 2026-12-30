@@ -1736,23 +1736,6 @@ function timingRows9812(core){
   return {kind,wide,cached,docs,count,last:ms.at(-1),median}
  })
 }
-function renderTiming9812(core,results){
- const list=timingRows9812(core)
- if(!list.length)return
- results.querySelector?.('.timing9812')?.remove()
- const box=results.createDiv({cls:'timing9812'})
- box.style.gridColumn='1 / -1'
- box.createEl('strong',{text:'Abertura Nesta Sessão'})
- for(const r of list){
-  const labels=[r.kind==='editor'?'Editor':'Diagnóstico',r.wide?'Paisagem':'Retrato']
-  if(r.cached!==null)labels.push(r.cached?'Com Índice':'Sem Índice')
-  if(r.docs!==null)labels.push(r.docs?'Com Leituras em Cache':'Sem Leituras em Cache')
-  labels.push(r.last+' ms')
-  if(r.count>1)labels.push('Mediana das Últimas '+Math.min(r.count,5)+' · '+r.median+' ms')
-  box.createDiv({text:labels.join(' · ')})
- }
-}
-
 // AUTOTESTE9812_START
 // O painel só consulta as fontes por toque. Nenhum dado vem de uma ficha.
 function renderAuth9812(core,results){
@@ -1762,34 +1745,38 @@ function renderAuth9812(core,results){
   {source:'TMDB',format:'Série',title:'Stranger Things',release:'2016'},
   {source:'IGDB',format:'Jogo',title:'Hollow Knight',release:'2017',platform:'Steam',steamAppId:'367520'}
  ]
- const action=button(block,'Testar Fontes',run)
- block.createEl('small',{text:'Testa Parasita, Stranger Things e Hollow Knight nas fontes configuradas, sem salvar fichas.'})
- const lines=samples.map(()=>block.createDiv())
- const status=block.createDiv()
+ const details=block.createEl('details',{cls:'checks9813'})
+ const summary=details.createEl('summary')
+ summary.createEl('span',{text:'Fontes'})
+ const status=summary.createEl('strong')
+ status.setText('—')
  status.setAttribute('aria-live','polite')
- const creditsArea=block.createDiv()
+ const lines=samples.map(()=>details.createDiv({cls:'detail9813'}))
+ const actions=block.createDiv({cls:'deviceActions9812'})
+ const action=button(actions,'Testar Fontes',run)
  let running=false,closed=false
- const credits=new Map(),states=samples.map(()=>'Não Testado')
+ const states=samples.map(()=>'Não Testado')
  function render(i,label){
   states[i]=label
-  const {source,format}=samples[i]
-  lines[i].setText(source+' · '+format+' · '+label)
+  const {source,format}=samples[i],ok=label==='1/1 Compatível'
+  const wait=['Não Testado','Aguardando','Consultando'].includes(label)
+  lines[i].setAttribute('data-tone',ok?'ok':wait?'idle':'warn')
+  lines[i].setText(source+' · '+format+'   '+(ok?'✓':label.replace('0/1 ','')))
  }
  function report(){
   return samples.map(({source,format},i)=>source+' · '+format+' · '+states[i]).join('\n')
  }
- report.close=()=>{
-  closed=true
-  for(const credit of credits.values())credit.close()
-  credits.clear()
- }
+ report.actions=actions
+ report.close=()=>{closed=true}
  states.forEach((s,i)=>render(i,s))
  async function run(){
   if(running||closed||!block.isConnected)return
   running=true;action.disabled=true
-  status.setText('Verificando…')
+  status.setAttribute('data-tone','idle')
+  status.setText('…')
   const failed=new Set()
   states.forEach((_,i)=>render(i,'Aguardando'))
+  await Promise.resolve() // Aceita o fechamento no mesmo ciclo antes de consultar.
   try{
    for(const [i,sample] of samples.entries()){
     if(closed||!block.isConnected)return
@@ -1801,10 +1788,6 @@ function renderAuth9812(core,results){
      if(!auth){render(i,'Sem Acesso Configurado');continue}
      const active=()=>!closed&&block.isConnected&&sameAccess986(app,source,auth)
      render(i,'Consultando')
-     if(!credits.has(source))credits.set(source,credits986(app,creditsArea,source))
-     if(!await credits.get(source).ready()){
-      render(i,'Créditos Indisponíveis');failed.add(source);continue
-     }
      const request=async opts=>{
       if(!active())throw Error()
       if(game&&auth.worker){
@@ -1831,8 +1814,11 @@ function renderAuth9812(core,results){
     }
    }
    const matches=states.filter(s=>s==='1/1 Compatível').length
-   const tested=states.filter(s=>['Ambíguo','1/1 Compatível','0/1 Sem Correspondência','Erro de Consulta'].includes(s)).length
-   status.setText(tested?matches+'/'+tested+' compatíveis · '+(samples.length-tested)+' sem teste':'Nenhuma Consulta Concluída')
+   if(closed||!block.isConnected)return
+   const ok=matches===samples.length
+   status.setAttribute('data-tone',ok?'ok':'warn')
+   status.setText((ok?'✓ ':'')+matches+'/'+samples.length)
+   details.open=!ok
   }finally{running=false;action.disabled=closed}
  }
  return report
@@ -1843,12 +1829,7 @@ function renderAuth9812(core,results){
 // acervo, nomes de dispositivos, títulos pesquisados ou o texto de erros.
 const screenSamples9812=new WeakMap()
 function renderDevice9812(core,results,auth){
- const box=results.createDiv({cls:'device9812'}),actions=box.createDiv({cls:'deviceActions9812'})
- const interactions=searchReport9812(core.app)
- if(interactions.length){
-  box.createEl('strong',{text:'Consultas Nesta Sessão'})
-  for(const row of interactions)box.createDiv({text:row})
- }
+ const box=results.createDiv({cls:'device9812'}),actions=auth.actions
  const screen=screenSamples9812.get(core)||new Map()
  screenSamples9812.set(core,screen)
  const test=button(actions,'Testar Tela',toggle)
@@ -1939,7 +1920,8 @@ function renderDevice9812(core,results,auth){
   const text=cleanReport()
   try{
    await win.navigator.clipboard.writeText(text)
-   message.setText('Resultado copiado.')
+   message.setText('Resultado Copiado')
+   win.setTimeout(()=>{if(message.isConnected&&message.textContent==='Resultado Copiado')message.setText('')},2000)
   }catch{
    let manual=box.querySelector('textarea')
    if(!manual)manual=box.createEl('textarea',{attr:{readonly:'','aria-label':'Resultado local'}})

@@ -52,6 +52,10 @@ async function main(){
   assert.equal(await panel.locator('.affinitySample971').count(),2)
   assert.equal(await panel.locator('.affinitySampleValue971 strong').allTextContents().then(x=>x.join(',')),'148,8')
   assert.equal(await panel.locator('.affinityAutoBadge970').count(),0)
+  if(width>520){
+   const r=await panel.boundingBox()
+   assert(r.width<470&&r.height<=36,'Manter os dois perfis e a ação na mesma faixa compacta')
+  }
   const d=panel.getByRole('button',{name:'Diagnóstico Preditivo'})
   assert.equal(await d.evaluate(e=>getComputedStyle(e).color),'rgb(203, 177, 255)')
   assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth))

@@ -1,6 +1,8 @@
-# Conferência no Obsidian · 9.8.12
+# Conferência no Obsidian · 9.8.12 e 9.8.13
 
 As verificações abaixo dispensam fichas novas. O teste de fontes usa o acesso configurado no aparelho e só começa quando você o aciona. O resultado fica na memória da sessão. Copiar o resultado não o envia a ninguém.
+
+Na 9.8.13, **Testar Funções** é o primeiro ícone da barra do Diagnóstico, uma lista com marcas de verificação. Toque em **Verificações** ou **Fontes** para ver os detalhes. Os tempos de abertura ficam em **Copiar Resultado**.
 
 ## Uma rodada no iPad
 

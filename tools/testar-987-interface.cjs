@@ -29,6 +29,39 @@ items22=async(ids,props)=>{
 }
 Object.assign(window.fixture,{
  tick:()=>cycle987(d),
+ async duplicates(seasons,episodes){
+  const load=fetchCoverURL
+  try{
+   fetchCoverURL=async url=>{
+    if(url==='https://api.tvmaze.com/shows/2345/seasons')return seasons
+    if(url==='https://api.tvmaze.com/shows/2345/episodes')return episodes
+    if(url==='https://api.tvmaze.com/shows/2345')return {id:2345,name:'Série Exemplo'}
+    throw Error('Rota não prevista')
+   }
+   const m={type:'work',title:'Série Exemplo',format:'Série',tv174:2345,season:1,
+    seasons:{1:4,2:1,3:1},knownEpisodes320:{1:4,2:1,3:1},episodeNames:{1:{4:'Local'}}}
+   const data=await episodes174(m)
+   const {changes}=await lookup987({m,kind:'tv'},()=>true)
+   m.seasonReleases320={1:'2018-01-01'}
+   m.episodeReleases={1:{1:'2018-01-01',2:'2018-01-02'}}
+   apply174(m,data,true)
+   return {data,changes:changes.filter(c=>c.s).map(c=>[c.s,c.e,c.d]),
+    season:m.seasonReleases320,episode:m.episodeReleases}
+  }finally{fetchCoverURL=load}
+ },
+ async animeDuplicates(data){
+  const load=fetchCoverURL,search=catalog
+  const m={type:'work',format:'Anime',title:'Teste',studio174:'Estúdio',count174:3,mal174:123,
+   season:1,seasons:{1:3},knownEpisodes320:{1:3},episodeNames:{1:{3:'Local'}}}
+  try{
+   catalog=async key=>key==='ani31'?[{meta:{title:m.title,mal174:m.mal174}}]:[]
+   fetchCoverURL=async url=>{
+    if(url!=='https://api.jikan.moe/v4/anime/123/episodes?page=1')throw Error('Rota não prevista')
+    return {data}
+   }
+   return [await episodes174(m),await lookup550(m)]
+  }finally{fetchCoverURL=load;catalog=search}
+ },
  async interrupt(){
   const before=hits987.length
   await lookup987({m:docs.get('Obras/tv987.md').m,kind:'tv'},()=>hits987.length===before)
@@ -45,6 +78,45 @@ Object.assign(window.fixture,{
 })
 `
 const source=program.replace('Object.assign(window.fixture,{inspect:',stub+'\nObject.assign(window.fixture,{inspect:')
+async function duplicates(p){
+ const a='2021-01-01',b='2021-01-02',c='2021-01-03'
+ const seasons=[
+  {number:1,premiereDate:a,episodeOrder:4},{number:1,premiereDate:a,episodeOrder:4},
+  {number:1,premiereDate:b},{number:2,premiereDate:c,episodeOrder:1},
+  {number:2,premiereDate:c,episodeOrder:2},{number:3,episodeOrder:1}
+ ]
+ const episode=(number,airdate,name,runtime)=>({season:1,number,airdate,name,runtime})
+ const episodes=[
+  episode(1,a,'Piloto',42),episode(1,a,'Piloto',42),episode(1,b,'Piloto',42),
+  episode(2,b,'Dois',30),episode(2,b,'Outro',31),episode(3,c,'Três',35),
+  {...episode(3,b,'Especial',2),type:'special'},episode(4,c,'Local'),episode(4,c,'Outro'),
+  {season:3,number:1,airdate:c}
+ ]
+ const test=()=>p.evaluate(([ss,eps])=>fixture.duplicates(ss,eps),[seasons,episodes])
+ const result=await test()
+ seasons.reverse()
+ episodes.reverse()
+ assert.deepEqual(await test(),result)
+ const {data,changes,season,episode:dates}=result
+ assert.deepEqual(data.seasons,{1:4,3:1})
+ assert.deepEqual(data.seasonReleases320,{2:c})
+ assert.deepEqual(data.episodeReleases,{1:{2:b,3:c},3:{1:c}})
+ assert.deepEqual(data.episodeNames,{1:{1:'Piloto',3:'Três'}})
+ assert.deepEqual(data.episodeDurations440,{1:{1:{minutes:42,estimated:true},3:{minutes:35,estimated:true}}})
+ assert.deepEqual(changes,[[1,2,b],[1,3,c],[2,0,c],[3,1,c]])
+ assert.deepEqual(season,{1:'2018-01-01',2:c})
+ assert.deepEqual(dates,{1:{1:'2018-01-01',2:'2018-01-02',3:c},3:{1:c}})
+ const ep=(mal_id,title,aired)=>({mal_id,title,aired})
+ const anime=[ep(1,'Piloto',a),ep(1,'Piloto',a),ep(1,'Piloto',b),
+  ep(2,'Dois',c),ep(2,'Dois',c),ep(3,'Local',c),ep(3,'Outro',c)]
+ for(const items of [anime,anime.slice().reverse()]){
+  const sources=await p.evaluate(xs=>fixture.animeDuplicates(xs),items)
+  for(const source of sources){
+   assert.deepEqual(source.episodeNames,{1:{1:'Piloto',2:'Dois'}})
+   assert.deepEqual(source.episodeReleases,{1:{2:c}})
+  }
+ }
+}
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
  try{
@@ -83,6 +155,7 @@ const source=program.replace('Object.assign(window.fixture,{inspect:',stub+'\nOb
   assert.equal(await p.evaluate(()=>fixture.state().q.enabled),false)
   assert.equal(await action.innerText(),'Ativar')
   assert.deepEqual(await p.evaluate(()=>fixture.interrupt()),['https://api.tvmaze.com/shows/2345'])
+  await duplicates(p)
   assert.deepEqual(errors,[])
   console.log('9.8.7 · Diagnóstico, toque 320–1024px, TVmaze, Wikidata, prévia, proteção e pausa OK')
  }finally{await browser.close()}

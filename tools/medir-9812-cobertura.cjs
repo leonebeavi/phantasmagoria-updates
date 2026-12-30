@@ -1,10 +1,11 @@
 'use strict'
 // node tools/medir-9812-cobertura.cjs core/main.js
 // Dados públicos de 30/12/2026. Exercita o núcleo sem acessar a rede ou o acervo.
-// A identidade e a temporada são conhecidas. Mede a proposta para o primeiro
-// episódio da temporada, sem inventar um segundo dado para a temporada inteira.
+// As identidades são conhecidas. Meça a estreia da temporada separadamente
+// da data do primeiro episódio. Não extrapole os resultados para o acervo.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {seasons,organizations}=require('./amostra-9812-cobertura.json')
+const {shows,companies}=require('./amostra-9817-datas.json')
 const host={exports:{}}
 const fixture=fs.readFileSync(path.join(__dirname,'testar-800-sync.cjs'),'utf8')
  .replace("process.argv[2]||'main.js'","process.argv[2]||"+JSON.stringify(path.join(__dirname,'../core/main.js')))
@@ -42,6 +43,11 @@ async function company(o){
  // P31 Q210167 identifica um desenvolvedor de jogos. Não se simula a
  // descoberta de pessoas ou associações de crédito por título.
  const claims={P31:[itemClaim({id:'Q210167'})],P571:[stamp(o.born)]}
+ if(o.nameEvent){
+  const {date,text,language}=o.nameEvent
+  const label={snaktype:'value',datavalue:{type:'monolingualtext',value:{text,language}}}
+  claims.P571.push({...stamp(date),qualifiers:{P5168:[label]}})
+ }
  if(o.died)claims.P576=[stamp(o.died)]
  api.mock9812(reject,async(ids,props)=>{
   assert.deepEqual(ids,[o.qid]);assert.equal(props,'claims')
@@ -71,17 +77,43 @@ async function premiere(s){
  assert.deepEqual(calls,new Set([base,base+'/seasons',base+'/episodes']))
  const proposal=item.changes.find(x=>x.s===s.season&&x.e===s.episode)
  measure('Primeiro episódio',s.id,proposal?.d,s.expected)
+ assert(!item.changes.some(x=>x.s&&x.e===0))
+}
+async function seasonDates(show){
+ checkSources(show)
+ const {id,title,seasons:rows}=show,base='https://api.tvmaze.com/shows/'+id
+ assert.equal(show.source,base+'/seasons')
+ const counts=Object.fromEntries(rows.map(x=>[x.number,x.episodeOrder]))
+ assert.equal(Object.keys(counts).length,rows.length)
+ const m=Object.freeze({type:'work',format:'Série',title,tv174:id,season:rows.length,seasons:counts})
+ api.mock9812(async url=>{
+  if(url===base)return {id,name:title}
+  if(url===base+'/episodes')return []
+  if(url===show.source)return rows.map(({number,episodeOrder,premiereDate})=>({number,episodeOrder,premiereDate}))
+  return reject()
+ },reject)
+ const item=await api.lookup987({kind:'tv',m},()=>true)
+ assert(item.changes.every(c=>c.s&&c.e===0))
+ for(const {number,expected} of rows){
+  const match=item.changes.filter(c=>c.s===number)
+  assert(match.length<=1)
+  measure('Estreia da temporada',id+'/T'+number,match[0]?.d,expected)
+ }
 }
 ;(async()=>{
- assert.equal(new Set(organizations.map(o=>o.qid)).size,organizations.length)
+ const studios=[...organizations,...companies]
+ assert.equal(new Set(studios.map(o=>o.qid)).size,studios.length)
+ assert.equal(new Set(shows.map(s=>s.id)).size,shows.length)
  assert.equal(new Set(seasons.map(s=>s.id)).size,seasons.length)
  for(const s of seasons)await premiere(s)
- for(const o of organizations)await company(o)
+ for(const show of shows)await seasonDates(show)
+ for(const o of studios)await company(o)
  console.table(results)
  if(pending.length)console.table(pending)
- // Os dois casos de divergência ou de precisão insuficiente ficam visíveis
+ // Os casos de divergência ou de precisão insuficiente ficam visíveis
  // e não contam como validação de uma data exata para uso automático.
- const frozen={'Primeiro episódio':[7,7,7,0,0,0],Fundação:[7,7,5,1,1,0],Encerramento:[2,2,2,0,0,0]}
+ const frozen={'Primeiro episódio':[7,7,7,0,0,0],'Estreia da temporada':[23,23,22,0,1,0],
+  Fundação:[8,8,5,2,1,0],Encerramento:[2,2,2,0,0,0]}
  for(const [k,v] of Object.entries(frozen))assert.deepEqual(Object.values(results[k]),v,k)
  for(const row of Object.values(results)){
   assert.equal(row.campos,row.propostas+row.ausentes)

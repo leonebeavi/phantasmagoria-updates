@@ -4637,7 +4637,32 @@ function match174(rows,m){
  const hits=rows.filter(x=>[x.meta.title,...(x.names||[])].some(t=>t&&names.includes(words1710(t)))&&(!y||String(x.meta.release||'').startsWith(y)))
  return hits.length===1?hits[0].meta:null
 }
+function episodeValues174(m){
+ // O mesmo campo pode aparecer mais de uma vez, até em páginas distintas.
+ // Uma divergência invalida apenas essa chave, inclusive se vier uma terceira cópia.
+ const conflicts=new WeakMap()
+ function unique(target,key,value){
+  if(conflicts.get(target)?.has(key))return
+  const old=target[key]
+  if(old===undefined){target[key]=value;return}
+  if(old===value||typeof value==='object'&&old.minutes===value.minutes)return
+  if(!conflicts.has(target))conflicts.set(target,new Set())
+  conflicts.get(target).add(key)
+  delete target[key]
+ }
+ function jikan(e,names,dates){
+  if(!Number.isSafeInteger(e.mal_id)||e.mal_id<1)return
+  if(e.title)unique(names,e.mal_id,String(e.title))
+  const day=String(e.aired||'').slice(0,10)
+  if(day.length===10&&validLaunch(day))unique(dates,e.mal_id,day)
+ }
+ function checkNames(sn,names,dates){
+  for(const ep of conflicts.get(names)||[])if(m.episodeNames?.[sn]?.[ep])delete dates?.[ep]
+ }
+ return {unique,jikan,checkNames}
+}
 async function episodes174(m,strict550=false){
+ const {unique,jikan,checkNames}=episodeValues174(m)
  const anime=m.format==='Anime'
  const studio=anime&&!m.studio174?(async()=>{
  for(const name of new Set([m.title,m.original].filter(Boolean))){
@@ -4658,8 +4683,10 @@ async function episodes174(m,strict550=false){
  const load550=async path=>{try{return await fetchCoverURL(url+path,true)}catch(e){if(strict550)throw e;return []}}
  const [eps,ss]=await Promise.all([load550('/episodes'),load550('/seasons')])
  const seasons={},episodeNames={},episodeReleases={},seasonReleases320={},knownEpisodes320={},episodeDurations440={}
- for(const e of ss)if(Number.isSafeInteger(e.number)&&e.number>0&&e.premiereDate&&validLaunch(e.premiereDate))seasonReleases320[e.number]=e.premiereDate
- for(const e of ss)if(Number.isSafeInteger(e.number)&&e.number>0&&e.episodeOrder>0&&Number.isSafeInteger(e.episodeOrder))seasons[e.number]=e.episodeOrder
+ for(const e of ss)if(Number.isSafeInteger(e.number)&&e.number>0){
+  if(e.premiereDate&&validLaunch(e.premiereDate))unique(seasonReleases320,e.number,e.premiereDate)
+  if(e.episodeOrder>0&&Number.isSafeInteger(e.episodeOrder))unique(seasons,e.number,e.episodeOrder)
+ }
  const starts={}
  for(const e of eps)if(e.type!=='special'&&Number.isSafeInteger(e.number)&&e.number>0)starts[e.season]=Math.min(starts[e.season]||Infinity,e.number)
  let prior=0
@@ -4672,10 +4699,14 @@ async function episodes174(m,strict550=false){
  const i=e.season,j=Number.isSafeInteger(e.number)?e.number-(offsets[i]||0):null
  if(!Number.isSafeInteger(i)||!Number.isSafeInteger(j)||i<1||j<1||j>10000||e.type==='special')continue
  knownEpisodes320[i]=Math.max(knownEpisodes320[i]||0,j)
- if(e.airdate?.length===10&&validLaunch(e.airdate))(episodeReleases[i]??={})[j]=e.airdate
- if(e.name&&e.name!=='TBA')(episodeNames[i]??={})[j]=String(e.name)
- if(minutes440(e.runtime))(episodeDurations440[i]??={})[j]=runtime440(e.runtime,true)
+ if(e.airdate?.length===10&&validLaunch(e.airdate))unique(episodeReleases[i]??={},j,e.airdate)
+ if(e.name&&e.name!=='TBA')unique(episodeNames[i]??={},j,String(e.name))
+ if(minutes440(e.runtime))unique(episodeDurations440[i]??={},j,runtime440(e.runtime,true))
  }
+ // Um nome remoto ambíguo não pode contornar a conferência do título local em compare550.
+ for(const [sn,row] of Object.entries(episodeNames))checkNames(sn,row,episodeReleases[sn])
+ for(const table of [episodeNames,episodeReleases,episodeDurations440])
+  for(const sn of Object.keys(table))if(!Object.keys(table[sn]).length)delete table[sn]
  for(const [sn,n] of Object.entries(knownEpisodes320))if(seasons[sn]&&seasons[sn]<n)delete seasons[sn]
  return Object.keys(seasons).length||Object.keys(seasonReleases320).length||Object.keys(knownEpisodes320).length?{seasons,episodeNames,episodeReleases,seasonReleases320,knownEpisodes320,episodeDurations440,tv174:id}:null
  }
@@ -4691,13 +4722,10 @@ async function episodes174(m,strict550=false){
  if(page>1)await new Promise(r=>setTimeout(r,400))
  const response=await fetchCoverURL('https://api.jikan.moe/v4/anime/'+mal+'/episodes?page='+page,true).catch(()=>null)
  if(!Array.isArray(response?.data))break
- for(const e of response.data)if(Number.isInteger(e.mal_id)&&e.mal_id>0&&e.mal_id<=count){
- if(e.title)names[e.mal_id]=String(e.title)
- const day=String(e.aired||'').slice(0,10)
- if(day.length===10&&validLaunch(day))dates[e.mal_id]=day
- }
+ for(const e of response.data)if(e.mal_id<=count)jikan(e,names,dates)
  if(!response.pagination?.has_next_page)break
  }
+ checkNames(1,names,dates)
  if(Object.keys(names).length)data.episodeNames={1:names}
  if(Object.keys(dates).length)data.episodeReleases={1:dates}
  }
@@ -23077,7 +23105,9 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   const rect=field.getBoundingClientRect(),bounds=root.getBoundingClientRect()
   const top=Math.max(bounds.top,viewport982?.offsetTop||0)
   const bottom=Math.min(bounds.bottom,viewport982?viewport982.offsetTop+viewport982.height:bounds.bottom)
-  if(bottom-top>=rect.height)root.scrollTop+=Math.min(0,rect.top-top)+Math.max(0,rect.bottom-bottom)
+  if(bottom-top<rect.height)return
+  const delta=rect.top<top?rect.top-top:Math.max(0,rect.bottom-bottom)
+  if(delta)root.scrollTop+=delta
  }
  const narrow230=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
   for(const entry of entries)if(entry.target===filterText)filterText.placeholder=entry.contentRect.width<158?'Buscar':'Buscar Ficha ou Aviso'
@@ -23085,9 +23115,16 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  })
  narrow230?.observe(filterText)
  narrow230?.observe(root)
+ // O teclado pode deslocar a área visível sem alterar sua altura.
  viewport982?.addEventListener('resize',keepFilterVisible982)
+ viewport982?.addEventListener('scroll',keepFilterVisible982)
  const close230=box.onClose
- box.onClose=()=>{narrow230?.disconnect();viewport982?.removeEventListener('resize',keepFilterVisible982);close230?.call(box)}
+ box.onClose=()=>{
+  narrow230?.disconnect()
+  viewport982?.removeEventListener('resize',keepFilterVisible982)
+  viewport982?.removeEventListener('scroll',keepFilterVisible982)
+  close230?.call(box)
+ }
  filterText.value=view211.q||''
  if(view211.mode)filterMode.value=view211.mode
  root.insertBefore(filterRow,batch)
@@ -30339,7 +30376,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.8.16',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.17',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -31827,15 +31864,14 @@ async function lookup550(m,active=()=>true,strictSteam=false){
     remote.seasonReleases320={1:h.release}
     remote.episodeReleases={1:{}}
     remote.episodeNames={1:{}}
+    const {jikan,checkNames}=episodeValues174(m)
     for(let page=1;page<=Math.min(10,Math.ceil(rows[0].known/100));page++){
      if(page>1)await new Promise(r=>setTimeout(r,550))
      const result=await get('https://api.jikan.moe/v4/anime/'+mal+'/episodes?page='+page)
-     for(const ep of result.data||[])if(Number.isSafeInteger(ep.mal_id)&&ep.mal_id>0&&ep.aired){
-      remote.episodeReleases[1][ep.mal_id]=String(ep.aired).slice(0,10)
-      remote.episodeNames[1][ep.mal_id]=ep.title
-     }
+     for(const ep of result.data||[])jikan(ep,remote.episodeNames[1],remote.episodeReleases[1])
      if(!result.pagination?.has_next_page)break
     }
+    checkNames(1,remote.episodeNames[1],remote.episodeReleases[1])
    }
    return remote
   }
@@ -31976,7 +32012,18 @@ function key540(m){
  return (m.organization?'studio:':'')+(qid22(id)?id:'a'+hash141(JSON.stringify([m.title,m.born,m.died,m.birthUnknown])))
 }
 function fact540(e,k,today){
- const claims=(e.claims?.[k]||[]).filter(c=>c.rank!=='deprecated')
+ const organization=k==='P571'||k==='P576'
+ const claims=(e.claims?.[k]||[]).filter(c=>{
+  if(c.rank==='deprecated')return false
+  // P5168 restringe a data a um nome da organização. Separe esse
+  // escopo antes de comparar a prioridade das datas da própria entidade.
+  const names=organization&&c.qualifiers?.P5168
+  return !(Array.isArray(names)&&names.length&&names.every(s=>{
+   const v=s?.datavalue
+   return s?.snaktype==='value'&&v?.type==='monolingualtext'&&
+    typeof v.value?.text==='string'&&v.value.text.trim()&&v.value.language
+  }))
+ })
  const top=claims.some(c=>c.rank==='preferred')?claims.filter(c=>c.rank==='preferred'):claims
  let best=''
  for(const c of top){

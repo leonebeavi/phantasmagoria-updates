@@ -1,0 +1,79 @@
+{
+  "attribution": "TVmaze · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · Recorte das datas, números e contagens por temporada. Comparação com as fontes indicadas em reference e check. Wikidata · CC0.",
+  "checked": "2026-12-30",
+  "shows": [
+    {
+      "id": 1,
+      "title": "Under the Dome",
+      "source": "https://api.tvmaze.com/shows/1/seasons",
+      "reference": "https://en.wikipedia.org/wiki/List_of_Under_the_Dome_episodes",
+      "seasons": [
+        {"number": 1, "premiereDate": "2013-06-24", "episodeOrder": 13, "expected": "2013-06-24"},
+        {"number": 2, "premiereDate": "2014-06-30", "episodeOrder": 13, "expected": "2014-06-30"},
+        {"number": 3, "premiereDate": "2015-06-25", "episodeOrder": 13, "expected": "2015-06-25"}
+      ]
+    },
+    {
+      "id": 169,
+      "title": "Breaking Bad",
+      "source": "https://api.tvmaze.com/shows/169/seasons",
+      "reference": "https://en.wikipedia.org/wiki/List_of_Breaking_Bad_episodes",
+      "seasons": [
+        {"number": 1, "premiereDate": "2008-01-20", "episodeOrder": 7, "expected": "2008-01-20"},
+        {"number": 2, "premiereDate": "2009-03-08", "episodeOrder": 13, "expected": "2009-03-08"},
+        {"number": 3, "premiereDate": "2010-03-21", "episodeOrder": 13, "expected": "2010-03-21"},
+        {"number": 4, "premiereDate": "2011-07-17", "episodeOrder": 13, "expected": "2011-07-17"},
+        {"number": 5, "premiereDate": "2012-07-15", "episodeOrder": 16, "expected": "2012-07-15"}
+      ]
+    },
+    {
+      "id": 431,
+      "title": "Friends",
+      "source": "https://api.tvmaze.com/shows/431/seasons",
+      "reference": "https://en.wikipedia.org/wiki/List_of_Friends_episodes",
+      "seasons": [
+        {"number": 1, "premiereDate": "1994-09-22", "episodeOrder": 24, "expected": "1994-09-22"},
+        {"number": 2, "premiereDate": "1995-09-21", "episodeOrder": 24, "expected": "1995-09-21"},
+        {"number": 3, "premiereDate": "1996-09-16", "episodeOrder": 25, "expected": "1996-09-19"},
+        {"number": 4, "premiereDate": "1997-09-25", "episodeOrder": 24, "expected": "1997-09-25"},
+        {"number": 5, "premiereDate": "1998-09-24", "episodeOrder": 24, "expected": "1998-09-24"},
+        {"number": 6, "premiereDate": "1999-09-23", "episodeOrder": 25, "expected": "1999-09-23"},
+        {"number": 7, "premiereDate": "2000-10-12", "episodeOrder": 24, "expected": "2000-10-12"},
+        {"number": 8, "premiereDate": "2001-09-27", "episodeOrder": 24, "expected": "2001-09-27"},
+        {"number": 9, "premiereDate": "2002-09-26", "episodeOrder": 24, "expected": "2002-09-26"},
+        {"number": 10, "premiereDate": "2003-09-25", "episodeOrder": 18, "expected": "2003-09-25"}
+      ],
+      "check": "https://tv.apple.com/us/episode/the-one-with-the-princess-leia-fantasy/umc.cmc.59ylokc03ubm43vef7lxqu0u1?showId=umc.cmc.4dxfvjbc4rdww1dcp3kbgoaqm"
+    },
+    {
+      "id": 2,
+      "title": "Person of Interest",
+      "source": "https://api.tvmaze.com/shows/2/seasons",
+      "reference": "https://en.wikipedia.org/wiki/List_of_Person_of_Interest_episodes",
+      "seasons": [
+        {"number": 1, "premiereDate": "2011-09-22", "episodeOrder": 23, "expected": "2011-09-22"},
+        {"number": 2, "premiereDate": "2012-09-27", "episodeOrder": 22, "expected": "2012-09-27"},
+        {"number": 3, "premiereDate": "2013-09-24", "episodeOrder": 23, "expected": "2013-09-24"},
+        {"number": 4, "premiereDate": "2014-09-23", "episodeOrder": 22, "expected": "2014-09-23"},
+        {"number": 5, "premiereDate": "2016-05-03", "episodeOrder": 13, "expected": "2016-05-03"}
+      ]
+    }
+  ],
+  "companies": [
+    {
+      "name": "Nintendo",
+      "qid": "Q8093",
+      "born": "1889-09-23",
+      "expected": {
+        "born": "1889-09"
+      },
+      "nameEvent": {
+        "date": "1947",
+        "text": "株式会社丸福",
+        "language": "ja"
+      },
+      "source": "https://www.wikidata.org/wiki/Q8093",
+      "reference": "https://www.nintendo.co.jp/corporate/en/outline/index.html"
+    }
+  ]
+}

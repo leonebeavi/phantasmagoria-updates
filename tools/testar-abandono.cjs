@@ -27,7 +27,7 @@ function book(status,editions=false){
  if(editions){m.edition700='A';m.work700='set';delete m.position}
  const sym='book',col='#aaa'
  ${pick(" const hero=root.createDiv({cls:'ph-hero workHero520'})"," caption(info);")}
- ${pick(" const meta=info.createDiv({cls:'p7-fields'}),pr=progress(m);"," if(durationField30(meta,m,field")}
+ ${pick(' const statsAnchor963=detailAffinity963(x)?',' if(durationField30(meta,m,field')}
  ${pick(' if(pageValue704){',' if(!rows.length&&!m.started')}
  const value=meta.querySelectorAll('.p7-value')[1],other=gray160(root.createDiv(),x)
  const isDrop=status==='Abandonado'

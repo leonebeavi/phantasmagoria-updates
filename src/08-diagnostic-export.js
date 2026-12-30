@@ -1070,7 +1070,9 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   const rect=field.getBoundingClientRect(),bounds=root.getBoundingClientRect()
   const top=Math.max(bounds.top,viewport982?.offsetTop||0)
   const bottom=Math.min(bounds.bottom,viewport982?viewport982.offsetTop+viewport982.height:bounds.bottom)
-  if(bottom-top>=rect.height)root.scrollTop+=Math.min(0,rect.top-top)+Math.max(0,rect.bottom-bottom)
+  if(bottom-top<rect.height)return
+  const delta=rect.top<top?rect.top-top:Math.max(0,rect.bottom-bottom)
+  if(delta)root.scrollTop+=delta
  }
  const narrow230=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
   for(const entry of entries)if(entry.target===filterText)filterText.placeholder=entry.contentRect.width<158?'Buscar':'Buscar Ficha ou Aviso'
@@ -1078,9 +1080,16 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  })
  narrow230?.observe(filterText)
  narrow230?.observe(root)
+ // O teclado pode deslocar a área visível sem alterar sua altura.
  viewport982?.addEventListener('resize',keepFilterVisible982)
+ viewport982?.addEventListener('scroll',keepFilterVisible982)
  const close230=box.onClose
- box.onClose=()=>{narrow230?.disconnect();viewport982?.removeEventListener('resize',keepFilterVisible982);close230?.call(box)}
+ box.onClose=()=>{
+  narrow230?.disconnect()
+  viewport982?.removeEventListener('resize',keepFilterVisible982)
+  viewport982?.removeEventListener('scroll',keepFilterVisible982)
+  close230?.call(box)
+ }
  filterText.value=view211.q||''
  if(view211.mode)filterMode.value=view211.mode
  root.insertBefore(filterRow,batch)

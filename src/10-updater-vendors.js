@@ -1,4 +1,4 @@
-const VERSION140='9.8.16',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.17',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -1486,15 +1486,14 @@ async function lookup550(m,active=()=>true,strictSteam=false){
     remote.seasonReleases320={1:h.release}
     remote.episodeReleases={1:{}}
     remote.episodeNames={1:{}}
+    const {jikan,checkNames}=episodeValues174(m)
     for(let page=1;page<=Math.min(10,Math.ceil(rows[0].known/100));page++){
      if(page>1)await new Promise(r=>setTimeout(r,550))
      const result=await get('https://api.jikan.moe/v4/anime/'+mal+'/episodes?page='+page)
-     for(const ep of result.data||[])if(Number.isSafeInteger(ep.mal_id)&&ep.mal_id>0&&ep.aired){
-      remote.episodeReleases[1][ep.mal_id]=String(ep.aired).slice(0,10)
-      remote.episodeNames[1][ep.mal_id]=ep.title
-     }
+     for(const ep of result.data||[])jikan(ep,remote.episodeNames[1],remote.episodeReleases[1])
      if(!result.pagination?.has_next_page)break
     }
+    checkNames(1,remote.episodeNames[1],remote.episodeReleases[1])
    }
    return remote
   }
@@ -1635,7 +1634,18 @@ function key540(m){
  return (m.organization?'studio:':'')+(qid22(id)?id:'a'+hash141(JSON.stringify([m.title,m.born,m.died,m.birthUnknown])))
 }
 function fact540(e,k,today){
- const claims=(e.claims?.[k]||[]).filter(c=>c.rank!=='deprecated')
+ const organization=k==='P571'||k==='P576'
+ const claims=(e.claims?.[k]||[]).filter(c=>{
+  if(c.rank==='deprecated')return false
+  // P5168 restringe a data a um nome da organização. Separe esse
+  // escopo antes de comparar a prioridade das datas da própria entidade.
+  const names=organization&&c.qualifiers?.P5168
+  return !(Array.isArray(names)&&names.length&&names.every(s=>{
+   const v=s?.datavalue
+   return s?.snaktype==='value'&&v?.type==='monolingualtext'&&
+    typeof v.value?.text==='string'&&v.value.text.trim()&&v.value.language
+  }))
+ })
  const top=claims.some(c=>c.rank==='preferred')?claims.filter(c=>c.rank==='preferred'):claims
  let best=''
  for(const c of top){

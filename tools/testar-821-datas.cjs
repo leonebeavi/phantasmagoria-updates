@@ -4,9 +4,32 @@ const assert=require('node:assert/strict'),fs=require('node:fs')
 const {token}=require('./testar-800-transporte.cjs')
 const harnessSource=fs.readFileSync(require.resolve('./testar-800-sync.cjs'),'utf8')
 const mock={exports:{}}
-new Function('module','require',harnessSource.replace('return {Sync800,','return {key550,key540,plan540,plan550,queue540,scan540,consult550,fields550,progress541,validLife821,fieldLabel800,syncValue800,Sync800,'))(mock,require)
+new Function('module','require',harnessSource.replace('return {Sync800,','return {record540,key550,key540,plan540,plan550,queue540,scan540,consult550,fields550,progress541,validLife821,fieldLabel800,syncValue800,Sync800,'))(mock,require)
+function scopedDates({record540}){
+ const claim=(value,rank='normal')=>({rank,mainsnak:{snaktype:'value',datavalue:{value}}})
+ const year=n=>claim({time:'+'+n+'-00-00T00:00:00Z',precision:9})
+ const label={snaktype:'value',datavalue:{type:'monolingualtext',value:{language:'pt',text:'Nome posterior'}}}
+ const rename={...year(1999),qualifiers:{P5168:[label]}}
+ const read=(k,dates,org=true)=>{
+  const claims={P31:[claim({id:org?'Q210167':'Q5'})],[k]:dates}
+  const row=record540({id:'Q77',claims},'Q77',1000,'2026-12-30',org)
+  return row[k==='P576'||k==='P570'?'died':'born']
+ }
+ for(const k of ['P571','P576']){
+  assert.equal(read(k,[year(1976),rename]),'1976')
+  assert.equal(read(k,[{...rename,rank:'preferred'},year(1976)]),'1976')
+  assert.equal(read(k,[rename]),'')
+  assert.equal(read(k,[year(1976),year(1999)]),'')
+  assert.equal(read(k,[year(1976),{...year(1999),rank:'preferred'}]),'1999')
+  assert.equal(read(k,[year(1976),{...year(1999),rank:'deprecated'}]),'1976')
+  for(const qualifiers of [{P1480:[{}]},{P5168:[]},{P5168:[{snaktype:'unknownvalue'}]}])
+   assert.equal(read(k,[year(1976),{...year(1999),qualifiers}]),'')
+ }
+ assert.equal(read('P569',[year(1976),rename],false),'')
+}
 async function main(){
  const {api,server,vault}=mock.exports.harness()
+ scopedDates(api)
  const {validLife821:valid}=api
  for(const born of ['','1980','1980-02','1980-02-29','29/02/1980','2/1980'])assert(valid({born,died:'1980'}))
  assert(valid({birthUnknown:true,birthday:'29/02'}))

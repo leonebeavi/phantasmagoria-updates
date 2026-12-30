@@ -42,7 +42,7 @@ Use os grupos `sync` e `afinidade` para conferir o painel resumido, os créditos
 
 ## Conferência e limites · 9.8.12
 
-- `node tools/medir-9812-cobertura.cjs core/main.js` reproduz a [amostra pública de temporadas e organizações](amostra-9812-cobertura.json). Compara precisão de dia e ano separadamente.
+- `node tools/medir-9812-cobertura.cjs core/main.js` combina a [amostra original](amostra-9812-cobertura.json) e o [recorte adicional](amostra-9817-datas.json). Mede 40 campos de identidades conhecidas. Separa as 23 estreias de temporada dos sete primeiros episódios. As datas de oito organizações incluem uma fundação com nome anterior. A ferramenta compara a precisão completa, parcial e divergente sem consultar o acervo ou a rede.
 - `node tools/testar-grupo.cjs sync` inclui `9812-aparelho`, `9812-fontes` e `9812-limites`. Confira uma linha de resultado, falhas isoladas, toques e fontes simuladas.
 - Para o teste real, siga a [conferência no Obsidian](../docs/VALIDACAO-9812.md). Não registre o acesso do aparelho nos testes automatizados.
 

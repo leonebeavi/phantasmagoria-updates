@@ -21,6 +21,17 @@ async function run(engine){
   await page.addStyleTag({content:css+'\n.diag230{height:calc(100dvh - 78px)!important;overflow:auto!important;}'})
   await page.evaluate(({source,icons})=>new Function('icons','touch',source)(icons,true),{source,icons})
   await page.evaluate(async()=>{
+   const v=visualViewport,callbacks={resize:new Set(),scroll:new Set()}
+   const add=v.addEventListener,remove=v.removeEventListener
+   v.addEventListener=function(type,fn,...opts){
+    callbacks[type]?.add(fn)
+    return add.call(this,type,fn,...opts)
+   }
+   v.removeEventListener=function(type,fn,...opts){
+    callbacks[type]?.delete(fn)
+    return remove.call(this,type,fn,...opts)
+   }
+   fixture.viewportCounts=()=>[callbacks.resize.size,callbacks.scroll.size]
    fixture.populate()
    fixture.reads=0
    fixture.core.app.vault.readBinary=async()=>{fixture.reads++;throw Error('Leitura inesperada')}
@@ -40,6 +51,31 @@ async function run(engine){
   await query.tap()
   await query.fill('Teste de toque')
   await query.evaluate(el=>el.setSelectionRange(1,3))
+  // O teclado pode deslocar apenas a área visual, sem resize da página.
+  await page.setViewportSize({width:1024,height:768})
+  const shifted=await query.evaluate(async el=>{
+   const v=visualViewport,root=el.closest('.diag230')
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+   root.scrollTop=0
+   const height=el.getBoundingClientRect().bottom-28
+   try{
+    Object.defineProperties(v,{height:{value:height,configurable:true},offsetTop:{value:36,configurable:true}})
+    v.dispatchEvent(new Event('resize'))
+    const initial=root.scrollTop
+    Object.defineProperty(v,'offsetTop',{value:0})
+    v.dispatchEvent(new Event('scroll'))
+    const moved=root.scrollTop
+    v.dispatchEvent(new Event('scroll'))
+    const stable=root.scrollTop
+    const r=el.getBoundingClientRect()
+    Object.defineProperty(v,'offsetTop',{value:r.top+12})
+    v.dispatchEvent(new Event('scroll'))
+    const restored=el.getBoundingClientRect().top>=v.offsetTop-1
+    return [initial,moved,stable,r.top>=0&&r.bottom<=height+1,restored,
+     document.activeElement===el,el.selectionStart,el.selectionEnd]
+   }finally{delete v.height;delete v.offsetTop}
+  })
+  assert.deepEqual(shifted,[0,28,28,true,true,true,1,3])
   // Reduz a área útil como ao abrir o teclado. Não aciona o teclado nativo.
   for(const [width,height] of [[768,1024],[768,524],[1024,768],[1024,270],[390,580],[320,300],[768,960]]){
    await page.setViewportSize({width,height})
@@ -66,12 +102,19 @@ async function run(engine){
   await diag.locator('.diag-alert:visible input:checked').first().waitFor()
   assert.equal(await diag.locator('details,summary,.health981').count(),0)
   assert.equal(await diag.evaluate(el=>el.scrollTop),150)
+  assert.equal(await diag.evaluate(el=>{
+   visualViewport.dispatchEvent(new Event('scroll'))
+   return el.scrollTop
+  }),150,'O scroll normal deve continuar livre fora dos filtros')
   assert(await page.evaluate(()=>document.activeElement.matches('.diag-top230 button')&&document.activeElement.textContent.includes('Reverificar')))
   for(const width of [768,390,320]){
    await page.setViewportSize({width,height:960})
    const sizes=await diag.locator('.diag-top230 button:visible,.dates542 button:visible').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height))
    assert(sizes.length>=5&&sizes.every(h=>h>=44),'Alturas '+width+': '+sizes.join('/'))
   }
+  assert.deepEqual(await page.evaluate(()=>fixture.viewportCounts()),[1,1])
+  await page.evaluate(()=>fixture.opened.at(-1).close())
+  assert.deepEqual(await page.evaluate(()=>fixture.viewportCounts()),[0,0])
   assert.deepEqual(errors,[])
   assert.equal(await page.evaluate(()=>fixture.reads),0)
   console.log('Onda 2 · '+engine.name()+' · Diagnóstico mantém foco, rolagem, seleção e toque sob carga e redimensionamento. Sem leitura de imagens.')

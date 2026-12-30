@@ -58,14 +58,33 @@ O cliente espaça o início das requisições por host. Os intervalos locais sã
 
 **Decisão** · A ampliação dessas três integrações continua suspensa. Faltam comprovação de permissão para AniList, autorização da rota de JustWatch e verificação da identificação, cota e apresentação dos resultados de Google Books. O teste no aparelho cobre TMDB e IGDB separadamente.
 
+## Acesso e limites conferidos na 9.8.17
+
+Revisão de 30/12/2026. Os intervalos abaixo são locais. Outros dispositivos e aplicativos na mesma rede podem consumir a mesma cota. A medição reproduz fatos públicos em memória, sem testar credenciais, consumir franquias privadas ou ampliar o uso em segundo plano.
+
+| Fonte | Condição publicada | Comportamento conferido no núcleo |
+| --- | --- | --- |
+| [TVmaze](https://www.tvmaze.com/api#rate-limiting) | Ao menos 20 chamadas a cada 10 segundos por IP. Atribuição e compartilhamento pela [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). | O cliente espaça os inícios em 550 ms. As sugestões preservam a referência à série. O recorte de teste identifica a origem e a licença. |
+| [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) | Dados estruturados sob CC0. Os [limites da Wikimedia](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) variam com a identificação do cliente. | A rota de entidades envia Api-User-Agent com versão e endereço do projeto. O intervalo de 1 segundo é local. |
+| [TMDB](https://developer.themoviedb.org/docs/rate-limiting) | O limite pode mudar. Os [créditos](https://developer.themoviedb.org/docs/faq) incluem a marca e o aviso do serviço. | Consulta manual. Intervalo mínimo local de 200 ms. A área de créditos fica recolhida nas configurações da fonte. |
+| [IGDB](https://api-docs.igdb.com/#rate-limits) | Até quatro pedidos por segundo e oito abertos ao mesmo tempo. Uso não comercial sujeito aos termos da Twitch. | Consulta manual com uma requisição por vez e intervalo local de 350 ms. |
+
+As restrições de AniList, JustWatch e Google Books descritas acima continuam em aberto. Os três controles autenticados no computador comprovam o acesso ao TMDB e IGDB naquele dispositivo e naquele momento.
+
 ## Amostra de temporadas e organizações
 
-A [amostra pública congelada](../../tools/amostra-9812-cobertura.json) avalia propostas com identidades conhecidas.
+A [amostra original](../../tools/amostra-9812-cobertura.json) e o [recorte de 30/12/2026](../../tools/amostra-9817-datas.json) avaliam propostas com identidades conhecidas. O ensaio de temporadas usa apenas as estreias informadas diretamente pelo TVmaze. O de episódios omite a data de estreia da temporada para testar que o programa não a deduz do piloto.
 
 | Campo | Exatas | Parciais | Divergências |
 | --- | ---: | ---: | ---: |
 | Primeiro episódio da segunda temporada em sete séries | 7 | 0 | 0 |
-| Fundação de organizações, P571 | 5 | 1 | 1 |
+| Estreia de temporada em quatro séries | 22 | 0 | 1 |
+| Fundação de organizações, P571 | 5 | 2 | 1 |
 | Encerramento de organizações, P576 | 2 | 0 | 0 |
+| **Total de 40 campos** | **36** | **2** | **2** |
 
-O ano isolado não confirma o dia. A data de constituição legal pode divergir da fundação. As sugestões de organizações continuam sujeitas à revisão. Os sete episódios não dão uma estimativa para temporadas inteiras ou séries sem identificação.
+O cliente processa respostas reconstruídas com os campos indicados no recorte. A simulação representa o tipo de organização por desenvolvedora de jogos e usa prioridade normal para os valores selecionados. Não mede a descoberta da identidade, a disponibilidade das APIs ou a taxa de acerto no acervo.
+
+- **Friends, terceira temporada** · O [TVmaze](https://api.tvmaze.com/shows/431/seasons) indica 16/09/1996. A [referência do primeiro episódio](https://www.rottentomatoes.com/tv/friends/s03/e01) indica 19/09/1996. A divergência fica registrada mesmo quando episódios e temporada concordam dentro de uma única fonte.
+- **Nintendo** · O [perfil corporativo](https://www.nintendo.co.jp/corporate/en/outline/index.html) confirma setembro de 1889 e distingue a constituição em novembro de 1947. O [Wikidata](https://www.wikidata.org/wiki/Q8093) associa o segundo ano a outro nome. O qualificador [P5168](https://www.wikidata.org/wiki/Property:P5168) delimita esse evento. O dia da fundação segue sem confirmação independente nesta amostra.
+- **CD Projekt RED e Rocksteady Studios** · A primeira referência confirma só o ano. O registro da segunda informa a constituição legal, que pode divergir da fundação. As sugestões de organizações continuam sujeitas à revisão.

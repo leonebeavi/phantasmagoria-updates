@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.16** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.17** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.16** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Busca e Datas · 9.8.17
+
+O Diagnóstico mantém a busca visível quando o teclado desloca a tela. Se uma consulta trouxer informações incompatíveis para o mesmo campo de uma temporada ou episódio, o Phantasmagoria descarta o valor em conflito e preserva os demais. Ao consultar a fundação ou o encerramento de um estúdio, o painel separa as datas que se aplicam só a uma razão social.
 
 ## Diagnóstico e Afinidades · 9.8.16
 

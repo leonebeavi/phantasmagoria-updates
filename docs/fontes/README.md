@@ -70,7 +70,7 @@ Na fila 9.8.7, somente identificadores preexistentes do TVmaze e do Wikidata dis
 
 As [condições do AniList](https://docs.anilist.co/guide/terms-of-use) restringem serviços de acompanhamento concorrentes e a coleta em massa. Não incluir o AniList na fila. A [API parceira do JustWatch](https://apis.justwatch.com/docs/api/) requer contrato e token. Para eventual consulta de disponibilidade por país, avaliar a [rota do TMDB por temporada](https://developer.themoviedb.org/reference/tv-season-watch-providers) com crédito ao JustWatch. Uma resposta sem o Brasil não comprova indisponibilidade. As rotas manuais existentes não foram alteradas nesta etapa.
 
-Os [testes sintéticos](../../tools/README.md#regressões-da-983) verificam as decisões do plugin, incluindo rejeições, mensagens tardias e privacidade. Ainda faltam chamadas autenticadas ao TMDB e IGDB, validação no iPad e uma amostra representativa por mídia. Não há taxa conhecida de acerto no acervo.
+Os [testes sintéticos](../../tools/README.md#regressões-da-983) verificam as decisões do plugin, incluindo rejeições, mensagens tardias e privacidade. Na 9.8.12, três consultas autenticadas funcionaram no computador (filme e série no TMDB, jogo no IGDB). A [medição de datas públicas](limites-consultas.md#amostra-de-temporadas-e-organizações) usa identidades conhecidas. Ainda faltam a validação no iPad e uma amostra representativa por mídia para estimar o acerto no acervo.
 
 Para comparar com uma ferramenta paga, manter uma amostra fixa de casos já conferidos por mídia, com homônimos, reedições, plataformas e lançamentos regionais. Registrar só totais, sem conteúdo privado. Separar erro de rede, ausência de resultado e identificação errada.
 

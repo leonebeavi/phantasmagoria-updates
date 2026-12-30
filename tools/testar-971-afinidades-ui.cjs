@@ -59,6 +59,23 @@ async function main(){
   for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){const [a,b,c,d]=positions[i],[e,f,g,h]=positions[j];assert(c<=e||g<=a||d<=f||h<=b,'Elementos se sobrepõem')}
   await d.click();assert(await page.evaluate(()=>window.opened))
   if(process.env.SCREENSHOT971)await panel.screenshot({path:process.env.SCREENSHOT971+'-'+width+'.png'})
+  const details=source.slice(source.indexOf('function affinityDetails400('),source.indexOf('function affinityReport401('))
+  const helpers=source.slice(source.indexOf('function affinityStyles400('),source.indexOf('function table600('))
+  const rendered=await page.evaluate(({details,helpers})=>{
+   document.body.replaceChildren()
+   class Modal{
+    constructor(){this.modalEl=document.body;this.titleEl={setText(){}};this.contentEl=document.body.createDiv()}
+    open(){}
+   }
+   const show=new Function('Modal','utility618','explainSemantic810','percent420',helpers+details+';return affinityDetails400')(Modal,()=>{},()=>{},()=> '5%')
+   show({}, {m:{title:'Teste'}},{score:4.5,engine:'unified',base:3.5,confidence:'Alta',similar:4,samples:20,entries:[],
+    contributions:{authors:.2,favoriteAuthors:.1,themes:.7,recent:-.15},interest600:-.15,penalty:.24,purchaseRisk600:.05,risk600:.05,rankPriority:4.06})
+   return {blocks:[...document.querySelectorAll('.affinityBlock401')].map(e=>e.innerText),text:document.body.innerText,fits:document.body.scrollWidth<=innerWidth}
+  },{details,helpers})
+  assert(rendered.fits)
+  assert(!rendered.blocks[0].includes('Interesses Recentes'))
+  assert.match(rendered.blocks[1],/Ajustes de Prioridade.*Interesses Recentes.*Pendências do Acervo.*Risco de Insatisfação/s)
+  assert(rendered.text.includes('4.06')&&rendered.text.includes('Prioridade Final'))
   await page.close()
  }
  console.log('OK: Afinidades, contraste, ação, dois perfis e layout responsivo.')

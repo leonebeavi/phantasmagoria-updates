@@ -133,6 +133,12 @@ Se o instalador detectar divergências, guarde suas modificações. Confira a ve
 
 ## Manutenção
 
+### Afinidades · 9.7.5
+
+A média automática de autoria considera somente créditos com avaliações disponíveis no perfil, excluída a própria narrativa. A estrela continua independente. A média dinâmica permanece igual.
+
+O ajuste de interesse na ordem usa 45% de temas sem Curto e Longo, 30% de tags e 25% de autoria em comum. Exige similaridade de pelo menos 25%, considera até 120 dias com meia-vida de 45 dias e limita o desvio por narrativa a ±0,75. Abandonos têm metade do peso somente nesse ajuste. O total fica entre −0,15 e +0,15. A prioridade final de compra mostra a ordenação após recência, pendências e risco. A validação cruzada desliga recência e o teste cronológico a mantém.
+
 ### Afinidades · 9.7.3
 
 A previsão usa a média automática por autoria e perfil, com uma nota por narrativa independente. A diferença para a média aprendida recebe peso n/(n+8), dividido entre os créditos. Obras avaliadas excluem a própria narrativa. A estrela é um bônus separado que diminui com o histórico. O formato não gera ajuste direto nem linha na composição. O campo de mídia permanece zerado para compatibilidade com o Sync.

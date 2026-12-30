@@ -742,6 +742,18 @@ function fit400(samples,registry=null){
  const model={base,coefficients,support,themeSupport,authorSupport,authorTotals,colMass,tagDF,N,registry,samples,observations,residual,mass,residualSD,globalLow,mediaLow}
  model.context600=evidence600(model);return model
 }
+// Recência só na ordem. A confiança continua usando a similaridade histórica.
+function recentWeight975(d,r){
+ if(!r.timing.weight)return 0
+ const overlap=(a,b)=>a.filter(v=>b.includes(v)).length/(new Set([...a,...b]).size||1)
+ const themes=x=>x.themes.filter(t=>t!=='Curto'&&t!=='Longo')
+ const author=d.authors.some(k=>r.authors.includes(k))?1:0
+ const similarity=.45*overlap(themes(d),themes(r))+.30*overlap(d.concepts810||[],r.concepts810||[])+.25*author
+ if(similarity<.25)return 0
+ const m=r.x.m
+ const abandoned=normalize(m.storedStatus320||m.status||m.estado)===states[4]
+ return similarity*r.timing.weight*(abandoned ? .5 : 1)
+}
 function similarity400(d,other){
  const common=(a,b)=>a.filter(v=>b.includes(v)).length
  const td=themesWithSize970(d),to=themesWithSize970(other)
@@ -800,11 +812,11 @@ function predict400(model,d,options={}){
   if(Math.abs(delta)>.0001)entries.push({kind,label,delta,n:model.support.get(k)||0})
  }
  groups.themes+=declared.thematic
- for(const key of d.authors){
-  const n=model.authorSupport.get(key)||0
-  if(!n)continue
+ const ratedAuthors=d.authors.filter(key=>model.authorSupport.has(key))
+ for(const key of ratedAuthors){
+  const n=model.authorSupport.get(key)
   const average=model.authorTotals.get(key)/n
-  const delta=authorEffect970(model,key)/d.authors.length
+  const delta=authorEffect970(model,key)/ratedAuthors.length
   groups.authors+=delta
   entries.push({kind:'author',label:key,delta,n,average})
  }
@@ -816,9 +828,10 @@ function predict400(model,d,options={}){
  model.observations.forEach((obs,i)=>{
   const s=Math.max(0,...obs.sample.rows.map(r=>similarity400(d,r)))
   if(s>.20){similar++;effective+=s*obs.w}
-  if(s<.25)return
-  const temporal=Math.max(0,...obs.sample.rows.map(r=>r.timing.weight))
-  const w=s*temporal;phaseMass+=w;phaseSignal+=w*model.residual[i]
+  if(options.staticValidation)return
+  const w=Math.max(0,...obs.sample.rows.map(r=>recentWeight975(d,r)))
+  phaseMass+=w
+  phaseSignal+=w*Math.max(-.75,Math.min(.75,model.residual[i]))
  })
  const recentMomentum=options.staticValidation?0:Math.max(-.15,Math.min(.15,phaseSignal/(phaseMass+3)))
  groups.recent=recentMomentum
@@ -1572,9 +1585,9 @@ function affinityDetails400(core,x,result){
  const body=box.contentEl;body.addClass('ph-affinity400');affinityStyles400(body)
  affinityKpis401(body,[['Nota Prevista',result.score.toFixed(1),'#b58af9'],['Confiança',result.confidence,'#83bbae']])
  affinityKpis401(body,[['Amostras Relacionadas',result.similar,'#83bbae'],['Amostras Independentes',result.samples,'#b58af9']])
- if(result.engine!=='manual'&&result.risk600!==undefined)affinityKpis401(body,[['Risco de nota ≤ 2.5',percent420(result.risk600),'#e1b767'],['Interesse na ordem',affinitySigned401(result.interest600||0),'#83bbae']])
+
  const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Composição da Previsão'})
- const contributions=[['Média Aprendida',result.base],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],['Interesses Recentes',result.contributions.recent],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
+ const contributions=[['Média Aprendida',result.base],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
  if(result.semantic810)contributions.push(['Tags',result.semantic810.delta])
  const max=Math.max(.1,...contributions.slice(1).map(([,v])=>Math.abs(v)))
  for(const [i,[name,value]] of contributions.entries()){
@@ -1583,10 +1596,26 @@ function affinityDetails400(core,x,result){
   if(i&&value){const fill=axis.createEl('span');fill.style.background=ink;fill.style.width=(50*Math.abs(value)/max)+'%';if(value>0)fill.style.left='50%';else fill.style.right='50%'}
   row.createEl('strong',{text:i?affinitySigned401(value):value.toFixed(2)}).style.color=ink
  }
+ if(result.engine!=='manual'&&result.rankPriority!=null){
+  const adjustments=body.createDiv({cls:'affinityBlock401'})
+  adjustments.createEl('h4',{text:'Ajustes de Prioridade'})
+  const rows=[
+   ['Interesses Recentes',result.interest600||0],
+   ['Pendências do Acervo',-(result.penalty||0)],
+   ['Risco de Insatisfação',-(result.purchaseRisk600||0)]
+  ]
+  for(const [name,value] of rows){
+   const row=adjustments.createDiv({cls:'affinityContribution401'})
+   row.createEl('span',{text:name})
+   row.createDiv()
+   row.createEl('strong',{text:affinitySigned401(value)}).style.color=affinityInk401(value)
+  }
+  affinityKpis401(body,[['Risco de nota ≤ 2.5',percent420(result.risk600||0),'#83bbae'],['Prioridade Final',result.rankPriority.toFixed(2),'#e1b767']])
+ }
  const pairs=result.entries.filter(e=>e.kind==='pair')
  if(pairs.length){const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Combinações Temáticas'});for(const r of pairs){const line=block.createDiv({cls:'affinityError401'}),left=line.createDiv();left.createEl('strong',{text:r.label});left.createEl('small',{text:r.n+' Amostras'});line.createEl('strong',{text:affinitySigned401(r.delta)}).style.color=affinityInk401(r.delta)}}
  explainSemantic810(body,result,core.settings)
- if(result.penalty>0||result.purchaseRisk600>0)affinityKpis401(body,[['Prioridade de Compra',(result.purchasePriority600??result.priorityScore).toFixed(2),'#e1b767']])
+
  box.open()
 }
 function affinityReport401(result,report,mode){

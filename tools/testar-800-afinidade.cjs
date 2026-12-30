@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const code=fs.readFileSync(process.argv[2]||'main.js','utf8')
 const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{}}
-const api=new Function('require','module',code+'\nreturn {preferences800,applyPrefs800,readTraits800,setTraits800,derive800,tasteProfile400,predictionSettings400,applyThemes330,view700,authors177,tag30}')(name=>name==='obsidian'?obs:require(name),{exports:{}})
+const api=new Function('require','module',code+'\nreturn {recentWeight975,tasteDate312,preferences800,applyPrefs800,readTraits800,setTraits800,derive800,tasteProfile400,predictionSettings400,applyThemes330,view700,authors177,tag30}')(name=>name==='obsidian'?obs:require(name),{exports:{}})
 const {preferences800,applyPrefs800,readTraits800,setTraits800,derive800,tasteProfile400,predictionSettings400,applyThemes330,view700,authors177,tag30}=api
 const day='2026-12-27',weights={favoriteAuthors:12,authors:13,themes:45,recent:30}
 const settings={themeFavorites30:['Terror'],themeAvoided315:['Comédia'],themeFavoritesPartner31:['Comédia'],themeAvoidedPartner315:[],tasteMode400:'auto',tasteWeights352:{...weights,secret:'PRIVADO'},stars12:[['@autor/exemplo','ph-author'],['Obras/x.md','work']],token:'PRIVADO'}
@@ -104,6 +104,20 @@ async function crosscheck(rows,settings){
  assert.equal(scores.new.components.authors,0)
  assert.equal(scores.high.components.authors,0)
  assert.ok(scores.good.score>scores.new.score && scores.new.score>scores.bad.score)
+ // Um crédito sem nenhuma avaliação não dilui o efeito dos demais.
+ const multiple=structuredClone(contrasts)
+ multiple[0].m.creator='A; C'
+ const multi=(await derive800(multiple,{...settings,stars12:[]},day)).affinity_me
+ assert.equal(multi.good.components.authors,scores.good.components.authors)
+ const probe={authors:['a'],themes:['Curto'],concepts810:[]}
+ const other={...probe,authors:['b'],timing:{weight:1},x:{m:{status:'Concluído'}}}
+ assert.equal(api.recentWeight975(probe,other),0)
+ other.authors=['a']
+ assert.equal(api.recentWeight975(probe,other),.25)
+ other.x.m.status='Abandonado'
+ assert.equal(api.recentWeight975(probe,other),.125)
+ assert.equal(api.tasteDate312({date:'2026-11-12'},day).weight,.5)
+ assert.equal(api.tasteDate312({date:'2026-08-28'},day).weight,0)
  const asFilm=structuredClone(corpus)
  asFilm.find(x=>x.id==='x').m.format='Filme'
  const filmOut=await derive800(asFilm,settings,day)

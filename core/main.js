@@ -10372,8 +10372,8 @@ isbnTool.addClass('isbn121');setIcon(isbnTool,'scan-barcode');quiet657(isbnTool,
 
 author.title='Separe vários nomes com ponto e vírgula.'
  cover=coverEditor(this,form,m,()=>({...details121(),creator:author.value,isbn:isbn.value}));
- const seasonSwitch=form.createEl('label',{cls:'seasonSwitch976'})
- cover.bySeason=seasonSwitch.createEl('input',{type:'checkbox'})
+ const seasonSwitch=form.createEl('label',{cls:'ph-inlineCheck343 seasonSwitch976'})
+ cover.bySeason=check343(seasonSwitch)
  cover.bySeason.checked=!!m.showSeasonCovers976
  seasonSwitch.createSpan({text:'Capas por temporada'})
  cover.showSwitch=()=>seasonSwitch.style.setProperty('display',series(format.value)?'flex':'none','important')
@@ -10419,7 +10419,7 @@ author.title='Separe vários nomes com ponto e vírgula.'
   body.placeholder='Opcional · Histórico da Obra'
   main154.append(body.parentElement.parentElement)
  }
- edition154.append(pub,productInput570.parentElement.parentElement,pickerRow21,identifiers330,form.querySelector('.v-cover'))
+ edition154.append(pub,productInput570.parentElement.parentElement,pickerRow21,identifiers330,form.querySelector('.v-cover'),seasonSwitch)
  editorLayout658(this)
  paintIdentifiers330()
 
@@ -28405,7 +28405,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='9.7.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.7.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

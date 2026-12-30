@@ -34,9 +34,15 @@ async function check(){
  seasonDeck976(d,card,x,(host,row)=>host.setText(row.m.cover),new AbortController().signal)
  expect(pile.classList.contains('stack162')&&pile.textContent.includes('3.jpg'),'pilha '+pile.className+' '+pile.textContent)
  const editor=new Entry(d,'work',f)
+ document.body.append(editor.modalEl)
  await editor.onOpen()
  const toggle=editor.contentEl.querySelector('.seasonSwitch976 input')
  expect(toggle?.checked,'opção '+notifications.join(' '))
+ const label=toggle.closest('label'),side=editor.contentEl.querySelector('.ph-side154')
+ const rect=toggle.getBoundingClientRect(),caption=label.querySelector('span').getBoundingClientRect()
+ expect(side.contains(label)&&side.querySelector('.v-cover').nextElementSibling===label,'posição na coluna de capa')
+ expect(rect.width>=14&&rect.width<=22&&rect.height===rect.width&&caption.width>60&&caption.left>=rect.right,'controle e texto visíveis '+[rect.width,rect.height,caption.width])
+ expect(!editor.contentEl.querySelector('.ph-fields>.seasonSwitch976'),'sem faixa')
  let saved
  app.vault.process=async(file,cb)=>{saved=cb(raw)}
  toggle.click()
@@ -51,12 +57,14 @@ async function check(){
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']})
  try{
- for(const width of [1024,390]){
+ for(const width of [1280,1024,390]){
  const p=await b.newPage({viewport:{width,height:900}})
  await p.setContent('<main></main>')
  await p.addStyleTag({content:read(process.argv[3]||'core/phantasmagoria.css')})
- const program=harness+'\nObject.assign(obs,{parseYaml:JSON.parse,stringifyYaml:JSON.stringify});return (async()=>{\n'+read(process.argv[2]||'core/main.js')+'\n'+launch+'\nreturn ('+check+')()})()'
- await p.evaluate(program=>new Function('icons','touch',program)({},true),program)
+ const source=read(process.argv[2]||'core/main.js')
+ const style=source.slice(source.indexOf(" const sheet=document.createElement('style')",source.indexOf('module.exports=class Diary')),source.indexOf(' document.head.appendChild(sheet)'))
+ const program=harness+'\nObject.assign(obs,{parseYaml:JSON.parse,stringifyYaml:JSON.stringify});return (async()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)})();\n'+launch+'\nreturn ('+check+')()})()'
+ await p.evaluate(program=>new Function('icons','touch',program)({},innerWidth<1200),program)
  await p.close()
  }
  console.log('Capas por temporada OK')

@@ -17,7 +17,7 @@ O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente d
 
 ## Capas por temporada · 9.7.6
 
-Na edição da série, ative **Capas por temporada** e salve. Abra a engrenagem de cada temporada para escolher a imagem. A Estante empilha as capas como nas edições de livros. O destaque acompanha a temporada em andamento ou a próxima a assistir. Ao concluir todas, fica a última.
+Na edição da série, logo abaixo dos botões da capa, ative **Capas por temporada** e salve. Abra a engrenagem de cada temporada para escolher a imagem. A Estante empilha as capas como nas edições de livros. O destaque acompanha a temporada em andamento ou a próxima a assistir. Ao concluir todas, fica a última.
 
 Se faltar a imagem, a linha mantém o número e o destaque usa a capa geral. Desativar a opção preserva as escolhas no vault. As imagens e seus caminhos ficam fora do GitHub Sync.
 
@@ -153,6 +153,6 @@ A previsão usa a média automática por autoria e perfil, com uma nota por narr
 Leia as [orientações de trabalho](AGENTS.md) e fixe uma revisão de `main`. Na mesma revisão, obtenha [version.json](version.json), [core/](core/), o [verificador](tools/verificar.mjs), sua [biblioteca](tools/lib/versao.mjs) e apenas o pacote que chega à versão atual. Rode `node tools/verificar.mjs` na raiz do projeto. Se faltar um arquivo ou houver divergência, confira a revisão e o arquivo indicado antes de prosseguir.
 
 - **Erro de Sync** — examine o erro e os dados afetados. Para verificar a estrutura remota, siga o [diagnóstico do Sync](GITHUB-SYNC.md#diagnóstico-e-recuperação). Para investigar o código, abra diretamente [core/main.js](core/main.js).
-- **Mudança do plugin** — com a revisão de origem em `HEAD`, edite o código em `core/` e consulte os [grupos de testes](tools/README.md) com `node tools/testar-grupo.cjs --listar`. Execute os grupos afetados. Preserve os números de versão em `main.js` e `manifest.json`. Antes do commit, rode `node tools/publicar-core.mjs X.Y.Z` com a versão de destino. O [gerador local](tools/publicar-core.mjs) troca as versões e gera o pacote, o índice e `core/integridade.json`. Confira novamente com `node tools/verificar.mjs`. Teste a instalação e a recuperação em uma cópia da versão anterior.
+- **Mudança do plugin** — com a revisão de origem em `HEAD`, edite o código em `core/`, mantenha os módulos correspondentes de `src/` em sincronia com `core/main.js` e consulte os [grupos de testes](tools/README.md) com `node tools/testar-grupo.cjs --listar`. Execute os grupos afetados. Preserve os números de versão em `main.js` e `manifest.json`. Antes do commit, rode `node tools/publicar-core.mjs X.Y.Z` com a versão de destino. O [gerador local](tools/publicar-core.mjs) troca as versões e gera o pacote, o índice e `core/integridade.json`. Confira com `node tools/build-core.mjs --check` e `node tools/verificar.mjs`. Inclua os módulos modificados de `src/` no mesmo commit. Teste a instalação e a recuperação em uma cópia da versão anterior.
 - **Publicação** — envie juntos o núcleo, o pacote, o índice de versões e a documentação atualizada. Preserve os pacotes que ainda ligam instalações antigas à versão atual. Mantenha dados privados e backups fora do repositório.
 - **Auditoria do instalador** — reserve `node tools/verificar.mjs --completo` para a revisão de todos os pacotes em uma cópia local que os contenha.

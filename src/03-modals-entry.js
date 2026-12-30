@@ -1838,7 +1838,7 @@ const q=row('pair');if(!f){day=dayField(q,quick?this.quickDay677:null);state=for
  const want=button(pair,'Wishlist',()=>{wish=!wish;if(wish){owned=false;if(state?.value===states[0])state.value=states[2]}sync()});
  function sync(){links646.style.setProperty('display','inline-flex','important');own.setAttribute('aria-pressed',String(owned));want.setAttribute('aria-pressed',String(wish))}redrawChoices=sync;sync();
  const checkAcervo=()=>{refreshScore230();lib.hidden=!collect(format.value);lib.style.setProperty("display",lib.hidden?"none":"block","important");controls.classList.toggle('p7-solo',lib.hidden)};
- format.onchange=()=>{config();checkAcervo();picker21?.refresh21();paintIdentifiers330();refreshFormat342()};checkAcervo();addPlatform();
+ format.onchange=()=>{config();checkAcervo();picker21?.refresh21();paintIdentifiers330();refreshFormat342();cover?.showSwitch?.()};checkAcervo();addPlatform();
 
  summary=formField(row('wide'),'Resumo',m.summary,null,'textarea');summary.rows=3;
 const pub=row('pair');const releaseState2100=formField(pub,'Publicação',effectiveReleaseStatus971(m)||'',[['','Automática'],['announced','Anunciada'],['released','Lançada']]);this.releaseState2100=releaseState2100
@@ -1898,6 +1898,12 @@ isbnTool.addClass('isbn121');setIcon(isbnTool,'scan-barcode');quiet657(isbnTool,
 
 author.title='Separe vários nomes com ponto e vírgula.'
  cover=coverEditor(this,form,m,()=>({...details121(),creator:author.value,isbn:isbn.value}));
+ const seasonSwitch=form.createEl('label',{cls:'ph-inlineCheck343 seasonSwitch976'})
+ cover.bySeason=check343(seasonSwitch)
+ cover.bySeason.checked=!!m.showSeasonCovers976
+ seasonSwitch.createSpan({text:'Capas por temporada'})
+ cover.showSwitch=()=>seasonSwitch.style.setProperty('display',series(format.value)?'flex':'none','important')
+ cover.showSwitch()
  if(quick){
   const lookup=button(this.titleEl,'',()=>intake150(core,false,null,async item=>{
    if([author,publisher,isbn,release,volume,total,group].some(e=>e?.value)||cover.value||title.value.trim()&&title.value.trim()!==item.title){
@@ -1939,7 +1945,7 @@ author.title='Separe vários nomes com ponto e vírgula.'
   body.placeholder='Opcional · Histórico da Obra'
   main154.append(body.parentElement.parentElement)
  }
- edition154.append(pub,productInput570.parentElement.parentElement,pickerRow21,identifiers330,form.querySelector('.v-cover'))
+ edition154.append(pub,productInput570.parentElement.parentElement,pickerRow21,identifiers330,form.querySelector('.v-cover'),seasonSwitch)
  editorLayout658(this)
  paintIdentifiers330()
 
@@ -2081,7 +2087,7 @@ const foot=c.createDiv({cls:'ph-foot'});
  if(cover){const explicit=t.artShapeExplicit270??cover.shapeExplicit;if(t.artMember273&&cover.setMember)cover.setMember(t.artMember273,t.artShape270,explicit);else cover.set(t.art||'',t.artShape270,explicit);}
  if(pos){const s=state.value;refreshPreview();state.value=s}
  }};
- const snapshot510=()=>JSON.stringify([title?.value,body?.value,day?.value,m.shopLinks639,cover?.cropPending510,this.releaseState2100?.value,this.extra.read()])
+ const snapshot510=()=>JSON.stringify([title?.value,body?.value,day?.value,m.shopLinks639,cover?.bySeason?.checked,cover?.cropPending510,this.releaseState2100?.value,this.extra.read()])
  const initial510=edit&&(work||k==='collection')?snapshot510():null
  const draft=log?draft10(this,['log',f.path,record?.data.id??(record?record.date+'-'+record.index:'new')],[body.heading12,body],foot):draft10(this,[({pensamento:'thought',ideia:'idea',obra:'work'})[k]||k,f?'edit':'new',f?.path||parent?.path||'',record?.data?.id??record?.index??null],[title,day,body].filter(Boolean),foot,linkField,linked);
  if(summary)editor625(summary)
@@ -2333,6 +2339,10 @@ if(k==='collection'){
  if(unit(m.format)!==u)m.position=null;
  m.total=tally;if(f)m.status=normalize(m.status,format.value);
  m.platinum=platinum;if(game(format.value)&&!platinum&&!u)m.position=null;
+ if(series(format.value)&&cover?.bySeason){
+  if(cover.bySeason.checked)m.showSeasonCovers976=true
+  else delete m.showSeasonCovers976
+ }
  if(series(format.value)){m.season=m.season||1;m.seasons={...seasonMap,[m.season]:tally}}
  else {for(const key of ['episodeRatings530','seasonRatings230','season','seasons','seasonPositions','checked22','tv174','episodeNames','episodeReleases','seasonReleases320','seasonReleaseStatus320','episodeReleaseStatus320','knownEpisodes320','seasonReleaseLocks320','episodeReleaseLocks320','imported174','manualTotals20','manualNames20','seasonTitles20','completedBefore20','excludedSeasons344','episodeLayout345'])delete m[key]}
 

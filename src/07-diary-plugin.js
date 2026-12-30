@@ -2084,6 +2084,7 @@ const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  await MarkdownRenderer.render(this.app,source,box,x.f.path,owner)}catch{box.setText('Não foi possível ler a nota.')}finally{finishLocalScroll24(p,scrollTicket)}
  };
  const cover=(host,x,shape)=>{hoverThemes30(host,x);
+ x=seasonFront976(this.app,x)
  frameArt270(host,shape||x.m.coverShape267)
  const img=coverFile281(this.app,x);
  const cat=mediaCategory213(x.m)||'Outros';
@@ -2355,6 +2356,7 @@ const cards207=(results,grid,index)=>{
  if(!entry){
   const card=poster(grid,item)
   if(item.stack700?.length>1)deck700(this,card,card.querySelector('.lift1512'),item,item.stack700,true,cover,filterAbort313.signal,undefined,editionTitle706(card,w=>posterTitle21(title(w))))
+  else if(item.m.showSeasonCovers976)seasonDeck976(this,card,item,cover,filterAbort313.signal)
   return card
  }
  const {group,vs}=entry
@@ -4121,7 +4123,7 @@ function coverEditor(modal,form,m,info,portrait=null){
  const file=source,src=(portrait||file.path.startsWith('Anexos/Capas/'))&&originalFor(v,file)||file
  const path=file.path,time=file.stat.mtime
  const original=new Blob([await v.readBinary(src)],{type:src.extension==='svg'?'image/svg+xml':'image/'+(src.extension==='jpg'?'jpeg':src.extension)})
- if(original.type==='image/jpeg'&&!portrait&&!state.member&&exclusive176(modal.app,file,modal.file)){
+ if(original.type==='image/jpeg'&&!info270().seasonArt976&&!portrait&&!state.member&&exclusive176(modal.app,file,modal.file)){
  await crop(modal.app,original,{...info270(),preview150:true,replace176:true},out=>{
  if(source!==file||!wrap.isConnected)return
  reset176();pending176={file,path,time,original,out}

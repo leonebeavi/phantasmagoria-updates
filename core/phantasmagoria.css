@@ -1076,7 +1076,6 @@ button.curationRareExempt974:focus-visible {outline:2px solid #a98ae0!important;
 button.curationRareExempt974:disabled {opacity:.5}
 
 /* Capas por temporada */
-.ph-form-modal .seasonSwitch976{align-items:center;gap:9px;min-height:36px;cursor:pointer;grid-column:1/-1}
 .ph-form-modal .seasonCoverEditor976{min-width:0;margin-block:8px}
 .ph-home .season17 .number17.seasonPoster976{display:block;width:100%;aspect-ratio:5/7;overflow:hidden;border:0;padding:0;border-radius:5px;background:transparent;box-shadow:0 2px 6px #0004}
 .ph-home .seasonPoster976>img.ph-panel-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}

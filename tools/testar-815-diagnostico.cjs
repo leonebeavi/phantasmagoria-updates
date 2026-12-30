@@ -30,7 +30,9 @@ Object.assign(window.fixture,{
   while(opened.length)opened.at(-1).close()
   const semantic810={},list=Array.from({length:32},(_,i)=>{
    const w=create(i),id='private'+i
-   semantic810[id]={name:'Assunto '+(i+1),aliases:['Palavra'+(100+i)]}
+   semantic810[id]={name:'Assunto '+(i+1)+(i===31?' '+'Subterrâneo'.repeat(6):''),aliases:['Palavra'+(100+i)]}
+   const topics=manualNames30
+   w.m.tags=[tag30(topics[i%topics.length])]
    w.m.semanticIds=[id]
    return w
   })
@@ -79,10 +81,66 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
   const copy=()=>p.evaluate(()=>fixture.copy())
   const safe=data=>assert.doesNotMatch(JSON.stringify(data),/PRIVADO|AUTORIA_PRIVADA|RESENHA_PRIVADA|private[A-C]|Memória|Lembrança|Teatro|reservada|undefined/)
   const openTags=async()=>{await click('Tags');await click('Com e sem tags')}
-  const method=async k=>view.getByLabel('Método').selectOption(k)
+  const bar=name=>view.getByRole('group',{name,exact:true})
+  const selected=async(group,name)=>{
+   const controls=bar(group).getByRole('button')
+   const chosen=bar(group).getByRole('button',{name,exact:true})
+   assert.equal(await chosen.getAttribute('aria-pressed'),'true',group+' · '+name)
+   const states=await controls.evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-pressed')))
+   assert.equal(states.filter(s=>s==='true').length,1,group)
+   assert.ok(states.every(s=>s==='true'||s==='false'),group)
+  }
+  const choose=async(group,name)=>{
+   const b=bar(group).getByRole('button',{name,exact:true})
+   if(await b.getAttribute('aria-pressed')!=='true')await act(b)
+   await selected(group,name)
+   await clean()
+  }
+  const setMethod=name=>choose('Método',name)
+  const origin=name=>choose('Origem das previsões',name)
+  const recortes=async(errors=false)=>{
+   await selected('Recorte','Confiança')
+   const options=['Faixa','Mídia','Risco ≤ 2,5',...(errors?['Acima da nota','Abaixo da nota']:[]),'Confiança']
+   for(const name of options){
+    const btn=bar('Recorte').getByRole('button',{name,exact:true})
+    if(name==='Risco ≤ 2,5'&&!await btn.count())continue
+    await choose('Recorte',name)
+    const expected=name.endsWith(' da nota')?'Obra':name
+    const heading=view.getByRole('columnheader').first()
+    if(expected==='Obra'&&(await display()).includes('Nenhum resultado'))continue
+    assert.equal(await heading.textContent(),expected)
+   }
+  }
+  const page=async current=>{
+   const nav=view.locator('.nav1001:visible')
+   const counter=await nav.innerText()
+   const match=counter.match(/(\d+)\s*\/\s*(\d+)/)
+   assert.ok(match,'Contador de páginas · '+counter)
+   assert.equal(Number(match[1]),current)
+   assert.ok(Number(match[2])>1)
+  }
+  const paginate=async()=>{
+   const items=view.locator('.item1001')
+   const before=await items.allTextContents()
+   assert.ok(before.length>0&&before.length<=7)
+   await page(1)
+   await click('Próxima página')
+   await clean()
+   await page(2)
+   assert.notDeepEqual(await items.allTextContents(),before)
+   await click('Página anterior')
+   await clean()
+   await page(1)
+   assert.deepEqual(await items.allTextContents(),before)
+  }
   const back=()=>click('Voltar')
   const clean=async()=>{
    await fits()
+   assert.equal(await lab.locator('select').count(),0,'Nenhum seletor nativo no diagnóstico')
+   assert.equal(await modal.evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    return r.left>=-2&&r.right<=innerWidth+2
+   }),true,'Largura da janela')
    assert.equal(await view.locator('.tabs610,[role=tablist],summary,details').count(),0)
    assert.doesNotMatch(await display(),/Por ano da avaliação|Use Validar|Aguardando as primeiras|O erro|amostras com tags|Quanto menor|Sem dados de/i)
    assert.equal(await view.evaluate(el=>[el,...el.querySelectorAll('div')].some(e=>e.scrollHeight>e.clientHeight+2&&/scroll|auto/.test(getComputedStyle(e).overflowY))),false)
@@ -117,12 +175,19 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    await back()
    await click('Detalhes da validação')
    await clean()
-   await method('group')
-   await clean()
+   await selected('Método','Cronológico')
+   await recortes(true)
+   await choose('Recorte','Faixa')
+   await setMethod('Por amostras')
+   await selected('Recorte','Faixa')
+   await choose('Recorte','Confiança')
+   await recortes(true)
+   await setMethod('Cronológico')
    await back()
-   await view.getByLabel('Origem das previsões').selectOption('live')
+   await selected('Origem das previsões','Simulação')
+   await origin('Registradas')
    assert.doesNotMatch(await display(),/27 avaliações/)
-   await view.getByLabel('Origem das previsões').selectOption('test')
+   await origin('Simulação')
    await click('Temas')
    await clean()
    await back()
@@ -131,7 +196,7 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    await back()
    await openTags()
    assert.match(await display(),/32 amostras/i)
-   await method('Cronológico')
+   await setMethod('Cronológico')
    assert.match(await display(),/27 amostras/i)
    await clean()
    await shot('testes')
@@ -157,7 +222,7 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
     assert.equal(result.engine,summary.tags815.engine)
     assert.ok(result.maeWith<result.maeWithout)
     assert.ok(result.affected>0)
-    await view.getByLabel('Método').selectOption(method==='grouped'?'Por amostras':'Cronológico')
+    await setMethod(method==='grouped'?'Por amostras':'Cronológico')
     assert.ok((await display()).includes(result.maeWith.toFixed(3).replace('.',',')))
    }
    await back();await back()
@@ -198,18 +263,19 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    assert.equal(partner.validation.grouped.tags815.n,7)
    assert.equal(partner.validation.chronological.tags815,null)
    await openTags()
-   await method('Cronológico')
+   await setMethod('Cronológico')
    assert.match(await display(),/Histórico datado insuficiente/)
    await click('Meu Perfil')
    await openTags()
-   await method('Cronológico')
+   await setMethod('Cronológico')
    assert.match(await display(),/27 amostras/i)
    await p.evaluate(()=>fixture.show(null,false,true))
    assert.match(await display(),/Registradas/i)
    assert.match(await display(),/Novas/)
    assert.doesNotMatch(await display(),/Simulação|NaN|undefined|Infinity/)
    await click('Histórico')
-   assert.equal(await view.getByLabel('Ano').inputValue(),'2026')
+   assert.match(await view.locator('.year1003').innerText(),/2026/)
+   await recortes()
    await clean()
    await back()
    await click('Novas')
@@ -217,7 +283,8 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    await shot('registradas')
    await back()
    await openTags()
-   assert.equal(await view.getByLabel('Método').inputValue(),'Registradas')
+   await selected('Método','Registradas')
+   await clean()
    assert.match(await display(),/Diferença incerta/)
    await back();await back()
    await click('Copiar JSON')
@@ -258,13 +325,17 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    }
    await p.evaluate(()=>fixture.catalog())
    await clean()
+   await click('Temas')
+   await clean()
+   await paginate()
+   await back()
    await click('Tags')
    assert.equal(await view.locator('.item1001').count()<=7,true)
-   await click('Próxima página')
    await clean()
-   await view.getByLabel('Página',{exact:true}).selectOption({index:0})
+   await paginate()
    await view.getByLabel('Buscar Tag ou Sinônimo').fill('Palavra131')
    assert.match(await display(),/Assunto 32/)
+   assert.ok((await view.locator('.item1001').textContent()).length>60,'Tag extensa')
    assert.equal(await view.locator('.item1001').count(),1)
    await clean()
    await p.evaluate(()=>fixture.show(null,true))

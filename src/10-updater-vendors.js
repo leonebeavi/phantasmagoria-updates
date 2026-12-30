@@ -1,4 +1,4 @@
-const VERSION140='9.7.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.7.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -3828,6 +3828,7 @@ function guides240(){
  docs['Guia de uso'][1]+='\n\n## Jogos · Campanha e Platina\n\nEm Objetivo, escolha Zerar ou Platinar 100%. Ao terminar a campanha, registre Concluído com o percentual que você atingiu. A campanha já conta na coleção. Se a meta for a platina, use Registrar Progresso para atualizar o percentual. A próxima obra da coleção em ordem é liberada aos 100%. Se decidir parar na campanha, escolha Zerar. A troca do objetivo preserva o histórico. Para atualizar a platina depois da campanha, use Registrar Progresso com a data e o percentual da nova sessão. O lápis corrige o registro selecionado. A platina conta como atividade e a conclusão da campanha permanece no mês original.'
  docs['Guia de uso'][1]=docs['Guia de uso'][1].replace('Em Sistema → Diagnóstico → Completar Imagens, selecione as fichas e copie o pedido de até 20 imagens por lote.', 'Em Sistema → Diagnóstico, toque no robô para copiar um pedido com os campos verificáveis de todos os avisos visíveis ou só dos marcados. Use o filtro Imagens para pedir apenas capas, retratos e logotipos. Receba as imagens em lotes de até 20. Se houver correções locais, importe-as antes das imagens. Resolver Tudo executa as correções automáticas após a confirmação.')
  docs['Guia de uso'][1]+='\n\n## GitHub Sync · 8.0\n\nNo fim de Sistema, em GitHub Sync, conecte um token granular com leitura e escrita de conteúdo apenas em phantasmagoria-updates. Use Sincronizar Agora ou ative Automática. Para trocar o token ou desconectar, abra Gerenciar Acesso. O catálogo estruturado, ambos os perfis e as previsões ficam públicos. Imagens, comentários e resenhas ficam no vault. Compare conflitos no Diagnóstico e confira a prévia em Recuperar para desfazer um lote. No iPad, retome o Obsidian para concluir a fila. [Guia de sincronização](https://github.com/leonebeavi/phantasmagoria-updates/blob/main/GITHUB-SYNC.md)\n'
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.7.1 · Lançamentos e Afinidades\n\n- O Sync atualiza automaticamente obras anunciadas após a data de lançamento cadastrada. Previsões mensais e anuais só vencem ao terminar o intervalo.\n- Sistema apresenta as amostras de afinidade por perfil e o Diagnóstico Preditivo em um bloco compacto, sem texto redundante.\n\n')
  return docs
 }
 async function updateDocs666(core){

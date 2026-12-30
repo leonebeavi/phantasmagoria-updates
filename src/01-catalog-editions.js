@@ -4114,6 +4114,10 @@ function releaseWindow261(v,today){
  if(d.length<10&&d===today.slice(0,d.length))return 'period'
  return d>today?'future':'out'
 }
+// Datas completas vencem no próprio dia. Datas parciais só vencem após o intervalo.
+function effectiveReleaseStatus971(m,today=date()){
+ return m.releaseStatus==='announced'&&releaseWindow261(m,today)==='out'?'released':m.releaseStatus
+}
 function announced261(m){
  return m.publication222==='ongoing'&&Number.isSafeInteger(+m.announced261)&&+m.announced261>0&&+m.announced261<=10000?+m.announced261:0
 }

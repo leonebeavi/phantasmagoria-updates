@@ -1676,14 +1676,18 @@ function affinityLab400(core,works,groups,options,showPartner){
  render();box.open()
 }
 function affinitySettings400(host,core,p,works,groups,options,showPartner,redraw){
- const panel=host.createDiv({cls:'affinityPanel401'})
- const head=panel.createDiv({cls:'affinitySettingsHead401'})
- const badge=head.createDiv({cls:'affinityAutoBadge970'})
- badge.createEl('strong',{text:'Motor Unificado · Automático'})
- badge.createEl('small',{text:'Aprende continuamente com avaliações, temas, autoria e tags.'})
- const diagnose=button(head,'Diagnóstico Preditivo',()=>affinityLab400(core,works,groups,{...options,...predictionSettings400(core.settings)},showPartner));diagnose.addClass('affinityDiagnostic401')
+ const panel=host.createDiv({cls:'affinityPanel401 affinitySettings971'})
  const data=predictorData400(works,groups,options)
- affinityKpis401(panel,[['Meu Perfil · Amostras',data.samples.me.length,'#83bbae'],...(showPartner?[['Perfil Dela · Amostras',data.samples.partner.length,'#83bbae']]:[])])
+ const samples=panel.createDiv({cls:'affinitySamples971'})
+ for(const [label,count] of [['Meu Perfil',data.samples.me.length],...(showPartner?[['Perfil Dela',data.samples.partner.length]]:[])]){
+  const card=samples.createDiv({cls:'affinitySample971'})
+  card.createEl('span',{text:label,cls:'affinitySampleLabel971'})
+  const value=card.createDiv({cls:'affinitySampleValue971'})
+  value.createEl('strong',{text:String(count)})
+  value.createEl('span',{text:count===1?'amostra':'amostras'})
+ }
+ const diagnose=button(panel,'Diagnóstico Preditivo',()=>affinityLab400(core,works,groups,{...options,...predictionSettings400(core.settings)},showPartner))
+ diagnose.addClass('affinityDiagnostic401','affinityDiagnostic971')
 }
 
 // Daily exposure ledger: only hashes of selected works, never names or ratings.

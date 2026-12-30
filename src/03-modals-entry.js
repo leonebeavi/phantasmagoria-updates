@@ -1841,7 +1841,7 @@ const q=row('pair');if(!f){day=dayField(q,quick?this.quickDay677:null);state=for
  format.onchange=()=>{config();checkAcervo();picker21?.refresh21();paintIdentifiers330();refreshFormat342()};checkAcervo();addPlatform();
 
  summary=formField(row('wide'),'Resumo',m.summary,null,'textarea');summary.rows=3;
-const pub=row('pair');const releaseState2100=formField(pub,'Publicação',m.releaseStatus||'',[['','Automática'],['announced','Anunciada'],['released','Lançada']]);this.releaseState2100=releaseState2100
+const pub=row('pair');const releaseState2100=formField(pub,'Publicação',effectiveReleaseStatus971(m)||'',[['','Automática'],['announced','Anunciada'],['released','Lançada']]);this.releaseState2100=releaseState2100
 release=formField(pub,'Lançamento',String(m.release||'').split('-').reverse().join('/'));release.placeholder='AAAA · MM/AAAA · DD/MM/AAAA'
 publisher=formField(pub,labels32(format.value)[1],m.publisher)
 isbn=formField(row('wide'),'ISBN',m.isbn||'')

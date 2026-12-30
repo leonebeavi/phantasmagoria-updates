@@ -847,12 +847,17 @@ function fieldLabel800(path,studio=false){
  return path.slice(2).map(k=>names[k]||k).join(' · ')||(path[0]==='preferences'?'Preferências':'Ficha inteira')
 }
 // Mantém heranças e médias derivadas coerentes sem criar sessões ou notas de episódios.
-function normalize800(graph,baseline){
+function normalize800(graph,baseline,today=date()){
  const cards={...graph.cards}
  for(const [id,c] of Object.entries(cards)){
   if(c.table!=='works')continue
   const a=baseline.cards[id],group=cards[c.meta.collection]?.meta,old=baseline.cards[c.meta.collection]?.meta
   let meta=c.meta,profile=c.profile
+  // Normalize after the three-way merge so a postponed release is not overridden
+  // by the status derived from an obsolete local date. Do not touch availability,
+  // history, dates, or explicit scheduled/unknown status.
+  const releaseStatus=effectiveReleaseStatus971(meta,today)
+  if(releaseStatus!==meta.releaseStatus)meta={...meta,releaseStatus}
   if(group?.themeMode==='shared'&&!meta.memberships?.length&&(!a||a.meta.collection!==meta.collection||old?.themeMode!=='shared'||!eq800(group.themes,old?.themes))){
    if(a&&!eq800(a.meta.themes,meta.themes)&&!eq800(group.themes,meta.themes))require800(false,id+' · Confira os temas compartilhados da coleção.')
    meta={...meta}

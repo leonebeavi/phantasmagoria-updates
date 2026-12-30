@@ -26,6 +26,19 @@ node tools/testar-grupo.cjs --todos
 
 Se mudar a troca de títulos nas coleções, execute também `node tools/testar-707-capas.cjs core/main.js` com o Chromium do Playwright ou `CHROME` definido. Essa verificação longa repete os cenários de capas e cobre os títulos alternados.
 
+## Cobertura e compatibilidade · 9.8.11
+
+As amostras usam fontes públicas congeladas. As medições e os testes abaixo dispensam o acervo e credenciais. A linha de base de 9.8.10 continua válida. As conferências com equipamento físico estão no [roteiro de validação](../docs/VALIDACAO-9811.md).
+
+| Comando na raiz | O que verificar |
+| --- | --- |
+| `node tools/medir-9811-duracao.cjs core/main.js` | [Duração de 12 filmes](amostra-9811-duracao.json), inclusive divergências e versões. |
+| `node tools/medir-9811-autoria.cjs core/main.js` | [20 datas de dez autores](amostra-9811-autoria.json), com qualificadores de incerteza. |
+| `node tools/medir-9811-identidade.cjs core/main.js` | [Identificação de filmes e produtos](amostra-9811-identidade.json). |
+| `node tools/testar-grupo.cjs sync afinidade` | Inclui anúncio Steam, identificação e revisão em lote, formatos locais e reversão, sugestões, cadastro manual e os dois cenários 8.1.5 adaptados. |
+
+A publicação usa `tools/publicar-core.mjs` conforme a seção de [manutenção](../README.md#manutenção). Execute também `node tools/build-core.mjs --check`, `node tools/verificar.mjs` e `node tools/testar-publicacao.mjs`. Confira a integridade no commit do GitHub antes de considerar a entrega concluída.
+
 ## Precisão e preenchimento · 9.8.10
 
 | Comando na raiz | Cobertura |

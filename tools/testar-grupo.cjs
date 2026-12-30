@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..')
 const core = path.join(root, 'core')
 const fromRoot = new Set(['auditoria-sync', '930-sync'])
 const browser = new Set([
-  'onda2-interface', 'onda3-interface', '984-lixeira', '987-interface', '988-metadados', '989-compacto', '9810-preencher',
+  'onda2-interface', 'onda3-interface', '984-lixeira', '987-interface', '988-metadados', '989-compacto', '9810-preencher', '9811-sugestoes', '9811-revisao',
   '704-ficha', '705-capas', '706-capas', '800-interface', '810-interface', '811-editor', '814-atalho', '814-barra',
   '815-diagnostico', '815-manual', '820-interface', '821-interface',
   '821-rapido', '822-diagnostico', '830-imagens', '831-imagens', '831-sistema',
@@ -21,6 +21,7 @@ const groups = new Map([
     'onda2-autoria', 'onda2-campos', 'onda2-recuperacao',
     'onda3-cache', 'onda3-tmdb', 'onda3-igdb', 'onda3-interface', '984-lixeira',
     '986-acesso', '986-logo', '986-worker', '987-fila', '987-interface', '988-metadados', '988-wikidata', '989-compacto', '9810-preencher', '989-decisoes', '9810-precisao',
+    '9811-anuncios', '9811-identidade', '9811-compatibilidade', '9811-revisao',
     'onda1-diagnostico', 'onda1-sync', 'onda1-vinculos', 'onda1-indice',
     '800-transporte', '800-sync', '810-sync', '821-integracao', '821-exportar',
     '821-datas', '971-lancamentos', '937-correcoes', '823-vinculos', '835-horarios', 'platina-sync', ...fromRoot,
@@ -32,7 +33,7 @@ const groups = new Map([
   ]],
   ['afinidade', [
     '800-afinidade', '810-afinidade', '810-classificacao', '811-temas',
-    '812-afinidade', '812-frequencia', '812-listas', '815-afinidade', '940-descoberta', 'motivos',
+    '812-afinidade', '812-frequencia', '812-listas', '815-afinidade', '815-manual', '815-diagnostico', '9811-sugestoes', '940-descoberta', 'motivos',
     '810-interface', '811-editor', '917-guia', '931-inicio', '971-afinidades-ui'
   ]],
   ['curadoria', [

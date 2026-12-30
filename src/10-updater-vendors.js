@@ -1,4 +1,4 @@
-const VERSION140='9.8.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='9.8.11',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -249,9 +249,9 @@ function write989(core,update){
 }
 function descriptor989(t){
  if(!t||typeof t.source!=='string'||typeof t.field!=='string'||!Number.isFinite(t.at)||t.at<=0)return
- const providers=['Catálogo local','Wikidata','TVmaze','Steam','Open Library','Google Books','BrasilAPI','MyAnimeList','Apple','AdoroCinema','Editora']
+ const providers=['Catálogo local','Link da LEGO','Título da ficha','Wikidata','TVmaze','Steam','Open Library','Google Books','BrasilAPI','MyAnimeList','Apple','AdoroCinema','Editora']
  const source=providers.includes(t.source)?t.source:null
- if(!source||!(/^(?:language|total|publisher|durationMinutes|steamAppId|born|died|release(?:\/\d{1,5}\/\d{1,5})?)$/.test(t.field)))return
+ if(!source||!(/^(?:language|total|publisher|durationMinutes|steamAppId|isbn|imdb22|productCode|born|died|release(?:\/\d{1,5}\/\d{1,5})?)$/.test(t.field)))return
  return {source,field:t.field,at:t.at}
 }
 function count989(data,t,decision){
@@ -337,8 +337,8 @@ function coverage989(core,candidates,q,now){
   if(!entry)continue
   const current=entry.due>now&&['review','checked'].includes(entry.state)
   if(job.kind==='metadata'){
-   const source=job.source.property==='local'?'Catálogo local':job.source.property==='tv'?'TVmaze':'Wikidata'
-   const keys=source==='Catálogo local'?Object.keys(job.local):source==='TVmaze'?['language']:targets988(job.m).filter(k=>k!=='release'&&k!=='steamAppId')
+   const source=job.source.property==='local'?provider9811(job.m,job.identity9811):job.source.property==='tv'?'TVmaze':'Wikidata'
+   const keys=job.source.property==='local'?Object.keys(job.local):source==='TVmaze'?['language']:targets988(job.m).filter(k=>!['release','steamAppId','isbn','imdb22','productCode'].includes(k))
    for(const key of keys)add(source,key,current,Object.hasOwn(entry.fields||{},key))
   }else{
    const item=cache987(core,job),m=job.m
@@ -347,7 +347,7 @@ function coverage989(core,candidates,q,now){
     for(const key of ['born','died'])if(key!=='born'||!m.birthUnknown)add('Wikidata',key,current,proposed.has(key))
    }else{
     const proposed=new Set((item?.changes||[]).map(x=>x.s+'/'+x.e))
-    for(const {s,e} of fields550(m))add('TVmaze',e?'episode':s?'season':'release',current,proposed.has(s+'/'+e))
+    for(const {s,e} of fields550(m))add(job.kind==='steam'?'Steam':'TVmaze',e?'episode':s?'season':'release',current,proposed.has(s+'/'+e))
    }
   }
  }
@@ -356,6 +356,122 @@ function coverage989(core,candidates,q,now){
 // INICIO METADADOS 988
 // Referências incorporadas ao painel e links de compra já informados na própria obra.
 // Um candidato não é confirmação de preenchimento. A revisão é refeita antes da aplicação.
+// Código do fabricante, nunca o identificador da oferta ou o número de série.
+// A proposta passa por revisão. Não busca URLs nem salva endereços.
+function productHints9811(m){
+ if(m?.type!=='work'||!product570(m.format)||m.kind==='collection'||m.phExample161||m.demo||
+   typeof m.title!=='string'||!m.title.trim()||m.productCode!=null&&m.productCode!=='')return {}
+ const lego=m.format==='LEGO',maker=maker570(m)
+ if(!maker||maker.includes(';')||lego&&!/^(?:lego(?:®)?|the lego group|lego group)$/.test(maker))return {}
+ const codes=new Set()
+ if(lego)for(const raw of urls639(m)){
+  if(!/^https:\/\/(?:www\.)?lego\.com\//i.test(raw))continue
+  const link=raw.match(/^https:\/\/(?:www\.)?lego\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:product\/[a-z0-9]+(?:-[a-z0-9]+)*-|service\/buildinginstructions\/)([1-9]\d{3,5})\/?(?:\?utm_[a-z0-9_]+=[a-z0-9_-]+(?:&utm_[a-z0-9_]+=[a-z0-9_-]+)*)?$/i)
+  if(!link)return {}
+  codes.add(link[1])
+ }
+ // Exige rótulo inequívoco no fim do nome. Não interpretar o número do boneco,
+ // a escala, o ano, o volume ou o SKU de uma loja como código do fabricante.
+ const labels=m.title.match(/\b(?:MPN|c[oó]digo (?:do fabricante|de produto)|manufacturer part number)\s*[:=]/giu)
+ if(labels){
+  const part=m.title.match(/\b(?:MPN|c[oó]digo (?:do fabricante|de produto)|manufacturer part number)\s*[:=]\s*([a-z0-9]+(?:[-_.][a-z0-9]+)*)[)\]]?\s*$/iu)
+  if(labels.length!==1||!part)return {}
+  const value=part[1]
+  if(lego?!/^[1-9]\d{3,5}(?:-[1-9]\d?)?$/.test(value):
+    !/\d/.test(value)||value.length<3||value.length>40||/^\d{8,}$/.test(value)||/^(?:asin|ean|gtin|upc|isbn|sku|B0[a-z0-9]{8}$)/i.test(value))return {}
+  codes.add(value)
+ }
+ const [code]=codes
+ return codes.size===1&&code570(code,m.format)?{productCode:code}:{}
+}
+
+// A identificação local apenas propõe um ID. Não escolher o primeiro homônimo
+// nem criar um vínculo para outra edição ou por semelhança de título.
+function identityHints9811(m){
+ if(m?.type!=='work'||!['Filme','Mangá','Livro'].includes(m.format)||m.kind==='collection'||
+   m.demo||m.phExample161||m.work700||m.hub700||m.edition700||m.editionPending200||
+   typeof m.title!=='string'||!m.title.trim())return {}
+ const has=keys=>keys.some(k=>!blank988(m[k]))
+ if(has(['edition','editionNote200','subtitle','isbn','isbn10','isbn13','isbn_10','isbn_13','issn',
+   'audioId22','imdb22','imdb','imdbId','imdb_id','tmdb','tmdbId','tmdb_id','tv174','mal174','wdId22']))return {}
+ const normalize=s=>[...new Set(authorsOf(s).map(brWords).filter(Boolean))].sort()
+ const by=[m.creator,m.author].filter(s=>!blank988(s)).map(normalize)
+ if(!by.length||by.some(a=>!a.length))return {}
+ const credits=expected=>by.every(a=>a.length===expected.length&&a.every((v,i)=>v===expected[i]))
+ const title=brWords(m.title)
+ if(m.format==='Filme'){
+  if(!blank988(m.volume))return {}
+  const dates=[m.originalRelease,m.release,m.year].filter(x=>!blank988(x)).map(String)
+  if(!dates.length||!dates.every(validLaunch))return {}
+  const matches=filmIndex1711.filter(([pt,original,year,directors,id])=>{
+   const aliases=[brWords(pt),brWords(original)]
+   return aliases.includes(title)&&(blank988(m.original)||aliases.includes(brWords(m.original)))&&
+    dates.every(x=>x.slice(0,4)===String(year))&&credits(normalize(directors))&&/^tt\d{7,10}$/.test(id)
+  })
+  return matches.length===1?{imdb22:matches[0][4]}:{}
+ }
+ if(m.isbnUnavailable||m.languageAmbiguous222||typeof m.publisher!=='string'||/\([^)]+\)/.test(m.title))return {}
+ const publisher=brWords(m.publisher).replace(/^editora | editora$/g,'')
+ const parsed=volume150(m.title),n=Number(parsed.volume||m.volume||0)
+ if(!blank988(m.volume)&&(!/^[0-9]{1,3}$/.test(String(m.volume))||Number(m.volume)!==n))return {}
+ const base=brWords(parsed.collection||m.title)
+ let ref,language
+ if(m.format==='Livro'&&title===brWords(casas171.title)&&blank988(m.volume)&&
+    publisher===brWords(casas171.publisher)&&credits(['uketsu'])){
+  ref=casas171;language='pt'
+ }else if(m.format==='Mangá'&&n>0&&Number.isInteger(n)){
+  if(base==='made in abyss'&&publisher==='newpop'&&(credits(['akihito tsukushi'])||credits(['tsukushi akihito']))){
+   ref=book230(m);language='pt'
+  }else if(base==='gleipnir'&&['kodansha','kodansha comics'].includes(publisher)&&
+     (credits(['sun takeda'])||credits(['takeda sun']))){
+   const g=gleipnir634[n-1]
+   if(g)ref={isbn:g[0],release:g[1],total:Number(g[2])}
+   language='en'
+  }
+ }
+ if(!ref||isbnBR(ref.isbn)!==ref.isbn||Number(m.position||0)>ref.total||
+   !blank988(m.total)&&Number(m.total)!==ref.total)return {}
+ const langs=[m.language,m.languageAuto222,m.languageCode,m.editionLanguage,m.bookLanguage,m.idioma,m.textLanguage]
+ if(langs.some(v=>!blank988(v)&&langCode222(v)!==language))return {}
+ if(!blank988(m.release)){
+  const s=String(m.release),refDate=String(ref.release||'')
+  if(!validLaunch(s)||!refDate||!validLaunch(refDate)||!(s.startsWith(refDate)||refDate.startsWith(s)))return {}
+ }
+ return {isbn:ref.isbn}
+}
+
+// Novos identificadores nunca entram no conjunto de preenchimento automático.
+const idFields9811=['isbn','imdb22','productCode']
+function hints9811(m){
+ if(!m||m.type!=='work'||m.kind==='collection'||m.work700||m.hub700||m.edition700||m.phExample161||m.demo||
+    !m.title||typeof m.title!=='string')return {}
+ if(product570(m.format))return productHints9811(m)
+ if(m.format==='Filme'&&blank988(m.imdb22)||
+    ['Livro','Mangá'].includes(m.format)&&blank988(m.isbn)&&!m.isbnUnavailable)return identityHints9811(m)
+ return {}
+}
+// Bloquear colisões na preparação, na prévia e na transação. Coleções podem
+// definir o perfil, inclusive quando o volume não tem uma marca própria.
+function identityGuard9811(rows){
+ const owner=identities240(rows),taken=new Map()
+ const code=(m,k,v)=>JSON.stringify([owner(m),k,k==='productCode'?productKey570({...m,productCode:v}):k==='isbn'?isbnBR(v):v])
+ for(const {m,f} of rows){
+  if(!m||m.type!=='work'||m.demo||m.phExample161)continue
+  const hints=hints9811(m)
+  for(const k of idFields9811){
+   const v=m[k]||hints[k]
+   if(!v)continue
+   const key=code(m,k,v)
+   taken.set(key,taken.has(key)?null:f?.path)
+  }
+ }
+ return (path,m,k,v)=>!!path&&taken.get(code(m,k,v))===path
+}
+function provider9811(m,k){
+ if(k!=='productCode')return 'Catálogo local'
+ return m.format==='LEGO'&&urls639(m).some(u=>/^https:\/\/(?:www\.)?lego\.com\//i.test(u))?'Link da LEGO':'Título da ficha'
+}
+
 function localFields988(m){
  const out={}
  if(!m||m.type!=='work'||m.demo||m.phExample161||typeof m.title!=='string'||!m.title.trim())return out
@@ -528,12 +644,14 @@ async function wikiFields988(m,source,active=()=>true){
  return active()?{qid,fields}:empty
 }
 // Propostas por campo. Nada desta fila integra as fichas ou o Sync sem seleção.
-const labels988={language:'idioma',publisher:'editora',total:'total de páginas',release:'lançamento',durationMinutes:'duração',steamAppId:'ID da Steam'}
+const labels988={language:'idioma',publisher:'editora',total:'total de páginas',release:'lançamento',durationMinutes:'duração',steamAppId:'ID da Steam',isbn:'ISBN',imdb22:'ID do IMDb',productCode:'Código de Produto'}
 const blank988=v=>v==null||typeof v==='string'&&!v.trim()
 function targets988(m){
  if(m?.type!=='work'||!m.title||m.phExample161||m.demo||m.kind==='collection')return []
  const out=[]
  const want=k=>{if(blank988(m[k]))out.push(k)}
+ const identityHints=hints9811(m)
+ if(Object.keys(identityHints).length)return Object.keys(identityHints)
  if(m.format==='Jogo'){
   if(pc202(m)){want('publisher');want('steamAppId')}
   return out
@@ -553,6 +671,7 @@ function safe988(m,fields,local=false){
  for(const k of targets988(m)){
   const value=fields?.[k]
   if(blank988(value))continue
+  if(local&&idFields9811.includes(k)&&hints9811(m)[k]===value)clean[k]=value
   if(k==='language'&&typeof value==='string'&&candidate222(value)===value)clean[k]=value
   if(k==='total'&&Number.isSafeInteger(value)&&value>0&&value<=50000&&value>=Number(m.position||0))clean[k]=value
   if(k==='publisher'&&typeof value==='string'&&value.length<=130&&value.trim()&&!/[\u0000-\u001f<>\[\]{}|]/u.test(value)&&!/(?:https?:|www\.)/i.test(value))clean[k]=value.trim()
@@ -563,17 +682,20 @@ function safe988(m,fields,local=false){
  return clean
 }
 function candidate988(m){
- if(m?.releaseStatus==='announced'&&future261(null,m,date()))return
  const wanted=targets988(m)
  if(!wanted.length)return
- const local=safe988(m,localFields988(m),true)
+ const identity9811=wanted.find(k=>idFields9811.includes(k))
+ const announced=m.releaseStatus==='announced'&&future261(null,m,date())
+ if(announced&&!identity9811&&m.format!=='Jogo')return
+ const local=identity9811?hints9811(m):safe988(m,localFields988(m),true)
+ if(announced&&!identity9811&&!local.steamAppId)return
  let source
  if(Object.keys(local).length)source={property:'local'}
  else if(series(m.format)&&wanted.includes('language')&&Number.isSafeInteger(+m.tv174)&&+m.tv174>0)source={property:'tv',value:+m.tv174}
  else if(wanted.some(k=>!['steamAppId','release'].includes(k)))source=external988(m)
  if(!source)return
  const revision=hash141(JSON.stringify([m.title,m.original,m.format,m.creator,m.author,m.volume,m.platform,m.isbn,m.imdb22,m.mal174,m.tv174,m.wdId22,m.position,m.language,m.languageAuto222,m.languageAmbiguous222,m.durationUnknown,m.durationMinutes,m.publisher,m.total,m.release,m.releaseStatus,m.steamAppId,m.platforms,m.anime174,m.originalRelease,m.durationEstimated,m.idioma,m.languageCode,m.editionLanguage,m.bookLanguage,m.originalLanguage,m.original_language,m.isbnUnavailable,m.issn,m.editionPending200,source,local,wanted]))
- return {kind:'metadata',key:revision,id:'m'+revision,revision,source,local,m}
+ return {kind:'metadata',key:revision,id:'m'+revision,revision,source,local,m,identity9811}
 }
 async function lookup988(job,active){
  const {m,source}=job
@@ -686,24 +808,29 @@ function createdFields9810(core,path,keys){
 }
 function validatePlans9810(core,changes){
  const q=queueRead987(core),plans=new Map()
+ let guard
  for(const c of changes){
   const a=c.meta988
   if(!a)continue
+  if(idFields9811.includes(a.key)){
+   guard??=identityGuard9811(core.rows())
+   if(!guard(c.path,splitDoc(c.before).m,a.key,a.value))throw Error('Identificador em conflito. Refaça o Diagnóstico.')
+  }
   if(!plans.has(c.path))plans.set(c.path,proposals988(c.before,splitDoc(c.before).m,q))
   const b=plans.get(c.path).find(p=>p.key===a.key)?.meta988
   if(!b||b.provider!==a.provider||b.url!==a.url||b.at!==a.at||b.value!==a.value||a.verified9810&&!b.verified9810)
    throw Error('A consulta venceu ou mudou. Refaça o Diagnóstico.')
  }
 }
-function preview9810(list){
+function preview9810(list,footer=true){
  const lines=new Map()
  for(const j of list){
   const c=j.history460.change,a=c.meta988
   if(!lines.has(c.path))lines.set(c.path,[String(splitDoc(c.before).m.title).replace(/[\r\n]/g,' ')])
   const value=a.key==='language'?languages666[a.value]||a.value:a.value
-  lines.get(c.path).push((a.key==='steamAppId'?'ID Steam':a.key==='total'?'Páginas':a.key==='publisher'?'Editora':'Idioma')+' · '+value+' · '+a.provider)
+  lines.get(c.path).push((idFields9811.includes(a.key)?labels988[a.key]:a.key==='steamAppId'?'ID Steam':a.key==='total'?'Páginas':a.key==='publisher'?'Editora':'Idioma')+' · '+value+' · '+a.provider)
  }
- return [...lines.values()].map(row=>row.join('\n')).join('\n\n')+'\n\nSomente campos vazios. Você poderá desfazer este lote.'
+ return [...lines.values()].map(row=>row.join('\n')).join('\n\n')+(footer?'\n\nSomente campos vazios. Você poderá desfazer este lote.':'')
 }
 function proposals988(raw,m,q,releasePlan){
  if(!q||m?.type!=='work'||!raw)return []
@@ -713,7 +840,7 @@ function proposals988(raw,m,q,releasePlan){
  const local=entry.source==='local',tv=entry.source==='tv'
  if(local!==(job.source.property==='local')||tv!==(job.source.property==='tv')||!local&&!tv&&!qid22(entry.source))return []
  const fields=safe988(m,entry.fields,local),plans=[]
- const verified=local?verified9810(m,job.local):{}
+ const verified=local&&!job.identity9811?verified9810(m,job.local):{}
  for(const [key,value] of Object.entries(fields)){
   if(key==='release'&&releasePlan||local&&job.local[key]!==value||tv&&key!=='language')continue
   const copy=splitDoc(raw).m
@@ -721,7 +848,7 @@ function proposals988(raw,m,q,releasePlan){
   const label=key==='publisher'&&m.format==='Jogo'?'publicadora':labels988[key]
   const reason=key==='durationMinutes'?'Duração audiovisual ausente':'Falta preencher · '+label
   const display=key==='language'?languages666[value]||value:key==='durationMinutes'?value+' min':value
-  const provider=local?'Catálogo local':tv?'TVmaze':'Wikidata'
+  const provider=local?provider9811(m,key):tv?'TVmaze':'Wikidata'
   const url=local?'':tv?'https://www.tvmaze.com/shows/'+job.source.value:'https://www.wikidata.org/wiki/'+entry.source
   const meta988={key,value,provider,url,at:entry.at,...(Object.hasOwn(verified,key)&&verified[key]===value?{verified9810:true}:{})}
   plans.push({reason,label,key,meta988,before:raw,after:updateText260(raw,copy),
@@ -794,9 +921,15 @@ function candidates987(core){
   if(list.has(ref)&&list.get(ref).id!==id)ambiguous.add(ref)
   else list.set(ref,{m,kind,key,revision,id})
  }
- for(const {m} of rows){
-  const metadata=candidate988(m)
-  if(metadata)list.set('metadata:'+metadata.key,metadata)
+ let guard
+ for(const {m,f} of rows){
+  const metadata=candidate988(m),k=metadata?.identity9811
+  if(metadata&&(!k||(guard??=identityGuard9811(rows))(f?.path,m,k,metadata.local[k])))list.set('metadata:'+metadata.key,metadata)
+  if(m?.type==='work'&&m.format==='Jogo'&&m.title&&!m.demo&&!m.phExample161&&!m.isbn&&pc202(m)&&
+    steamId202(m.steamAppId)&&future261(null,m,date())&&fields550(m).length){
+   const key=key550(m)
+   add(m,'steam',key,key)
+  }
   if(!m||m.phExample161||m.type!=='work'||!m.title||!['Série','Minissérie'].includes(m.format)||m.isbn)continue
   if(!Number.isSafeInteger(+m.tv174)||+m.tv174<=0||!fields550(m).length)continue
   const key=key550(m)
@@ -811,11 +944,11 @@ function candidates987(core){
 }
 function cache987(core,job){
  if(job.kind==='metadata')return null
- const item=core.settings[job.kind==='tv'?'dates550':'life540']?.[job.key]
- return job.kind==='tv'||lifeCurrent821(job.m,item)?item:null
+ const item=core.settings[['tv','steam'].includes(job.kind)?'dates550':'life540']?.[job.key]
+ return ['tv','steam'].includes(job.kind)||lifeCurrent821(job.m,item)?item:null
 }
 function needsReview987(job,item,now){
- return !!(job.kind==='tv'?item.changes?.length:changes540(job.m,item,now).length)
+ return !!(['tv','steam'].includes(job.kind)?item.changes?.length:changes540(job.m,item,now).length)
 }
 function reconcile987(core,queue,candidates,now){
  const next={},due=[]
@@ -843,6 +976,13 @@ function reconcile987(core,queue,candidates,now){
 async function lookup987(job,active){
  if(job.kind==='metadata')return lookup988(job,active)
  const m=job.m
+ if(job.kind==='steam'){
+  const id=steamId202(m.steamAppId)
+  if(!id||!pc202(m)||m.format!=='Jogo'||m.isbn||!active())return {id:'',changes:[]}
+  const remote=await lookup550(m,active,true)
+  if(!remote||remote.url!=='https://store.steampowered.com/app/'+id+'/')return {id:'',changes:[]}
+  return compare550(m,remote)
+ }
  if(job.kind==='tv'){
   const remote=await lookup550(m,active)
   if(!remote||remote.url!=='https://www.tvmaze.com/shows/'+Number(m.tv174))return {id:'',changes:[]}
@@ -858,12 +998,12 @@ function evidence987(job,item,now){
  function field(key,old,d){
   fields[key]=old&&!d.startsWith(old)?'divergent':'identified'
  }
- if(job.kind==='tv'){
+ if(['tv','steam'].includes(job.kind)){
   for(const {s,e,old,d} of item.changes||[])field('release/'+s+'/'+e,old,d)
  }else{
   for(const {k,prev,d} of changes540(job.m,item,now))field(k,prev,d)
  }
- return {source:job.kind==='tv'?'TVmaze':'Wikidata',fields}
+ return {source:job.kind==='steam'?'Steam':job.kind==='tv'?'TVmaze':'Wikidata',fields}
 }
 function defer987(entry,error,now,host){
  const permanent=permanent565(error)
@@ -883,7 +1023,7 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now()){
   const due=reconcile987(core,queue,candidates,now)
   queue.coverage989=coverage989(core,candidates,queue,now)
   queueWrite987(core,queue)
-  const host=j=>j.kind==='tv'||j.source?.property==='tv'?'api.tvmaze.com':j.kind==='metadata'&&j.source?.property!=='qid'?'query.wikidata.org':'www.wikidata.org'
+  const host=j=>j.kind==='steam'?'store.steampowered.com':j.kind==='tv'||j.source?.property==='tv'?'api.tvmaze.com':j.kind==='metadata'&&j.source?.property!=='qid'?'query.wikidata.org':'www.wikidata.org'
   const job=due.find(j=>!(coverPause.get(host(j))>now)&&!(j.kind==='metadata'&&host(j)==='query.wikidata.org'&&coverPause.get('www.wikidata.org')>now))
   if(!job)return
   const entry=queue.jobs[job.id],prior=cache987(core,job)
@@ -904,7 +1044,7 @@ async function cycle987(core,lookup=lookup987,clock=()=>Date.now()){
   }else{
    const item={...found,at,revision821:job.revision}
    item.evidence987=evidence987(fresh,item,at)
-   const name=job.kind==='tv'?'dates550':'life540',old=core.settings[name]
+   const name=['tv','steam'].includes(job.kind)?'dates550':'life540',old=core.settings[name]
    const updated={...old,[job.key]:item}
    core.settings[name]=updated
    let saved=false
@@ -1282,7 +1422,7 @@ async function cinema554(m,search=catalog){
  }catch(e){sources.fail(e)}
  sources.finish()
 }
-async function lookup550(m,active=()=>true){
+async function lookup550(m,active=()=>true,strictSteam=false){
  const get=async url=>{
    return fetchCoverURL(url,true)
  }
@@ -1298,10 +1438,17 @@ async function lookup550(m,active=()=>true){
  if(fmt==='Jogo'&&(pc202(m)||!m.platform&&m.steamAppId)){
   const saved=steamId202(m.steamAppId),id=saved||steamId202((await match('game'))?.steamAppId)
   if(!id)return
-  const x=(await get('https://store.steampowered.com/api/appdetails?appids='+id+'&l=english&cc=BR'))?.[id]?.data
+  const result=(await get('https://store.steampowered.com/api/appdetails?appids='+id+'&l=english&cc=BR'))?.[id]
+  const x=result?.data
+  if(strictSteam&&(!active()||result?.success!==true||!saved))return
   if(x?.type!=='game'||steamId202(x.steam_appid)!==id||!title(x.name)||!saved&&!credit(x.developers))return
   const d=x.release_date?.date
-  return {url:'https://store.steampowered.com/app/'+id+'/',release:validLaunch(d)?d:steamDate22(d)||month550(d)}
+  const release=validLaunch(d)?d:steamDate22(d)||month550(d)
+  if(strictSteam){
+   const soon=x.release_date?.coming_soon,window=releaseWindow261({release},date())
+   if(typeof soon!=='boolean'||!release||soon&&window==='out'||!soon&&window==='future')return
+  }
+  return {url:'https://store.steampowered.com/app/'+id+'/',release}
  }
  if(categoryOf(fmt)==='Cinema')return cinema554(m)
  if(!series(fmt))return

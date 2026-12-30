@@ -891,7 +891,7 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   box.onClose=()=>{if(state.lifeProgress540===update)delete state.lifeProgress540;close?.call(box)}
   update()
  }
- let queue988
+ let queue988,guard9811
  try{
   const snapshot=queueRead987(core)
   if(Object.values(snapshot.jobs).some(x=>x.kind==='metadata'&&x.state==='review'&&x.fields))queue988=snapshot
@@ -1163,7 +1163,9 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
   postpone988?'Outras buscas nas mesmas fichas ficam para a próxima verificação ('+postpone988+').':'',
   manual?'Exigem revisão manual · '+manual:''
  ].filter(Boolean).join(' ')
- if(!await ask(core.app,only9810?'Preencher Campos?':'Resolver em lote?',only9810?preview9810(local):prompt988))return
+ const ids9811=local.filter(j=>idFields9811.includes(j.history460.change.meta988?.key))
+ const prompt9811=ids9811.length?prompt988+'\n\nConfira os identificadores antes de aplicar.\n\n'+preview9810(ids9811,false):prompt988
+ if(!await ask(core.app,only9810?'Preencher Campos?':'Resolver em lote?',only9810?preview9810(local):prompt9811))return
  if(local.length&&!stopped&&root.isConnected){
   stamp.setText('Aplicando correções locais · '+localFiles988+(localFiles988===1?' ficha':' fichas'))
   try{
@@ -2070,8 +2072,10 @@ async function inspectVault(core,pickFocus,editProfile21,view211={}){
  if(release550)warn(f,'Datas de lançamento',null,null,release550)
  const announced=m.type==='work'&&m.releaseStatus==='announced'&&future261(by.get(m.collection)?.m,m,date())
  const filled988=new Set()
- if(!announced&&queue988&&disk33?.m?.type==='work'){
+ if(queue988&&disk33?.m?.type==='work'){
   for(const plan of proposals988(disk33.raw,disk33.m,queue988,release550)){
+   if(announced&&!idFields9811.includes(plan.key)&&plan.key!=='steamAppId')continue
+   if(idFields9811.includes(plan.key)&&!(guard9811??=identityGuard9811(rows))(f.path,disk33.m,plan.key,plan.meta988.value))continue
    filled988.add(plan.label)
    if(plan.key==='total'){
     const other=bindIssue981({path:f.path,reason:'Duração ou extensão ausente'},f,disk33.m,core.settings)

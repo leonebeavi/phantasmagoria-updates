@@ -1207,7 +1207,7 @@ async function openTags814(core,file,origin){
   return dlg
  }catch(err){new Notice(err.message||'Não foi possível abrir as tags.')}
 }
-function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,mode,registry965}){
+function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,mode,registry965,summary}){
  const pending965={},registryNow965=()=>registry965?{...registry965,...pending965}:core.settings.semantic810||{}
  const edition=!!(modal.addEdition700||m.work700&&!m.hub700)
  const isSeries=()=>work&&series(format?.value||m.format)
@@ -1279,6 +1279,9 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
   const caption=host.createEl('small')
   const selected=host.createDiv({cls:'picked811'})
   const creation=registry965?host.createDiv({cls:'tagCreate965'}):null
+  const clues=!edition&&!g&&!product570(format?.value||m.format)?tags9811(summary?.value??m.summary,reg):[]
+  let choose9811
+  const proof=clues.length?clues9811(host,clues,id=>choose9811?.(id)):null
   const list=host.createDiv({cls:'choices811'})
   const status=host.createEl('small')
   function render(){
@@ -1300,6 +1303,11 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
     if(scope)parts[scope]=next
     else base=next
     stage();render()
+   }
+   if(proof){
+    // Evidência da sinopse geral não define uma temporada ou um episódio.
+    choose9811=locked||scope?null:toggle
+    proof(choose9811?active:clues.map(x=>x.id))
    }
    for(const id of active){
     const name=titleCase252(reg[id]?.name||id)

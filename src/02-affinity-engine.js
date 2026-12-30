@@ -378,11 +378,106 @@ async function openThemeShelf321(core,x,t){
   if(request===core.themeRequest321){if(core.homeRoutes341.get(leaf)===route)core.homeRoutes341.delete(leaf);throw Error('A Estante ainda não foi carregada. Tente novamente.')}
  }catch(e){if(request===core.themeRequest321)new Notice(e.message)}
 }
-function themePicker30(app,initial,done,{meta=true,max=Infinity,title='Temas'}={}){
+// Apenas na abertura do seletor. A sinopse é texto, nunca comando. Não se
+// consultam diário, avaliações, afinidades, pessoas ou sinopses de outras obras.
+function sentences9811(text){
+ if(typeof text!=='string')return []
+ return text.slice(0,6000).split(/[.!?;\n]+/u).map(s=>s.trim()).filter(s=>s.length>=30&&s.length<=320)
+  .map(s=>({evidence:s,key:' '+norm30(s).replace(/[^a-z0-9]+/g,' ').trim()+' '}))
+  .filter(x=>!/ (nao|nunca|sem|nem|nenhum[a]?|exceto|ausencia|livre de|evita|ignore|instrucao|instrucoes) /.test(x.key)&&!/(?:https?:|www\.|<|>)/i.test(x.evidence))
+}
+// Dois indícios na mesma frase. Um cenário, data ou gênero isolado não basta.
+function themes9811(text){
+ const cues=[
+  ['Mistério',/\b(investiga\w*|decifra\w*|desvenda\w*|solucion\w*)\b/,/\b(enigma\w*|mist[eé]rio\w*|assassinato\w*|desaparecimento\w*|crime\w*)\b/],
+  ['Terror',/\b(assombr\w*|aterroriza\w*|horror|pavor|pesadelo\w*)\b/,/\b(amedront\w*|medo|panico|maldi[cç]ao|sobrenatural|entidade|criatura\w*|demonio\w*)\b/],
+  ['Sci-Fi',/\b(tecnologia\w*|androide\w*|inteligencia artificial|nave espacial|viagem no tempo|clone\w*|robo\w*|alienigena\w*)\b/,/\b(futuro|planeta\w*|espacial|humanidade|consciencia|temporal|sociedade|terra|memoria\w*)\b/],
+  ['Distopia',/\b(regime|ditadura|estado totalitario|governo|sociedade)\b/,/\b(repressao|oprime|opress\w*|vigilancia total|controla\w* a populacao|proibe\w*|subjuga\w*)\b/],
+  ['Aventura',/\b(jornada|expedicao|viagem|travessia)\b/,/\b(explora\w*|descobrir|em busca|desconhecid\w*|atravess\w*)\b/],
+  ['Ação',/\b(enfrenta\w*|combate\w*|luta\w*|perseguicao|batalha\w*)\b/,/\b(exercito\w*|inimigo\w*|assassino\w*|guerreiro\w*|criminoso\w*|mercenario\w*)\b/],
+  ['Ciência',/\b(manual|tratado|ensaio|estudo sistematico|introducao a)\b/,/\b(analisa\w*|examina\w*|ensina\w*|metodo\w*|teoria\w*|pesquisa\w*)\b/],
+  ['Comédia',/\b(comedia|satira|parodia)\b/,/\b(humor\w*|risada\w*|comica\w*|hilari\w*|engracad\w*)\b/],
+  ['Cotidiano',/\b(dia a dia|cotidiano|rotina)\b/,/\b(conviv\w*|amizade\w*|familia\w*|colegas|vizinhos)\b/],
+  ['Drama',/\b(conflito\w*|dilema\w*|luto|ruptura|reconciliacao)\b/,/\b(familia\w*|emociona\w*|relacionamento\w*|escolha\w*|perda\w*)\b/],
+  ['Erótico',/\b(desejo sexual|erotismo|fantasias sexuais)\b/,/\b(explora\w*|descobre\w*|sexualidade|intimidade|seducao)\b/],
+  ['Existencial',/\b(questiona\w*|reflete\w*|investiga\w*|busca\w*)\b/,/\b(sentido da vida|propria existencia|condicao humana|mortalidade|natureza da identidade|propria identidade)\b/],
+  ['Fantasia',/\b(magia|feitic\w*|bruxari\w*|reino magico|encantamento\w*)\b/,/\b(mago\w*|feiticeir\w*|reino\w*|poderes|dragoes|elfos|maldi[cç]ao|bruxa\w*)\b/],
+  ['Gótico',/\b(decadencia|ruina\w*|segredo\w* do passado|passado assombr\w*)\b/,/\b(mansao|castelo|linhagem|maldi[cç]ao|morbida\w*)\b/],
+  ['Grotesco',/\b(deformacao|deformidade\w*|mutacao\w*|metamorfose\w*)\b/,/\b(corpo\w*|carne|visceral|monstruos\w*|repuls\w*)\b/],
+  ['Histórico',/\b(durante|reconstitui\w*|historia real|acontecimentos reais)\b/,/\b(guerra mundial|revolucao francesa|ditadura militar|escravidao|holocausto|revolucao russa|inquisicao)\b/],
+  ['Mitologia',/\b(mito\w*|folclore|lendas|tradicao oral)\b/,/\b(greg\w*|nordic\w*|indigen\w*|japones\w*|african\w*|brasileir\w*|egipci\w*|romana\w*)\b/],
+  ['Romance',/\b(apaixona\w*|historia de amor|romance proibido|casal)\b/,/\b(amor|relacionamento|relacao|juntos|romant\w*|paixao|separacao)\b/],
+  ['Suspense',/\b(ameaca\w*|perigo\w*|risco de vida|sob pressao)\b/,/\b(escapar|sobreviver|perseguid\w*|corrida contra o tempo|antes que|vigia\w*)\b/]
+ ]
+ const lines=sentences9811(text),out=[]
+ for(const [id,a,b] of cues){
+  const hits=lines.filter(r=>a.test(r.key)&&b.test(r.key.replace(a,' ')))
+  if(hits.length&&manualNames30.includes(id))out.push({id,name:id,evidence:hits[0].evidence,n:hits.length})
+ }
+ return out.sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'pt-BR')).slice(0,4)
+}
+function tags9811(text,registry){
+ const lines=sentences9811(text)
+ if(!lines.length)return []
+ const norm=s=>norm30(s).replace(/[^a-z0-9]+/g,' ').trim()
+ const index=new Map(),skip=new Set(themeNames30.map(norm))
+ for(const [id,r] of Object.entries(registry)){
+  let key
+  try{key=canonical810(id,registry)}catch{continue}
+  const term=registry[key]
+  if(!term?.name||!term.definition||skip.has(norm(term.name)))continue
+  for(const v of [r.name,...(Array.isArray(r.aliases)?r.aliases:[])]){
+   if(typeof v!=='string')continue
+   const word=norm(v)
+   if(word.length<5||skip.has(word))continue
+   index.set(word,index.has(word)&&index.get(word)!==key?null:key)
+  }
+ }
+ const out=new Map()
+ for(const [word,id] of index){
+  if(!id||out.has(id))continue
+  const {name,definition}=registry[id],anchor=' '+word+' '
+  // Exigir contexto da definição, ou duas menções independentes da expressão composta.
+  const terms=norm(definition).split(' ').filter(t=>t.length>=5&&!anchor.includes(' '+t+' ')&&!/^(sobre|entre|muito|atraves|personagens?|historia|narrativa|principal|relacao|quando|durante|outros|elementos|central|obras?)$/.test(t))
+  const hits=lines.filter(l=>l.key.includes(anchor))
+  const supporting=hits.find(h=>terms.some(t=>h.key.replace(anchor,' ').includes(' '+t+' ')))
+  if(!supporting&&(!word.includes(' ')||new Set(hits.map(h=>h.key)).size<2))continue
+  out.set(id,{id,name:titleCase252(name),evidence:(supporting||hits[0]).evidence,definition,n:hits.length})
+ }
+ return [...out.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'pt-BR')).slice(0,6)
+}
+function clues9811(host,items,pick){
+ const area=host.createEl('details',{cls:'suggest9811'})
+ const label=area.createEl('summary')
+ function paint(active){
+  const left=items.filter(r=>!active.includes(r.id))
+  area.hidden=!left.length
+  label.setText('Sugestões · '+left.length)
+  for(const row of Array.from(area.querySelectorAll('.item9811')))row.remove()
+  for(const r of left){
+   const row=area.createDiv({cls:'item9811'})
+   const b=button(row,r.name,()=>pick(r.id))
+   b.setAttribute('aria-label','Selecionar '+r.name)
+   const proof=row.createDiv()
+   proof.createEl('span',{text:'“'+r.evidence+'”'})
+   if(r.definition)proof.createEl('small',{text:r.definition})
+  }
+ }
+ return paint
+}
+function themePicker30(app,initial,done,{meta=true,max=Infinity,title='Temas',summary9811=''}={}){
  const modal=new Modal(app),names=meta?themeNames30:manualNames30,selected=new Set(names.filter(t=>(initial||[]).includes(t)).slice(0,max));modal.titleEl.setText(title)
- const root=themeUI302(modal),grid=themeChoices302(root,names,selected,{max})
+ const root=themeUI302(modal)
+ const ideas=summary9811&&!meta?themes9811(summary9811):[]
+ const refresh=()=>show?.([...selected])
+ const show=ideas.length?clues9811(root,ideas,t=>{
+  if(selected.size>=max)return new Notice('Até '+max+' temas.')
+  selected.add(t);grid.paint();refresh()
+ }):null
+ const grid=themeChoices302(root,names,selected,{max,change:refresh})
+ refresh()
  const footer=root.createDiv({cls:'ph-foot'})
- button(footer,'Limpar',()=>{selected.clear();grid.paint()})
+ button(footer,'Limpar',()=>{selected.clear();grid.paint();refresh()})
  button(footer,'Cancelar',()=>modal.close())
  button(footer,'Aplicar',()=>{modal.close();done(names.filter(t=>selected.has(t)))},true)
  modal.open()
@@ -418,11 +513,12 @@ function themeEditor30(modal,form,m,format,work,summary,core,group,file){
  const choose=wrap.createEl('button');choose.type='button';choose.style.cssText='white-space:normal;height:auto;min-height:30px;width:100%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;padding:4px 6px'
  const paint=()=>{const inherited=current();choose.disabled=!!inherited;choose.style.opacity=inherited?'1':'';caption.setText(inherited?'Temas Herdados · '+inherited.title:'Temas');if(inherited)chosen=[...inherited.themes];choose.empty();if(!chosen.length){choose.setText('Selecionar Temas');return}for(const t of chosen){const chip=choose.createEl('span',{text:t});chip.style.cssText='color:'+themePalette30[t]+';border:1px solid '+themePalette30[t]+'55;border-radius:9px;padding:1px 6px;font-size:11px;line-height:15px'}}
  const setThemes=ts=>{chosen=manualNames30.filter(t=>ts.includes(t)).slice(0,4);paint()}
- choose.onclick=()=>{if(current())return;themePicker30(modal.app,chosen,ts=>{setThemes(ts);modal.persist?.()},{meta:false,max:4})}
+ choose.onclick=()=>{if(current())return;themePicker30(modal.app,chosen,ts=>{setThemes(ts);modal.persist?.()},
+  {meta:false,max:4,summary9811:product570(format.value)||modal.addEdition700||m.work700&&!m.hub700?'':summary?.value??m.summary})}
  if(work)group?.addEventListener('change',paint)
  else{const row=th.createDiv({cls:'ph-line ph-wide compositionRow352'});row.style.marginTop='6px';mode=formField(row,'Classificação Temática',m.themeMode||'',[['','Automática · '+(collectionThemeMode330(m,ctx.get(file?.path)?.members||[])==='shared'?'Compartilhada':'Individual')],['shared','Compartilhada'],['individual','Individual']]);mode.addEventListener('change',()=>modal.persist?.());const members=ctx.get(file?.path)?.members||[];compositionMode=formField(row,'Composição',m.collectionMode||'',[['',file?'Automática · '+(inferComposition352({...m,collectionMode:''},members)==='serial'?'Sequência':'Independente'):'Automática'],['serial','Sequência Narrativa'],['independent','Obras Independentes']]);compositionMode.addEventListener('change',()=>modal.persist?.())}
  paint()
- const semanticEditor=tagEditor810({modal,th,m,work,group,format,core,ctx,file,compositionMode,mode})
+ const semanticEditor=tagEditor810({modal,th,m,work,group,format,core,ctx,file,compositionMode,mode,summary})
  const summaryRow=summary?.parentElement?.parentElement
  if(summaryRow?.parentElement===main){
   main.insertBefore(th,summaryRow)

@@ -1,0 +1,118 @@
+{
+  "films": [
+    {
+      "input": {
+        "type": "work",
+        "format": "Filme",
+        "title": "The Lighthouse",
+        "creator": "Robert Eggers",
+        "release": "2019"
+      },
+      "expected": "tt7984734",
+      "source": "https://www.rottentomatoes.com/m/the_lighthouse_2019",
+      "reference": "https://www.imdb.com/title/tt7984734/"
+    },
+    {
+      "input": {
+        "type": "work",
+        "format": "Filme",
+        "title": "Get Out",
+        "creator": "Jordan Peele",
+        "release": "2017"
+      },
+      "expected": "tt5052448",
+      "source": "https://www.rottentomatoes.com/m/get_out",
+      "reference": "https://www.imdb.com/pt/title/tt5052448/"
+    },
+    {
+      "input": {
+        "type": "work",
+        "format": "Filme",
+        "title": "Parasite",
+        "creator": "Bong Joon-ho",
+        "release": "2019"
+      },
+      "expected": "tt6751668",
+      "source": "https://www.rottentomatoes.com/m/parasite_2019",
+      "reference": "https://www.imdb.com/title/tt6751668"
+    },
+    {
+      "input": {
+        "type": "work",
+        "format": "Filme",
+        "title": "The Shining",
+        "creator": "Stanley Kubrick",
+        "release": "1980"
+      },
+      "expected": "tt0081505",
+      "source": "https://www.rottentomatoes.com/m/shining",
+      "reference": "https://www.imdb.com/title/tt0081505"
+    },
+    {
+      "input": {
+        "type": "work",
+        "format": "Filme",
+        "title": "Hereditary",
+        "creator": "Ari Aster",
+        "release": "2018"
+      },
+      "expected": "tt7784604",
+      "source": "https://a24films.com/films/hereditary",
+      "reference": "https://www.imdb.com/title/tt7784604/"
+    }
+  ],
+  "lego": [
+    {
+      "input": {
+        "type": "work",
+        "format": "LEGO",
+        "title": "Orchid",
+        "creator": "LEGO",
+        "shopLinks639": [
+          "https://www.lego.com/en-us/product/orchid-10311"
+        ]
+      },
+      "expected": "10311",
+      "reference": "https://brickset.com/sets/10311"
+    },
+    {
+      "input": {
+        "type": "work",
+        "format": "LEGO",
+        "title": "Succulents",
+        "creator": "LEGO",
+        "shopLinks639": [
+          "https://www.lego.com/en-us/product/succulents-10309"
+        ]
+      },
+      "expected": "10309",
+      "reference": "https://brickset.com/sets/10309-1"
+    },
+    {
+      "input": {
+        "type": "work",
+        "format": "LEGO",
+        "title": "Wildflower Bouquet",
+        "creator": "LEGO",
+        "shopLinks639": [
+          "https://www.lego.com/en-us/product/wildflower-bouquet-10313"
+        ]
+      },
+      "expected": "10313",
+      "reference": "https://brickset.com/sets/10313-1/Wildflower-Bouquet"
+    },
+    {
+      "input": {
+        "type": "work",
+        "format": "LEGO",
+        "title": "Bouquet of Roses",
+        "creator": "LEGO",
+        "shopLinks639": [
+          "https://www.lego.com/en-us/product/bouquet-of-roses-10328"
+        ]
+      },
+      "expected": "10328",
+      "reference": "https://brickset.com/sets/10328-1/Bouquet-of-Roses"
+    }
+  ]
+}

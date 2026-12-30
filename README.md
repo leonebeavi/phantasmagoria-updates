@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.10** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.11** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -12,6 +12,8 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **9.8.10** 
 | Conhecer as fontes de pesquisa e comparar custos | [Guia de fontes](docs/fontes/README.md) |
 | Ver o andamento da Curadoria e da Raridade | [Consulta de situação](CURADORIA.md#consulta-de-situação) |
 | Instalar uma atualização ou recuperar o painel | [Atualizar](#atualizar) · [Recuperar](#recuperar) |
+| Testar a atualização e os botões do cadastro | [Conferência no Obsidian](docs/VALIDACAO-9811.md) |
+| Entender sugestões e automação | [Onda 4](docs/ROADMAP.md#onda-4--atualização-autônoma) · [Fontes e limites](docs/fontes/limites-consultas.md) |
 | Acompanhar entregas e retomar o desenvolvimento | [Roadmap](docs/ROADMAP.md) |
 | Investigar um defeito do plugin | [Manutenção](#manutenção) · [Testes](tools/README.md) |
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
@@ -211,7 +213,7 @@ Se o instalador detectar divergências, guarde suas modificações. Confira a ve
 
 ## Manutenção
 
-### Consultas Automáticas · 9.8.10
+### Consultas Automáticas · 9.8.11
 
 Em **Sistema → Diagnóstico**, use **Ativar** uma vez por dispositivo. Se aparecer **Pausar**, a fila já está ativa. A atualização preserva sua escolha. Com o Obsidian aberto, visível e conectado, a fila procura novas pendências e renova as consultas vencidas.
 
@@ -221,7 +223,9 @@ O estado aparece ao lado de **Consultas Automáticas**. **Em Dia · 85/85 Verifi
 
 **Fichas existentes** continuam com prévia. Use **Reverificar** e procure **Preencher**. O botão aparece quando há campos elegíveis nas linhas visíveis ou na seleção. Ele reúne as sugestões verificadas em um lote, incluindo o ID de jogos com um único link da Steam cujo endereço contém o título correspondente. Confira os valores e a origem antes de confirmar. Use **Desfazer** para reverter o último lote. O registro de revisão fica no dispositivo.
 
-As outras sugestões continuam disponíveis para avaliação individual. [Critérios, amostra e limitações](docs/ROADMAP.md#onda-4--atualização-autônoma).
+**Outros identificadores** ficam para revisão. A fila local pode sugerir ISBN, ID do IMDb e código de fabricante para LEGO ou Figures. Em jogos anunciados para PC com ID da Steam, a data pode ser conferida pelo identificador. A consulta preserva a ficha e a confirmação é separada do consumo.
+
+**Temas e Tags** têm sugestões opcionais com trechos da própria sinopse. A escolha só muda a seleção do editor. A gravação segue os controles da ficha. As outras sugestões continuam disponíveis para avaliação individual. [Critérios, amostra e limitações](docs/ROADMAP.md#onda-4--atualização-autônoma).
 
 ### Retratos sem vínculo · 9.8.8
 

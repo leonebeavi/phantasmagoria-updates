@@ -1163,3 +1163,10 @@ button.curationRareExempt974:disabled {opacity:.5}
 
 .ph-util618.diag230 .diag-tools.hasFill9810{min-width:0!important;flex:1 1 220px!important;flex-wrap:wrap!important;justify-content:flex-end}
 .ph-util618.diag230 .diag-tools.hasFill9810 button.pd-control{padding-inline:7px}
+.modal .suggest9811{font-size:12px;color:var(--text-muted);min-width:0;flex:0 0 auto}
+.modal .suggest9811[hidden]{display:none!important}
+.modal .suggest9811 summary{color:var(--interactive-accent);cursor:pointer;font-weight:600;line-height:1.45;padding:5px 0}
+.modal .suggest9811 .item9811{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--background-modifier-border);overflow-wrap:anywhere}
+.modal .suggest9811 .item9811 button{flex:0 0 auto;max-width:43%;min-height:32px;white-space:normal;height:auto;line-height:1.25;text-align:left}
+.modal .suggest9811 .item9811 small{display:block;margin-top:4px;color:var(--text-muted)}
+@media(pointer:coarse){.modal .suggest9811 summary{padding-block:12px}.modal .suggest9811 .item9811 button{min-height:44px}}

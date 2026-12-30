@@ -98,7 +98,10 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    assert.equal(summary.samples,undefined)
    assert.equal(summary.tags815.samples,32)
    assert.equal(summary.tags815.seenTags,2)
-   assert.equal(summary.protocol.tags815.revision,'8.1.5')
+   assert.deepEqual(summary.protocol.tags815,{revision:'9.7',mode:'auto',engine:'unified',pairedBySequence:true,
+    gain:'maeWithout-maeWith',declaredPreferencesOmitted:true,prospective:'recordedPairsOnly'})
+   assert.equal(summary.tags815.engine,'unified')
+   assert.equal(summary.engine,'9.7')
    assert.equal(summary.prospective.tags815,null)
    for(const [method,n] of [['grouped',32],['chronological',27]]){
     const result=summary.validation[method].tags815
@@ -132,12 +135,14 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    await p.evaluate(()=>fixture.close())
    await click('Perfil Dela')
    assert.match(await display(),/7 de 7/)
-   assert.match(await display(),/10 amostras independentes/)
+   assert.match(await display(),/7 de 7 amostras com tags · 7 com evidência/)
    assert.match(await display(),/Tag Reservada/)
    assert.doesNotMatch(await display(),/Teatro|Memória|Cronológico/)
    await click('Copiar JSON')
    await wait()
    const partner=await copy()
+   safe(partner)
+   assert.equal(partner.profile,'partner')
    assert.equal(partner.tags815.samples,7)
    assert.equal(partner.validation.grouped.tags815.n,7)
    assert.equal(partner.validation.chronological.tags815,null)
@@ -146,11 +151,12 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    assert.match(await display(),/Cronológico · 27/)
    await p.evaluate(()=>fixture.show(null,false,true))
    await click('Tags')
-   assert.match(await display(),/Previsões Reais · Adaptativo · 1/)
+   assert.match(await display(),/Previsões Reais · Unificado 9\.7 · 1/)
    assert.match(await display(),/diferença ainda é incerta/)
    await click('Copiar JSON')
    await wait()
    const retro=await copy()
+   safe(retro)
    assert.equal(retro.prospective.validated,2)
    assert.equal(retro.prospective.tags815.n,1)
    assert.equal(retro.prospective.tags815.affected,1)
@@ -160,22 +166,25 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    for(const tags of [60,0]){
     await p.evaluate(opts=>fixture.show(opts),tags?{...weights,tags}:weights)
     await click('Tags')
-    assert.match(await display(),new RegExp('Manual · '+tags+'%'))
+    assert.match(await display(),/Influência das Tags · Unificado 9\.7/)
+    assert.doesNotMatch(await display(),/Manual ·|Adaptativo/)
     await click('Copiar JSON')
     await wait()
-    const manual=await copy()
-    safe(manual)
-    assert.equal(manual.tags815.mode,'manual')
-    assert.equal(manual.tags815.weight,tags/100)
-    assert.equal(manual.settings.manualWeights.tags||0,tags)
-    for(const {tags815:r} of Object.values(manual.validation)){
-     assert.equal(r.mode,'manual')
-     assert.equal(r.engine,'manual')
-     if(tags)assert.ok(r.affected>0)
-     else {assert.equal(r.affected,0);assert.equal(r.maeWith,r.maeWithout)}
+    const legacy=await copy()
+    safe(legacy)
+    assert.equal(legacy.settings.manualWeights,undefined)
+    assert.deepEqual(legacy.settings,summary.settings)
+    assert.deepEqual(legacy.tags815,summary.tags815)
+    assert.deepEqual(legacy.protocol,summary.protocol)
+    for(const [method,validation] of Object.entries(legacy.validation)){
+     const r=validation.tags815
+     assert.equal(r.mode,'auto')
+     assert.equal(r.engine,'unified')
+     assert.ok(r.affected>0&&r.maeWith<r.maeWithout)
+     assert.deepEqual(r,summary.validation[method].tags815)
     }
     await fits()
-    await shot(tags?'manual':'desativado')
+    await shot(tags?'legado-com-tags':'legado-sem-tags')
    }
    await p.evaluate(()=>fixture.show(null,true))
    await click('Tags')
@@ -186,7 +195,7 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    await fits()
    await shot('vazio')
    assert.deepEqual(errors,[])
-   console.log('PASS '+width+' · Diagnóstico Preditivo, dois métodos, perfis, pesos, busca, guia, cópias e exportação')
+   console.log('PASS '+width+' · Diagnóstico Preditivo, dois métodos, perfis, pesos legados, busca, guia, cópias e exportação')
   }catch(err){console.error(width,await p.evaluate(()=>fixture.notifications),await display().catch(()=>''));await shot('falha');throw err}
   await p.close()
  }

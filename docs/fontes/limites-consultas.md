@@ -1,0 +1,51 @@
+# Limites de consulta e rotas de catálogo
+
+Revisão de 30/12/2026 · [Núcleo de referência 9.8.10](https://github.com/leonebeavi/phantasmagoria-updates/blob/caa514e295a84358e606fda4d8074cbc03cb843b/core/main.js)
+
+Esta revisão compara os termos publicados e o código. Não houve consulta ao acervo, teste de credenciais ou ativação de novas buscas. Uma chamada já presente no código ou uma resposta bem-sucedida não comprova permissão para usar o serviço.
+
+## Como as consultas são iniciadas
+
+| Caminho | Alcance observado |
+| --- | --- |
+| Cadastro e Completar Dados | Uma pesquisa pelo usuário pode consultar várias fontes em paralelo. `metadata121`, `catalog` e `search150` selecionam rotas conforme formato, identificador e disponibilidade de resultados locais. |
+| Cadastro de várias obras e Diagnóstico | Uma ação pode disparar buscas sucessivas. O cadastro em lote e a expansão de edições reutilizam `search150` e `enrich634`. Resolver pendências também pode entrar em `search150` ou em uma consulta direta a AniList. O parâmetro `interactive` sozinho não distingue uma busca individual de uma sequência. |
+| Datas de Lançamento | `consult550` pode processar várias obras e retomar um trabalho iniciado antes. Havendo ISBN, `lookup550` usa `printDates552`. Essa rota também atende à revisão de impressos no Diagnóstico. |
+| Consultas Automáticas | A fila periódica `candidates987` → `lookup987` não inclui AniList, JustWatch nem Google Books como provedores. As buscas de séries por ID do TVmaze nessa fila excluem fichas com ISBN. Essa restrição da fila não desativa as outras entradas acima. |
+
+## AniList
+
+Os [termos da API](https://docs.anilist.co/guide/terms-of-use) vedam o uso como armazenamento ou cópia de segurança, a coleta em massa e o uso por serviços concorrentes não complementares, incluindo listas e acompanhamento de anime e mangá. A restrição também abrange metadados de obras. A gratuidade para uso não comercial não resolve o enquadramento de um diário com acompanhamento.
+
+O [guia de limites](https://docs.anilist.co/guide/rate-limiting) registra 90 requisições por minuto em condições normais e uma restrição temporária de 30 na consulta desta revisão. Uma consulta complexa pode pesar mais de uma unidade. O código espaça requisições ao host por 2,1 segundos. O cliente deve observar os limites efetivos e o prazo de nova tentativa devolvido pelo servidor.
+
+- A rota `catalog('ani31')` faz POST GraphQL em `graphql.anilist.co` por título ou ID do MyAnimeList. Pode entrar em busca de anime, filme ou curta, imagem e resolução de pendências. No Diagnóstico existe uma segunda tentativa pelo título original.
+- O seletor também conhece outras fontes, como `anime174`. A falha de um provedor não confirma a inexistência da obra.
+- **Pendente** · Confirmar o enquadramento do diário e o uso permitido das respostas. Até lá, manter a fonte fora da fila periódica e revisar os caminhos existentes de lote antes de habilitar mais buscas.
+
+## JustWatch
+
+Os [termos do serviço](https://support.justwatch.com/article/just-watchs-terms-of-use) restringem a extração e reutilização sem permissão expressa. A [API oficial de parceiros](https://apis.justwatch.com/docs/api/) requer contrato e token por requisição, além de regras de atribuição e links para o país correto.
+
+- O código de `films1711('jwBR')` consulta `apis.justwatch.com/graphql` para localizar filmes no Brasil. Essa chamada não usa o fluxo de parceiro documentado em `contentpartner/v2`.
+- A rota pode ser selecionada por formato ou pela busca interativa sem formato. Outros candidatos vêm do índice local, AdoroCinema e Wikidata, entre outras fontes. A combinação varia por pesquisa.
+- **Pendente** · Confirmar a autorização específica ou substituir a rota por uma integração licenciada antes de ampliar o uso. Não foi auditado contrato de parceiro. Não incluir essa fonte na fila.
+
+## Google Books
+
+O [guia de acesso](https://developers.google.com/books/docs/v1/using) exige identificação do aplicativo por chave de API ou token OAuth para dados públicos. As quatro chamadas abaixo usam GET em `www.googleapis.com/books/v1/volumes`. Não foi identificada chave ou autorização OAuth nessas chamadas nem nos auxiliares de transporte examinados.
+
+| Ponto do núcleo | Consulta e alternativas |
+| --- | --- |
+| `catalog('isbnGoogle')` | Busca por ISBN no seletor de capas. Exige ISBN correspondente e miniatura. O seletor também consulta BrasilAPI e outras fontes de livros. |
+| `metadata121` | Na busca de impressos, usa ISBN ou texto, até 20 resultados. Pode coexistir com Open Library e consultas das demais fontes do formulário. |
+| `search150` | Busca por ISBN ou texto, até 15 resultados. Também atende ao cadastro em lote, à expansão de edições e à resolução de pendências. A lista de alternativas depende de formato e identificador. |
+| `printDates552` | Busca data pelo ISBN e exige identificador correspondente. Pode encerrar antes com evidência suficiente da editora. Também consulta Open Library conforme os resultados disponíveis. |
+
+**Pendências de integração**
+
+1. Conferir a identificação efetiva e a cota do projeto. Não há limite universal assumido nesta revisão. A resposta 429 já registrada no [levantamento das fontes](README.md) indica limitação naquela tentativa. Ela não identifica a causa nem prova ausência de dados.
+2. Verificar apresentação, links e seleção à luz das [diretrizes de marca e resultados](https://developers.google.com/books/branding) e dos [termos da API](https://developers.google.com/books/terms). As diretrizes exigem atribuição e link destacado por resultado e restringem alteração ou reordenação dos resultados. O catálogo reúne candidatos de várias origens. Rever a exibição dos resultados do Google separadamente e o que pode ser armazenado.
+3. Antes de ampliar o processamento, validar cada rota com uma edição pública controlada, resposta vazia, erro de identificação e limitação de cota. Preservar as alternativas de consulta e a revisão da edição. Manter credenciais fora do repositório, do Sync e dos registros de erro.
+
+A revisão identifica pendências nas rotas existentes. Nenhum bloqueio novo foi implantado por este documento. Consulte também [impressos](impressos.md) e [fontes complementares](complementares.md).

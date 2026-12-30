@@ -1,8 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
-**Ciclo 9.8.10 · 30/12/2026**
+**Ciclo 9.8.11 · 30/12/2026**
 
-**Próxima etapa** · Ampliar a cobertura de anúncios, colecionáveis e formatos sem identificador confiável. Medir cada nova fonte antes de liberar preenchimento. A validação de toque no iPad e os testes de busca autenticada por obra no TMDB e IGDB continuam pendentes.
+**Situação** · A Onda 4 tem os 15 itens desta lista entregues no núcleo. A Onda 5 avançou na compatibilidade e na documentação. A remoção do coletor VTEX segue separada do catálogo. As frentes independentes não entram nesta contagem.
+
+**Próximas verificações** · [Conferência no Obsidian](VALIDACAO-9811.md) para medir abertura, testar toque e teclado, conferir retratos e validar TMDB e IGDB após reabrir. O campo compartilhado de abandono continua condicionado à compatibilidade dos dispositivos. Use a [revisão de fontes](fontes/limites-consultas.md) antes de integrar outros serviços.
 
 Este documento acompanha as decisões de produto, as entregas verificáveis e o trabalho em aberto. A versão publicada está em [version.json](../version.json). Para instalar ou recuperar o painel, consulte o [guia principal](../README.md).
 
@@ -86,7 +88,7 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 
 - [ ] Medir abertura completa do editor e do Diagnóstico no iPad, com e sem dados já carregados. A meta de redução de 50% no tempo total segue em avaliação.
 - [ ] Confirmar a atualização nos dispositivos antes de compartilhar o novo campo de abandono. A publicação no GitHub não confirma instalação.
-- [ ] Atualizar os cenários antigos de afinidade manual e protocolo 8.1.5 para o motor unificado, preservando testes equivalentes de isolamento, privacidade e precisão.
+- [x] Atualizar os cenários antigos de afinidade manual e protocolo 8.1.5 para o motor unificado, preservando testes equivalentes de isolamento, privacidade e precisão.
 
 ## Onda 2 · Catálogo e Diagnóstico
 
@@ -120,9 +122,35 @@ No ensaio com 2.000 notas, nove consultas exigiam nove varreduras. Na primeira p
 - [x] Reaproveitar respostas públicas elegíveis em memória por até cinco minutos, com limites de tamanho, validade e pausas. Nenhuma solicitação autenticada usa esse mecanismo.
 - [x] Conferir o comportamento com respostas sintéticas e navegação por toque em Chromium. A amostra pública está descrita no guia de fontes. Os testes com credenciais simuladas não demonstram a precisão das APIs reais.
 - [ ] Verificar as consultas autenticadas no aparelho com acesso próprio e medir, por mídia, acertos, lacunas resolvidas e erros. A consulta pública de teste da edição brasileira ficou inconclusiva.
-- [ ] Antes de ampliar a automação, esclarecer permissões de AniList e JustWatch, revisar as rotas de Google Books e medir cobertura de idiomas, edições, temporadas e organizações. Não aplicar pesquisas em massa a serviços que restringem esse uso.
+- [ ] Concluir a verificação de acesso, cotas e atribuição e medir temporadas e organizações antes de ampliar as integrações. [Permissões de AniList e JustWatch e rotas do Google Books revisadas](fontes/limites-consultas.md). A fila periódica não usa esses serviços.
 
 ## Onda 4 · Atualização autônoma
+
+**Entrega 9.8.11 · Anúncios, identidade e classificação** · [Base 9.8.10](https://github.com/leonebeavi/phantasmagoria-updates/commit/caa514e295a84358e606fda4d8074cbc03cb843b)
+
+| Caso | Regra e limite |
+| --- | --- |
+| Jogo de PC anunciado | A fila usa o ID da Steam já cadastrado e confere tipo de produto, ID, título e indicação de lançamento. Mantém a precisão parcial e propõe a data para revisão. Não busca o jogo por nome em segundo plano. |
+| LEGO | Procura código no link oficial de produto ou instruções de montagem, ou em identificação explícita no título. Confere o fabricante. |
+| Figures | Exige fabricante e código rotulado no título. Um número solto, ASIN, escala ou SKU de loja não basta. |
+| Impresso sem ISBN | Compara título, autoria, editora, volume e dados de edição com as referências locais. Respeita a marca Sem ISBN. |
+| Filme sem IMDb | Cruza título, autoria e ano com o índice interno. Exige um único resultado. |
+
+Há uma verificação de colisões por perfil, inclusive em coleções. A fila não transforma identificadores inferidos em preenchimento automático. Eles passam por prévia e revalidação antes da gravação. A confirmação de um identificador pode tornar a ficha elegível para outras consultas no ciclo seguinte.
+
+**Classificação** · A sinopse é analisada localmente ao abrir o seletor. Os temas exigem indícios combinados. As tags usam nomes, aliases, definições e redirecionamentos do catálogo existente. As sugestões mostram a frase de origem. A leitura pode falhar com ironia, negação ou ambiguidades. Toda interpretação fica com a pessoa. O editor respeita os controles separados de herança, ignora produtos e evita usar a sinopse da série para partes individuais. Não cria conceitos nem reclassifica obras em segundo plano.
+
+**Amostras independentes da primeira medição**
+
+| Fonte e referência | Casos | Propostas | Coincidências |
+| --- | ---: | ---: | ---: |
+| Duração no Wikidata e mostras ou distribuidoras | 12 | 11 | 6 |
+| Nascimento no Wikidata e biografias públicas | 10 | 10 | 10 |
+| Falecimento no Wikidata e biografias públicas | 10 | 9 | 9 |
+| ID local de filmes e páginas públicas da obra | 5 | 5 | 5 |
+| Códigos em links oficiais LEGO e catálogo externo | 4 | 4 | 4 |
+
+As cinco divergências de duração podem refletir versões diferentes. Uma obra tinha durações múltiplas. Uma data de falecimento tinha ressalva. A amostra de autoria usa dez pessoas falecidas com identidade conhecida. Os cinco filmes pertencem ao índice. Os links LEGO foram associados corretamente de antemão. A avaliação mede a extração e a concordância nesses exemplos, sem estimar a precisão geral ou justificar alterações silenciosas. Figures foi testado com dados sintéticos. [Dados, referências e execução](../tools/README.md#cobertura-e-compatibilidade--9811).
 
 **Entrega 9.8.10 · Precisão e preenchimento** · [Base 9.8.9](https://github.com/leonebeavi/phantasmagoria-updates/commit/ba9b8e95a8d7a80d21158afac8482d539fa68d9e)
 
@@ -183,16 +211,20 @@ A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma fich
 **Próximas entregas**
 
 - [x] Estender a fila a outros campos e formatos com identificadores verificáveis.
-- [ ] Ampliar a cobertura de anúncios, colecionáveis e formatos sem identificadores externos seguros.
+- [x] Ampliar a cobertura de anúncios, colecionáveis e formatos sem identificadores externos seguros.
 - [x] Conferir a primeira amostra por fonte e campo e limitar o preenchimento aos casos verificados.
-- [ ] Repetir em amostras novas e independentes, incluindo duração e autoria no Wikidata, antes de ampliar as regras.
-- [ ] Sugerir temas e tags com evidência e herança correta. Reservar a revisão humana para escolhas de interpretação e casos ambíguos.
+- [x] Repetir em amostras novas e independentes, incluindo duração e autoria no Wikidata, antes de ampliar as regras.
+- [x] Sugerir temas e tags com evidência e herança correta. Reservar a revisão humana para escolhas de interpretação e casos ambíguos.
 
 ## Onda 5 · Limpeza e manutenção
 
 - [ ] **Remover o coletor VTEX** e opções exclusivas após testar dependências, desvincular o carregamento e garantir a preservação dos registros históricos. Entregar separadamente das mudanças do catálogo.
-- [ ] Revisar campos, regras antigas e migrações com testes de compatibilidade e reversão. Preservar rotas anteriores de atualização.
-- [ ] Consolidar documentação, testes e publicação. Manter o guia de entrada curto e os procedimentos específicos em documentos próprios.
+- [x] Revisar campos, regras antigas e migrações com testes de compatibilidade e reversão. Preservar rotas anteriores de atualização.
+- [x] Consolidar documentação, testes e publicação. Manter o guia de entrada curto e os procedimentos específicos em documentos próprios.
+
+**Escopo da manutenção de 9.8.11** · Foram revistos os estados locais da fila, registros de origem e decisão, campos de edição, identificadores antigos e recibos de reversão. Os testes cobrem atualização dos formatos reconhecidos, preservação de dados, conflito, pausa e versões desconhecidas. A atualização continua pelo pacote diferencial. Os cenários de afinidade manual e do protocolo 8.1.5 agora exercitam o motor unificado e o protocolo vigente sem alterar o motor.
+
+**Dependência ainda aberta** · Em `tools/curadoria-auto.cjs`, `skipPublishers` começa ativo e `pubBudget` começa em zero. Há importação do coletor e opção de habilitação. Removê-los exigiria uma entrega no motor de Curadoria e Raridade, fora desta atualização. A rota de imagem da editora no núcleo é uma função distinta. O histórico de preços e raridade foi preservado.
 
 ## Frentes independentes
 

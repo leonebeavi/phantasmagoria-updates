@@ -4050,7 +4050,7 @@ function utility618(d){
 function ask(app,title,text){
  return new Promise(resolve=>{
  const box=new Modal(app);utility618(box);box.titleEl.setText(title);const msg=box.contentEl.createEl('p',{text})
- if(title==='Preencher Campos?'||title.startsWith('Transferir')||title==='Restaurar vínculos do GitHub?'||title==='Retirar da coleção?')Object.assign(msg.style,{whiteSpace:'pre-line',overflowWrap:'anywhere',maxHeight:'45vh',overflowY:'auto'})
+ if(title==='Preencher Campos?'||title==='Resolver em lote?'||title.startsWith('Transferir')||title==='Restaurar vínculos do GitHub?'||title==='Retirar da coleção?')Object.assign(msg.style,{whiteSpace:'pre-line',overflowWrap:'anywhere',maxHeight:'45vh',overflowY:'auto'})
  const foot=box.contentEl.createDiv({cls:'ph-foot'})
  button(foot,'Voltar',()=>box.close());button(foot,'Confirmar',()=>{resolve(true);box.close()},true)
  box.onClose=()=>resolve(false);box.open()

@@ -7,7 +7,6 @@ on:
       - 'core/**'
       - 'version.json'
       - 'updates/**'
-      - 'sync/**'
       - 'tools/**'
       - '.github/workflows/integridade.yml'
   workflow_dispatch:

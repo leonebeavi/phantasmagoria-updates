@@ -1426,31 +1426,8 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-home.ph-home :is(.shelfTools21,.authorTools330,.filterWide313,.timelineSearch361):not(.recommendControls370,.curationTools900) .p9-search:enabled:is(:hover,:focus-visible)::placeholder{
  color:var(--ph-hover,#b58af9);-webkit-text-fill-color:currentColor;opacity:1
 }
-.ph-home.ph-home .echo-duo button.echo-orb:enabled:is(:hover,:focus-visible) small{color:var(--glow)!important;-webkit-text-fill-color:currentColor!important}
 
 /* Os seletores criados por master usam a variável do texto secundário no próprio elemento. */
 .ph-home :is(.ph-settings,.prefs211) label>select:enabled:is(:hover,:focus-visible){--text-muted:var(--ph-hover,#b58af9)}
 .ph-home :is(.ph-settings,.prefs211,.shelfFields21,.filterWide313) select:enabled:is(:hover,:focus-visible)>option{color:var(--text-normal);-webkit-text-fill-color:currentColor}
 .ph-home.ph-home .tagBar811 button.pd-control:enabled:is(:hover,:focus-visible) :is(.ph-icon,svg){color:inherit!important;stroke:currentColor}
-
-/* Início · o título usa o tom do card. Cada atalho conserva a sua própria cor. */
-.ph-home.ph-home .p11-feature:is(:hover,:focus-within) .p11-ident button.p11-name,
-.ph-home.ph-home .resume650:not(.recommend370):is(.continue290,.buy290,.launches25)>div:is(:hover,:focus-within) .open650 .copy650>strong,
-.ph-home.ph-home .updates650>button.activityRow452:enabled:is(:hover,:focus-visible)>.copy650.timelineCopy451>.timelineLine451>strong{
- color:var(--ink650,var(--hue,#b58af9))!important;-webkit-text-fill-color:currentColor!important
-}
-.ph-home.ph-home .p11-feature button.p11-sky:enabled:is(:hover,:focus-visible) :is(.p11-date,small,strong){color:inherit!important}
-.ph-home.ph-home .p11-feature .p11-ident button.ph-action:enabled:is(:hover,:focus-visible){color:var(--hue,#b58af9)!important}
-.ph-home.ph-home .p11-feature button.oracle121.oraclePicker206.allMedia105:enabled:is(:hover,:focus-visible){color:#b58af9!important}
-.ph-home.ph-home .p11-feature button.oracle121.oracleRoll206:enabled:is(:hover,:focus-visible){color:#ffe4a4!important}
-.ph-home.ph-home .resume650:not(.recommend370):is(.continue290,.buy290,.launches25)>div>button.ph-action:enabled:is(:hover,:focus-visible),
-.ph-home.ph-home .p11-feature button.ph-action:enabled:is(:hover,:focus-visible){filter:none!important}
-.ph-home.ph-home .resume650:not(.recommend370):is(.continue290,.buy290,.launches25)>div>button.ph-action:enabled:is(:hover,:focus-visible)>.ph-icon,
-.ph-home.ph-home .p11-feature button.ph-action:enabled:is(:hover,:focus-visible)>.ph-icon{
- color:inherit!important;opacity:1!important;border-radius:4px;
- background:color-mix(in srgb,currentColor 12%,var(--background-primary,#101010))!important;
- box-shadow:0 0 0 2px color-mix(in srgb,currentColor 12%,var(--background-primary,#101010)),0 0 0 3px color-mix(in srgb,currentColor 60%,transparent)!important
-}
-.ph-home.ph-home :is(.p11-feature,.resume650.continue290,.resume650.buy290:not(.recommend370),.resume650.launches25) button.ph-action:enabled:is(:hover,:focus-visible)>.ph-icon svg{
- color:inherit!important;filter:none!important;opacity:1!important
-}

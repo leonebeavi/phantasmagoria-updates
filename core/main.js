@@ -20165,7 +20165,6 @@ const info=row.createDiv({cls:'p11-info'}),m=focus.m,pr=progress(m);
   }
  },collectionMeta272,null,taste31))
  picker206.classList.add('ph-action','oracle121','oraclePicker206')
- picker206.classList.toggle('allMedia105',!chosen206.length)
  const ot=themeButton30(row,this.settings.oracleThemes30||[],ts=>{this.settings.oracleThemes30=ts;this.save();redraw()});ot.classList.add('oracle121','oracleTags311')
  quiet657(picker206,'Filtros do Oráculo · '+[label206,...bands582(this.settings.oracleBands582)].join(' · '))
  picker206.setAttribute('aria-haspopup','dialog')
@@ -31729,7 +31728,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.0.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.0.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

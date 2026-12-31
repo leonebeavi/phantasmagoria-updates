@@ -214,16 +214,19 @@ function selectionRows9819(sync,profile){
  const ids=new Set(rows.map(r=>r.id))
  return rows.concat(held.profiles[profile].filter(r=>!ids.has(r.id)).map(r=>({...r,[heldTag9819]:true})))
 }
+function boxCommerceMeta1025(b,g){
+ return {format:g?.m?.format||'Livro',asin:b.asin||'',isbn:b.isbn||'',shopLinks639:(b.links||[]).map(l=>l?.url).filter(Boolean)}
+}
 function curationContext900(core,scope,editions,now=Date.now(),view='Início',priceSettings=core.settings){
  const data=core.sync800?.curation900,enabled=curationMode900(core.settings)?curationProfiles900.filter(p=>p==='me'||scope.include):[]
  const at=curationTime900(data?.generatedAt),current=enabled.length>0&&now<at+curationDay935&&at<=now+300000
- const map=new Map()
+ const map=new Map(),boxMap=new Map()
  let rareExpiry936=Infinity
  const selection=Object.fromEntries(enabled.map(p=>[p,selectionRows9819(core.sync800,p)]))
  // Após o ciclo, percorrer o acervo apenas se ainda existir uma oferta no prazo.
  if(current||at<=now+300000&&enabled.some(p=>selection[p].some(r=>r.offers.some(o=>now<offerEnd935(r,o))))){
   const byOwner=Object.fromEntries(enabled.map(p=>[p,new Map(selection[p].map(r=>[r.id,r]))]))
-  const eligible=series915(scope,editions),rare=rarityContext904(core,scope,editions,now).map
+  const eligible=series915(scope,editions),rareCtx=rarityContext904(core,scope,editions,now),rare=rareCtx.map,boxRare=rareCtx.boxMap
   for(const x of editions){
    if(!x?.f||!x.m||x.m.type!=='work'||x.m.phExample161||!wish25(x.m)||x.m.owned)continue
    const p=scope.full.has(x.f.path)?'partner':'me'
@@ -238,14 +241,29 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início',pr
     }
    }
   }
+  for(const g of (scope.rows||[])){
+   if(!g?.f||g.m?.type!=='collection'||!g.m.purchaseBoxes102?.length)continue
+   const p=scope.full.has(g.f.path)?'partner':'me'
+   for(const b of g.m.purchaseBoxes102){
+    if(!b?.id||b.owned||b.wishlist===false)continue
+    const hit=byOwner[p]?.get(b.id),rare915=boxRare.has(b.id)
+    if(!hit)continue
+    const bm=boxCommerceMeta1025(b,g)
+    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,b.id,bm,now),now,bm,p,rare915,priceSettings)
+    if(offers.length){
+     boxMap.set(b.id,{...hit,offers,box:b,group:g,profile:p,view914:view,rare915})
+     if(rare915)rareExpiry936=Math.min(rareExpiry936,curationTime900(boxRare.get(b.id).checkedAt)+rarityTTL904)
+    }
+   }
+  }
  }
- const active=current||map.size>0
+ const active=current||map.size>0||boxMap.size>0
  const expires=active?Math.min(
   curationFresh900(core.sync800?.links917,now)?curationTime900(core.sync800.links917.generatedAt)+linksTTL950:Infinity,
   current?at+curationDay935:Infinity,rareExpiry936,
-  ...[...map.values()].flatMap(r=>r.offers.map(o=>offerEnd935(r,o)))
+  ...[...map.values(),...boxMap.values()].flatMap(r=>r.offers.map(o=>offerEnd935(r,o)))
  ):null
- return {active,map,expires,enabled}
+ return {active,map,boxMap,expires,enabled}
 }
 const raritySchema904='phantasmagoria/rarity/1',rarityTTL904=45*24*60*60*1000
 const rarityReasons904={outOfPrint:'Fora de Catálogo',limitedAvailability:'Disponibilidade Limitada',discontinued:'Descontinuada',limitedEdition:'Edição Limitada',importScarcity:'Importação Difícil'}
@@ -272,7 +290,7 @@ function validateRarity904(doc,now=Date.now()){
  return doc
 }
 function rarityContext904(core,scope,editions,now=Date.now()){
- const data=core.sync800?.rarity904,map=new Map()
+ const data=core.sync800?.rarity904,map=new Map(),boxMap=new Map()
  const profiles=curationProfiles900.filter(p=>p==='me'||scope.include)
  const byOwner=Object.fromEntries(profiles.map(p=>[p,new Map((data?.profiles?.[p]?.rows||[]).filter(r=>now<curationTime900(r.checkedAt)+rarityTTL904).map(r=>[r.id,r]))]))
  for(const x of editions){
@@ -280,7 +298,17 @@ function rarityContext904(core,scope,editions,now=Date.now()){
   const p=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,x.m,core.settings),hit=byOwner[p]?.get(id)
   if(hit)map.set(x.f.path,{...hit,x,profile:p})
  }
- return {map,expires:map.size?Math.min(...[...map.values()].map(r=>curationTime900(r.checkedAt)+rarityTTL904)):null}
+ for(const g of (scope.rows||[])){
+  if(!g?.f||g.m?.type!=='collection'||!g.m.purchaseBoxes102?.length)continue
+  const p=scope.full.has(g.f.path)?'partner':'me'
+  for(const b of g.m.purchaseBoxes102){
+   if(!b?.id||b.owned||b.wishlist===false)continue
+   const hit=byOwner[p]?.get(b.id)
+   if(hit)boxMap.set(b.id,{...hit,box:b,group:g,profile:p})
+  }
+ }
+ const all=[...map.values(),...boxMap.values()]
+ return {map,boxMap,expires:all.length?Math.min(...all.map(r=>curationTime900(r.checkedAt)+rarityTTL904)):null}
 }
 const curationFilterStates904=['off','curation','rarity','both']
 const curationFilterLabels904={off:'Sem Filtro Inteligente',curation:'Somente Curadoria',rarity:'Difíceis de Encontrar',both:'Curadoria ou Raridade'}
@@ -562,6 +590,27 @@ function regularPriceLine957(host,core,scope,x,detail=false){
  const text=curationPrice900(row.price)+' · '+name+(row.used?' · Usado':'')
  const tip='Verificado em '+new Date(row.at).toLocaleDateString('pt-BR')
  const line=host.createEl('small',{cls:detail?'regularPrice957 detail957':'regularPrice957',text})
+ line.setAttribute('data-theme-tip443',tip)
+ line.setAttribute('data-theme-tip-kind902','title')
+ quiet657(line,text+' · '+tip)
+}
+function boxObservation1025(core,scope,b,g){
+ const sync=core.sync800,index=sync?.observations957?.index
+ if(!index||!curationMode900(core.settings)||!b?.id||b.owned||b.wishlist===false)return null
+ const profile=scope.full.has(g.f.path)?'partner':'me',bm=boxCommerceMeta1025(b,g)
+ const links=()=>[...destinations917(core,profile,b.id,bm).values()].map(o=>o.url)
+ return observedPrice960(index,profile,b.id,bm,links)
+}
+function regularBoxPrice1025(core,scope,b,g){
+ const row=boxObservation1025(core,scope,b,g)
+ return row?.available?row:null
+}
+function regularBoxPriceLine1025(host,row){
+ if(!row)return
+ const store=store915(row.url),name=store==='amazon.com.br'?'Amazon':storeNames917[store]
+ const text=curationPrice900(row.price)+(name?' · '+name:'')+(row.used?' · Usado':'')
+ const tip='Verificado em '+new Date(row.at).toLocaleDateString('pt-BR')
+ const line=host.createEl('small',{cls:'regularPrice957',text})
  line.setAttribute('data-theme-tip443',tip)
  line.setAttribute('data-theme-tip-kind902','title')
  quiet657(line,text+' · '+tip)

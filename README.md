@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.4** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.5** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -34,7 +34,7 @@ Na ficha da coleção, use **Box** para acessar as lojas, marcar a aquisição o
 
 O Sync mantém os endereços individuais em `works.meta.shopLinks639`. Os títulos e as preferências opcionais ficam em `linkLabels102`. Em `collections.meta`, a presença de `purchaseBoxes102` com ao menos um item ativa os boxes. Cada item contém `id`, `title`, `isbn`, `members` (IDs das obras, lista vazia acompanha a coleção inteira), `links` (url, title, preferred) e `price` opcional em centavos de real. `boxMode102` aceita `auto`, `box` ou `single`. Cada box tem `owned` e `wishlist` próprios do perfil da coleção. A ausência desses campos nos dados antigos preserva a Wishlist implícita. O campo opcional `asin` é independente de `isbn`. O editor lê o ASIN da URL da Amazon BR e tenta resolver links curtos ao editar. Sem resposta, use o endereço completo ou o ASIN manual. As capas em `boxCovers102` ficam no vault local. Mantenha os dispositivos na versão 10.2.1 ou posterior antes de sincronizar os novos campos.
 
-Preços de box são manuais. O coletor continua independente. Uma integração futura deve associar ofertas, disponibilidade e raridade ao ID do box e ao perfil, sem reutilizar identificadores dos volumes. Para testar a interface, rode `node tools/testar-102-boxes.cjs`.
+Na versão **10.2.5**, os boxes passaram a ser produtos comerciais independentes no motor de Curadoria e Raridade, com monitoramento automático de preços, histórico próprio, verificação de links, classificação de raridade, inteligência econômica frente aos volumes individuais e consumo direto no Início e em Recomendado. O preço manual cadastrado no box é preservado como referência alternativa quando não há preço automático verificado. Para testar a integração comercial, rode `node tools/testar-1025-boxes-curadoria.cjs`; para a interface, rode `node tools/testar-102-boxes.cjs`.
 
 ## Comprar · 10.1.3
 

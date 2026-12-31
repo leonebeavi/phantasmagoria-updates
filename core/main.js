@@ -10707,7 +10707,25 @@ function boxEditor102(core,m,members,title,done){
  d.open()
 }
 
-function boxes102(core,groups,works,scope){
+function boxPartialAdvantage1025(core,scope,b,g,missing,commerce){
+ if(!commerce||!missing.length)return false
+ const boxOffer=commerce.cur?.boxMap?.get(b.id)?.offers?.[0]
+ const boxObs=boxOffer?null:regularBoxPrice1025(core,scope,b,g)
+ const boxPrice=boxOffer?.price??boxObs?.price??null
+ if(!Number.isSafeInteger(boxPrice)||boxPrice<=0)return false
+ let sum=0,allPriced=true,hasScarcity=false
+ for(const x of missing){
+  if(commerce.rare?.map?.has(x.f.path)){hasScarcity=true;continue}
+  const offer=commerce.cur?.map?.get(x.f.path)?.offers?.[0]
+  if(offer&&Number.isSafeInteger(offer.price)){sum+=offer.price;continue}
+  const obs=workObservation960(core,scope,x)
+  if(obs?.available===false){hasScarcity=true;continue}
+  if(obs?.available&&Number.isSafeInteger(obs.price)&&!obs.used){sum+=obs.price;continue}
+  allPriced=false
+ }
+ return (allPriced&&boxPrice<sum)||hasScarcity
+}
+function boxes102(core,groups,works,scope,commerce=null){
  const byPath=new Map()
  for(const g of groups){
   if(!g.m.purchaseBoxes102?.length)continue
@@ -10718,7 +10736,8 @@ function boxes102(core,groups,works,scope){
    const missing=rows.filter(x=>!x.m.owned)
    const complete=!b.members.length||rows.length===b.members.length
    const mode=g.m.boxMode102||'auto'
-   const priority=boxState1021(b)==='wish'&&complete&&missing.length>0&&(mode==='box'||mode==='auto'&&missing.length===rows.length)
+   const partialOk=mode==='auto'&&missing.length<rows.length&&boxPartialAdvantage1025(core,scope,b,g,missing,commerce)
+   const priority=boxState1021(b)==='wish'&&complete&&missing.length>0&&(mode==='box'||mode==='auto'&&(missing.length===rows.length||partialOk))
    const box={...b,rows,missing,priority,mode,group:g,art:g.m.boxCovers102?.[b.id]||g.m.cover}
    for(const x of rows){
     if(!byPath.has(x.f.path))byPath.set(x.f.path,[])
@@ -10728,10 +10747,11 @@ function boxes102(core,groups,works,scope){
  }
  return byPath
 }
-function priorityBoxes102(core,groups,works,scope,taste){
+function priorityBoxes102(core,groups,works,scope,taste,commerce=null){
  const selected=new Map()
- const boxes=[...new Set([...boxes102(core,groups,works,scope).values()].flat())].filter(b=>b.priority)
- boxes.sort((a,b)=>Number(b.mode==='box')-Number(a.mode==='box')||b.missing.length-a.missing.length||(a.price??Infinity)-(b.price??Infinity))
+ const boxes=[...new Set([...boxes102(core,groups,works,scope,commerce).values()].flat())].filter(b=>b.priority)
+ const boxCost=b=>commerce?.cur?.boxMap?.get(b.id)?.offers?.[0]?.price??regularBoxPrice1025(core,scope,b,b.group)?.price??b.price??Infinity
+ boxes.sort((a,b)=>Number(b.mode==='box')-Number(a.mode==='box')||b.missing.length-a.missing.length||boxCost(a)-boxCost(b))
  for(const b of boxes){
   if(b.missing.some(x=>selected.has(x.f.path)))continue
   const scores=b.missing.map(x=>taste.evaluate(x)?.score).filter(Number.isFinite)
@@ -10751,7 +10771,7 @@ function boxWishes1021(packages,rows,today){
  }
  return added
 }
-function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason){
+function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason,boxFlag=null,boxPriceObs=null){
  const valid=v=>!!coverFile281(core.app,v)
  const custom=b.art&&{...b.group,m:{...b.group.m,cover:b.art}}
  const front=custom&&valid(custom)?custom:collectionArt1715(b.group,b.rows,x,valid)
@@ -10771,7 +10791,11 @@ function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason){
  const creator=b.group.m.creator||x.m.creator||b.rows.find(v=>v.m.creator)?.m.creator
  const author=displayAuthor(authorsOf(creator)[0])
  if(author)copy.createEl('small',{cls:'homeAuthor291',text:author})
- if(b.price){
+ if(boxFlag){
+  curationPriceLine900(copy,boxFlag)
+ }else if(boxPriceObs){
+  regularBoxPriceLine1025(copy,boxPriceObs)
+ }else if(b.price){
   const line=copy.createEl('small',{cls:'regularPrice957 manualPrice968 ph-boxPrice102',text:curationPrice900(b.price)})
   quiet657(line,'Preço do box')
  }else if(reason&&!/^(?:box\b|wishlist$|curadoria$|difícil de encontrar$)/i.test(reason)){
@@ -10836,14 +10860,35 @@ function collectionMenu1021(core,g,anchor,focus=null){
    }catch(e){new Notice(e.message)}
   }
   const state=boxState1021(b),links=boxLinks1021(b).slice().sort((a,b)=>Number(b.preferred)-Number(a.preferred))
-  const product={title:/\bbox\b/i.test(b.title)?b.title:'Box '+b.title,format:'Livro',isbn:b.isbn}
-  const items=links.map(l=>[linkTitle1021(l),'shopping-bag',()=>{
-   try{openShop919(core,g.f,product,list571([l.url])[0],null,true)}catch{new Notice('Confira o link do box.')}
-  }])
+  const product={title:/\bbox\b/i.test(b.title)?b.title:'Box '+b.title,format:g.m.format||'Livro',isbn:b.isbn,asin:b.asin}
+  const profile=scope.full.has(g.f.path)?'partner':'me',bm=boxCommerceMeta1025(b,g)
+  const verifiedDests=destinations917(core,profile,b.id,bm)
+  const boxCuration=curationMode900(core.settings)?curationContext900(core,scope,[],Date.now(),'Recomendado').boxMap?.get(b.id):null
+  const seenKeys=new Set(),items=[]
+  for(const o of boxCuration?.offers||[]){
+   const k=curationShopKey903(o.url)
+   if(seenKeys.has(k))continue
+   seenKeys.add(k)
+   const name=[shopStore102(o.url)||o.store,'Curadoria',curationPrice900(o.price),o.condition==='used'?'Usado':null,o.shipping!==undefined?'Frete '+curationPrice900(o.shipping):null].filter(Boolean).join(' · ')
+   items.push([name,'sparkles',()=>openShop919(core,g.f,product,o.url,null,true)])
+  }
+  for(const l of links){
+   const k=curationShopKey903(l.url)
+   if(seenKeys.has(k))continue
+   seenKeys.add(k)
+   items.push([linkTitle1021(l),'shopping-bag',()=>{
+    try{openShop919(core,g.f,product,list571([l.url])[0],null,true)}catch{new Notice('Confira o link do box.')}
+   }])
+  }
+  for(const [k,d] of verifiedDests){
+   if(seenKeys.has(k))continue
+   seenKeys.add(k)
+   items.push([d.name,'shopping-bag',()=>openShop919(core,g.f,product,d.url,null,true)])
+  }
   if(state!=='owned')items.push(['Marcar como Tenho','bookmark-check',()=>b.missing.length?acquireBox102(core,b):change('owned')])
   if(state!=='wish')items.push(['Adicionar à Wishlist','shopping-bag',()=>change('wish')])
   if(state==='owned')items.push(['Desmarcar Tenho','bookmark-minus',()=>change('none')])
-  shopPopup1021(pos,items,searches102(product,links))
+  shopPopup1021(pos,items,searches102(product,[...links,...[...verifiedDests.values()].map(d=>({url:d.url}))]))
  }
  if(focus||choices.length===1)return show(focus||choices[0])
  shopPopup1021(pos,choices.map(b=>[b.title+' · '+({owned:'Tenho',wish:'Wishlist',none:'Definir'})[boxState1021(b)],'package',()=>show(b)]))
@@ -12636,16 +12681,19 @@ function selectionRows9819(sync,profile){
  const ids=new Set(rows.map(r=>r.id))
  return rows.concat(held.profiles[profile].filter(r=>!ids.has(r.id)).map(r=>({...r,[heldTag9819]:true})))
 }
+function boxCommerceMeta1025(b,g){
+ return {format:g?.m?.format||'Livro',asin:b.asin||'',isbn:b.isbn||'',shopLinks639:(b.links||[]).map(l=>l?.url).filter(Boolean)}
+}
 function curationContext900(core,scope,editions,now=Date.now(),view='Início',priceSettings=core.settings){
  const data=core.sync800?.curation900,enabled=curationMode900(core.settings)?curationProfiles900.filter(p=>p==='me'||scope.include):[]
  const at=curationTime900(data?.generatedAt),current=enabled.length>0&&now<at+curationDay935&&at<=now+300000
- const map=new Map()
+ const map=new Map(),boxMap=new Map()
  let rareExpiry936=Infinity
  const selection=Object.fromEntries(enabled.map(p=>[p,selectionRows9819(core.sync800,p)]))
  // Após o ciclo, percorrer o acervo apenas se ainda existir uma oferta no prazo.
  if(current||at<=now+300000&&enabled.some(p=>selection[p].some(r=>r.offers.some(o=>now<offerEnd935(r,o))))){
   const byOwner=Object.fromEntries(enabled.map(p=>[p,new Map(selection[p].map(r=>[r.id,r]))]))
-  const eligible=series915(scope,editions),rare=rarityContext904(core,scope,editions,now).map
+  const eligible=series915(scope,editions),rareCtx=rarityContext904(core,scope,editions,now),rare=rareCtx.map,boxRare=rareCtx.boxMap
   for(const x of editions){
    if(!x?.f||!x.m||x.m.type!=='work'||x.m.phExample161||!wish25(x.m)||x.m.owned)continue
    const p=scope.full.has(x.f.path)?'partner':'me'
@@ -12660,14 +12708,29 @@ function curationContext900(core,scope,editions,now=Date.now(),view='Início',pr
     }
    }
   }
+  for(const g of (scope.rows||[])){
+   if(!g?.f||g.m?.type!=='collection'||!g.m.purchaseBoxes102?.length)continue
+   const p=scope.full.has(g.f.path)?'partner':'me'
+   for(const b of g.m.purchaseBoxes102){
+    if(!b?.id||b.owned||b.wishlist===false)continue
+    const hit=byOwner[p]?.get(b.id),rare915=boxRare.has(b.id)
+    if(!hit)continue
+    const bm=boxCommerceMeta1025(b,g)
+    const offers=verifiedOffers917(hit,core,view,destinations917(core,p,b.id,bm,now),now,bm,p,rare915,priceSettings)
+    if(offers.length){
+     boxMap.set(b.id,{...hit,offers,box:b,group:g,profile:p,view914:view,rare915})
+     if(rare915)rareExpiry936=Math.min(rareExpiry936,curationTime900(boxRare.get(b.id).checkedAt)+rarityTTL904)
+    }
+   }
+  }
  }
- const active=current||map.size>0
+ const active=current||map.size>0||boxMap.size>0
  const expires=active?Math.min(
   curationFresh900(core.sync800?.links917,now)?curationTime900(core.sync800.links917.generatedAt)+linksTTL950:Infinity,
   current?at+curationDay935:Infinity,rareExpiry936,
-  ...[...map.values()].flatMap(r=>r.offers.map(o=>offerEnd935(r,o)))
+  ...[...map.values(),...boxMap.values()].flatMap(r=>r.offers.map(o=>offerEnd935(r,o)))
  ):null
- return {active,map,expires,enabled}
+ return {active,map,boxMap,expires,enabled}
 }
 const raritySchema904='phantasmagoria/rarity/1',rarityTTL904=45*24*60*60*1000
 const rarityReasons904={outOfPrint:'Fora de Catálogo',limitedAvailability:'Disponibilidade Limitada',discontinued:'Descontinuada',limitedEdition:'Edição Limitada',importScarcity:'Importação Difícil'}
@@ -12694,7 +12757,7 @@ function validateRarity904(doc,now=Date.now()){
  return doc
 }
 function rarityContext904(core,scope,editions,now=Date.now()){
- const data=core.sync800?.rarity904,map=new Map()
+ const data=core.sync800?.rarity904,map=new Map(),boxMap=new Map()
  const profiles=curationProfiles900.filter(p=>p==='me'||scope.include)
  const byOwner=Object.fromEntries(profiles.map(p=>[p,new Map((data?.profiles?.[p]?.rows||[]).filter(r=>now<curationTime900(r.checkedAt)+rarityTTL904).map(r=>[r.id,r]))]))
  for(const x of editions){
@@ -12702,7 +12765,17 @@ function rarityContext904(core,scope,editions,now=Date.now()){
   const p=scope.full.has(x.f.path)?'partner':'me',id=assetId820(x.f,x.m,core.settings),hit=byOwner[p]?.get(id)
   if(hit)map.set(x.f.path,{...hit,x,profile:p})
  }
- return {map,expires:map.size?Math.min(...[...map.values()].map(r=>curationTime900(r.checkedAt)+rarityTTL904)):null}
+ for(const g of (scope.rows||[])){
+  if(!g?.f||g.m?.type!=='collection'||!g.m.purchaseBoxes102?.length)continue
+  const p=scope.full.has(g.f.path)?'partner':'me'
+  for(const b of g.m.purchaseBoxes102){
+   if(!b?.id||b.owned||b.wishlist===false)continue
+   const hit=byOwner[p]?.get(b.id)
+   if(hit)boxMap.set(b.id,{...hit,box:b,group:g,profile:p})
+  }
+ }
+ const all=[...map.values(),...boxMap.values()]
+ return {map,boxMap,expires:all.length?Math.min(...all.map(r=>curationTime900(r.checkedAt)+rarityTTL904)):null}
 }
 const curationFilterStates904=['off','curation','rarity','both']
 const curationFilterLabels904={off:'Sem Filtro Inteligente',curation:'Somente Curadoria',rarity:'Difíceis de Encontrar',both:'Curadoria ou Raridade'}
@@ -12984,6 +13057,27 @@ function regularPriceLine957(host,core,scope,x,detail=false){
  const text=curationPrice900(row.price)+' · '+name+(row.used?' · Usado':'')
  const tip='Verificado em '+new Date(row.at).toLocaleDateString('pt-BR')
  const line=host.createEl('small',{cls:detail?'regularPrice957 detail957':'regularPrice957',text})
+ line.setAttribute('data-theme-tip443',tip)
+ line.setAttribute('data-theme-tip-kind902','title')
+ quiet657(line,text+' · '+tip)
+}
+function boxObservation1025(core,scope,b,g){
+ const sync=core.sync800,index=sync?.observations957?.index
+ if(!index||!curationMode900(core.settings)||!b?.id||b.owned||b.wishlist===false)return null
+ const profile=scope.full.has(g.f.path)?'partner':'me',bm=boxCommerceMeta1025(b,g)
+ const links=()=>[...destinations917(core,profile,b.id,bm).values()].map(o=>o.url)
+ return observedPrice960(index,profile,b.id,bm,links)
+}
+function regularBoxPrice1025(core,scope,b,g){
+ const row=boxObservation1025(core,scope,b,g)
+ return row?.available?row:null
+}
+function regularBoxPriceLine1025(host,row){
+ if(!row)return
+ const store=store915(row.url),name=store==='amazon.com.br'?'Amazon':storeNames917[store]
+ const text=curationPrice900(row.price)+(name?' · '+name:'')+(row.used?' · Usado':'')
+ const tip='Verificado em '+new Date(row.at).toLocaleDateString('pt-BR')
+ const line=host.createEl('small',{cls:'regularPrice957',text})
  line.setAttribute('data-theme-tip443',tip)
  line.setAttribute('data-theme-tip-kind902','title')
  quiet657(line,text+' · '+tip)
@@ -20675,12 +20769,20 @@ if(tab==='Estatísticas'){
  const buyTaste1001=purchaseTaste1001(taste)
  const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370,buyTaste1001)
  const cur900=curationContext900(this,scope240,editions700,Date.now(),'Recomendado'),rare904=rarityContext904(this,scope240,editions700)
- const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001):new Map()
+ const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001,{cur:cur900,rare:rare904}):new Map()
  if(packages102.size)for(const {x,b} of boxWishes1021(packages102,allRows,today370)){
   allRows.push({x,mode:'Comprar',reason:'Box na Wishlist',score:b.score,rankScore:b.score})
  }
- const visibleOffers102=packages102.size?{...cur900,map:new Map([...cur900.map].filter(([path])=>!packages102.has(path)))}:cur900
- const price102=r=>r.box102?r.box102:regularWorkPrice9510(this,scope240,r.x)
+ const visibleOffers102=(()=>{
+  if(!packages102.size)return cur900
+  const map=new Map([...cur900.map].filter(([path])=>!packages102.has(path)))
+  for(const [path,b] of packages102){
+   const hit=cur900.boxMap?.get(b.id)
+   if(hit&&!map.has(path))map.set(path,{...hit,x:b.missing.find(v=>v.f.path===path)||b.missing[0]})
+  }
+  return {...cur900,map}
+ })()
+ const price102=r=>r.box102?(cur900.boxMap?.get(r.box102.id)?.offers?.[0]||regularBoxPrice1025(this,scope240,r.box102,r.box102.group)||(r.box102.price?{price:r.box102.price}:null)):regularWorkPrice9510(this,scope240,r.x)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!allRows.some(r=>r.x.f.path===x.f.path)){
   const a=cultural570(x)?buyTaste1001.evaluate(x):null
   allRows.push({x,mode:'Comprar',reason:'Edição desejada',score:a?.score??null,rankScore:a?.rankScore??a?.score??-1})
@@ -20719,7 +20821,10 @@ if(tab==='Estatísticas'){
   const row=scrollKey24(host.createDiv(),'recommend',x.f.path)
   row.style.setProperty('--ink650',c)
   const go=row.createEl('button',{cls:'open650'});go.onclick=()=>open(r.box102?.group||x)
- if(r.box102)drawBox102(this,go,r.box102,x,cover,filterAbort313.signal,markedTitle240,display674,r.reason)
+  const flag900=r.box102?cur900.boxMap?.get(r.box102.id):cur900.map.get(x.f.path)
+  const rare=r.box102?rare904.boxMap?.get(r.box102.id):rare904.map.get(x.f.path)
+  const boxObs=r.box102&&!flag900?regularBoxPrice1025(this,scope240,r.box102,r.box102.group):null
+ if(r.box102)drawBox102(this,go,r.box102,x,cover,filterAbort313.signal,markedTitle240,display674,r.reason,flag900,boxObs)
  else{
   cover(go.createDiv(),x)
   const copy=go.createDiv({cls:'copy650'})
@@ -20731,8 +20836,6 @@ if(tab==='Estatísticas'){
   if(!flagged900)regularPriceLine957(copy,this,scope240,x)
  }
   if(Number.isFinite(r.score))affinitySeal963(row,this,x,(r.mode==='Comprar'?buyTaste1001:taste).evaluate(x),'',r.score)
-  const flag900=!r.box102&&cur900.map.get(x.f.path)
-  const rare=!r.box102&&rare904.map.get(x.f.path)
   curationCardMark959(row,flag900,rare)
   if(r.mode==='Comprar'){
    if(!Number.isFinite(r.score)){
@@ -20750,7 +20853,7 @@ if(tab==='Estatísticas'){
   const rows=allRows.flatMap(r=>{
    const b=r.mode==='Comprar'&&packages102.get(r.x.f.path)
    return b?[{...r,box102:b,score:b.score,rankScore:b.score}]:[r]
-  }).filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,!r.box102&&cur900.map.has(r.x.f.path),!r.box102&&rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&(fits(r.x,p.recommendQ370,true)||r.box102&&fits({...r.x,m:{...r.x.m,title:r.box102.title}},p.recommendQ370,true))).filter(r=>{
+  }).filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,r.box102?cur900.boxMap?.has(r.box102.id):cur900.map.has(r.x.f.path),r.box102?rare904.boxMap?.has(r.box102.id):rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&(fits(r.x,p.recommendQ370,true)||r.box102&&fits({...r.x,m:{...r.x.m,title:r.box102.title}},p.recommendQ370,true))).filter(r=>{
    if(!r.box102)return true
    if(shownBoxes102.has(r.box102))return false
    shownBoxes102.add(r.box102);return true
@@ -20875,12 +20978,21 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  const suggested290=new Map(home290.resume.map(r=>[r.x.f.path,r.reason]))
  const resumeRows291=[...new Map([...active,...home290.resume.map(r=>r.x)].map(x=>[x.f.path,x])).values()].filter(w=>w.f.path!==focus?.f.path)
  const now979=Date.now(),base979=curationContext900(this,scope240,editions700,now979,'Início',{}),rare959=rarityContext904(this,scope240,editions700,now979)
- const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001):new Map()
+ const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001,{cur:base979,rare:rare959}):new Map()
  if(packages102.size)for(const {x,b} of boxWishes1021(packages102,home290.buy,today325)){
   home290.buy.push({x,rank:4,reason:'Box na Wishlist',when:'',fav:!!favorite(x),affinity:b.score})
   home290.hasWishlist=true
  }
- const current102=packages102.size?{...base979,map:new Map([...base979.map].filter(([path])=>!packages102.has(path)))}:base979
+ const boxRep1025=b=>b.missing.find(v=>!v.m.phExample161&&!future261(b.group.m,v.m,today325))||b.missing[0]
+ const current102=(()=>{
+  if(!packages102.size)return base979
+  const map=new Map([...base979.map].filter(([path])=>!packages102.has(path)))
+  for(const b of new Set(packages102.values())){
+   const hit=base979.boxMap?.get(b.id),rep=hit&&boxRep1025(b)
+   if(hit&&rep)map.set(rep.f.path,{...hit,x:rep})
+  }
+  return {...base979,map}
+ })()
  const purchaseTaste102=packages102.size?{...buyTaste1001,evaluate:x=>{
   const b=packages102.get(x.f.path),a=buyTaste1001.evaluate(x)
   return b?{...a,score:b.score,rankPriority:b.score,priorityScore:b.score}:a
@@ -20892,7 +21004,10 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  const rotation325=buyRotation325(this.settings,today325),next=queueVisible291(resumeRows291,prefs291.resume,taste31)
  const prices979=new Map()
  const priceOf979=x=>{
-   if(packages102.has(x.f.path))return packages102.get(x.f.path).price
+   if(packages102.has(x.f.path)){
+    const b=packages102.get(x.f.path)
+    return base979.boxMap?.get(b.id)?.offers?.[0]?.price??regularBoxPrice1025(this,scope240,b,b.group)?.price??b.price
+   }
    if(!prices979.has(x.f.path))prices979.set(x.f.path,regularWorkPrice9510(this,scope240,x)?.price)
    return prices979.get(x.f.path)
  }
@@ -20905,6 +21020,10 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
    seen.add(b);return true
   })
   const rarity=new Map([...rare959.map].filter(([path])=>!packages102.has(path)))
+  for(const b of new Set(packages102.values())){
+   const hit=rare959.boxMap?.get(b.id),rep=hit&&boxRep1025(b)
+   if(hit&&rep)rarity.set(rep.f.path,{...hit,x:rep})
+  }
   const selection=buySelection979(current102,rarity,prefs,settings,plan,purchaseTaste102,rotation325,priceOf979)
   const last=selection.recommended.at(-1)
   if(last&&selection.paired.length<selection.recommended.length&&packages102.has(last.x.f.path)){
@@ -20984,13 +21103,15 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const m=x.m,c=cardColor911(m)
    const row=scrollKey24(buy.createDiv(),'buy',x.f.path);hoverThemes30(row,x)
    const box102=packages102.get(x.f.path)
-   if(!box102)homeRarity959(row,x)
+   if(box102)curationCardMark959(row,null,rare959.boxMap?.get(box102.id))
+   else homeRarity959(row,x)
    row.style.setProperty('--ink650',c)
    if(cultural570(x))affinitySeal963(row,this,x,purchaseTaste102.evaluate(x),'affinityBuy963')
    const go=row.createEl('button',{cls:'open650'})
    go.onclick=()=>open(box102?.group||x)
-   const flag900=!box102&&cur900.map.get(x.f.path)
-   if(box102)drawBox102(this,go,box102,x,cover,filterAbort313.signal,markedTitle240,display674,reason)
+   const flag900=cur900.map.get(x.f.path)
+   const boxObs=box102&&!flag900?regularBoxPrice1025(this,scope240,box102,box102.group):null
+   if(box102)drawBox102(this,go,box102,x,cover,filterAbort313.signal,markedTitle240,display674,reason,flag900,boxObs)
    else{
    cover(go.createDiv(),x)
    const copy=go.createDiv({cls:'copy650'})
@@ -32409,7 +32530,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

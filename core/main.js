@@ -20169,7 +20169,7 @@ const activityStyle252=()=>!hasPanelStyle1030(root.ownerDocument,'activity252')&
  /* Baralho de eventos: a frente conserva toda a geometria da linha normal.
     As cartas traseiras começam recuadas e usam a mesma largura e altura. */
  .ph-home .updates650{isolation:isolate;overflow:visible}
- .ph-home.ph-home .updates650>button.activityDeck1032{position:relative;overflow:visible!important;--deckShift1032:12px;--deckAngle1032:.28deg}
+ .ph-home.ph-home .updates650>button.activityDeck1032{position:relative;overflow:visible!important;isolation:isolate;transform:none!important;filter:none!important;--deckShift1032:12px;--deckAngle1032:.28deg}
  /* Fundo opaco também no hover/foco/pressão: as cartas de trás não podem
     atravessar a face frontal quando a regra global colore botões com transparência. */
  .ph-home.ph-home .updates650>button.activityDeck1032:is(:hover,:focus-visible,:active){
@@ -20179,16 +20179,24 @@ const activityStyle252=()=>!hasPanelStyle1030(root.ownerDocument,'activity252')&
   background-image:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,var(--deckHoverBase1039)),var(--deckHoverBase1039) 80%)!important;
   border-color:color-mix(in srgb,var(--ink650) 84%,transparent)!important
  }
- .ph-home .activityDeck1032>.eventDeckBack1032,.ph-home .eventDeckBack1032::before,.ph-home .eventDeckBack1032::after{position:absolute;inset:-1px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink650) 37%,#19171b);border-radius:inherit;background:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,transparent),transparent 80%),#161417;pointer-events:none;transform-origin:left center;transition:transform .18s ease,opacity .18s ease;z-index:-1}
- .ph-home .activityDeck1032>.eventDeckBack1032{transform:translateX(calc(var(--deckShift1032) * .42)) rotate(.07deg)}
+ .ph-home .activityDeck1032>.eventDeckBack1032,.ph-home .eventDeckBack1032::before,.ph-home .eventDeckBack1032::after{position:absolute;inset:-1px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink650) 37%,#19171b);border-radius:inherit;background:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,transparent),transparent 80%),#161417;pointer-events:none;transform-origin:left center;transition:opacity .18s ease;z-index:-1}
+ /* Camadas explícitas: o corpo original do botão pode se tornar um contexto
+    de empilhamento no hover. A face opaca acima das cartas garante a mesma
+    aresta frontal de 1px, independentemente desse contexto ou do tema. */
+ .ph-home .activityDeck1032>.eventDeckBack1032{z-index:0;transform:translateX(calc(var(--deckShift1032) * .42)) rotate(.07deg)}
+ .ph-home.ph-home .updates650>button.activityDeck1032>.eventDeckFace1040{
+  position:absolute;inset:-1px;box-sizing:border-box;z-index:1;pointer-events:none;
+  border:inherit!important;border-radius:inherit!important;
+  background-image:inherit!important;background-color:#111012!important;
+  background-position:inherit;background-size:inherit;background-repeat:inherit;
+  background-origin:border-box;background-clip:border-box;box-shadow:none!important
+ }
+ .ph-home.ph-home .updates650>button.activityDeck1032>:is(.ph-icon,.copy650){position:relative;z-index:2}
  .ph-home .eventDeckBack1032::before,.ph-home .eventDeckBack1032::after{content:""}
  .ph-home .eventDeckBack1032::before{transform:translateX(calc(var(--deckShift1032) * .58)) rotate(calc(var(--deckAngle1032) * -1))}
  .ph-home .eventDeckBack1032::after{transform:translateX(calc(var(--deckShift1032) * .28)) rotate(var(--deckAngle1032))}
- @media(hover:hover){.ph-home.ph-home .updates650>button.activityDeck1032:not(.eventDeckOpen1032):hover{--deckShift1032:15px;--deckAngle1032:.36deg}}
- @container(max-width:510px){
-  .ph-home.ph-home .updates650>button.activityDeck1032{--deckShift1032:6px;--deckAngle1032:.2deg}
-  @media(hover:hover){.ph-home.ph-home .updates650>button.activityDeck1032:not(.eventDeckOpen1032):hover{--deckShift1032:8px;--deckAngle1032:.24deg}}
- }
+
+ @container(max-width:510px){.ph-home.ph-home .updates650>button.activityDeck1032{--deckShift1032:6px;--deckAngle1032:.2deg}}
  .ph-home .activityDeck1032.eventDeckOpen1032>.eventDeckBack1032{opacity:0;transform:none}
  .ph-home.ph-home .updates650>button.activityDeck1032>.copy650.timelineCopy451>.timelineLine451{flex-wrap:nowrap!important;overflow:hidden;white-space:nowrap}
  .ph-home.ph-home .updates650>button.activityDeck1032>.copy650.timelineCopy451>.timelineLine451>:is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
@@ -20359,6 +20367,7 @@ const activityDeckCard1032=(out,item,owner,timeline=false)=>{
  if(timeline)row.addClass('p9-event')
  row.style.setProperty('--ink650',c)
  const back=row.createEl('span',{cls:'eventDeckBack1032'});back.setAttribute('aria-hidden','true')
+ const face=row.createEl('span',{cls:'eventDeckFace1040'});face.setAttribute('aria-hidden','true')
  icon(row,ic,c)
  const info=row.createDiv({cls:'copy650 timelineCopy451'}),flow=info.createDiv({cls:'timelineLine451'})
  const name=title(ref)
@@ -33275,7 +33284,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.3.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.3.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

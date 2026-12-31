@@ -36,7 +36,13 @@ for(const [kind,label,expected] of [
   assert.equal(home[0].reasonText,expected)
   for(const model of [taste,{evaluate:taste.evaluate}]){
    const start=recommendRows370(series,[group],model,()=>false,day)
-   assert.deepEqual(start.map(r=>[r.x.f.path,r.mode,r.reason,r.priority,r.rankScore]),[['Vol1.md','Comprar','Iniciar Coleção',false,4.2]])
+   // A wishlist define a elegibilidade. A interface aplica o filtro de sequência depois.
+   const byVolume=start.slice().sort((a,b)=>a.x.m.volume-b.x.m.volume)
+   assert.deepEqual(byVolume.map(r=>[r.x.f.path,r.mode,r.reason,r.priority,r.rankScore]),[
+    ['Vol1.md','Comprar','Iniciar Coleção',false,4.2],
+    ['Vol2.md','Comprar',expected,false,4.2],
+    ['Vol3.md','Comprar',expected,false,4.2]
+   ])
    const first={x:series[0],rank:4,reason:'Primeiro volume da coleção'}
    const buy=curatedBuys31([first],queuePrefs291({},'buy'),model,18,buyRotation325({},day))
    assert.equal(buy[0].reasonText,'Iniciar Coleção')

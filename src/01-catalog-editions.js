@@ -6281,8 +6281,52 @@ function episodeTimeline451(rec){
  const duplicate=match[1]==='Assistido'&&Number(match[2])===Number(rec.data.season)&&Number(match[3])===Number(rec.data.n)
  return {inline:duplicate?'':heading,preview:''}
 }
-function timelinePreview451(host,text){
- if(text?.trim())host.createEl('span',{cls:'timelineComment451',text:' · '+text.trim()})
+// Uma entrada na Cronologia é uma prévia, não uma segunda página de leitura.
+function timelineExcerpt451(source){
+ const lines=String(source??'').trim().split(/\r?\n/),prose=[]
+ let tables=0,code=0,attachments=0,fence='',omitted=false
+ const divider=line=>line.includes('|')&&line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').every(cell=>/^\s*:?-{3,}:?\s*$/.test(cell))
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],marker=line.match(/^\s*(`{3,}|~{3,})/)
+  if(fence){if(marker&&marker[1][0]===fence[0]&&marker[1].length>=fence.length)fence='';continue}
+  if(marker){fence=marker[1];code++;continue}
+  if(line.includes('|')&&divider(lines[i+1]||'')){
+   tables++;i++
+   while(lines[i+1]?.trim()&&lines[i+1].includes('|')&&!divider(lines[i+2]||''))i++
+   continue
+  }
+  if(!line.trim()||/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line))continue
+  const clean=line.replace(/!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)/g,()=>{attachments++;return ''}).trim()
+  if(clean){
+   if(prose.length<2&&prose.join('\n').length+clean.length<=1600)prose.push(clean)
+   else omitted=true
+  }
+ }
+ const text=prose.join('\n'),labels=[tables?tables+' '+(tables===1?'tabela':'tabelas'):'',code?code+' '+(code===1?'bloco de código':'blocos de código'):'',attachments?attachments+' '+(attachments===1?'anexo':'anexos'):''].filter(Boolean)
+ const formatted=/[\r\n*_~`\[\]<>\\|$]|^(?:#{1,6}\s|[-+]\s|\d+[.)]\s)/.test(text)
+ return {text,labels,omitted,formatted}
+}
+function timelinePreview451(host,source,render){
+ const {text,labels,omitted,formatted}=timelineExcerpt451(source)
+ if(!text&&!labels.length&&!omitted)return
+ const summary=labels.join(' · ')
+ if(!formatted||!render){
+  const brief=[summary,text||(!summary&&omitted?'Entrada longa':'')].filter(Boolean).join(' · ')
+  host.createEl('span',{cls:'timelineComment451 timelineCompact1036',text:' · '+brief+(omitted&&text?'…':'')})
+  return
+ }
+ const block=host.createDiv({cls:'timelineComment451 timelineCompact1036 timelineFormatted1036'})
+ if(summary)block.createEl('span',{cls:'timelineSummary1036',text:summary+' · '})
+ const target=block.createDiv({cls:'timelineMarkdown1036'})
+ return Promise.resolve().then(()=>render(target,text)).then(()=>{
+  // A entrada inteira continua sendo o único alvo interativo da linha.
+  for(const node of target.querySelectorAll('a,button,input,select,textarea,img,iframe,video,audio')){
+   const label=node.textContent||node.getAttribute('alt')||node.getAttribute('aria-label')||'Anexo'
+   node.replaceWith(target.ownerDocument.createTextNode(label))
+  }
+  if(!target.textContent.trim())target.setText('Abra a entrada para ler.')
+  if(omitted)target.append('…')
+ }).catch(()=>{target.empty();target.setText('Abra a entrada para ler o texto formatado.')})
 }
 const ratingHistoryCSS451=`
 .ratingLog451.ph-event{--ratingInk451:#e1b767;padding:8px 10px!important;border-radius:7px!important;border:1px solid color-mix(in srgb,var(--ratingInk451) 32%,var(--background-modifier-border))!important;background:linear-gradient(105deg,color-mix(in srgb,var(--ratingInk451) 8%,var(--background-primary)),var(--background-primary) 73%)!important;min-width:0}

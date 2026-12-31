@@ -5,8 +5,8 @@ const source=fs.readFileSync(process.argv[2]||path.join(__dirname,'../core/main.
 const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{},TFile:class{},setIcon(){},normalizePath:p=>p}
 const sandbox={module:{exports:{}},exports:{},require:id=>id==='obsidian'?obs:require(id),console,setTimeout,clearTimeout,queueMicrotask,URL,URLSearchParams,TextEncoder,TextDecoder,performance,structuredClone,document:{},window:{matchMedia:()=>({matches:false})},navigator:{userAgent:''}}
 vm.createContext(sandbox)
-vm.runInContext(source+'\n;globalThis.api={activityDecks1032,activityOrder1032,activityRecent1032,ratingText450};',sandbox)
-const {activityDecks1032,activityOrder1032,activityRecent1032,ratingText450}=sandbox.api
+vm.runInContext(source+'\n;globalThis.api={activityDecks1032,activityOrder1032,activityRecent1032,ratingText450,timelineExcerpt451,timelinePreview451};',sandbox)
+const {activityDecks1032,activityOrder1032,activityRecent1032,ratingText450,timelineExcerpt451,timelinePreview451}=sandbox.api
 const day='2025-12-21',g={f:{path:'Coleções/Exemplo.md',basename:'Exemplo'},m:{type:'collection',title:'Exemplo',format:'Mangá'}}
 const event=(i,opts={})=>{
  const {d=day,time='15:00',status='Pendente',text='',data={},m={},path='Obras/'+i+'.md'}=opts
@@ -81,3 +81,25 @@ assert(source.includes('grouped1032.slice(0,p.limit)'))
 assert(source.includes('button.activityDeck1032{position:relative;overflow:visible!important'))
 assert(!section.includes('chevron'))
 console.log('Baralhos · lotes, datas, perfis, comentários, sessões, edições, avaliações, paginação, expansão e recolhimento: OK')
+
+const tables='| A | B |\n| --- | ---: |\n| Um | 1 |\n| Dois | 2 |\n\n---\n\n| C | D |\n| :---: | --- |\n| Três | 3 |'
+const only=timelineExcerpt451(tables)
+assert.equal(only.text,'');assert.deepEqual(Array.from(only.labels),['2 tabelas'])
+assert.deepEqual(Array.from(timelineExcerpt451('| Uma |\n| --- |\n| Linha |').labels),['1 tabela'])
+const host={children:[],createEl(tag,o){this.children.push(o);return o}}
+timelinePreview451(host,tables,()=>assert.fail('Tabelas completas não devem ser renderizadas na Cronologia'))
+assert.equal(host.children.length,1);assert.equal(host.children[0].text,' · 2 tabelas');assert.match(host.children[0].cls,/timelineCompact1036/)
+const mixed=timelineExcerpt451('**Resumo**\n\n'+tables+'\n\nOutra linha\nMais uma linha')
+assert.equal(mixed.text,'**Resumo**\nOutra linha');assert.equal(mixed.formatted,true);assert.equal(mixed.omitted,true);assert.deepEqual(Array.from(mixed.labels),['2 tabelas'])
+const code=timelineExcerpt451('```js\nconst x=1\n```\n![[foto.png]]\nTexto simples')
+assert.equal(code.text,'Texto simples');assert.deepEqual(Array.from(code.labels),['1 bloco de código','1 anexo'])
+const css=fs.readFileSync(path.join(__dirname,'../core/phantasmagoria.css'),'utf8')
+assert.match(css,/button\.activityRow452\.p9-event\{align-items:start!important\}/);assert.match(css,/button\.activityRow452\.p9-event>\.ph-icon\{align-self:start!important/);assert.match(css,/-webkit-line-clamp:2;max-height:2\.8em/)
+function previewNode(){return {children:[],textContent:'',createEl(tag,o){const n=previewNode();n.textContent=o.text||'';this.children.push(n);return n},createDiv(o){return this.createEl('div',o)},querySelectorAll(){return []},setText(t){this.textContent=t},empty(){this.children=[];this.textContent=''},append(t){this.textContent+=t}}}
+;(async()=>{
+ const rich=previewNode();await timelinePreview451(rich,'**Resumo**',async(target,excerpt)=>{assert.equal(excerpt,'**Resumo**');target.setText('Resumo')})
+ assert.equal(rich.children[0].children[0].textContent,'Resumo')
+ const failure=previewNode();await timelinePreview451(failure,'**Falha**',()=>Promise.reject(Error('simulação')))
+ assert.equal(failure.children[0].children[0].textContent,'Abra a entrada para ler o texto formatado.')
+ console.log('Cronologia · tabelas resumidas, prosa formatada e compacta, código/anexos, falha segura e alinhamento superior: OK')
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1660,3 +1660,13 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-home .journal611 .ph-note-card:not(:has(.art611)){padding-inline:15px}
 .ph-home .journal611 .ph-note-card:not(:has(.art611))>.ph-eventhead{padding-inline-end:25px}
 .ph-home .journal611 .ph-note-card:not(:has(.art611)):has(>.corner161>button.echo-star) .ph-comment .read654{margin-inline-end:6px}
+
+/* Cronologia: prévia de no máximo duas linhas, sem tabelas/código completos nem ícones centralizados verticalmente. */
+.ph-home.ph-home .updates650>button.activityRow452.p9-event{align-items:start!important}
+.ph-home.ph-home .updates650>button.activityRow452.p9-event>.ph-icon{align-self:start!important;margin-top:1px!important}
+.ph-home.ph-home .updates650>button.activityRow452.p9-event>.copy650.timelineCopy451>time{align-self:start!important}
+.ph-home.ph-home .updates650>button.activityRow452.p9-event>.copy650.timelineCopy451>.timelineLine451>.timelineComment451.timelineCompact1036{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.8em;overflow:hidden!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.4!important;text-overflow:ellipsis}
+.ph-home.ph-home .updates650>button.activityRow452.p9-event .timelineMarkdown1036{font:inherit;color:inherit;white-space:normal!important;margin:0;padding:0}
+.ph-home.ph-home .updates650>button.activityRow452.p9-event .timelineMarkdown1036 :is(p,div,blockquote,h1,h2,h3,h4,h5,h6,ul,ol,li,strong,em,code,del,s){font-size:inherit;line-height:inherit;margin-block:0;padding-block:0;color:inherit}
+.ph-home.ph-home .updates650>button.activityRow452.p9-event .timelineMarkdown1036 :is(ul,ol){padding-inline-start:1.2em}
+.ph-home.ph-home .updates650>button.activityRow452.p9-event .timelineSummary1036{color:var(--text-muted);font:inherit}

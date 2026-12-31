@@ -2013,6 +2013,14 @@ const activityStyle252=()=>!hasPanelStyle1030(root.ownerDocument,'activity252')&
  `)
  const preview=(el,text)=>{if(text?.trim())el.createDiv({cls:'activityComment313',text:text.trim()})};
 const activityNotes252=new WeakMap()
+const showTimelinePreview1036=(flow,event,source,owner)=>{
+ const task=timelinePreview451(flow,source,(target,text)=>{
+  if(p.md!==owner)return
+  const ticket=deferScroll24(p)
+  return Promise.resolve().then(()=>MarkdownRenderer.render(this.app,text,target,event.x.f.path,owner)).finally(()=>finishLocalScroll24(p,ticket))
+ })
+ return task
+}
 const activityCard252=(out,event,owner,timeline=false)=>{
  const {x,d,time,rec,review,body}=event
  const row=scrollKey24(out.createEl('button'),'event',x.f.path,review?'review':rec?.data?.id||rec?.index||d,time)
@@ -2040,8 +2048,12 @@ const activityCard252=(out,event,owner,timeline=false)=>{
  if(timeline){
   const heading=rec?.data.heading
   quiet657(row,[title(x),stamp(d),time,status,summary,heading].filter(Boolean).join(' · '))
-  if(review||rec){if(!ratingEvent450(rec))timelinePreview451(flow,review?x.m.review:[episode.preview,rec.text].filter(Boolean).join(' · '))}
-  else if(body!=null)timelinePreview451(flow,body)
+  if(review||rec){
+   if(!ratingEvent450(rec)){
+    showTimelinePreview1036(flow,event,review?x.m.review:[episode.preview,rec.text].filter(Boolean).join(rec.text?.includes('\n')?'\n':' · '),owner)
+   }
+  }
+  else if(body!=null)showTimelinePreview1036(flow,event,body,owner)
   else activityNotes252.set(event,flow)
  }
  return row
@@ -3968,7 +3980,7 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
  await Promise.all(pending.slice(j,j+8).map(async e=>{try{
   e.body=splitDoc(await cached(e.x.f)).body
   const info=activityNotes252.get(e)
-  if(p.md===owner&&info?.isConnected)timelinePreview451(info,e.body)
+  if(p.md===owner&&info?.isConnected)await showTimelinePreview1036(info,e,e.body,owner)
   activityNotes252.delete(e)
  }catch{failed++}}))
  }

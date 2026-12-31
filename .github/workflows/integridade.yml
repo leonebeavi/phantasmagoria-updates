@@ -9,6 +9,7 @@ on:
       - 'updates/**'
       - 'tools/**'
       - '.github/workflows/integridade.yml'
+      - '.github/workflows/curadoria-auto.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +33,7 @@ jobs:
             /sync/
             /curation/
             /version.json
+            /.github/workflows/
       - run: node tools/build-core.mjs --check
       - run: node tools/verificar.mjs --completo
       - run: node tools/testar-publicacao.mjs

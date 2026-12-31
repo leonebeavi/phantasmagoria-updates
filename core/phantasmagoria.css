@@ -1641,3 +1641,17 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-home.ph-home .creditPair1030.creditStack1031[hidden]{display:none!important}
 .ph-home.ph-home .creditPair1030.creditStack1031 .creditFit1030{width:100%;text-align:left;margin-inline-start:0}
 .ph-home.ph-home .creditPair1030 .creditFit1030.creditWrap1031{white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important}
+
+/* Markdown do painel: detalhes cromáticos, geometria uniforme e alinhamento explícito preservado. */
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary){--ph-md-accent:var(--decorNote351,var(--ph-ink,var(--text-muted)));--ph-md-border:color-mix(in srgb,var(--ph-md-accent) 24%,transparent);--ph-md-soft:color-mix(in srgb,var(--ph-md-accent) 4%,transparent)}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) hr{border-color:var(--ph-md-border)!important;background:none!important}
+.ph-home .journal611 .ph-note-card>.ph-eventhead .p11-meta{color:color-mix(in srgb,var(--ph-ink) 32%,var(--text-muted))}
+.ph-home.ph-home .journal611 .ph-note-card>button.ph-action:not(:hover,:focus-visible){color:color-mix(in srgb,var(--ph-ink) 50%,var(--text-muted))!important}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) .table-wrapper{width:100%;max-width:100%;overflow-x:auto;margin-inline:auto}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) table{display:table;width:100%!important;max-width:100%;margin:6px auto!important;box-sizing:border-box;border-collapse:separate;border-spacing:0;border:1px solid var(--ph-md-border);border-radius:7px;overflow:hidden;background:transparent;font-size:inherit}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) table :is(th,td){padding:6px 10px;border:0;vertical-align:middle;overflow-wrap:anywhere}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) table :is(th,td):not([align]):not([style*="text-align"]){text-align:center}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) table :is(th,td):not(:last-child){border-inline-end:1px solid var(--ph-md-border)}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) table thead th{background:color-mix(in srgb,var(--ph-md-accent) 10%,transparent);font-weight:600;border-bottom:1px solid var(--ph-md-border)}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) table tbody tr+tr td{border-top:1px solid var(--ph-md-border)}
+.ph-home :is(.ph-comment,.ph-prose,.p7-summary) table tbody tr:nth-child(even){background:var(--ph-md-soft)}

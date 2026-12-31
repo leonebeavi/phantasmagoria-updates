@@ -284,7 +284,7 @@ module.exports=class Diary extends Plugin{
  position:absolute!important;inset:0!important;margin:auto!important;display:block!important;width:16px!important;height:16px!important;pointer-events:none}
 .ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>button.echo-star>.ph-icon{display:contents!important}
 .ph-home .corner161>.partner-mark240.mixed240 svg{fill:#161416!important}
-.ph-home .journal611 .ph-note-card>.corner161>.partner-mark240{top:12px;left:-8px}
+.ph-home .journal611 .ph-note-card>.corner161>.partner-mark240{top:calc(50% + 12px);left:-9px;bottom:auto}
 .ph-home .partner-hidden240{display:flex;gap:10px;justify-content:center;align-items:center;color:var(--text-muted);font-size:12px;margin:20px 0}
 :is(.ph-home,.ph-tiles) .partner-mark240.inline240{display:inline-flex;color:#ef80ad!important;vertical-align:-1px;margin-inline-end:5px}
 :is(.ph-home,.ph-tiles) .partner-mark240.inline240 svg{width:11px!important;height:11px!important}
@@ -1116,7 +1116,7 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment{flex:1;min-height:0;overflow:hidden}
 .ph-home .journal611 .ph-note-card:has(.art611):has(>.ph-comment.full655){height:auto;min-height:112px}
 .ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment.full655{flex:none;overflow:visible}
-.ph-home .journal611 .ph-note-card:has(.art611)>.corner161{top:55px}
+.ph-home .journal611 .ph-note-card:has(.art611)>.corner161>.partner-mark240{top:67px}
 .ph-home .journal611 .art611{position:absolute;top:-8px;left:14px;width:var(--book613);aspect-ratio:2/3;cursor:pointer;z-index:1}
 .ph-home .journal611 .art611 img{display:block;width:100%!important;height:100%!important;object-fit:cover;border-radius:5px;box-shadow:0 6px 13px #0009;margin:0!important}
 .ph-home .journal611 .ph-note-card:hover .art611{filter:none!important}
@@ -1127,7 +1127,7 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .journal611 .ph-eventhead :is(.ph-note-link,strong){font-size:14px!important;font-weight:600;color:var(--ph-ink)!important;white-space:normal}
 .ph-home .journal611 .ph-comment{margin-top:4px}
 .ph-home .journal611 .ph-comment,.ph-home .journal611 .ph-comment :is(div,p,blockquote,li){font-family:var(--font-interface,system-ui)!important;font-size:13px!important;line-height:1.45!important}
-.ph-home .journal611 .ph-comment span.read654{display:inline;white-space:nowrap;cursor:pointer;color:var(--ph-ink)!important;font:500 .88em/1.2 var(--font-interface,system-ui);background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0;text-decoration:none}
+.ph-home .journal611 .ph-comment span.read654{display:block;width:max-content;max-width:100%;white-space:nowrap;cursor:pointer;color:var(--ph-ink)!important;font:500 .88em/1.2 var(--font-interface,system-ui);background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:3px 2px 0 auto;text-decoration:none}
 .ph-home .journal611 .ph-comment span.read654:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 
 .ph-home .journal611 [data-kind=quote] .ph-comment{--quote-tone:color-mix(in srgb,var(--ph-ink) 40%,var(--text-normal));margin-top:4px}
@@ -1216,8 +1216,8 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .corner161:hover,.ph-home .corner161:focus-within{z-index:3}
 .ph-home .journal611 .ph-note-card{overflow:visible;margin-left:0;cursor:pointer}
 .ph-home .journal611 .ph-note-card:focus-visible{outline:1px solid var(--ph-ink);outline-offset:3px}
-.ph-home .journal611 .ph-note-card>.corner161{position:absolute;left:-1px;top:50%;width:0;height:0;z-index:4}
-.ph-home.ph-home .journal611 .ph-note-card>.corner161>button.echo-star{inset:-16px auto auto -16px!important;width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important}
+.ph-home .journal611 .ph-note-card>.corner161{position:absolute;inset:0;width:auto;height:auto;z-index:4;pointer-events:none}
+.ph-home.ph-home .journal611 .ph-note-card>.corner161>button.echo-star{inset:auto 0 0 auto!important;width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important;pointer-events:auto!important}
 
 .ph-home .corner161>button:is(.poster158,.p9-group){width:100%!important;flex:1 1 auto;min-width:0}
 .ph-home.ph-home .corner161>button.echo-star{position:absolute!important;right:-7px!important;bottom:-10px!important;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:30px!important;height:30px!important;min-height:0!important;background:transparent!important;color:#c3af7c!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s}
@@ -2375,8 +2375,11 @@ const diaryText15=(card,dest,source,path,owner,token=path)=>{
  const covered=!!card.querySelector('.art611')
  if(inner.parentElement!==dest||!dest.isConnected||(!covered&&!long))return
  let tail=inner
+ const journal=!!card.closest('.journal611')
+ if(!journal){
  while(tail.lastChild?.matches?.('div,blockquote,ol,ul,li,p'))tail=tail.lastChild
  if(!covered||expanded||long)tail.append('\u00a0')
+ }
  const toggle=tail.createEl('span',{cls:'read654',text:expanded?'Ler menos':'Ler mais'})
  toggle.tabIndex=0
  toggle.setAttribute('role','button')

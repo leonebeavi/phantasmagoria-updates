@@ -20,6 +20,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.2** 
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
+## Diário · 10.3.3
+
+A estrela dos cards do Diário fica no canto inferior direito, com a mesma ação de favorito. As tabelas Markdown nos textos do painel ocupam toda a largura útil, com células centralizadas por padrão, alinhamentos explícitos preservados, cabeçalho destacado e divisórias discretas na cor de cada entrada. Editar Pensamentos ou Ideias usa o mesmo espaço de escrita e contador de palavras de Nova Entrada, mantendo o tipo original, a data e os controles de edição. Os controles Ler mais e Ler menos ficam alinhados à direita dos textos do Diário.
+
 ## Baralhos de Eventos · 10.3.2
 
 Em **Atualizações Recentes** e **Cronologia**, registros consecutivos relacionados podem aparecer em um baralho. Clique na frente para expandir os cards originais; clique novamente para recolher. As cartas têm a mesma geometria dos cards comuns, sem seta, e as camadas recuadas extrapolam apenas visualmente. A abertura não altera dados.

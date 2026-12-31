@@ -1861,8 +1861,8 @@ function editorLayout658(modal){
 function collectionData658(m,base={}){
  return {...base,creator:m.creator||base.creator,format:m.format||base.format,publisher:m.publisher||base.publisher}
 }
-function diary176(modal,title,day,body,k){
- modal.titleEl.setText('Nova Entrada')
+function diary176(modal,title,day,body,k,edit=false){
+ if(!edit)modal.titleEl.setText('Nova Entrada')
  const top=title.parentElement.parentElement,paper=body.parentElement.parentElement
  const tabs=top.createDiv()
  paper.addClass('ph-diary-paper')
@@ -1879,20 +1879,23 @@ function diary176(modal,title,day,body,k){
  const flat='background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;width:100%!important;'
  title.style.cssText=flat+'font-size:18px!important;font-weight:600;height:32px!important'
  body.style.cssText=flat+'font-size:16px!important;line-height:1.65!important;height:clamp(130px,27vh,300px)!important;min-height:110px!important;resize:vertical'
+ const initial=['idea','ideia'].includes(k)?'idea':'thought'
  let type
  const buttons=[]
  function choose(v){
- type=['idea','ideia'].includes(v)?'idea':'thought'
+ type=edit?initial:['idea','ideia'].includes(v)?'idea':'thought'
  paper.style.setProperty('--wash176',type==='idea'?'#e4b65f0f':'#f08bb410')
  body.placeholder=type==='idea'?'Que ideia você quer guardar?':'O que ficou na sua cabeça hoje?'
  for(const [b,t,color] of buttons){
  const on=t===type
  b.setAttribute('aria-pressed',String(on))
- b.style.cssText='display:inline-flex;align-items:center;gap:6px;height:34px!important;--icon-size:15px;color:'+(on?color:'var(--text-muted)')+'!important;border-color:'+(on?color+'77':'transparent')+'!important;background:'+(on?color+'18':'transparent')+'!important'
+ b.style.cssText='display:inline-flex;align-items:center;gap:6px;height:34px!important;--icon-size:15px;color:'+(on?color:'var(--text-muted)')+'!important;border-color:'+(on?color+'77':'transparent')+'!important;background:'+(on?color+'18':'transparent')+'!important'+(edit?';opacity:1!important;cursor:default!important':'')
  }
  }
  for(const [t,icon,color] of [['thought','pen-tool','#ee88b3'],['idea','lightbulb','#e4b65f']]){
+ if(edit&&t!==initial)continue
  const b=button(tabs,labelType[t],()=>choose(t)),i=b.createSpan()
+ if(edit)b.disabled=true
  setIcon(i,icon);b.prepend(i);buttons.push([b,t,color])
  }
  choose(k)
@@ -2590,7 +2593,7 @@ author.title='Separe vários nomes com ponto e vírgula.'
  if(edit)wishlist621(this.titleEl,core,f,m,title,total,src)
  }else{
  body=formField(row('wide'),k==='quote'?'Trecho':'Texto',doc?.body?.trimEnd()||'',null,'textarea');body.rows=6;
- if(!f&&['thought','idea','pensamento','ideia'].includes(k))diaryType176=diary176(this,title,day,body,k)
+ if(['thought','idea','pensamento','ideia'].includes(k))diaryType176=diary176(this,title,day,body,k,edit)
  }
  }
 const foot=c.createDiv({cls:'ph-foot'});

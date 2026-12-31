@@ -22,7 +22,7 @@ async function main(){
     const page=await browser.newPage()
     for(const size of [{width:1280,height:1440},{width:768,height:1024},{width:430,height:900},{width:320,height:568}]){
       await page.setViewportSize(size)
-      for(const kind of ['thought','idea']){
+      for(const kind of ['thought','idea'])for(const edit of [false,true]){
         await page.setContent('<main class="modal ph-form-modal" style="margin:0 auto;padding:20px"><h2 class="modal-title"></h2><div class="modal-content ph-form"><div class="ph-fields"></div><div class="ph-foot"></div></div></main>')
         await page.addStyleTag({content:'*{box-sizing:border-box} body{margin:0;--background-modifier-border:#333;--interactive-accent:#ad81f6;--text-muted:#aaa;background:#141414;color:#ccc}'+css})
         await page.addScriptTag({content:`(() => {
@@ -37,19 +37,20 @@ async function main(){
           const button=(parent,label,fn)=>{const b=parent.createEl('button',{text:label});b.onclick=fn;return b}
           ${code}
           const c=document.querySelector('.ph-form'),form=c.querySelector('.ph-fields'), row=layout=>form.createDiv({cls:'ph-line ph-'+layout})
-          const top=row('pair'),title=formField(top,'Título'),day=formField(top,'Data','2026-12-29',null,'date'),body=formField(row('wide'),'Texto','',null,'textarea')
+          const top=row('twoone'),title=formField(top,'Título',${JSON.stringify(edit?'Título salvo':'')}),day=formField(top,'Data','2026-12-29',null,'date'),body=formField(row('wide'),'Texto',${JSON.stringify(edit?'texto salvo':'')},null,'textarea')
           const modal={contentEl:c,titleEl:document.querySelector('.modal-title'),scope:{register(){}}}
-          writing(modal);window.diaryState=diary176(modal,title,day,body,${JSON.stringify(kind)})
+          modal.titleEl.setText(${JSON.stringify(edit?'Editar '+(kind==='idea'?'Ideia':'Pensamento'):'Novo')});writing(modal);window.diaryState=diary176(modal,title,day,body,${JSON.stringify(kind)},${edit})
         })()`})
         const editor=page.locator('.ph-diary-paper'),text=editor.locator('textarea'),title=editor.locator('input')
         assert.equal(await editor.locator('button').count(),0,'Editor sem botões de formatação')
-        assert.equal(await page.locator('.ph-line.ph-pair button').count(),2,'Mantém os dois tipos')
+        assert.equal(await page.locator('.ph-line.ph-twoone button').count(),edit?1:2,'Tipo original fixo na edição; dois tipos na criação')
+        if(edit){assert.equal(await title.inputValue(),'Título salvo');assert.equal(await text.inputValue(),'texto salvo');assert.equal(await page.locator('.ph-line.ph-twoone button').isDisabled(),true);assert.match(await page.locator('.modal-title').textContent(),/^Editar /)}
         const box=await editor.boundingBox(),t=await title.boundingBox(),b=await text.boundingBox()
         assert(box&&t&&b)
         assert(Math.abs(t.x-b.x)<1,'Título e texto alinhados')
         assert(b.width>=box.width-32 && t.width>=box.width-32,'Campos ocupam a largura útil')
         assert(b.x>=box.x && b.x+b.width<=box.x+box.width+1,'Sem transbordamento')
-        assert.equal(await page.locator('.ph-diary-count').textContent(),'0 palavras')
+        assert.equal(await page.locator('.ph-diary-count').textContent(),edit?'2 palavras':'0 palavras')
         assert.equal(await page.evaluate(()=>window.diaryState.value),kind)
         await text.fill('duas palavras')
         assert.equal(await page.locator('.ph-diary-count').textContent(),'2 palavras')
@@ -63,12 +64,25 @@ async function main(){
         await page.keyboard.press('Control+i')
         assert.equal(await text.inputValue(),'duas palavras')
         const other=kind==='idea'?'Pensamento':'Ideia'
-        await page.getByRole('button',{name:other,exact:true}).click()
-        assert.equal(await page.evaluate(()=>window.diaryState.value),kind==='idea'?'thought':'idea')
+        if(!edit){await page.getByRole('button',{name:other,exact:true}).click();assert.equal(await page.evaluate(()=>window.diaryState.value),kind==='idea'?'thought':'idea')}
+        else{await page.evaluate(v=>window.diaryState.value=v,kind==='idea'?'thought':'idea');assert.equal(await page.evaluate(()=>window.diaryState.value),kind)}
         assert.equal(await text.inputValue(),'duas palavras')
       }
     }
-    console.log('Diário: 8 combinações de tipo/largura, largura útil, atalhos e contador OK.')
+    // Os estilos reais do Diário são montados pelo núcleo durante a abertura do painel.
+    const journal=js.split('\n').filter(line=>line.startsWith('.ph-home')&&(/\.journal611.*(?:corner161|read654|ph-note-card\{)|\.corner161>button\.echo-star/.test(line))).join('\n')
+    for(const width of [320,768,1280]){
+      await page.setViewportSize({width,height:900})
+      await page.setContent('<main class="ph-home"><div class="journal611"><article class="ph-event ph-note-card" style="--ph-ink:#ee88b3"><div class="corner161"><button class="echo-star" aria-label="Favorito">☆</button></div><div class="ph-comment"><div class="table-wrapper"><table><thead><tr><th>Meta</th><th>Semana</th></tr></thead><tbody><tr><td>Ler</td><td style="text-align:right">16h</td></tr><tr><td>Jogar</td><td>16h</td></tr></tbody></table></div><hr><span class="read654">Ler menos</span></div></article></div></main>')
+      await page.addStyleTag({content:'*{box-sizing:border-box}body{margin:0;--background-modifier-border:#333;--text-normal:#ddd;--text-muted:#aaa}'+css+'\n'+journal})
+      const metrics=await page.evaluate(()=>{const q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect(),style=s=>getComputedStyle(q(s));return {card:box('.ph-note-card').toJSON(),star:box('.echo-star').toJSON(),body:box('.ph-comment').toJSON(),table:box('table').toJSON(),read:box('.read654').toJSON(),align:style('td').textAlign,explicit:style('td[style]').textAlign,border:style('table').borderTopColor,divider:style('hr').borderTopColor}})
+      assert(Math.abs(metrics.card.right-metrics.star.right)<3&&Math.abs(metrics.card.bottom-metrics.star.bottom)<3,'Estrela no canto inferior direito')
+      assert(Math.abs(metrics.table.width-metrics.body.width)<2,'Tabela ocupa a largura útil')
+      assert.equal(metrics.align,'center');assert.equal(metrics.explicit,'right');assert.equal(metrics.border,metrics.divider)
+      assert(Math.abs(metrics.body.right-metrics.read.right)<4,'Controle de leitura alinhado à direita')
+      await page.locator('.echo-star').click()
+    }
+    console.log('Diário: 16 combinações de tipo/largura/criação e edição, largura útil, atalhos, tipo original e contador OK.')
   } finally {await browser.close()}
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1})

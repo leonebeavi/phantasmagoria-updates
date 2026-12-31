@@ -567,10 +567,18 @@ function collectionCredit1030(group,members,item,display){
 const creditObservers1030=new WeakMap()
 // Leia as dimensões de todos os cards antes de alterar a geometria de qualquer um.
 const creditQueues1032=new WeakMap()
+let creditBatchCache1030=null
 function flushCredits1032(readers){
- const writes=[]
- for(const read of readers)writes.push(read())
- for(const write of writes)write()
+ if(!readers.length)return
+ const prevCache=creditBatchCache1030
+ creditBatchCache1030=new Map()
+ try{
+  const writes=[]
+  for(const read of readers)writes.push(read())
+  for(const write of writes)write()
+ }finally{
+  creditBatchCache1030=prevCache
+ }
 }
 function queueCredit1032(host,read){
  const doc=host.ownerDocument,win=doc?.defaultView
@@ -588,6 +596,7 @@ function queueCredit1032(host,read){
  }
  pending.set(host,read)
 }
+const creditLastWidth1030=new WeakMap()
 function observeCredit1030(el,refresh){
  const doc=el.ownerDocument,win=doc?.defaultView
  if(!win?.ResizeObserver)return
@@ -596,8 +605,11 @@ function observeCredit1030(el,refresh){
   const callbacks=new WeakMap()
   const observer=new win.ResizeObserver(entries=>{
    const readers=[]
-   for(const {target} of entries){
-    if(!target.isConnected){observer.unobserve(target);callbacks.delete(target);continue}
+   for(const entry of entries){
+    const target=entry.target
+    if(!target.isConnected){observer.unobserve(target);callbacks.delete(target);creditLastWidth1030.delete(target);continue}
+    const w=Math.round(entry.contentRect?.width??target.clientWidth)
+    if(w>0&&creditLastWidth1030.get(target)===w)continue
     const read=callbacks.get(target)
     if(read)readers.push(read)
    }
@@ -609,12 +621,20 @@ function observeCredit1030(el,refresh){
 }
 const creditCanvases1030=new WeakMap()
 function creditMeasure1030(el){
- const doc=el.ownerDocument,style=doc.defaultView?.getComputedStyle(el)
+ const doc=el.ownerDocument
  let ctx=creditCanvases1030.get(doc)
  if(!ctx){ctx=doc.createElement('canvas').getContext('2d');if(ctx)creditCanvases1030.set(doc,ctx)}
- if(!ctx||!style)return text=>text.length*7
- ctx.font=[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ')
- const font=ctx.font,spacing=parseFloat(style.letterSpacing)||0
+ if(!ctx)return text=>text.length*7
+ const cacheKey=creditBatchCache1030&&!el.style?.fontSize&&!el.style?.fontWeight&&!el.style?.fontFamily?el.tagName+'|'+el.className:null
+ let spec=cacheKey?creditBatchCache1030.get(cacheKey):null
+ if(!spec){
+  const style=doc.defaultView?.getComputedStyle(el)
+  if(!style)return text=>text.length*7
+  ctx.font=[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ')
+  spec={font:ctx.font,spacing:parseFloat(style.letterSpacing)||0}
+  if(cacheKey)creditBatchCache1030.set(cacheKey,spec)
+ }
+ const {font,spacing}=spec
  return text=>{ctx.font=font;return Math.ceil(ctx.measureText(text).width+Math.max(0,text.length-1)*spacing)+1}
 }
 const creditTips1030=new WeakMap()
@@ -655,6 +675,7 @@ function creditLine1030(el,initial=[],separator=' · ',tail=[]){
  let names=[]
  const refresh=()=>{
   let width=host.clientWidth
+  if(width>0)creditLastWidth1030.set(host,Math.round(width))
   if(inline&&width){
    const siblings=[...host.children].filter(x=>x!==el&&!x.hidden)
    width=Math.max(1,width-siblings.reduce((sum,x)=>sum+x.getBoundingClientRect().width,0)-siblings.length*6)
@@ -667,6 +688,7 @@ function creditLine1030(el,initial=[],separator=' · ',tail=[]){
  }
  const update=value=>{
   names=value||[];el.hidden=!names.length&&!tail.length
+  creditLastWidth1030.delete(host)
   queueCredit1032(host,refresh)
  }
  observeCredit1030(host,refresh);update(initial);return update
@@ -689,6 +711,7 @@ function creditPair1030(row,author,publisher,initial){
  let names=[],studios=[]
  const refresh=()=>{
   const width=row.clientWidth,ma=creditMeasure1030(author),mp=creditMeasure1030(publisher)
+  if(width>0)creditLastWidth1030.set(row,Math.round(width))
   const layout=width&&creditPairLayout1031(names,studios,width,ma,mp)
   return ()=>{
    if(!layout){
@@ -704,6 +727,7 @@ function creditPair1030(row,author,publisher,initial){
  const update=credits=>{
   names=credits.authors;studios=credits.publishers
   author.hidden=!names.length;publisher.hidden=!studios.length;row.hidden=!names.length&&!studios.length
+  creditLastWidth1030.delete(row)
   queueCredit1032(row,refresh)
  }
  observeCredit1030(row,refresh);update(initial);return update
@@ -2311,19 +2335,34 @@ function shelfValues21(works,d,grouped){
 const authorSort447=['Melhor Avaliação','Favoritos Primeiro','A – Z','Mais Obras']
 const navTabs903=['Início','Estante','Autores','Coleções','Recomendado','Diário']
 const configTabs903=[...navTabs903,'Cronologia','Estatísticas']
-function options630(works,d={},collections){
+function options630(works,d={},collections,onlyTab){
  const fav=k=>[k,'Favoritos',[[false,'Todos'],[true,'Só favoritos']]]
- const formats=[...new Set(works.map(x=>screenLabel21(x.m)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'))
- const log=k=>[[k+'Format','Formato',['Formatos',...formats,'Sem Obra']],[k+'Order','Ordem',['Mais Recentes','Mais Antigos','Por Formato']]]
+ let cachedFormats
+ const getFormats=()=>cachedFormats??=[...new Set(works.map(x=>screenLabel21(x.m)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'))
+ const log=k=>[[k+'Format','Formato',['Formatos',...getFormats(),'Sem Obra']],[k+'Order','Ordem',['Mais Recentes','Mais Antigos','Por Formato']]]
+ const build=tab=>{
+  switch(tab){
+   case 'Estante':return shelfFields21(works,d)
+   case 'Autores':return [['authorShelf1712','Mídias iniciais',scopeOptions346(d.authorShelf1712)],['order160','Ordem',authorSort447],fav('favAuthors160')]
+   case 'Coleções':return collectionFields252(works,d,collections)
+   case 'Recomendado':return [['recommendShelf370','Mídias iniciais',scopeOptions346(d.recommendShelf370)],['recommendMode370','Exibir',['Todos','Consumir','Comprar']],['recommendBand372','Afinidade ou Preço',recommendBands911]]
+   case 'Diário':return [['dt9','Tipo',['Todos os Tipos','Comentário','Resenha','Ideia','Pensamento','Anotação','Citação']],...log('diary'),fav('onlyFav')]
+   case 'Cronologia':return [['kind9','Eventos',['Todos','Progresso','Comentário','Resenha','Anotações']],['span630','Período',['Tudo','Hoje','7 Dias','Este Mês','Este Ano']],...log('timeline'),fav('favTimeline160')]
+   case 'Estatísticas':return [['period','Período',[['','Tudo'],'Este Ano','Este Mês']],['cat7','Tipo',['Todas',...authorSections203]],['registrations','Registros',[[false,'Só Atividade'],[true,'Atividade + Cadastros']]]]
+   case 'Início':return [['showEchoes253','Ecos',[[true,'Mostrar'],[false,'Ocultar']]],['showRatingGuide447','Guia de Estrelinhas',[[true,'Mostrar'],[false,'Ocultar']]]]
+   default:return undefined
+  }
+ }
+ if(onlyTab)return {[onlyTab]:build(onlyTab)}
  return {
- Estante:shelfFields21(works,d),
- Autores:[['authorShelf1712','Mídias iniciais',scopeOptions346(d.authorShelf1712)],['order160','Ordem',authorSort447],fav('favAuthors160')],
- 'Coleções':collectionFields252(works,d,collections),
- Recomendado:[['recommendShelf370','Mídias iniciais',scopeOptions346(d.recommendShelf370)],['recommendMode370','Exibir',['Todos','Consumir','Comprar']],['recommendBand372','Afinidade ou Preço',recommendBands911]],
- 'Diário':[['dt9','Tipo',['Todos os Tipos','Comentário','Resenha','Ideia','Pensamento','Anotação','Citação']],...log('diary'),fav('onlyFav')],
- Cronologia:[['kind9','Eventos',['Todos','Progresso','Comentário','Resenha','Anotações']],['span630','Período',['Tudo','Hoje','7 Dias','Este Mês','Este Ano']],...log('timeline'),fav('favTimeline160')],
- 'Estatísticas':[['period','Período',[['','Tudo'],'Este Ano','Este Mês']],['cat7','Tipo',['Todas',...authorSections203]],['registrations','Registros',[[false,'Só Atividade'],[true,'Atividade + Cadastros']]]],
- 'Início':[['showEchoes253','Ecos',[[true,'Mostrar'],[false,'Ocultar']]],['showRatingGuide447','Guia de Estrelinhas',[[true,'Mostrar'],[false,'Ocultar']]]]
+ Estante:build('Estante'),
+ Autores:build('Autores'),
+ 'Coleções':build('Coleções'),
+ Recomendado:build('Recomendado'),
+ 'Diário':build('Diário'),
+ Cronologia:build('Cronologia'),
+ 'Estatísticas':build('Estatísticas'),
+ 'Início':build('Início')
  }
 }
 const pair630=o=>Array.isArray(o)?o:[o,o]
@@ -2333,7 +2372,7 @@ function preset630(tab,works,saved={},today=date(),collections){
  if(tab==='Coleções')return {...collectionValues252(works,saved,collections).out,cg9:'',groupAuthor252:''}
  if(tab==='Estante')return {...shelfValues21(works,saved,true).out,author126:'',query9:'',finished:''}
  const defaults={}
- for(const [key,,opts] of options630(works,saved,collections)[tab]||[]){
+ for(const [key,,opts] of options630(works,saved,collections,tab)[tab]||[]){
  const values=opts.map(o=>pair630(o)[0])
  defaults[key]=values.includes(saved[key])?saved[key]:values[0]
  }
@@ -5984,6 +6023,7 @@ function scrollPoint24(root,sc,anchor){
 function restorePoint24(root,sc,point){
  if(!sc||!point||sc.isConnected===false)return
  let y=point.y
+ if(y<=0&&!point.nearby.length&&sc.scrollTop<=0)return
  // No topo, mantenha o topo; só reposicione por uma âncora quando já se estava lendo.
  if(point.y>0&&point.nearby.length){
   const known=new Map(Array.from(root.querySelectorAll?.('[data-scroll-key24]')||[]).map(el=>[el.getAttribute('data-scroll-key24'),el]))
@@ -5999,10 +6039,9 @@ function restorePoint24(root,sc,point){
  if(Number.isFinite(y)&&Math.abs(sc.scrollTop-y)>.5)sc.scrollTop=y
 }
 function localScroll24(root,change,anchor=null){
- const sc=scrollHost24(root),point=scrollPoint24(root,sc,anchor)
+ const sc=scrollHost24(root)
+ const point=anchor?scrollPoint24(root,sc,anchor):sc?{y:sc.scrollTop,nearby:[]}:null
  if(!point)return change()
- // Append não deve seguir o botão que passa para o final da lista.
- if(!anchor)point.nearby=[]
  const previous=root.style.overflowAnchor
  root.style.overflowAnchor='none'
  try{return change()}finally{restorePoint24(root,sc,point);root.style.overflowAnchor=previous}

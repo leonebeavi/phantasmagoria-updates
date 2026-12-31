@@ -3057,7 +3057,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
 
 const prefTabs30=configTabs903.filter(tab=>tab!=='Início')
 function prefKey30(p){return p.path||!prefTabs30.includes(p.tab)?'':p.tab+'|'+mediaScope346(p[scope18(p.tab)])}
-function prefFields30(p,works,groups){return [...new Set([...(options630(works,p,groups)[p.tab]||[]).map(a=>a[0]).filter(k=>k!==scope18(p.tab)),'theme30',...({Estante:['query9','author126','finished'],Autores:['authorQ160'],'Coleções':['cg9','groupAuthor252'],'Diário':['dq9'],Recomendado:['recommendQ370','showVolumes963'],Cronologia:['timelineQ','date9','end9','mode9'],'Estatísticas':['since','until','annual','year7','statsView31','statsStock31','statsOwner31']}[p.tab]||[])])]}
+function prefFields30(p,works,groups){return [...new Set([...(options630(works,p,groups,p.tab)[p.tab]||[]).map(a=>a[0]).filter(k=>k!==scope18(p.tab)),'theme30',...({Estante:['query9','author126','finished'],Autores:['authorQ160'],'Coleções':['cg9','groupAuthor252'],'Diário':['dq9'],Recomendado:['recommendQ370','showVolumes963'],Cronologia:['timelineQ','date9','end9','mode9'],'Estatísticas':['since','until','annual','year7','statsView31','statsStock31','statsOwner31']}[p.tab]||[])])]}
 const searchFields319={Estante:'query9',Autores:'authorQ160',Coleções:'cg9',Diário:'dq9',Recomendado:'recommendQ370',Cronologia:'timelineQ'}
 function savePrefs30(core,p,works,groups){
  const key=prefKey30(p);if(!key)return
@@ -3093,7 +3093,7 @@ function carryMedia348(p,works,groups,settings,name){
   return collectionValues252(works,next,groups).out
  }
  const out={[key]:name}
- for(const [field,,opts] of options630(works,next,groups)[tab]||[]){
+ for(const [field,,opts] of options630(works,next,groups,tab)[tab]||[]){
   if(field===key)continue
   const values=opts.map(o=>pair630(o)[0])
   out[field]=values.includes(next[field])?next[field]:values[0]

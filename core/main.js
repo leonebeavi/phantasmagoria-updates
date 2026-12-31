@@ -567,10 +567,18 @@ function collectionCredit1030(group,members,item,display){
 const creditObservers1030=new WeakMap()
 // Leia as dimensões de todos os cards antes de alterar a geometria de qualquer um.
 const creditQueues1032=new WeakMap()
+let creditBatchCache1030=null
 function flushCredits1032(readers){
- const writes=[]
- for(const read of readers)writes.push(read())
- for(const write of writes)write()
+ if(!readers.length)return
+ const prevCache=creditBatchCache1030
+ creditBatchCache1030=new Map()
+ try{
+  const writes=[]
+  for(const read of readers)writes.push(read())
+  for(const write of writes)write()
+ }finally{
+  creditBatchCache1030=prevCache
+ }
 }
 function queueCredit1032(host,read){
  const doc=host.ownerDocument,win=doc?.defaultView
@@ -588,6 +596,7 @@ function queueCredit1032(host,read){
  }
  pending.set(host,read)
 }
+const creditLastWidth1030=new WeakMap()
 function observeCredit1030(el,refresh){
  const doc=el.ownerDocument,win=doc?.defaultView
  if(!win?.ResizeObserver)return
@@ -596,8 +605,11 @@ function observeCredit1030(el,refresh){
   const callbacks=new WeakMap()
   const observer=new win.ResizeObserver(entries=>{
    const readers=[]
-   for(const {target} of entries){
-    if(!target.isConnected){observer.unobserve(target);callbacks.delete(target);continue}
+   for(const entry of entries){
+    const target=entry.target
+    if(!target.isConnected){observer.unobserve(target);callbacks.delete(target);creditLastWidth1030.delete(target);continue}
+    const w=Math.round(entry.contentRect?.width??target.clientWidth)
+    if(w>0&&creditLastWidth1030.get(target)===w)continue
     const read=callbacks.get(target)
     if(read)readers.push(read)
    }
@@ -609,12 +621,20 @@ function observeCredit1030(el,refresh){
 }
 const creditCanvases1030=new WeakMap()
 function creditMeasure1030(el){
- const doc=el.ownerDocument,style=doc.defaultView?.getComputedStyle(el)
+ const doc=el.ownerDocument
  let ctx=creditCanvases1030.get(doc)
  if(!ctx){ctx=doc.createElement('canvas').getContext('2d');if(ctx)creditCanvases1030.set(doc,ctx)}
- if(!ctx||!style)return text=>text.length*7
- ctx.font=[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ')
- const font=ctx.font,spacing=parseFloat(style.letterSpacing)||0
+ if(!ctx)return text=>text.length*7
+ const cacheKey=creditBatchCache1030&&!el.style?.fontSize&&!el.style?.fontWeight&&!el.style?.fontFamily?el.tagName+'|'+el.className:null
+ let spec=cacheKey?creditBatchCache1030.get(cacheKey):null
+ if(!spec){
+  const style=doc.defaultView?.getComputedStyle(el)
+  if(!style)return text=>text.length*7
+  ctx.font=[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ')
+  spec={font:ctx.font,spacing:parseFloat(style.letterSpacing)||0}
+  if(cacheKey)creditBatchCache1030.set(cacheKey,spec)
+ }
+ const {font,spacing}=spec
  return text=>{ctx.font=font;return Math.ceil(ctx.measureText(text).width+Math.max(0,text.length-1)*spacing)+1}
 }
 const creditTips1030=new WeakMap()
@@ -655,6 +675,7 @@ function creditLine1030(el,initial=[],separator=' · ',tail=[]){
  let names=[]
  const refresh=()=>{
   let width=host.clientWidth
+  if(width>0)creditLastWidth1030.set(host,Math.round(width))
   if(inline&&width){
    const siblings=[...host.children].filter(x=>x!==el&&!x.hidden)
    width=Math.max(1,width-siblings.reduce((sum,x)=>sum+x.getBoundingClientRect().width,0)-siblings.length*6)
@@ -667,6 +688,7 @@ function creditLine1030(el,initial=[],separator=' · ',tail=[]){
  }
  const update=value=>{
   names=value||[];el.hidden=!names.length&&!tail.length
+  creditLastWidth1030.delete(host)
   queueCredit1032(host,refresh)
  }
  observeCredit1030(host,refresh);update(initial);return update
@@ -689,6 +711,7 @@ function creditPair1030(row,author,publisher,initial){
  let names=[],studios=[]
  const refresh=()=>{
   const width=row.clientWidth,ma=creditMeasure1030(author),mp=creditMeasure1030(publisher)
+  if(width>0)creditLastWidth1030.set(row,Math.round(width))
   const layout=width&&creditPairLayout1031(names,studios,width,ma,mp)
   return ()=>{
    if(!layout){
@@ -704,6 +727,7 @@ function creditPair1030(row,author,publisher,initial){
  const update=credits=>{
   names=credits.authors;studios=credits.publishers
   author.hidden=!names.length;publisher.hidden=!studios.length;row.hidden=!names.length&&!studios.length
+  creditLastWidth1030.delete(row)
   queueCredit1032(row,refresh)
  }
  observeCredit1030(row,refresh);update(initial);return update
@@ -2311,19 +2335,34 @@ function shelfValues21(works,d,grouped){
 const authorSort447=['Melhor Avaliação','Favoritos Primeiro','A – Z','Mais Obras']
 const navTabs903=['Início','Estante','Autores','Coleções','Recomendado','Diário']
 const configTabs903=[...navTabs903,'Cronologia','Estatísticas']
-function options630(works,d={},collections){
+function options630(works,d={},collections,onlyTab){
  const fav=k=>[k,'Favoritos',[[false,'Todos'],[true,'Só favoritos']]]
- const formats=[...new Set(works.map(x=>screenLabel21(x.m)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'))
- const log=k=>[[k+'Format','Formato',['Formatos',...formats,'Sem Obra']],[k+'Order','Ordem',['Mais Recentes','Mais Antigos','Por Formato']]]
+ let cachedFormats
+ const getFormats=()=>cachedFormats??=[...new Set(works.map(x=>screenLabel21(x.m)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'))
+ const log=k=>[[k+'Format','Formato',['Formatos',...getFormats(),'Sem Obra']],[k+'Order','Ordem',['Mais Recentes','Mais Antigos','Por Formato']]]
+ const build=tab=>{
+  switch(tab){
+   case 'Estante':return shelfFields21(works,d)
+   case 'Autores':return [['authorShelf1712','Mídias iniciais',scopeOptions346(d.authorShelf1712)],['order160','Ordem',authorSort447],fav('favAuthors160')]
+   case 'Coleções':return collectionFields252(works,d,collections)
+   case 'Recomendado':return [['recommendShelf370','Mídias iniciais',scopeOptions346(d.recommendShelf370)],['recommendMode370','Exibir',['Todos','Consumir','Comprar']],['recommendBand372','Afinidade ou Preço',recommendBands911]]
+   case 'Diário':return [['dt9','Tipo',['Todos os Tipos','Comentário','Resenha','Ideia','Pensamento','Anotação','Citação']],...log('diary'),fav('onlyFav')]
+   case 'Cronologia':return [['kind9','Eventos',['Todos','Progresso','Comentário','Resenha','Anotações']],['span630','Período',['Tudo','Hoje','7 Dias','Este Mês','Este Ano']],...log('timeline'),fav('favTimeline160')]
+   case 'Estatísticas':return [['period','Período',[['','Tudo'],'Este Ano','Este Mês']],['cat7','Tipo',['Todas',...authorSections203]],['registrations','Registros',[[false,'Só Atividade'],[true,'Atividade + Cadastros']]]]
+   case 'Início':return [['showEchoes253','Ecos',[[true,'Mostrar'],[false,'Ocultar']]],['showRatingGuide447','Guia de Estrelinhas',[[true,'Mostrar'],[false,'Ocultar']]]]
+   default:return undefined
+  }
+ }
+ if(onlyTab)return {[onlyTab]:build(onlyTab)}
  return {
- Estante:shelfFields21(works,d),
- Autores:[['authorShelf1712','Mídias iniciais',scopeOptions346(d.authorShelf1712)],['order160','Ordem',authorSort447],fav('favAuthors160')],
- 'Coleções':collectionFields252(works,d,collections),
- Recomendado:[['recommendShelf370','Mídias iniciais',scopeOptions346(d.recommendShelf370)],['recommendMode370','Exibir',['Todos','Consumir','Comprar']],['recommendBand372','Afinidade ou Preço',recommendBands911]],
- 'Diário':[['dt9','Tipo',['Todos os Tipos','Comentário','Resenha','Ideia','Pensamento','Anotação','Citação']],...log('diary'),fav('onlyFav')],
- Cronologia:[['kind9','Eventos',['Todos','Progresso','Comentário','Resenha','Anotações']],['span630','Período',['Tudo','Hoje','7 Dias','Este Mês','Este Ano']],...log('timeline'),fav('favTimeline160')],
- 'Estatísticas':[['period','Período',[['','Tudo'],'Este Ano','Este Mês']],['cat7','Tipo',['Todas',...authorSections203]],['registrations','Registros',[[false,'Só Atividade'],[true,'Atividade + Cadastros']]]],
- 'Início':[['showEchoes253','Ecos',[[true,'Mostrar'],[false,'Ocultar']]],['showRatingGuide447','Guia de Estrelinhas',[[true,'Mostrar'],[false,'Ocultar']]]]
+ Estante:build('Estante'),
+ Autores:build('Autores'),
+ 'Coleções':build('Coleções'),
+ Recomendado:build('Recomendado'),
+ 'Diário':build('Diário'),
+ Cronologia:build('Cronologia'),
+ 'Estatísticas':build('Estatísticas'),
+ 'Início':build('Início')
  }
 }
 const pair630=o=>Array.isArray(o)?o:[o,o]
@@ -2333,7 +2372,7 @@ function preset630(tab,works,saved={},today=date(),collections){
  if(tab==='Coleções')return {...collectionValues252(works,saved,collections).out,cg9:'',groupAuthor252:''}
  if(tab==='Estante')return {...shelfValues21(works,saved,true).out,author126:'',query9:'',finished:''}
  const defaults={}
- for(const [key,,opts] of options630(works,saved,collections)[tab]||[]){
+ for(const [key,,opts] of options630(works,saved,collections,tab)[tab]||[]){
  const values=opts.map(o=>pair630(o)[0])
  defaults[key]=values.includes(saved[key])?saved[key]:values[0]
  }
@@ -5984,6 +6023,7 @@ function scrollPoint24(root,sc,anchor){
 function restorePoint24(root,sc,point){
  if(!sc||!point||sc.isConnected===false)return
  let y=point.y
+ if(y<=0&&!point.nearby.length&&sc.scrollTop<=0)return
  // No topo, mantenha o topo; só reposicione por uma âncora quando já se estava lendo.
  if(point.y>0&&point.nearby.length){
   const known=new Map(Array.from(root.querySelectorAll?.('[data-scroll-key24]')||[]).map(el=>[el.getAttribute('data-scroll-key24'),el]))
@@ -5999,10 +6039,9 @@ function restorePoint24(root,sc,point){
  if(Number.isFinite(y)&&Math.abs(sc.scrollTop-y)>.5)sc.scrollTop=y
 }
 function localScroll24(root,change,anchor=null){
- const sc=scrollHost24(root),point=scrollPoint24(root,sc,anchor)
+ const sc=scrollHost24(root)
+ const point=anchor?scrollPoint24(root,sc,anchor):sc?{y:sc.scrollTop,nearby:[]}:null
  if(!point)return change()
- // Append não deve seguir o botão que passa para o final da lista.
- if(!anchor)point.nearby=[]
  const previous=root.style.overflowAnchor
  root.style.overflowAnchor='none'
  try{return change()}finally{restorePoint24(root,sc,point);root.style.overflowAnchor=previous}
@@ -9513,7 +9552,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
 
 const prefTabs30=configTabs903.filter(tab=>tab!=='Início')
 function prefKey30(p){return p.path||!prefTabs30.includes(p.tab)?'':p.tab+'|'+mediaScope346(p[scope18(p.tab)])}
-function prefFields30(p,works,groups){return [...new Set([...(options630(works,p,groups)[p.tab]||[]).map(a=>a[0]).filter(k=>k!==scope18(p.tab)),'theme30',...({Estante:['query9','author126','finished'],Autores:['authorQ160'],'Coleções':['cg9','groupAuthor252'],'Diário':['dq9'],Recomendado:['recommendQ370','showVolumes963'],Cronologia:['timelineQ','date9','end9','mode9'],'Estatísticas':['since','until','annual','year7','statsView31','statsStock31','statsOwner31']}[p.tab]||[])])]}
+function prefFields30(p,works,groups){return [...new Set([...(options630(works,p,groups,p.tab)[p.tab]||[]).map(a=>a[0]).filter(k=>k!==scope18(p.tab)),'theme30',...({Estante:['query9','author126','finished'],Autores:['authorQ160'],'Coleções':['cg9','groupAuthor252'],'Diário':['dq9'],Recomendado:['recommendQ370','showVolumes963'],Cronologia:['timelineQ','date9','end9','mode9'],'Estatísticas':['since','until','annual','year7','statsView31','statsStock31','statsOwner31']}[p.tab]||[])])]}
 const searchFields319={Estante:'query9',Autores:'authorQ160',Coleções:'cg9',Diário:'dq9',Recomendado:'recommendQ370',Cronologia:'timelineQ'}
 function savePrefs30(core,p,works,groups){
  const key=prefKey30(p);if(!key)return
@@ -9549,7 +9588,7 @@ function carryMedia348(p,works,groups,settings,name){
   return collectionValues252(works,next,groups).out
  }
  const out={[key]:name}
- for(const [field,,opts] of options630(works,next,groups)[tab]||[]){
+ for(const [field,,opts] of options630(works,next,groups,tab)[tab]||[]){
   if(field===key)continue
   const values=opts.map(o=>pair630(o)[0])
   out[field]=values.includes(next[field])?next[field]:values[0]
@@ -18068,6 +18107,36 @@ async function undo810(core){
  dlg.open()
 }
 
+const mountedStyles1030=new WeakMap()
+function hasPanelStyle1030(doc,key){return !!mountedStyles1030.get(doc)?.get(key)?.isConnected}
+function mountPanelStyle1030(core,doc,key,text){
+ if(!doc?.head)return null
+ let map=mountedStyles1030.get(doc)
+ if(!map){map=new Map();mountedStyles1030.set(doc,map)}
+ const existing=map.get(key)
+ if(existing?.isConnected)return existing
+ const style=doc.createElement('style')
+ style.dataset.phStyle1030=key
+ style.textContent=typeof text==='function'?text():typeof text==='string'?text:text?.text||''
+ doc.head.appendChild(style)
+ map.set(key,style)
+ if(core)(core.mountedStyles1030??=new Set()).add(style)
+ return style
+}
+function adoptLastStyle1030(core,doc,key,container){
+ if(!doc?.head||!container)return
+ const style=container.lastElementChild
+ if(!style||style.tagName!=='STYLE')return
+ let map=mountedStyles1030.get(doc)
+ if(!map){map=new Map();mountedStyles1030.set(doc,map)}
+ const existing=map.get(key)
+ if(existing?.isConnected){style.remove();return existing}
+ style.dataset.phStyle1030=key
+ doc.head.appendChild(style)
+ map.set(key,style)
+ if(core)(core.mountedStyles1030??=new Set()).add(style)
+ return style
+}
 module.exports=class Diary extends Plugin{
  findOpenLeaf(f){if(!f?.path)return null;const w=this.app.workspace,kind=f.extension==='md'?'markdown':f.extension==='canvas'?'canvas':null;if(!kind)return null;const leaves=w.getLeavesOfType(kind).filter(l=>l.view?.file===f||l.view?.file?.path===f.path||kind==='canvas'&&l.view?.getState?.()?.file===f.path);return leaves.find(l=>l===w.activeLeaf)??leaves[0]??null;}
  async revealResource(leaf){const w=this.app.workspace;if(typeof w.revealLeaf==='function')await w.revealLeaf(leaf);else w.setActiveLeaf(leaf,{focus:true});return leaf;}
@@ -18499,8 +18568,12 @@ module.exports=class Diary extends Plugin{
  remapHome291(s,path=>keep(path)?path:'')
  this.save();refresh()
 }));
- this.registerEvent(this.app.workspace.on('active-leaf-change',leaf=>{if(leaf?.view?.file?.path==='Phantasmagoria.md')refresh()}));
- this.register(()=>{this.affinityReady410=false;clearTimeout(this.affinityTimer410);clearTimeout(this.timer);for(const p of this.panels){clearTimeout(p.homeTimer291);p.release24?.();this.releaseHeight24(p)}});
+ this.registerEvent(this.app.workspace.on('active-leaf-change',leaf=>{
+  if(leaf?.view?.file?.path!=='Phantasmagoria.md')return
+  const gen=this.vaultIndex?.rowGeneration1030??-1,partner=this.settings?.includePartner240===true
+  for(const p of this.panels)if(p.dirty24||p.renderedGen1030!==gen||p.renderedPartner1030!==partner)this.queue24(p)
+ }));
+ this.register(()=>{this.affinityReady410=false;clearTimeout(this.affinityTimer410);clearTimeout(this.timer);for(const p of this.panels){clearTimeout(p.homeTimer291);p.release24?.();this.releaseHeight24(p)}if(this.mountedStyles1030){for(const s of this.mountedStyles1030)s.remove();this.mountedStyles1030.clear()}});
  this.registerEvent(this.app.vault.on('rename',async(file,old)=>{
  const path671=file.path,move=moving671.get(file)
  if(move&&path671===move.tmp)return
@@ -18631,7 +18704,7 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
     await this.saveData(snapshot)
     try{this.sync800?.onSave(snapshot)}catch{this.sync800?.dirty()}
     const prefs410=JSON.stringify([snapshot.semantic810,snapshot.tasteMode400,snapshot.tasteWeights352,snapshot.themeFavorites30,snapshot.themeAvoided315,snapshot.themeFavoritesPartner31,snapshot.themeAvoidedPartner315,snapshot.stars12?.filter(([,kind])=>kind==='ph-author')])
-    if(this.prefs410!==prefs410){this.prefs410=prefs410;this.scheduleAffinity410?.()}
+    if(this.prefs410!==prefs410){this.prefs410=prefs410;this.tasteCache1030=null;this.scheduleAffinity410?.()}
     if(delays211)this.settings.snoozed661=snapshot.snoozed661
     return true
    }catch{new Notice(delays211?'Não foi possível salvar os avisos. Tente novamente.':'Falha ao guardar preferências.');return false}
@@ -18665,9 +18738,26 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  drawBody24(p){
  clearTimeout(p.homeTimer291);p.homeTimer291=null
  p.dirty24=false
+ p.renderedGen1030=this.vaultIndex?.rowGeneration1030??-1
+ p.renderedPartner1030=this.settings?.includePartner240===true
  watchPress206(p.el)
- const {el:root,tab}=p;p.filterAbort313?.abort();const filterAbort313=p.filterAbort313=new AbortController();p.md?.unload();p.md=new Component();p.md.load();p.tools?.remove();root.empty();const scope240=partnerScope240(this),all=scope240.rows.map(x=>{if(x.m.type!=='work'||!series(x.m.format))return x;const status=effectiveSeriesStatus320(x.m);return status===x.m.status?x:{...x,m:{...x.m,storedStatus320:x.m.status,status}}}),library700=view700(all),editions700=library700.all.filter(x=>x.m.type==='work'),works=library700.culture.filter(x=>x.m.type==='work'),groups=all.filter(x=>x.m.type==='collection'),notes=all.filter(x=>['idea','thought','note','quote'].includes(x.m.type));
- const indexByPath=new Map(library700.all.map(x=>[x.f.path,x])),lookup=path=>indexByPath.get(path),title=displayTitle252;
+ const {el:root,tab}=p;p.filterAbort313?.abort();const filterAbort313=p.filterAbort313=new AbortController();p.md?.unload();p.md=new Component();p.md.load();p.tools?.remove();root.empty();
+ const today1030=date()
+ let derived1030
+ if(this.vaultIndex&&!Object.hasOwn(this,'rows'))derived1030=this.vaultIndex.derived1030(today1030)
+ else{
+  const scope240=partnerScope240(this),all=scope240.rows.map(x=>{if(x.m.type!=='work'||!series(x.m.format))return x;const status=effectiveSeriesStatus320(x.m,today1030);return status===x.m.status?x:{...x,m:{...x.m,storedStatus320:x.m.status,status}}}),library700=view700(all),editions700=library700.all.filter(x=>x.m.type==='work'),works=library700.culture.filter(x=>x.m.type==='work'),groups=all.filter(x=>x.m.type==='collection'),notes=all.filter(x=>['idea','thought','note','quote'].includes(x.m.type)),indexByPath=new Map(library700.all.map(x=>[x.f.path,x])),panelMembers1032=membersForPanel1032(works),sourceMembers1032=membersForPanel1032(scope240.source)
+  const records160=this.app.vault.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>({f,m:this.meta(f)})).filter(x=>x.m.type==='ph-author'&&x.m.title&&!x.m.phExample161)
+  const idx177=authors177(records160),{people,states:authorMarks240,hiddenAuthors:missing240,everybody:authors240}=people240(scope240,records160,idx177,works)
+  for(const [k,a] of people){
+   const data=presets160.get(name177(a.name)==='maruo suehiro'?'suehiro maruo':k)
+   if(data&&!a.f)a.m={...data}
+   if(a.m?.presetPhoto&&data&&!a.m.portrait)a.m={...a.m,photo:data.photo,photoLabel:data.photoLabel}
+  }
+  derived1030={scope240,all,library700,editions700,works,groups,notes,indexByPath,panelMembers1032,sourceMembers1032,records160,idx177,people,authorMarks240,missing240,authors240}
+ }
+ const {scope240,all,library700,editions700,works,groups,notes,indexByPath,panelMembers1032,sourceMembers1032,records160,idx177,people,authorMarks240,missing240,authors240}=derived1030
+ const lookup=path=>indexByPath.get(path),title=displayTitle252;
  const cached=async f=>{
  if(!this.files1||!f.stat)return this.app.vault.cachedRead(f)
  const key=f.stat.mtime+'-'+f.stat.size,old=this.files1.get(f.path)
@@ -18690,7 +18780,6 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
   e.preventDefault();e.stopPropagation();openThemeShelf321(this,current,t)
  },{capture:true,signal:filterAbort313.signal})
  const redraw=()=>{if(prefKey30(p)===p.prefKey30)saveView30();p.numericScroll313=true;this.draw(p)}
- const panelMembers1032=membersForPanel1032(works),sourceMembers1032=membersForPanel1032(scope240.source)
  const groupThemeCache30=new Map()
  const groupThemes30=x=>{
  if(x?.m.type!=='collection')return themeTags30(x?.m)
@@ -18717,11 +18806,22 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  await new Promise(resolve=>setTimeout(resolve,0))
  slice24=Date.now()
  }
+ const getTaste1030=(targetWorks=works,todayValue=today1030,bucketKey='default',durationWorks=(scope240.source||works).filter(y=>y.m.type==='work'))=>{
+  const canCache=!!(this.vaultIndex&&!Object.hasOwn(this,'rows'))
+  const s=this.settings
+  const key=canCache?JSON.stringify([this.vaultIndex.rowGeneration1030,scope240.include,todayValue,bucketKey,s.tasteMode400,s.tasteWeights352,s.themeFavorites30,s.themeAvoided315,s.themeFavoritesPartner31,s.themeAvoidedPartner315,s.stars12?.filter(([,k])=>k==='ph-author')]):''
+  const cache=canCache?(this.tasteCache1030??=new Map()):null
+  const hit=cache?.get(bucketKey)
+  if(hit&&hit.key===key&&hit.semantic===s.semantic810&&hit.learning===s.affinityLearning410)return hit.value
+  const value=tasteProfile400(targetWorks,groups,{durationWorks,keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(s),...(todayValue?{today:todayValue}:{})})
+  if(cache){if(cache.size>=6)cache.clear();cache.set(bucketKey,{key,semantic:s.semantic810,learning:s.affinityLearning410,value})}
+  return value
+ }
  const go=(t,path,ongoing=false,override)=>{saveView30();clearHomeRoute341(this,p);
  if(!path)initialDashboard341(this,p,t,works,groups,{ongoing,override})
  else{delete p.person160;p.stack.push({tab:p.tab,path:p.path,sub:p.sub});Object.assign(p,{tab:t,path,sub:'Visão Geral',limit:this.size,scrollView24:null})}
  this.draw(p);if(!path)saveView30()
- if(p.sc24){p.sc24.scrollTop=Math.max(0,p.sc24.scrollTop+root.getBoundingClientRect().top-p.sc24.getBoundingClientRect().top)}};
+ if(p.sc24&&p.sc24.scrollTop>0){p.sc24.scrollTop=Math.max(0,p.sc24.scrollTop+root.getBoundingClientRect().top-p.sc24.getBoundingClientRect().top)}};
  const open=x=>this.openNative(x.f),create=(k,parent)=>k==='collection'&&!parent?intake150(this,false,null,null,'',false,true):k==='obra'&&!parent?intake150(this):manual1517(this,k,parent,null);;
  const locate=async(x,rec,review)=>{
  await open(x)
@@ -18857,8 +18957,6 @@ const dialog=(name)=>{
  const d=new Modal(this.app);d.titleEl.setText(name);d.contentEl.addClass('ph-home');d.contentEl.addClass('echo-box');d.open();return d
 }
 const vault160=this.app.vault
-const records160=vault160.getMarkdownFiles().filter(f=>f.path.startsWith('Autores/')).map(f=>({f,m:this.meta(f)})).filter(x=>x.m.type==='ph-author'&&x.m.title&&!x.m.phExample161)
-const idx177=authors177(records160),{people,states:authorMarks240,hiddenAuthors:missing240,everybody:authors240}=people240(scope240,records160,idx177,works)
 if(!scope240.include)for(const field of ['author126','groupAuthor252'])if(p[field]&&authorMarks240.get(idx177.key(p[field]))==='full')p[field]=''
 const show240=async on=>partnerSwitch240(this,on,p)
 const mark240=x=>!scope240.include?'':x.m.type==='ph-author'?authorMarks240.get(idx177.key(x.f.path.slice(7))):
@@ -18940,11 +19038,6 @@ function byline626(host,names,compactApp=null){
  for(const link of links)observer.observe(link)
  p.md.register?.(()=>observer.disconnect())
 }
-for(const [key,a] of people){
- const data=presets160.get(name177(a.name)==='maruo suehiro'?'suehiro maruo':key)
- if(data&&!a.f)a.m={...data}
- if(a.m?.presetPhoto&&data&&!a.m.portrait)Object.assign(a.m,{photo:data.photo,photoLabel:data.photoLabel})
-}
 const photo160=async url=>{
  const cache=this.photos160??=new Map()
  if(!cache.has(url))cache.set(url,fetchCoverURL(url).catch(e=>{cache.delete(url);throw e}))
@@ -18996,7 +19089,7 @@ const toggle160=(host,key)=>{
  b.setAttribute('aria-pressed',String(!!p[key]))
  if(p[key])b.addClass('ph-selected')
 }
-root.createEl('style',{text:`
+if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.ownerDocument,'core',{/* root.createEl('style' */text:`
 
 .ph-home.ph-home .p11-feature{--oracleStep313:26px;--oracleEdge313:2px}
 .ph-home.ph-home .p11-feature button.ph-action.oracle121{
@@ -19908,7 +20001,7 @@ const release123=(host,m)=>{
  const t=host.createEl('time',{text:' · '+dateText})
  quietField657(t,'Lançamento · '+dateText)
 }
-const activityStyle252=()=> root.createEl('style',{text:`
+const activityStyle252=()=>!hasPanelStyle1030(root.ownerDocument,'activity252')&&mountPanelStyle1030(this,root.ownerDocument,'activity252',`
  .ph-home .updates650{display:grid;gap:8px;container-type:inline-size}
  .ph-home .resume650{display:flex;flex-wrap:wrap;gap:26px 8px;align-items:stretch;container-type:inline-size;min-width:0}
  .ph-home .resume650:not(:empty){padding-block:8px;overflow:visible}
@@ -20011,7 +20104,7 @@ const activityStyle252=()=> root.createEl('style',{text:`
  .ph-home .copy650 .track650{height:3px;background:#ffffff1a;border-radius:4px;margin-top:5px;overflow:hidden}
  .ph-home .track650 i{display:block;height:100%;background:var(--ink650);border-radius:inherit}
  .ph-home .copy650 em{color:var(--state650);font-style:normal}
- `})
+ `)
  const preview=(el,text)=>{if(text?.trim())el.createDiv({cls:'activityComment313',text:text.trim()})};
 const activityNotes252=new WeakMap()
 const activityCard252=(out,event,owner,timeline=false)=>{
@@ -20052,7 +20145,7 @@ const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  section291('launch',releases,releases)
  const visible=queueVisible291(releases,pref,taste31)
  const out=root.createDiv({cls:'resume650 launches25'})
- out.createEl('style',{text:`
+ if(!hasPanelStyle1030(root.ownerDocument,'launches25'))mountPanelStyle1030(this,root.ownerDocument,'launches25',`
  .ph-home .launches25 .open650{width:100%;min-width:0}
  .ph-home .launches25 .copy650 :is(strong,small){white-space:normal;overflow-wrap:anywhere}
  .ph-home .launches25 .copy650 time{display:flex;white-space:normal;align-items:center;gap:5px;color:var(--ink650);font-size:12px;font-weight:500}
@@ -20060,7 +20153,7 @@ const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  .ph-home .launches25 .copy650 .launchSub323{color:var(--ink650);font-weight:500;font-size:11px}
  .ph-home .launches25 .copy650 .launchCredit323{display:flex;align-items:baseline;gap:3px 5px;flex-wrap:wrap;min-width:0}
  .ph-home .launches25 .copy650 .launchCredit323 .homeAuthor291{color:#83bbae}
- `})
+ `)
  const collections=new Map(groups.map(g=>[g.f.path,g.m]))
  const launchActions=(row,x)=>{
  const m=x.m,group=collections.get(m.collection),info=x.launchInfo320,sub=x.launch320
@@ -20203,6 +20296,7 @@ const stack164=(pile,vs)=>{
  }
  }
 const posters1517=(results,inCollection=false,anime=false)=>{
+ if(!hasPanelStyle1030(results.ownerDocument,'posters1517'))
  results.createEl('style',{text:`
  .ph-home .ph-grid button.ph-card.poster158{padding:6px 6px 9px;gap:0;background:linear-gradient(to top,color-mix(in srgb,var(--decorHue351,var(--hue)) 13%,transparent),transparent 34%),#121112;
  border-color:color-mix(in srgb,var(--decorHue351,var(--hue)) 18%,#191819);box-shadow:0 4px 12px -5px #0008;
@@ -20253,6 +20347,7 @@ const posters1517=(results,inCollection=false,anime=false)=>{
  .ph-home .ph-grid button.poster158:hover .lift1512{animation:sway1512 680ms ease-in-out -340ms infinite alternate}
  }
  `})
+ if(typeof adoptLastStyle1030==='function')adoptLastStyle1030(this,results.ownerDocument,'posters1517',results)
  const poster158=(host,x,target=x)=>{
  const m=x.m,card=scrollKey24(corner161(host,target).createEl('button',{cls:'ph-card poster158'}),'poster',target.f.path)
  card.style.setProperty('--hue',(mediaTone213(m)||kinds.work)[1])
@@ -20724,7 +20819,7 @@ release123(credits,m)
  if(!product570(m.format))themeRow30(info,x)
  const statsAnchor963=detailAffinity963(x)?info.createDiv({cls:'workStats963'}):info,meta=statsAnchor963.createDiv({cls:'p7-fields'}),pr=progress(m);
  meta.addClass('ph-stats157')
- info.createEl('style',{text:`
+ if(!hasPanelStyle1030(root.ownerDocument,'stats157'))mountPanelStyle1030(this,root.ownerDocument,'stats157',`
  .ph-home .ph-hero .ph-stats157{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;padding-block:5px;container-type:inline-size}
  .ph-home .ph-stats157.p7-fields :is(.p7-field,.p8-rate){min-width:0;flex:1 1 0;margin:0}
  .ph-home .ph-stats157.p7-fields>.p7-field:first-child{flex-grow:1.32}
@@ -20755,7 +20850,7 @@ release123(credits,m)
  .ph-home .ph-stats157 .p7-value{gap:2px}
  }
  @container(max-width:300px){.ph-home .ph-stats157 .p7-value .ph-icon,.ph-home .ph-stats157 .p7-arc{display:none!important}}
- `})
+ `)
  if(!product570(m.format))field(meta,'Situação',statusText(m),statusTone921(m));
  else if(pieces570(m))field(meta,'Extensão',pieces570(m),G)
  const progressInk=abandoned?tone(states[4]):G
@@ -20788,8 +20883,8 @@ release123(credits,m)
  }
  }else if(collect(m.format))field(meta,'Acervo',m.owned?'Tenho':'Definir',B,edit,m.owned?'bookmark':null)
  if(detailAffinity963(x)){
-  const taste=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(y=>y.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:date()})
-  root.createEl('style',{text:affinitySealCSS963})
+  const taste=getTaste1030(works,today1030,'default')
+  mountPanelStyle1030(this,root.ownerDocument,'affinitySeal963',affinitySealCSS963)
   affinitySeal963(statsAnchor963,this,x,taste.evaluate(x),'affinityDetail963')
  }
  if(m.summary){
@@ -20926,7 +21021,7 @@ if(rec.data.pin)icon(row,'pin',Y);
  }
 if(tab==='Estatísticas'){
  const stats=root.createDiv({cls:'stats31'}),view=statsViews31.includes(p.statsView31)?p.statsView31:'Visão Geral'
- stats.createEl('style',{text:`
+ if(!hasPanelStyle1030(root.ownerDocument,'stats31'))mountPanelStyle1030(this,root.ownerDocument,'stats31',`
  .ph-home .stats31{display:grid;container-type:inline-size;gap:15px;min-width:0;color:var(--text-normal)}
  .ph-home .stats31 .statControls313{display:grid;gap:5px;min-width:0;width:100%;margin:0;padding:0}
  .ph-home .stats31 .statTabs31{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0!important}
@@ -21035,7 +21130,7 @@ if(tab==='Estatísticas'){
  .ph-home .stats31 .statStarFill312>span{display:block;width:max-content}
  @container(max-width:340px){.ph-home .stats31 .statStars312{font-size:14px;letter-spacing:1px}.ph-home .stats31 .statAvg312{grid-template-columns:minmax(0,1fr) auto 31px}.ph-home .stats31 .statBar31{gap:5px}}
  @container(max-width:480px){.ph-home .stats31 .statGrid31{grid-template-columns:1fr}.ph-home .stats31 .statTabs31{grid-template-columns:repeat(2,minmax(0,1fr))}.ph-home .stats31 .statNumbers31{grid-template-columns:repeat(2,minmax(0,1fr))}.ph-home .stats31 .statCal31{--heatGap31:2px}.ph-home .stats31 .statCalWide31 .statCal31{min-width:520px}.ph-home .stats31 .statMonthLabels31{font-size:8px}}
- `})
+ `)
  const controls313=stats.createDiv({cls:'statControls313'}),tabs=controls313.createDiv({cls:'statTabs31'})
  for(const name of statsViews31){const b=button(tabs,name,()=>{p.statsView31=name;redraw()},view===name);b.setAttribute('aria-pressed',String(view===name))}
  const owner313=statsOwner313(scope240.include,p.statsOwner31)
@@ -21057,7 +21152,7 @@ if(tab==='Estatísticas'){
  if(library700.sets.length&&view==='Acervo')stats.createEl('small',{text:new Set(ownerWorks.map(workId700)).size+' obras · '+ownerWorks.length+' edições'})
  const durationWorks319=(scope240.source||works).filter(x=>x.m.type==='work'),sizeOf319=collectionLengthOf319(durationWorks319,groups)
  const selected=ownerWorks.filter(x=>(view==='Acervo'||cultural570(x))&&!x.m.phExample161&&(!p.cat7||p.cat7==='Todas'||authorSection203(x.m)===p.cat7)&&(view==='Afinidade'?matchThemes30(x.m,'',p.theme30,affinityTags319(x,sizeOf319)):matches30(x,'')))
- const makeTaste314=()=>tasteProfile400(ownerWorks,groups,{durationWorks:durationWorks319,keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings)})
+ const makeTaste314=()=>getTaste1030(ownerWorks,'','stats:'+(view==='Acervo'?'ed:':'w:')+owner313,durationWorks319)
  const taste=view==='Afinidade'?makeTaste314():null
  // Gallery state and filters are persisted with the same preferences mechanism as other tabs.
  const statsTicket313=deferScroll24(p)
@@ -21089,7 +21184,7 @@ if(tab==='Estatísticas'){
  choose9(controls,'Exibir',modes,p.recommendMode370,v=>{p.recommendMode370=v;p.limit=this.size;redraw()},'recommendMode370')
  const band=choose9(controls,'Afinidade ou Preço',recommendBands911,p.recommendBand372,v=>{p.recommendBand372=v;p.limit=this.size;redraw()},'recommendBand372');band.addClass('recommendBand372')
  themeButton30(controls)
- const taste=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(x=>x.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:today370})
+ const taste=getTaste1030(works,today370,'default')
  const buyTaste1001=purchaseTaste1001(taste)
  const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370,buyTaste1001)
  const cur900=curationContext900(this,scope240,editions700,Date.now(),'Recomendado'),rare904=rarityContext904(this,scope240,editions700)
@@ -21127,7 +21222,7 @@ if(tab==='Estatísticas'){
  }
  clear175(controls)
  activityStyle252()
- root.createEl('style',{text:`
+ if(!hasPanelStyle1030(root.ownerDocument,'recommend370'))mountPanelStyle1030(this,root.ownerDocument,'recommend370',`
  .ph-home .resume650.recommend370{gap:25px 8px;margin-block-start:18px!important}
  .ph-home .resume650.recommend370>div{position:relative;grid-template-columns:minmax(0,1fr) 1px 36px;min-height:72px;overflow:visible}
  ${affinitySealCSS963}
@@ -21138,7 +21233,7 @@ if(tab==='Estatísticas'){
  .ph-home .recommend370>div>:is(.other918,.buyAction290) svg{width:15px!important;height:15px!important;stroke-width:1.6}
  .ph-home .recommend370 .other918 svg{color:inherit}
 
- `})
+ `)
  const result=root.createDiv({cls:'recommendResults370'})
  const card=(host,r)=>{
   const x=r.x,m=x.m,c=cardColor911(m)
@@ -21293,7 +21388,7 @@ cal.createEl('small',{text:phase.replace(' ','\n')});
 
  }else button(bar(),'Adicionar Obra',()=>create('obra')).addClass('addWork105');
 if(this.settings.filters630?.showEchoes253!==false)magic()
- const today325=date(),taste31=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(x=>x.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:today325})
+ const today325=today1030,taste31=getTaste1030(works,today325,'default')
  const buyTaste1001=purchaseTaste1001(taste31)
  const affinity291=x=>taste31.evaluate(x).score
  const home290=homePlan290(works,groups,x=>favorite(x),today325,affinity291,panelMembers1032)
@@ -21420,7 +21515,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
  if(!next.length)dest.createEl('small',{cls:'empty291',text:'Nenhuma recomendação.'})
  if(cur900.active||home290.buy.length||home290.hasWishlist||prefs291.buy.bands.length||prefs291.buy.media.length||prefs291.buy.deferred.length){
   section291('buy',buyRows291,cur900.active?buyRows291:editions700.filter(x=>wish25(x.m)))
-  root.createEl('style',{text:affinitySealCSS963})
+  mountPanelStyle1030(this,root.ownerDocument,'affinitySeal963',affinitySealCSS963)
   const buy=root.createDiv({cls:'resume650 buy290'})
   buyNext291.sort((a,b)=>Number(cultural570(b))-Number(cultural570(a)))
   homeQueue292(root,buy,buyNext291,x=>{
@@ -21655,7 +21750,7 @@ if(p.author126)picker126.addClass('ph-selected')
  for(;cursor<end;cursor++){
  const result700=cards[cursor]
  const {x,hits}=result700
- const vs=hits.filter(w=>!p.groupAuthor252||authorsOf(x.m.creator).some(a=>idx177.key(a)===idx177.key(p.groupAuthor252))||authorsOf(w.m.creator).some(a=>idx177.key(a)===idx177.key(p.groupAuthor252))).filter(w=>fits(x,q.value)||fits(w,q.value,false,x))
+ const vs=!p.groupAuthor252&&!q.value&&!p.theme30?.length?hits:hits.filter(w=>!p.groupAuthor252||authorsOf(x.m.creator).some(a=>idx177.key(a)===idx177.key(p.groupAuthor252))||authorsOf(w.m.creator).some(a=>idx177.key(a)===idx177.key(p.groupAuthor252))).filter(w=>fits(x,q.value)||fits(w,q.value,false,x))
  const trimmed700=vs.length!==result700.vs.length||vs.some(w=>w.root700)
  const summary209=vs.length&&vs.length!==result700.vs.length?collection209({...x.m,total:vs.length,through222:undefined,announced261:undefined,expected261:undefined},vs.map(w=>({m:{...w.m,volume:null}}))):result700.info
  const card=scrollKey24(corner161(out,x).createEl('button',{cls:'p9-group'}),'group',x.f.path);card.onclick=()=>open(x);hoverThemes30(card,x);applyShade206(card,summary209.shade)
@@ -21982,6 +22077,8 @@ class VaultIndex{
   this.docs=new Map()
   this.chars=0
   this.generation=0
+  this.rowGeneration1030=0
+  this.derivedCache1030=null
   for(const event of ['create','modify','delete','rename']){
    core.registerEvent(core.app.vault.on(event,file=>this.invalidate(file)))
   }
@@ -21992,8 +22089,11 @@ class VaultIndex{
   }))
  }
  resetRows(){
+  this.rowGeneration1030++
   this.snapshot=null
+  this.derivedCache1030=null
   this.core.themes330=null
+  this.core.tasteCache1030=null
  }
  invalidate(file){
   this.generation++
@@ -22027,7 +22127,38 @@ class VaultIndex{
   for(const x of all)x.nested=Object.keys(x.m).filter(k=>x.m[k]&&typeof x.m[k]==='object')
   const rows=all.filter(x=>!x.m.phExample161&&['work','thought','idea','collection','note','quote'].includes(x.m.type))
    .sort((a,b)=>String(b.m.date||'').localeCompare(String(a.m.date||''))||b.f.stat.mtime-a.f.stat.mtime)
-  return this.snapshot={all,rows}
+  const authors=all.filter(x=>x.f.path.startsWith('Autores/')&&x.m.type==='ph-author'&&x.m.title&&!x.m.phExample161)
+  return this.snapshot={all,rows,authors}
+ }
+ rowsReadOnly(all=false){
+  const snapshot=this.build()
+  return all?snapshot.all:snapshot.rows
+ }
+ derived1030(today=date()){
+  const include=this.core.settings?.includePartner240===true
+  const key=(include?'1':'0')+'|'+today
+  if(this.derivedCache1030?.key===key)return this.derivedCache1030.value
+  const snapshot=this.build()
+  const scope240=partnerScope240(this.core,snapshot.rows)
+  const all=scope240.rows.map(x=>{if(x.m.type!=='work'||!series(x.m.format))return x;const status=effectiveSeriesStatus320(x.m,today);return status===x.m.status?x:{...x,m:{...x.m,storedStatus320:x.m.status,status}}})
+  const library700=view700(all)
+  const editions700=library700.all.filter(x=>x.m.type==='work')
+  const works=library700.culture.filter(x=>x.m.type==='work')
+  const groups=all.filter(x=>x.m.type==='collection')
+  const notes=all.filter(x=>['idea','thought','note','quote'].includes(x.m.type))
+  const indexByPath=new Map(library700.all.map(x=>[x.f.path,x]))
+  const panelMembers1032=membersForPanel1032(works),sourceMembers1032=membersForPanel1032(scope240.source)
+  const records160=snapshot.authors
+  const idx177=authors177(records160)
+  const {people,states:authorMarks240,hiddenAuthors:missing240,everybody:authors240}=people240(scope240,records160,idx177,works)
+  for(const [k,a] of people){
+   const data=presets160.get(name177(a.name)==='maruo suehiro'?'suehiro maruo':k)
+   if(data&&!a.f)a.m={...data}
+   if(a.m?.presetPhoto&&data&&!a.m.portrait)a.m={...a.m,photo:data.photo,photoLabel:data.photoLabel}
+  }
+  const value={scope240,all,library700,editions700,works,groups,notes,indexByPath,panelMembers1032,sourceMembers1032,records160,idx177,people,authorMarks240,missing240,authors240}
+  this.derivedCache1030={key,value}
+  return value
  }
  rows(all=false){
   const snapshot=this.build()
@@ -32875,7 +33006,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.12',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.3.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

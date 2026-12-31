@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.12** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.12**
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Desempenho · 10.3.0
+
+Os blocos de estilo estáticos do painel passam a ser montados uma única vez por documento, evitando reinjeção de CSS a cada troca de aba. O `VaultIndex` mantém cache derivado somente leitura por geração (catálogo, edições, coleções e autoria), sem clonar o vault inteiro na navegação, e alternar para `Phantasmagoria.md` sem alterações não descarta o índice. Os filtros por aba, o perfil de afinidade, as medições de créditos e o controle de rolagem evitam trabalho redundante e reflows síncronos, preservando todas as funcionalidades.
 
 ## Navegação · 10.2.12
 

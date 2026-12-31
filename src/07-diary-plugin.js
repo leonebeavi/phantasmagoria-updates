@@ -260,24 +260,6 @@ module.exports=class Diary extends Plugin{
 .ph-tiles.add201 button:focus-visible{outline:2px solid #71bba8;outline-offset:2px}
 `
  sheet.textContent+=`
-/* Phantasmagoria 2.4 */
-.ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240){
- display:grid!important;grid-template-columns:24px repeat(4,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1fr) repeat(5,24px)!important;gap:5px!important;align-items:center}
-.ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control{
- width:100%!important;min-width:0!important;max-width:none!important;padding-inline:1px!important;grid-area:auto!important;white-space:nowrap!important;letter-spacing:0!important;min-height:26px!important;height:26px!important}
-.ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control:not(.ph-action){font-size:clamp(10px,1.73cqi,11.5px)!important;padding-inline:2px!important;overflow:hidden!important;text-overflow:ellipsis!important}
-@container(max-width:605px){
- .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240){grid-template-columns:repeat(18,minmax(0,1fr))!important}
- .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control{grid-column:span 3!important;min-height:32px!important;height:32px!important}
- .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control:not(.ph-action){grid-column:span 6!important;font-size:clamp(10px,3.1cqi,12px)!important}
- .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.partner-global240{grid-row:3!important;grid-column:span 3!important}
- .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.ph-action:nth-child(n+8){grid-column:span 3!important;grid-row:3!important}
-}
-@container(max-width:320px){
- .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240){grid-template-columns:repeat(12,minmax(0,1fr))!important}
- .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button.pd-control:not(.ph-action){grid-column:span 6!important}
- .ph-home.ph-home.ph-home .ph-nav:has(>.partner-global240)>button:is(.partner-global240,.ph-action:nth-child(n+8)){grid-row:4!important;grid-column:span 2!important}
-}
 .ph-bar.p7-tools>button.echo-star,
 :is(.ph-home,.modal,.p7-tools) button.partner-btn240.partner-btn240{
  display:inline-flex!important;justify-content:center;align-items:center;padding:0!important;min-width:24px!important;width:24px!important;height:24px!important;min-height:24px!important;
@@ -747,7 +729,7 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  const mediaStrip252=(chosen,caption,allLabel,change)=>{
   const strip=bar(root.createDiv({cls:'mediaFrame347'}))
   strip.addClass('authorShelves1713')
-  if(tab!=='Autores')strip.addClass('shelfTabs21')
+  strip.addClass('shelfTabs21')
   strip.setAttribute('role','group');quietField657(strip,caption)
   mediaButtons346(strip,chosen,change,fn=>action(strip,'layout-grid',allLabel,fn))
  }
@@ -863,10 +845,11 @@ function byline626(host,names,compactApp=null){
  if(!creators.size)return
  const by=host.createDiv({cls:'by626'})
  by.setAttribute('role','group')
- by.setAttribute('aria-label','Autoria')
+ quietField657(by,'Autoria')
  const links=Array.from(creators.values(),name=>{
   const link=button(by,display674(name),()=>profile(name))
   link.addClass('author626')
+  overflowHint1031(link,link.textContent)
   return link
  })
  if(compactApp&&links.length>1){
@@ -885,7 +868,7 @@ function byline626(host,names,compactApp=null){
    for(const name of creators.values())button(list,display674(name),()=>{d.close();profile(name)})
    d.open()
   }
-  const more=button(by,'+'+links.length,showAll);more.title='Ver todas as autorias'
+  const more=button(by,'+'+links.length,showAll)
   more.addClass('moreAuthors295');more.setAttribute('aria-haspopup','dialog')
   let lastWidth=-1,observer
   function fit(force=false){
@@ -905,7 +888,8 @@ function byline626(host,names,compactApp=null){
     }
    }
    more.setText('+'+(links.length-visible))
-   more.setAttribute('aria-label',(links.length-visible)+' autorias ocultas · Ver todas')
+   if(visible<links.length)more.setAttribute('aria-label',links.slice(visible).map(b=>b.textContent).join(' · ')+' · Ver todas as autorias')
+   else more.removeAttribute('aria-label')
    more.hidden=visible===links.length
    links.forEach((b,i)=>{b.hidden=i>=visible;b.classList.toggle('divider261',i>0&&i<visible)})
   }
@@ -1168,7 +1152,7 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .updates650>button.p9-event{border-radius:9px!important;gap:10px;grid-template-columns:18px minmax(0,1fr)}
 .ph-home .updates650>button.p9-event>.copy650>div{margin-top:0}
 /* Cronologia: o período acompanha a busca, sem competir com os filtros. */
-.ph-home.ph-home .ph-bar.timelineSearch361{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,max-content)!important;align-items:center;gap:5px!important;width:100%!important;max-width:none!important;min-width:0;margin-block:5px!important;--timelineTool361:26px}
+.ph-home.ph-home .ph-bar.timelineSearch361{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,max-content)!important;align-items:center;gap:5px!important;width:100%!important;max-width:none!important;min-width:0;margin-block:0 var(--ph-bar-gap,5px)!important;--timelineTool361:var(--ph-bar-height,26px)}
 .ph-home.ph-home .ph-bar.timelineSearch361>button.p11-period,.ph-home.ph-home .ph-bar.timelineSearch361>input.p9-search{height:var(--timelineTool361)!important;min-height:var(--timelineTool361)!important;max-height:none!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box}
 .ph-home.ph-home .ph-bar.timelineSearch361>button.p11-period{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding-inline:9px!important;width:auto!important;min-width:100px!important}
 .ph-home.ph-home .ph-bar.timelineSearch361>input.p9-search{width:100%!important;grid-column:1!important;grid-row:1!important}
@@ -1180,7 +1164,6 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
  .ph-home .p11-period.periodRange361>.periodLabel361{display:none}
  .ph-home .p11-period.periodRange361>.periodCompact361{display:inline}
 }
-@media(max-width:600px){.ph-home.ph-home .ph-bar.timelineSearch361{--timelineTool361:36px}}
 @container(max-width:430px){
  .ph-home .p9-day .updates650 .copy650 small{max-width:48%}
 }
@@ -1341,10 +1324,14 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .bio160 p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .ph-home.ph-home .ph-bar select[data-ph-field][data-default633="true"]{color:var(--dim,var(--text-muted,#938f8e))!important;-webkit-text-fill-color:currentColor!important}
 .ph-home.ph-home .ph-bar select[data-ph-field][data-default633="false"]{color:var(--text-normal,#ddd)!important;-webkit-text-fill-color:currentColor!important}
-.ph-home.ph-home .ph-bar>select[data-ph-field="Ordenar Autores"]{flex:0 0 136px!important;max-width:136px!important}
-.ph-home.ph-home .authorTools330{margin-block:4px!important}
-.ph-home.ph-home .authorTools330>input{min-width:0!important;max-width:none!important}
-.ph-home.ph-home .authorTools330>select[data-ph-field="Ordenar Autores"]{max-width:none!important;min-width:0!important}
+.ph-home.ph-home.ph-home .ph-bar.authorTools330.filterWide313{
+ display:grid!important;grid-template-columns:minmax(0,1fr) clamp(132px,25%,160px) repeat(3,var(--ph-bar-height,26px));gap:var(--ph-bar-gap,5px)!important;align-items:center;margin-block:var(--ph-bar-gap,5px)!important
+}
+.ph-home.ph-home .authorTools330>:is(input,select){width:100%!important;min-width:0!important;max-width:none!important}
+@container(max-width:460px){
+ .ph-home.ph-home.ph-home .ph-bar.authorTools330.filterWide313{grid-template-columns:minmax(0,1fr) repeat(3,var(--ph-bar-height,26px))}
+ .ph-home .authorTools330>input{grid-column:1/-1}
+}
  .ph-home .prefs211{--basis211:calc((100% - 20px)/3 - .1px)}
  .ph-home .prefs211[data-count="4"]{--basis211:calc((100% - 30px)/4 - .1px)}
  .ph-home .prefs211 select{min-width:0!important;max-width:100%;text-overflow:ellipsis}
@@ -1361,33 +1348,45 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
  }
  .ph-home .mediaPrefs346{flex:1 0 100%;min-width:0;display:grid;gap:3px}
  .ph-home .mediaPrefLabel346{font-size:12px;line-height:15px;color:var(--text-muted)}
- .ph-home .ph-bar.shelfTabs21{margin-block:5px 4px}
+ .ph-home.ph-home.ph-home.ph-home>.mediaFrame347>.mediaToggles346{--mediaHeight347:var(--ph-bar-height,26px);margin-block:0!important}
  ${mediaCSS347}
 .ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.shelfFields21,.shelfTabs21){width:100%!important;max-width:none!important;min-width:0;box-sizing:border-box}
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370){
- display:flex!important;justify-content:stretch!important;align-items:stretch;flex-wrap:wrap!important;gap:5px!important;margin-block:5px!important
+.ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.shelfFields21)>:is(input,select,button.ph-action),
+.ph-home.ph-home .shelfTools21>.shelfSearch207>:is(input,button.ph-action){
+ box-sizing:border-box!important;height:var(--ph-bar-height,26px)!important;min-height:var(--ph-bar-height,26px)!important;max-height:var(--ph-bar-height,26px)!important;margin:0!important
+}
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370,.authorTools330){
+ display:flex!important;justify-content:stretch!important;align-items:stretch;flex-wrap:wrap!important;gap:5px!important;margin-block:0 var(--ph-bar-gap,5px)!important
 }
 .ph-home.ph-home.ph-home .stats31 .statControls313 .filterWide313{margin-block:0!important}
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>select{
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370,.authorTools330)>select{
  flex:1 1 105px!important;max-width:none!important;min-width:0!important;width:auto!important;margin:0!important
 }
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>button:not(.ph-action){
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370,.authorTools330)>button:not(.ph-action){
  flex:1 1 auto!important;min-width:0!important;max-width:none!important;width:auto!important;margin:0!important;white-space:normal!important;overflow-wrap:anywhere
 }
-.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>input{
+.ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370,.authorTools330)>input{
  flex:1 0 100%!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box
 }
 .ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>button.ph-action{
- flex:0 0 26px!important;min-width:26px!important;max-width:26px!important;width:26px!important;margin:0!important;align-self:center
+ flex:0 0 var(--ph-bar-height,26px)!important;min-width:var(--ph-bar-height,26px)!important;max-width:var(--ph-bar-height,26px)!important;width:var(--ph-bar-height,26px)!important;margin:0!important;align-self:center
 }
 @container(max-width:430px){
- .ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>select{flex-basis:90px!important}
- .ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370)>button.ph-action{width:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}
+ .ph-home.ph-home.ph-home .ph-bar.filterWide313:not(.shelfTools21,.recommendControls370,.authorTools330)>select{flex-basis:90px!important}
+
+}
+@container(max-width:450px){
+ /* Mantenha as três ações do Diário e da Cronologia juntas. */
+ .ph-home.ph-home.ph-home .ph-bar.filterWide313:has(>select.order126){
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr)) repeat(3,var(--ph-bar-height,26px))
+ }
+ .ph-home .filterWide313:has(>select.order126)>:is(input,select:first-of-type){grid-column:1/-1!important}
 }
 
 .ph-home.ph-home .ph-bar.shelfTools21,.ph-home.ph-home .ph-bar.shelfFields21{
- display:grid!important;gap:5px!important;min-width:0;align-items:center;margin-block:5px!important;--tool21:26px}
-.ph-home.ph-home .ph-bar.shelfTools21{grid-template-columns:var(--tool21) minmax(0,1fr) repeat(3,var(--tool21))!important}
+ display:grid!important;gap:5px!important;min-width:0;align-items:center;margin-block:5px!important;--tool21:var(--ph-bar-height,26px)}
+.ph-home.ph-home .ph-bar.shelfTools21{margin-block-end:0!important;grid-template-columns:var(--tool21) minmax(0,1fr) repeat(3,var(--tool21))!important}
+.ph-home.ph-home .ph-bar.shelfTools21:not(:has(>button:nth-of-type(4))){grid-template-columns:var(--tool21) minmax(0,1fr) repeat(2,var(--tool21))!important}
 .ph-home .shelfTools21 .shelfSearch207{display:grid;grid-template-columns:var(--tool21) minmax(0,1fr);align-items:center;gap:5px;min-width:0}
 .ph-home.ph-home .shelfTools21 button.ph-action{width:var(--tool21)!important;min-width:0!important;height:var(--tool21)!important;max-height:none!important;max-width:none!important;margin:0!important;padding:0!important}
 .ph-home .shelfTools21 button[aria-pressed=true]:not(.echo-star){--ph-ink:#71bba8;color:#71bba8!important;border-color:#71bba8!important}
@@ -1398,10 +1397,6 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 @container(max-width:550px){
  .ph-home.ph-home .ph-bar.shelfFields21{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .ph-home.ph-home .ph-bar.shelfFields21>select:first-child,.ph-home.ph-home .ph-bar.shelfFields21>select:last-child:nth-child(even){grid-column:1/-1!important}
-}
-@media(max-width:600px){
- .ph-home.ph-home .ph-bar.shelfTools21,.ph-home.ph-home .ph-bar.shelfFields21{--tool21:36px}
- .ph-home.ph-home .ph-bar.shelfFields21>select{min-height:36px!important}
 }
 .ph-bar.p7-tools>button.echo-star:is(:hover,:focus-visible,[aria-pressed=true]){
  color:var(--ph-ink)!important;border-color:color-mix(in srgb,var(--ph-ink) 69%,#191819)!important}
@@ -2543,8 +2538,8 @@ if(!current&&tab==='Autores'){
  mediaStrip252(chosen,'Autores por Formato','Todos os Autores',name=>{
   if(changeMedia346(this,p,works,groups,name))redraw()
  })
- const tools=bar(),q=search9(tools,'Buscar Autor ou Obra',p.authorQ160||'');tools.addClass('authorTools330');tools.style.cssText+=';display:flex!important;flex-wrap:wrap;align-items:center;gap:5px;width:100%';q.style.setProperty('flex','2 1 160px','important');q.style.setProperty('width','auto','important');q.style.minWidth='0'
- const sort=choose9(tools,'Ordenar Autores',authorSort447,p.order160||authorSort447[0],v=>{p.order160=v;paint()});sort.style.setProperty('flex','1 1 125px','important');sort.style.setProperty('width','auto','important');sort.style.minWidth='0'
+ const tools=bar(),q=search9(tools,'Buscar Autor ou Obra',p.authorQ160||'');tools.addClass('authorTools330')
+ const sort=choose9(tools,'Ordenar Autores',authorSort447,p.order160||authorSort447[0],v=>{p.order160=v;paint()})
  themeButton30(tools);toggle160(tools,'favAuthors160')
  clear175(tools)
 
@@ -2916,7 +2911,6 @@ if(tab==='Estatísticas'){
  .ph-home .stats31{display:grid;container-type:inline-size;gap:15px;min-width:0;color:var(--text-normal)}
  .ph-home .stats31 .statControls313{display:grid;gap:5px;min-width:0;width:100%;margin:0;padding:0}
  .ph-home .stats31 .statTabs31{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0!important}
- .ph-home .stats31 :is(.statTabs31,.statSwitch31)>button{width:100%;min-width:0;white-space:normal!important;min-height:27px;line-height:1.15;font-size:11px}
  .ph-home.ph-home.ph-home .stats31 .statFilters31{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:0!important;margin:0!important;width:100%}
  .ph-home .stats31 .statFilters31 select{min-width:0;flex:1 0 90px}
  .ph-home .stats31 .statFilters31>button:not(.ph-action){flex:0 1 auto;min-width:0}
@@ -2924,9 +2918,13 @@ if(tab==='Estatísticas'){
  .ph-home .stats31 .statOwners31{grid-template-columns:repeat(3,minmax(0,1fr))}
  .ph-home.ph-home .stats31 :is(.statTabs31,.statSwitch31,.statPeriods314,.favoriteOwners314)>button:enabled:not(.ph-selected):is(:hover,:focus-visible){color:var(--ph-hover,#b58af9)!important;-webkit-text-fill-color:currentColor!important}
  .ph-home .stats31 .statPeriods314{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0;width:100%}
- .ph-home .stats31 :is(.statTabs31,.statSwitch31,.statPeriods314,.favoriteOwners314)>button{width:100%;min-width:0;min-height:27px;height:auto;white-space:normal!important;font-size:11px;line-height:1.2;padding:4px 5px}
+ .ph-home .stats31 :is(.statTabs31,.statSwitch31,.statPeriods314,.favoriteOwners314)>button{width:100%;min-width:0;min-height:var(--ph-bar-height,26px)!important;height:auto!important;white-space:normal!important;font-size:11px;line-height:1.2;padding:4px 5px}
  .ph-home.ph-home.ph-home .stats31 .statControls313 .statFilters31.filterWide313{display:flex!important;flex-wrap:wrap;justify-content:stretch;align-items:stretch;gap:5px;margin:0!important}
  .ph-home.ph-home.ph-home .stats31 .statControls313 .statFilters31.filterWide313>select{flex:1 1 105px!important;min-width:0!important;max-width:none!important}
+ @container(max-width:340px){
+  .ph-home.ph-home.ph-home .stats31 .statControls313 .statFilters31.filterWide313{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr)) repeat(2,var(--ph-bar-height,26px))}
+  .ph-home .stats31 .statFilters31 select:only-of-type{grid-column:1/span 2}
+ }
  .ph-home .stats31 .statAffinityBody314{display:grid;gap:15px;min-width:0}
  @container(max-width:420px){.ph-home .stats31 .statPeriods314{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -3838,8 +3836,11 @@ button(c,'Abrir Mês',()=>{if(!/^\d{4}-\d{2}$/.test(month.value)||!validLaunch(m
  const periodLabel=!start?'Período':mode==='Dia'?stamp(start.value):stamp(start.value)+' – '+stamp(end.value)
  const q=search9(search,'Buscar na Cronologia',p.timelineQ||'');
  const period=button(search,'',pickRange,!!start)
- period.addClass('p11-period');period.setAttribute('aria-label',start?'Período · '+periodLabel:'Período');period.setAttribute('aria-pressed',String(!!start))
- icon(period,'calendar','currentColor');period.createEl('span',{cls:'periodLabel361',text:periodLabel})
+ period.addClass('p11-period');period.setAttribute('aria-pressed',String(!!start))
+ quiet657(period,start?'Período · '+periodLabel:'Período')
+ icon(period,'calendar','currentColor')
+ const periodText=period.createEl('span',{cls:'periodLabel361',text:periodLabel})
+ overflowHint1031(period,periodLabel,periodText)
  if(mode==='Intervalo'&&start){period.addClass('periodRange361');period.createEl('span',{cls:'periodCompact361',text:'Período'})}
  q.oninput=()=>{p.timelineQ=q.value;p.limit=this.size;paint()};
 
@@ -3920,7 +3921,9 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();store()}};
  action(settings,'check','Salvar Identidade',store);
  const sort=formField(settings.createDiv({cls:'sort121'}),'Continuar',this.settings.order12||'Recentes',['Recentes','Há mais tempo','A – Z','Por afinidade'])
- master(sort,'select');sort.onchange=()=>{this.settings.order12=sort.value;this.save()}
+ master(sort,'select')
+ for(const k of ['height','min-height','max-height','font-size','border-radius'])sort.style.removeProperty(k)
+ sort.onchange=()=>{this.settings.order12=sort.value;this.save()}
  const opts=bar();opts.addClass('ph-options')
  button(opts,'Diagnóstico',()=>openDiagnostics800())
  button(opts,'Verificar Links',()=>checkLinks831(this))
@@ -4322,10 +4325,10 @@ function quietField657(el,name){
  label.id='ph-field657-'+(++labelId657)
  el.setAttribute('aria-labelledby',label.id)
 }
-function coverTool(row,title,icon,action){
+function coverTool(row,title,icon,action,caption=false){
  const b=button(row,'',action)
  setIcon(b,icon);quiet657(b,title)
- if(row.classList.contains('v-actions'))b.title=title
+ if(!caption&&row.classList.contains('v-actions'))b.title=title
  return b
 }
 function exclusive176(app,file,owner){
@@ -4443,12 +4446,13 @@ function coverEditor(modal,form,m,info,portrait=null){
  file.onchange=()=>{const f=file.files[0];if(f)crop(modal.app,f,info270(),done);file.value=''}
  coverTool(actions,'Importar','upload',()=>file.click())
  pastePhoto(actions,q,blob=>crop(modal.app,blob,info270(),done))
- const web=coverTool(actions,portrait?'Buscar Retrato':'Buscar Online','globe',()=>online(modal.app,info270(),done))
+ const web=coverTool(actions,portrait?'Buscar Retrato':'Buscar Online','globe',()=>online(modal.app,info270(),done),true)
  web.addClass('v-web');const webLabel21=web.createEl('span',{text:portrait?'Buscar Retrato':'Buscar Online'})
+ overflowHint1031(web,()=>webLabel21.textContent,webLabel21)
  if(portrait)state.role21=org=>{
   q.parentElement.firstElementChild.setText(org?'Logotipo':'Retrato')
   const label=org?'Buscar Logotipo':'Buscar Retrato'
-  webLabel21.setText(label);web.title=label
+  webLabel21.setText(label)
   web.querySelector('[hidden]')?.setText(label)
  }
 

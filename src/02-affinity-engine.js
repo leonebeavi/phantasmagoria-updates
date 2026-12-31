@@ -1722,7 +1722,7 @@ const guideFields610=[
 function guide610(core){
  const b=new Modal(core.app);utility618(b);b.modalEl.addClass('affinityModal401');b.titleEl.setText('Guia do Diagnóstico Preditivo');skin831(b,'book-open')
  const root=b.contentEl;root.addClass('ph-affinity400');affinityStyles400(root)
- const q=root.createEl('input',{type:'search',placeholder:'Buscar campo ou métrica'});q.setAttribute('aria-label','Buscar no guia')
+ const q=root.createEl('input',{type:'search',placeholder:'Buscar campo ou métrica'});quietField657(q,'Buscar no guia')
  const content=root.createDiv({cls:'guide610'})
  const paint=()=>{
   content.empty();let heading='',printed='',count=0
@@ -2686,7 +2686,8 @@ async function affinityRows812(rows,owners,taste,registry,alive){
 
 function affinityWindow812(host,p,names,paint,tags=null){
  const label=tags?'Buscar Tag ou Sinônimo':'Buscar Autoria',key=tags?'affinityTagQ812':'affinityAuthorQ401'
- const search=host.createEl('input',{cls:'affinitySearch401',type:'search',attr:{placeholder:label,'aria-label':label}})
+ const search=host.createEl('input',{cls:'affinitySearch401',type:'search',attr:{placeholder:label}})
+ quietField657(search,label)
  search.value=p[key]||''
  const list=host.createDiv({cls:'affinityAuthorList401'}),foot=host.createDiv({cls:'affinityAuthorFoot401'})
  let limit=8
@@ -2705,8 +2706,18 @@ function affinityMatrix401(host,{core,owners,lists,md,drill,listFor,displayOwner
  const themes=manualNames30.slice(),sample=r=>md==='*'?r.n:r.mediaN
  const max=Math.max(.01,...lists.flatMap(rs=>rs.map(r=>Math.abs(r.synergy))))
  const pairKey=(a,b)=>[a,b].sort().join(' + '),both=owners.length>1
- const labelTheme=(parent,t,cls,role)=>{const label=parent.createEl('span',{cls,attr:{role,'aria-label':t}});label.createEl('span',{text:t,cls:'affinityThemeFull402'});label.createEl('span',{text:({Aventura:'Avent.',Cotidiano:'Cotid.',Existencial:'Exist.',Fantasia:'Fant.',Grotesco:'Grot.',Histórico:'Hist.',Mitologia:'Mitol.',Mistério:'Mist.',Romance:'Rom.',Suspense:'Susp.',Comédia:'Com.',Distopia:'Dist.',Erótico:'Erót.',Ciência:'Ciên.'})[t]||t,cls:'affinityThemeShort402',attr:{'aria-hidden':'true'}});label.style.color=themePalette30[t];return label}
- const matrix=host.createDiv({cls:'affinityMap401',attr:{role:'grid','aria-label':'Combinações Temáticas'}})
+ const labelTheme=(parent,t,cls,role)=>{
+  const label=parent.createEl('span',{cls,attr:{role}})
+  const full=label.createEl('span',{text:t,cls:'affinityThemeFull402'})
+  const short=label.createEl('span',{text:({Aventura:'Avent.',Cotidiano:'Cotid.',Existencial:'Exist.',Fantasia:'Fant.',Grotesco:'Grot.',Histórico:'Hist.',Mitologia:'Mitol.',Mistério:'Mist.',Romance:'Rom.',Suspense:'Susp.',Comédia:'Com.',Distopia:'Dist.',Erótico:'Erót.',Ciência:'Ciên.'})[t]||t,cls:'affinityThemeShort402',attr:{'aria-hidden':'true'}})
+  full.id='ph-axis402-'+(++labelId657)
+  label.setAttribute('aria-labelledby',full.id)
+  overflowHint1031(label,t,()=>full.getClientRects().length?full:short)
+  label.style.color=themePalette30[t]
+  return label
+ }
+ const matrix=host.createDiv({cls:'affinityMap401',attr:{role:'grid'}})
+ quietField657(matrix,'Combinações Temáticas')
  matrix.style.setProperty('--mapCount402',String(themes.length))
  const head=matrix.createDiv({cls:'affinityMapRow402 affinityMapHeader402',attr:{role:'row'}});head.createEl('span',{attr:{'aria-hidden':'true'}})
  for(const t of themes)labelTheme(head,t,'affinityMapColumn402','columnheader')
@@ -3047,7 +3058,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
    else{
     const bins=Array.from({length:10},(_,i)=>({value:(i+1)/2,list:data.rated.filter(x=>ratingBand531(x.m.rating)===(i+1)/2)}))
     const max=Math.max(1,...bins.map(b=>b.list.length)),cluster=ratings.createDiv({cls:'statHistogram31'})
-    for(const b of bins){const cell=cluster.createEl('button');cell.type='button';cell.createEl('strong',{text:String(b.list.length)});const tr=cell.createDiv();tr.createDiv().style.height=100*b.list.length/max+'%';cell.createEl('small',{text:fmt(b.value)+'★'});cell.title=fmt(b.value)+' · '+b.list.length+' obras';cell.onclick=()=>drill(fmt(b.value)+' ★',b.list)}
+    for(const b of bins){const cell=cluster.createEl('button');cell.type='button';cell.createEl('strong',{text:String(b.list.length)});const tr=cell.createDiv();tr.createDiv().style.height=100*b.list.length/max+'%';cell.createEl('small',{text:fmt(b.value)+'★'});quiet657(cell,fmt(b.value)+' ★ · '+b.list.length+(b.list.length===1?' obra':' obras'));cell.onclick=()=>drill(fmt(b.value)+' ★',b.list)}
    }
   }
   if(data.unreadable)host.createEl('small',{cls:'statHint31',text:data.unreadable+' fichas não puderam ser lidas; dados parciais exibidos.'})

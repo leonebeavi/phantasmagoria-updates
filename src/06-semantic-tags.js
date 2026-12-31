@@ -14,17 +14,12 @@ const uiCSS810=`
 .semanticUI810 .actions810{justify-content:flex-end}
 .semanticUI810 .actions810>strong{margin-right:auto;color:var(--mint810);font-weight:550}
 .tagLibrary811{gap:12px;align-content:start}
-.tagLibrary811 .tagBar811 select.axis940,.modal .tagPanel811 .tagFind811 select.axis940{width:auto!important;max-width:100%!important;min-width:0!important;font-size:13px!important;align-self:center;line-height:1.25;height:30px!important;border-radius:6px}
-.modal .tagPanel811 .tagFind811:has(select.axis940),.tagLibrary811 .tagBar811:has(select.axis940){flex-wrap:wrap}
-@container(max-width:520px){.tagLibrary811 .tagBar811 select.axis940{grid-column:1/-1;width:100%!important}}
-.tagLibrary811 .tagBar811{display:flex;align-items:stretch;gap:6px;min-width:0}
-.tagLibrary811 .tagBar811 input{flex:1 1 126px!important;width:0!important;min-width:0!important;font-size:13px!important}
+.modal .tagPanel811 .tagFind811 select.axis940{width:auto!important;max-width:100%!important;min-width:0!important;font-size:13px!important;align-self:center;line-height:1.25;height:30px!important;border-radius:6px}
+.modal .tagPanel811 .tagFind811:has(select.axis940){flex-wrap:wrap}
 .ph-home .tagBar811 button.pd-control,.ph-util618 .semanticUI810 button.pd-control{
  display:inline-flex!important;align-items:center;justify-content:center;gap:5px;white-space:nowrap;line-height:1.35;
  min-height:30px!important;height:auto!important;border-radius:6px!important;font-size:12px!important;
  transition:color .16s,border-color .16s,background-color .16s}
-.ph-home .tagBar811 button.pd-control{padding:3px 9px!important;flex:none}
-.ph-home .tagBar811 button.pd-control[aria-labelledby]{width:31px!important;padding:0!important}
 .semanticUI810 .glyph520{display:inline-flex;align-items:center;flex:none}
 .semanticUI810 .glyph520 svg{width:14px!important;height:14px!important;stroke-width:1.7}
 .ph-home .tagBar811 button:first-of-type .glyph520{color:var(--mint810)}
@@ -53,13 +48,9 @@ const uiCSS810=`
 .ph-home.ph-home .tagGrid811 button.tagCard811:is(:hover,:focus-visible,:active) small,.semanticUI810 .index810 button.word810:is(:hover,:focus-visible,:active) small{color:inherit!important}
 @container(max-width:510px){
  .ph-home.ph-home .ph-tiles.tagGrid811,.semanticUI810 .index810{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .tagLibrary811 .tagBar811{display:grid;grid-template-columns:1fr 1fr auto}
- .tagLibrary811 .tagBar811:not(:has(>button[aria-labelledby])){grid-template-columns:1fr 1fr}
- .tagLibrary811 .tagBar811 input{grid-column:1/-1;width:100%!important}
 }
 @container(max-width:305px){
  .ph-home.ph-home .ph-tiles.tagGrid811,.semanticUI810 .index810{grid-template-columns:1fr!important}
- .tagLibrary811 .tagBar811 .glyph520:not(button[aria-labelledby] *){display:none}
 }
 .semanticUI810 .picker810{max-height:min(44dvh,420px);overflow-y:auto;overscroll-behavior:contain}
 .ph-home .stats31 .tagCloud812{grid-template-columns:minmax(0,1fr);gap:6px}
@@ -916,15 +907,14 @@ function tagList810(reg){
 }
 function tagMatch810(q,[id,r]){return matchesText(q,r.name,...(Array.isArray(r.aliases)?r.aliases:[]),r.definition,id)}
 function tagInput810(host,name,value='',choices=null,kind='text'){
- const el=formField(host,name,value,choices,kind)
- el.setAttribute('aria-label',name)
+ const el=captionField1031(formField(host,name,value,choices,kind))
  if(kind!=='textarea')master(el,choices?'select':'input')
  if(choices)el.style.setProperty('appearance','auto','important')
  return el
 }
 function tagSearch810(host,name,value=''){
  const e=master(host.createEl('input'),'input')
- e.type='search';e.value=value;e.placeholder=name;e.setAttribute('aria-label',name)
+ e.type='search';e.value=value;e.placeholder=name;quietField657(e,name)
  return e
 }
 function tagWord810(host,text,fn,detail){
@@ -1040,6 +1030,7 @@ function manageTags810(root,core,p,works,groups,open,redraw){
  for(const [id,list] of linked)linked.set(id,grouped(list,[id]))
  const host=root.createDiv({cls:'semanticUI810 tagLibrary811'}),tools=host.createDiv({cls:'tagBar811'})
  const search=tagSearch810(tools,'Buscar Tag ou Sinônimo',p.tagQ810)
+ for(const k of ['height','min-height','max-height','font-size','border-radius'])search.style.removeProperty(k)
   const accepts=tagFacets940(tools,all,()=>draw())
  const saved=()=>redraw()
  const create=button(tools,'Nova Tag',()=>conceptForm810(core,'',saved))
@@ -1240,9 +1231,7 @@ function tagEditor810({modal,m,work,group,format,core,ctx,file,compositionMode,m
    modal.persist?.()
   }
   function field(row,name,initial,options){
-   const input=formField(row,name,initial,options)
-   input.setAttribute('aria-label',name)
-   return input
+   return captionField1031(formField(row,name,initial,options))
   }
   if(!work){
    const fixed=serial()
@@ -1837,7 +1826,7 @@ function syncSettings800(core,root,open,signal){
   const row=parent.createDiv({cls:'credential801'})
   const token=master(row.createEl('input',{type:'password',placeholder}),'input')
   token.autocomplete='off';token.spellcheck=false
-  token.setAttribute('aria-label',box?'Novo token':'Token do GitHub')
+  quietField657(token,placeholder)
   token.setAttribute('autocapitalize','none');token.setAttribute('autocorrect','off')
   const clear=()=>{token.value='';save.disabled=true}
   const save=button(row,action,()=>attempt(async()=>{

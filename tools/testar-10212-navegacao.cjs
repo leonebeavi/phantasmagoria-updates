@@ -24,7 +24,7 @@ const n=432
 const groups=Math.floor(n/6)
 for(let i=0;i<groups;i++){
  const format=['Livro','Mangá','Quadrinho'][i%3]
- const title='Série de teste '+(100+i),creator='Autoria '+i+'; Créditos '+(i%18)
+ const title='Série de teste '+(100+i),creator=i===0?'Ana; Nome longo para abreviar; Outra autoria do exemplo':i===1?'Bia':'Autoria '+i+'; Créditos '+(i%18)
  const collection=add('Coleções',{type:'collection',title,creator,format,date:'2026-01-01',count:4})
  for(let j=1;j<=4;j++){
    const finished=j===1 && i%3
@@ -101,7 +101,50 @@ async function main(){
   assert.equal(result.count,72)
   assert.equal(result.keys,72)
   assert(result.credits)
-  console.log('PASS navegação, vínculos, créditos e cancelamento de lotes por busca e troca de aba')
+  const compact=page.locator('.p9-group .creditFit1030:not([hidden])').filter({hasText:/^Ana/}).first()
+  const complete=page.locator('.p9-group .creditFit1030:not([hidden])').filter({hasText:/^Bia$/}).first()
+  await compact.waitFor({state:'visible',timeout:3000})
+  await complete.waitFor({state:'visible',timeout:3000})
+  const card=compact.locator('xpath=ancestor::*[contains(@class,"p9-group")][1]')
+  await card.hover({position:{x:14,y:14}})
+  await page.locator('.ph-theme-tip443').waitFor({state:'visible',timeout:2500})
+  await compact.hover()
+  await page.waitForTimeout(500)
+  assert.match(await compact.textContent(),/\+\d+$/)
+  assert.equal(await compact.getAttribute('aria-label'),'Ana · Nome longo para abreviar · Outra autoria do exemplo')
+  assert.equal(await compact.getAttribute('title'),null)
+  assert.equal(await page.locator('.ph-theme-tip443').count(),0)
+  await compact.dispatchEvent('pointerdown',{pointerType:'touch',isPrimary:true})
+  await compact.dispatchEvent('click')
+  assert.deepEqual(await page.locator('.ph-creditTip1030').allTextContents(),[await compact.getAttribute('aria-label')])
+  await page.mouse.click(1,1)
+  await complete.hover()
+  assert.equal(await complete.getAttribute('aria-label'),null)
+  assert.equal(await complete.getAttribute('title'),null)
+  assert.equal(await page.locator('.ph-creditTip1030,.ph-theme-tip443').count(),0)
+  const bars=await page.evaluate(async()=>{
+   const rows={}
+   for(const name of ['Estante','Autores','Coleções','Recomendado','Diário','Cronologia','Tags','Estatísticas','Sistema']){
+    const nav=document.querySelector('main .ph-nav')
+    ;[...nav.querySelectorAll('button')].find(b=>b.textContent.trim()===name).click()
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const menu=document.querySelector('main .ph-nav').getBoundingClientRect()
+    const fields=[...document.querySelectorAll('main :is(.ph-bar,.ph-settings,.tagBar811,.statControls313) :is(input,select,button)')]
+    const items=fields.map(e=>({r:e.getBoundingClientRect(),icon:e.matches('.ph-action')})).filter(x=>x.r.width&&x.r.height&&x.r.top<menu.bottom+105)
+    rows[name]={
+     lines:[...new Set(items.map(x=>Math.round(x.r.top-menu.bottom)))].sort((a,b)=>a-b),
+     sizes:[...new Set(items.flatMap(({r,icon})=>icon?[r.height,r.width]:[r.height]))]
+    }
+   }
+   return rows
+  })
+  for(const [name,{lines,sizes}] of Object.entries(bars)){
+   assert.deepEqual(sizes,[26],name+' · altura e ícones quadrados')
+   if(name!=='Sistema')assert.equal(lines[0],12,name+' · distância da navegação')
+   for(let i=1;i<lines.length;i++)assert.equal(lines[i]-lines[i-1],31,name+' · 26 px + intervalo de 5 px')
+  }
+  assert.deepEqual(errors,[])
+  console.log('PASS navegação, vínculos, dicas, dimensões das barras e cancelamento de lotes por busca e troca de aba')
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

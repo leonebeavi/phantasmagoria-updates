@@ -368,6 +368,12 @@ body label.ph-isbnCheck343.ph-isbnCheck343>span{white-space:nowrap!important;ove
  body input.ph-checkbox343.ph-checkbox343.ph-checkbox343[type=checkbox],body input.ph-checkbox343.ph-checkbox343.ph-checkbox343[type=checkbox]:is(:checked,:indeterminate){appearance:auto!important;-webkit-appearance:auto!important;forced-color-adjust:auto!important;background:revert!important;border:revert!important}
 }
 `
+function captionField1031(field){
+ const caption=field.parentElement.firstElementChild
+ if(!caption.id)caption.id='ph-caption1031-'+(++labelId657)
+ field.setAttribute('aria-labelledby',caption.id)
+ return field
+}
 function formField(row,name,initial='',options=null,kind='text'){
  const wrap=row.createEl('label'),label=wrap.createEl('span',{text:present(name)});
  const el=wrap.createEl(options?'select':kind==='textarea'?'textarea':'input');
@@ -536,7 +542,7 @@ function oracleDialog206(core,works,focus,commit,collectionMeta,queue291,taste){
  const heading=c.createDiv({cls:'divider582',text:'Afinidade'})
  const all=button(heading,'Todas',()=>{bands.clear();paint()})
  const bar=c.createDiv({cls:'bands582'}),chips=[[null,all]]
- bar.setAttribute('role','group');bar.setAttribute('aria-label','Afinidade')
+ bar.setAttribute('role','group');quietField657(bar,'Afinidade')
  if(kind==='buy')bar.addClass('buyBands931')
  for(const [name,,color] of kind==='buy'?allAffinityBands931:affinityBands372){
   const b=button(bar,name,()=>{
@@ -596,18 +602,9 @@ function ipad443(win){
  return !!(p?.isIosApp&&p.isTablet||/iPad/i.test(n?.userAgent||'')||n?.platform==='MacIntel'&&n.maxTouchPoints>1)
 }
 const tabletCSS443=`
-/* iPad uses the compact desktop filter rhythm, not the phone touch defaults. */
-.ph-home.ph-ipad443.ph-home.ph-home .ph-nav{margin-block:0 8px!important;gap:5px!important}
-.ph-home.ph-ipad443.ph-home.ph-home>.mediaFrame347{margin:0!important;padding:0!important}
-.ph-home.ph-ipad443.ph-home.ph-home.ph-home .mediaToggles346{
- --mediaHeight347:26px;margin-block:0 5px!important;gap:5px!important
-}
-.ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.shelfTools21,.shelfFields21,.shelfTabs21,.authorTools330,.p9-filters,.v-filters){
- margin-block:3px!important;gap:5px!important;align-items:center!important;--tool21:26px
-}
+/* A altura é compartilhada pelas barras. Preserve a aparência dos controles no iPad. */
 .ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.shelfTools21,.shelfFields21,.authorTools330,.p9-filters,.v-filters) > :is(input,select,button.ph-action),
 .ph-home.ph-ipad443.ph-home.ph-home.ph-home .shelfSearch207 > :is(input,button.ph-action){
- box-sizing:border-box!important;height:26px!important;min-height:26px!important;max-height:26px!important;
  margin:0!important;border-radius:5px!important;font-size:11.5px!important;line-height:1.2!important;box-shadow:none!important
 }
 .ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.shelfTools21,.shelfFields21,.authorTools330,.p9-filters,.v-filters) > select{
@@ -619,22 +616,6 @@ const tabletCSS443=`
  background-size:5px 5px!important;background-position:right 12px center,right 8px center!important;background-repeat:no-repeat!important
 }
 .ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar>select[data-default633="false"]{color:var(--text-normal,#ddd)!important}
-.ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.authorTools330,.shelfTools21,.v-filters) > button.ph-action,
-.ph-home.ph-ipad443.ph-home.ph-home.ph-home .shelfSearch207 > button.ph-action{
- width:26px!important;min-width:26px!important;max-width:26px!important;flex-basis:26px!important;padding:0!important
-}
-.ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar.shelfFields21{margin-block-end:8px!important}
-.ph-home.ph-ipad443.ph-home.ph-home.ph-home .authorTools330{margin-block-end:7px!important}
-@container media347 (max-width:560px){
- .ph-home.ph-ipad443.ph-home.ph-home.ph-home .mediaToggles346{--mediaHeight347:30px}
-}
-@container (max-width:430px){
- .ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar:is(.shelfTools21,.shelfFields21){--tool21:30px}
- .ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.shelfTools21,.shelfFields21,.authorTools330,.p9-filters,.v-filters)>:is(input,select,button.ph-action),
- .ph-home.ph-ipad443.ph-home.ph-home.ph-home .shelfSearch207>:is(input,button.ph-action){height:30px!important;min-height:30px!important;max-height:30px!important}
- .ph-home.ph-ipad443.ph-home.ph-home.ph-home .ph-bar:is(.filterWide313,.authorTools330,.shelfTools21,.v-filters)>button.ph-action,
- .ph-home.ph-ipad443.ph-home.ph-home.ph-home .shelfSearch207>button.ph-action{width:30px!important;min-width:30px!important;max-width:30px!important;flex-basis:30px!important}
-}
 `
 // One delegated tooltip per document. The pointer never determines its position.
 const themeTipDocuments902=new WeakMap()
@@ -664,7 +645,7 @@ function watchThemeHold443(root,signal){
  const reset=()=>{cancel();hide();suppressed=null}
  const match=(e,el)=>!!(el&&e.target&&(el===e.target||el.contains(e.target)))
  const selector='[data-theme-tip443]'
- const action='.ph-action,input,textarea,select,a,[contenteditable="true"]'
+ const action='.ph-action,.creditFit1030,.by626,.ph-package102,input,textarea,select,a,[contenteditable="true"]'
  const find=target=>{
   if(!target?.closest||target.closest(action))return null
   let source=target.closest(selector)
@@ -1049,7 +1030,7 @@ function shopStore102(url){
 }
 function shopButton102(host,icon,label,fn){
  const b=button(host,'',fn)
- setIcon(b,icon);b.setAttribute('aria-label',label);b.title=label
+ setIcon(b,icon);b.setAttribute('aria-label',label)
  return b
 }
 function productLinks102(host,initial,verified=[],watch=null){
@@ -1129,7 +1110,7 @@ function chooseBoxCover1022(core,current,apply){
  const modal=new Modal(core.app),host=modal.contentEl
  utility618(modal);modal.titleEl.setText('Capa do Box');host.addClass('ph-shop102')
  const search=host.createEl('input',{type:'search',placeholder:'Buscar imagem no vault'})
- search.setAttribute('aria-label','Buscar imagem no vault')
+ quietField657(search,search.placeholder)
  const files=core.app.vault.getFiles().filter(f=>/\.(webp|jpe?g|png)$/i.test(f.path))
  const list=host.createDiv({cls:'ph-coverList1022'})
  const choose=path=>{apply(path);modal.close()}
@@ -1193,7 +1174,10 @@ function boxEditor102(core,m,members,title,done){
   const name=formField(identity,'Título',box.title||'Box '+title)
   const status=formField(identity,'Acervo',boxState1021(box),[['wish','Wishlist'],['owned','Tenho'],['none','Nenhum']])
   status.title='Estado do box. Para adquirir também os volumes, use a ficha da coleção.'
-  const update=()=>{tab.empty();setIcon(tab,'package');tab.createSpan({text:name.value.trim()||'Novo box'});tab.title=name.value.trim()}
+  setIcon(tab,'package')
+  const tabLabel=tab.createSpan()
+  const update=()=>tabLabel.setText(name.value.trim()||'Novo box')
+  overflowHint1031(tab,()=>tabLabel.textContent,tabLabel)
   name.oninput=update;update()
   const pair=body.createDiv({cls:'ph-pair102'})
   const asin=formField(pair,'ASIN',box.asin||'')
@@ -1345,8 +1329,8 @@ function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason,bo
  const name=!label||/^box$/i.test(label)?b.group.m.title:/^\d+$/.test(label)?b.group.m.title+' · '+label:label
  const heading=copy.createEl('strong',{text:name})
  const badge=heading.createSpan({cls:'ph-package102'})
- setIcon(badge,'package');badge.setAttribute('role','img');badge.setAttribute('aria-label','Box')
- badge.title='Box · '+(b.rows.length-b.missing.length)+'/'+b.rows.length+' adquiridos'
+ setIcon(badge,'package');badge.setAttribute('role','img')
+ badge.setAttribute('aria-label','Box · '+(b.rows.length-b.missing.length)+'/'+b.rows.length+' adquiridos')
  heading.prepend(badge)
  markedTitle(heading,b.group)
  const update=creditLine1030(copy.createEl('small',{cls:'homeAuthor291'}),collectionCredit1030(b.group,b.rows,front,displayAuthor).authors)

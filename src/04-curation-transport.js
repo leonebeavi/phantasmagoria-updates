@@ -317,7 +317,6 @@ function curationMatches904(state,curated,rare){return state==='curation'?!!cura
 function paintCurationFilter904(b,state){
  b.dataset.filter904=state
  b.setAttribute('aria-label',curationFilterLabels904[state])
- b.setAttribute('title',curationFilterLabels904[state])
  b.setAttribute('aria-pressed',String(state!=='off'))
  b.replaceChildren()
  curationShine900(b,state)
@@ -738,20 +737,6 @@ const curationCSS900=`
 .ph-home .recommendControls370 .curationFilter900[data-filter904="rarity"]{color:#a98ae0!important;border-color:#a98ae0!important}
 .ph-home .recommendControls370 .curationFilter900[data-filter904="both"]{color:#a98ae0!important;border-color:transparent!important;background:linear-gradient(var(--background-primary,#111),var(--background-primary,#111)) padding-box,linear-gradient(90deg,#e1b767 0%,#e1b767 40%,#a98ae0 60%,#a98ae0 100%) border-box!important}
 .ph-home .recommendControls370 .curationFilter900 svg{width:15px;height:15px}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313{display:grid!important;grid-template-columns:repeat(2,var(--recommendTool370)) minmax(0,1fr) minmax(92px,110px) minmax(122px,132px) repeat(2,var(--recommendTool370))!important;align-items:center;gap:5px!important;margin-block:5px 8px!important;--recommendTool370:26px}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313{grid-template-columns:repeat(2,var(--recommendTool370)) minmax(0,1fr) minmax(92px,110px) minmax(122px,132px) repeat(3,var(--recommendTool370))!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search,.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select,.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>button.ph-action{width:100%!important;min-width:0!important;max-width:none!important;height:var(--recommendTool370)!important;min-height:var(--recommendTool370)!important;max-height:none!important;margin:0!important;grid-area:auto!important;box-sizing:border-box}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search{grid-column:3!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>button.ph-action{display:grid!important;place-items:center;padding:0!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select{padding-inline:6px 20px!important;font-size:12px!important}
-@container(max-width:500px){
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313{--recommendTool370:36px;grid-template-columns:repeat(2,var(--recommendTool370)) minmax(0,1fr) minmax(0,1fr) repeat(2,var(--recommendTool370))!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.curationTools900.filterWide313{grid-template-columns:repeat(2,var(--recommendTool370)) minmax(0,1fr) minmax(0,1fr) repeat(3,var(--recommendTool370))!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>input.p9-search{grid-column:3/5!important;grid-row:1!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>button.ph-action{grid-row:1!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select{grid-column:1/4!important;grid-row:2!important}
-.ph-home.ph-home.ph-home .ph-bar.recommendControls370.filterWide313>select.recommendBand372{grid-column:4/-1!important}
-}
 `
 function redrawCuration900(core){
  for(const p of core.panels||[])if(p.path?p.pricePage957:['Início','Recomendado'].includes(p.tab))core.queue24(p)

@@ -638,16 +638,45 @@ function creditMeasure1030(el){
  return text=>{ctx.font=font;return Math.ceil(ctx.measureText(text).width+Math.max(0,text.length-1)*spacing)+1}
 }
 const creditTips1030=new WeakMap()
+// O Obsidian já exibe aria-label. title abriria uma segunda caixa do navegador.
+// Leia a geometria apenas na interação, nunca durante a escrita em lote dos cards.
+function clippedText1031(el){
+ return !!el&&(el.scrollWidth>el.clientWidth||el.scrollHeight>el.clientHeight)
+}
+function overflowHint1031(el,full,textEl=el){
+ const refresh=()=>{
+  const label=typeof textEl==='function'?textEl():textEl
+  const text=String(typeof full==='function'?full():full).trim()
+  const hidden=label?.hidden||label?.getClientRects?.().length===0
+  if(text&&label&&(hidden||label.textContent.trim()!==text||clippedText1031(label)||label!==el&&clippedText1031(el)))el.setAttribute('aria-label',text)
+  else el.removeAttribute('aria-label')
+ }
+ el.addEventListener('pointerover',refresh)
+ el.addEventListener('focus',refresh)
+}
 function creditTooltip1030(el){
  let touch=false
+ // +N é calculado pelo baralho. Confira também o corte físico de um nome único.
+ const current=()=>{
+  const text=el.textContent
+  const full=el.getAttribute('aria-label')
+  if(full&&full!==text)return full
+  if(text&&clippedText1031(el)){el.setAttribute('aria-label',text);return text}
+  if(full)el.removeAttribute('aria-label')
+  return ''
+ }
+ el.addEventListener('pointerover',current)
  el.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'})
  el.addEventListener('click',e=>{
-  if(!touch||!el.title||el.title===el.textContent)return
-  touch=false;e.preventDefault();e.stopPropagation()
+  if(!touch)return
+  touch=false
+  const message=current()
+  if(!message)return
+  e.preventDefault();e.stopPropagation()
   const doc=el.ownerDocument,win=doc.defaultView
   creditTips1030.get(doc)?.()
   const tip=doc.createElement('div');tip.className='ph-creditTip1030';tip.setAttribute('role','tooltip')
-  tip.textContent=el.title;doc.body.appendChild(tip)
+  tip.textContent=message;doc.body.appendChild(tip)
   const a=el.getBoundingClientRect(),b=tip.getBoundingClientRect()
   tip.style.left=Math.max(8,Math.min(a.left,win.innerWidth-b.width-8))+'px'
   tip.style.top=Math.max(8,a.bottom+b.height+8>win.innerHeight?a.top-b.height-5:a.bottom+5)+'px'
@@ -666,8 +695,7 @@ function setCreditText1030(el,names,width,separator,measure,tail=[],keepFirst=fa
   next=candidate
  }
  if(el.textContent!==next)el.textContent=next
- el.title=next===full?'':full
- if(full)el.setAttribute('aria-label',full);else el.removeAttribute('aria-label')
+ if(full&&next!==full)el.setAttribute('aria-label',full);else el.removeAttribute('aria-label')
 }
 function creditLine1030(el,initial=[],separator=' · ',tail=[]){
  el.addClass('creditFit1030');creditTooltip1030(el)
@@ -2479,19 +2507,18 @@ function curationPriceSettings974(host,settings,refresh){
   const label=row.createEl('label',{text:'Preço Máximo (R$)'})
   const star=row.createEl('button',{cls:'curationRareExempt974'})
   star.type='button';curationShine900(star,'rarity')
-  star.setAttribute('aria-label','Isentar raros dos filtros de preço e afinidade')
+  star.setAttribute('aria-description','Isentar raros dos filtros de preço e afinidade')
   let exempt=curationRareExempt974(settings)
   const paintStar=()=>{
     star.setAttribute('aria-pressed',String(exempt))
-    star.title=exempt?'Raros ignoram os filtros de preço e afinidade':'Raros seguem todos os filtros'
+    star.setAttribute('aria-label',exempt?'Raros ignoram os filtros de preço e afinidade':'Raros seguem todos os filtros')
   }
   star.onclick=()=>{exempt=!exempt;paintStar();refresh()}
   paintStar()
   const input=row.createEl('input',{type:'text',placeholder:'Sem Limite'})
   master(input,'input');input.inputMode='decimal'
-  input.setAttribute('aria-label','Preço Máximo (R$)')
+  label.htmlFor=input.id='ph-max974-'+(++labelId657)
   input.setAttribute('aria-description','Deixe em branco para remover o limite.')
-  label.onclick=()=>input.focus()
   const max=curationMax902(settings)
   input.value=max===null?'':(max/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})
   input.oninput=refresh
@@ -3636,7 +3663,7 @@ function chosenCover273(group,vs,fallback){
 function memberPicker273(modal,members,current,onPick){
  const box=new Modal(modal.app),host=box.contentEl
  utility618(box);box.titleEl.setText('Capa da Coleção')
- const q=host.createEl('input',{cls:'p9-search',attr:{type:'search',placeholder:'Buscar Obra','aria-label':'Buscar Obra'}});q.style.cssText='display:block;width:100%;margin:4px 0 10px';master(q,'input')
+ const q=host.createEl('input',{cls:'p9-search',attr:{type:'search',placeholder:'Buscar Obra'}});quietField657(q,q.placeholder);q.style.cssText='display:block;width:100%;margin:4px 0 10px';master(q,'input')
  const list=host.createDiv({cls:'memberCover273'})
  list.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(min(126px,100%),1fr));gap:9px;max-height:55vh;overflow-y:auto;padding:2px 0 8px'
  const paint=()=>{
@@ -4062,7 +4089,7 @@ function languageEditor222(area,seed,read,rows,path=''){
   for(const [label,original] of [[primary,!printed],[secondary,printed]]){
    const name=original?'Idioma Original':'Idioma da Edição'
    label.firstElementChild.textContent=name
-   label.lastElementChild.setAttribute('aria-label',name)
+   captionField1031(label.lastElementChild)
    label.classList.toggle('original993',original)
   }
   originalMore(first,more)
@@ -5878,7 +5905,7 @@ function panel174(root,core,f,m,cached,aggregate230){
   const poster=panelImage(badge976)
   poster.alt=label976;poster.loading='lazy'
   badge976.title=label976;badge976.addClass('seasonPoster976')
-  poster.onerror=()=>{badge976.removeClass('seasonPoster976');badge976.setText(label976)}
+  poster.onerror=()=>{badge976.removeAttribute('title');badge976.removeClass('seasonPoster976');badge976.setText(label976)}
   poster.src=core.app.vault.getResourcePath(file976)
  }
  const body=h.createDiv({cls:'seasonSummary322'}),line=body.createDiv({cls:'line17'})

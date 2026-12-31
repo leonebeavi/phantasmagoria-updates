@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,14 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.0** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Dicas e barras de navegação · 10.3.1
+
+Nos cards, a autoria e a produtora só mostram a dica com o texto completo quando a largura corta o crédito ou oculta nomes em `+N`. O toque no crédito abreviado revela os nomes. Os temas continuam disponíveis no restante do card. As dicas de botões e campos preservam ações, informações adicionais e legendas ocultas em telas estreitas.
+
+As abas reservam 12 px até a primeira linha e 5 px entre as linhas de mídia, pesquisa, filtros e ordenação. No painel largo de desktop, os controles têm 26 px de altura e os ícones das barras ocupam botões quadrados. A barra de Autores mantém a busca e a ordenação na mesma linha quando há espaço. Painéis estreitos e telas de toque usam as dimensões responsivas.
+
+Os testes de créditos e de navegação verificam a troca de capa, a abertura de uma única dica e as medidas das barras em nove abas. Para executá-los com os demais testes de interface, use `node tools/testar-grupo.cjs interface`.
 
 ## Desempenho · 10.3.0
 

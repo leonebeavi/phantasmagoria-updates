@@ -3109,6 +3109,7 @@ const info=row.createDiv({cls:'p11-info'}),m=focus.m,pr=progress(m);
   }
  },collectionMeta272,null,taste31))
  picker206.classList.add('ph-action','oracle121','oraclePicker206')
+ picker206.classList.toggle('allMedia105',!chosen206.length)
  const ot=themeButton30(row,this.settings.oracleThemes30||[],ts=>{this.settings.oracleThemes30=ts;this.save();redraw()});ot.classList.add('oracle121','oracleTags311')
  quiet657(picker206,'Filtros do Oráculo · '+[label206,...bands582(this.settings.oracleBands582)].join(' · '))
  picker206.setAttribute('aria-haspopup','dialog')
@@ -3157,7 +3158,7 @@ const sky=cal.createDiv({cls:'p11-orbit'});sky.setAttribute('aria-hidden','true'
 const dt=cal.createDiv({cls:'p11-date'});const digits=String(now.getDate()).padStart(2,'0'),number=dt.createEl('strong',{text:digits[0]});number.createEl('span',{cls:'p13-unit',text:digits[1]});dt.createEl('span',{text:now.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase()});
 cal.createEl('small',{text:phase.replace(' ','\n')});
 
- }else button(bar(),'Adicionar Obra',()=>create('obra'));
+ }else button(bar(),'Adicionar Obra',()=>create('obra')).addClass('addWork105');
 if(this.settings.filters630?.showEchoes253!==false)magic()
  const today325=date(),taste31=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(x=>x.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:today325})
  const buyTaste1001=purchaseTaste1001(taste31)

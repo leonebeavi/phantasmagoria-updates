@@ -311,6 +311,53 @@ const program=harness+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head
    const trace=result=>[['open',true,false],['check',true,false],[result,true,false],['closed',false,true]]
    assert.deepEqual(await p.evaluate(()=>fixture.checkUpdatePause()),[...trace('error'),...trace('dialog'),['waiting',true,0],['installed',true,1],['restart',false,false]])
   }
+  if(!touch){
+   // Navegação por mídia usa uma cor própria por botão, inclusive nos dois SVG.
+   await p.evaluate(()=>fixture.d.drawBody24({el:document.querySelector('main'),native:false,path:null,tab:'Estante',sub:'',stack:[],limit:100}))
+   const strip=p.getByRole('group',{name:'Estante por Tipo',exact:true})
+   const inks={Quadrinhos:'#e36bce',Livros:'#b58af9',Todas:'#71bba8',Mangás:'#ef80ad',Anime:'#65c9e6',Séries:'#71bba8',Filmes:'#83a7d4',Jogos:'#a4c47a',Outros:'#b4a7c9'}
+   const paintOf=async b=>b.evaluate(async el=>{
+    await new Promise(ok=>requestAnimationFrame(ok))
+    await Promise.all(el.getAnimations({subtree:true}).filter(a=>a.transitionProperty).map(a=>a.finished))
+    const s=getComputedStyle(el),icon=el.querySelector('svg')
+    return [s.color,s.webkitTextFillColor,...(icon?[getComputedStyle(icon).stroke]:[])]
+   })
+   for(const [name,ink] of Object.entries(inks)){
+    const b=strip.locator('[data-media346="'+name+'"]')
+    const rgb='rgb('+ink.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')'
+    const before=await paintOf(b)
+    assert.equal(await b.evaluate(el=>getComputedStyle(el).getPropertyValue('--ph-ink').trim()),ink,name)
+    if(name!=='Todas')assert.notEqual(before[1],rgb,name+' em repouso')
+    await b.hover()
+    assert.deepEqual(await paintOf(b),Array(name==='Todas'||name==='Outros'?3:2).fill(rgb),name+' em hover')
+    await p.mouse.move(0,0)
+    assert.deepEqual(await paintOf(b),before,name+' ao sair')
+   }
+   await p.evaluate(()=>{
+    const d=fixture.d
+    d.rows=()=>[1,2].map(n=>({id:'hover'+n,f:{path:'Obras/Teste'+n+'.md',basename:'Teste'+n},
+     m:{type:'work',format:'Filme',title:'Teste '+n,status:'Em andamento',durationMinutes:120,progress:20}}))
+    d.drawBody24({el:document.querySelector('main'),native:false,path:null,tab:'Início',sub:'',stack:[],limit:100})
+   })
+   const controls=p.locator('[data-queue291=resume] .homeTools291>button')
+   assert.equal(await controls.count(),3)
+   for(const [i,rgb] of ['rgb(181, 138, 249)','rgb(113, 187, 168)','rgb(225, 183, 103)'].entries()){
+    const b=controls.nth(i)
+    const idle=await paintOf(b)
+    await b.hover()
+    assert.deepEqual(await paintOf(b),[rgb,rgb,rgb],'Cor do atalho '+i)
+    assert.equal(await b.evaluate(el=>getComputedStyle(el).borderTopColor),rgb)
+    await p.mouse.move(0,0)
+    assert.deepEqual(await paintOf(b),idle)
+   }
+   const resume=p.locator('.continue290 button.open650').first()
+   await resume.hover()
+   assert.equal(await resume.locator('.copy650>strong').evaluate(el=>getComputedStyle(el).webkitTextFillColor),'rgb(131, 167, 212)')
+   const later=p.locator('.continue290 button.deferAction291').first()
+   await later.hover()
+   assert.equal((await paintOf(later))[2],'rgb(181, 138, 249)')
+   assert.notEqual(await later.locator('.ph-icon').evaluate(el=>getComputedStyle(el).boxShadow),'none')
+  }
   assert.deepEqual(errors,[])
   console.log(width+' px · '+(touch?'toque':'mouse')+' · conexão, automação, pendência, falha, conflitos, prévia e recuperação OK')
   await p.close()

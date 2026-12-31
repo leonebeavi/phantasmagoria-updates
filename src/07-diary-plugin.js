@@ -2583,6 +2583,14 @@ if(!current&&tab==='Autores'){
  }
  const avgHost=field(details,'Avaliação','',Y)
  if(!averageView624(avgHost,volumes)){avgHost.setText('—');avgHost.style.color='var(--text-muted)';quiet657(avgHost,'Sem avaliações')}
+ if(m.purchaseBoxes102?.length){
+  const list=m.purchaseBoxes102,one=list.length===1,kind=one?boxState1021(list[0]):'many'
+  const caption=one?({owned:'Tenho',wish:'Wishlist',none:'Definir'})[kind]:list.length+' boxes'
+  const value=field(details,one?'Box':'Boxes',caption,kind==='wish'?R:kind==='owned'?B:P,e=>collectionMenu1021(this,x,e.currentTarget),kind==='wish'?'shopping-bag':kind==='owned'?'bookmark':'package')
+  value.parentElement.setAttribute('aria-haspopup','menu')
+  details.style.setProperty('grid-template-columns','repeat(var(--box-columns1021,'+details.children.length+'),minmax(0,1fr))','important')
+  details.addClass('ph-boxStats1021')
+ }
  if(m.summary)show625(panel,m.summary)
  list(heading22(m,volumes),volumes,null,p.limit,posters1517(root,true,!print22));return
  }
@@ -2994,6 +3002,9 @@ if(tab==='Estatísticas'){
  const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370,buyTaste1001)
  const cur900=curationContext900(this,scope240,editions700,Date.now(),'Recomendado'),rare904=rarityContext904(this,scope240,editions700)
  const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001):new Map()
+ if(packages102.size)for(const {x,b} of boxWishes1021(packages102,allRows,today370)){
+  allRows.push({x,mode:'Comprar',reason:'Box na Wishlist',score:b.score,rankScore:b.score})
+ }
  const visibleOffers102=packages102.size?{...cur900,map:new Map([...cur900.map].filter(([path])=>!packages102.has(path)))}:cur900
  const price102=r=>r.box102?r.box102:regularWorkPrice9510(this,scope240,r.x)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!allRows.some(r=>r.x.f.path===x.f.path)){
@@ -3191,6 +3202,10 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  const resumeRows291=[...new Map([...active,...home290.resume.map(r=>r.x)].map(x=>[x.f.path,x])).values()].filter(w=>w.f.path!==focus?.f.path)
  const now979=Date.now(),base979=curationContext900(this,scope240,editions700,now979,'Início',{}),rare959=rarityContext904(this,scope240,editions700,now979)
  const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001):new Map()
+ if(packages102.size)for(const {x,b} of boxWishes1021(packages102,home290.buy,today325)){
+  home290.buy.push({x,rank:4,reason:'Box na Wishlist',when:'',fav:!!favorite(x),affinity:b.score})
+  home290.hasWishlist=true
+ }
  const current102=packages102.size?{...base979,map:new Map([...base979.map].filter(([path])=>!packages102.has(path)))}:base979
  const purchaseTaste102=packages102.size?{...buyTaste1001,evaluate:x=>{
   const b=packages102.get(x.f.path),a=buyTaste1001.evaluate(x)

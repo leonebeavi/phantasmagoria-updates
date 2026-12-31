@@ -207,7 +207,7 @@ const common800={
  ...field800('source durationSource30 externalUrl',url800)
 }
 const productLink102=v=>obj800(v)&&Object.keys(v).every(k=>['url','title','preferred'].includes(k))&&url800(v.url)&&string800(v.title)&&bool800(v.preferred)
-const purchaseBox102=v=>obj800(v)&&Object.keys(v).every(k=>['id','title','isbn','members','links','price'].includes(k))&&/^b[a-f0-9]{32}$/.test(v.id)&&string800(v.title)&&string800(v.isbn)&&list800(id800)(v.members)&&list800(productLink102)(v.links)&&(v.price===undefined||Number.isSafeInteger(v.price)&&v.price>0&&v.price<=100000000)
+const purchaseBox102=v=>obj800(v)&&Object.keys(v).every(k=>['id','title','isbn','members','links','price','asin','owned','wishlist'].includes(k))&&/^b[a-f0-9]{32}$/.test(v.id)&&(v.asin===undefined||!!asin571(v.asin))&&(v.owned===undefined||bool800(v.owned))&&(v.wishlist===undefined||bool800(v.wishlist))&&!(v.owned&&v.wishlist)&&string800(v.title)&&string800(v.isbn)&&list800(id800)(v.members)&&list800(productLink102)(v.links)&&(v.price===undefined||Number.isSafeInteger(v.price)&&v.price>0&&v.price<=100000000)
 const meta800={
  authors:{...field800('title creatorKey country born died birthday personId202',string800),summary:synopsis800,organization:bool800,birthUnknown:bool800,aliases:list800(string800),source:url800},
  collections:{...common800,purchaseBoxes102:list800(purchaseBox102),boxMode102:choice800('auto','box','single'),...field800('through222 expected261 announced261',num800),orderIndependent2100:bool800,releaseHints2100:list800(id800),releaseKnown2100:list800(id800),themeMode:choice800('shared','individual'),collectionMode:choice800('serial','independent')},

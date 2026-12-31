@@ -16,9 +16,26 @@ const scope=()=>partnerScope240(d),taste={evaluate:x=>({score:x.m.volume+2})}
 const packs=()=>priorityBoxes102(d,[g],books,scope(),taste)
 const original=tasteProfile400
 tasteProfile400=(...args)=>{const t=original(...args);return {...t,evaluate:x=>({...t.evaluate(x),score:4,qualifies:true})}}
-fixtureApp.fileManager={processFrontMatter:async(f,apply)=>apply(books.find(x=>x.f===f).m)}
+fixtureApp.fileManager={processFrontMatter:async(f,apply)=>apply([g,...books].find(x=>x.f===f).m)}
 d.refresh=()=>{}
+obs.Menu=class{
+ constructor(){this.entries=[]}
+ addItem(fn){const item={setTitle(v){this.name=v;return this},setIcon(){return this},setDisabled(){return this},onClick(f){this.fn=f;return this}};fn(item);this.entries.push(item)}
+ addSeparator(){}
+ showAtPosition(){window.entries=this.entries}
+}
 window.qa={
+ collection:()=>{fixturePanel.path=g.f.path;fixture.redraw()},
+ reset:()=>{fixturePanel.path=null;fixture.redraw()},
+ wish:enabled=>{for(const x of books)x.m.wishlist=enabled;fixture.redraw()},
+ short:()=>{
+  const b=g.m.purchaseBoxes102[0],l=b.links[0],original={...l}
+  l.url='https://a.co/d/test';l.title='Amazon BR'
+  const menu=menuProducts102(d,books[0].f,{...m,shopLinks639:[]},[],[])
+  Object.assign(l,original)
+  return [menu.entries[0][0],menu.search[0][0].map(x=>x.name)]
+ },
+
  acquire:()=>acquireBox102(d,packs().get('v1.md')),
  owned:()=>books.map(x=>[x.m.owned,x.m.wishlist]),
  curated:()=>{
@@ -51,7 +68,7 @@ window.qa={
  state:()=>[g.m,notifications]
 }
 `
-const program=harness+"\nobs.Notice.prototype.hide=()=>{};obs.parseYaml=s=>Object.fromEntries(s.trim().split('\\n').map(l=>[l.split(': ')[0],JSON.parse(l.slice(l.indexOf(': ')+2))]));"+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)})();\n'+launch.slice(0,launch.lastIndexOf('window.fixture.redraw()'))+setup+'\n})();'
+const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=canonical>'.replace('rel=canonical','rel=\"canonical\" href=\"https://www.amazon.com.br/dp/B001222333\"')});obs.Notice.prototype.hide=()=>{};obs.parseYaml=s=>Object.fromEntries(s.trim().split('\\n').map(l=>[l.split(': ')[0],JSON.parse(l.slice(l.indexOf(': ')+2))]));"+'\n;(()=>{\n'+source+'\n;(()=>{\n'+style+'\n document.head.appendChild(sheet)})();\n'+launch.slice(0,launch.lastIndexOf('window.fixture.redraw()'))+setup+'\n})();'
 ;(async()=>{
  const browser=await chromium.launch()
  try{
@@ -65,9 +82,16 @@ const program=harness+"\nobs.Notice.prototype.hide=()=>{};obs.parseYaml=s=>Objec
  await page.evaluate(({program,icons})=>Function('icons','touch',program)(icons,false),{program,icons})
  const click=text=>page.getByText(text,{exact:true}).last().click()
  await page.evaluate(()=>qa.editor())
- await click('+ Adicionar box')
+ await click('Adicionar box')
  await page.locator('.ph-link102 input').last().fill('https://www.amazon.com.br/dp/B098765432')
  await page.locator('.ph-pair102 input').last().fill('119,90')
+ const asin=page.locator('.ph-pair102 input').first()
+ assert.equal(await asin.inputValue(),'B098765432')
+ await page.locator('.ph-link102 input').last().fill('https://a.co/d/test')
+
+ assert.equal(await asin.inputValue(),'B001222333')
+ await page.locator('.ph-link102 input').last().fill('https://www.amazon.com.br/dp/B098765432')
+ await page.locator('.ph-pair102 input').nth(1).fill('9780306406157')
  assert(await page.locator('.ph-shop102').evaluate(e=>e.scrollWidth<=e.clientWidth+1))
  await click('Aplicar')
  await page.evaluate(()=>qa.links())
@@ -75,10 +99,16 @@ const program=harness+"\nobs.Notice.prototype.hide=()=>{};obs.parseYaml=s=>Objec
  await page.locator('.ph-link102 input').first().fill('Capa dura')
  await click('Aplicar')
  const result=await page.evaluate(()=>qa.check())
- assert.deepEqual(result,[4,3,['Box Trilogia · Amazon BR','Capa dura · Amazon BR','Marcar como Tenho · Box Trilogia'],Array(2).fill(['Mercado Livre','Shopee','Estante Virtual']),[0,2,0],['v2.md','v3.md'],false])
+ const box=await page.evaluate(()=>qa.state()[0].purchaseBoxes102[0])
+ assert.deepEqual([box.asin,box.isbn,box.owned,box.wishlist],['B098765432','9780306406157',false,true])
+ assert.deepEqual(await page.evaluate(()=>qa.short()),['Box Trilogia · Amazon BR',['Mercado Livre','Shopee','Estante Virtual']])
+ assert.deepEqual(result,[4,3,['Box Trilogia · Amazon BR','Capa dura'],Array(1).fill(['Mercado Livre','Shopee','Estante Virtual']),[0,2,0],['v2.md','v3.md'],false])
  await page.evaluate(()=>qa.show('Recomendado'))
  assert.equal(await page.locator('.recommend370 .ph-package102').count(),1)
  assert.equal(await page.locator('.recommend370 .ph-boxPrice102').count(),1)
+ await page.evaluate(()=>qa.wish(false))
+ assert.equal(await page.locator('.recommend370 .ph-package102').count(),1)
+ await page.evaluate(()=>qa.wish(true))
  await page.evaluate(()=>qa.show('Início'))
  const home=page.locator('.buy290 .ph-package102')
  assert.equal(await home.count(),1)
@@ -88,6 +118,12 @@ const program=harness+"\nobs.Notice.prototype.hide=()=>{};obs.parseYaml=s=>Objec
  await page.evaluate(()=>qa.individual())
  assert.equal(await home.count(),0)
  assert.equal(await page.locator('.buy290 .open650').count(),1)
+ await page.evaluate(()=>qa.collection())
+ await page.locator('.ph-boxStats1021 button').filter({hasText:'Wishlist'}).click()
+ assert.deepEqual(await page.evaluate(()=>window.entries.map(x=>x.name)),['Box Trilogia','Amazon BR','Marcar como Tenho','Remover da Wishlist','Pesquisar nas lojas'])
+ await page.evaluate(()=>window.entries.at(-1).fn())
+ assert.deepEqual(await page.evaluate(()=>window.entries.map(x=>x.name)),['Mercado Livre','Shopee','Estante Virtual'])
+ await page.evaluate(()=>qa.reset())
  await page.evaluate(()=>qa.full())
  await page.locator('.ph-boxButton102').click()
  assert.equal(await page.locator('.ph-shop102 .ph-box102').count(),1)
@@ -96,11 +132,13 @@ const program=harness+"\nobs.Notice.prototype.hide=()=>{};obs.parseYaml=s=>Objec
  await page.evaluate(()=>qa.acquire())
  await click('Confirmar')
  assert.deepEqual(await page.evaluate(()=>qa.owned()),Array(3).fill([true,false]))
+ assert.equal(await page.evaluate(()=>qa.state()[0].purchaseBoxes102[0].owned),true)
  await page.evaluate(()=>{const n=fixture.notifications.at(-1);n.querySelector('button').click()})
  assert.deepEqual(await page.evaluate(()=>qa.owned()),Array(3).fill([undefined,true]))
+ assert.equal(await page.evaluate(()=>qa.state()[0].purchaseBoxes102[0].wishlist),true)
  assert.deepEqual(errors,[])
  await page.close()
  }
- console.log('10.2 · Boxes, perfis, links e recomendações OK')
+ console.log('10.2.1 · ASIN, boxes, perfis, links e recomendações OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

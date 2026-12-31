@@ -4,6 +4,7 @@
 // Alternativa configurável via APIFY_AMAZON_ACTOR: axesso_data~amazon-product-details-scraper (exige aprovação FULL_PERMISSIONS).
 
 const DEFAULT_ACTOR = 'siteacs~amazon-product-details'
+const FALLBACK_ACTOR = 'scrapeunblocker~amazon-product-scraper'
 const ALT_ACTOR = 'axesso_data~amazon-product-details-scraper'
 
 function parseBrlCents(raw) {
@@ -251,7 +252,7 @@ async function fetchAmazonApifyBatch(groups, options = {}) {
       }
     }
 
-    const unitCost = actorId.includes('siteacs') ? 0.00128 : 0.001
+    const unitCost = unitCostForActor(actorId)
     meta.estimatedCostUsd = Math.round((meta.estimatedCostUsd + (chunk.length - chunkBlocked) * unitCost) * 10000) / 10000
 
     // Circuit breaker: se > 30% de um lote >= 10 vier bloqueado, interrompe para não queimar créditos
@@ -491,11 +492,65 @@ async function fetchAmazonApifyPool(groups, options = {}) {
     meta.cappedByBilling = valid.length - targetTotal
   }
 
+  // Fallback automático: se o actor principal (ex.: siteacs, $1.28/1k) sofrer bloqueio elevado (>30%),
+  // tenta automaticamente o actor reserva (scrapeunblocker, $1.50/1k) apenas para os itens bloqueados/pendentes.
+  const rawFallback = options.fallbackActorId !== undefined
+    ? options.fallbackActorId
+    : (process.env.APIFY_AMAZON_FALLBACK_ACTOR ?? FALLBACK_ACTOR)
+  const fallbackActorId = rawFallback && String(rawFallback).trim() && String(rawFallback).trim().toLowerCase() !== 'none'
+    ? String(rawFallback).trim().replace('/', '~')
+    : null
+  const highBlock = meta.circuitTripped || (meta.requested >= 3 && (meta.blocked / meta.requested) > 0.3)
+
+  if (fallbackActorId && fallbackActorId !== actorId && highBlock && targetTotal > 0) {
+    const plannedSlice = valid.slice(0, targetTotal)
+    const retryGroups = plannedSlice.filter(g => {
+      const r = results.get(g.commerceKey)
+      return !r || r.status === 'blocked'
+    })
+    if (retryGroups.length > 0) {
+      const { results: fbRes, meta: fbMeta } = await fetchAmazonApifyPool(retryGroups, {
+        ...options,
+        actorId: fallbackActorId,
+        fallbackActorId: null
+      })
+      for (const [k, v] of fbRes) {
+        if (v.status === 'available' || v.status === 'unavailable' || !results.has(k)) {
+          results.set(k, v)
+        }
+      }
+      // Recalcular totais consolidados a partir do mapa final
+      let succ = 0, unav = 0, blk = 0
+      for (const v of results.values()) {
+        if (v.status === 'available') succ++
+        else if (v.status === 'unavailable') unav++
+        else if (v.status === 'blocked') blk++
+      }
+      meta.succeeded = succ
+      meta.unavailable = unav
+      meta.blocked = blk
+      meta.estimatedCostUsd = Math.round((meta.estimatedCostUsd + fbMeta.estimatedCostUsd) * 10000) / 10000
+      meta.fallback = {
+        actorId: fallbackActorId,
+        requested: fbMeta.requested,
+        succeeded: fbMeta.succeeded,
+        unavailable: fbMeta.unavailable,
+        blocked: fbMeta.blocked,
+        estimatedCostUsd: fbMeta.estimatedCostUsd
+      }
+      if ((fbMeta.succeeded + fbMeta.unavailable) > 0 && fbMeta.blocked < fbMeta.requested * 0.5) {
+        meta.circuitTripped = false
+        delete meta.circuitError
+      }
+    }
+  }
+
   return { results, meta }
 }
 
 module.exports = {
   DEFAULT_ACTOR,
+  FALLBACK_ACTOR,
   ALT_ACTOR,
   DEFAULT_SAFETY_MARGIN_USD,
   parseSafetyMarginUsd,

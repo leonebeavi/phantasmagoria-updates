@@ -22,7 +22,7 @@ function extractAsin(item) {
     return item.identifiers.asin.toUpperCase()
   }
   for (const url of item.defaults || []) {
-    const m = url.match(/^https:\/\/(?:www\.)?amazon\.com\.br\/dp\/([A-Z0-9]{10})(?:\/|$)/i)
+    const m = url.match(/^https:\/\/(?:[\w-]+\.)?amazon\.com\.br\/(?:[^?#]*\/)?(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[/?#]|$)/i)
     if (m) return m[1].toUpperCase()
   }
   return null

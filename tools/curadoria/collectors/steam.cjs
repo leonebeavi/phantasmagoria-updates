@@ -114,7 +114,7 @@ async function fetchSteamBatch(groups, options = {}) {
       json = await res.json()
     } catch (e) {
       for (const g of chunk) {
-        results.set(g.commerceKey, { status: 'blocked', error: e.message })
+        results.set(g.commerceKey, { status: 'blocked', error: e.message, checkedAt: nowIso })
       }
       continue
     }
@@ -122,7 +122,11 @@ async function fetchSteamBatch(groups, options = {}) {
     for (const g of chunk) {
       const rec = json?.[g.steamAppId]
       const canonicalUrl = `https://store.steampowered.com/app/${g.steamAppId}/`
-      if (!rec || !rec.success) {
+      if (!rec) {
+        results.set(g.commerceKey, { status: 'blocked', error: 'Sem retorno da Steam API', checkedAt: nowIso })
+        continue
+      }
+      if (!rec.success) {
         results.set(g.commerceKey, {
           status: 'unavailable',
           store: 'steam',

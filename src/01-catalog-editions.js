@@ -2941,7 +2941,7 @@ function intelligentOrder1012(rows,ctx,plan,taste,regular=()=>null){
   const {x}=row,path=x.f.path
   if(ranks.has(path))continue
   const p=priorities.get(path),offer=ctx.map.get(path)
-  const affinity=cultural570(x)?taste.evaluate(x.root700||x).score:neutral
+  const affinity=row.box102?row.score:cultural570(x)?taste.evaluate(x.root700||x).score:neutral
   const opportunity=offer?.opportunity??0
   const priority=Math.max(p?.rank<=3?(4-p.rank)/4:0,p?.fav ? .5 : 0)
   const tiePrice=offer?.offers?.[0]?.price??regular(row)?.price

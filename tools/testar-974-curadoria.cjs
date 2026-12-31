@@ -8,7 +8,7 @@ const base=fs.readFileSync(require.resolve('./testar-800-interface.cjs'),'utf8')
 const {harness,style,launch,icons}=Function('source','require',
  base.slice(base.indexOf('const icons='),base.indexOf('const program=harness'))+';return {harness,style,launch,icons}')(source,require)
 const setup=String.raw`
-const books=[['Raro',3.6,20000],['Comum',3.6,3000,'Mangá'],['Afinidade Alta',4.2,8000]].map(([title,score,price,format='Livro'],i)=>({
+const books=[['Raro',3.6,20000],['Comum',3.6,3000,'Mangá'],['Afinidade Alta',4.0,8000]].map(([title,score,price,format='Livro'],i)=>({
  f:{path:'livro-'+i+'.md',basename:title},m:{type:'work',format,title,wishlist:true,score},price
 }))
 d.rows=()=>books

@@ -2941,7 +2941,7 @@ function intelligentOrder1012(rows,ctx,plan,taste,regular=()=>null){
   const {x}=row,path=x.f.path
   if(ranks.has(path))continue
   const p=priorities.get(path),offer=ctx.map.get(path)
-  const affinity=cultural570(x)?taste.evaluate(x.root700||x).score:neutral
+  const affinity=row.box102?row.score:cultural570(x)?taste.evaluate(x.root700||x).score:neutral
   const opportunity=offer?.opportunity??0
   const priority=Math.max(p?.rank<=3?(4-p.rank)/4:0,p?.fav ? .5 : 0)
   const tiePrice=offer?.offers?.[0]?.price??regular(row)?.price
@@ -10402,48 +10402,311 @@ async function lookupGame202(m,term){
  if((result.failed||result.retry)&&stock202.get(key)===record)stock202.delete(key)
  return result
 }
+// Purchase links belong to a product. A box never supplies identifiers to its volumes.
+function shopStore102(url){
+ return storeNames917[store915(url)]||store639(url)?.name||''
+}
+function shopButton102(host,icon,label,fn){
+ const b=button(host,'',fn)
+ setIcon(b,icon);b.setAttribute('aria-label',label);b.title=label
+ return b
+}
+function productLinks102(host,initial,verified=[]){
+ const list=host.createDiv({cls:'ph-products102'}),rows=[]
+ const add=(item={})=>{
+  const el=list.createDiv({cls:'ph-link102'})
+  const head=el.createDiv({cls:'ph-tools102'}),name=head.createEl('span')
+  const title=el.createEl('input',{placeholder:'Título opcional'}),url=el.createEl('input',{placeholder:'https://…'})
+  title.value=item.title||'';title.maxLength=120;url.value=item.url||''
+  title.setAttribute('aria-label','Título do link');url.setAttribute('aria-label','URL do produto')
+  const paint=()=>name.setText(shopStore102(url.value.trim())||'Link de compra')
+  url.oninput=paint;paint()
+  const row={el,title,url,preferred:!!item.preferred}
+  const mark=()=>{for(const r of rows)r.star.setAttribute('aria-pressed',String(r.preferred))}
+  row.star=shopButton102(head,'star','Link preferencial',()=>{
+   const next=!row.preferred
+   for(const r of rows)r.preferred=r===row&&next
+   mark()
+  })
+  shopButton102(head,'trash-2','Remover link',()=>{rows.splice(rows.indexOf(row),1);el.remove()})
+  rows.push(row);mark()
+  url.onpaste=e=>{
+   const lines=e.clipboardData.getData('text').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+   if(lines.length<2)return
+   e.preventDefault();url.value=lines.shift();paint()
+   for(const link of lines)add({url:link})
+  }
+  return url
+ }
+ for(const link of initial)add(link)
+ if(!initial.length&&!verified.length)add()
+ for(const o of verified){
+  if(initial.some(v=>curationShopKey903(v.url)===curationShopKey903(o.url)))continue
+  const line=host.createDiv({cls:'ph-tools102'})
+  line.createSpan({text:o.name+' · verificado'})
+  shopButton102(line,'pencil','Personalizar link',()=>{line.remove();add({url:o.url}).focus()})
+ }
+ button(host,'+ Adicionar link',()=>add().focus()).addClass('ph-add102')
+ return ()=>{
+  const links=[],seen=new Set()
+  for(const r of rows){
+   const title=r.title.value.trim(),raw=r.url.value.trim()
+   if(!raw&&!title)continue
+   const url=list571([raw])[0],key=curationShopKey903(url)
+   if(!url800(url)||!string800(title))throw Error('Confira o endereço e o título do produto.')
+   if(seen.has(key))throw Error('Este produto já está na lista.')
+   seen.add(key);links.push({url,title,preferred:r.preferred})
+  }
+  return links
+ }
+}
+function links102(m){
+ return urls639(m).map(url=>({url,...(m.linkLabels102||[]).find(v=>v.url===url)}))
+}
 function editLinks639(core,file,m,apply){
  const d=new Modal(core.app),c=d.contentEl
- utility618(d);d.titleEl.setText('Links de Compra')
+ utility618(d);d.titleEl.setText('Links de Compra');c.addClass('ph-shop102')
  c.createEl('small',{text:titleCase252(m.title)})
- const field=c.createEl('textarea')
- field.style.cssText='display:block;width:100%;margin:10px 0;min-height:100px;resize:vertical;overflow-wrap:anywhere'
- quietField657(field,'Links de Compra')
- field.placeholder='Um link https:// por linha'
- field.value=urls639(m).join('\n')
- const note=c.createEl('small',{text:'Um link HTTPS por linha. '+(m.format==='Jogo'?'Steam para PC. Para os demais jogos, mídia física na Amazon BR.':'A Amazon BR tem prioridade.')})
- const destinations=c.createDiv()
- destinations.style.cssText='display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:12px'
- const preview=()=>{
- destinations.empty()
- const draft={...m,shopLinks639:field.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
- const custom=new Set(urls639(draft).map(v=>store639(v)?.url).filter(Boolean).map(curationShopKey903))
- const choices=file?.path?shopMenu917(core,file,draft,null).options:searchOptions917(draft)
- for(const {name,url,search} of choices){
-  const label=search?(name==='Mercado Livre'?'Buscar no ':'Buscar na ')+name:name+(custom.has(curationShopKey903(url))?'':' · verificado')
-  const link=destinations.createEl('a',{text:label})
-  link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.title=url
-  if(!search)link.onclick=ev=>{ev.preventDefault();openShop919(core,file,draft,url)}
- }
- }
- field.oninput=preview;preview()
+ const verified=file?.path?shopMenu917(core,file,m,null).options.filter(o=>!o.search):[]
+ const read=productLinks102(c,links102(m),verified),note=c.createEl('small',{cls:'ph-error102'})
  const foot=c.createDiv({cls:'ph-foot'})
  button(foot,'Cancelar',()=>d.close())
- const save=button(foot,apply?'Aplicar':'Salvar',async()=>{
- if(save.disabled)return
- let urls;try{urls=field.value.trim()?list571(field.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)):[]}catch(e){return note.setText(e.message)}
- if(apply){apply(urls);d.close();return}
- save.disabled=true
- try{
- await core.app.fileManager.processFrontMatter(file,data=>{
- if(data.type!=='work'||!data.wishlist||JSON.stringify(data.shopLinks639)!==JSON.stringify(m.shopLinks639))throw Error('A ficha mudou. Reabra os links.')
- if(urls.length)data.shopLinks639=urls
- else delete data.shopLinks639
- })
- d.close();core.refresh()
- }catch(e){save.disabled=false;note.setText(e.message)}
+ button(foot,'Aplicar',()=>{
+  try{const links=read();apply(links.map(v=>v.url),links.filter(v=>v.title||v.preferred));d.close()}
+  catch(e){note.setText(e.message)}
  },true)
  d.open()
+}
+function boxEditor102(core,m,members,title,done){
+ const d=new Modal(core.app),c=d.contentEl
+ utility618(d);d.titleEl.setText('Boxes');c.addClass('ph-shop102')
+ c.createEl('small',{text:title||'Coleção'})
+ const choices=[['auto','Automático'],['box','Somente box'],['single','Individuais']]
+ const mode=formField(c,'Preferência de compra',m.boxMode102||'auto',choices)
+ const hint=c.createEl('small')
+ mode.onchange=()=>hint.setText({auto:'Priorizar o box até você ter um dos volumes.',box:'Mostrar o box enquanto faltar algum volume.',single:'Mostrar volumes avulsos e manter o box em Comprar.'}[mode.value])
+ mode.onchange()
+ const panels=c.createDiv({cls:'ph-panels102'}),drafts=[]
+ const add=(box={})=>{
+  const panel=panels.createEl('details',{cls:'ph-box102'}),head=panel.createEl('summary')
+  panel.open=!box.id||!drafts.length
+  const body=panel.createDiv(),name=formField(body,'Título',box.title||'Box '+title)
+  const update=()=>head.setText(name.value.trim()||'Novo box')
+  name.oninput=update;update()
+  const pair=body.createDiv({cls:'ph-pair102'})
+  const isbn=formField(pair,'ISBN opcional',box.isbn),price=formField(pair,'Preço total (R$)',box.price?(box.price/100).toFixed(2).replace('.',','):'')
+  price.inputMode='decimal'
+  const art=formField(body,'Capa local',m.boxCovers102?.[box.id]||'')
+  art.placeholder='Usar capa da coleção'
+  const files=body.createEl('datalist'),id=box.id||'b'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+  files.id='art'+id;art.setAttribute('list',files.id)
+  art.onfocus=()=>{if(!files.childElementCount)for(const f of core.app.vault.getFiles())if(/\.(webp|jpe?g|png)$/i.test(f.path))files.createEl('option',{value:f.path})}
+  const check=(parent,label,value)=>{
+   const line=parent.createEl('label',{cls:'ph-check102'}),input=line.createEl('input',{type:'checkbox'})
+   input.checked=value;line.createEl('span',{text:label});return input
+  }
+  const all=check(body,'Toda a coleção',!box.members?.length),volumes=body.createDiv({cls:'ph-vol102'})
+  const picks=members.map(x=>{
+   const key=assetId820(x.f,x.m,core.settings)
+   return [key,check(volumes,(x.m.volume?x.m.volume+' · ':'')+x.m.title,all.checked||box.members.includes(key))]
+  })
+  all.onchange=()=>{volumes.hidden=all.checked};all.onchange()
+  const missing=(box.members||[]).filter(key=>!picks.some(([k])=>k===key))
+  if(missing.length)volumes.createEl('small',{text:'Volumes fora da coleção preservados · '+missing.length})
+  const links=productLinks102(body,box.links||[])
+  const draft=()=>{
+   const selected=all.checked?[]:[...picks.filter(([,v])=>v.checked).map(([k])=>k),...missing]
+   if(!string800(name.value.trim())||!name.value.trim()||!all.checked&&!selected.length)throw Error('Informe o título e selecione os volumes.')
+   const amount=price.value.trim().replace(',','.')
+   if(amount&&(!/^\d{1,7}(\.\d{1,2})?$/.test(amount)||+amount<=0||+amount>1000000))throw Error('Confira o preço do box.')
+   const code=isbn.value.trim()
+   if(code&&!isbnBR(code))throw Error('Confira o ISBN do box.')
+   const path=art.value.trim()
+   if(path&&path!==m.boxCovers102?.[id]&&(!/\.(webp|jpe?g|png)$/i.test(path)||!core.app.vault.getAbstractFileByPath(path)))throw Error('Selecione uma imagem do vault.')
+   return {id,title:name.value.trim(),members:selected,links:links(),isbn:code,...(amount?{price:Math.round(+amount*100)}:{}),path}
+  }
+  drafts.push(draft)
+  button(body,'Remover box',()=>{panel.remove();drafts.splice(drafts.indexOf(draft),1)}).addClass('ph-remove102')
+ }
+ for(const b of m.purchaseBoxes102||[])add(b)
+ button(c,'+ Adicionar box',()=>{add();panels.lastChild.scrollIntoView({block:'nearest'})}).addClass('ph-add102')
+ const note=c.createEl('small',{cls:'ph-error102'}),foot=c.createDiv({cls:'ph-foot'})
+ button(foot,'Cancelar',()=>d.close())
+ button(foot,'Aplicar',()=>{
+  try{
+   const boxes=drafts.map(read=>read()),art={}
+   for(const b of boxes){if(b.path)art[b.id]=b.path;delete b.path}
+   if(boxes.length){m.purchaseBoxes102=boxes;m.boxMode102=mode.value}
+   else{delete m.purchaseBoxes102;delete m.boxMode102}
+   if(Object.keys(art).length)m.boxCovers102=art
+   else delete m.boxCovers102
+   done();d.close()
+  }catch(e){note.setText(e.message)}
+ },true)
+ d.open()
+}
+
+function boxes102(core,groups,works,scope){
+ const byPath=new Map()
+ for(const g of groups){
+  if(!g.m.purchaseBoxes102?.length)continue
+  const members=members22(works,g.f.path).filter(x=>scope.full.has(g.f.path)===scope.full.has(x.f.path))
+  const ids=new Map(members.map(x=>[assetId820(x.f,x.m,core.settings),x]))
+  for(const b of g.m.purchaseBoxes102){
+   const rows=b.members.length?b.members.map(k=>ids.get(k)).filter(Boolean):members
+   const missing=rows.filter(x=>!x.m.owned)
+   const complete=!b.members.length||rows.length===b.members.length
+   const mode=g.m.boxMode102||'auto'
+   const priority=complete&&missing.length>0&&(mode==='box'||mode==='auto'&&missing.length===rows.length)
+   const box={...b,rows,missing,priority,mode,group:g,art:g.m.boxCovers102?.[b.id]||g.m.cover}
+   for(const x of rows){
+    if(!byPath.has(x.f.path))byPath.set(x.f.path,[])
+    byPath.get(x.f.path).push(box)
+   }
+  }
+ }
+ return byPath
+}
+function priorityBoxes102(core,groups,works,scope,taste){
+ const selected=new Map()
+ const boxes=[...new Set([...boxes102(core,groups,works,scope).values()].flat())].filter(b=>b.priority)
+ boxes.sort((a,b)=>Number(b.mode==='box')-Number(a.mode==='box')||b.missing.length-a.missing.length||(a.price??Infinity)-(b.price??Infinity))
+ for(const b of boxes){
+  if(b.missing.some(x=>selected.has(x.f.path)))continue
+  const scores=b.missing.map(x=>taste.evaluate(x)?.score).filter(Number.isFinite)
+  b.score=scores.length?Math.round(10*scores.reduce((a,v)=>a+v,0)/scores.length)/10:null
+  for(const x of b.missing)selected.set(x.f.path,b)
+ }
+ return selected
+}
+function drawBox102(go,b,x,cover){
+ const slot=go.createDiv()
+ if(b.art)cover(slot,{...x,m:{...x.m,cover:b.art}})
+ else{
+  slot.addClass('ph-stack102')
+  for(const item of b.rows.slice(0,3).reverse())cover(slot.createDiv(),item)
+ }
+ const copy=go.createDiv({cls:'copy650'})
+ copy.createEl('strong',{text:b.title})
+ const line=copy.createEl('small',{cls:'ph-package102'})
+ setIcon(line.createSpan(),'package')
+ line.createSpan({text:'Box · '+(b.rows.length-b.missing.length)+'/'+b.rows.length+' adquiridos'})
+ if(b.price)copy.createEl('small',{cls:'ph-boxPrice102',text:curationPrice900(b.price)})
+}
+function searches102(m,links){
+ const options=searchOptions917({...m,format:'Livro'})
+ if(!options.length)return []
+ const phrase=[m.title,m.volume&&!volume150(m.title).volume?'Vol. '+m.volume:'',m.creator,m.publisher].filter(Boolean).join(' ')
+ const q=encodeURIComponent(phrase),isbn=isbnBR(m.isbn)
+ options.push({name:'Shopee',url:'https://shopee.com.br/search?keyword='+q},{name:'Estante Virtual',url:'https://www.estantevirtual.com.br/busca?q='+(isbn||q)})
+ const stores=new Set(links.map(l=>shopStore102(l.url)))
+ return options.filter(o=>!stores.has(o.name))
+}
+function addSearch102(menu,options,label){
+ if(!options.length)return
+ menu.addSeparator?.()
+ menu.addItem(item=>{
+  const frag=document.createDocumentFragment(),line=document.createElement('div')
+  frag.appendChild(line);line.className='ph-search102'
+  line.createSpan({text:label})
+  for(const o of options){
+   const b=line.createEl('button',{text:({'Amazon BR':'a','Mercado Livre':'ML','Estante Virtual':'EV','Shopee':'S'})[o.name]})
+   b.title=o.name;b.setAttribute('aria-label','Buscar em '+o.name)
+   b.dataset.shop=o.name
+   const icon={'Mercado Livre':'handshake','Estante Virtual':'book-open','Shopee':'shopping-bag'}[o.name]
+   if(icon)setIcon(b,icon)
+   b.onpointerdown=e=>e.stopPropagation()
+   b.onclick=e=>{e.preventDefault();e.stopPropagation();menu.hide();window.open(o.url,'_blank','noopener,noreferrer')}
+  }
+  item.setTitle(frag).onClick(()=>{})
+ })
+}
+async function acquireBox102(core,b){
+ const d=new Modal(core.app),c=d.contentEl
+ utility618(d);d.titleEl.setText('Marcar box como Tenho');c.addClass('ph-shop102')
+ c.createEl('small',{text:b.title})
+ const picks=b.missing.map(x=>{
+  const row=c.createEl('label',{cls:'ph-check102'}),input=row.createEl('input',{type:'checkbox'})
+  input.checked=true;row.createSpan({text:x.m.title})
+  return {x,input}
+ })
+ const foot=c.createDiv({cls:'ph-foot'})
+ button(foot,'Cancelar',()=>d.close())
+ const save=button(foot,'Confirmar',async()=>{
+  const chosen=picks.filter(p=>p.input.checked)
+  if(save.disabled||!chosen.length)return
+  save.disabled=true
+  const changes=[],manager=core.app.fileManager
+  const undo=async()=>{
+   let conflicts=0
+   for(const {f,prior} of changes.slice().reverse()){
+    try{await manager.processFrontMatter(f,data=>{
+     if(data.type!=='work'||data.owned!==true||data.wishlist!==false)throw Error()
+     for(const k of ['owned','wishlist'])if(prior[k]===undefined)delete data[k];else data[k]=prior[k]
+    })}catch{conflicts++}
+   }
+   core.refresh();new Notice(conflicts?'Confira o acervo · '+conflicts+' fichas mudaram.':'Aquisição desfeita.')
+  }
+  try{
+   const scope=partnerScope240(core),g=scope.rows.find(x=>x.f.path===b.group.f.path)
+   const current=g&&boxes102(core,[g],scope.rows,scope).get(chosen[0].x.f.path)?.find(t=>t.id===b.id)
+   for(const {x} of chosen){
+    if(!current?.missing.some(y=>y.f.path===x.f.path))throw Error('Confira os volumes do box.')
+    const prior={}
+    await manager.processFrontMatter(x.f,data=>{
+     if(data.type!=='work'||data.owned||data.wishlist!==x.m.wishlist)throw Error('A ficha mudou. Confira o acervo.')
+     prior.owned=data.owned;prior.wishlist=data.wishlist;data.owned=true;data.wishlist=false
+    })
+    changes.push({f:x.f,prior})
+   }
+   d.close();core.refresh()
+   const message=document.createDocumentFragment(),line=document.createElement('div')
+   message.appendChild(line);line.createSpan({text:'Adicionados ao acervo · '+changes.length+' '})
+   const notice=new Notice(message,15000)
+   button(line,'Desfazer',()=>{notice.hide();undo()})
+  }catch(e){if(changes.length)await undo();new Notice(e.message);d.close()}
+ },true)
+ d.open()
+}
+function menuProducts102(core,file,m,offers,options,focus,flag){
+ const scope=partnerScope240(core),paths=new Set([m.collection,...extra22(m).map(a=>a.path)])
+ const groups=scope.rows.filter(x=>x.m.type==='collection'&&paths.has(x.f.path))
+ const boxes=boxes102(core,groups,scope.rows,scope).get(file.path)||[]
+ boxes.sort((a,b)=>Number(b.id===focus?.id)-Number(a.id===focus?.id)||Number(b.priority)-Number(a.priority))
+ const custom=links102(m),key=curationShopKey903,seen=new Set(),entries=[],direct=[]
+ const manual=(url,product)=>()=>{
+  try{const safe=list571([url])[0];openShop919(core,file,product,safe,null,true)}
+  catch{new Notice('Confira o link do produto.')}
+ }
+ for(const o of [...offers,...options.filter(v=>!v.search),...custom]){
+  const k=key(o.url)
+  if(seen.has(k))continue
+  const link=custom.find(v=>key(v.url)===k)
+  const verified=offers.includes(o)||options.includes(o)
+  if(!verified){
+   if(m.format==='Jogo'&&(!allowed915(m,o.url)||steamProduct917(o.url)&&steamId202(m.steamAppId)&&steamProduct917(o.url)!==steamId202(m.steamAppId)))continue
+   try{list571([o.url])}catch{continue}
+  }
+  seen.add(k);direct.push(o)
+  const store=shopStore102(o.url)
+  const name=[link?.title,o.price?'Curadoria':null,store,o.price?curationPrice900(o.price):null,o.condition==='used'?'Usado':null,o.shipping!==undefined?'Frete '+curationPrice900(o.shipping):null].filter(Boolean).join(' · ')
+  entries.push({rank:link?.preferred?0:o.price?1:2,item:[name,o.price?'sparkles':'shopping-bag',verified?()=>openShop919(core,file,m,o.url,o.price?flag:null):manual(o.url,m)]})
+ }
+ for(const b of boxes){
+  const product={title:/\bbox\b/i.test(b.title)?b.title:'Box '+b.title,format:'Livro',isbn:b.isbn}
+  for(const link of b.links){
+   if(seen.has(key(link.url)))continue
+   seen.add(key(link.url))
+   entries.push({rank:(b.priority||b.id===focus?.id?-3:3)+(link.preferred?0:1),item:[[b.title,link.title,shopStore102(link.url)].filter(Boolean).join(' · '),'package',manual(link.url,product)]})
+  }
+  if(b.missing.length&&b.id!==focus?.id)entries.push({rank:6,item:['Marcar como Tenho · '+b.title,'package-check',()=>acquireBox102(core,b)]})
+ }
+ const search=[]
+ if(printed700({...m,type:'work'})){
+  if(!focus)search.push([searches102(m,direct),'Buscar em'])
+  for(const b of boxes)if(!focus||b.id===focus.id)search.push([searches102({title:/\bbox\b/i.test(b.title)?b.title:'Box '+b.title,isbn:b.isbn},b.links),boxes.length===1?'Buscar box':b.title])
+ }else if(!direct.length)for(const o of options.filter(o=>o.search))entries.push({rank:5,item:['Buscar · '+o.name,'search',()=>window.open(o.url,'_blank','noopener,noreferrer')]})
+ return {entries:entries.sort((a,b)=>a.rank-b.rank).map(v=>v.item),search}
 }
 // Uma página só pode ser aberta como produto da edição e do perfil conferidos.
 function steamProduct917(url){
@@ -10529,14 +10792,14 @@ function missingShop919(response){
  return /\b404\b.{0,30}\b(error|erro|not found)|page not found|document not found|página (?:não encontrada|inexistente)|não (?:foi possível encontrar (?:esta|essa) página|encontramos (?:esta|essa) página)|produto não encontrado|anúncio (?:finalizado|encerrado|inexistente)/i.test(headings)
 }
 const openingShop919=new Set()
-async function openShop919(core,file,m,url,flag=null){
+async function openShop919(core,file,m,url,flag=null,manual=false){
  if(openingShop919.has(url))return
  openingShop919.add(url)
  let timer
  try{
   const profile=!flag&&file&&partnerScope240(core).full.has(file.path)?'partner':'me'
   const id=!flag&&file&&assetId820(file,m,core.settings)
-  const verified=()=>flag?shopMenu917(core,file,m,flag).offers.some(o=>o.url===url):
+  const verified=()=>manual?list571([url])[0]===url:flag?shopMenu917(core,file,m,flag).offers.some(o=>o.url===url):
    destinations917(core,profile,id,m).get(curationShopKey903(url))?.url===url
   let broken=!verified()
   if(!broken){
@@ -10546,7 +10809,7 @@ async function openShop919(core,file,m,url,flag=null){
    }catch{}
   }
   if(broken||!verified()){
-   const steam=steamProduct917(url),list=searchOptions917(steam?{...m,steamAppId:steam}:m)
+   const steam=steamProduct917(url),list=manual&&printed700({...m,type:"work"})?searches102(m,[]):searchOptions917(steam?{...m,steamAppId:steam}:m)
    const fallback=list.find(x=>store915(x.url)===store915(url))||list[0]
    if(!fallback){new Notice('Página de compra indisponível.');return}
    new Notice('Página indisponível. Abrindo a busca pela edição.')
@@ -10563,12 +10826,14 @@ function shopMenu917(core,file,m,flag,now=Date.now()){
  const options=items.size?unique915(m,[...items.values()],offers):searchOptions917(m)
  return {offers,options}
 }
-async function menu639(a,core,file,m,curation900=null){
+async function menu639(a,core,file,m,curation900=null,focus=null){
  const {Menu}=require('obsidian')
  const rect=a.getBoundingClientRect(),pos={x:rect.left,y:rect.bottom}
- function popup(entries){
+ function popup(entries,search=[]){
  const menu=new Menu()
+ if(search.length)menu.setUseNativeMenu?.(false)
  for(const [name,icon,fn] of entries)menu.addItem(item=>item.setTitle(name).setIcon(icon).onClick(fn))
+ for(const [options,label] of search)addSearch102(menu,options,label)
  menu.showAtPosition(pos)
  }
  async function own(){
@@ -10586,13 +10851,8 @@ async function menu639(a,core,file,m,curation900=null){
  a.setAttribute('aria-busy','true')
  try{
   const {options,offers:currentOffers}=shopMenu917(core,file,m,curation900)
-  const names=new Map(),items=options.map(({name,url,search})=>{
-   const i=(names.get(name)||0)+1;names.set(name,i)
-   const prefix=search?(name==='Mercado Livre'?'Buscar no ':'Buscar na '):(name==='Mercado Livre'?'Comprar no ':'Comprar na ')
-   return [prefix+name+(i>1?' · '+i:''),search?'search':'shopping-bag',()=>search?window.open(url,'_blank','noopener,noreferrer'):openShop919(core,file,m,url)]
-  })
-  const offers=currentOffers.map(o=>['Curadoria · '+o.store+' · '+curationPrice900(o.price)+(o.condition==='used'?' · Usado':'')+(o.shipping!==undefined?' · Frete '+curationPrice900(o.shipping):''),'sparkles',()=>openShop919(core,file,m,o.url,curation900)])
-  popup([['Marcar como Tenho','bookmark-check',own],...offers,...items])
+  const products=menuProducts102(core,file,m,currentOffers,options,focus,curation900)
+  popup([focus?['Marcar box como Tenho','package-check',()=>acquireBox102(core,focus)]:['Marcar como Tenho','bookmark-check',own],...products.entries],products.search)
  }catch{new Notice('Confira os links de compra da ficha.')}
  finally{a.removeAttribute('aria-busy')}
 }
@@ -11302,7 +11562,8 @@ const q=row('pair');if(!f){day=dayField(q,quick?this.quickDay677:null);state=for
  }
  const lib=controls.createDiv();const shopLabel=lib.createEl('span',{text:'Acervo'});const pair=lib.createDiv({cls:'ph-choice'});
  shopLabel.style.cssText='display:flex;align-items:center;gap:6px'
- const links646=button(shopLabel,'',()=>editLinks639(core,f,{...m,title:title.value,format:format.value,platform:platform15?.value||m.platform,release:release?.value,steamAppId:appFor202(title.value),isbn:isbn?.value,creator:author.value,publisher:publisher?.value,volume:volume.value,productCode:productInput570?.value,collection:group?.value||m.collection},urls=>{
+ const links646=button(shopLabel,'',()=>editLinks639(core,f,{...m,title:title.value,format:format.value,platform:platform15?.value||m.platform,release:release?.value,steamAppId:appFor202(title.value),isbn:isbn?.value,creator:author.value,publisher:publisher?.value,volume:volume.value,productCode:productInput570?.value,collection:group?.value||m.collection},(urls,labels)=>{
+ if(labels.length)m.linkLabels102=labels;else delete m.linkLabels102
  if(urls.length)m.shopLinks639=urls
  else delete m.shopLinks639
  }))
@@ -11441,6 +11702,20 @@ author.title='Separe vários nomes com ponto e vírgula.'
  publication222=formField(a,'Publicação',m.publication222||'',[['','—'],...Object.entries(publicationNames222)])
  publication222.addClass('publication222')
  const existing222=f?members22(core.rows(),f.path):[]
+ const boxLabel=title.parentElement.querySelector('span')
+ boxLabel.addClass('ph-tools102')
+ const boxes=button(boxLabel,'',ev=>{
+  ev?.preventDefault();ev?.stopPropagation()
+  const scope=partnerScope240(core)
+  const members=existing222.filter(x=>scope.full.has(f?.path)===scope.full.has(x.f.path))
+  boxEditor102(core,m,members,title.value,paintBoxes)
+ })
+ boxes.addClass('ph-boxButton102')
+ const paintBoxes=()=>{
+  boxes.empty();setIcon(boxes,'package')
+  boxes.createSpan({text:'Boxes'+(m.purchaseBoxes102?.length?' · '+m.purchaseBoxes102.length:'')})
+ }
+ paintBoxes()
  const nums261=publication261(m,existing222)
  total=numeric(a,'Total Final',m.publication222==='ongoing'?nums261.published??'':m.total||'',1)
  total.max=10000
@@ -11562,7 +11837,7 @@ const foot=c.createDiv({cls:'ph-foot'});
  if(cover){const explicit=t.artShapeExplicit270??cover.shapeExplicit;if(t.artMember273&&cover.setMember)cover.setMember(t.artMember273,t.artShape270,explicit);else cover.set(t.art||'',t.artShape270,explicit);}
  if(pos){const s=state.value;refreshPreview();state.value=s}
  }};
- const snapshot510=()=>JSON.stringify([title?.value,body?.value,day?.value,m.shopLinks639,cover?.bySeason?.checked,cover?.cropPending510,this.releaseState2100?.value,this.extra.read()])
+ const snapshot510=()=>JSON.stringify([title?.value,body?.value,day?.value,m.shopLinks639,m.linkLabels102,m.purchaseBoxes102,m.boxCovers102,m.boxMode102,cover?.bySeason?.checked,cover?.cropPending510,this.releaseState2100?.value,this.extra.read()])
  const initial510=edit&&(work||k==='collection')?snapshot510():null
  const draft=log?draft10(this,['log',f.path,record?.data.id??(record?record.date+'-'+record.index:'new')],[body.heading12,body],foot):draft10(this,[({pensamento:'thought',ideia:'idea',obra:'work'})[k]||k,f?'edit':'new',f?.path||parent?.path||'',record?.data?.id??record?.index??null],[title,day,body].filter(Boolean),foot,linkField,linked);
  if(summary)editor625(summary)
@@ -13192,10 +13467,12 @@ const common800={
  ...field800('imdb22 wdId22 tv174 mal174 audioId22 steamAppId',code800),
  ...field800('source durationSource30 externalUrl',url800)
 }
+const productLink102=v=>obj800(v)&&Object.keys(v).every(k=>['url','title','preferred'].includes(k))&&url800(v.url)&&string800(v.title)&&bool800(v.preferred)
+const purchaseBox102=v=>obj800(v)&&Object.keys(v).every(k=>['id','title','isbn','members','links','price'].includes(k))&&/^b[a-f0-9]{32}$/.test(v.id)&&string800(v.title)&&string800(v.isbn)&&list800(id800)(v.members)&&list800(productLink102)(v.links)&&(v.price===undefined||Number.isSafeInteger(v.price)&&v.price>0&&v.price<=100000000)
 const meta800={
  authors:{...field800('title creatorKey country born died birthday personId202',string800),summary:synopsis800,organization:bool800,birthUnknown:bool800,aliases:list800(string800),source:url800},
- collections:{...common800,...field800('through222 expected261 announced261',num800),orderIndependent2100:bool800,releaseHints2100:list800(id800),releaseKnown2100:list800(id800),themeMode:choice800('shared','individual'),collectionMode:choice800('serial','independent')},
- works:{...common800,
+ collections:{...common800,purchaseBoxes102:list800(purchaseBox102),boxMode102:choice800('auto','box','single'),...field800('through222 expected261 announced261',num800),orderIndependent2100:bool800,releaseHints2100:list800(id800),releaseKnown2100:list800(id800),themeMode:choice800('shared','individual'),collectionMode:choice800('serial','independent')},
+ works:{...common800,linkLabels102:list800(productLink102),
   ...field800('role isbn issn platform edition productCode translation700 credits700 priorVolume22 episodePublication',string800),
   asin:v=>typeof v==='string'&&(!v||!!asin571(v)),shopLinks639:list800(url800),platforms:list800(string800),
   ...field800('isbnUnavailable durationEstimated durationUnknown episodeDurationEstimated expansion editionPending200',bool800),
@@ -20163,6 +20440,9 @@ if(tab==='Estatísticas'){
  const buyTaste1001=purchaseTaste1001(taste)
  const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370,buyTaste1001)
  const cur900=curationContext900(this,scope240,editions700,Date.now(),'Recomendado'),rare904=rarityContext904(this,scope240,editions700)
+ const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001):new Map()
+ const visibleOffers102=packages102.size?{...cur900,map:new Map([...cur900.map].filter(([path])=>!packages102.has(path)))}:cur900
+ const price102=r=>r.box102?r.box102:regularWorkPrice9510(this,scope240,r.x)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!allRows.some(r=>r.x.f.path===x.f.path)){
   const a=cultural570(x)?buyTaste1001.evaluate(x):null
   allRows.push({x,mode:'Comprar',reason:'Edição desejada',score:a?.score??null,rankScore:a?.rankScore??a?.score??-1})
@@ -20200,7 +20480,9 @@ if(tab==='Estatísticas'){
   const x=r.x,m=x.m,c=cardColor911(m)
   const row=scrollKey24(host.createDiv(),'recommend',x.f.path)
   row.style.setProperty('--ink650',c)
-  const go=row.createEl('button',{cls:'open650'});go.onclick=()=>open(x)
+  const go=row.createEl('button',{cls:'open650'});go.onclick=()=>open(r.box102?.group||x)
+ if(r.box102)drawBox102(go,r.box102,x,cover)
+ else{
   cover(go.createDiv(),x)
   const copy=go.createDiv({cls:'copy650'})
   markedTitle240(copy.createEl('strong',{text:title(x)}),x)
@@ -20209,9 +20491,10 @@ if(tab==='Estatísticas'){
   if(flagged900)curationPriceLine900(copy,flagged900)
   else copy.createEl('small',{cls:'recommendReason370',text:present(r.reason)})
   if(!flagged900)regularPriceLine957(copy,this,scope240,x)
+ }
   if(Number.isFinite(r.score))affinitySeal963(row,this,x,(r.mode==='Comprar'?buyTaste1001:taste).evaluate(x),'',r.score)
-  const flag900=cur900.map.get(x.f.path)
-  const rare=rare904.map.get(x.f.path)
+  const flag900=!r.box102&&cur900.map.get(x.f.path)
+  const rare=!r.box102&&rare904.map.get(x.f.path)
   curationCardMark959(row,flag900,rare)
   if(r.mode==='Comprar'){
    if(!Number.isFinite(r.score)){
@@ -20219,20 +20502,29 @@ if(tab==='Estatísticas'){
     other.setAttribute('aria-hidden','true')
     setIcon(other,oracleTypes206.Outros[0])
    }
-   const purchase=action(row,'shopping-bag','Comprar · '+title(x),e=>{e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900)})
+   const purchase=action(row,'shopping-bag','Comprar · '+(r.box102?.title||title(x)),e=>{e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900,r.box102)})
    purchase.addClass('buyAction290');purchase.setAttribute('aria-haspopup','menu')
   }else action(row,'list-plus','Registrar Progresso · '+title(x),()=>openProgress200(this,x.f,m))
  }
  const paint=()=>localScroll24(root,()=>{
   result.empty()
-  const rows=allRows.filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,cur900.map.has(r.x.f.path),rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&fits(r.x,p.recommendQ370,true))
+  const shownBoxes102=new Set()
+  const rows=allRows.flatMap(r=>{
+   const b=r.mode==='Comprar'&&packages102.get(r.x.f.path)
+   return b?[{...r,box102:b,score:b.score,rankScore:b.score}]:[r]
+  }).filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,!r.box102&&cur900.map.has(r.x.f.path),!r.box102&&rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&(fits(r.x,p.recommendQ370,true)||r.box102&&fits({...r.x,m:{...r.x.m,title:r.box102.title}},p.recommendQ370,true))).filter(r=>{
+   if(!r.box102)return true
+   if(shownBoxes102.has(r.box102))return false
+   shownBoxes102.add(r.box102);return true
+  })
+  if(shownBoxes102.size)rows.sort(scoredFirst911)
   if(p.recommendBand372==='Inteligente'){
    const plan=homePlan290(works,groups,x=>favorite(x),today370,x=>taste.evaluate(x).score).buy
    for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!plan.some(r=>r.x.f.path===x.f.path)){
     plan.push({x,rank:4,fav:!!favorite(x)})
    }
-   intelligentOrder1012(rows,cur900,plan,buyTaste1001,r=>regularWorkPrice9510(this,scope240,r.x))
-  }else orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
+   intelligentOrder1012(rows,visibleOffers102,plan,buyTaste1001,price102)
+  }else orderRecommendations914(rows,visibleOffers102.map,p.recommendBand372,price102)
   selected580=rows;exportButton580.disabled=!rows.length
   const host=result.createDiv({cls:'resume650 buy290 recommend370'})
   let shown=Math.min(rows.length,Math.max(24,p.limit||24))
@@ -20345,17 +20637,40 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  const suggested290=new Map(home290.resume.map(r=>[r.x.f.path,r.reason]))
  const resumeRows291=[...new Map([...active,...home290.resume.map(r=>r.x)].map(x=>[x.f.path,x])).values()].filter(w=>w.f.path!==focus?.f.path)
  const now979=Date.now(),base979=curationContext900(this,scope240,editions700,now979,'Início',{}),rare959=rarityContext904(this,scope240,editions700,now979)
+ const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001):new Map()
+ const current102=packages102.size?{...base979,map:new Map([...base979.map].filter(([path])=>!packages102.has(path)))}:base979
+ const purchaseTaste102=packages102.size?{...buyTaste1001,evaluate:x=>{
+  const b=packages102.get(x.f.path),a=buyTaste1001.evaluate(x)
+  return b?{...a,score:b.score,rankPriority:b.score,priorityScore:b.score}:a
+ }}:buyTaste1001
  const homeRarity959=(row,x)=>curationCardMark959(row,null,rare959.map.get(x.f.path))
- const buyRows291=base979.active?[...base979.map.values()].map(r=>r.x):home290.buy.map(r=>r.x),reason291=new Map(home290.buy.map(r=>[r.x.f.path,r.reason]))
+ const buyRows291=base979.active?[...current102.map.values()].map(r=>r.x):home290.buy.map(r=>r.x),reason291=new Map(home290.buy.map(r=>[r.x.f.path,r.reason]))
  const sequence962=sequenceFilter962(scope240,editions700)
  const prefs291=Object.fromEntries(homeKinds291.map(k=>[k,{...queuePrefs291(this.settings,k),sequenceFilter962:x=>sequence962(x,k)}]))
  const rotation325=buyRotation325(this.settings,today325),next=queueVisible291(resumeRows291,prefs291.resume,taste31)
  const prices979=new Map()
  const priceOf979=x=>{
+   if(packages102.has(x.f.path))return packages102.get(x.f.path).price
    if(!prices979.has(x.f.path))prices979.set(x.f.path,regularWorkPrice9510(this,scope240,x)?.price)
    return prices979.get(x.f.path)
  }
- const selectBuy979=(prefs,settings)=>buySelection979(base979,rare959.map,prefs,settings,home290.buy,buyTaste1001,rotation325,priceOf979)
+ const selectBuy979=(prefs,settings)=>{
+  if(!packages102.size)return buySelection979(base979,rare959.map,prefs,settings,home290.buy,buyTaste1001,rotation325,priceOf979)
+  const seen=new Set(),plan=home290.buy.filter(({x})=>{
+   const b=packages102.get(x.f.path)
+   if(!b)return true
+   if(seen.has(b)||prefs.sequenceFilter962&&!prefs.sequenceFilter962(x))return false
+   seen.add(b);return true
+  })
+  const rarity=new Map([...rare959.map].filter(([path])=>!packages102.has(path)))
+  const selection=buySelection979(current102,rarity,prefs,settings,plan,purchaseTaste102,rotation325,priceOf979)
+  const last=selection.recommended.at(-1)
+  if(last&&selection.paired.length<selection.recommended.length&&packages102.has(last.x.f.path)){
+   selection.paired=selection.recommended
+   selection.items=selection.paired.map(r=>r.x)
+  }
+  return selection
+ }
  const {ctx:cur900,recommended:recommended31,paired:paired325,items:buyNext291}=selectBuy979(prefs291.buy,this.settings)
  for(const r of recommended31)reason291.set(r.x.f.path,r.reasonText||shortBuyReason312(r.reason))
  activityStyle252()
@@ -20426,22 +20741,26 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const reason=reason291.get(x.f.path)
    const m=x.m,c=cardColor911(m)
    const row=scrollKey24(buy.createDiv(),'buy',x.f.path);hoverThemes30(row,x)
-   homeRarity959(row,x)
+   const box102=packages102.get(x.f.path)
+   if(!box102)homeRarity959(row,x)
    row.style.setProperty('--ink650',c)
-   if(cultural570(x))affinitySeal963(row,this,x,buyTaste1001.evaluate(x),'affinityBuy963')
+   if(cultural570(x))affinitySeal963(row,this,x,purchaseTaste102.evaluate(x),'affinityBuy963')
    const go=row.createEl('button',{cls:'open650'})
-   go.onclick=()=>open(x)
+   go.onclick=()=>open(box102?.group||x)
+   const flag900=!box102&&cur900.map.get(x.f.path)
+   if(box102)drawBox102(go,box102,x,cover)
+   else{
    cover(go.createDiv(),x)
    const copy=go.createDiv({cls:'copy650'})
    markedTitle240(copy.createEl('strong',{text:title(x)}),x)
    copy.createEl('small',{cls:'homeAuthor291',text:display674(authorsOf(m.creator)[0])||''})
-   const flag900=cur900.map.get(x.f.path)
    if(flag900)curationPriceLine900(copy,flag900)
    else if(!product570(m.format)||reason&&reason!=='Wishlist')copy.createEl('small',{cls:'buyReason290',text:reason||''})
    if(!flag900)regularPriceLine957(copy,this,scope240,x)
+   }
    defer291(row,'buy',x)
-   const purchase=action(row,'shopping-bag','Comprar · '+title(x),e=>{
-    e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900)
+   const purchase=action(row,'shopping-bag','Comprar · '+(box102?.title||title(x)),e=>{
+    e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900,box102)
    })
    purchase.addClass('buyAction290');purchase.setAttribute('aria-haspopup','menu')
   },p,'buy')
@@ -31848,7 +32167,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.1.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -37157,6 +37476,8 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.1 · Ordem dos volumes em Comprar\n\n- A estrela roxa isenta raros apenas de preço e afinidade. O filtro Todos os Volumes continua independente.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.2 · Atualização e GitHub Sync\n\n- Verificar Atualizações pausa o GitHub Sync ao abrir a janela. Gravações já iniciadas terminam antes da instalação. Ao fechar sem instalar, a sincronização automática volta se estava ativada.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.1.3 · Comprar\n\nObras desejadas continuam em Comprar após a conclusão, mesmo sem destaque. Em empates na ordenação Inteligente, o menor preço conhecido vem primeiro no Início e em Recomendado.\n\n')
+ docs['Guia de uso'][1]+='\n\n### Links e boxes · 10.2\n\nEm Editar Obra → Links, cole um ou mais endereços de produto, dê um título a cada opção e use a estrela para escolher a preferida. Para livros, mangás e quadrinhos, Comprar oferece buscas nas lojas sem link direto.\n\nEm Editar Coleção → Boxes, escolha toda a coleção ou volumes específicos. Informe os links do box, o preço total opcional e, se quiser, uma capa do vault. Aplique e salve a coleção. O box aparece nas fichas vinculadas. Marcar o box como Tenho permite conferir os volumes e desfazer a aquisição.\n\nAutomático prioriza o box até a primeira aquisição entre os volumes incluídos. Somente box mantém o conjunto até completar a compra. Individuais mantém as recomendações avulsas. No Início dinâmico e em Recomendado, cada box prioritário ocupa um card. No filtro de Curadoria, uma oferta individual não qualifica o box.'
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.0 · Links e boxes\n\nLinks com título, buscas por loja e boxes opcionais por coleção. Consulte Links e boxes no Guia de uso.\n\n')
  return docs
 }
 async function updateDocs666(core){

@@ -2993,6 +2993,9 @@ if(tab==='Estatísticas'){
  const buyTaste1001=purchaseTaste1001(taste)
  const allRows=recommendRows370(works,groups,taste,x=>favorite(x),today370,buyTaste1001)
  const cur900=curationContext900(this,scope240,editions700,Date.now(),'Recomendado'),rare904=rarityContext904(this,scope240,editions700)
+ const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001):new Map()
+ const visibleOffers102=packages102.size?{...cur900,map:new Map([...cur900.map].filter(([path])=>!packages102.has(path)))}:cur900
+ const price102=r=>r.box102?r.box102:regularWorkPrice9510(this,scope240,r.x)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!allRows.some(r=>r.x.f.path===x.f.path)){
   const a=cultural570(x)?buyTaste1001.evaluate(x):null
   allRows.push({x,mode:'Comprar',reason:'Edição desejada',score:a?.score??null,rankScore:a?.rankScore??a?.score??-1})
@@ -3030,7 +3033,9 @@ if(tab==='Estatísticas'){
   const x=r.x,m=x.m,c=cardColor911(m)
   const row=scrollKey24(host.createDiv(),'recommend',x.f.path)
   row.style.setProperty('--ink650',c)
-  const go=row.createEl('button',{cls:'open650'});go.onclick=()=>open(x)
+  const go=row.createEl('button',{cls:'open650'});go.onclick=()=>open(r.box102?.group||x)
+ if(r.box102)drawBox102(go,r.box102,x,cover)
+ else{
   cover(go.createDiv(),x)
   const copy=go.createDiv({cls:'copy650'})
   markedTitle240(copy.createEl('strong',{text:title(x)}),x)
@@ -3039,9 +3044,10 @@ if(tab==='Estatísticas'){
   if(flagged900)curationPriceLine900(copy,flagged900)
   else copy.createEl('small',{cls:'recommendReason370',text:present(r.reason)})
   if(!flagged900)regularPriceLine957(copy,this,scope240,x)
+ }
   if(Number.isFinite(r.score))affinitySeal963(row,this,x,(r.mode==='Comprar'?buyTaste1001:taste).evaluate(x),'',r.score)
-  const flag900=cur900.map.get(x.f.path)
-  const rare=rare904.map.get(x.f.path)
+  const flag900=!r.box102&&cur900.map.get(x.f.path)
+  const rare=!r.box102&&rare904.map.get(x.f.path)
   curationCardMark959(row,flag900,rare)
   if(r.mode==='Comprar'){
    if(!Number.isFinite(r.score)){
@@ -3049,20 +3055,29 @@ if(tab==='Estatísticas'){
     other.setAttribute('aria-hidden','true')
     setIcon(other,oracleTypes206.Outros[0])
    }
-   const purchase=action(row,'shopping-bag','Comprar · '+title(x),e=>{e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900)})
+   const purchase=action(row,'shopping-bag','Comprar · '+(r.box102?.title||title(x)),e=>{e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900,r.box102)})
    purchase.addClass('buyAction290');purchase.setAttribute('aria-haspopup','menu')
   }else action(row,'list-plus','Registrar Progresso · '+title(x),()=>openProgress200(this,x.f,m))
  }
  const paint=()=>localScroll24(root,()=>{
   result.empty()
-  const rows=allRows.filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,cur900.map.has(r.x.f.path),rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&fits(r.x,p.recommendQ370,true))
+  const shownBoxes102=new Set()
+  const rows=allRows.flatMap(r=>{
+   const b=r.mode==='Comprar'&&packages102.get(r.x.f.path)
+   return b?[{...r,box102:b,score:b.score,rankScore:b.score}]:[r]
+  }).filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,!r.box102&&cur900.map.has(r.x.f.path),!r.box102&&rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&(fits(r.x,p.recommendQ370,true)||r.box102&&fits({...r.x,m:{...r.x.m,title:r.box102.title}},p.recommendQ370,true))).filter(r=>{
+   if(!r.box102)return true
+   if(shownBoxes102.has(r.box102))return false
+   shownBoxes102.add(r.box102);return true
+  })
+  if(shownBoxes102.size)rows.sort(scoredFirst911)
   if(p.recommendBand372==='Inteligente'){
    const plan=homePlan290(works,groups,x=>favorite(x),today370,x=>taste.evaluate(x).score).buy
    for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!plan.some(r=>r.x.f.path===x.f.path)){
     plan.push({x,rank:4,fav:!!favorite(x)})
    }
-   intelligentOrder1012(rows,cur900,plan,buyTaste1001,r=>regularWorkPrice9510(this,scope240,r.x))
-  }else orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
+   intelligentOrder1012(rows,visibleOffers102,plan,buyTaste1001,price102)
+  }else orderRecommendations914(rows,visibleOffers102.map,p.recommendBand372,price102)
   selected580=rows;exportButton580.disabled=!rows.length
   const host=result.createDiv({cls:'resume650 buy290 recommend370'})
   let shown=Math.min(rows.length,Math.max(24,p.limit||24))
@@ -3175,17 +3190,40 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  const suggested290=new Map(home290.resume.map(r=>[r.x.f.path,r.reason]))
  const resumeRows291=[...new Map([...active,...home290.resume.map(r=>r.x)].map(x=>[x.f.path,x])).values()].filter(w=>w.f.path!==focus?.f.path)
  const now979=Date.now(),base979=curationContext900(this,scope240,editions700,now979,'Início',{}),rare959=rarityContext904(this,scope240,editions700,now979)
+ const packages102=groups.some(g=>g.m.purchaseBoxes102?.length)?priorityBoxes102(this,groups,works,scope240,buyTaste1001):new Map()
+ const current102=packages102.size?{...base979,map:new Map([...base979.map].filter(([path])=>!packages102.has(path)))}:base979
+ const purchaseTaste102=packages102.size?{...buyTaste1001,evaluate:x=>{
+  const b=packages102.get(x.f.path),a=buyTaste1001.evaluate(x)
+  return b?{...a,score:b.score,rankPriority:b.score,priorityScore:b.score}:a
+ }}:buyTaste1001
  const homeRarity959=(row,x)=>curationCardMark959(row,null,rare959.map.get(x.f.path))
- const buyRows291=base979.active?[...base979.map.values()].map(r=>r.x):home290.buy.map(r=>r.x),reason291=new Map(home290.buy.map(r=>[r.x.f.path,r.reason]))
+ const buyRows291=base979.active?[...current102.map.values()].map(r=>r.x):home290.buy.map(r=>r.x),reason291=new Map(home290.buy.map(r=>[r.x.f.path,r.reason]))
  const sequence962=sequenceFilter962(scope240,editions700)
  const prefs291=Object.fromEntries(homeKinds291.map(k=>[k,{...queuePrefs291(this.settings,k),sequenceFilter962:x=>sequence962(x,k)}]))
  const rotation325=buyRotation325(this.settings,today325),next=queueVisible291(resumeRows291,prefs291.resume,taste31)
  const prices979=new Map()
  const priceOf979=x=>{
+   if(packages102.has(x.f.path))return packages102.get(x.f.path).price
    if(!prices979.has(x.f.path))prices979.set(x.f.path,regularWorkPrice9510(this,scope240,x)?.price)
    return prices979.get(x.f.path)
  }
- const selectBuy979=(prefs,settings)=>buySelection979(base979,rare959.map,prefs,settings,home290.buy,buyTaste1001,rotation325,priceOf979)
+ const selectBuy979=(prefs,settings)=>{
+  if(!packages102.size)return buySelection979(base979,rare959.map,prefs,settings,home290.buy,buyTaste1001,rotation325,priceOf979)
+  const seen=new Set(),plan=home290.buy.filter(({x})=>{
+   const b=packages102.get(x.f.path)
+   if(!b)return true
+   if(seen.has(b)||prefs.sequenceFilter962&&!prefs.sequenceFilter962(x))return false
+   seen.add(b);return true
+  })
+  const rarity=new Map([...rare959.map].filter(([path])=>!packages102.has(path)))
+  const selection=buySelection979(current102,rarity,prefs,settings,plan,purchaseTaste102,rotation325,priceOf979)
+  const last=selection.recommended.at(-1)
+  if(last&&selection.paired.length<selection.recommended.length&&packages102.has(last.x.f.path)){
+   selection.paired=selection.recommended
+   selection.items=selection.paired.map(r=>r.x)
+  }
+  return selection
+ }
  const {ctx:cur900,recommended:recommended31,paired:paired325,items:buyNext291}=selectBuy979(prefs291.buy,this.settings)
  for(const r of recommended31)reason291.set(r.x.f.path,r.reasonText||shortBuyReason312(r.reason))
  activityStyle252()
@@ -3256,22 +3294,26 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const reason=reason291.get(x.f.path)
    const m=x.m,c=cardColor911(m)
    const row=scrollKey24(buy.createDiv(),'buy',x.f.path);hoverThemes30(row,x)
-   homeRarity959(row,x)
+   const box102=packages102.get(x.f.path)
+   if(!box102)homeRarity959(row,x)
    row.style.setProperty('--ink650',c)
-   if(cultural570(x))affinitySeal963(row,this,x,buyTaste1001.evaluate(x),'affinityBuy963')
+   if(cultural570(x))affinitySeal963(row,this,x,purchaseTaste102.evaluate(x),'affinityBuy963')
    const go=row.createEl('button',{cls:'open650'})
-   go.onclick=()=>open(x)
+   go.onclick=()=>open(box102?.group||x)
+   const flag900=!box102&&cur900.map.get(x.f.path)
+   if(box102)drawBox102(go,box102,x,cover)
+   else{
    cover(go.createDiv(),x)
    const copy=go.createDiv({cls:'copy650'})
    markedTitle240(copy.createEl('strong',{text:title(x)}),x)
    copy.createEl('small',{cls:'homeAuthor291',text:display674(authorsOf(m.creator)[0])||''})
-   const flag900=cur900.map.get(x.f.path)
    if(flag900)curationPriceLine900(copy,flag900)
    else if(!product570(m.format)||reason&&reason!=='Wishlist')copy.createEl('small',{cls:'buyReason290',text:reason||''})
    if(!flag900)regularPriceLine957(copy,this,scope240,x)
+   }
    defer291(row,'buy',x)
-   const purchase=action(row,'shopping-bag','Comprar · '+title(x),e=>{
-    e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900)
+   const purchase=action(row,'shopping-bag','Comprar · '+(box102?.title||title(x)),e=>{
+    e?.preventDefault();e?.stopPropagation();menu639(purchase,this,x.f,m,flag900,box102)
    })
    purchase.addClass('buyAction290');purchase.setAttribute('aria-haspopup','menu')
   },p,'buy')

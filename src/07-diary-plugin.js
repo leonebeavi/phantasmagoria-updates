@@ -620,10 +620,11 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
   e.preventDefault();e.stopPropagation();openThemeShelf321(this,current,t)
  },{capture:true,signal:filterAbort313.signal})
  const redraw=()=>{if(prefKey30(p)===p.prefKey30)saveView30();p.numericScroll313=true;this.draw(p)}
+ const panelMembers1032=membersForPanel1032(works),sourceMembers1032=membersForPanel1032(scope240.source)
  const groupThemeCache30=new Map()
  const groupThemes30=x=>{
  if(x?.m.type!=='collection')return themeTags30(x?.m)
- if(!groupThemeCache30.has(x.f.path)){const vs=members22(scope240.source,x.f.path),canonical=lookup(x.f.path)||x,l=groupLength30(vs,canonical.m);groupThemeCache30.set(x.f.path,[...manualThemes30(canonical.m),...(l?[l]:[])])}
+ if(!groupThemeCache30.has(x.f.path)){const vs=sourceMembers1032(x.f.path),canonical=lookup(x.f.path)||x,l=groupLength30(vs,canonical.m);groupThemeCache30.set(x.f.path,[...manualThemes30(canonical.m),...(l?[l]:[])])}
  return groupThemeCache30.get(x.f.path)
  }
  const hoverThemes30=(el,x)=>{const names=groupThemes30(x),previous=el.getAttribute('data-theme-tip443');if(previous!==null&&el.getAttribute('title')===previous)el.removeAttribute('title');if(names.length){el.setAttribute('data-theme-tip443',names.join(' · '));el.setAttribute('data-theme-tip-kind902','themes')}else{el.removeAttribute('data-theme-tip443');el.removeAttribute('data-theme-tip-kind902')}return el}
@@ -638,7 +639,7 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  for(const t of themes){const b=row.createEl('button',{text:t});b.type='button';b.style.cssText='color:'+themePalette30[t]+'!important;border:1px solid '+themePalette30[t]+'55!important;background:'+themePalette30[t]+'14!important;border-radius:9px!important;padding:1px 7px!important;min-height:0!important;height:20px!important;width:auto!important;min-width:0!important;font-size:11px!important;box-shadow:none!important';b.onclick=()=>openThemeShelf321(this,x,t)}
  if(!themes.length)row.remove()
  }
- const matches30=(x,q,group)=>matchThemes30(x?.m,q,p.theme30,group?[...manualThemes30(x.m),...groupThemes30(group).filter(t=>t==='Curto'||t==='Longo')]:groupThemes30(x))
+ const matches30=(x,q,group)=>(!q&&!p.theme30?.length)||matchThemes30(x?.m,q,p.theme30,group?[...manualThemes30(x.m),...groupThemes30(group).filter(t=>t==='Curto'||t==='Longo')]:groupThemes30(x))
 
  let slice24=Date.now()
  const yield24=async()=>{
@@ -673,14 +674,14 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  const kinds={work:['book-open',P,'Obra'],collection:['library',L,'Coleção'],idea:['lightbulb',Y,'Ideia'],thought:['pen-tool',R,'Pensamento'],note:['sticky-note',B,'Anotação'],quote:['quote',G,'Citação']};
  const mediaIcons=media620
  const stamp=d=>String(d||'').split('-').reverse().join('/');
- const emblem10=(group,vs=members22(works,group.f.path))=>{
+ const emblem10=(group,vs=panelMembers1032(group.f.path))=>{
  const [key,c]=mediaIcons[collectionMedia213(group.m,vs)]||['library',L];return [key,c]
  };
  const grid=(two=false)=>root.createDiv({cls:two?'ph-tiles ph-two':'ph-tiles'});
  const tile=(host,name,detail,key,color,fn)=>{
  const b=host.createEl('button',{cls:'ph-tile'});b.type='button';b.onclick=fn;icon(b,key,color);
  const lines=b.createDiv();lines.createEl('strong',{text:name});lines.createEl('small',{text:detail});return b};
- const item=(host,x)=>{const m=x.m,[key,color]=m.type==="collection"?emblem10(x):mediaTone213(m)||kinds[m.type];gray160(tile(host,title(x),m.type==='work'?[present(m.format),progress(m)?mark(progress(m).n,m.total,unit(m.format),m.season):statusText(m)].join(' · '):m.type==='collection'?((vs)=>count215(vs.length,animeGroup215(m,vs)))(members22(works,x.f.path)):kinds[m.type][2]+' · '+stamp(m.date),key,color,()=>open(x)),x)};
+ const item=(host,x)=>{const m=x.m,[key,color]=m.type==="collection"?emblem10(x):mediaTone213(m)||kinds[m.type];gray160(tile(host,title(x),m.type==='work'?[present(m.format),progress(m)?mark(progress(m).n,m.total,unit(m.format),m.season):statusText(m)].join(' · '):m.type==='collection'?((vs)=>count215(vs.length,animeGroup215(m,vs)))(panelMembers1032(x.f.path)):kinds[m.type][2]+' · '+stamp(m.date),key,color,()=>open(x)),x)};
  const bar=(host=root)=>{const b=host.createDiv({cls:'ph-bar'});for(const k of ['input','change','click'])b.addEventListener(k,()=>queueMicrotask(()=>{if(prefKey30(p)===p.prefKey30)saveView30()}));return b};
  const mediaStrip252=(chosen,caption,allLabel,change)=>{
   const strip=bar(root.createDiv({cls:'mediaFrame347'}))
@@ -744,13 +745,10 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
   option('Ideia','Guardar inspiração','lightbulb',Y,()=>create('ideia'))
   box.open()
  }
- const collectionMeta272=new Map(groups.map(g=>[g.f.path,g.m]))
- const abandoned209=new Set(groups.filter(g=>collection209(g.m,members22(works,g.f.path)).status===states[4]).map(g=>g.f.path))
- const available209=abandoned209.size?works.filter(x=>!abandoned209.has(x.m.collection)):works
- const active=available209.filter(x=>x.m.status==='Em andamento'&&!seriesWaiting320(x.m)&&!wish25(x.m)&&!future261(collectionMeta272.get(x.m.collection),x.m,date()));
  const norm9=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   let lookupTags940
   const fits=(x,q,extras=false,group)=>{
+  if(!q&&!p.theme30?.length)return true
     if(!matches30(x,q,group))return false
     const term=queryThemes30(q).text.trim()
     if(!term)return true
@@ -785,8 +783,6 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  const choose9=(host,name,opts,value,change,key)=>{const e=host.createEl('select');quietField657(e,name);for(const opt of opts)e.createEl('option',{text:present(opt),value:opt});e.value=value;e.onchange=()=>change(e.value);const k=key||{'Ordenar Autores':'order160','Tipo':'dt9','Eventos':'kind9'}[name]
  const pref=scoped18(tab,this.settings.filters630||{},p[scope18(tab)])?.[k]
  tint633(e,opts.includes(pref)?pref:opts[0]);return e};
- const snoozedFocus291=new Set(queuePrefs291(this.settings,'resume').deferred.map(x=>x.path));
- const focus=works.find(x=>cultural570(x)&&x.f.path===(this.settings.focus9||p.focus))||active.find(x=>!snoozedFocus291.has(x.f.path))||works.find(x=>cultural570(x)&&!snoozedFocus291.has(x.f.path));
 const dialog=(name)=>{
  const d=new Modal(this.app);d.titleEl.setText(name);d.contentEl.addClass('ph-home');d.contentEl.addClass('echo-box');d.open();return d
 }
@@ -922,7 +918,7 @@ const markedTitle240=(host,x)=>{
 const gray160=(card,x)=>{hoverThemes30(card,x);
  if(card.matches('.ph-tile'))markedTitle240(card.querySelector('strong'),x)
  if(x?.m.type==='work')return applyShade206(card,shade206(x.m,date(),lookup(x.m.collection)?.m))
- if(x?.m.type==='collection')return applyShade206(card,collectionShade206(lookup(x.f.path)?.m||x.m,members22(works,x.f.path)))
+ if(x?.m.type==='collection')return applyShade206(card,collectionShade206(lookup(x.f.path)?.m||x.m,panelMembers1032(x.f.path)))
  return card
 }
 const toggle160=(host,key)=>{
@@ -2045,7 +2041,17 @@ const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  return editAuthor160(a,true)
  },view)
  const openSync800=()=>openDiagnostics800({sync800:true})
+ let focusData1032
+ const focusLists1032=()=>{
+  if(focusData1032)return focusData1032
+  const collectionMeta272=new Map(groups.map(g=>[g.f.path,g.m]))
+  const abandoned209=new Set(groups.filter(g=>collection209(g.m,panelMembers1032(g.f.path)).status===states[4]).map(g=>g.f.path))
+  const available209=abandoned209.size?works.filter(x=>!abandoned209.has(x.m.collection)):works
+  const active=available209.filter(x=>x.m.status==='Em andamento'&&!seriesWaiting320(x.m)&&!wish25(x.m)&&!future261(collectionMeta272.get(x.m.collection),x.m,date()));
+  return focusData1032={collectionMeta272,available209,active}
+ }
  const pickFocus=()=>{
+ const {active}=focusLists1032()
  const dlg=new Modal(this.app);dlg.titleEl.setText('Obra em Foco');const host=dlg.contentEl;host.addClass('ph-home');
  const q=search9(host,'Buscar Obra ou Autoria'),out=host.createDiv({cls:'p9-results'});
  const paint=(limit=40)=>{out.empty();const matches=[...active,...works.filter(w=>!active.includes(w))].filter(x=>fits(x,q.value));
@@ -2334,12 +2340,14 @@ const owner=p.md,scrollTicket=deferScroll24(p);cached(n.f).then(async src=>{
 };
  let studios543
  const inactive543=a=>deceased35(a.m,!!a.m?.organization&&(studios543??=gameCredits543(scope240.source,idx177)).has(a.f?.path))
+ // A composição é inferida pelas obras da própria autoria e só nos grupos vinculados.
+ const linkedGroups1032=books=>[...new Set(books.flatMap(w=>paths222(w.m)))].map(lookup).filter(g=>g?.m.type==='collection')
  const avatar160=(grid,a,fn)=>{
  const card=scrollKey24(corner161(grid,authorFile(a)).createEl('button',{cls:'ph-card poster158'}),'author',authorId(a))
  if(inactive543(a))card.classList.add('wish160','deceasedAuthor350')
- card.onclick=fn;card.style.setProperty('--hue',G);const authorThemes902=themeNames30.filter(t=>a.books.some(x=>themeTags30(x.m).includes(t)));if(authorThemes902.length){card.setAttribute('data-theme-tip443',authorThemes902.join(' · '));card.setAttribute('data-theme-tip-kind902','themes')}
+ card.onclick=fn;card.style.setProperty('--hue',G);const tags1032=new Set(a.books.flatMap(x=>themeTags30(x.m))),authorThemes902=themeNames30.filter(t=>tags1032.has(t));if(authorThemes902.length){card.setAttribute('data-theme-tip443',authorThemes902.join(' · '));card.setAttribute('data-theme-tip-kind902','themes')}
  const lift=card.createDiv({cls:'lift1512'});face160(lift.createDiv({cls:'ph-art'}),a)
- const rating340=authorAverage340(a.books,groups);if(rating340){hearts160(lift,rating340.value);lift.lastElementChild.setAttribute('aria-label',rating340.label)}
+ const rating340=authorAverage340(a.books,linkedGroups1032(a.books));if(rating340){hearts160(lift,rating340.value);lift.lastElementChild.setAttribute('aria-label',rating340.label)}
  const copy=card.createDiv({cls:'copy158'})
  copy.createEl('strong',{text:a.name})
  copy.createDiv({cls:'by158',text:a.m?.country||''})
@@ -2383,22 +2391,29 @@ const cards207=(results,grid,index)=>{
  applyShade206(card,shade)
  card.onclick=()=>open(lookup(group.f.path)||group)
  const art=card.querySelector('.ph-art')
- const fullGroup=entry.partial612?group:lookup(group.f.path)||group,full=entry.partial612?vs:members22(works,group.f.path)
+ const fullGroup=entry.partial612?group:lookup(group.f.path)||group,full=entry.partial612?vs:panelMembers1032(group.f.path)
  const front=collectionFront1026(this.app,fullGroup,full.length?full:vs,vs[0])
  art.empty();cover(art,front)
  const stackMembers=full.length?full:vs
  const copy=card.querySelector('.copy158')
  const by=copy.createDiv({cls:'by158 meta209'})
- const update=creditLine1030(by.createEl('span',{cls:'names210'}),collectionCredit1030(fullGroup,stackMembers,front,display674).authors)
- const setCredit=item=>{const names=collectionCredit1030(fullGroup,stackMembers,item,display674).authors;by.hidden=!names.length;update(names)}
- setCredit(front)
+ const initialNames=collectionCredit1030(fullGroup,stackMembers,front,display674).authors
+ by.hidden=!initialNames.length
+ const update=creditLine1030(by.createEl('span',{cls:'names210'}),initialNames)
+ let showing=front
+ const setCredit=item=>{
+  if(item===showing)return
+  showing=item
+  const names=collectionCredit1030(fullGroup,stackMembers,item,display674).authors
+  by.hidden=!names.length;update(names)
+ }
  if(stackMembers.length>1){
   const onFront=collectionTitle707(card,lookup(group.f.path)||group,stackMembers,title)
   deck700(this,card,art.parentElement,front,stackMembers,false,cover,filterAbort313.signal,stack164,onFront,setCredit)
  }
  const avg=collectionStars211(art.parentElement,vs)
  card.querySelector('strong').setText(title(group))
- const credit=collectionCredit1030(fullGroup,stackMembers,front,display674).authors.join(' · ')
+ const credit=initialNames.join(' · ')
  const foot=card.querySelector('.foot158')
  foot.empty()
  if(vs.length&&vs.every(x=>!cultural570(x))){
@@ -2483,7 +2498,7 @@ if(!current&&tab==='Autores'){
  const paint=()=>localScroll24(root,()=>{
  out.empty()
  const found=visible.filter(a=>(!p.favAuthors160||favorite(authorFile(a)))&&a.books.some(w=>matches30(w,q.value)&&matchesText(queryThemes30(q.value).text,a.name,a.m?.country,title(w),w.m.creator)))
- const ratedRanks=sort.value==='Melhor Avaliação'?new Map(found.map(a=>[a,authorRatingRank462(a.books,groups)])):null
+ const ratedRanks=sort.value==='Melhor Avaliação'?new Map(found.map(a=>[a,authorRatingRank462(a.books,linkedGroups1032(a.books))])):null
  found.sort((a,b)=>(sort.value===first162&&favOrder162(authorFile(a),authorFile(b)))||(sort.value==='Mais Obras'?b.books.length-a.books.length:ratedRanks?compareAuthorRating462(ratedRanks.get(a),ratedRanks.get(b)):0)||a.name.localeCompare(b.name,'pt-BR'))
  const grid=out.createDiv({cls:'ph-grid'})
  const append24=start=>{for(const a of found.slice(start,p.limit))avatar160(grid,a,()=>profile(authorId(a)))}
@@ -2523,7 +2538,7 @@ if(!current&&tab==='Autores'){
  const banner=root.createDiv({cls:'p7-banner'})
  if(m.type!=='collection')caption(banner)
  if(m.type==='collection'){
- const volumes=members22(works,f.path)
+ const volumes=panelMembers1032(f.path)
  const anime215=animeGroup215(m,volumes)
  if(volumes.length){
   action(tools,'list-ordered','Organizar',()=>manage22(this,x,true)).addClass('organize240')
@@ -3126,8 +3141,9 @@ if(tab==='Estatísticas'){
  return
  }
  if(tab==='Início'){
-
-
+ const {collectionMeta272,available209,active}=focusLists1032()
+ const snoozedFocus291=new Set(queuePrefs291(this.settings,'resume').deferred.map(x=>x.path));
+ const focus=works.find(x=>cultural570(x)&&x.f.path===(this.settings.focus9||p.focus))||active.find(x=>!snoozedFocus291.has(x.f.path))||works.find(x=>cultural570(x)&&!snoozedFocus291.has(x.f.path));
  const log9=x=>openProgress200(this,x.f,x.m);
  if(focus){
 const row=root.createDiv({cls:'p11-feature'}),book=row.createEl('button',{cls:'p9-book'});book.onclick=()=>open(focus);cover(book,focus)
@@ -3210,7 +3226,7 @@ if(this.settings.filters630?.showEchoes253!==false)magic()
  const today325=date(),taste31=tasteProfile400(works,groups,{durationWorks:(scope240.source||works).filter(x=>x.m.type==='work'),keyOf:idx177.key,favoriteAuthorOf:k=>!!favorite({f:{path:'@autor/'+k},m:{type:'ph-author'}}),...predictionSettings400(this.settings),today:today325})
  const buyTaste1001=purchaseTaste1001(taste31)
  const affinity291=x=>taste31.evaluate(x).score
- const home290=homePlan290(works,groups,x=>favorite(x),today325,affinity291)
+ const home290=homePlan290(works,groups,x=>favorite(x),today325,affinity291,panelMembers1032)
  for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today325)&&!home290.buy.some(b=>b.x.f.path===x.f.path)){
   home290.buy.push({x,rank:4,reason:'Edição desejada',when:'',fav:!!favorite(x),affinity:buyTaste1001.evaluate(x).score});home290.hasWishlist=true
  }
@@ -3552,13 +3568,22 @@ if(p.author126)picker126.addClass('ph-selected')
  const filters=bar();filters.addClass('p9-filters')
  filterFields252(filters,current252.fields,base252,'co9','favGroups160')
  const out=root.createDiv({cls:'p9-groups'})
+ let gridVersion1032=0
  const paint=()=>localScroll24(root,()=>{
+ const generation=++gridVersion1032
  out.empty()
  if(waiting360&&!activity360){out.createDiv({text:'Ordenando por Atividade…'});return}
  const cards=rows252.filter(({x,hits,credits})=>
   (!p.groupAuthor252||credits.has(idx177.key(p.groupAuthor252)))&&
   (fits(x,q.value)||hits.some(w=>fits(w,q.value,false,x))))
- for(const result700 of cards){
+ // Monte primeiro a área de leitura. Uma busca, outra aba ou um painel fechado invalida o restante.
+ const win=out.ownerDocument.defaultView
+ const progressive=win?.requestAnimationFrame&&!p.hold24&&!p.seek&&cards.length>32
+ let cursor=0
+ const appendCards1032=()=>{
+ const end=progressive?Math.min(cursor+24,cards.length):cards.length
+ for(;cursor<end;cursor++){
+ const result700=cards[cursor]
  const {x,hits}=result700
  const vs=hits.filter(w=>!p.groupAuthor252||authorsOf(x.m.creator).some(a=>idx177.key(a)===idx177.key(p.groupAuthor252))||authorsOf(w.m.creator).some(a=>idx177.key(a)===idx177.key(p.groupAuthor252))).filter(w=>fits(x,q.value)||fits(w,q.value,false,x))
  const trimmed700=vs.length!==result700.vs.length||vs.some(w=>w.root700)
@@ -3593,13 +3618,13 @@ const [sym12,tint12]=emblem10(x,vs);card.style.setProperty('--accent12',tint12);
  const pub676=credits676.createEl('span',{cls:'publisher676'}),creator676=credits676.createEl('span',{cls:'creator673'})
  creator676.style.color=G
  const initialCredits=collectionCredit1030(x,result700.vs,creditMember,display674)
+ head.classList.toggle('withCreator673',!!(initialCredits.authors.length||initialCredits.publishers.length))
  const changeCredits=creditPair1030(credits676,creator676,pub676,initialCredits)
  updateCredits=item=>{
   const credits=collectionCredit1030(x,result700.vs,item,display674)
   head.classList.toggle('withCreator673',!!(credits.authors.length||credits.publishers.length))
   changeCredits(credits)
  }
- updateCredits(creditMember)
 
 
 const info=card.createDiv({cls:'p11-pair stats209'})
@@ -3626,6 +3651,13 @@ const info=card.createDiv({cls:'p11-pair stats209'})
   fill.style.backgroundColor=color
  }
  }
+ if(cursor<cards.length){
+  win.requestAnimationFrame(()=>win.setTimeout(()=>{
+   if(generation===gridVersion1032&&out.isConnected&&!filterAbort313.signal.aborted)appendCards1032()
+  },0))
+ }
+ }
+ appendCards1032()
  if(!cards.length)out.createDiv({text:'Nenhuma coleção encontrada.'})
  });
  q.oninput=()=>{p.cg9=q.value;paint()};paint()

@@ -16,7 +16,7 @@ const browser = new Set([
   '704-ficha', '705-capas', '706-capas', '800-interface', '810-interface', '811-editor', '814-atalho', '814-barra',
   '815-diagnostico', '815-manual', '820-interface', '821-interface',
   '821-rapido', '822-diagnostico', '830-imagens', '831-imagens', '831-sistema',
-  '911-recomendado', '917-guia', '920-jogos', '931-inicio', '971-afinidades-ui', '974-curadoria', 'abandono', 'barras', 'cliques-imagens', 'diario-editor', '951-rotacao'
+  '911-recomendado', '917-guia', '920-jogos', '931-inicio', '971-afinidades-ui', '974-curadoria', 'abandono', 'barras', 'cliques-imagens', 'diario-editor', '951-rotacao', '10212-navegacao'
 ])
 const groups = new Map([
   ['sync', [

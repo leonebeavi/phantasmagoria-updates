@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.11** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.12** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.11**
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Navegação · 10.2.12
+
+Em Coleções, listas longas mostram os primeiros cards enquanto os demais carregam automaticamente em lotes. Mudar de aba ou refazer a busca interrompe o carregamento anterior. Ao restaurar a posição de leitura, o painel monta a lista inteira para reencontrar o card correto.
+
+O painel mede os créditos em conjunto e reutiliza a lista de volumes de cada coleção enquanto a tela está aberta. Em Autores, cada média considera as mesmas obras e consulta apenas as coleções vinculadas àquela autoria. Os dados e as preferências permanecem intactos.
 
 ## Créditos contextuais · 10.2.10–10.2.11
 

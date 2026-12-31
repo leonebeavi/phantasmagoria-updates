@@ -244,7 +244,28 @@ function members22(rows,path){
    if(a)result.push(project22(x,a))
   }
  }
- return result.sort((a,b)=>(+a.m.volume||Infinity)-(+b.m.volume||Infinity)||collator214.compare(String(a.m.volume||''),String(b.m.volume||'')))
+ return result.sort(compareMembers1032)
+}
+function compareMembers1032(a,b){
+ return (+a.m.volume||Infinity)-(+b.m.volume||Infinity)||collator214.compare(String(a.m.volume||''),String(b.m.volume||''))
+}
+// Um índice por fonte, apenas durante a vida desta tela. Conserva os vínculos e a ordem de members22.
+function membersForPanel1032(rows){
+ let index
+ return path=>{
+  if(!path)return []
+  if(!index){
+   index=new Map()
+   for(const w of expand22(rows.filter(x=>x.m.type==='work'))){
+    const key=w.m.collection
+    if(!key)continue
+    if(!index.has(key))index.set(key,[])
+    index.get(key).push(w)
+   }
+   for(const list of index.values())list.sort(compareMembers1032)
+  }
+  return index.get(path)?.slice()||[]
+ }
 }
 function volumes22(m,vs){
  const printed=f=>['Livro','Quadrinho','Graphic novel','Mangá','Webtoon','Conto','Poesia','Audiolivro'].includes(f)
@@ -544,6 +565,29 @@ function collectionCredit1030(group,members,item,display){
  return {authors:creditNames1030(authors,display),publishers:creditNames1030(publisher,undefined,true)}
 }
 const creditObservers1030=new WeakMap()
+// Leia as dimensões de todos os cards antes de alterar a geometria de qualquer um.
+const creditQueues1032=new WeakMap()
+function flushCredits1032(readers){
+ const writes=[]
+ for(const read of readers)writes.push(read())
+ for(const write of writes)write()
+}
+function queueCredit1032(host,read){
+ const doc=host.ownerDocument,win=doc?.defaultView
+ if(!win?.queueMicrotask){read()();return}
+ let pending=creditQueues1032.get(doc)
+ if(!pending){
+  pending=new Map()
+  creditQueues1032.set(doc,pending)
+  win.queueMicrotask(()=>{
+   creditQueues1032.delete(doc)
+   const readers=[]
+   for(const [el,measure] of pending)if(el.isConnected)readers.push(measure)
+   flushCredits1032(readers)
+  })
+ }
+ pending.set(host,read)
+}
 function observeCredit1030(el,refresh){
  const doc=el.ownerDocument,win=doc?.defaultView
  if(!win?.ResizeObserver)return
@@ -551,10 +595,13 @@ function observeCredit1030(el,refresh){
  if(!state){
   const callbacks=new WeakMap()
   const observer=new win.ResizeObserver(entries=>{
+   const readers=[]
    for(const {target} of entries){
     if(!target.isConnected){observer.unobserve(target);callbacks.delete(target);continue}
-    callbacks.get(target)?.()
+    const read=callbacks.get(target)
+    if(read)readers.push(read)
    }
+   flushCredits1032(readers)
   })
   state={observer,callbacks};creditObservers1030.set(doc,state)
  }
@@ -611,13 +658,16 @@ function creditLine1030(el,initial=[],separator=' · ',tail=[]){
   if(inline&&width){
    const siblings=[...host.children].filter(x=>x!==el&&!x.hidden)
    width=Math.max(1,width-siblings.reduce((sum,x)=>sum+x.getBoundingClientRect().width,0)-siblings.length*6)
-   el.style.maxWidth=width+'px'
   }
-  setCreditText1030(el,names,width,separator,creditMeasure1030(el),tail)
+  const measure=creditMeasure1030(el)
+  return ()=>{
+   if(inline&&width)el.style.maxWidth=width+'px'
+   setCreditText1030(el,names,width,separator,measure,tail)
+  }
  }
  const update=value=>{
   names=value||[];el.hidden=!names.length&&!tail.length
-  refresh()
+  queueCredit1032(host,refresh)
  }
  observeCredit1030(host,refresh);update(initial);return update
 }
@@ -639,17 +689,23 @@ function creditPair1030(row,author,publisher,initial){
  let names=[],studios=[]
  const refresh=()=>{
   const width=row.clientWidth,ma=creditMeasure1030(author),mp=creditMeasure1030(publisher)
-  author.hidden=!names.length;publisher.hidden=!studios.length;row.hidden=!names.length&&!studios.length
-  if(!width){
-   setCreditText1030(author,names,0,' · ',ma);setCreditText1030(publisher,studios,0,' / ',mp);return
+  const layout=width&&creditPairLayout1031(names,studios,width,ma,mp)
+  return ()=>{
+   if(!layout){
+    setCreditText1030(author,names,0,' · ',ma);setCreditText1030(publisher,studios,0,' / ',mp);return
+   }
+   const {stack,ab,pb,aw,wrapA,wrapP}=layout
+   row.classList.toggle('creditStack1031',stack)
+   author.classList.toggle('creditWrap1031',wrapA);publisher.classList.toggle('creditWrap1031',wrapP)
+   author.style.maxWidth=aw+'px';publisher.style.maxWidth=pb+'px'
+   setCreditText1030(author,names,ab,' · ',ma,[],true);setCreditText1030(publisher,studios,pb,' / ',mp,[],true)
   }
-  const {stack,ab,pb,aw,wrapA,wrapP}=creditPairLayout1031(names,studios,width,ma,mp)
-  row.classList.toggle('creditStack1031',stack)
-  author.classList.toggle('creditWrap1031',wrapA);publisher.classList.toggle('creditWrap1031',wrapP)
-  author.style.maxWidth=aw+'px';publisher.style.maxWidth=pb+'px'
-  setCreditText1030(author,names,ab,' · ',ma,[],true);setCreditText1030(publisher,studios,pb,' / ',mp,[],true)
  }
- const update=credits=>{names=credits.authors;studios=credits.publishers;row.hidden=!names.length&&!studios.length;refresh()}
+ const update=credits=>{
+  names=credits.authors;studios=credits.publishers
+  author.hidden=!names.length;publisher.hidden=!studios.length;row.hidden=!names.length&&!studios.length
+  queueCredit1032(row,refresh)
+ }
  observeCredit1030(row,refresh);update(initial);return update
 }
 function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFront,onCredit){
@@ -2938,7 +2994,7 @@ function mix572(priority,picks,products,rotation){
  return mixed
 }
 
-function homePlan290(works,groups,isFav=()=>false,today=date(),affinity){
+function homePlan290(works,groups,isFav=()=>false,today=date(),affinity,members=membersForPanel1032(works)){
  if(!affinity){const p=tasteProfile400(works,groups,{today});affinity=x=>p.evaluate(x).score}
  const original=new Map(works.map(x=>[x.f.path,x]))
  const groupsByPath=new Map(groups.map(g=>[g.f.path,g])),composition=compositionIndex352(works,groups)
@@ -2962,7 +3018,7 @@ function homePlan290(works,groups,isFav=()=>false,today=date(),affinity){
  }
  for(const g of groups){
   if(g.m.phExample161||composition.get(g.f.path)?.mode==='independent')continue
-  const vs=members22(works,g.f.path).filter(real)
+  const vs=members(g.f.path).filter(real)
   // Em coleções pausadas/abandonadas não sugerimos retomar nem comprar.
   if(!vs.length||[states[3],states[4]].includes(collection209(g.m,vs,today).status))continue
   // A ordem explícita é a mesma usada na ficha; não pule cadastro ausente ou posições duplicadas.
@@ -3008,7 +3064,7 @@ function homePlan290(works,groups,isFav=()=>false,today=date(),affinity){
  for(const x of works){
  const platinum920=platinumPending920(x.m)
  const episode920=series(x.m.format)&&effectiveSeriesStatus320(x.m,today)===states[0]&&nextEpisode200(x.m,today)
- if((platinum920||episode920)&&available(x,groupsByPath.get(x.m.collection))&&!paths222(x.m).some(path=>{const g=groupsByPath.get(path);return g&&(composition.get(path)?.mode==='independent'?dropped209(g.m):[states[3],states[4]].includes(collection209(g.m,members22(works,path),today).status))}))add(resumes,x,0,platinum920?'Platina':'Próximo Episódio',x)
+ if((platinum920||episode920)&&available(x,groupsByPath.get(x.m.collection))&&!paths222(x.m).some(path=>{const g=groupsByPath.get(path);return g&&(composition.get(path)?.mode==='independent'?dropped209(g.m):[states[3],states[4]].includes(collection209(g.m,members(path),today).status))}))add(resumes,x,0,platinum920?'Platina':'Próximo Episódio',x)
   // Os favoritos avulsos não criam recomendações que pulem a ordem de uma coleção.
   const linked=paths222(x.m).filter(path=>groupsByPath.has(path)),parent=groupsByPath.get(x.m.collection)||groupsByPath.get(linked[0])
   if(!cultural570(x)){

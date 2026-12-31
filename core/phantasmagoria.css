@@ -1300,6 +1300,9 @@ button.curationRareExempt974:disabled {opacity:.5}
 .languageDetail993 .languageArrow10311{color:#83b6ab}
 .theme-light .languageDetail993 .languageSymbol10311{color:#7651a8}
 .theme-light .languageDetail993 .languageArrow10311{color:#32796c}
+/* Fichas · compactação óptica abaixo da autoria, sem reduzir seus alvos de toque. */
+.ph-home .workHero520 .by626+.p7-by{margin-top:-3px!important}
+.ph-home .panel625 .by626+.p7-by{margin-top:0!important}
 .ph-home :is(.workHero520,.panel625) .p7-by:has(+.languageDetail993){margin-bottom:0!important}
 .ph-home :is(.workHero520,.panel625) .languageDetail993+.themeRow30{margin-top:4px!important}
 .ph-home :is(.workHero520,.panel625) .languageDetail993:not(:has(+.themeRow30)){margin-bottom:4px}

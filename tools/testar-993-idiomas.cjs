@@ -36,6 +36,14 @@ async function main(){
    await page.route('**/*',r=>r.abort())
    await page.setContent('<main class="ph-form"><div class="ph-line ph-pair"></div><div class="detail"></div></main>')
    await page.addStyleTag({content:css})
+   // Estilos estáticos montados pelo painel nas fichas de obras e coleções.
+   const byStart=source.indexOf('.ph-home .p7-caption:has(+.by626)')
+   const byEnd=source.indexOf('.ph-home .p7-caption+.by626.compactBy295',byStart)
+   assert(byStart>=0&&byEnd>byStart)
+   await page.addStyleTag({content:source.slice(byStart,byEnd)+
+    '.ph-home .ph-hero.workHero520 .p7-by{line-height:1.55;overflow-wrap:anywhere}'+
+    '.ph-home .shelf625 .p7-by{font-size:12px;color:var(--text-muted);margin:3px 0 9px}'})
+
    const results=await page.evaluate(program=>{
     new Function('icons','touch',program)({},true)
     const area=document.querySelector('.ph-line')
@@ -134,8 +142,13 @@ async function main(){
     const root=document.createElement('div')
     root.className='ph-home';root.style.setProperty('--text-muted','#aaaaaa');document.body.append(root)
     const sample=(m,code,collection=false,volumes=[])=>{
-     const host=root.createDiv({cls:collection?'panel625':'workHero520'})
-     host.style.width='min(100%, 420px)'
+     const frame=root.createDiv({cls:collection?'shelf625':'ph-hero workHero520'})
+     frame.style.display='block';frame.style.width='min(100%, 420px)'
+     const host=frame.createDiv({cls:collection?'panel625':'detail-test'})
+     // O botão de autoria preserva dimensões e posição; só o detalhe aproxima.
+     host.createDiv({cls:'p7-caption',text:'Baby Vol. 3'})
+     const by=host.createDiv({cls:'by626'})
+     const author=by.createEl('button',{cls:'pd-control author626',text:'Chang Sheng'})
      const previous=host.createDiv({cls:'p7-by',text:'Mangá · Comix Zone · 21/02/2026'})
      if(collection)collectionLanguages10311(host,m,volumes,code)
      else languageDetail993(host,m,code)
@@ -146,11 +159,15 @@ async function main(){
      if(!row)return {empty:true}
      const r=row.getBoundingClientRect(),p=previous.getBoundingClientRect(),t=themes.getBoundingClientRect()
      const nodes=[...row.children],rects=nodes.map(el=>el.getBoundingClientRect())
+     const textRect=el=>{const range=document.createRange();range.selectNodeContents(el);return range.getBoundingClientRect()}
+     const a=textRect(author),d=textRect(previous),l=textRect(row.querySelector('.languageName10311'))
      return {names:[...row.querySelectorAll('.languageName10311')].map(n=>n.textContent),
       nameColors:[...row.querySelectorAll('.languageName10311')].map(el=>getComputedStyle(el).color),
       icons:[...row.querySelectorAll('.languageIcon10311')].map(el=>({name:el.dataset.icon,color:getComputedStyle(el).color,stroke:getComputedStyle(el.firstChild).stroke,size:[el.getBoundingClientRect().width,el.getBoundingClientRect().height],svg:[el.firstChild.getBoundingClientRect().width,el.firstChild.getBoundingClientRect().height]})),
       gaps:rects.slice(1).map((v,i)=>v.left-rects[i].right),center:Math.abs((rects[0].left+rects.at(-1).right)/2-(r.left+r.right)/2),
-      before:r.top-p.bottom,after:t.top-r.bottom,overflow:row.scrollWidth>row.clientWidth+1}
+      before:r.top-p.bottom,after:t.top-r.bottom,overflow:row.scrollWidth>row.clientWidth+1,
+      authorHeight:author.getBoundingClientRect().height,authorGap:p.top-by.getBoundingClientRect().bottom,
+      creditMargin:getComputedStyle(previous).marginTop,collection,inkGaps:[d.top-a.bottom,l.top-d.bottom]}
     }
     const book={format:'Mangá',originalLanguage:'zh',language:'pt'}
     const translated=sample(book,'pt')
@@ -184,6 +201,12 @@ async function main(){
     assert(result.icons.every(i=>i.size.every(v=>v===12)&&i.svg.every(v=>v===12)))
     assert.equal(result.before,0)
     assert.equal(result.after,4)
+    assert.equal(result.creditMargin,result.collection?'0px':'-3px')
+    assert.equal(result.authorGap,result.collection?0:-3)
+    assert.equal(result.authorHeight,22)
+    if(result.names.length===2&&!result.names.some(n=>n.includes(' · '))){
+     assert(result.inkGaps.every(v=>v>=0)&&Math.abs(result.inkGaps[0]-result.inkGaps[1])<=2)
+    }
    }
    await page.close()
   }

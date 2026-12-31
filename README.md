@@ -20,6 +20,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.10**
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
+## Cabeçalhos das fichas · 10.3.13
+
+A margem entre autoria e metadados foi compactada para equilibrar visualmente o intervalo com a linha de idiomas. Obras e coleções mantêm as suas tipografias e áreas clicáveis, e o ajuste considera as diferentes entrelinhas. Nenhuma dimensão, cor ou posição dos ícones de idiomas é alterada.
+
 ## Idiomas nas fichas · 10.3.12
 
 O ícone de idiomas recebe lilás e a seta verde-água, com tons equivalentes de maior contraste no tema claro. Os nomes, dimensões, traços e espaçamentos continuam inalterados.

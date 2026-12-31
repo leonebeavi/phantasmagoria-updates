@@ -46,7 +46,7 @@ function isAmazonRetailSeller(soldBy, fulfilledBy) {
   return /amazon\.com\.br|\bamazon\b|livraria|editora|panini|darkside|jbc|newpop|pipoca|devir|companhia das letras|intrinseca|record|sextante|harpercollins/i.test(combined)
 }
 
-function normalizeApifyRow(row, actorId, expectedAsin, nowIso) {
+function normalizeApifyRow(row, actorId, expectedAsin, nowIso, groupInfo = null) {
   const asin = String(row.asin || expectedAsin || '').toUpperCase()
   const canonicalUrl = `https://www.amazon.com.br/dp/${asin}`
 
@@ -99,8 +99,10 @@ function normalizeApifyRow(row, actorId, expectedAsin, nowIso) {
   const amazonDirect = isAmazonRetailSeller(soldBy, fulfilledBy)
   const sellerKnown = Boolean(soldBy || fulfilledBy)
   // Actors sem campo de vendedor (como siteacs) só sinalizam estoque regular de varejo quando o preço
-  // é compatível com varejo normal (tem listPrice maior, <= R$ 150 ou vendido diretamente pela Amazon).
-  const plausibleRetailPrice = Boolean(listPriceCents && listPriceCents > priceCents) || priceCents <= 15000 || (amazonDirect && priceCents <= 150000)
+  // é compatível com varejo normal (tem listPrice maior, <= teto proporcional a volumes para Boxes ou vendido diretamente pela Amazon).
+  const volumeCount = Math.max(1, Math.min(30, Number(groupInfo?.volumeCount || 1)))
+  const retailCeiling = groupInfo?.isBox ? Math.min(150000, 15000 * volumeCount) : 15000
+  const plausibleRetailPrice = Boolean(listPriceCents && listPriceCents > priceCents) || priceCents <= retailCeiling || (amazonDirect && priceCents <= 150000)
   const retailStock = actorId.includes('siteacs') ? (!preorder && plausibleRetailPrice) : (amazonDirect && !preorder)
 
   return {
@@ -119,6 +121,32 @@ function normalizeApifyRow(row, actorId, expectedAsin, nowIso) {
     title: row.title ? String(row.title).trim().slice(0, 140) : undefined,
     checkedAt: nowIso
   }
+}
+
+async function resolveShortAmazonUrl(rawUrl, options = {}) {
+  const fetchFn = options.fetch || globalThis.fetch
+  if (typeof rawUrl !== 'string' || !/^https:\/\/(?:www\.)?(?:a\.co|amzn\.to)\/\S+$/i.test(rawUrl.trim())) {
+    return null
+  }
+  const extract = s => String(s || '').match(/amazon\.com\.br\/(?:[^"'\s]+\/)?(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[/?#"'\s]|$)/i)?.[1]?.toUpperCase() || null
+  try {
+    const res = await fetchFn(rawUrl.trim(), {
+      method: 'GET',
+      redirect: 'follow',
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; PhantasmagoriaBot/1.0)' },
+      signal: AbortSignal.timeout(options.timeoutMs || 10000)
+    })
+    const fromUrl = extract(res.url)
+    if (fromUrl) return { asin: fromUrl, url: `https://www.amazon.com.br/dp/${fromUrl}` }
+    const loc = res.headers?.get?.('location')
+    const fromLoc = extract(loc)
+    if (fromLoc) return { asin: fromLoc, url: `https://www.amazon.com.br/dp/${fromLoc}` }
+    const html = (await res.text().catch(() => '')).slice(0, 120000)
+    const canonical = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)?.[1]
+    const fromCanonical = extract(canonical) || extract(html)
+    if (fromCanonical) return { asin: fromCanonical, url: `https://www.amazon.com.br/dp/${fromCanonical}` }
+  } catch {}
+  return null
 }
 
 function buildActorInput(actorId, batch) {
@@ -199,7 +227,7 @@ async function fetchAmazonApifyBatch(groups, options = {}) {
       if (!g) continue
       seenInChunk.add(g.commerceKey)
 
-      const norm = normalizeApifyRow(row, actorId, asin, nowIso)
+      const norm = normalizeApifyRow(row, actorId, asin, nowIso, g)
       results.set(g.commerceKey, norm)
       if (norm.status === 'available') meta.succeeded++
       else if (norm.status === 'unavailable') meta.unavailable++
@@ -465,6 +493,7 @@ module.exports = {
   parseBrlCents,
   isUnavailableText,
   normalizeApifyRow,
+  resolveShortAmazonUrl,
   buildActorInput,
   getApifyAccountUsage,
   resolveApifyAccounts,

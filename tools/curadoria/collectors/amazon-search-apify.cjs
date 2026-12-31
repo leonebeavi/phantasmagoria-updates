@@ -10,6 +10,7 @@ function isNonRetailItem(group) {
   const m = group.members?.[0]
   if (!m) return true
   if (m.releaseStatus === 'announced') return true
+  if (group.isBox) return false
   if (group.media === 'LEGO') {
     const code = String(group.productCode || '').trim()
     // Brindes GWP (40xxx) e Insiders (500xxxx) são exclusivos da loja LEGO
@@ -28,6 +29,10 @@ function isNonRetailItem(group) {
 function buildSearchQuery(group) {
   const m = group.members[0]
   const title = String(group.title || '').trim()
+  if (group.isBox) {
+    const base = /\bbox\b/i.test(title) ? title : `Box ${title}`
+    return `${base} ${group.publisher || ''}`.trim()
+  }
   if (group.media === 'LEGO') {
     const code = String(group.productCode || '').trim()
     return code ? `LEGO ${code}` : `LEGO Botanicals ${title}`
@@ -58,6 +63,20 @@ function scoreCandidate(group, row) {
   if (!/^[A-Z0-9]{10}$/.test(asin)) return -1
   const t = normText(row.title)
   if (!t) return -1
+
+  if (group.isBox) {
+    // Rejeitar claramente volumes avulsos ou acessórios
+    if (/\b(vol(?:ume)?\.?\s*\d+\b)(?!\s*(?:a|ao|ate|-)\s*\d+)/.test(t) && !/\b(box|colecao|completa|trilogia|estojo)\b/.test(t)) return -1
+    if (!/\b(box|colecao|completa|trilogia|estojo|kit)\b/.test(t)) return -1
+    const words = normText(group.title).split(' ').filter(w => w.length >= 3 && !['box', 'the', 'of', 'and', 'for', 'com', 'dos', 'das'].includes(w))
+    const hits = words.filter(w => t.includes(w)).length
+    if (!words.length || hits / words.length < 0.65) return -1
+    let score = Math.round(60 + (hits / words.length) * 30)
+    // Priorizar Box editorial oficial sobre kit comercial genérico
+    if (/\b(box|estojo)\b/.test(t)) score += 10
+    else if (/\bkit\b/.test(t) && !/\b(box|colecao oficial)\b/.test(t)) score -= 12
+    return score
+  }
 
   // Rejeitar claramente acessórios, guias, livros de arte ou itens errados
   if (group.media === 'Jogo') {

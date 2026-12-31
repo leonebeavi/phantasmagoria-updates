@@ -13,7 +13,7 @@ const { isUnreleased } = require('./fila-910.cjs')
 const { buildAdaptivePlan, selectBatches, tierSummary } = require('./curadoria/tiers.cjs')
 const { loadOrBootstrapState, recordObservation, recordFailure } = require('./curadoria/history.cjs')
 const { fetchSteamBatch } = require('./curadoria/collectors/steam.cjs')
-const { fetchAmazonApifyPool, resolveApifyAccounts } = require('./curadoria/collectors/amazon-apify.cjs')
+const { fetchAmazonApifyPool, resolveApifyAccounts, resolveShortAmazonUrl } = require('./curadoria/collectors/amazon-apify.cjs')
 const { discoverMissingAsins } = require('./curadoria/collectors/amazon-search-apify.cjs')
 const { buildPublications } = require('./curadoria/publish.cjs')
 
@@ -158,6 +158,24 @@ async function runCli(argv) {
   const effectiveBudget = accounts.length > 0
     ? opts.budget
     : Math.max(0, Math.min(opts.budget, monthlyCap - usedMonth))
+
+  // Resolver links encurtados da Amazon (a.co / amzn.to) quando um Box não tiver ASIN explícito
+  if (!opts.dryRun) {
+    for (const g of plan.groups) {
+      if (g.asin || !g.shortLinks?.length) continue
+      for (const shortUrl of g.shortLinks) {
+        const resolved = await resolveShortAmazonUrl(shortUrl)
+        if (resolved?.asin) {
+          g.asin = resolved.asin
+          for (const m of g.members) {
+            m.asin = m.asin || resolved.asin
+            if (!m.defaults.includes(resolved.url)) m.defaults = [resolved.url, ...m.defaults]
+          }
+          break
+        }
+      }
+    }
+  }
 
   let batches = selectBatches(plan, {
     mode: opts.mode === 'audit-undecided' ? 'rarity' : opts.mode,

@@ -10,6 +10,7 @@ const { allowed915, closed, steamOnly } = require('../evidencias-910.cjs')
 const { evaluateOpportunity, collectSecondaryTriggers } = require('./opportunities.cjs')
 const { updateContinuousRarity } = require('./rarity-engine.cjs')
 const { computeStats, pruneState } = require('./history.cjs')
+const { evaluateBoxEconomics } = require('./box-economics.cjs')
 
 const PROFILES = ['me', 'partner']
 const DAY_MS = 86400000
@@ -288,7 +289,7 @@ function buildPublications({
         verifiedTodayCount++
         const histEntry = state.items[item.commerceKey]
         const stats = computeStats(histEntry || { points: [] }, nowMs)
-        const row = fresh.status === 'available'
+        let row = fresh.status === 'available'
           ? evaluateOpportunity(
               { tier: item.tier },
               item,
@@ -301,6 +302,22 @@ function buildPublications({
               }
             )
           : null
+
+        // Inteligência econômica para Boxes (aquisição parcial em modo 'auto' e prioridade por economia comprovada)
+        if (item.isBox && fresh.status === 'available') {
+          const economics = evaluateBoxEconomics(item, fresh.price, {
+            itemsByProfileId: plan.itemsByProfileId,
+            freshResults: newFreshResults,
+            state,
+            nowMs
+          })
+          const partialAuto = item.boxMeta?.boxMode === 'auto' && (item.boxMeta.ownedMemberIds?.length || 0) > 0
+          if (partialAuto && !economics?.partialAcquisition?.recommended && !item.activeRare) {
+            row = null
+          } else if (row && economics?.savingsVsMissing && economics.savingsVsMissing.pct >= 15) {
+            row = { ...row, opportunity: Math.min(100, row.opportunity + 5) }
+          }
+        }
 
         dailyEntries[pid] = {
           fp,
@@ -379,6 +396,15 @@ function buildPublications({
       fp,
       status: 'pending',
       ...(last ? { last } : {})
+    }
+  }
+
+  // Evitar recomendações redundantes de Box e seus volumes individuais quando o Box já está destacado na diária
+  for (const item of dailyItems) {
+    if (!item.isBox || !dailyRows[item.profile].has(item.id)) continue
+    if (item.boxMeta?.boxMode === 'single') continue
+    for (const mid of item.boxMeta?.missingMemberIds || []) {
+      dailyRows[item.profile].delete(mid)
     }
   }
 

@@ -85,10 +85,31 @@ async function audit({ base = root, revision, syncOnly = false } = {}) {
   let snapshot
   function checkOwner(group, owner, ids) {
     let stale = 0, crossed = 0
+    let boxOwners = null
+    const getBoxOwner = id => {
+      if (!boxOwners) {
+        boxOwners = new Map()
+        for (const col of Object.values(snapshot.rows.collections || {})) {
+          if (!col || col.deleted || !Array.isArray(col.purchaseBoxes102)) continue
+          for (const b of col.purchaseBoxes102) {
+            if (b && typeof b.id === 'string') boxOwners.set(b.id, col.owner)
+          }
+        }
+      }
+      return boxOwners.get(id)
+    }
     for (const id of ids) {
       const work = snapshot.rows.works[id]
-      if (!work || work.deleted) stale++
-      else if (work.owner !== owner) crossed++
+      if (work && !work.deleted) {
+        if (work.owner !== owner) crossed++
+        continue
+      }
+      const boxOwner = getBoxOwner(id)
+      if (boxOwner !== undefined) {
+        if (boxOwner !== owner) crossed++
+        continue
+      }
+      stale++
     }
     if (stale) warnings.push(group + '_VINCULO_DESATUALIZADO=' + stale)
     if (crossed) errors.push(group + '_PERFIL_INCORRETO=' + crossed)

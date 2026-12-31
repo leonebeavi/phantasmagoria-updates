@@ -193,6 +193,9 @@ async function buildAdaptivePlan(read, options = {}) {
         asin: enriched.asin,
         steamAppId: enriched.steamAppId,
         isSteam: enriched.isSteam,
+        isBox: Boolean(item.isBox),
+        volumeCount: item.boxMeta?.totalVolumes || 1,
+        shortLinks: item.boxMeta?.shortLinks ? [...item.boxMeta.shortLinks] : [],
         isbn: item.identifiers?.isbn || null,
         productCode: item.identifiers?.productCode || null,
         media: item.media,
@@ -215,6 +218,13 @@ async function buildAdaptivePlan(read, options = {}) {
       g.activeRare = g.activeRare || activeRare
       g.activeHighlight = g.activeHighlight || !!activeRow
       g.steamHeld = g.steamHeld && enriched.steamHeld
+      if (item.isBox) {
+        g.isBox = true
+        g.volumeCount = Math.max(g.volumeCount || 1, item.boxMeta?.totalVolumes || 1)
+      }
+      if (item.boxMeta?.shortLinks?.length) {
+        g.shortLinks = [...new Set([...(g.shortLinks || []), ...item.boxMeta.shortLinks])]
+      }
       if (!g.asin && enriched.asin) g.asin = enriched.asin
       if (!g.steamAppId && enriched.steamAppId) g.steamAppId = enriched.steamAppId
     }

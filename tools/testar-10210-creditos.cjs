@@ -5,7 +5,7 @@ const fragment=source.slice(source.indexOf('function creditNames1030('),source.i
 const jobs=[]
 class El{
  constructor(doc,width=200){this.ownerDocument=doc;this.clientWidth=width;this.children=[];this.dataset={};this.hidden=false;this.isConnected=true;this.handlers={};this.attrs={};this.style={setProperty(){}};this.classes=new Set();this.classList={contains:k=>this.classes.has(k),toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k)};this.textContent='';this.title=''}
- addClass(){}
+ addClass(k){this.classes.add(k)}
  addEventListener(n,fn){this.handlers[n]=fn}
  setAttribute(k,v){this.attrs[k]=v}
  removeAttribute(k){delete this.attrs[k]}
@@ -22,7 +22,7 @@ const doc={hidden:false,addEventListener(){},removeEventListener(){},createEleme
  getComputedStyle:()=>({fontStyle:'normal',fontWeight:'400',fontSize:'11px',fontFamily:'Arial',letterSpacing:'0px'}),
  ResizeObserver:class{constructor(fn){resize=fn}observe(){}unobserve(){}},matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),requestAnimationFrame:fn=>fn(),addEventListener(){},removeEventListener(){}
 }}
-const ctx=vm.createContext({El,doc,jobs,assert,setTimeout:fn=>(jobs.push(fn),jobs.length),clearTimeout(){},product570:()=>false,artShape270:()=>'',coverFile281:(_a,x)=>x.cover===false?null:{path:x.f.path},console})
+const ctx=vm.createContext({El,doc,jobs,assert,setTimeout:fn=>(jobs.push(fn),jobs.length),clearTimeout(){},product570:format=>format==="LEGO",artShape270:()=>'',coverFile281:(_a,x)=>x.cover===false?null:{path:x.f.path},console})
 const authors=source.match(/function authorsOf\(s\)\{[^\n]+\}/)[0]
 vm.runInContext(authors+'\n'+fragment+String.raw`
 const row=(id,creator,publisher,type='work')=>({f:{path:id},m:Object.freeze({type,creator,publisher,format:'Filme'})})
@@ -102,6 +102,23 @@ assert.equal(author.textContent,'Diretor Três')
 assert.equal(publisher.textContent,'Estúdio Três')
 const card=new El(doc),pile=card.createDiv(),first=pile.createDiv()
 function cover(el,item){el.dataset.id=item.f.path;el.image={src:'data:image/png;base64,test',naturalWidth:1,decode:async()=>{}}}
+// Busca de coleção: a frente continua sendo a capa representativa mesmo que
+// apenas outro membro passe no filtro. Não pode haver camada vazia em flex.
+for(const [label,front,hit,count,product] of [
+ ['mesma frente',a,a,1,false],
+ ['outro volume',a,b,2,false],
+ ['placeholder',a,{...b,cover:false},2,false],
+ ['produto',{...a,m:{...a.m,format:'LEGO'}},{...b,m:{...b.m,format:'LEGO'}},2,true]
+]){
+ const c=new El(doc),p=c.createDiv(),layer=p.createDiv()
+ cover(layer,front)
+ deck700({app:{},settings:{}},c,p,front,[hit],false,cover,undefined,undefined,()=>{})
+ assert.equal(p.children.length,count,label+' · número de camadas')
+ assert.equal(p.children.filter(l=>l.image).length,count,label+' · todas as capas renderizadas')
+ assert.equal(p.classList.contains('stack162'),count>1,label+' · sobreposição')
+ assert.equal(p.classList.contains('productStack574'),product,label+' · apresentação de produto')
+ assert.equal(layer.dataset.id,front.f.path,label+' · frente preservada')
+}
 cover(first,a)
 const seen=[]
 deck700({app:{},settings:{}},card,pile,a,[a,b],false,cover,undefined,undefined,()=>{},item=>seen.push(item.f.path))

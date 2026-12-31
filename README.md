@@ -20,6 +20,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.10**
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
+## Baralho de coleções filtradas · 10.3.16
+
+A geometria do baralho considera a lista efetiva após incluir a capa representativa da coleção. Quando uma busca encontra apenas outro volume, as capas são sobrepostas e preenchidas corretamente, sem miniatura espremida nem camada vazia. A frente inteligente, as proporções, o shuffle e a apresentação dos produtos permanecem preservados.
+
 ## Detalhamento de afinidade · 10.3.15
 
 As contribuições usam a mesma precisão para exibir o número e determinar sua cor: zero visual fica neutro, inclusive resíduos arredondados. As referências de Obras Semelhantes e Histórico da Coleção ficam imediatamente abaixo dos respectivos indicadores, dentro da mesma linha. Nota Prevista, Prioridade Final e o motor de afinidades permanecem inalterados.

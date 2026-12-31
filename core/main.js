@@ -775,8 +775,7 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
   if(f&&!seen.has(f.path)){items.push(x);seen.add(f.path)}
  }
  const first=available(front)
- const single=items.length<2
- if(single&&(!first||edition||!onFront||front.m.type==='collection')){
+ if(items.length<2&&(!first||edition||!onFront||front.m.type==='collection')){
   if(products&&members.length>1&&!items.length)fallback?.(pile,layers281(front,members,x=>!!available(x)))
   return
  }
@@ -790,9 +789,13 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
   first?items.findIndex(x=>available(x).path===first.path):0
  if(offset<0){items.unshift(front);offset=0}
  else if(front.m.type!=='collection')items[offset]=front
+ // O filtro pode excluir a capa representativa. Só defina a geometria após
+ // incluir a frente na lista efetiva; uma camada extra exige sobreposição.
+ const single=items.length<2
  const layers=[pile.querySelector('.ph-art')],shape=layers[0]?.dataset.artShape270
  if(!layers[0])return
  if(!single){
+  if(products&&items.some(available))pile.addClass('productStack574')
   pile.addClass('stack162');pile.addClass('deck701');pile.dataset.artShape270=artShape270(shape)
   pile.style.setProperty('animation','none','important')
   pile.style.pointerEvents='none'
@@ -33323,7 +33326,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.3.15',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.3.16',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

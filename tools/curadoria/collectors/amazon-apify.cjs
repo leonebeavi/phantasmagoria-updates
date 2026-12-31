@@ -74,11 +74,11 @@ function normalizeApifyRow(row, actorId, expectedAsin, nowIso, groupInfo = null)
     return { status: 'inconclusive', error: 'Moeda divergente: ' + currency, checkedAt: nowIso }
   }
 
-  const availText = row.warehouseAvailability || row.availability || row.productAvailability || ''
+  const availText = row.warehouseAvailability || row.availability || row.productAvailability || (row.in_stock === false ? 'Indisponível' : row.in_stock === true ? 'Em estoque' : '')
   const priceCents = parseBrlCents(row.price ?? row.buyBoxPrice ?? row.primePrice)
-  const listPriceCents = parseBrlCents(row.retailPrice ?? row.listPrice)
+  const listPriceCents = parseBrlCents(row.retailPrice ?? row.listPrice ?? row.list_price)
   const soldBy = row.soldBy || row.sellerName || row.seller || ''
-  const fulfilledBy = row.fulfilledBy || ''
+  const fulfilledBy = row.fulfilledBy || row.fulfilled_by || ''
   const preorder = isPreorderText(availText)
 
   if (isUnavailableText(availText) || (!priceCents && availText)) {
@@ -98,12 +98,13 @@ function normalizeApifyRow(row, actorId, expectedAsin, nowIso, groupInfo = null)
 
   const amazonDirect = isAmazonRetailSeller(soldBy, fulfilledBy)
   const sellerKnown = Boolean(soldBy || fulfilledBy)
-  // Actors sem campo de vendedor (como siteacs) só sinalizam estoque regular de varejo quando o preço
+  // Actors sem campo de vendedor (como siteacs/scrapeunblocker) só sinalizam estoque regular de varejo quando o preço
   // é compatível com varejo normal (tem listPrice maior, <= teto proporcional a volumes para Boxes ou vendido diretamente pela Amazon).
   const volumeCount = Math.max(1, Math.min(30, Number(groupInfo?.volumeCount || 1)))
   const retailCeiling = groupInfo?.isBox ? Math.min(150000, 15000 * volumeCount) : 15000
   const plausibleRetailPrice = Boolean(listPriceCents && listPriceCents > priceCents) || priceCents <= retailCeiling || (amazonDirect && priceCents <= 150000)
-  const retailStock = actorId.includes('siteacs') ? (!preorder && plausibleRetailPrice) : (amazonDirect && !preorder)
+  const noSellerActor = actorId.includes('siteacs') || actorId.includes('scrapeunblocker')
+  const retailStock = noSellerActor ? (!preorder && plausibleRetailPrice) : (amazonDirect && !preorder)
 
   return {
     status: 'available',
@@ -157,6 +158,13 @@ function buildActorInput(actorId, batch) {
       maxConcurrency: 5,
       proxyConfiguration: { useApifyProxy: true },
       residentialFallback: true
+    }
+  }
+  if (actorId.includes('scrapeunblocker')) {
+    return {
+      asins: batch.map(g => g.asin),
+      marketplace: 'amazon.com.br',
+      proxy_country: 'BR'
     }
   }
   // Padrão axesso_data~amazon-product-details-scraper e compatíveis baseados em URLs
@@ -287,7 +295,10 @@ function computePacingCap(states, options = {}) {
 }
 
 function unitCostForActor(actorId) {
-  return String(actorId || DEFAULT_ACTOR).includes('siteacs') ? 0.00128 : 0.001
+  const id = String(actorId || DEFAULT_ACTOR)
+  if (id.includes('siteacs')) return 0.00128
+  if (id.includes('scrapeunblocker')) return 0.0015
+  return 0.0015
 }
 
 // Consulta o ciclo real de cobrança e o saldo em USD diretamente na API do Apify (grátis, somente leitura).

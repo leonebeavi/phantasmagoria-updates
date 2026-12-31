@@ -55,12 +55,12 @@ const groups = new Map([
     'resumo-curadoria', '911-recomendado', 'barras', '931-inicio', '974-curadoria'
   ]],
   ['estante', [
-    'capas-quadradas', 'expansao', 'lancamentos', 'sort-356', '704-ficha',
+    'capas-quadradas', 'expansao', 'lancamentos', 'sort-356', '10210-creditos', '704-ficha',
     '705-capas', '706-capas', 'cliques-imagens', 'abandono'
   ]],
   ['jogos', ['platina-sync', '835-horarios', '920-jogos', 'abandono']],
   ['diario', ['diario-editor']],
-  ['interface', [...browser]]
+  ['interface', [...browser, '10210-creditos']]
 ])
 
 function main(args) {

@@ -514,7 +514,136 @@ const changes700=list=>list.map(x=>({path:x.f.path,before:x.before,after:writeDo
 
 
 
-function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFront){
+// Créditos de apresentação: listas completas, nunca alterações na ficha.
+function creditNames1030(value,display=x=>x,publisher=false){
+ const names=authorsOf(value).flatMap(x=>publisher?x.split(/\s+\/\s+|\s+·\s+/):[x])
+ const seen=new Set()
+ return names.map(x=>String(display(x.trim())||x.trim()).trim()).filter(x=>{
+  const key=x.toLocaleLowerCase('pt-BR')
+  if(!key||seen.has(key))return false
+  seen.add(key);return true
+ })
+}
+function fitCredits1030(names,width,measure,separator=' · '){
+ if(!names.length)return ''
+ const full=names.join(separator)
+ if(measure(full)<=width)return full
+ for(let n=names.length-1;n>0;n--){
+  const candidate=names.slice(0,n).join(separator)+' +'+(names.length-n)
+  if(measure(candidate)<=width)return candidate
+ }
+ return '+'+names.length
+}
+function collectionCredit1030(group,members,item,display){
+ const m=group.m,selected=item&&item.m.type!=='collection'?item.m:null
+ // Nunca atribuir a uma obra sem créditos a autoria de outro volume.
+ const authors=selected?authorsOf(selected.creator).length?selected.creator:m.creator:
+  authorsOf(m.creator).length?m.creator:members.flatMap(x=>authorsOf(x.m.creator))
+ const publisher=selected?selected.publisher||m.publisher:
+  m.publisher||members.flatMap(x=>creditNames1030(x.m.publisher,undefined,true))
+ return {authors:creditNames1030(authors,display),publishers:creditNames1030(publisher,undefined,true)}
+}
+const creditObservers1030=new WeakMap()
+function observeCredit1030(el,refresh){
+ const doc=el.ownerDocument,win=doc?.defaultView
+ if(!win?.ResizeObserver)return
+ let state=creditObservers1030.get(doc)
+ if(!state){
+  const callbacks=new WeakMap()
+  const observer=new win.ResizeObserver(entries=>{
+   for(const {target} of entries){
+    if(!target.isConnected){observer.unobserve(target);callbacks.delete(target);continue}
+    callbacks.get(target)?.()
+   }
+  })
+  state={observer,callbacks};creditObservers1030.set(doc,state)
+ }
+ state.callbacks.set(el,refresh);state.observer.observe(el)
+}
+const creditCanvases1030=new WeakMap()
+function creditMeasure1030(el){
+ const doc=el.ownerDocument,style=doc.defaultView?.getComputedStyle(el)
+ let ctx=creditCanvases1030.get(doc)
+ if(!ctx){ctx=doc.createElement('canvas').getContext('2d');if(ctx)creditCanvases1030.set(doc,ctx)}
+ if(!ctx||!style)return text=>text.length*7
+ ctx.font=[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ')
+ const font=ctx.font,spacing=parseFloat(style.letterSpacing)||0
+ return text=>{ctx.font=font;return Math.ceil(ctx.measureText(text).width+Math.max(0,text.length-1)*spacing)+1}
+}
+const creditTips1030=new WeakMap()
+function creditTooltip1030(el){
+ let touch=false
+ el.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'})
+ el.addEventListener('click',e=>{
+  if(!touch||!el.title||el.title===el.textContent)return
+  touch=false;e.preventDefault();e.stopPropagation()
+  const doc=el.ownerDocument,win=doc.defaultView
+  creditTips1030.get(doc)?.()
+  const tip=doc.createElement('div');tip.className='ph-creditTip1030';tip.setAttribute('role','tooltip')
+  tip.textContent=el.title;doc.body.appendChild(tip)
+  const a=el.getBoundingClientRect(),b=tip.getBoundingClientRect()
+  tip.style.left=Math.max(8,Math.min(a.left,win.innerWidth-b.width-8))+'px'
+  tip.style.top=Math.max(8,a.bottom+b.height+8>win.innerHeight?a.top-b.height-5:a.bottom+5)+'px'
+  const close=()=>{tip.remove();clearTimeout(timer);doc.removeEventListener('pointerdown',close,true);doc.removeEventListener('scroll',close,true);creditTips1030.delete(doc)}
+  const timer=setTimeout(close,4500)
+  creditTips1030.set(doc,close);doc.addEventListener('pointerdown',close,true);doc.addEventListener('scroll',close,true)
+ })
+}
+function setCreditText1030(el,names,width,separator,measure,tail=[]){
+ const full=[names.join(separator),...tail].filter(Boolean).join(' · ')
+ let next=width>0?fitCredits1030(names,width,measure,separator):names.join(separator)
+ for(const part of tail){
+  const candidate=[next,part].filter(Boolean).join(' · ')
+  if(width>0&&measure(candidate)>width)break
+  next=candidate
+ }
+ if(el.textContent!==next)el.textContent=next
+ el.title=next===full?'':full
+ if(full)el.setAttribute('aria-label',full);else el.removeAttribute('aria-label')
+}
+function creditLine1030(el,initial=[],separator=' · ',tail=[]){
+ el.addClass('creditFit1030');creditTooltip1030(el)
+ const inline=el.classList.contains('creditInline1030'),host=inline?el.parentElement:el
+ let names=[]
+ const refresh=()=>{
+  let width=host.clientWidth
+  if(inline&&width){
+   const siblings=[...host.children].filter(x=>x!==el&&!x.hidden)
+   width=Math.max(1,width-siblings.reduce((sum,x)=>sum+x.getBoundingClientRect().width,0)-siblings.length*6)
+   el.style.maxWidth=width+'px'
+  }
+  setCreditText1030(el,names,width,separator,creditMeasure1030(el),tail)
+ }
+ const update=value=>{
+  names=value||[];el.hidden=!names.length&&!tail.length
+  refresh()
+ }
+ observeCredit1030(host,refresh);update(initial);return update
+}
+function creditPair1030(row,author,publisher,initial){
+ row.addClass('creditPair1030')
+ for(const el of [author,publisher]){el.addClass('creditFit1030');creditTooltip1030(el)}
+ let names=[],studios=[]
+ const refresh=()=>{
+  const width=row.clientWidth,ma=creditMeasure1030(author),mp=creditMeasure1030(publisher)
+  author.hidden=!names.length;publisher.hidden=!studios.length;row.hidden=!names.length&&!studios.length
+  if(!width){
+   setCreditText1030(author,names,0,' · ',ma);setCreditText1030(publisher,studios,0,' / ',mp);return
+  }
+  const gap=names.length&&studios.length?6:0,space=Math.max(1,width-gap)
+  // Reserva mínima para o produtor; autoria ocupa o que precisar, antes dos créditos secundários.
+  const minimum=studios.length?mp('+'+studios.length):0
+  const ab=names.length?Math.max(1,space-minimum):0
+  const aw=names.length?Math.min(ab,ma(fitCredits1030(names,ab,ma))):0
+  const pb=Math.max(1,space-aw)
+  author.style.maxWidth=aw+'px';publisher.style.maxWidth=pb+'px'
+  setCreditText1030(author,names,ab,' · ',ma);setCreditText1030(publisher,studios,pb,' / ',mp)
+ }
+ const update=credits=>{names=credits.authors;studios=credits.publishers;row.hidden=!names.length&&!studios.length;refresh()}
+ observeCredit1030(row,refresh);update(initial);return update
+}
+function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFront,onCredit){
+ onCredit?.(front)
  const shelf=!edition&&typeof onFront==='function'
  if(!card||!pile||!members.length||!shelf&&(front?.noAutoArt1026||front?.manualArt1026&&!coverFile281(core.app,front)))return
  if(members.length>1)pile.setAttribute('aria-description',members.length+(edition?' edições':' obras'))
@@ -576,6 +705,7 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
  function notifyFront(){
   if(active){card.setAttribute('data-theme-tip-live902',layers[0]?.getAttribute('data-theme-tip443')||'')}else card.removeAttribute('data-theme-tip-live902')
   onFront?.(single?front:items[cursor],active)
+  onCredit?.(single?front:items[cursor])
  }
  function draw(skip){
   if(single){notifyFront();return}
@@ -5268,7 +5398,7 @@ function seasonDeck976(core,card,x,cover,signal){
  }
  const pile=card.querySelector('.lift1512')
  if(!pile||members.length<2)return
- deck700(core,card,pile,front,members,true,cover,signal)
+ deck700(core,card,pile,front,members,true,cover,signal,undefined,undefined,card.creditFront1030)
  pile.setAttribute('aria-description',count===1?'Uma capa de temporada':count+' capas de temporadas')
 }
 function saveSeasonArt976(m,sn,art){

@@ -830,7 +830,7 @@ function byline626(host,names,compactApp=null){
    for(const name of creators.values())button(list,display674(name),()=>{d.close();profile(name)})
    d.open()
   }
-  const more=action(by,'ellipsis','Ver todas as autorias',showAll)
+  const more=button(by,'+'+links.length,showAll);more.title='Ver todas as autorias'
   more.addClass('moreAuthors295');more.setAttribute('aria-haspopup','dialog')
   let lastWidth=-1,observer
   function fit(force=false){
@@ -840,15 +840,17 @@ function byline626(host,names,compactApp=null){
    lastWidth=width
    for(const b of links){b.hidden=false;b.classList.remove('limited295','divider261')}
    more.hidden=false
-   const sizes=links.map(b=>b.getBoundingClientRect().width)
-   const room=Math.max(0,width-more.getBoundingClientRect().width)
+   const sizes=links.map(b=>Math.max(b.getBoundingClientRect().width,creditMeasure1030(b)(b.textContent)+18))
    const total=sizes.reduce((a,b)=>a+b,0)
    let visible=links.length
    if(total>width+.01){
-    visible=0;let used=0
-    while(visible<sizes.length&&used+sizes[visible]<=room+.01)used+=sizes[visible++]
-    if(!visible){visible=1;links[0].classList.add('limited295')}
+    for(visible=links.length-1;visible>0;visible--){
+     more.setText('+'+(links.length-visible))
+     if(sizes.slice(0,visible).reduce((a,b)=>a+b,0)+more.getBoundingClientRect().width<=width+.01)break
+    }
    }
+   more.setText('+'+(links.length-visible))
+   more.setAttribute('aria-label',(links.length-visible)+' autorias ocultas · Ver todas')
    more.hidden=visible===links.length
    links.forEach((b,i)=>{b.hidden=i>=visible;b.classList.toggle('divider261',i>0&&i<visible)})
   }
@@ -1271,9 +1273,9 @@ root.createEl('style',{text:`
  width:auto!important;max-width:100%;box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere;text-align:center;cursor:pointer}
 .ph-home .by626.by626 button.pd-control.author626:is(:hover,:focus-visible,:active){color:#96d6c6!important;text-decoration:underline;text-underline-offset:3px}
 .ph-home .p7-caption+.by626.compactBy295{width:100%;max-width:100%;flex-wrap:nowrap!important;overflow:hidden}
-.ph-home .by626.compactBy295 button.pd-control.author626{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.ph-home .by626.compactBy295 button.pd-control.author626{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:clip}
 .ph-home .by626.compactBy295 button.pd-control.author626.limited295{max-width:calc(100% - 24px)!important}
-.ph-home .by626.compactBy295 button.pd-control.moreAuthors295{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 24px!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:22px!important;min-height:22px!important;max-height:22px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:4px!important;box-shadow:none!important;color:#71bba8!important}
+.ph-home .by626.compactBy295 button.pd-control.moreAuthors295{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important;width:auto!important;min-width:24px!important;max-width:none!important;height:22px!important;min-height:22px!important;max-height:22px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:4px!important;box-shadow:none!important;color:#71bba8!important}
 .ph-home .by626.compactBy295 button.pd-control.moreAuthors295:is(:hover,:focus-visible,:active){color:#96d6c6!important;background:#71bba810!important}
 .ph-home .by626.compactBy295 button.moreAuthors295 .ph-icon{display:flex;align-items:center;justify-content:center}
 .ph-home .by626.compactBy295 button.moreAuthors295 svg{width:16px;height:16px;transform:translateX(-6px)}
@@ -2022,9 +2024,10 @@ const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  const copy=go.createDiv({cls:'copy650'})
  markedTitle240(copy.createEl('strong',{text:title(x)}),x)
  const credits=copy.createEl('small',{cls:'launchCredit323'})
- const author=display674(authorsOf(m.creator)[0]);if(author)credits.createSpan({cls:'homeAuthor291',text:author})
- if(sub){if(author)credits.createSpan({text:'·'});credits.createSpan({cls:'launchSub323',text:sub.label})}
- if(!author&&!sub)credits.remove()
+ const names=creditNames1030(m.creator,display674)
+ if(names.length)creditLine1030(credits.createSpan({cls:'homeAuthor291 creditInline1030'}),names)
+ if(sub){if(names.length)credits.createSpan({text:'·'});credits.createSpan({cls:'launchSub323',text:sub.label})}
+ if(!names.length&&!sub)credits.remove()
  const when=copy.createEl('time')
  when.dateTime=info.date
  icon(when,'calendar-days',col)
@@ -2046,7 +2049,7 @@ const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  const dlg=new Modal(this.app);dlg.titleEl.setText('Obra em Foco');const host=dlg.contentEl;host.addClass('ph-home');
  const q=search9(host,'Buscar Obra ou Autoria'),out=host.createDiv({cls:'p9-results'});
  const paint=(limit=40)=>{out.empty();const matches=[...active,...works.filter(w=>!active.includes(w))].filter(x=>fits(x,q.value));
- for(const x of matches.slice(0,limit))gray160(tile(out,title(x),[display674(authorsOf(x.m.creator)[0]),x.m.format,x.m.volume&&volumes22(x.m,[])?'Vol. '+x.m.volume:''].filter(Boolean).join(' · '),...(mediaTone213(x.m)||kinds.work).slice(0,2),()=>{p.focus=this.settings.focus9=x.f.path;this.save();dlg.close();redraw()}),x);
+ for(const x of matches.slice(0,limit))gray160(tile(out,title(x),[creditNames1030(x.m.creator,display674).join(' · '),x.m.format,x.m.volume&&volumes22(x.m,[])?'Vol. '+x.m.volume:''].filter(Boolean).join(' · '),...(mediaTone213(x.m)||kinds.work).slice(0,2),()=>{p.focus=this.settings.focus9=x.f.path;this.save();dlg.close();redraw()}),x);
  if(matches.length>limit)more254(out,()=>paint(limit+40));
  if(!matches.length)out.createDiv({text:'Nenhuma obra encontrada.'})};
  q.oninput=()=>paint();paint();dlg.open();q.focus?.()
@@ -2184,12 +2187,12 @@ const posters1517=(results,inCollection=false,anime=false)=>{
  cover(art,x,product570(m.format)&&target===x&&inCollection&&!m.coverShape267?'square':undefined)
  if(target===x&&rating170(m.rating))stars(lift,m.rating)
  gray160(card,x)
- const names=display674(authorsOf(m.creator)[0])||'',copy=card.createDiv({cls:'copy158'})
+ const copy=card.createDiv({cls:'copy158'})
  if(anime)copy.addClass('anime21')
  copy.createEl('strong',{text:posterTitle21(title(x))})
  if(target===x&&!(product570(m.format)&&inCollection&&maker570(m)===maker570(lookup(m.collection)?.m||{}))){
- const by=copy.createDiv({cls:'by158',text:names})
- if(!by.textContent)by.remove()
+ const update=creditLine1030(copy.createDiv({cls:'by158'}),creditNames1030(m.creator,display674))
+ card.creditFront1030=item=>update(creditNames1030(item?.m.creator,display674))
  }
  if(product570(m.format)&&target===x)return card
  const foot=card.createDiv({cls:'foot158'}),track=foot.createDiv({cls:'track158'}),line=foot.createDiv({cls:'line158'})
@@ -2368,7 +2371,7 @@ const cards207=(results,grid,index)=>{
  const entry=index?.get(item.f.path)
  if(!entry){
   const card=poster(grid,item)
-  if(item.stack700?.length>1)deck700(this,card,card.querySelector('.lift1512'),item,item.stack700,true,cover,filterAbort313.signal,undefined,editionTitle706(card,w=>posterTitle21(title(w))))
+  if(item.stack700?.length>1)deck700(this,card,card.querySelector('.lift1512'),item,item.stack700,true,cover,filterAbort313.signal,undefined,editionTitle706(card,w=>posterTitle21(title(w))),card.creditFront1030)
   else if(item.m.showSeasonCovers976)seasonDeck976(this,card,item,cover,filterAbort313.signal)
   return card
  }
@@ -2384,18 +2387,18 @@ const cards207=(results,grid,index)=>{
  const front=collectionFront1026(this.app,fullGroup,full.length?full:vs,vs[0])
  art.empty();cover(art,front)
  const stackMembers=full.length?full:vs
+ const copy=card.querySelector('.copy158')
+ const by=copy.createDiv({cls:'by158 meta209'})
+ const update=creditLine1030(by.createEl('span',{cls:'names210'}),collectionCredit1030(fullGroup,stackMembers,front,display674).authors)
+ const setCredit=item=>{const names=collectionCredit1030(fullGroup,stackMembers,item,display674).authors;by.hidden=!names.length;update(names)}
+ setCredit(front)
  if(stackMembers.length>1){
   const onFront=collectionTitle707(card,lookup(group.f.path)||group,stackMembers,title)
-  deck700(this,card,art.parentElement,front,stackMembers,false,cover,filterAbort313.signal,stack164,onFront)
+  deck700(this,card,art.parentElement,front,stackMembers,false,cover,filterAbort313.signal,stack164,onFront,setCredit)
  }
  const avg=collectionStars211(art.parentElement,vs)
  card.querySelector('strong').setText(title(group))
- const copy=card.querySelector('.copy158')
- const by=copy.createDiv({cls:'by158 meta209'})
- const names=collectionNames210(group.m,vs,idx177,display674)
- if(names)by.createEl('span',{cls:'names210',text:names})
- const credit=by.textContent
- if(!by.childElementCount)by.remove()
+ const credit=collectionCredit1030(fullGroup,stackMembers,front,display674).authors.join(' · ')
  const foot=card.querySelector('.foot158')
  foot.empty()
  if(vs.length&&vs.every(x=>!cultural570(x))){
@@ -3065,7 +3068,7 @@ if(tab==='Estatísticas'){
   cover(go.createDiv(),x)
   const copy=go.createDiv({cls:'copy650'})
   markedTitle240(copy.createEl('strong',{text:title(x)}),x)
-  const author=display674(authorsOf(m.creator)[0]);if(author)copy.createEl('small',{cls:'homeAuthor291',text:author})
+  creditLine1030(copy.createEl('small',{cls:'homeAuthor291'}),creditNames1030(m.creator,display674))
   const flagged900=cur900.map.get(x.f.path)
   if(flagged900)curationPriceLine900(copy,flagged900)
   else copy.createEl('small',{cls:'recommendReason370',text:present(r.reason)})
@@ -3171,7 +3174,7 @@ const info=row.createDiv({cls:'p11-info'}),m=focus.m,pr=progress(m);
  })
  roll206.classList.add('oracle121','oracleRoll206')
  const byline=info.createDiv({cls:'p11-author'})
- byline.createEl('span',{text:[display674(authorsOf(m.creator)[0]),present(m.format),m.platform,m.volume&&volumes22(m,[])?'Vol. '+m.volume:''].filter(Boolean).join(' · ')});
+ creditLine1030(byline.createEl('span',{cls:'creditInline1030'}),creditNames1030(m.creator,display674),' · ',[present(m.format),m.platform,m.volume&&volumes22(m,[])?'Vol. '+m.volume:''].filter(Boolean));
  release123(byline,m)
  workMark668(byline,m)
  const state=info.createDiv({cls:'p11-state'});flag(state,m);
@@ -3313,7 +3316,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
  cover(go.createDiv(),x)
  const copy=go.createDiv({cls:'copy650'})
  markedTitle240(copy.createEl('strong',{text:title(x)}),x)
- copy.createEl('small',{cls:'homeAuthor291',text:display674(authorsOf(m.creator)[0])||''})
+ creditLine1030(copy.createEl('small',{cls:'homeAuthor291'}),creditNames1030(m.creator,display674))
  if(normalize(m.status)===states[0]||platinumPending920(m)){
  const platinum=game(m.format)&&m.platinum
  const pct=game(m.format)?pr?.n??null:pr?.t>0&&pr.n!=null&&String(pr.n).trim()!==''&&Number.isFinite(+pr.n)&&Number.isFinite(+pr.t)?Math.max(0,Math.min(100,Math.round(100*pr.n/pr.t))):null
@@ -3352,7 +3355,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    cover(go.createDiv(),x)
    const copy=go.createDiv({cls:'copy650'})
    markedTitle240(copy.createEl('strong',{text:title(x)}),x)
-   copy.createEl('small',{cls:'homeAuthor291',text:display674(authorsOf(m.creator)[0])||''})
+   creditLine1030(copy.createEl('small',{cls:'homeAuthor291'}),creditNames1030(m.creator,display674))
    if(flag900)curationPriceLine900(copy,flag900)
    else if(!product570(m.format)||reason&&reason!=='Wishlist')copy.createEl('small',{cls:'buyReason290',text:reason||''})
    if(!flag900)regularPriceLine957(copy,this,scope240,x)
@@ -3562,15 +3565,17 @@ if(p.author126)picker126.addClass('ph-selected')
  const summary209=vs.length&&vs.length!==result700.vs.length?collection209({...x.m,total:vs.length,through222:undefined,announced261:undefined,expected261:undefined},vs.map(w=>({m:{...w.m,volume:null}}))):result700.info
  const card=scrollKey24(corner161(out,x).createEl('button',{cls:'p9-group'}),'group',x.f.path);card.onclick=()=>open(x);hoverThemes30(card,x);applyShade206(card,summary209.shade)
 const [sym12,tint12]=emblem10(x,vs);card.style.setProperty('--accent12',tint12);card.style.setProperty('--accentSource351',tint12);
+ let creditMember=x,updateCredits
  if(x.m.cover||vs.length){
  const pile=card.createDiv({cls:'lift1512 pile164'})
  pile.setAttribute('aria-hidden','true')
  const front=collectionFront1026(this.app,x,result700.vs,vs[0])
+ creditMember=front
  cover(pile.createDiv({cls:'ph-art'}),front)
  pile.dataset.artShape270=artShape270(pile.firstElementChild?.dataset.artShape270)
  if(vs.length){
   const onFront=collectionTitle707(card,x,result700.vs,title)
-  deck700(this,card,pile,front,vs,false,cover,filterAbort313.signal,stack164,onFront)
+  deck700(this,card,pile,front,vs,false,cover,filterAbort313.signal,stack164,onFront,item=>{creditMember=item;updateCredits?.(item)})
  }
  const avg=collectionStars211(pile,vs)
  if(avg)card.setAttribute('aria-description',avg.label)
@@ -3584,15 +3589,17 @@ const [sym12,tint12]=emblem10(x,vs);card.style.setProperty('--accent12',tint12);
  const head=card.createDiv({cls:'p11-grouphead'});head.createEl('strong',{text:title(x)});
  const count624=head.createEl('small')
  if(!vs.length&&summary209.total)count624.setText(!volumes22(x.m,vs)?count215(summary209.total,true):summary209.total+' vol.')
- const names673=collectionNames210(x.m,vs,idx177,display674)
- const publisher676=String(x.m.publisher||'').trim()||String(vs.find(v=>+v.m.volume===1)?.m.publisher||'').trim()||vs.map(v=>String(v.m.publisher||'').trim()).find(Boolean)
- if(names673||publisher676){
- head.addClass('withCreator673')
  const credits676=head.createDiv({cls:'credits676'})
- if(publisher676)credits676.createEl('span',{cls:'publisher676',text:publisher676})
- if(names673)
- credits676.createEl('span',{cls:'creator673',text:names673}).style.color=G
+ const pub676=credits676.createEl('span',{cls:'publisher676'}),creator676=credits676.createEl('span',{cls:'creator673'})
+ creator676.style.color=G
+ const initialCredits=collectionCredit1030(x,result700.vs,creditMember,display674)
+ const changeCredits=creditPair1030(credits676,creator676,pub676,initialCredits)
+ updateCredits=item=>{
+  const credits=collectionCredit1030(x,result700.vs,item,display674)
+  head.classList.toggle('withCreator673',!!(credits.authors.length||credits.publishers.length))
+  changeCredits(credits)
  }
+ updateCredits(creditMember)
 
 
 const info=card.createDiv({cls:'p11-pair stats209'})

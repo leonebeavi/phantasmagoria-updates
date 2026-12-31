@@ -1553,3 +1553,13 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-home .resume650 .copy650 strong .ph-package102 svg{
  display:block;width:12px!important;height:12px!important;color:inherit!important;stroke:currentColor
 }
+
+/* Créditos contextuais · nomes inteiros e contador de créditos ocultos. */
+.ph-home.ph-home .creditFit1030{display:block!important;min-width:0!important;width:100%;max-width:100%;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:normal!important}
+.ph-home.ph-home .creditFit1030[hidden],.ph-home.ph-home .creditPair1030[hidden],.ph-home.ph-home .meta209[hidden]{display:none!important}
+.ph-home.ph-home .creditPair1030 .creditFit1030{flex:0 1 auto!important;width:auto;min-width:0!important}
+.ph-home.ph-home .creditInline1030{width:auto;flex:0 1 auto;min-width:0}
+.ph-home.ph-home .creditPair1030 .publisher676{margin-inline-start:auto}
+.ph-creditTip1030{position:fixed;z-index:10001;max-width:min(360px,calc(100vw - 16px));box-sizing:border-box;padding:7px 10px;border:1px solid var(--background-modifier-border);border-radius:6px;background:var(--background-secondary);color:var(--text-normal);font:12px/1.4 var(--font-interface,system-ui);overflow-wrap:anywhere;box-shadow:0 5px 16px #0009;pointer-events:none}
+.ph-home.ph-home .resume650 .copy650>small.creditFit1030{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;overflow-wrap:normal!important}
+.ph-home .p11-author>.creditInline1030{flex:0 1 auto;min-width:0}

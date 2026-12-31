@@ -1,5 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
+## Créditos contextuais · 10.2.10
+
+- Apresentação centralizada de autorias e empresas nos cards compactos, com nomes completos e `+N` conforme a largura, acesso ao texto integral e atualização pela capa dianteira do baralho sem modificar a seleção de capas.
+- Teste sintético de contagem, metadados por obra, troca/restauração de capa e preservação dos dados; teste de ordenação de Estante. Conferência visual em Obsidian/iPad pendente.
+
 ## Afinidade de Compra · 10.0.1
 
 - Nota do perfil aplicada ao selo, aos detalhes, aos filtros e à prioridade de compra. A previsão continua disponível para avaliação do motor.

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.5** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.10** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.5** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Créditos contextuais · 10.2.10
+
+Os cards compactos apresentam os nomes completos que couberem e o contador `+N` de autorias ou empresas ocultas. A largura é recalculada ao redimensionar; o texto completo fica disponível no hover, no toque sobre um crédito truncado e para leitores de tela. Na Estante e em Coleções os créditos acompanham a capa em primeiro plano durante o baralho e retornam com a capa original. Em Coleções a editora/produtora segue a mesma ficha, sem atribuir a ela os créditos de outro volume. Boxes e edições também atualizam a autoria durante a troca de capa. Na ficha da coleção, `+N` abre a lista completa de autorias.
+
+A mudança é exclusivamente visual: não altera campos de autoria/empresa, ordenações, afinidade, Curadoria, Preços, Raridade ou Sync. Teste sintético: `node tools/testar-10210-creditos.cjs`.
 
 ## Links e boxes · 10.2.3
 

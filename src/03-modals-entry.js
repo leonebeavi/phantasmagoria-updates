@@ -1340,7 +1340,6 @@ function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason,bo
  const pile=go.createDiv({cls:'ph-boxArt1023'})
  pile.setAttribute('aria-hidden','true')
  cover(pile.createDiv({cls:'ph-art'}),front)
- deck700(core,go,pile,front,b.rows,false,cover,signal)
  const copy=go.createDiv({cls:'copy650'})
  const label=b.title.replace(/^box(?:\s+|[\s:·–—-]+)(?:[:·–—-]\s*)?/i,'').trim()
  const name=!label||/^box$/i.test(label)?b.group.m.title:/^\d+$/.test(label)?b.group.m.title+' · '+label:label
@@ -1350,9 +1349,8 @@ function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason,bo
  badge.title='Box · '+(b.rows.length-b.missing.length)+'/'+b.rows.length+' adquiridos'
  heading.prepend(badge)
  markedTitle(heading,b.group)
- const creator=b.group.m.creator||x.m.creator||b.rows.find(v=>v.m.creator)?.m.creator
- const author=displayAuthor(authorsOf(creator)[0])
- if(author)copy.createEl('small',{cls:'homeAuthor291',text:author})
+ const update=creditLine1030(copy.createEl('small',{cls:'homeAuthor291'}),collectionCredit1030(b.group,b.rows,front,displayAuthor).authors)
+ deck700(core,go,pile,front,b.rows,false,cover,signal,undefined,undefined,item=>update(collectionCredit1030(b.group,b.rows,item,displayAuthor).authors))
  if(boxFlag){
   curationPriceLine900(copy,boxFlag)
  }else if(boxPriceObs){

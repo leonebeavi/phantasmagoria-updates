@@ -1,4 +1,4 @@
-const VERSION140='10.2.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -5312,6 +5312,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.1 · Boxes e compras\n\nASIN automático e ISBN independente. Abra a coleção para acessar a Wishlist e os links do box. Em Comprar, a lupa reúne as lojas sem link direto.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.2 · Boxes\n\nMenu de compra simplificado, preferências em botões e seletor de capa com prévias. Para retirar um box da Wishlist sem excluí-lo, use Acervo → Nenhum no editor de boxes.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.3 · Cards de boxes\n\nNo Início e em Recomendado, os boxes usam as capas da coleção, o ícone na cor do card, a autoria e o preço próprio quando informado.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.4 · Capas dos boxes\n\nA capa da frente agora tem o mesmo tamanho das individuais no Início e em Recomendado.\n\n')
  return docs
 }
 async function updateDocs666(core){

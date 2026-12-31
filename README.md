@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.4** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |

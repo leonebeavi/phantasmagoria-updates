@@ -550,7 +550,9 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
  let timer,turns=[],active=false,cursor=offset,observer,serial=0
  // Product layers rotate through the three original productStack574 positions.
  const poses=products?['translate(0%,5%) rotate(0deg) scale(.84)','translate(-19%,-12%) rotate(-10deg) scale(.54)','translate(19%,-12%) rotate(10deg) scale(.54)']:null
- const place=k=>products?poses[k]:!k?'translateY(2%) scale(.93)':'translate('+((k===1?1:-1)*(active?4.4:3.4))+'%,-1%) rotate('+((k===1?1:-1)*(active?7:5))+'deg) scale(.90)'
+ const fullSize=pile.classList.contains('ph-boxArt1023')
+ const frontPose=fullSize?'translateY(0%) scale(1)':'translateY(2%) scale(.93)'
+ const place=k=>products?poses[k]:!k?frontPose:'translate('+((k===1?1:-1)*(active?4.4:3.4))+'%,-1%) rotate('+((k===1?1:-1)*(active?7:5))+'deg) scale('+(fullSize ? .97 : .90)+')'
  function set(layer,i){
   if(layer.index700===i)return
   layer.empty();cover(layer,items[i],shape);layer.index700=i
@@ -613,7 +615,7 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
   if(layers[1]?.bad700||!layers[1]?.querySelector('img')?.naturalWidth)return stop()
   // Move the complete cover including its clipping mask and shadow.
   const count=layers.length
-  const out='translate(25%,1%) rotate(7deg) scale(.93)'
+  const out='translate(25%,1%) rotate(7deg) scale('+(fullSize ? 1 : .93)+')'
   const back=place(count-1)
   turns=layers.map((layer,k)=>{
    layer.style.setProperty('transition','none','important')

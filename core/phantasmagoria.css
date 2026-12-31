@@ -1541,7 +1541,7 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-shop102 .ph-tools102 button[aria-pressed=true] svg {color:#ebbd65;fill:currentColor}
 /* As capas dos volumes usam o mesmo deck das coleções. */
 .ph-home .resume650 .open650>.ph-boxArt1023{
- position:relative;isolation:isolate;width:56px;height:84px;flex:none;overflow:visible
+ position:relative;isolation:isolate;aspect-ratio:5/7;overflow:visible
 }
 .ph-home .resume650 .ph-boxArt1023>.ph-art{
  position:absolute;inset:0;width:100%;height:100%;transform-origin:center

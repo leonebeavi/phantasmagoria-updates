@@ -1408,7 +1408,8 @@ root.createEl('style',{text:`
 .ph-home .ph-grid button.poster158 .lift1512.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"])>.ph-stars{top:calc(16.428571% - 6px)}
 .ph-home .p9-groups .pile164:is([data-art-shape270="square"],[data-art-shape270="circle"]){aspect-ratio:1!important}
 .ph-home .resume650 .open650>.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]){align-self:center}
-.ph-home .resume650 .open650>.artFrame270{width:60px;flex:0 0 60px;border-radius:4px;box-shadow:0 4px 10px #0007}
+.ph-home .resume650 .open650>:is(.artFrame270,.ph-boxArt1023){width:60px;flex:0 0 60px}
+.ph-home .resume650 .open650>.artFrame270,.ph-home .resume650 .ph-boxArt1023>.artFrame270{border-radius:4px;box-shadow:0 4px 10px #0007}
 .ph-home .journal611 .art611.artFrame270{position:absolute!important;inset:auto auto auto 14px;top:-3px;width:var(--book613);border-radius:5px;box-shadow:0 6px 13px #0009}
 .ph-home .journal611 .ph-note-card:has(.art611:is([data-art-shape270="square"],[data-art-shape270="circle"])){--book613:84px}
 .ph-home .journal611 .art611.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]){top:50%;translate:0 -50%}

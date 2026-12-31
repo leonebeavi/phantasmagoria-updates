@@ -550,7 +550,9 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
  let timer,turns=[],active=false,cursor=offset,observer,serial=0
  // Product layers rotate through the three original productStack574 positions.
  const poses=products?['translate(0%,5%) rotate(0deg) scale(.84)','translate(-19%,-12%) rotate(-10deg) scale(.54)','translate(19%,-12%) rotate(10deg) scale(.54)']:null
- const place=k=>products?poses[k]:!k?'translateY(2%) scale(.93)':'translate('+((k===1?1:-1)*(active?4.4:3.4))+'%,-1%) rotate('+((k===1?1:-1)*(active?7:5))+'deg) scale(.90)'
+ const fullSize=pile.classList.contains('ph-boxArt1023')
+ const frontPose=fullSize?'translateY(0%) scale(1)':'translateY(2%) scale(.93)'
+ const place=k=>products?poses[k]:!k?frontPose:'translate('+((k===1?1:-1)*(active?4.4:3.4))+'%,-1%) rotate('+((k===1?1:-1)*(active?7:5))+'deg) scale('+(fullSize ? .97 : .90)+')'
  function set(layer,i){
   if(layer.index700===i)return
   layer.empty();cover(layer,items[i],shape);layer.index700=i
@@ -613,7 +615,7 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
   if(layers[1]?.bad700||!layers[1]?.querySelector('img')?.naturalWidth)return stop()
   // Move the complete cover including its clipping mask and shadow.
   const count=layers.length
-  const out='translate(25%,1%) rotate(7deg) scale(.93)'
+  const out='translate(25%,1%) rotate(7deg) scale('+(fullSize ? 1 : .93)+')'
   const back=place(count-1)
   turns=layers.map((layer,k)=>{
    layer.style.setProperty('transition','none','important')
@@ -19079,7 +19081,8 @@ root.createEl('style',{text:`
 .ph-home .ph-grid button.poster158 .lift1512.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"])>.ph-stars{top:calc(16.428571% - 6px)}
 .ph-home .p9-groups .pile164:is([data-art-shape270="square"],[data-art-shape270="circle"]){aspect-ratio:1!important}
 .ph-home .resume650 .open650>.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]){align-self:center}
-.ph-home .resume650 .open650>.artFrame270{width:60px;flex:0 0 60px;border-radius:4px;box-shadow:0 4px 10px #0007}
+.ph-home .resume650 .open650>:is(.artFrame270,.ph-boxArt1023){width:60px;flex:0 0 60px}
+.ph-home .resume650 .open650>.artFrame270,.ph-home .resume650 .ph-boxArt1023>.artFrame270{border-radius:4px;box-shadow:0 4px 10px #0007}
 .ph-home .journal611 .art611.artFrame270{position:absolute!important;inset:auto auto auto 14px;top:-3px;width:var(--book613);border-radius:5px;box-shadow:0 6px 13px #0009}
 .ph-home .journal611 .ph-note-card:has(.art611:is([data-art-shape270="square"],[data-art-shape270="circle"])){--book613:84px}
 .ph-home .journal611 .art611.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]){top:50%;translate:0 -50%}
@@ -32406,7 +32409,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -37720,6 +37723,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.1 · Boxes e compras\n\nASIN automático e ISBN independente. Abra a coleção para acessar a Wishlist e os links do box. Em Comprar, a lupa reúne as lojas sem link direto.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.2 · Boxes\n\nMenu de compra simplificado, preferências em botões e seletor de capa com prévias. Para retirar um box da Wishlist sem excluí-lo, use Acervo → Nenhum no editor de boxes.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.3 · Cards de boxes\n\nNo Início e em Recomendado, os boxes usam as capas da coleção, o ícone na cor do card, a autoria e o preço próprio quando informado.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.4 · Capas dos boxes\n\nA capa da frente agora tem o mesmo tamanho das individuais no Início e em Recomendado.\n\n')
  return docs
 }
 async function updateDocs666(core){

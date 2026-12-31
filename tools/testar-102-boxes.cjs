@@ -131,7 +131,19 @@ const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=ca
   assert.equal(await card.locator('.homeAuthor291').innerText(),'Autoria Teste')
   assert.equal(await card.locator('.deck701 .ph-art img').count(),3)
   assert.equal(await card.locator('.regularPrice957').count(),1)
-  assert(await card.locator('.ph-boxArt1023').evaluate(e=>e.offsetWidth>0&&e.offsetHeight>0))
+  const size=await card.evaluate(el=>{
+   const measure=node=>{const {width,height}=node.getBoundingClientRect();return [Math.round(width),Math.round(height)]}
+   const standard=document.createElement('div')
+   standard.className='artFrame270'
+   const sibling=el.cloneNode(false)
+   sibling.appendChild(standard);el.after(sibling)
+   const reference=measure(standard)
+   sibling.remove()
+   const front=[...el.querySelectorAll('.ph-boxArt1023>.ph-art')].find(layer=>layer.style.zIndex==='4')
+   return [measure(front.querySelector('img')),reference]
+  })
+  assert.deepEqual(size[1],[60,84])
+  assert.deepEqual(size[0],size[1])
  }
  await page.evaluate(()=>qa.show('Recomendado'))
  await verifyCard()
@@ -144,6 +156,7 @@ const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=ca
   await deck.hover()
   await page.waitForFunction(()=>document.querySelector('.recommend370 .deck701 .ph-art:nth-child(2)')?.style.zIndex==='4',null,{timeout:3500})
   await page.mouse.move(1,1)
+  await verifyCard()
   await page.waitForFunction(()=>document.querySelector('.recommend370 .deck701 .ph-art')?.style.zIndex==='4')
  }
  await page.evaluate(()=>qa.wish(false))
@@ -180,6 +193,6 @@ const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=ca
  assert.deepEqual(errors,[])
  await page.close()
  }
- console.log('10.2.3 · ASIN, boxes, perfis, links e recomendações OK')
+ console.log('10.2.4 · ASIN, boxes, perfis, links e recomendações OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

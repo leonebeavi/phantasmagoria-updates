@@ -3045,7 +3045,7 @@ if(tab==='Estatísticas'){
   const row=scrollKey24(host.createDiv(),'recommend',x.f.path)
   row.style.setProperty('--ink650',c)
   const go=row.createEl('button',{cls:'open650'});go.onclick=()=>open(r.box102?.group||x)
- if(r.box102)drawBox102(go,r.box102,x,cover)
+ if(r.box102)drawBox102(this,go,r.box102,x,cover,filterAbort313.signal,markedTitle240,display674,r.reason)
  else{
   cover(go.createDiv(),x)
   const copy=go.createDiv({cls:'copy650'})
@@ -3316,7 +3316,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const go=row.createEl('button',{cls:'open650'})
    go.onclick=()=>open(box102?.group||x)
    const flag900=!box102&&cur900.map.get(x.f.path)
-   if(box102)drawBox102(go,box102,x,cover)
+   if(box102)drawBox102(this,go,box102,x,cover,filterAbort313.signal,markedTitle240,display674,reason)
    else{
    cover(go.createDiv(),x)
    const copy=go.createDiv({cls:'copy650'})

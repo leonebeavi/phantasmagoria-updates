@@ -11,6 +11,7 @@ const books=[1,2,3].map(i=>({f:{path:'v'+i+'.md',basename:'Livro '+i},m:{type:'w
 d.rows=()=>[g,...books];d.settings={curation900:false};d.panels.add(fixturePanel)
 const url='https://www.amazon.com.br/dp/B012345678'
 const m=books[0].m
+books.forEach(x=>{x.m.creator='Autoria Teste';x.m.cover=x.f.basename+'.jpg'})
 fixtureVault.read=async f=>note(d.rows().find(r=>r.f.path===f.path).m,'')
 const scope=()=>partnerScope240(d),taste={evaluate:x=>({score:x.m.volume+2})}
 const packs=()=>priorityBoxes102(d,[g],books,scope(),taste)
@@ -24,11 +25,18 @@ obs.Menu=class{
  addSeparator(){}
  showAtPosition(){window.entries=this.entries}
 }
-const coverFile={path:'Capas/Trilogia.jpg'}
+const coverFile={path:'Capas/Trilogia.jpg',extension:'jpg'}
 fixtureVault.getFiles=()=>[coverFile]
-fixtureVault.getResourcePath=()=> 'data:,'
-fixtureVault.getAbstractFileByPath=path=>path===coverFile.path?coverFile:null
+fixtureVault.getResourcePath=file=>{
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ canvas.width=112;canvas.height=168
+ ctx.fillStyle=file===coverFile?'#526680':'#A56842'
+ ctx.fillRect(0,0,112,168)
+ return canvas.toDataURL()
+}
+fixtureVault.getAbstractFileByPath=path=>path===coverFile.path?coverFile:books.some(x=>x.m.cover===path)?{path,extension:'jpg'}:null
 window.qa={
+ removeArt:()=>{delete g.m.boxCovers102;fixture.redraw()},
  collection:()=>{fixturePanel.path=g.f.path;fixture.redraw()},
  reset:()=>{fixturePanel.path=null;fixture.redraw()},
  wish:enabled=>{for(const x of books)x.m.wishlist=enabled;fixture.redraw()},
@@ -117,13 +125,32 @@ const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=ca
  assert.deepEqual([box.asin,box.isbn,box.owned,box.wishlist],['B098765432','9780306406157',false,true])
  assert.deepEqual(await page.evaluate(()=>qa.short()),['Box Trilogia · Amazon BR',['Mercado Livre','Shopee','Estante Virtual']])
  assert.deepEqual(result,[4,3,['Box Trilogia · Amazon BR','Capa dura'],Array(1).fill(['Mercado Livre','Shopee','Estante Virtual']),[0,2,0],['v2.md','v3.md'],false])
+ const verifyCard=async()=>{
+  const card=page.locator('.open650').filter({has:page.locator('.ph-package102')}).first()
+  assert.equal(await card.locator('strong').innerText(),'Trilogia')
+  assert.equal(await card.locator('.homeAuthor291').innerText(),'Autoria Teste')
+  assert.equal(await card.locator('.deck701 .ph-art img').count(),3)
+  assert.equal(await card.locator('.regularPrice957').count(),1)
+  assert(await card.locator('.ph-boxArt1023').evaluate(e=>e.offsetWidth>0&&e.offsetHeight>0))
+ }
  await page.evaluate(()=>qa.show('Recomendado'))
+ await verifyCard()
  assert.equal(await page.locator('.recommend370 .ph-package102').count(),1)
  assert.equal(await page.locator('.recommend370 .ph-boxPrice102').count(),1)
+ await page.evaluate(()=>qa.removeArt())
+ await verifyCard()
+ if(width===1024){
+  const deck=page.locator('.recommend370 .deck701')
+  await deck.hover()
+  await page.waitForFunction(()=>document.querySelector('.recommend370 .deck701 .ph-art:nth-child(2)')?.style.zIndex==='4',null,{timeout:3500})
+  await page.mouse.move(1,1)
+  await page.waitForFunction(()=>document.querySelector('.recommend370 .deck701 .ph-art')?.style.zIndex==='4')
+ }
  await page.evaluate(()=>qa.wish(false))
  assert.equal(await page.locator('.recommend370 .ph-package102').count(),1)
  await page.evaluate(()=>qa.wish(true))
  await page.evaluate(()=>qa.show('Início'))
+ await verifyCard()
  const home=page.locator('.buy290 .ph-package102')
  assert.equal(await home.count(),1)
  assert.match(await page.locator('.buy290 .ph-boxPrice102').innerText(),/119,90/)
@@ -153,6 +180,6 @@ const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=ca
  assert.deepEqual(errors,[])
  await page.close()
  }
- console.log('10.2.2 · ASIN, boxes, perfis, links e recomendações OK')
+ console.log('10.2.3 · ASIN, boxes, perfis, links e recomendações OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

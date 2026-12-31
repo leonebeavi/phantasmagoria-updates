@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -20,13 +20,13 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.2.2** 
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
-## Links e boxes · 10.2.2
+## Links e boxes · 10.2.3
 
 Em Editar Obra → Links, cole um ou mais endereços de produto, dê um título a cada opção e use a estrela para escolher a preferida. Para livros, mangás e quadrinhos, Comprar oferece buscas nas lojas sem link direto.
 
 Em Editar Coleção → Boxes, escolha toda a coleção ou volumes específicos. Informe os links do box, o preço total opcional e, se quiser, uma capa do vault. Aplique e salve a coleção. O box aparece nas fichas vinculadas. Marcar o box como Tenho permite conferir os volumes e desfazer a aquisição.
 
-Automático prioriza o box até a primeira aquisição entre os volumes incluídos. Somente box mantém o conjunto até completar a compra. Individuais mantém as recomendações avulsas. No Início dinâmico e em Recomendado, cada box prioritário ocupa um card. No filtro de Curadoria, uma oferta individual não qualifica o box.
+Automático prioriza o box até a primeira aquisição entre os volumes incluídos. Somente box mantém o conjunto até completar a compra. Individuais mantém as recomendações avulsas. No Início dinâmico e em Recomendado, cada box prioritário ocupa um card com capas, autoria e preço próprio quando disponível. O ícone na cor da mídia substitui o prefixo Box no título exibido. No filtro de Curadoria, uma oferta individual não qualifica o box.
 
 Na ficha da coleção, use **Box** para acessar as lojas, marcar a aquisição ou alterar a Wishlist. No editor, **Acervo → Nenhum** retira o box das recomendações sem excluir os links nem alterar os volumes. Clique em **Capa** para escolher uma imagem do vault em uma janela separada. A compra conjunta pela ficha oferece seleção e desfazer. A lupa no menu Comprar reúne as lojas que faltam. O menu do volume considera também os links herdados.
 

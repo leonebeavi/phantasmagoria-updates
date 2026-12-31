@@ -10749,19 +10749,32 @@ function boxWishes1021(packages,rows,today){
  }
  return added
 }
-function drawBox102(go,b,x,cover){
- const slot=go.createDiv()
- if(b.art)cover(slot,{...x,m:{...x.m,cover:b.art}})
- else{
-  slot.addClass('ph-stack102')
-  for(const item of b.rows.slice(0,3).reverse())cover(slot.createDiv(),item)
- }
+function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason){
+ const valid=v=>!!coverFile281(core.app,v)
+ const custom=b.art&&{...b.group,m:{...b.group.m,cover:b.art}}
+ const front=custom&&valid(custom)?custom:collectionArt1715(b.group,b.rows,x,valid)
+ const pile=go.createDiv({cls:'ph-boxArt1023'})
+ pile.setAttribute('aria-hidden','true')
+ cover(pile.createDiv({cls:'ph-art'}),front)
+ deck700(core,go,pile,front,b.rows,false,cover,signal)
  const copy=go.createDiv({cls:'copy650'})
- copy.createEl('strong',{text:b.title})
- const line=copy.createEl('small',{cls:'ph-package102'})
- setIcon(line.createSpan(),'package')
- line.createSpan({text:'Box · '+(b.rows.length-b.missing.length)+'/'+b.rows.length+' adquiridos'})
- if(b.price)copy.createEl('small',{cls:'ph-boxPrice102',text:curationPrice900(b.price)})
+ const label=b.title.replace(/^box(?:\s+|[\s:·–—-]+)(?:[:·–—-]\s*)?/i,'').trim()
+ const name=!label||/^box$/i.test(label)?b.group.m.title:/^\d+$/.test(label)?b.group.m.title+' · '+label:label
+ const heading=copy.createEl('strong',{text:name})
+ const badge=heading.createSpan({cls:'ph-package102'})
+ setIcon(badge,'package');badge.setAttribute('role','img');badge.setAttribute('aria-label','Box')
+ badge.title='Box · '+(b.rows.length-b.missing.length)+'/'+b.rows.length+' adquiridos'
+ heading.prepend(badge)
+ markedTitle(heading,b.group)
+ const creator=b.group.m.creator||x.m.creator||b.rows.find(v=>v.m.creator)?.m.creator
+ const author=displayAuthor(authorsOf(creator)[0])
+ if(author)copy.createEl('small',{cls:'homeAuthor291',text:author})
+ if(b.price){
+  const line=copy.createEl('small',{cls:'regularPrice957 manualPrice968 ph-boxPrice102',text:curationPrice900(b.price)})
+  quiet657(line,'Preço do box')
+ }else if(reason&&!/^(?:box\b|wishlist$|curadoria$|difícil de encontrar$)/i.test(reason)){
+  copy.createEl('small',{cls:'recommendReason370',text:present(reason)})
+ }
 }
 function searches102(m,links){
  const options=searchOptions917({...m,format:'Livro'})
@@ -20703,7 +20716,7 @@ if(tab==='Estatísticas'){
   const row=scrollKey24(host.createDiv(),'recommend',x.f.path)
   row.style.setProperty('--ink650',c)
   const go=row.createEl('button',{cls:'open650'});go.onclick=()=>open(r.box102?.group||x)
- if(r.box102)drawBox102(go,r.box102,x,cover)
+ if(r.box102)drawBox102(this,go,r.box102,x,cover,filterAbort313.signal,markedTitle240,display674,r.reason)
  else{
   cover(go.createDiv(),x)
   const copy=go.createDiv({cls:'copy650'})
@@ -20974,7 +20987,7 @@ orderResume291(next,this.settings.order12,x=>taste31.evaluate(x).rankScore??affi
    const go=row.createEl('button',{cls:'open650'})
    go.onclick=()=>open(box102?.group||x)
    const flag900=!box102&&cur900.map.get(x.f.path)
-   if(box102)drawBox102(go,box102,x,cover)
+   if(box102)drawBox102(this,go,box102,x,cover,filterAbort313.signal,markedTitle240,display674,reason)
    else{
    cover(go.createDiv(),x)
    const copy=go.createDiv({cls:'copy650'})
@@ -32393,7 +32406,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -37706,6 +37719,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.0 · Links e boxes\n\nLinks com título, buscas por loja e boxes opcionais por coleção. Consulte Links e boxes no Guia de uso.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.1 · Boxes e compras\n\nASIN automático e ISBN independente. Abra a coleção para acessar a Wishlist e os links do box. Em Comprar, a lupa reúne as lojas sem link direto.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.2 · Boxes\n\nMenu de compra simplificado, preferências em botões e seletor de capa com prévias. Para retirar um box da Wishlist sem excluí-lo, use Acervo → Nenhum no editor de boxes.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.3 · Cards de boxes\n\nNo Início e em Recomendado, os boxes usam as capas da coleção, o ícone na cor do card, a autoria e o preço próprio quando informado.\n\n')
  return docs
 }
 async function updateDocs666(core){

@@ -1539,10 +1539,17 @@ button.curationRareExempt974:disabled {opacity:.5}
 }
 .ph-tools102 button svg,.ph-package102 svg {width:14px!important;height:14px!important;display:block}
 .ph-shop102 .ph-tools102 button[aria-pressed=true] svg {color:#ebbd65;fill:currentColor}
-.ph-package102 {display:flex!important;gap:5px;align-items:center;color:var(--text-muted)}
-.ph-boxPrice102 {color:var(--text-muted);font-variant-numeric:tabular-nums}
-.ph-stack102 {position:relative;isolation:isolate}
-.ph-stack102>div {position:absolute!important;inset:0;transform-origin:bottom left}
-.ph-stack102>div:first-child:not(:last-child){transform:translate(9%,-3%) rotate(5deg)}
-.ph-stack102>div:nth-last-child(2){transform:translate(5%,-1%) rotate(3deg)}
-.ph-stack102>div:last-child {position:relative!important;width:100%;height:100%}
+/* As capas dos volumes usam o mesmo deck das coleções. */
+.ph-home .resume650 .open650>.ph-boxArt1023{
+ position:relative;isolation:isolate;width:56px;height:84px;flex:none;overflow:visible
+}
+.ph-home .resume650 .ph-boxArt1023>.ph-art{
+ position:absolute;inset:0;width:100%;height:100%;transform-origin:center
+}
+.ph-home .resume650 .ph-boxArt1023>.ph-art>img{width:100%;height:100%}
+.ph-home .resume650 .copy650 strong .ph-package102{
+ display:inline-flex;vertical-align:-1px;margin-inline-end:4px;color:var(--ink650)!important
+}
+.ph-home .resume650 .copy650 strong .ph-package102 svg{
+ display:block;width:12px!important;height:12px!important;color:inherit!important;stroke:currentColor
+}

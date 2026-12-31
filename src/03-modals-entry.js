@@ -1313,19 +1313,32 @@ function boxWishes1021(packages,rows,today){
  }
  return added
 }
-function drawBox102(go,b,x,cover){
- const slot=go.createDiv()
- if(b.art)cover(slot,{...x,m:{...x.m,cover:b.art}})
- else{
-  slot.addClass('ph-stack102')
-  for(const item of b.rows.slice(0,3).reverse())cover(slot.createDiv(),item)
- }
+function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason){
+ const valid=v=>!!coverFile281(core.app,v)
+ const custom=b.art&&{...b.group,m:{...b.group.m,cover:b.art}}
+ const front=custom&&valid(custom)?custom:collectionArt1715(b.group,b.rows,x,valid)
+ const pile=go.createDiv({cls:'ph-boxArt1023'})
+ pile.setAttribute('aria-hidden','true')
+ cover(pile.createDiv({cls:'ph-art'}),front)
+ deck700(core,go,pile,front,b.rows,false,cover,signal)
  const copy=go.createDiv({cls:'copy650'})
- copy.createEl('strong',{text:b.title})
- const line=copy.createEl('small',{cls:'ph-package102'})
- setIcon(line.createSpan(),'package')
- line.createSpan({text:'Box · '+(b.rows.length-b.missing.length)+'/'+b.rows.length+' adquiridos'})
- if(b.price)copy.createEl('small',{cls:'ph-boxPrice102',text:curationPrice900(b.price)})
+ const label=b.title.replace(/^box(?:\s+|[\s:·–—-]+)(?:[:·–—-]\s*)?/i,'').trim()
+ const name=!label||/^box$/i.test(label)?b.group.m.title:/^\d+$/.test(label)?b.group.m.title+' · '+label:label
+ const heading=copy.createEl('strong',{text:name})
+ const badge=heading.createSpan({cls:'ph-package102'})
+ setIcon(badge,'package');badge.setAttribute('role','img');badge.setAttribute('aria-label','Box')
+ badge.title='Box · '+(b.rows.length-b.missing.length)+'/'+b.rows.length+' adquiridos'
+ heading.prepend(badge)
+ markedTitle(heading,b.group)
+ const creator=b.group.m.creator||x.m.creator||b.rows.find(v=>v.m.creator)?.m.creator
+ const author=displayAuthor(authorsOf(creator)[0])
+ if(author)copy.createEl('small',{cls:'homeAuthor291',text:author})
+ if(b.price){
+  const line=copy.createEl('small',{cls:'regularPrice957 manualPrice968 ph-boxPrice102',text:curationPrice900(b.price)})
+  quiet657(line,'Preço do box')
+ }else if(reason&&!/^(?:box\b|wishlist$|curadoria$|difícil de encontrar$)/i.test(reason)){
+  copy.createEl('small',{cls:'recommendReason370',text:present(reason)})
+ }
 }
 function searches102(m,links){
  const options=searchOptions917({...m,format:'Livro'})

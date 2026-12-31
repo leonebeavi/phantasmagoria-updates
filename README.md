@@ -205,7 +205,7 @@ O editor preserva as referências de séries e jogos nas renomeações. O Diagn�
 
 ## Capas de coleções e temporadas
 
-A capa escolhida manualmente tem prioridade. Na seleção automática, só entram obras lançadas com imagem disponível e fora da Wishlist. A Estante prioriza o que está em andamento, seguido de jogos com Platina pendente, da primeira obra pendente na ordem da coleção e de obras pausadas. Sem opção elegível, aparece a imagem padrão da mídia.
+A capa escolhida manualmente tem prioridade. A seleção automática prioriza obras lançadas com imagem disponível e fora da Wishlist. A Estante prioriza o que está em andamento, seguido de jogos com Platina pendente, da primeira obra pendente na ordem da coleção e de obras pausadas. Se nenhuma dessas obras tiver capa, vale a primeira imagem disponível na ordem da coleção entre as obras lançadas, inclusive da Wishlist. Se ainda não houver capa, vale a primeira imagem disponível mesmo antes do lançamento. A imagem padrão só aparece quando não há capa utilizável.
 
 Nas sequências narrativas, a capa volta à primeira obra quando toda a coleção está concluída. Se ainda há volumes na Wishlist, lançamentos futuros, lacunas ou publicação em andamento, a capa permanece na última obra concluída na sequência. Nas coleções independentes, prevalece a obra consumida mais recentemente segundo o histórico local. Em empate ou sem datas, vale a última na ordem da coleção. Avaliar uma obra não muda a ordem de consumo.
 
@@ -213,7 +213,7 @@ Nas sequências narrativas, a capa volta à primeira obra quando toda a coleçã
 
 Na edição da série, logo abaixo dos botões da capa, ative **Capas por temporada** e salve. Abra a engrenagem de cada temporada para escolher a imagem. A Estante empilha as capas como nas edições de livros. O destaque acompanha a temporada em andamento ou a próxima a assistir. Quando todas estão concluídas, a classificação compartilhada volta à primeira temporada e a classificação por temporada mostra a última assistida pelo histórico. Uma temporada anunciada ainda sem estreia mantém a anterior em destaque até o lançamento.
 
-Na ficha, as capas se sobrepõem aos cards e ampliam ao passar o cursor. Com a opção ativa, o Diagnóstico dispensa a capa geral. Se faltar a imagem, a linha mantém o número. Sem temporada elegível com imagem, o destaque usa a capa geral. Desativar a opção preserva as escolhas no vault. As imagens e seus caminhos ficam fora do GitHub Sync.
+Na ficha, as capas se sobrepõem aos cards e ampliam ao passar o cursor. Com a opção ativa, o Diagnóstico dispensa a capa geral. Se faltar a imagem, a linha mantém o número. Quando nenhuma temporada lançada tem imagem, o destaque usa a primeira capa de temporada disponível, mesmo antes da estreia. Sem imagens de temporada, usa a capa geral. Desativar a opção preserva as escolhas no vault. As imagens e seus caminhos ficam fora do GitHub Sync.
 
 ## Editor do Diário · 9.4.3
 

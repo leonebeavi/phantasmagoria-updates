@@ -3483,7 +3483,7 @@ function lastArt1026(list,when){
 }
 function releasedArt1026(m,x,today){
  const v=x.m,window=releaseWindow261(v,today)
- if(wish25(v)||future261(m,v,today))return false
+ if(future261(m,v,today))return false
  if(window==='out'||v.releaseStatus==='released')return true
  if(window==='period')return false
  return !!(v.owned||v.phExample161||[states[0],states[1],states[3],states[4]].includes(normalize(v.status||v.estado))||
@@ -3492,8 +3492,10 @@ function releasedArt1026(m,x,today){
 function collectionArt1715(group,volumes,chosen,available=x=>!!coverPath281(x.m)&&!systemCover271(coverPath281(x.m)),today=date()){
  const m=group.m
  if(memberCover273(group,volumes)||m.cover&&!systemCover271(coverPath281(m)))return {...chosenCover273(group,volumes,chosen),manualArt1026:true}
- const ordered=orderCover281(volumes),eligible=ordered.filter(x=>releasedArt1026(m,x,today))
- const valid=eligible.filter(x=>x.m.phExample161||available(x))
+ const ordered=orderCover281(volumes),released=ordered.filter(x=>releasedArt1026(m,x,today))
+ const eligible=released.filter(x=>!wish25(x.m))
+ const hasArt=x=>x.m.phExample161||available(x)
+ const valid=eligible.filter(hasArt)
  const state=x=>normalize(x.m.status||x.m.estado)||states[2]
  const done=x=>state(x)===states[1]&&!platinumPending920(x.m)
  let first=valid.find(x=>state(x)===states[0])||valid.find(x=>platinumPending920(x.m))||
@@ -3507,6 +3509,8 @@ function collectionArt1715(group,volumes,chosen,available=x=>!!coverPath281(x.m)
   first=independent?lastArt1026(completed,x=>artTime1026(x)):complete?completed[0]:completed.at(-1)
   first=first||valid[0]
  }
+ // Sem candidata normal, relaxe primeiro a Wishlist e depois o lançamento.
+ if(!first)first=released.find(hasArt)||ordered.find(hasArt)
  if(!first)return {...group,noAutoArt1026:true}
  return m.coverShape267?{...first,m:{...first.m,coverShape267:m.coverShape267}}:first
 }
@@ -5228,11 +5232,14 @@ function seasonFront976(app,x){
  if(x.manualArt1026&&coverFile281(app,x)||x.seasonArt976||!m.showSeasonCovers976||!series(m.format))return x
  const today=date(),{rows}=seasonStats174(m,today)
  const art=new Map()
+ let fallback
  for(const r of rows){
-  if(!seasonReleased1026(m,r,today))continue
   const pick=seasonArt976(x,r.id)
-  if(pick&&coverFile281(app,pick))art.set(r.id,pick)
+  if(!pick||!coverFile281(app,pick))continue
+  if(!fallback)fallback=pick
+  if(seasonReleased1026(m,r,today))art.set(r.id,pick)
  }
+ if(!art.size)return fallback||x
  const valid=rows.filter(r=>art.has(r.id))
  const partial=r=>r.n>0&&!seasonComplete461(r)
  const active=valid.find(r=>r.id===+m.season&&partial(r))||valid.find(partial)
@@ -32625,7 +32632,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

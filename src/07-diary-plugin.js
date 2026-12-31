@@ -3128,7 +3128,7 @@ if(tab==='Estatísticas'){
  const ownerWorks=statsOwnerRows312(view==='Acervo'?editions700:works,groups,scope240.include,p.statsOwner31)
  if(library700.sets.length&&view==='Acervo')stats.createEl('small',{text:new Set(ownerWorks.map(workId700)).size+' obras · '+ownerWorks.length+' edições'})
  const durationWorks319=(scope240.source||works).filter(x=>x.m.type==='work'),sizeOf319=collectionLengthOf319(durationWorks319,groups)
- const selected=ownerWorks.filter(x=>(view==='Acervo'||cultural570(x))&&!x.m.phExample161&&(!p.cat7||p.cat7==='Todas'||authorSection203(x.m)===p.cat7)&&(view==='Afinidade'?matchThemes30(x.m,'',p.theme30,affinityTags319(x,sizeOf319)):matches30(x,'')))
+ const selected=ownerWorks.filter(x=>(view==='Acervo'||cultural570(x))&&!x.m.phExample161&&(!p.cat7||p.cat7==='Todas'||authorSection203(x.m)===p.cat7)&&(view==='Afinidade'?matchThemes30(x.m,'',p.theme30,displayAffinityTags1038(x,sizeOf319)):matches30(x,'')))
  const makeTaste314=()=>getTaste1030(ownerWorks,'','stats:'+(view==='Acervo'?'ed:':'w:')+owner313,durationWorks319)
  const taste=view==='Afinidade'?makeTaste314():null
  // Gallery state and filters are persisted with the same preferences mechanism as other tabs.

@@ -1,0 +1,76 @@
+'use strict'
+// Duração por edição e por coleção, com obras fictícias; sem rede e sem vault.
+const assert=require('node:assert/strict'),fs=require('node:fs')
+const obs={Plugin:class{},Modal:class{},Component:class{},MarkdownRenderChild:class{},Notice:class{}}
+const code=fs.readFileSync(process.argv[2]||'core/main.js','utf8')
+const api=new Function('require','module',code+'\nreturn {length30,groupLength30,collectionLengthOf319,themeTags30,matchThemes30,syncThemes30,displayAffinityTags1038,predictorData400,tag30}')(
+ n=>n==='obsidian'?obs:require(n),{exports:{}})
+const work=(format,total,extra={})=>({type:'work',format,total,...extra})
+const row=(id,m)=>({id,f:{path:id+'.md',basename:id},m:{title:id,...m}})
+const group=row('s',{type:'collection',title:'Série fictícia',format:'Mangá',collectionMode:'serial'})
+for(const format of ['Livro','Conto','Poesia']){
+ assert.equal(api.length30(work(format,299)),'Curto')
+ assert.equal(api.length30(work(format,300)),'Longo')
+}
+for(const format of ['Mangá','Quadrinho','Quadrinhos','HQ','Graphic novel','Webtoon']){
+ assert.equal(api.length30(work(format,359)),'Curto')
+ assert.equal(api.length30(work(format,360)),'Longo')
+ assert.equal(api.length30(work(format,899)),'Longo')
+ assert.equal(api.length30(work(format,900)),'Longo')
+}
+for(const format of ['Livro','Mangá','Quadrinho']){
+ for(const v of [undefined,null,'',0,-1,NaN,Infinity,'não informado']){
+  assert.equal(api.length30(work(format,v)),'',format+' '+String(v))
+ }
+ assert.equal(api.length30(work(format,'360',{position:359,completionPercent:99})), 'Longo')
+ assert.equal(api.length30(work(format,null,{position:360})), '')
+}
+assert.equal(api.length30({type:'collection',format:'Livro',total:300}), '')
+assert.equal(api.length30(work('Livro',250),true),'Curto')
+assert.equal(api.length30(work('Livro',251),true),'Longo')
+assert.equal(api.length30(work('Mangá',359),true),'Longo')
+assert.equal(api.length30(work('Quadrinho',359),true),'Longo')
+assert.equal(api.length30(work('Filme',null,{durationMinutes:119})),'Curto')
+assert.equal(api.length30(work('Filme',null,{durationMinutes:120})),'Longo')
+assert.equal(api.length30(work('Jogo',null,{durationMinutes:1800})),'Curto')
+assert.equal(api.length30(work('Jogo',null,{durationMinutes:1801})),'Longo')
+const coll=(format,totals,meta={},legacy=false)=>api.groupLength30(totals.map((n,i)=>row('v'+i,work(format,n,{volume:i+1}))),meta,legacy)
+assert.equal(coll('Livro',[450,449]),'Curto')
+assert.equal(coll('Livro',[450,450]),'Longo')
+for(const format of ['Mangá','Quadrinho','Graphic novel','Webtoon']){
+ assert.equal(coll(format,[1350,1349]),'Curto')
+ assert.equal(coll(format,[1350,1350]),'Longo')
+}
+assert.equal(coll('Mangá',[2000,2000],{},true),'Curto')
+assert.equal(coll('Mangá',[2000,2001],{},true),'Longo')
+assert.equal(coll('Livro',[1000,1000],{},true),'Curto')
+assert.equal(coll('Quadrinho',[1000,1000],{},true),'Curto')
+assert.equal(coll('Mangá',[undefined,0]),'')
+assert.equal(coll('Mangá',[500,undefined]),'')
+assert.equal(coll('Mangá',[2700,undefined]),'Longo')
+assert.equal(coll('Mangá',[900,900],{total:3}),'Longo')
+assert.equal(coll('Mangá',[500,500],{total:3}),'Curto')
+assert.equal(coll('Mangá',[500,500],{total:5}),'')
+const mixed=(a,b)=>api.groupLength30([row('a',work('Livro',a)),row('b',work('Mangá',b))])
+assert.equal(mixed(300,1799),'Curto')
+assert.equal(mixed(300,1800),'Longo')
+assert.equal(api.groupLength30([row('a',work('Livro',300)),row('b',work('Filme',null,{durationMinutes:90}))]),'')
+const volumes=Array.from({length:10},(_,i)=>row('m'+i,work('Mangá',280,{volume:i+1,collection:group.f.path})))
+const size=api.collectionLengthOf319(volumes,[group]),legacySize=api.collectionLengthOf319(volumes,[group],true)
+assert.equal(size(volumes[0]),'Longo')
+assert.equal(legacySize(volumes[0]),'Curto')
+assert.equal(api.length30(volumes[0].m),'Curto')
+assert.deepEqual(api.displayAffinityTags1038(volumes[0],size),['Curto'])
+assert.equal(api.matchThemes30(volumes[0].m,'#Curto'),true)
+assert.equal(api.matchThemes30(volumes[0].m,'#Longo'),false)
+const alt=row('a',work('Livro',310,{tags:['tema/curto','tema/drama']}))
+const before=JSON.stringify(alt.m)
+assert.deepEqual(api.themeTags30(alt.m),['Drama','Longo'])
+assert.equal(JSON.stringify(alt.m),before)
+api.syncThemes30(alt.m)
+assert.deepEqual(alt.m.tags,['tema/drama','tema/longo'])
+const book=row('b',work('Livro',280,{rating:4,date:'2025-01-01',status:'Concluído'}))
+const data=api.predictorData400([...volumes,book],[group],{today:'2026-01-01'})
+assert.equal(data.byPath.get(book.f.path).size,'Longo')
+assert.equal(data.byPath.get(volumes[0].f.path).size,'Curto')
+console.log('Extensão 10.3.8: limites, paginação ausente, edição, filtros, coleção mista, estimativas e afinidade legada OK.')

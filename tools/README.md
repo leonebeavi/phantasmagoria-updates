@@ -30,6 +30,8 @@ Se mudar a troca de títulos nas coleções, execute também `node tools/testar-
 
 ### Validação de Afinidades · 10.0.0
 
+A suíte `testar-1038-extensao.cjs` (grupo `afinidade`) cobre os limites individuais e agregados de leitura, a ausência de paginação, filtros, volumes, coleções mistas e a preservação do sinal histórico de afinidade.
+
 O grupo `afinidade` inclui `testar-1000-continuidade.cjs` (ordem, perfil, estabilidade e cache), `testar-1000-cronologico.cjs` (corte por dia e cancelamento), `testar-1000-prospectivo.cjs` (captura, migração e comparação pareada) e `testar-815-diagnostico.cjs` (janela, busca, validação e exportação). Use somente dados sintéticos.
 
 A nota anterior recebe a fração `min(0,8, n/(n+2)) / (1 + variância) / (1 + mudança)` da diferença até a média ponderada dos volumes anteriores. A variância é populacional. A mudança é a distância entre a média do último dia e a dos demais dias, ou zero sem dias anteriores. O controle fixo usa a fração 0,5. A previsão anterior usa zero.

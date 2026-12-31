@@ -393,6 +393,14 @@ Se o instalador detectar divergências, guarde suas modificações. Confira a ve
 
 ## Manutenção
 
+### Extensão de leitura · 10.3.8
+
+Curto e Longo são metatemas calculados pela paginação total da edição, sem considerar o saldo de leitura. As obras individuais usam o início de Longo em 300 páginas para livros, contos e poesia (60 pág/h, 5h) e 360 páginas para mangás e quadrinhos, graphic novels e webtoons (180 pág/h, 2h). Os volumes conservam a própria classificação; o cartão de coleção calcula sua extensão agregada separadamente.
+
+Coleções de leitura passam a Longo a partir de 15h: 900 páginas de livros ou 2.700 páginas de mangás ou quadrinhos. Em coleções mistas, some a duração de cada volume pela sua mídia. Preserve a estimativa existente quando faltarem volumes ou páginas; sem evidência suficiente, não classifique como Curto. Os demais formatos continuam com suas regras anteriores.
+
+A classificação visual não altera dados do acervo nem o sinal histórico de duração utilizado pelo motor de afinidades. Seus cálculos e os testes preditivos mantêm os cortes anteriores, inclusive o agrupamento serial. As classificações automáticas não devem ser enviadas como temas manuais pelo Sync.
+
 ### Estante · 10.2.9
 
 As capas de coleções na Estante têm o mesmo tamanho das capas avulsas. Ao passar o mouse, os volumes se alternam mantendo esse tamanho na frente do baralho.

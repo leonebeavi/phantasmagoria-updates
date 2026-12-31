@@ -170,8 +170,28 @@ function runtimeEditor440(host,label,value,placeholder='Desconhecida',compact=fa
  },refresh}
 }
 
-function length30(m){
+// Duração de leitura: uma única regra por mídia, independente da coleção e do progresso.
+const readingLength1038={
+ book:{pagesPerHour:60,individualHours:5},
+ manga:{pagesPerHour:180,individualHours:2},
+ comic:{pagesPerHour:180,individualHours:2}
+}
+const readingCollectionHours1038=15
+function readingLengthKind1038(format){
+ const f=norm30(format)
+ if(/^(livros?|contos?|poesia)$/.test(f))return 'book'
+ if(/^mangas?$/.test(f))return 'manga'
+ if(/^(quadrinhos?|graphic novels?|webtoons?|hqs?)$/.test(f))return 'comic'
+ return ''
+}
+// O modo legado fica restrito aos sinais internos do modelo de afinidade.
+function length30(m,legacyAffinity=false){
  if(!m||m.type!=='work')return ''
+ const reading=readingLength1038[readingLengthKind1038(m.format)]
+ if(reading&&!legacyAffinity){
+  const pages=positive30(m.total)
+  return pages?(pages<reading.pagesPerHour*reading.individualHours?'Curto':'Longo'):''
+ }
  const f=norm30(m.format),pages=/^(livro|conto|poesia|manga|quadrinho|graphic novel|webtoon|hq)$/.test(f),episodic=series(m.format),duration=episodic?durationExtent440(m):null,v=positive30(pages?m.total:duration?duration.value:m.durationMinutes)
  const limit=pages?250:/^(filme|documentario|curta)$/.test(f)?120:episodic&&animeScreen203(m)?600:/serie/.test(f)?720:f==='jogo'?1800:f==='audiolivro'?480:f==='album'?45:f==='ep'?30:f==='musica'?5:f==='podcast'?60:f==='video'?30:f==='jogo de tabuleiro'?90:0
  if(!limit)return ''
@@ -191,23 +211,32 @@ function lengthKind319(m){
  if(/serie/.test(f))return 'series'
  return ({jogo:'game',audiolivro:'audio',album:'music',ep:'music',musica:'music',podcast:'audio',video:'video','jogo de tabuleiro':'tabletop'})[f]||''
 }
-function groupLength30(volumes,meta={}){
+function groupLength30(volumes,meta={},legacyAffinity=false){
  if(!volumes.length)return ''
- const kinds=volumes.map(w=>lengthKind319(w.m))
+ const kinds=volumes.map(w=>(!legacyAffinity&&readingLengthKind1038(w.m.format))||lengthKind319(w.m))
  if(kinds.includes(''))return ''
  const pageKinds=['manga','comic','book'],allPages=kinds.every(k=>pageKinds.includes(k))
  const screenKinds=['film','anime','series'],allScreen=kinds.every(k=>screenKinds.includes(k))
+ // Somar tempo de cada volume, inclusive em coleções com mídias de leitura mistas.
+ // Segundos evitam arredondamento nos limites inteiros atuais (60 ou 20 s/página).
+ const timedPages=allPages&&!legacyAffinity
  let limit
- if(allPages)limit=Math.min(...kinds.map(k=>groupLengthLimits319[k]))
+ if(timedPages)limit=readingCollectionHours1038*3600
+ else if(allPages)limit=Math.min(...kinds.map(k=>groupLengthLimits319[k]))
  else if(allScreen){
   const declared=lengthKind319(meta)
   limit=groupLengthLimits319[kinds.includes('anime')||declared==='anime'?'anime':kinds.includes('series')||declared==='series'?'series':'film']
  }else if(new Set(kinds).size===1)limit=groupLengthLimits319[kinds[0]]
  else return ''
- const extents=volumes.map(w=>allPages?{value:positive30(w.m.total),lower:positive30(w.m.total),open:false}:durationExtent440(w.m))
+ const extent=(w,i)=>{
+  if(!allPages)return durationExtent440(w.m)
+  const pages=positive30(w.m.total),value=timedPages?pages*3600/readingLength1038[kinds[i]].pagesPerHour:pages
+  return {value,lower:value,open:false}
+ }
+ const extents=volumes.map(extent),long=v=>timedPages?v>=limit:v>limit
  const known=extents.map(x=>x.value).filter(Boolean)
  const sum=known.reduce((a,v)=>a+v,0)
- if(extents.reduce((a,v)=>a+Math.max(v.value,v.lower),0)>limit)return 'Longo'
+ if(long(extents.reduce((a,v)=>a+Math.max(v.value,v.lower),0)))return 'Longo'
  // A partial episodic runtime cannot establish a short collection; keep legacy
  // extrapolation for the other independently known collection formats.
  if(extents.some((x,i)=>series(volumes[i].m.format)&&(!x.value||x.open)))return ''
@@ -215,18 +244,22 @@ function groupLength30(volumes,meta={}){
  // Não presumir duração curta com metadados insuficientes; estimar somente se a maioria é conhecida.
  if(known.length===expected)return 'Curto'
  if(known.length<2||known.length*2<expected)return ''
- return sum/known.length*expected>limit?'Longo':'Curto'
+ return long(sum/known.length*expected)?'Longo':'Curto'
 }
-function collectionLengthOf319(works,groups){
+function collectionLengthOf319(works,groups,legacyAffinity=false){
  const index=compositionIndex352(works,groups),cache=new Map()
  return x=>{
   const path=serialPath352(x.m,index)
-  if(!path)return length30(x.m)
-  if(!cache.has(path))cache.set(path,groupLength30(index.get(path).members,index.get(path).g.m))
+  if(!path)return length30(x.m,legacyAffinity)
+  if(!cache.has(path))cache.set(path,groupLength30(index.get(path).members,index.get(path).g.m,legacyAffinity))
   return cache.get(path)
  }
 }
 function affinityTags319(x,sizeOf){const size=sizeOf(x);return [...manualThemes30(x.m),...(size?[size]:[])]}
+// A interface sempre trata os volumes de leitura como obras individuais.
+function displayAffinityTags1038(x,sizeOf){
+ return readingLengthKind1038(x.m.format)?themeTags30(x.m):affinityTags319(x,sizeOf)
+}
 function themeTags30(m){return [...manualThemes30(m),...(length30(m)?[length30(m)]:[])]}
 function syncThemes30(m,manual=rawManualThemes330(m)){
  if(!['work','collection'].includes(m.type))return
@@ -706,7 +739,7 @@ function predictorData400(works,groups,options={}){
  if(works.some(x=>x.m.work700)){works=view700([...works,...groups]).culture.filter(x=>x.m.type==='work'&&(!x.m.work700||x.m.hub700))}
  works=works.filter(cultural570)
  const today=options.today||date(),duration=options.durationWorks||works,keyOf=options.keyOf||folded
- const index=compositionIndex352(duration,groups),meta=new Map(groups.map(x=>[x.f.path,x.m])),owner=identities240([...groups,...duration,...works]),length=collectionLengthOf319(duration,groups)
+ const index=compositionIndex352(duration,groups),meta=new Map(groups.map(x=>[x.f.path,x.m])),owner=identities240([...groups,...duration,...works]),length=collectionLengthOf319(duration,groups,true)
  const registry810=options.semantic810
  const tagged810=registry810&&Object.keys(registry810).length
  const assignments810=tagged810?semanticMap810(works,groups,registry810):new Map()
@@ -1370,7 +1403,7 @@ function tasteProfile400(works,groups,options={}){
  const data=predictorData400(works,groups,options)
  const models={me:fitCached500(data.samples.me,'me',data.registry810),partner:fitCached500(data.samples.partner,'partner',data.registry810)}
  const penaltyOf=ownedPendingPenalty970(works,groups,options)
- const ownerFn=identities240([...groups,...works]),sizeOf=collectionLengthOf319(options.durationWorks||works,groups)
+ const ownerFn=identities240([...groups,...works]),sizeOf=collectionLengthOf319(options.durationWorks||works,groups,true)
  const cache=new Map(),excluded=new Map()
  const evaluate=x=>{
   if(x.root700&&x.root700.f.path!==x.f.path)x=x.root700
@@ -1603,7 +1636,7 @@ async function backtest400(works,groups,options={},o='me',active=()=>true,progre
  let finished=0
  const priorFor=(day,first)=>{
   const past=dated.filter(s=>s.day<day).map(s=>({id:s.id,rows:s.rows.filter(r=>r.timing.day<day)}))
-  const size=collectionLengthOf319([...past.flatMap(s=>s.rows),...first].map(r=>r.x),groups)
+  const size=collectionLengthOf319([...past.flatMap(s=>s.rows),...first].map(r=>r.x),groups,true)
   const earlier=past.map(s=>narrativeSample400(s.id,s.rows.map(r=>({
    ...r,size:size(r.x),timing:tasteDate312({date:r.timing.day},day)
   })))).sort((a,b)=>a.id.localeCompare(b.id))
@@ -2951,6 +2984,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
      head.createEl('span');for(const id of owners)head.createEl('span',{text:displayOwner(id)})
      for(const name of shown){
       const line=table.createDiv({cls:'statCompareRow313'}),label=line.createEl('span',{text:name});if(kind!=='tag'&&themePalette30[name])label.style.color=themePalette30[name]
+      if(kind==='theme'&&(name==='Curto'||name==='Longo'))label.title='Sinal histórico do motor de afinidades; não altera a extensão atual da obra.'
       for(const id of owners){
        const r=byOwner[id].get(name)
        if(!r){line.createEl('span',{cls:'statCompareNull313',text:'—'});continue}
@@ -2964,6 +2998,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
      for(const name of shown){
       const r=byOwner[o].get(name),el=box.createEl('button',{cls:'statTasteRow31'}),left=el.createDiv(),score=el.createDiv({cls:'statTasteScore31'})
       const label=left.createEl('strong',{text:r.name});if(kind!=='tag'&&themePalette30[r.name])label.style.color=themePalette30[r.name]
+      if(kind==='theme'&&(r.name==='Curto'||r.name==='Longo'))label.title='Sinal histórico do motor de afinidades; não altera a extensão atual da obra.'
       left.createEl('small',{text:metadata(r)});scoreCell(score,r)
       el.type='button';el.onclick=()=>drill(r.name,r.works||listFor(valuesFor(r.name,kind),o,kind==='author'),r.works?{tagIds:[r.id]}:{})
      }

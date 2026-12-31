@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.9** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -39,6 +39,10 @@ Cards sem capa usam margens horizontais iguais em todo o corpo Markdown, sem res
 ## Diário · 10.3.3
 
 A estrela dos cards do Diário fica no canto inferior direito, com a mesma ação de favorito. As tabelas Markdown nos textos do painel ocupam toda a largura útil, com células centralizadas por padrão, alinhamentos explícitos preservados, cabeçalho destacado e divisórias discretas na cor de cada entrada. Editar Pensamentos ou Ideias usa o mesmo espaço de escrita e contador de palavras de Nova Entrada, mantendo o tipo original, a data e os controles de edição. Os controles Ler mais e Ler menos ficam alinhados à direita dos textos do Diário.
+
+## Baralhos de Eventos · correção 10.3.9
+
+A face frontal dos baralhos permanece opaca durante hover, foco e toque, sem expor as cartas traseiras pelo conteúdo. A única dica visual é a de temas, no card inteiro, com o mesmo mecanismo dos eventos avulsos. Não há seta, dica redundante ou alteração das dimensões.
 
 ## Baralhos de Eventos · 10.3.2
 

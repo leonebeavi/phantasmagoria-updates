@@ -50,7 +50,7 @@ assert.equal(flattened.length,batch.length+old.length);for(let i=0;i<flattened.l
 function node(kind='div',parent=null,opts={}){
  const el={kind,parent,children:[],classes:new Set(),attrs:{},text:opts.text||'',style:{setProperty(){}},
   classList:{toggle(k,on){on?el.classes.add(k):el.classes.delete(k)}},
-  addClass(k){this.classes.add(k)},setAttribute(k,v){this.attrs[k]=v},
+  addClass(k){this.classes.add(k)},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]??null},removeAttribute(k){delete this.attrs[k]},
   createEl(t,o={}){return node(t,this,o)},createDiv(o){return this.createEl('div',o)},
   remove(){const i=this.parent.children.indexOf(this);if(i>=0)this.parent.children.splice(i,1)},
   after(other){other.remove();this.parent.children.splice(this.parent.children.indexOf(this)+1,0,other)}
@@ -58,11 +58,15 @@ function node(kind='div',parent=null,opts={}){
 }
 const section=source.slice(source.indexOf('const activityDeckCard1032='),source.indexOf('const launches121='))
 const owner={},root=node(),panel={md:owner},cards=[]
+const quietCode=source.slice(source.indexOf('let labelId657=0'),source.indexOf('function button(el,text,fn'))
+const quiet657=new Function(quietCode+';return quiet657')()
+const themeCode=source.split('\n').find(line=>line.includes('const hoverThemes30=(el,x)=>'))
+const hoverThemes30=new Function('groupThemes30',themeCode+';return hoverThemes30')(x=>x===g?['Terror','Longo']:['Drama'])
 const env={root,p:panel,Y:'#gold',states:['Em andamento','Concluído','Pendente','Pausado','Abandonado'],
  activityCard252:(out,e)=>{const row=out.createEl('button',{text:e.x.m.title});cards.push({row,event:e});return row},
  scrollKey24:e=>e,icon:(row,name)=>row.createEl('span',{text:name}),title:x=>x.m.title,
  mediaTone213:()=>['book','#pink'],kinds:{},ratingEvent450:e=>e?.data.kind==='rating',
- tone:()=> '#color',eventTone921:()=> '#color',stamp:d=>d,localScroll24:(_root,fn)=>fn(),
+ quiet657,hoverThemes30,tone:()=> '#color',eventTone921:()=> '#color',stamp:d=>d,localScroll24:(_root,fn)=>fn(),
  eventLabel921:(_m,r)=>r.status,ratingText450,autoEp530:d=>d.episode530?{ep:d.episode530,on:true}:null
 }
 const render=new Function(...Object.keys(env),section+';return activityDeckCard1032')(...Object.values(env))
@@ -75,7 +79,16 @@ assert.equal(out.children.at(-1),later);cards.forEach((c,i)=>assert.equal(c.even
 head.onclick();assert.equal(head.attrs['aria-expanded'],'false');assert.deepEqual(out.children,[head,later])
 panel.md={};head.onclick();assert.equal(out.children.length,2,'Painel desmontado não recebe eventos')
 const pairDeck=render(node(),pack([rated,done])[0],panel.md)
-assert.match(pairDeck.attrs['aria-label'],/Concluído.*4\.5/)
+assert.equal(head.attrs['aria-label'],undefined,'Sem dica nativa redundante')
+assert.equal(head.attrs['title'],undefined)
+assert.equal(head.attrs['data-theme-tip443'],'Terror · Longo')
+assert.equal(head.attrs['data-theme-tip-kind902'],'themes')
+assert.equal(pairDeck.attrs['aria-label'],undefined)
+assert.equal(pairDeck.attrs['data-theme-tip443'],'Drama')
+assert.match(pairDeck.children.find(c=>c.id===pairDeck.attrs['aria-labelledby']).text,/Concluído.*4\.5/)
+assert(source.includes('--deckHoverBase1039:color-mix(in srgb,var(--ink650) 10%,#111012)'))
+assert(source.includes('background-image:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,var(--deckHoverBase1039)),var(--deckHoverBase1039) 80%)!important'))
+assert(source.includes('button.activityDeck1032:not(.eventDeckOpen1032):hover{--deckShift1032:15px'))
 assert(source.includes('activityRecent1032(activityDecks1032(events,lookup,identities240(all)),recentLimit312)'))
 assert(source.includes('grouped1032.slice(0,p.limit)'))
 assert(source.includes('button.activityDeck1032{position:relative;overflow:visible!important'))

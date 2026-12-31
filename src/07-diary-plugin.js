@@ -1891,13 +1891,25 @@ const activityStyle252=()=>!hasPanelStyle1030(root.ownerDocument,'activity252')&
     As cartas traseiras começam recuadas e usam a mesma largura e altura. */
  .ph-home .updates650{isolation:isolate;overflow:visible}
  .ph-home.ph-home .updates650>button.activityDeck1032{position:relative;overflow:visible!important;--deckShift1032:12px;--deckAngle1032:.28deg}
+ /* Fundo opaco também no hover/foco/pressão: as cartas de trás não podem
+    atravessar a face frontal quando a regra global colore botões com transparência. */
+ .ph-home.ph-home .updates650>button.activityDeck1032:is(:hover,:focus-visible,:active){
+  --ph-hover:var(--ink650);
+  --deckHoverBase1039:color-mix(in srgb,var(--ink650) 10%,#111012);
+  background-color:var(--deckHoverBase1039)!important;
+  background-image:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,var(--deckHoverBase1039)),var(--deckHoverBase1039) 80%)!important;
+  border-color:color-mix(in srgb,var(--ink650) 84%,transparent)!important
+ }
  .ph-home .activityDeck1032>.eventDeckBack1032,.ph-home .eventDeckBack1032::before,.ph-home .eventDeckBack1032::after{position:absolute;inset:-1px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink650) 37%,#19171b);border-radius:inherit;background:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,transparent),transparent 80%),#161417;pointer-events:none;transform-origin:left center;transition:transform .18s ease,opacity .18s ease;z-index:-1}
  .ph-home .activityDeck1032>.eventDeckBack1032{transform:translateX(calc(var(--deckShift1032) * .42)) rotate(.07deg)}
  .ph-home .eventDeckBack1032::before,.ph-home .eventDeckBack1032::after{content:""}
  .ph-home .eventDeckBack1032::before{transform:translateX(calc(var(--deckShift1032) * .58)) rotate(calc(var(--deckAngle1032) * -1))}
  .ph-home .eventDeckBack1032::after{transform:translateX(calc(var(--deckShift1032) * .28)) rotate(var(--deckAngle1032))}
- @media(hover:hover){.ph-home .activityDeck1032:not(.eventDeckOpen1032):hover{--deckShift1032:15px;--deckAngle1032:.36deg}}
- @container(max-width:510px){.ph-home.ph-home .updates650>button.activityDeck1032{--deckShift1032:6px;--deckAngle1032:.2deg}}
+ @media(hover:hover){.ph-home.ph-home .updates650>button.activityDeck1032:not(.eventDeckOpen1032):hover{--deckShift1032:15px;--deckAngle1032:.36deg}}
+ @container(max-width:510px){
+  .ph-home.ph-home .updates650>button.activityDeck1032{--deckShift1032:6px;--deckAngle1032:.2deg}
+  @media(hover:hover){.ph-home.ph-home .updates650>button.activityDeck1032:not(.eventDeckOpen1032):hover{--deckShift1032:8px;--deckAngle1032:.24deg}}
+ }
  .ph-home .activityDeck1032.eventDeckOpen1032>.eventDeckBack1032{opacity:0;transform:none}
  .ph-home.ph-home .updates650>button.activityDeck1032>.copy650.timelineCopy451>.timelineLine451{flex-wrap:nowrap!important;overflow:hidden;white-space:nowrap}
  .ph-home.ph-home .updates650>button.activityDeck1032>.copy650.timelineCopy451>.timelineLine451>:is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
@@ -2092,7 +2104,9 @@ const activityDeckCard1032=(out,item,owner,timeline=false)=>{
  const clock=timeline?item.time:[stamp(item.d),item.time].filter(Boolean).join(' · ')
  if(clock)info.createEl('time',{text:clock})
  const accessible=[name,label,stamp(item.d),item.time,count+' eventos'].filter(Boolean).join(' · ')
- row.setAttribute('aria-label',accessible);row.setAttribute('aria-expanded','false')
+ // A dica visual é exclusivamente a mesma dica temática dos cards comuns.
+ // O nome acessível não deve disparar uma segunda dica nativa do Obsidian.
+ quiet657(row,accessible);hoverThemes30(row,ref);row.setAttribute('aria-expanded','false')
  let expanded=false,children=[]
  row.onclick=()=>localScroll24(root,()=>{
   if(p.md!==owner)return

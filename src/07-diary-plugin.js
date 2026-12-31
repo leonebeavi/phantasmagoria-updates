@@ -3061,7 +3061,7 @@ if(tab==='Estatísticas'){
    for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!plan.some(r=>r.x.f.path===x.f.path)){
     plan.push({x,rank:4,fav:!!favorite(x)})
    }
-   intelligentOrder1012(rows,cur900,plan,buyTaste1001)
+   intelligentOrder1012(rows,cur900,plan,buyTaste1001,r=>regularWorkPrice9510(this,scope240,r.x))
   }else orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
   selected580=rows;exportButton580.disabled=!rows.length
   const host=result.createDiv({cls:'resume650 buy290 recommend370'})

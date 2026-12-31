@@ -333,7 +333,7 @@ function curationOrder900(ctx,prefs,taste,plan){
   const a=cultural?score:neutral,acquisition=Math.max(sequence,bonus*.5)*10
   return {...r,rank:(Number.isFinite(a)?a:0)*8+r.opportunity*.5+acquisition,affinity:Number.isFinite(a)?a:-1}
  }
- return samples915(candidates.map(merit).sort((a,b)=>b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)))
+ return samples915(candidates.map(merit).sort(compareIntelligent1013))
 }
 function curationReason900(row){return row.reason==='lowPrice'&&row.offers?.[0]?.referencePrice===undefined?'Menor Preço':curationReasons900[row.reason]||'Curadoria'}
 function curationPrice900(value){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value/100)}

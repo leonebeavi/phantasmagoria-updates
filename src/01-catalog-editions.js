@@ -2920,7 +2920,16 @@ function mergeRecommendationPrefs916(settings){
  for(const p of Object.values(filters?.profiles18?.Recomendado||{}))migrate(p)
  for(const [key,p] of Object.entries(settings.viewPrefs30||{}))if(key.startsWith('Recomendado|'))migrate(p)
 }
-function intelligentOrder1012(rows,ctx,plan,taste){
+function compareIntelligent1013(a,b){
+ const diff=b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity
+ if(diff)return diff
+ const price=r=>r.offers?.[0]?.price??r.tiePrice
+ const x=price(a),y=price(b)
+ if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1
+ if(Number.isFinite(x)&&x!==y)return x-y
+ return buyHashOrder325(a.id,b.id)
+}
+function intelligentOrder1012(rows,ctx,plan,taste,regular=()=>null){
  // Reutiliza as prioridades da Curadoria sem transferir os filtros do Início.
  const ranked=curationOrder900(ctx,{bands:[],themes:[],media:[],deferred:[]},taste,plan)
  const priorities=new Map(plan.map(r=>[r.x.f.path,r]))
@@ -2935,12 +2944,13 @@ function intelligentOrder1012(rows,ctx,plan,taste){
   const affinity=cultural570(x)?taste.evaluate(x.root700||x).score:neutral
   const opportunity=offer?.opportunity??0
   const priority=Math.max(p?.rank<=3?(4-p.rank)/4:0,p?.fav ? .5 : 0)
-  ranks.set(path,{id:offer?.id||buyId325(x),affinity:Number.isFinite(affinity)?affinity:-1,
+  const tiePrice=offer?.offers?.[0]?.price??regular(row)?.price
+  ranks.set(path,{id:offer?.id||buyId325(x),tiePrice,affinity:Number.isFinite(affinity)?affinity:-1,
    opportunity,rank:(Number.isFinite(affinity)?affinity:0)*8+opportunity*.5+priority*10})
  }
  rows.sort((x,y)=>{
   const a=ranks.get(x.x.f.path),b=ranks.get(y.x.f.path)
-  return b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)
+  return compareIntelligent1013(a,b)
  })
 }
 function orderRecommendations914(rows,offers,order,regular=()=>null){
@@ -3192,7 +3202,10 @@ function recommendRows370(works,groups,taste,isFav=()=>false,today=date(),buyTas
  const reasons=new Map(plan.resume.map(r=>[r.x.f.path,present(r.reason)]))
  const rows=new Map()
  const add=(x,mode,priority='',buyRow=null)=>{
-  if(!eligible(x)||rows.has(x.f.path))return
+  if(rows.has(x.f.path))return
+  if(mode==='Comprar'){
+   if(x.m.phExample161||!wish25(x.m)||x.m.owned||future261(meta.get(x.m.collection),x.m,today))return
+  }else if(!eligible(x))return
   const a=(mode==='Comprar'?buyTaste:taste).evaluate(x)
   const reason=buyRow?purchaseReason420(buyRow,a)
    :priority||affinityReason420(a)||(isFav(x)?'Favorito':'Sem Afinidade Forte')
@@ -3203,10 +3216,9 @@ function recommendRows370(works,groups,taste,isFav=()=>false,today=date(),buyTas
   if(effectiveSeriesStatus320(x.m,today)===states[0])add(x,'Consumir','Em Andamento')
   else add(x,'Consumir',reasons.get(x.f.path))
  }
- for(const r of plan.buy){
-  if(effectiveSeriesStatus320(r.x.m,today)!==states[2]||!wish25(r.x.m)||r.x.m.owned)continue
-  add(r.x,'Comprar',r.rank<=3?shortBuyReason312(r.reason):'',r)
- }
+ // O plano prioriza a continuidade do consumo. A lista de desejos determina a compra.
+ for(const r of plan.buy)add(r.x,'Comprar',r.rank<=3?shortBuyReason312(r.reason):'',r)
+ for(const x of works)if(wish25(x.m)&&!x.m.owned)add(x,'Comprar')
  return [...rows.values()].sort((a,b)=>b.rankScore-a.rankScore||b.score-a.score||Number(b.priority)-Number(a.priority)||buyHashOrder325(buyId325(a.x),buyId325(b.x)))
 }
 function openProgress200(core,f,m){

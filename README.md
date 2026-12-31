@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.0.6** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.1.3** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.0.6** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Comprar · 10.1.3
+
+Em Recomendado, as obras desejadas que você ainda não possui continuam elegíveis para Comprar em qualquer status de consumo, mesmo sem destaque. Os filtros de volumes e lançamento continuam valendo. Em caso de empate na ordenação Inteligente do Início e de Recomendado, o menor preço conhecido vem primeiro. Itens sem preço ficam por último entre os empatados.
 
 ## Interface · 10.0.6
 

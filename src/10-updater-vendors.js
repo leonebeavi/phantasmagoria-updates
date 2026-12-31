@@ -1,4 +1,4 @@
-const VERSION140='10.1.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.1.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -5306,6 +5306,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.7.9 · Filtros de Comprar\n\n- O preço máximo e a estrela roxa saíram de Preferências e agora ficam com os outros filtros de Comprar. A estrela também libera raros da afinidade e da ordem dos volumes.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.1 · Ordem dos volumes em Comprar\n\n- A estrela roxa isenta raros apenas de preço e afinidade. O filtro Todos os Volumes continua independente.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.2 · Atualização e GitHub Sync\n\n- Verificar Atualizações pausa o GitHub Sync ao abrir a janela. Gravações já iniciadas terminam antes da instalação. Ao fechar sem instalar, a sincronização automática volta se estava ativada.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.1.3 · Comprar\n\nObras desejadas continuam em Comprar após a conclusão, mesmo sem destaque. Em empates na ordenação Inteligente, o menor preço conhecido vem primeiro no Início e em Recomendado.\n\n')
  return docs
 }
 async function updateDocs666(core){

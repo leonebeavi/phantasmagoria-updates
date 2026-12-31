@@ -2920,7 +2920,16 @@ function mergeRecommendationPrefs916(settings){
  for(const p of Object.values(filters?.profiles18?.Recomendado||{}))migrate(p)
  for(const [key,p] of Object.entries(settings.viewPrefs30||{}))if(key.startsWith('Recomendado|'))migrate(p)
 }
-function intelligentOrder1012(rows,ctx,plan,taste){
+function compareIntelligent1013(a,b){
+ const diff=b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity
+ if(diff)return diff
+ const price=r=>r.offers?.[0]?.price??r.tiePrice
+ const x=price(a),y=price(b)
+ if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1
+ if(Number.isFinite(x)&&x!==y)return x-y
+ return buyHashOrder325(a.id,b.id)
+}
+function intelligentOrder1012(rows,ctx,plan,taste,regular=()=>null){
  // Reutiliza as prioridades da Curadoria sem transferir os filtros do Início.
  const ranked=curationOrder900(ctx,{bands:[],themes:[],media:[],deferred:[]},taste,plan)
  const priorities=new Map(plan.map(r=>[r.x.f.path,r]))
@@ -2935,12 +2944,13 @@ function intelligentOrder1012(rows,ctx,plan,taste){
   const affinity=cultural570(x)?taste.evaluate(x.root700||x).score:neutral
   const opportunity=offer?.opportunity??0
   const priority=Math.max(p?.rank<=3?(4-p.rank)/4:0,p?.fav ? .5 : 0)
-  ranks.set(path,{id:offer?.id||buyId325(x),affinity:Number.isFinite(affinity)?affinity:-1,
+  const tiePrice=offer?.offers?.[0]?.price??regular(row)?.price
+  ranks.set(path,{id:offer?.id||buyId325(x),tiePrice,affinity:Number.isFinite(affinity)?affinity:-1,
    opportunity,rank:(Number.isFinite(affinity)?affinity:0)*8+opportunity*.5+priority*10})
  }
  rows.sort((x,y)=>{
   const a=ranks.get(x.x.f.path),b=ranks.get(y.x.f.path)
-  return b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)
+  return compareIntelligent1013(a,b)
  })
 }
 function orderRecommendations914(rows,offers,order,regular=()=>null){
@@ -3192,7 +3202,10 @@ function recommendRows370(works,groups,taste,isFav=()=>false,today=date(),buyTas
  const reasons=new Map(plan.resume.map(r=>[r.x.f.path,present(r.reason)]))
  const rows=new Map()
  const add=(x,mode,priority='',buyRow=null)=>{
-  if(!eligible(x)||rows.has(x.f.path))return
+  if(rows.has(x.f.path))return
+  if(mode==='Comprar'){
+   if(x.m.phExample161||!wish25(x.m)||x.m.owned||future261(meta.get(x.m.collection),x.m,today))return
+  }else if(!eligible(x))return
   const a=(mode==='Comprar'?buyTaste:taste).evaluate(x)
   const reason=buyRow?purchaseReason420(buyRow,a)
    :priority||affinityReason420(a)||(isFav(x)?'Favorito':'Sem Afinidade Forte')
@@ -3203,10 +3216,9 @@ function recommendRows370(works,groups,taste,isFav=()=>false,today=date(),buyTas
   if(effectiveSeriesStatus320(x.m,today)===states[0])add(x,'Consumir','Em Andamento')
   else add(x,'Consumir',reasons.get(x.f.path))
  }
- for(const r of plan.buy){
-  if(effectiveSeriesStatus320(r.x.m,today)!==states[2]||!wish25(r.x.m)||r.x.m.owned)continue
-  add(r.x,'Comprar',r.rank<=3?shortBuyReason312(r.reason):'',r)
- }
+ // O plano prioriza a continuidade do consumo. A lista de desejos determina a compra.
+ for(const r of plan.buy)add(r.x,'Comprar',r.rank<=3?shortBuyReason312(r.reason):'',r)
+ for(const x of works)if(wish25(x.m)&&!x.m.owned)add(x,'Comprar')
  return [...rows.values()].sort((a,b)=>b.rankScore-a.rankScore||b.score-a.score||Number(b.priority)-Number(a.priority)||buyHashOrder325(buyId325(a.x),buyId325(b.x)))
 }
 function openProgress200(core,f,m){
@@ -12242,7 +12254,7 @@ function curationOrder900(ctx,prefs,taste,plan){
   const a=cultural?score:neutral,acquisition=Math.max(sequence,bonus*.5)*10
   return {...r,rank:(Number.isFinite(a)?a:0)*8+r.opportunity*.5+acquisition,affinity:Number.isFinite(a)?a:-1}
  }
- return samples915(candidates.map(merit).sort((a,b)=>b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)))
+ return samples915(candidates.map(merit).sort(compareIntelligent1013))
 }
 function curationReason900(row){return row.reason==='lowPrice'&&row.offers?.[0]?.referencePrice===undefined?'Menor Preço':curationReasons900[row.reason]||'Curadoria'}
 function curationPrice900(value){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value/100)}
@@ -20219,7 +20231,7 @@ if(tab==='Estatísticas'){
    for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!plan.some(r=>r.x.f.path===x.f.path)){
     plan.push({x,rank:4,fav:!!favorite(x)})
    }
-   intelligentOrder1012(rows,cur900,plan,buyTaste1001)
+   intelligentOrder1012(rows,cur900,plan,buyTaste1001,r=>regularWorkPrice9510(this,scope240,r.x))
   }else orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
   selected580=rows;exportButton580.disabled=!rows.length
   const host=result.createDiv({cls:'resume650 buy290 recommend370'})
@@ -31836,7 +31848,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.1.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.1.3',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -37144,6 +37156,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.7.9 · Filtros de Comprar\n\n- O preço máximo e a estrela roxa saíram de Preferências e agora ficam com os outros filtros de Comprar. A estrela também libera raros da afinidade e da ordem dos volumes.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.1 · Ordem dos volumes em Comprar\n\n- A estrela roxa isenta raros apenas de preço e afinidade. O filtro Todos os Volumes continua independente.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 9.9.2 · Atualização e GitHub Sync\n\n- Verificar Atualizações pausa o GitHub Sync ao abrir a janela. Gravações já iniciadas terminam antes da instalação. Ao fechar sem instalar, a sincronização automática volta se estava ativada.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.1.3 · Comprar\n\nObras desejadas continuam em Comprar após a conclusão, mesmo sem destaque. Em empates na ordenação Inteligente, o menor preço conhecido vem primeiro no Início e em Recomendado.\n\n')
  return docs
 }
 async function updateDocs666(core){

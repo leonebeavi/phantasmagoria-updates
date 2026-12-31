@@ -3265,7 +3265,8 @@ const affinitySealCSS963=`
  @container(max-width:350px){.ph-home .workStats963>.affinityDetail963{top:-28px}}
  .ph-home .resume650.buy290:not(.recommend370)>div{position:relative;overflow:visible}
  .ph-home .buy290>.affinityBuy963,.ph-home .buy290>div>.affinityBuy963{width:33px;height:33px;font-size:13px;inset:auto auto -8px -5px}
- .ph-home .recommendScore370:focus-visible{outline:1px solid var(--score370);outline-offset:2px;border-radius:40%}
+ .ph-home .recommendScore370:is(:hover,:focus-visible,:active){background-color:transparent!important;border-color:transparent!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #000b) drop-shadow(0 0 4px color-mix(in srgb,var(--score370) 70%,transparent));--edge372:color-mix(in srgb,var(--score370) 90%,#202020)}
+ .ph-home .recommendScore370:focus-visible{outline:none;--edge372:var(--score370);filter:drop-shadow(0 2px 3px #000b) drop-shadow(0 0 2px var(--score370)) drop-shadow(0 0 4px color-mix(in srgb,var(--score370) 70%,transparent))}
  @media(prefers-reduced-motion:no-preference) and (any-pointer:fine){
  .ph-home :is(.recommend370,.buy290)>div:is(:hover,:focus-within) .recommendScore370,.ph-home .workStats963:is(:hover,:focus-within) .affinityDetail963{animation:lacre372 220ms ease-in-out 1}
  }
@@ -19456,7 +19457,7 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .ph-nav,.ph-home .p134-name,.ph-home .p11-actions button:first-child, :is(.ph-home,.ph-form,.ph-bar,.ph-form-modal) .ph-selected.pd-control,.ph-home [aria-label="Editar Autor"]{--ph-ink:#71bba8}
 .ph-home :is(.echo-star,[aria-label="Favoritos"],.oracle121,.p11-sky),.ph-form .ph-stars{--ph-ink:#e1b767}
 :is(.ph-form-modal,.ph-form,.ph-home,.ph-bar) .p9-trash{--ph-ink:#ea8985}
-:is(.ph-home,.ph-form,.ph-tiles,.ph-bar,.ph-form-modal) :is(button,a,summary,[role=button],input,textarea,select):not(:disabled,.poster158,.p7-heat,.shop634,.resume650 button,.read654,.corner161>.echo-star,.p11-actions button,.oracle121,.rotate121,.ph-stars button,.ph-checkbox343,.weightBoundary354):is(:hover,:focus-visible,:active){
+:is(.ph-home,.ph-form,.ph-tiles,.ph-bar,.ph-form-modal) :is(button,a,summary,[role=button],input,textarea,select):not(:disabled,.poster158,.p7-heat,.shop634,.resume650 button,.read654,.corner161>.echo-star,.p11-actions button,.oracle121,.rotate121,.ph-stars button,.ph-checkbox343,.weightBoundary354):where(:not(.recommendScore370)):is(:hover,:focus-visible,:active){
  --ph-hover:var(--ph-ink,var(--note-tone,var(--tone,#b58af9)));
  border-color:color-mix(in srgb,var(--ph-hover) 84%,transparent)!important;
  background-color:color-mix(in srgb,var(--ph-hover) 10%,transparent)!important
@@ -33322,7 +33323,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.3.13',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.3.14',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

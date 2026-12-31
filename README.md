@@ -20,6 +20,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.10**
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
+## Selos de afinidade · 10.3.14
+
+O hover dos lacres usa um brilho suave na cor de cada faixa, acompanhando o contorno orgânico sem fundo quadrado. A tremidinha, as dimensões, a interação por toque, o foco por teclado e os demais hovers permanecem. Teste: `node tools/testar-10314-selos.cjs core/main.js core/phantasmagoria.css`.
+
 ## Cabeçalhos das fichas · 10.3.13
 
 A margem entre autoria e metadados foi compactada para equilibrar visualmente o intervalo com a linha de idiomas. Obras e coleções mantêm as suas tipografias e áreas clicáveis, e o ajuste considera as diferentes entrelinhas. Nenhuma dimensão, cor ou posição dos ícones de idiomas é alterada.

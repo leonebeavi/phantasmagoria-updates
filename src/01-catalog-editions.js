@@ -3265,7 +3265,8 @@ const affinitySealCSS963=`
  @container(max-width:350px){.ph-home .workStats963>.affinityDetail963{top:-28px}}
  .ph-home .resume650.buy290:not(.recommend370)>div{position:relative;overflow:visible}
  .ph-home .buy290>.affinityBuy963,.ph-home .buy290>div>.affinityBuy963{width:33px;height:33px;font-size:13px;inset:auto auto -8px -5px}
- .ph-home .recommendScore370:focus-visible{outline:1px solid var(--score370);outline-offset:2px;border-radius:40%}
+ .ph-home .recommendScore370:is(:hover,:focus-visible,:active){background-color:transparent!important;border-color:transparent!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #000b) drop-shadow(0 0 4px color-mix(in srgb,var(--score370) 70%,transparent));--edge372:color-mix(in srgb,var(--score370) 90%,#202020)}
+ .ph-home .recommendScore370:focus-visible{outline:none;--edge372:var(--score370);filter:drop-shadow(0 2px 3px #000b) drop-shadow(0 0 2px var(--score370)) drop-shadow(0 0 4px color-mix(in srgb,var(--score370) 70%,transparent))}
  @media(prefers-reduced-motion:no-preference) and (any-pointer:fine){
  .ph-home :is(.recommend370,.buy290)>div:is(:hover,:focus-within) .recommendScore370,.ph-home .workStats963:is(:hover,:focus-within) .affinityDetail963{animation:lacre372 220ms ease-in-out 1}
  }

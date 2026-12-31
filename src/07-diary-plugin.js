@@ -1139,7 +1139,7 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .ph-nav,.ph-home .p134-name,.ph-home .p11-actions button:first-child, :is(.ph-home,.ph-form,.ph-bar,.ph-form-modal) .ph-selected.pd-control,.ph-home [aria-label="Editar Autor"]{--ph-ink:#71bba8}
 .ph-home :is(.echo-star,[aria-label="Favoritos"],.oracle121,.p11-sky),.ph-form .ph-stars{--ph-ink:#e1b767}
 :is(.ph-form-modal,.ph-form,.ph-home,.ph-bar) .p9-trash{--ph-ink:#ea8985}
-:is(.ph-home,.ph-form,.ph-tiles,.ph-bar,.ph-form-modal) :is(button,a,summary,[role=button],input,textarea,select):not(:disabled,.poster158,.p7-heat,.shop634,.resume650 button,.read654,.corner161>.echo-star,.p11-actions button,.oracle121,.rotate121,.ph-stars button,.ph-checkbox343,.weightBoundary354):is(:hover,:focus-visible,:active){
+:is(.ph-home,.ph-form,.ph-tiles,.ph-bar,.ph-form-modal) :is(button,a,summary,[role=button],input,textarea,select):not(:disabled,.poster158,.p7-heat,.shop634,.resume650 button,.read654,.corner161>.echo-star,.p11-actions button,.oracle121,.rotate121,.ph-stars button,.ph-checkbox343,.weightBoundary354):where(:not(.recommendScore370)):is(:hover,:focus-visible,:active){
  --ph-hover:var(--ph-ink,var(--note-tone,var(--tone,#b58af9)));
  border-color:color-mix(in srgb,var(--ph-hover) 84%,transparent)!important;
  background-color:color-mix(in srgb,var(--ph-hover) 10%,transparent)!important

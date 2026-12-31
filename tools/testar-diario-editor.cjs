@@ -78,14 +78,15 @@ async function main(){
       await page.setContent('<main class="ph-home"><div class="journal611"><article class="ph-event ph-note-card" style="--ph-ink:#ee88b3"><div class="corner161"><button class="echo-star" aria-label="Favorito">☆</button></div><div class="ph-comment"><div class="table-wrapper"><table><thead><tr><th>Meta</th><th>Semana</th></tr></thead><tbody><tr><td>Ler</td><td style="text-align:right">16h</td></tr><tr><td>Jogar</td><td>16h</td></tr></tbody></table></div><hr><span class="read654">Ler menos</span></div></article></div></main>')
       await page.addStyleTag({content:'*{box-sizing:border-box}body{margin:0;--background-modifier-border:#333;--text-normal:#ddd;--text-muted:#aaa}'+css+'\n'+journal})
       const metrics=await page.evaluate(()=>{const q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect(),style=s=>getComputedStyle(q(s));return {card:box('.ph-note-card').toJSON(),star:box('.echo-star').toJSON(),body:box('.ph-comment').toJSON(),table:box('table').toJSON(),read:box('.read654').toJSON(),align:style('td').textAlign,explicit:style('td[style]').textAlign,border:style('table').borderTopColor,divider:style('hr').borderTopColor}})
-      assert(Math.abs(metrics.card.right-metrics.star.right)<3&&Math.abs(metrics.card.bottom-metrics.star.bottom)<3,'Estrela no canto inferior direito')
+      assert.equal(metrics.star.width,24,'Mesmo botão de favorito das capas');assert.equal(metrics.star.height,24)
+      assert(Math.abs(metrics.star.right-metrics.card.right-6)<2&&Math.abs(metrics.star.bottom-metrics.card.bottom-9)<2,'Estrela sobreposta à borda inferior direita, como nas capas')
       assert(Math.abs((metrics.body.left-metrics.card.left)-(metrics.card.right-metrics.body.right))<2,'Margens iguais no corpo sem capa')
       assert(Math.abs(metrics.table.width-metrics.body.width)<2,'Tabela ocupa a largura útil')
       assert.equal(metrics.align,'center');assert.equal(metrics.explicit,'right');assert.equal(metrics.border,metrics.divider)
       assert(metrics.read.right<=metrics.star.left-2&&metrics.star.left-metrics.read.right<12,'Controle de leitura alinhado à direita, sem invadir a estrela')
       await page.locator('.echo-star').click()
       await page.locator('.read654').evaluate(e=>e.remove())
-      assert(await page.evaluate(()=>document.querySelector('.ph-comment').getBoundingClientRect().bottom<=document.querySelector('.echo-star').getBoundingClientRect().top),'Texto curto reserva a faixa da estrela sem sacrificar a largura')
+      assert(await page.evaluate(()=>{const card=document.querySelector('.ph-note-card'),body=document.querySelector('.ph-comment');return Math.abs(card.getBoundingClientRect().bottom-body.getBoundingClientRect().bottom-14)<2}),'O favorito sobreposto não aumenta a margem inferior do texto')
     }
     console.log('Diário: 16 combinações de tipo/largura/criação e edição, largura útil, atalhos, tipo original e contador OK.')
   } finally {await browser.close()}

@@ -18472,14 +18472,12 @@ module.exports=class Diary extends Plugin{
 .ph-home .partner-mark240,.p7-tools .partner-mark240{color:#ef80ad!important;display:inline-flex;align-items:center;pointer-events:none;flex:none}
 .ph-home .corner161>.partner-mark240{z-index:5;position:absolute;bottom:-6px;left:0;width:16px;height:16px;justify-content:center;filter:drop-shadow(0 1px 2px #070409)}
 .ph-home .journal611 .ph-note-card>.corner161>.partner-mark240 svg{width:13px!important;height:13px!important}
-.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group)){
- --ph-corner-edge:-7px;--ph-corner-y:-10px;--ph-corner-w:24px}
-.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>:is(.partner-mark240,button.echo-star,button.shop634){
- bottom:var(--ph-corner-y)!important;width:var(--ph-corner-w)!important;height:24px!important;min-width:0!important;max-width:var(--ph-corner-w)!important;min-height:24px!important;max-height:24px!important;box-sizing:border-box}
+.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group)),.ph-home.ph-home .journal611 .ph-note-card>.corner161{--ph-corner-edge:-7px;--ph-corner-y:-10px;--ph-corner-w:24px}
+.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>:is(.partner-mark240,button.echo-star,button.shop634),.ph-home.ph-home .journal611 .ph-note-card>.corner161>button.echo-star{bottom:var(--ph-corner-y)!important;width:var(--ph-corner-w)!important;height:24px!important;min-width:0!important;max-width:var(--ph-corner-w)!important;min-height:24px!important;max-height:24px!important;box-sizing:border-box}
 .ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>button.shop634{right:calc(var(--ph-corner-edge) + var(--ph-corner-w))!important}
 .ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>button:is(.shop634,.echo-star){transform:none!important;gap:0!important;border:0!important}
 .ph-home .corner161:has(>button:is(.poster158,.p9-group))>.partner-mark240{left:var(--ph-corner-edge)}
-.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>button.echo-star{right:var(--ph-corner-edge)!important}
+.ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>button.echo-star,.ph-home.ph-home .journal611 .ph-note-card>.corner161>button.echo-star{right:var(--ph-corner-edge)!important}
 .ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>:is(.partner-mark240,button.echo-star,button.shop634) svg{
  position:absolute!important;inset:0!important;margin:auto!important;display:block!important;width:16px!important;height:16px!important;pointer-events:none}
 .ph-home.ph-home .corner161:has(>button:is(.poster158,.p9-group))>button.echo-star>.ph-icon{display:contents!important}
@@ -19417,7 +19415,7 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .journal611 .ph-note-card{overflow:visible;margin-left:0;cursor:pointer}
 .ph-home .journal611 .ph-note-card:focus-visible{outline:1px solid var(--ph-ink);outline-offset:3px}
 .ph-home .journal611 .ph-note-card>.corner161{position:absolute;inset:0;width:auto;height:auto;z-index:4;pointer-events:none}
-.ph-home.ph-home .journal611 .ph-note-card>.corner161>button.echo-star{inset:auto 0 0 auto!important;width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important;pointer-events:auto!important}
+.ph-home.ph-home .journal611 .ph-note-card>.corner161>button.echo-star{pointer-events:auto!important}
 
 .ph-home .corner161>button:is(.poster158,.p9-group){width:100%!important;flex:1 1 auto;min-width:0}
 .ph-home.ph-home .corner161>button.echo-star{position:absolute!important;right:-7px!important;bottom:-10px!important;z-index:5;display:grid!important;place-items:center;padding:0!important;margin:0!important;width:30px!important;height:30px!important;min-height:0!important;background:transparent!important;color:#c3af7c!important;filter:drop-shadow(0 1px 2px #000);transition:transform .18s}
@@ -33172,7 +33170,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.3.4',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.3.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

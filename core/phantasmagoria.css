@@ -1659,5 +1659,4 @@ button.curationRareExempt974:disabled {opacity:.5}
 /* Diário sem capa: o corpo usa margens iguais; os controles reservam espaço só na própria linha. */
 .ph-home .journal611 .ph-note-card:not(:has(.art611)){padding-inline:15px}
 .ph-home .journal611 .ph-note-card:not(:has(.art611))>.ph-eventhead{padding-inline-end:25px}
-.ph-home .journal611 .ph-note-card:not(:has(.art611)):has(>.corner161>button.echo-star) .ph-comment .read654{margin-inline-end:22px}
-.ph-home .journal611 .ph-note-card:not(:has(.art611)):has(>.corner161>button.echo-star):not(:has(>.ph-comment .read654)){padding-bottom:34px}
+.ph-home .journal611 .ph-note-card:not(:has(.art611)):has(>.corner161>button.echo-star) .ph-comment .read654{margin-inline-end:6px}

@@ -1877,8 +1877,8 @@ function diary176(modal,title,day,body,k,edit=false){
  title.placeholder='Título Opcional'
  paper.style.cssText='display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px 8px;border:1px solid var(--background-modifier-border);border-radius:10px;background:linear-gradient(145deg,var(--wash176),transparent 60%)'
  const flat='background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;width:100%!important;'
- title.style.cssText=flat+'font-size:18px!important;font-weight:600;height:32px!important'
- body.style.cssText=flat+'font-size:16px!important;line-height:1.65!important;height:clamp(130px,27vh,300px)!important;min-height:110px!important;resize:vertical'
+ title.style.cssText=flat+'font-size:'+(edit?'16px':'18px')+'!important;font-weight:600;height:32px!important'
+ body.style.cssText=flat+'font-size:'+(edit?'14px':'16px')+'!important;line-height:'+(edit?'1.5':'1.65')+'!important;height:clamp(130px,27vh,300px)!important;min-height:110px!important;resize:vertical'
  const initial=['idea','ideia'].includes(k)?'idea':'thought'
  let type
  const buttons=[]

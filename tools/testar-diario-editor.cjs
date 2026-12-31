@@ -47,6 +47,8 @@ async function main(){
         if(edit){assert.equal(await title.inputValue(),'Título salvo');assert.equal(await text.inputValue(),'texto salvo');assert.equal(await page.locator('.ph-line.ph-twoone button').isDisabled(),true);assert.match(await page.locator('.modal-title').textContent(),/^Editar /)}
         const box=await editor.boundingBox(),t=await title.boundingBox(),b=await text.boundingBox()
         assert(box&&t&&b)
+        assert.equal(await title.evaluate(e=>getComputedStyle(e).fontSize),edit?'16px':'18px','Título mais compacto somente na edição')
+        assert.equal(await text.evaluate(e=>getComputedStyle(e).fontSize),edit?'14px':'16px','Texto mais compacto somente na edição')
         assert(Math.abs(t.x-b.x)<1,'Título e texto alinhados')
         assert(b.width>=box.width-32 && t.width>=box.width-32,'Campos ocupam a largura útil')
         assert(b.x>=box.x && b.x+b.width<=box.x+box.width+1,'Sem transbordamento')
@@ -77,10 +79,13 @@ async function main(){
       await page.addStyleTag({content:'*{box-sizing:border-box}body{margin:0;--background-modifier-border:#333;--text-normal:#ddd;--text-muted:#aaa}'+css+'\n'+journal})
       const metrics=await page.evaluate(()=>{const q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect(),style=s=>getComputedStyle(q(s));return {card:box('.ph-note-card').toJSON(),star:box('.echo-star').toJSON(),body:box('.ph-comment').toJSON(),table:box('table').toJSON(),read:box('.read654').toJSON(),align:style('td').textAlign,explicit:style('td[style]').textAlign,border:style('table').borderTopColor,divider:style('hr').borderTopColor}})
       assert(Math.abs(metrics.card.right-metrics.star.right)<3&&Math.abs(metrics.card.bottom-metrics.star.bottom)<3,'Estrela no canto inferior direito')
+      assert(Math.abs((metrics.body.left-metrics.card.left)-(metrics.card.right-metrics.body.right))<2,'Margens iguais no corpo sem capa')
       assert(Math.abs(metrics.table.width-metrics.body.width)<2,'Tabela ocupa a largura útil')
       assert.equal(metrics.align,'center');assert.equal(metrics.explicit,'right');assert.equal(metrics.border,metrics.divider)
-      assert(Math.abs(metrics.body.right-metrics.read.right)<4,'Controle de leitura alinhado à direita')
+      assert(metrics.read.right<=metrics.star.left-2&&metrics.star.left-metrics.read.right<12,'Controle de leitura alinhado à direita, sem invadir a estrela')
       await page.locator('.echo-star').click()
+      await page.locator('.read654').evaluate(e=>e.remove())
+      assert(await page.evaluate(()=>document.querySelector('.ph-comment').getBoundingClientRect().bottom<=document.querySelector('.echo-star').getBoundingClientRect().top),'Texto curto reserva a faixa da estrela sem sacrificar a largura')
     }
     console.log('Diário: 16 combinações de tipo/largura/criação e edição, largura útil, atalhos, tipo original e contador OK.')
   } finally {await browser.close()}

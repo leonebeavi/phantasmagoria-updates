@@ -2904,7 +2904,7 @@ function oracle201(works,today=date(),collectionMeta=new Map()){
  })
 }
 // Full actionable inventory, independent of the home shortlist, rotation and snoozes.
-const affinityBands372=[['Muito Alta',4.3,'#82cc72'],['Alta',4,'#b7d477'],['Moderada',3.5,'#e6b561'],['Baixa',0,'#e28288']]
+const affinityBands372=[['Muito Alta',4.2,'#82cc72'],['Alta',3.8,'#b7d477'],['Moderada',3.5,'#e6b561'],['Baixa',0,'#e28288']]
 const affinityOptions372=['Afinidades',...affinityBands372.map(a=>a[0])]
 const allAffinityBands931=[...affinityBands372,['Sem Afinidade',-1,'#999999']]
 const priceOrders916=['Maior Preço','Menor Preço']
@@ -20423,7 +20423,7 @@ section3(root,'Atualizações Recentes');
  (async()=>{
  let failed=0;
  for(const x of works)if(x.m.review)events.push({x,d:x.m.reviewDay||x.m.date,time:x.m.reviewClock||'',review:true});
- const recentLimit312=12;const recentOrder=(a,b)=>String(b.d||'').localeCompare(String(a.d||''))||String(b.time).localeCompare(String(a.time))||(b.rec?.index||0)-(a.rec?.index||0);
+ const recentLimit312=24;const recentOrder=(a,b)=>String(b.d||'').localeCompare(String(a.d||''))||String(b.time).localeCompare(String(a.time))||(b.rec?.index||0)-(a.rec?.index||0);
  function trimEvents(){
  events.sort(recentOrder)
  const seen=new Set()
@@ -31807,7 +31807,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.1.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.1.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -36983,7 +36983,7 @@ function guides240(){
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n'+"## 3.7.1 · 23/12/2026\n\n- Cronologia: corrige o início do ano no filtro Este Ano e valida os intervalos e meses. Botão Período à direita da busca; demais filtros e dados preservados.\n\n")
  docs['Guia de uso'][1]=docs['Guia de uso'][1].replace('## Período na Cronologia · 3.6.1','## Período na Cronologia · 3.7.1').replace('O botão Período fica à esquerda da busca','O botão Período fica à direita da busca')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n'+"## 3.7.2 · 23/12/2026\n\n- Recomendado: selos Lacre Orgânico em sobreposição ao card, notas com ponto decimal e quatro faixas de afinidade coloridas, filtro por faixa, animação breve respeitando redução de movimento. Removidos a barra sob a nota e o cabeçalho de contagem. Algoritmo, prioridades e filtros anteriores preservados.\n\n")
- docs['Guia de uso'][1]+="\n\n## Selos de Afinidade · 5.8.9\n\nEm Recomendado, os selos utilizam as notas exibidas com uma casa decimal: Muito Alta 4.3–5.0 (verde), Alta 4.0–4.2 (verde-lima), Moderada 3.5–3.9 (âmbar), Baixa 0.0–3.4 (vermelho). O filtro Afinidades combina com busca, mídia, temas e finalidade; Todas restaura a faixa neutra nas Preferências. A classificação representa a pontuação, não a confiança estatística das amostras. O algoritmo de afinidade e a ordem das sugestões permanecem inalterados.\n"
+ docs['Guia de uso'][1]+="\n\n## Selos de Afinidade · 5.8.9\n\nEm Recomendado, os selos utilizam as notas exibidas com uma casa decimal: Muito Alta 4.2–5.0 (verde), Alta 3.8–4.1 (verde-lima), Moderada 3.5–3.7 (âmbar), Baixa 0.5–3.4 (vermelho). O filtro Afinidades combina com busca, mídia, temas e finalidade; Todas restaura a faixa neutra nas Preferências. A classificação representa a pontuação, não a confiança estatística das amostras. O algoritmo de afinidade e a ordem das sugestões permanecem inalterados.\n"
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n'+"## 3.7.3 · 23/12/2026\n\n- Recomendado: peso tipográfico dos números nos lacres reduzido de 700 para 500, sem alterar tamanho, cores, contorno ou funcionamento.\n\n")
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n'+"## 3.7.4 · 23/12/2026\n\n- Recomendado: lacres de afinidade com números em peso regular (400), preservando o restante do estilo.\n\n")
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n'+"## 4.0.0 · 23/12/2026\n\n- Motor preditivo local: regressão regularizada, efeitos autorais e temáticos aprendidos por perfil, interações positivas e negativas, especialização por mídia, confiança e prioridade de compra separadas.\n- Diagnóstico Preditivo: validação por grupos independentes e cronológica; comparação com 3.7.4 e média anterior. Lacres permanecem com a aparência anterior e mostram detalhes ao toque.\n- Automático por padrão; modo manual preserva pesos existentes. Nenhuma ficha ou avaliação é alterada.\n\n")

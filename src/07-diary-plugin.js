@@ -3288,7 +3288,7 @@ section3(root,'Atualizações Recentes');
  (async()=>{
  let failed=0;
  for(const x of works)if(x.m.review)events.push({x,d:x.m.reviewDay||x.m.date,time:x.m.reviewClock||'',review:true});
- const recentLimit312=12;const recentOrder=(a,b)=>String(b.d||'').localeCompare(String(a.d||''))||String(b.time).localeCompare(String(a.time))||(b.rec?.index||0)-(a.rec?.index||0);
+ const recentLimit312=24;const recentOrder=(a,b)=>String(b.d||'').localeCompare(String(a.d||''))||String(b.time).localeCompare(String(a.time))||(b.rec?.index||0)-(a.rec?.index||0);
  function trimEvents(){
  events.sort(recentOrder)
  const seen=new Set()

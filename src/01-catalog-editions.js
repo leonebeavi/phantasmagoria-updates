@@ -2904,7 +2904,7 @@ function oracle201(works,today=date(),collectionMeta=new Map()){
  })
 }
 // Full actionable inventory, independent of the home shortlist, rotation and snoozes.
-const affinityBands372=[['Muito Alta',4.3,'#82cc72'],['Alta',4,'#b7d477'],['Moderada',3.5,'#e6b561'],['Baixa',0,'#e28288']]
+const affinityBands372=[['Muito Alta',4.2,'#82cc72'],['Alta',3.8,'#b7d477'],['Moderada',3.5,'#e6b561'],['Baixa',0,'#e28288']]
 const affinityOptions372=['Afinidades',...affinityBands372.map(a=>a[0])]
 const allAffinityBands931=[...affinityBands372,['Sem Afinidade',-1,'#999999']]
 const priceOrders916=['Maior Preço','Menor Preço']

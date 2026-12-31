@@ -78,7 +78,8 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
   assert.deepEqual(all,[['C','rgb(239, 128, 173)',true],['A','rgb(181, 138, 249)',true],['B','rgb(180, 167, 201)',false],['D','rgb(180, 167, 201)',false]])
   for(const state of ['off','both','rarity'])assert.deepEqual(await check('Sem Afinidade',state),all.slice(2))
   assert.deepEqual(await check('Sem Afinidade','curation'),[])
-  assert.deepEqual(await check('Alta','rarity'),[all[0]])
+  assert.deepEqual(await check('Muito Alta','rarity'),[all[0]])
+  assert.deepEqual(await check('Alta','rarity'),[])
   assert.deepEqual(await check('Baixa','off'),[all[1]])
   for(const state of ['off','both','curation','rarity']){
    const stars=await page.evaluate(state=>window.stars(state),state)

@@ -35,8 +35,12 @@ assert.equal(buy.evaluate(work('serie',{format:'Série',seasonRatings:{1:5}})),b
 const rows=[peer,future,book]
 const prefs={bands:[],media:[],deferred:[],themes:[]}
 const alta={...prefs,bands:['Alta']}
-assert.deepEqual(api.queueVisible291(rows,alta,buy),[book])
-assert.deepEqual(api.queueVisible291(rows,alta,model),[])
+assert.deepEqual(api.queueVisible291(rows,alta,buy),[future,book])
+assert.deepEqual(api.queueVisible291(rows,alta,model),[future])
+for(const [score,label] of [[3.4,'Baixa'],[3.5,'Moderada'],[3.7,'Moderada'],[3.8,'Alta'],[4.1,'Alta'],[4.2,'Muito Alta']]){
+ const test={evaluate:()=>({...base,score})}
+ assert.deepEqual(api.queueVisible291([future],{...prefs,bands:[label]},test),[future])
+}
 const ctx={map:new Map(rows.map((x,i)=>[x.f.path,{x,id:String(i),opportunity:1}]))}
 const ordered=api.curationOrder900(ctx,prefs,buy,[])
 assert.deepEqual(ordered.map(r=>r.affinity),[4,3.9,2])

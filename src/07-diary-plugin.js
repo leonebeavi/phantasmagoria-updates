@@ -1889,6 +1889,28 @@ const release123=(host,m)=>{
 }
 const activityStyle252=()=>!hasPanelStyle1030(root.ownerDocument,'activity252')&&mountPanelStyle1030(this,root.ownerDocument,'activity252',`
  .ph-home .updates650{display:grid;gap:8px;container-type:inline-size}
+ /* Baralho de eventos: a frente conserva toda a geometria da linha normal.
+    As cartas traseiras começam recuadas e usam a mesma largura e altura. */
+ .ph-home .updates650{isolation:isolate;overflow:visible}
+ .ph-home.ph-home .updates650>button.activityDeck1032{position:relative;overflow:visible!important;--deckShift1032:12px;--deckAngle1032:.28deg}
+ .ph-home .activityDeck1032>.eventDeckBack1032,.ph-home .eventDeckBack1032::before,.ph-home .eventDeckBack1032::after{position:absolute;inset:-1px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink650) 37%,#19171b);border-radius:inherit;background:linear-gradient(105deg,color-mix(in srgb,var(--ink650) 10%,transparent),transparent 80%),#161417;pointer-events:none;transform-origin:left center;transition:transform .18s ease,opacity .18s ease;z-index:-1}
+ .ph-home .activityDeck1032>.eventDeckBack1032{transform:translateX(calc(var(--deckShift1032) * .42)) rotate(.07deg)}
+ .ph-home .eventDeckBack1032::before,.ph-home .eventDeckBack1032::after{content:""}
+ .ph-home .eventDeckBack1032::before{transform:translateX(calc(var(--deckShift1032) * .58)) rotate(calc(var(--deckAngle1032) * -1))}
+ .ph-home .eventDeckBack1032::after{transform:translateX(calc(var(--deckShift1032) * .28)) rotate(var(--deckAngle1032))}
+ @media(hover:hover){.ph-home .activityDeck1032:not(.eventDeckOpen1032):hover{--deckShift1032:15px;--deckAngle1032:.36deg}}
+ @container(max-width:510px){.ph-home.ph-home .updates650>button.activityDeck1032{--deckShift1032:6px;--deckAngle1032:.2deg}}
+ .ph-home .activityDeck1032.eventDeckOpen1032>.eventDeckBack1032{opacity:0;transform:none}
+ .ph-home.ph-home .updates650>button.activityDeck1032>.copy650.timelineCopy451>.timelineLine451{flex-wrap:nowrap!important;overflow:hidden;white-space:nowrap}
+ .ph-home.ph-home .updates650>button.activityDeck1032>.copy650.timelineCopy451>.timelineLine451>:is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+ .ph-home.ph-home .updates650>button.activityDeck1032>.copy650.timelineCopy451>.timelineLine451>strong{flex:0 1 auto!important}
+ .ph-home.ph-home .updates650>button.activityDeck1032>.copy650.timelineCopy451>.timelineLine451>small{flex:0 1 auto!important}
+ @media(prefers-reduced-motion:no-preference){
+  .ph-home .updates650>button.eventDeckMember1032{animation:eventDeckReveal1032 .16s ease-out}
+  @keyframes eventDeckReveal1032{from{opacity:.25;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+ }
+ @media(prefers-reduced-motion:reduce){.ph-home .activityDeck1032>.eventDeckBack1032,.ph-home .eventDeckBack1032::before,.ph-home .eventDeckBack1032::after{transition:none}}
+
  .ph-home .resume650{display:flex;flex-wrap:wrap;gap:26px 8px;align-items:stretch;container-type:inline-size;min-width:0}
  .ph-home .resume650:not(:empty){padding-block:8px;overflow:visible}
  .ph-home .resume650>div{flex:1 1 min(100%,260px);max-width:100%;box-sizing:border-box}
@@ -2024,7 +2046,60 @@ const activityCard252=(out,event,owner,timeline=false)=>{
   else if(body!=null)timelinePreview451(flow,body)
   else activityNotes252.set(event,flow)
  }
+ return row
 }
+const activityDeckCard1032=(out,item,owner,timeline=false)=>{
+ if(!item.deck1032)return activityCard252(out,item,owner,timeline)
+ const {rows,ref,type,kind,season}=item,first=rows[0],count=rows.length
+ const ratings=kind==='rating',pair=type==='pair'
+ const [ic,c]=ratings||pair?['star',Y]:mediaTone213(first.x.m)||kinds[first.x.m.type]
+ const row=scrollKey24(out.createEl('button'),'event-deck',item.key)
+ row.type='button';row.addClass('activityRow452');row.addClass('activityDeck1032')
+ if(timeline)row.addClass('p9-event')
+ row.style.setProperty('--ink650',c)
+ const back=row.createEl('span',{cls:'eventDeckBack1032'});back.setAttribute('aria-hidden','true')
+ icon(row,ic,c)
+ const info=row.createDiv({cls:'copy650 timelineCopy451'}),flow=info.createDiv({cls:'timelineLine451'})
+ const name=title(ref)
+ flow.createEl('strong',{text:name})
+ const detail=flow.createEl('small')
+ let label
+ if(pair){
+  const rated=rows.find(e=>ratingEvent450(e.rec))
+  const done=rows.find(e=>!ratingEvent450(e.rec))
+  label=eventLabel921(done.x.m,done.rec)+' · '+ratingText450(rated.rec.data)
+ }else if(type==='episode'){
+  const ns=rows.map(e=>Number(e.rec.data.episode530||autoEp530(e.rec.data)?.ep||e.rec.data.n)).sort((a,b)=>a-b)
+  const continuous=ns.every((n,i)=>i===0||n===ns[i-1]+1)
+  label='T'+season+' · '+(continuous?'Ep. '+ns[0]+'–'+ns.at(-1):count+' episódios')+(ratings?' · Avaliados':'')
+ }else{
+  const noun=type==='edition'?'edições':type==='season'?'temporadas':rows.every(e=>e.x.m.volume!=null&&e.x.m.volume!=='')?'volumes':'obras'
+  const state=ratings?'Avaliações':kind===states[2]?'Pendentes':kind===states[1]?'Concluídos':eventLabel921(first.x.m,first.rec)
+  label=count+' '+noun+' · '+state
+ }
+ detail.style.setProperty('--state650',pair?tone(states[1]):ratings?Y:kind==='progress'?tone(states[0]):eventTone921(first.rec))
+ detail.createEl('em',{text:label})
+ const clock=timeline?item.time:[stamp(item.d),item.time].filter(Boolean).join(' · ')
+ if(clock)info.createEl('time',{text:clock})
+ const accessible=[name,label,stamp(item.d),item.time,count+' eventos'].filter(Boolean).join(' · ')
+ row.setAttribute('aria-label',accessible);row.setAttribute('aria-expanded','false')
+ let expanded=false,children=[]
+ row.onclick=()=>localScroll24(root,()=>{
+  if(p.md!==owner)return
+  expanded=!expanded
+  row.classList.toggle('eventDeckOpen1032',expanded);row.setAttribute('aria-expanded',String(expanded))
+  if(expanded){
+   let after=row
+   for(const event of rows){
+    const child=activityCard252(out,event,owner,timeline)
+    child.addClass('eventDeckMember1032')
+    after.after(child);after=child;children.push(child)
+   }
+  }else{children.forEach(child=>child.remove());children=[]}
+ },row)
+ return row
+}
+
 const launches121=({section291,pref,taste31,defer291,log9,homeRarity959})=>{
  const today=date(),releases=internalLaunches320(editions700,today,groups)
  if(!releases.length)return
@@ -3455,36 +3530,28 @@ section3(root,'Atualizações Recentes');
  (async()=>{
  let failed=0;
  for(const x of works)if(x.m.review)events.push({x,d:x.m.reviewDay||x.m.date,time:x.m.reviewClock||'',review:true});
- const recentLimit312=24;const recentOrder=(a,b)=>String(b.d||'').localeCompare(String(a.d||''))||String(b.time).localeCompare(String(a.time))||(b.rec?.index||0)-(a.rec?.index||0);
- function trimEvents(){
- events.sort(recentOrder)
- const seen=new Set()
- let n=0
- for(const e of events){
- const key=e.x.f.path+(e.review?'#review':'')
- if(seen.has(key))continue
- seen.add(key)
- events[n++]=e
- if(n===recentLimit312)break
+ const recentLimit312=24
+ for(let i=0;i<works.length;i+=8){
+  await yield24()
+  if(p.md!==owner)return
+  const loaded=await Promise.all(works.slice(i,i+8).map(async x=>{
+   const forGuide=guide917&&x.m.rating>0&&!x.m.phExample161&&!scope240.full.has(x.f.path)
+   try{const rows=history(splitDoc(await cached(x.f)).body,true)
+    return {x,rows,forGuide}
+   }catch{failed++;return null}
+  }))
+  if(p.md!==owner)return
+  for(const item of loaded)if(item){
+   const {x,rows,forGuide}=item
+   if(forGuide)guide917.stamps.set(x.f.path,guideStamp917(rows))
+   for(const rec of rows)events.push({x,d:rec.date,time:rec.data.time||'',rec})
+  }
  }
- events.length=n
- }
- trimEvents()
- for(const x of works){
- await yield24()
- if(p.md!==owner)return;
- const forGuide=guide917&&x.m.rating>0&&!x.m.phExample161&&!scope240.full.has(x.f.path)
- if(!forGuide&&events.length===recentLimit312&&x.m.date&&x.m.date<events[recentLimit312-1].d&&x.m.ratedAt625&&dateTime450(x.m.ratedAt625)?.day<events[recentLimit312-1].d)continue;
- try{const rows=history(splitDoc(await cached(x.f)).body,true);
- if(forGuide)guide917.stamps.set(x.f.path,guideStamp917(rows))
- for(const rec of rows)events.push({x,d:rec.date,time:rec.data.time||'',rec})
- trimEvents()
- }catch{failed++}
- }
- if(p.md!==owner)return;
-
+ if(p.md!==owner)return
  guide917?.finish()
- for(const event of events.slice(0,recentLimit312))activityCard252(out,event,owner)
+ events.sort(activityOrder1032)
+ const recentCards1032=activityRecent1032(activityDecks1032(events,lookup,identities240(all)),recentLimit312)
+ for(const item of recentCards1032)activityDeckCard1032(out,item,owner)
  if(failed)out.createDiv({text:'Fichas sem acesso · '+failed});
  else if(!events.length)out.createDiv({text:'Seus registros e anotações aparecerão aqui.'})
  })().catch(err=>console.error(err)).finally(()=>finishLocalScroll24(p,scrollTicket));
@@ -3867,8 +3934,9 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
  const x=e.x,m=x.m,r=e.rec,linked=lookup(m.work);
  const hay=norm9([title(x),linked?.m.creator,lookup(m.collection)?.m.title,...extra22(m).map(a=>lookup(a.path)?.m.title),m.platform,m.volume,e.review?"Resenha":r?.text?"Comentário":"",m.creator,m.format,m.category,kinds[m.type]?.[2],linked&&title(linked),e.d,stamp(e.d),e.time,e.body,r?.data.heading,r?.text,r?.repeat?'Revisita':'',r&&(ratingEvent450(r)?'Avaliação':eventLabel921(m,r)),r&&mark(r.data.n,r.data.total,r.data.u,r.data.season)].join(' '));
  return words.every(w=>hay.includes(w))});
+ const grouped1032=activityDecks1032(matches,lookup,identities240(all))
  let last='',lane;
- for(const event of matches.slice(0,p.limit)){
+ for(const event of grouped1032.slice(0,p.limit)){
  const d=event.d
  if(last!==d){
   last=d
@@ -3876,10 +3944,10 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
   day.createEl('span',{text:stamp(d)})
   lane=day.createDiv({cls:'updates650'})
  }
- activityCard252(lane,event,owner,true)
+ activityDeckCard1032(lane,event,owner,true)
  }
- if(!matches.length)out.createDiv({text:'Nenhum resultado com estes filtros.'});
- if(matches.length>p.limit)more254(out,()=>{p.limit+=60;paint()})
+ if(!grouped1032.length)out.createDiv({text:'Nenhum resultado com estes filtros.'});
+ if(grouped1032.length>p.limit)more254(out,()=>{p.limit+=60;paint()})
  });
  paint();(async()=>{
  for(const x of works){

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,14 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.1** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Baralhos de Eventos · 10.3.2
+
+Em **Atualizações Recentes** e **Cronologia**, registros consecutivos relacionados podem aparecer em um baralho. Clique na frente para expandir os cards originais; clique novamente para recolher. As cartas têm a mesma geometria dos cards comuns, sem seta, e as camadas recuadas extrapolam apenas visualmente. A abertura não altera dados.
+
+O agrupamento considera o mesmo perfil, dia, vínculo real de coleção/edição ou obra serializada e tipo de registro. Agrupa lotes identificados com dois ou mais registros; sem identificador, exige três registros distintos e horários válidos em até 30 minutos. Conclusão e nota compatíveis da mesma obra podem formar um par. Comentários, resenhas, revisitas e alterações de nota não são ocultados. Os filtros antecedem a composição do baralho; o limite de cartões é aplicado depois. A seleção de Atualizações Recentes preserva a preferência pelo evento mais recente de cada ficha.
+
+A composição é exclusivamente uma projeção do histórico existente. Posse, Wishlist, edições ou temporadas que não geraram eventos no histórico não são apresentados como novos eventos fictícios. Nenhum registro é acrescentado, removido ou reclassificado. Teste sintético: `node tools/testar-1032-eventos.cjs core/main.js`.
 
 ## Dicas e barras de navegação · 10.3.1
 

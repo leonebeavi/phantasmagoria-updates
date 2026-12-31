@@ -59,7 +59,7 @@ const groups = new Map([
     '705-capas', '706-capas', 'cliques-imagens', 'abandono'
   ]],
   ['jogos', ['platina-sync', '835-horarios', '920-jogos', 'abandono']],
-  ['diario', ['diario-editor']],
+  ['diario', ['diario-editor', '1032-eventos']],
   ['interface', [...browser, '10210-creditos']]
 ])
 

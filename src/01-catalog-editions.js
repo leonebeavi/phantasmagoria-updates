@@ -6182,6 +6182,98 @@ function ratingHistory451(host,d){
  group(d.rating)
  return rail
 }
+// Baralhos de eventos · apenas projeção dos registros já existentes, nunca os modifica.
+function activityOrder1032(a,b){
+ return String(b.d||'').localeCompare(String(a.d||''))||String(b.time||'').localeCompare(String(a.time||''))||(b.rec?.index||0)-(a.rec?.index||0)
+}
+function activityDecks1032(events,lookup,profile){
+ const minute=e=>validHistoryTime835(e.time)?Number(e.time.slice(0,2))*60+Number(e.time.slice(3,5))+Number(e.time.slice(6)||0)/60:null
+ const batch=e=>{const d=e.rec?.data;return typeof d?.batchId==='string'&&d.batchId.trim()?d.batchId:null}
+ const subject=e=>e.x.f.path
+ const scope=e=>profile(e.x.m)
+ const validDay=e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d||'')
+ const rating=e=>ratingEvent450(e.rec)
+ const auto=e=>e.rec?.data&&autoEp530(e.rec.data)
+ const ep=e=>{const d=e.rec?.data||{},a=auto(e);if(a)return a.on&&Number.isInteger(a.ep)&&a.ep>0?a.ep:null
+  const n=rating(e)?+d.episode530:d.u==='Episódios'?+d.n:0
+  return Number.isInteger(n)&&n>0?n:null
+ }
+ const plain=e=>{
+  const r=e.rec,d=r?.data||{}
+  if(!r||e.review||e.x.m.type!=='work'||!validDay(e)||r.repeat||d.pin||platinumEvent921(r))return false
+  if(rating(e))return Number.isFinite(d.rating)&&d.previousRating==null&&(!r.text?.trim()||r.text.trim()===ratingText450(d))&&!d.heading
+  return !!knownState125(r.status)&&!r.text?.trim()&&(!d.heading||!!auto(e)?.on)&&(!auto(e)||auto(e).on)
+ }
+ const compatible=(a,b)=>{
+  if(a.d!==b.d||scope(a)!==scope(b))return false
+  const ba=batch(a),bb=batch(b)
+  if(ba||bb)return !!ba&&ba===bb
+  const x=minute(a),y=minute(b)
+  return x!==null&&y!==null&&Math.abs(x-y)<=30
+ }
+ const sameScope=(r,s)=>{const a=r.rec.data||{},b=s.rec.data||{};return String(a.season||'')===String(b.season||'')&&ep(r)===ep(s)}
+ const pair=(a,b)=>plain(a)&&plain(b)&&compatible(a,b)&&subject(a)===subject(b)&&rating(a)!==rating(b)&&normalize((rating(a)?b:a).rec.status)===states[1]&&sameScope(a,b)
+ const collection=e=>{
+  const m=e.x.m,primary=lookup(m.collection)
+  if(primary?.m.type==='collection'&&profile(primary.m)===scope(e))return primary
+  const links=extra22(m).map(a=>lookup(a.path)).filter(x=>x?.m.type==='collection'&&profile(x.m)===scope(e))
+  return links.length===1?links[0]:null
+ }
+ const classify=e=>{
+  if(!plain(e))return null
+  const d=e.rec.data||{},m=e.x.m,kind=rating(e)?'rating':normalize(e.rec.status),number=ep(e),season=Number(d.season)
+  const base=[scope(e),e.d,m.format],result=(type,key,id,ref)=>({type,key:JSON.stringify([...base,type,key,kind]),id,ref,kind})
+  if(number&&Number.isInteger(season)&&season>0&&(rating(e)||[states[0],states[1]].includes(kind))){
+   // Sessões de episódios podem completar a temporada no último evento.
+   return {type:'episode',key:JSON.stringify([...base,'episode',subject(e),season,rating(e)?'rating':'progress']),id:number,season,ref:e.x,kind:rating(e)?'rating':'progress'}
+  }
+  if(Number.isInteger(season)&&season>0&&!number)return result('season',subject(e),season,e.x)
+  const ed=d.edition700||m.edition700
+  if(d.edition700&&m.work700&&kind===states[2])return result('edition',m.work700,ed,e.x)
+  const c=collection(e)
+  if(c)return result('collection',c.f.path,subject(e),c)
+  if(ed&&m.work700&&kind===states[2])return result('edition',m.work700,ed,e.x)
+  return null
+ }
+ const summarize=(rows,type,ref,kind,season)=>{
+  const range=rows.every(e=>minute(e)!==null)?rows.map(e=>e.time).sort():[]
+  const time=!range.length?'':range[0]===range.at(-1)?range[0]:range[0]+'–'+range.at(-1)
+  return {deck1032:true,rows,type,ref,kind,season,d:rows[0].d,time,key:JSON.stringify(rows.map(e=>[subject(e),e.rec.data?.id||e.rec.index,e.d,e.time]))}
+ }
+ const out=[]
+ for(let i=0;i<events.length;){
+  const first=events[i],next=events[i+1]
+  if(next&&pair(first,next)){out.push(summarize([first,next],'pair',first.x,'pair'));i+=2;continue}
+  const spec=classify(first)
+  if(!spec){out.push(first);i++;continue}
+  const rows=[first],ids=new Set([spec.id])
+  let j=i+1
+  for(;j<events.length;j++){
+   const e=events[j],s=classify(e)
+   if(!s||s.key!==spec.key||ids.has(s.id)||!compatible(first,e))break
+   // Não absorva uma conclusão/avaliação que constitui um par com o próximo evento.
+   if(events[j+1]&&pair(e,events[j+1]))break
+   rows.push(e);ids.add(s.id)
+  }
+  const min=batch(first)?2:3
+  if(rows.length>=min)out.push(summarize(rows,spec.type,spec.ref,spec.kind,spec.season))
+  else out.push(...rows)
+  i=j
+ }
+ return out
+}
+function activityRecent1032(cards,limit){
+ // Preserva a preferência antiga pelo evento mais recente de cada ficha, mas só depois de formar os baralhos.
+ const seen=new Set(),out=[]
+ for(const item of cards){
+  const rows=item.deck1032?item.rows:[item],keys=rows.map(e=>e.x.f.path+(e.review?'#review':''))
+  if(keys.every(k=>seen.has(k)))continue
+  keys.forEach(k=>seen.add(k));out.push(item)
+  if(out.length===limit)break
+ }
+ return out
+}
+
 // Automatic episode actions are already represented by the progress summary.
 function episodeTimeline451(rec){
  const heading=rec?.data?.heading||'',match=/^(Assistido|Desmarcado) · T(\d+) Ep\. (\d+)$/.exec(heading)

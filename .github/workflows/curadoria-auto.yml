@@ -32,6 +32,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: curadoria-adaptativa-${{ github.ref }}
@@ -96,7 +97,8 @@ jobs:
           if [ "${{ steps.params.outputs.force }}" = "true" ]; then
             ARGS+=("--force")
           fi
-          node tools/curadoria-auto.cjs "${ARGS[@]}"
+          set -o pipefail
+          node tools/curadoria-auto.cjs "${ARGS[@]}" | tee /tmp/curadoria-out.json
 
       - name: Validar integridade antes de publicar
         if: steps.params.outputs.dry_run != 'true'
@@ -124,3 +126,44 @@ jobs:
             node tools/auditar-sync.cjs
           done
           exit 1
+
+      - name: Alerta automático de bloqueios na Amazon BR
+        if: steps.params.outputs.dry_run != 'true' && steps.params.outputs.mode != 'discover-asins'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+            if (!fs.existsSync("/tmp/curadoria-out.json")) process.exit(0);
+            const out = JSON.parse(fs.readFileSync("/tmp/curadoria-out.json", "utf8"));
+            const amz = out.collectors?.amazon || {};
+            const req = amz.requested || 0;
+            const blk = amz.blocked || 0;
+            const ok = (amz.succeeded || 0) + (amz.unavailable || 0);
+            const streak = out.consecutiveBlockedRuns || 0;
+            const title = "Alerta: Curadoria Amazon BR bloqueada";
+            const listJson = execFileSync("gh", ["issue", "list", "--state", "open", "--search", `in:title "${title}"`, "--json", "number,title"], { encoding: "utf8" });
+            const existing = JSON.parse(listJson).find(i => i.title === title);
+
+            if (streak >= 2 && req >= 3 && (blk / req) >= 0.8) {
+              if (!existing) {
+                const body = [
+                  "@leonebeavi A coleta automática da Amazon Brasil atingiu **bloqueio elevado** por **" + streak + " rodadas seguidas**.",
+                  "",
+                  "- **Última rodada:** " + blk + "/" + req + " bloqueados (" + ok + " verificados)",
+                  "- **Actor:** `" + (amz.actorId || "siteacs~amazon-product-details") + "`",
+                  ...(amz.circuitError ? ["- **Erro / Circuit breaker:** `" + amz.circuitError + "`"] : []),
+                  "- **Execução:** " + process.env.RUN_URL,
+                  "",
+                  "Os destaques válidos anteriores continuam preservados por até 96h (`heldOffers`). Esta issue será fechada automaticamente assim que a coleta normalizar."
+                ].join("\n");
+                execFileSync("gh", ["issue", "create", "--title", title, "--body", body], { stdio: "inherit" });
+              } else {
+                console.log("Issue de alerta já aberta (#" + existing.number + "); sem duplicar notificação.");
+              }
+            } else if (ok > 0 && req > 0 && (blk / req) < 0.5 && existing) {
+              execFileSync("gh", ["issue", "close", String(existing.number), "--comment", "Coleta Amazon BR normalizada (" + ok + "/" + req + " itens verificados). Execução: " + process.env.RUN_URL], { stdio: "inherit" });
+            }
+          '

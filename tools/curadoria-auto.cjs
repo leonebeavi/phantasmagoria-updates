@@ -239,6 +239,12 @@ async function runCli(argv) {
   if (amazonMeta.requested > 0) {
     state.metrics ??= { totalAmazonCallsMonth: 0, month: nowIso.slice(0, 7) }
     state.metrics.totalAmazonCallsMonth = (state.metrics.totalAmazonCallsMonth || 0) + amazonMeta.requested
+    const highBlock = amazonMeta.requested >= 3 && (amazonMeta.blocked / amazonMeta.requested) >= 0.8
+    if (highBlock) {
+      state.metrics.consecutiveBlockedRuns = (state.metrics.consecutiveBlockedRuns || 0) + 1
+    } else if ((amazonMeta.succeeded + amazonMeta.unavailable) > 0) {
+      state.metrics.consecutiveBlockedRuns = 0
+    }
   }
   for (const [cKey, res] of freshAmazon) {
     if (res.status === 'available' || res.status === 'unavailable') {
@@ -328,6 +334,7 @@ async function runCli(argv) {
     wrote: report.wrote.length,
     tiers: report.tiers,
     collectors: report.collectors,
+    consecutiveBlockedRuns: state.metrics?.consecutiveBlockedRuns || 0,
     highlights: report.pub.dailyHighlights,
     activeRare: report.pub.activeRare,
     links: report.pub.linksCount,

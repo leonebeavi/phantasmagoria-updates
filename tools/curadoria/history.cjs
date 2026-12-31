@@ -266,7 +266,8 @@ function pruneState(state, activeKeysSet, nowIso) {
   const nowMs = Date.parse(nowIso)
   const month = nowIso.slice(0, 7)
   if (state.metrics?.month !== month) {
-    state.metrics = { totalAmazonCallsMonth: 0, month }
+    const prevBlocked = state.metrics?.consecutiveBlockedRuns || 0
+    state.metrics = { totalAmazonCallsMonth: 0, month, ...(prevBlocked ? { consecutiveBlockedRuns: prevBlocked } : {}) }
   }
   for (const mapName of ['items', 'schedule', 'links', 'rarity']) {
     const map = state[mapName] || {}

@@ -961,6 +961,63 @@ function continuity1000(d,sample,before){
  const weight=Math.min(.8,n/(n+2))/(1+variance)/(1+change)
  return {n,weight,mean,before,fixed:(before+mean)/2,delta:weight*(mean-before)}
 }
+// 10.1 · Uma referência por coleção. O segundo cálculo só alimenta o diagnóstico.
+const vectors1010=new WeakMap()
+function vector1010(d,registry){
+ const cached=vectors1010.get(d)
+ if(cached&&cached.registry===registry)return cached
+ const tags=new Set(d.concepts810||[]),axes=new Map()
+ for(const id of tags){
+  const axis=tagAxis940(registry?.[id]||{name:''},id)
+  if(!axes.has(axis))axes.set(axis,new Set())
+  axes.get(axis).add(id)
+ }
+ const v={tags,axes,registry,themes:new Set(d.themes),authors:new Set(d.authors)}
+ vectors1010.set(d,v)
+ return v
+}
+function overlap1010(a,b,axes=false){
+ if(!a.size||!b.size)return 0
+ let common=0,total=0
+ for(const key of a.keys())if(b.has(key)){
+  common++
+  if(axes)total+=overlap1010(a.get(key),b.get(key))
+ }
+ return (axes?total:common)/(a.size+b.size-common)
+}
+function discovery1010(model,d,initial,compare){
+ if(d.rating!=null||!d.x?.f)return null
+ const target=vector1010(d,model.registry),best=[{},{}],paths=paths222(d.x.m)
+ function offer(slot,value,r,group){
+  const score=Math.round(value*1e9)
+  if(score<350000000||score<slot.score)return
+  if(score===slot.score){
+   if(slot.group!==group)slot.tied=true
+   else {slot.sum+=r.rating;slot.count++}
+  }else Object.assign(slot,{score,group,sum:r.rating,count:1,ref:r,tied:false})
+ }
+ for(const sample of model.samples){
+  for(const r of sample.rows){
+   if(r.o!==d.o||r.future||!r.x?.f||r.rating==null)continue
+   const groups=paths222(r.x.m)
+   if(r.x.f.path===d.x.f.path||groups.some(p=>paths.includes(p))||
+    (d.serial1000&&d.serial1000===r.serial1000))return null
+   const v=vector1010(r,model.registry)
+   const shared=.30*overlap1010(target.themes,v.themes)+
+    (r.authors.some(a=>target.authors.has(a))?.15:0)
+   const group=groups[0]||r.x.f.path
+   offer(best[0],shared+.55*overlap1010(target.tags,v.tags),r,group)
+   if(compare)offer(best[1],shared+.55*overlap1010(target.axes,v.axes,true),r,group)
+  }
+ }
+ function score(slot){
+  if(!slot.count||slot.tied||slot.sum/slot.count<3)return initial
+  return (initial+slot.sum/slot.count)/2
+ }
+ const slot=best[0],value=score(slot)
+ return {original:initial,bidirectional:value,...(compare?{multidimensional:score(best[1])}:{}),
+  ...(value!==initial?{reference:slot.ref.x.m.title||slot.ref.x.f.basename,count:slot.count,similarity:slot.score/1e9,mean:slot.sum/slot.count,delta:value-initial}:{})}
+}
 function predict400(model,d,options={}){
  const includeTags=!options.semanticOff810
  const f=features400(d,model.tagDF,model.N,model.registry,includeTags)
@@ -1018,7 +1075,12 @@ function predict400(model,d,options={}){
   entries.push({kind:'semantic810',label:'Tags',delta:appliedTagDelta,n:tagParts.length})
  }
  const continuity=continuity1000(d,serialSample,initial)
- const score=continuity?clamp400(initial+continuity.delta):initial
+ const discovery=continuity||serialSample?null:discovery1010(model,d,initial,options.compare1010)
+ const score=continuity?clamp400(initial+continuity.delta):(discovery?.bidirectional??initial)
+ if(discovery?.delta){
+  groups.similarity1010=discovery.delta
+  entries.push({kind:'similarity1010',label:'Similaridade com Obras Avaliadas',delta:discovery.delta,n:discovery.count})
+ }
  if(continuity){
   groups.continuity1000=continuity.delta
   entries.push({kind:'continuity1000',label:'Histórico da Coleção',delta:continuity.delta,n:continuity.n,average:continuity.mean})
@@ -1032,8 +1094,8 @@ function predict400(model,d,options={}){
  const coverage=Math.max(knownThemes,knownTags)
  const confidence=model.samples.length>=15&&effective>=5&&similar>=6&&coverage>=.6&&leverage<.45?'Alta':model.samples.length>=6&&effective>=1.8&&similar>=2?'Moderada':'Limitada'
  const positive=entries.filter(r=>r.delta>.025&&r.kind!=='recent').sort((a,b)=>b.delta-a.delta)
- const lead=positive[0],reason=lead?(lead.kind==='continuity1000'?'Histórico da Coleção':lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='pair'?'Sinergia Temática':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
- return {score,rankScore,engine:'unified',...(continuity?{continuity1000:continuity}:{}),...(semantic810?{semantic810}:{}),risk600:risk,purchaseRisk600,interest600:recentMomentum,qualifies:score>=3.65&&positive.length>0,reason,confidence,effective,similar,base:model.base,contributions:groups,entries:entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),samples:model.samples.length,owner:d.o,media:d.md,sample:d.sample,authorKeys:d.authors}
+ const lead=positive[0],reason=lead?(lead.kind==='similarity1010'?'Similaridade com Obras Avaliadas':lead.kind==='continuity1000'?'Histórico da Coleção':lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='pair'?'Sinergia Temática':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
+ return {score,rankScore,engine:'unified',...(continuity?{continuity1000:continuity}:{}),...(discovery?{discovery1010:discovery}:{}),...(semantic810?{semantic810}:{}),risk600:risk,purchaseRisk600,interest600:recentMomentum,qualifies:score>=3.65&&positive.length>0,reason,confidence,effective,similar,base:model.base,contributions:groups,entries:entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),samples:model.samples.length,owner:d.o,media:d.md,sample:d.sample,authorKeys:d.authors}
 }
 const default410='unified'
 const candidates410={unified:0}
@@ -1172,7 +1234,15 @@ function comparison1000(rows){
   return {n,mae:mae('score'),before:mae('before'),fixed:mae('fixed'),...tails('score'),confidence,
    controls:{before:tails('before'),fixed:tails('fixed')}}
  }
- return {all:segment(valid),novas:segment(valid.filter(t=>!t.continuation)),continuacoes:segment(valid.filter(t=>t.continuation))}
+ const paired=valid.filter(t=>!t.continuation&&t.discovery1010&&
+  ['original','bidirectional','multidimensional'].every(k=>Number.isFinite(t.discovery1010[k])&&t.discovery1010[k]>=.5&&t.discovery1010[k]<=5))
+ const compare=key=>segment(paired.map(t=>({...t,score:t.discovery1010[key],before:t.discovery1010.original,fixed:t.discovery1010.multidimensional})))
+ const discovery1010={n:paired.length}
+ for(const key of ['original','bidirectional','multidimensional']){
+  const {mae,excellent,low}=compare(key)
+  discovery1010[key]={mae,excellent,low}
+ }
+ return {all:segment(valid),novas:{...segment(valid.filter(t=>!t.continuation)),discovery1010},continuacoes:segment(valid.filter(t=>t.continuation))}
 }
 function started1000(m){
  return normalize(m.storedStatus320||m.status||m.estado)!==states[2]||!!(m.started||m.finished||+m.position>0||+m.completionPercent>0||m.completedBefore20)
@@ -1227,16 +1297,20 @@ function advanceLearning410(data,ledger,options={},now=Date.now()){
   let model=null,untagged=null
   for(const {d,group,work} of eligible){
    const prior=pending.get(work)
-   const signature=hash141(JSON.stringify([1000,d.order1000,d.serial1000?series.get(d.sample):null,d.size,declared400(d,options),d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
+   const signature=hash141(JSON.stringify([1010,d.order1000,d.serial1000?series.get(d.sample):null,d.size,declared400(d,options),d.md,d.themes,d.authors,...(d.concepts810?.length?[d.concepts810,training810]:[])]))
    if(prior?.validation1000&&prior.group===group&&prior.signature===signature&&now-prior.capturedAt<30*86400000&&modelSize-prior.samples<10){p.pending.push(prior);continue}
    model||=fitCached500(data.samples[o],o,data.registry810)
-   const res=predict400(model,d,options)
+   const res=predict400(model,d,{...options,compare1010:true})
    const supported=!!d.concepts810?.some(id=>(model.tagDF?.get(id)||0)>=2)
    untagged||=untaggedFit400(model)
    const comparison=predict400(untagged,untaggedRow400(d),options)
    const tagPair815={refit:true,tagged:!!d.concepts810?.length,supported,rank:res.rankScore,without:comparison.score,rankWithout:comparison.rankScore}
    const c=res.continuity1000
    const validation1000={continuation:!!c,before:c?.before??res.score,fixed:c?.fixed??res.score}
+   if(res.discovery1010){
+    const {original,bidirectional,multidimensional}=res.discovery1010
+    validation1000.discovery1010={original,bidirectional,multidimensional}
+   }
    p.pending.push({work,group,validation1000,media:d.md,confidence:res.confidence,risk:res.risk600,interest:res.interest600||0,signature,capturedAt:now,samples:modelSize,active:'unified',mode:'auto',displayed:res.score,tagPair815,predictions:{unified:{score:res.score,rank:res.rankScore}}})
   }
   next.profiles[o]=p
@@ -2080,6 +2154,7 @@ function affinityDetails400(core,x,result){
  const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Composição da Previsão'})
  const contributions=[['Média Aprendida',result.base],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
  if(result.semantic810)contributions.push(['Tags',result.semantic810.delta])
+ if(result.discovery1010?.delta)contributions.push(['Similaridade com Obras Avaliadas',result.discovery1010.delta])
  if(result.continuity1000)contributions.push(['Histórico da Coleção',result.continuity1000.delta])
  const max=Math.max(.1,...contributions.slice(1).map(([,v])=>Math.abs(v)))
  for(const [i,[name,value]] of contributions.entries()){
@@ -2087,6 +2162,10 @@ function affinityDetails400(core,x,result){
   const ink=i?affinityInk401(value):'#b58af9'
   if(i&&value){const fill=axis.createEl('span');fill.style.background=ink;fill.style.width=(50*Math.abs(value)/max)+'%';if(value>0)fill.style.left='50%';else fill.style.right='50%'}
   row.createEl('strong',{text:i?affinitySigned401(value):value.toFixed(2)}).style.color=ink
+ }
+ if(result.discovery1010?.delta){
+  const {reference,mean,similarity,count}=result.discovery1010
+  block.createEl('small',{text:reference+(count>1?' e mais '+(count-1)+' da coleção':'')+' · '+mean.toFixed(1)+' ★ · '+Math.round(similarity*100)+'% de similaridade'})
  }
  if(result.continuity1000){
   const {n,mean,weight}=result.continuity1000

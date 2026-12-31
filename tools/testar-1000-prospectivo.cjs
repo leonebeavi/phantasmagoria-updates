@@ -82,3 +82,22 @@ assert.deepEqual(synthetic.all.confidence.Alta,{n:2,mae:1.5,hit:1})
 assert.equal(synthetic.all.controls.before.excellent.tp,0)
 assert.equal(synthetic.all.controls.fixed.excellent.tp,1)
 console.log('OK · Comparação prospectiva local, perfis, cronologia, séries, extremos e confiança')
+
+// 10.1 · Os três controles usam o mesmo instante e nunca persistem o título.
+const trio=q1.novas.discovery1010
+assert.equal(trio.n,1)
+for(const k of ['original','bidirectional','multidimensional'])assert(Number.isFinite(trio[k].mae))
+assert.equal(q1.continuacoes.n,0)
+assert(!v2.validation1000.discovery1010)
+assert.equal(comparison1000([{continuation:false,actual:4,before:4,fixed:4,score:4}]).novas.discovery1010.n,0)
+const source=item('a',{...rated(1,5),creator:['X']})
+const candidate=item('b',{creator:['X']})
+const pair1010=(...rows)=>pending(advance([...rows,candidate],3),'b')
+const captured1010=pair1010(source,item('other',{partner240:true,...rated(1,1),creator:['X']}))
+const variants1010=captured1010.validation1000.discovery1010
+assert.equal(variants1010.bidirectional,(variants1010.original+5)/2)
+assert.equal(captured1010.displayed,variants1010.bidirectional)
+assert(!JSON.stringify(variants1010).includes('Privado'))
+for(const q of [pair1010(item('bad',{...rated(2,2),creator:['X']})),pair1010(source,item('tie',{...rated(2,3),creator:['X']}))]){
+ assert.equal(q.displayed,q.validation1000.discovery1010.original)
+}

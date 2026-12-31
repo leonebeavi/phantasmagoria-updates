@@ -303,5 +303,6 @@ A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma fich
 ### Afinidade
 
 - [x] 10.0.0 · Incorporar continuidade adaptativa por perfil. Separar novas e continuações no diagnóstico e comparar com a previsão anterior e a alternativa fixa de 50%. Tratar todas as datas válidas igualmente e manter a mídia fora da nota.
+- [x] 10.1.0 · Descobertas usam a referência mais semelhante por perfil. Jaccard de tags (55%) e temas (30%), autoria em comum (15%). Exigir semelhança ≥ 35% e nota ≥ 3. Empates entre coleções preservam a base. Entre volumes empatados da mesma coleção, usar a média. A referência recebe 50% da previsão. Preservar a continuidade e as notas registradas. O Diagnóstico compara silenciosamente a base, a similaridade bidirecional e a multidimensional em novas previsões pareadas no resumo prospectivo. Testes de captura, empate, nota mínima e isolamento em testar-1000-prospectivo.cjs.
 - [ ] Acompanhar erro, acertos e alarmes nos extremos com avaliações futuras por perfil. Verificar os ganhos também por coleção.
 - [ ] Avaliar o viés das notas e o ganho de modelos alternativos. Testar fora do painel e preservar o modelo vigente enquanto não houver melhora demonstrada.

@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -35,6 +35,6 @@ jobs:
       - run: node tools/build-core.mjs --check
       - run: node tools/verificar.mjs --completo
       - run: node tools/testar-publicacao.mjs
-      - run: node tools/testar-grupo.cjs afinidade sync estante jogos diario --sem-interface
+      - run: node tools/testar-grupo.cjs afinidade sync estante jogos diario curadoria --sem-interface
       - run: node tools/bench-afinidade.cjs core/main.js
       - run: node tools/auditar-sync.cjs --revisao HEAD

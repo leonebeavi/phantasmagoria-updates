@@ -44,12 +44,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout main
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
 
       - name: Configurar Node.js 22
-        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
@@ -166,4 +166,37 @@ jobs:
             } else if (ok > 0 && req > 0 && (blk / req) < 0.5 && existing) {
               execFileSync("gh", ["issue", "close", String(existing.number), "--comment", "Coleta Amazon BR normalizada (" + ok + "/" + req + " itens verificados). Execução: " + process.env.RUN_URL], { stdio: "inherit" });
             }
+
+            const failTitle = "Alerta: Falha na execução da Curadoria Adaptativa";
+            const failList = JSON.parse(execFileSync("gh", ["issue", "list", "--state", "open", "--search", `in:title "${failTitle}"`, "--json", "number,title"], { encoding: "utf8" }));
+            const openFail = failList.find(i => i.title === failTitle);
+            if (openFail) {
+              execFileSync("gh", ["issue", "close", String(openFail.number), "--comment", "Execução da Curadoria Adaptativa normalizada. Execução: " + process.env.RUN_URL], { stdio: "inherit" });
+            }
+          '
+
+      - name: Alerta automático de falha na execução
+        if: failure() && steps.params.outputs.dry_run != 'true' && steps.params.outputs.mode != 'discover-asins'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MODE: ${{ steps.params.outputs.mode }}
+        run: |
+          node -e '
+            const { execFileSync } = require("node:child_process");
+            const title = "Alerta: Falha na execução da Curadoria Adaptativa";
+            const listJson = execFileSync("gh", ["issue", "list", "--state", "open", "--search", `in:title "${title}"`, "--json", "number,title"], { encoding: "utf8" });
+            const existing = JSON.parse(listJson).find(i => i.title === title);
+            if (existing) {
+              console.log("Issue de falha já aberta (#" + existing.number + "); sem duplicar notificação.");
+              process.exit(0);
+            }
+            const body = [
+              "@leonebeavi A execução da **Curadoria Adaptativa** (`" + (process.env.MODE || "daily") + "`) falhou antes de concluir a publicação.",
+              "",
+              "- **Execução:** " + process.env.RUN_URL,
+              "",
+              "A publicação anterior em `main` foi preservada. Esta issue será fechada automaticamente na próxima execução bem-sucedida."
+            ].join("\n");
+            execFileSync("gh", ["issue", "create", "--title", title, "--body", body], { stdio: "inherit" });
           '

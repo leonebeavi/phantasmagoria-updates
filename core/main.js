@@ -554,7 +554,9 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
  let timer,turns=[],active=false,cursor=offset,observer,serial=0
  // Product layers rotate through the three original productStack574 positions.
  const poses=products?['translate(0%,5%) rotate(0deg) scale(.84)','translate(-19%,-12%) rotate(-10deg) scale(.54)','translate(19%,-12%) rotate(10deg) scale(.54)']:null
- const fullSize=pile.classList.contains('ph-boxArt1023')
+ const shelfGroup=shelf&&!products&&card.classList.contains('groupCard209')
+ if(shelfGroup)pile.addClass('shelfDeck1029')
+ const fullSize=shelfGroup||pile.classList.contains('ph-boxArt1023')
  const frontPose=fullSize?'translateY(0%) scale(1)':'translateY(2%) scale(.93)'
  const place=k=>products?poses[k]:!k?frontPose:'translate('+((k===1?1:-1)*(active?4.4:3.4))+'%,-1%) rotate('+((k===1?1:-1)*(active?7:5))+'deg) scale('+(fullSize ? .97 : .90)+')'
  function set(layer,i){
@@ -19280,6 +19282,8 @@ root.createEl('style',{text:`
 .ph-home .ph-grid button.poster158 .lift1512:not(.stack162):has(>.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]))>.ph-stars{top:calc(100% / 7 - 6px)}
 .ph-home .ph-grid button.poster158 .lift1512.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"]){aspect-ratio:5/7!important}
 .ph-home .ph-grid button.poster158 .lift1512.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"])>.ph-art{inset:50% 3% auto;translate:0 -50%}
+.ph-home .ph-grid button.poster158.groupCard209 .lift1512.stack162.shelfDeck1029>.ph-art{inset:0 0 auto;width:100%!important}
+.ph-home .ph-grid button.poster158.groupCard209 .lift1512.stack162.shelfDeck1029:is([data-art-shape270="square"],[data-art-shape270="circle"])>.ph-art{top:50%}
 .ph-home .ph-grid button.poster158 .lift1512.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"])>.ph-stars{top:calc(16.428571% - 6px)}
 .ph-home .p9-groups .pile164:is([data-art-shape270="square"],[data-art-shape270="circle"]){aspect-ratio:1!important}
 .ph-home .resume650 .open650>.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]){align-self:center}
@@ -32638,7 +32642,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.9',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

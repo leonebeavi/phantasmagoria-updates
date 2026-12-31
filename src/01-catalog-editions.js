@@ -554,7 +554,9 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
  let timer,turns=[],active=false,cursor=offset,observer,serial=0
  // Product layers rotate through the three original productStack574 positions.
  const poses=products?['translate(0%,5%) rotate(0deg) scale(.84)','translate(-19%,-12%) rotate(-10deg) scale(.54)','translate(19%,-12%) rotate(10deg) scale(.54)']:null
- const fullSize=pile.classList.contains('ph-boxArt1023')
+ const shelfGroup=shelf&&!products&&card.classList.contains('groupCard209')
+ if(shelfGroup)pile.addClass('shelfDeck1029')
+ const fullSize=shelfGroup||pile.classList.contains('ph-boxArt1023')
  const frontPose=fullSize?'translateY(0%) scale(1)':'translateY(2%) scale(.93)'
  const place=k=>products?poses[k]:!k?frontPose:'translate('+((k===1?1:-1)*(active?4.4:3.4))+'%,-1%) rotate('+((k===1?1:-1)*(active?7:5))+'deg) scale('+(fullSize ? .97 : .90)+')'
  function set(layer,i){

@@ -1406,6 +1406,8 @@ root.createEl('style',{text:`
 .ph-home .ph-grid button.poster158 .lift1512:not(.stack162):has(>.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]))>.ph-stars{top:calc(100% / 7 - 6px)}
 .ph-home .ph-grid button.poster158 .lift1512.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"]){aspect-ratio:5/7!important}
 .ph-home .ph-grid button.poster158 .lift1512.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"])>.ph-art{inset:50% 3% auto;translate:0 -50%}
+.ph-home .ph-grid button.poster158.groupCard209 .lift1512.stack162.shelfDeck1029>.ph-art{inset:0 0 auto;width:100%!important}
+.ph-home .ph-grid button.poster158.groupCard209 .lift1512.stack162.shelfDeck1029:is([data-art-shape270="square"],[data-art-shape270="circle"])>.ph-art{top:50%}
 .ph-home .ph-grid button.poster158 .lift1512.stack162:is([data-art-shape270="square"],[data-art-shape270="circle"])>.ph-stars{top:calc(16.428571% - 6px)}
 .ph-home .p9-groups .pile164:is([data-art-shape270="square"],[data-art-shape270="circle"]){aspect-ratio:1!important}
 .ph-home .resume650 .open650>.artFrame270:is([data-art-shape270="square"],[data-art-shape270="circle"]){align-self:center}

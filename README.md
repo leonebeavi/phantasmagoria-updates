@@ -341,6 +341,10 @@ Se o instalador detectar divergências, guarde suas modificações. Confira a ve
 
 ## Manutenção
 
+### Estante · 10.2.9
+
+As capas de coleções na Estante têm o mesmo tamanho das capas avulsas. Ao passar o mouse, os volumes se alternam mantendo esse tamanho na frente do baralho.
+
 ### Consultas Automáticas · 9.8.11
 
 Em **Sistema → Diagnóstico**, use **Ativar** uma vez por dispositivo. Se aparecer **Pausar**, a fila já está ativa. A atualização preserva sua escolha. Com o Obsidian aberto, visível e conectado, a fila procura novas pendências e renova as consultas vencidas.

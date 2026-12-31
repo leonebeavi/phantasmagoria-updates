@@ -515,12 +515,15 @@ const changes700=list=>list.map(x=>({path:x.f.path,before:x.before,after:writeDo
 
 
 function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFront){
- if(!card||!pile||!members.length||front?.noAutoArt1026||front?.manualArt1026&&!coverFile281(core.app,front))return
+ const shelf=!edition&&typeof onFront==='function'
+ if(!card||!pile||!members.length||!shelf&&(front?.noAutoArt1026||front?.manualArt1026&&!coverFile281(core.app,front)))return
  if(members.length>1)pile.setAttribute('aria-description',members.length+(edition?' edições':' obras'))
  const products=members.every(x=>product570(x.m.format))
  if(products&&members.length>1&&members.some(x=>coverFile281(core.app,x)))pile.addClass('productStack574')
  const available=x=>coverFile281(core.app,x),seen=new Set(),items=[]
+ // Na Estante cada ficha ocupa uma posição, mesmo com imagem repetida ou ausente.
  for(const x of members){
+  if(shelf){items.push(x);continue}
   const f=available(x)
   if(f&&!seen.has(f.path)){items.push(x);seen.add(f.path)}
  }
@@ -536,7 +539,8 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
   if(!slot)return
   slot.empty();cover(slot,front)
  }
- let offset=first?items.findIndex(x=>available(x).path===first.path):0
+ let offset=shelf?items.findIndex(x=>x===front||x.f?.path&&x.f.path===front.f?.path):
+  first?items.findIndex(x=>available(x).path===first.path):0
  if(offset<0){items.unshift(front);offset=0}
  else if(front.m.type!=='collection')items[offset]=front
  const layers=[pile.querySelector('.ph-art')],shape=layers[0]?.dataset.artShape270
@@ -557,7 +561,7 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
   if(layer.index700===i)return
   layer.empty();cover(layer,items[i],shape);layer.index700=i
   const img=layer.querySelector('img')
-  if(img)img.addEventListener('error',()=>{layer.style.visibility='hidden';layer.bad700=true},{once:true})
+  if(img&&!shelf)img.addEventListener('error',()=>{layer.style.visibility='hidden';layer.bad700=true},{once:true})
  }
  function position(layer,k){
   layer.style.setProperty('z-index',String(4-k),'important')
@@ -599,13 +603,17 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
   const ticket=serial
   if(!active||!pile.isConnected||pile.ownerDocument.hidden||media?.matches)return stop()
   const lead=layers[0],img=lead.querySelector('img')
-  if(!img||lead.bad700||!img.naturalWidth||img.src.startsWith('data:image/svg'))return stop()
+  if(!img||lead.bad700||!img.naturalWidth||!shelf&&img.src.startsWith('data:image/svg'))return stop()
   let attempts=0
   while(attempts++<items.length-1){
    const next=layers[1],target=next.querySelector('img')
    try{if(target?.decode)await target.decode()}catch{}
    if(serial!==ticket||!active)return
-   if(target?.naturalWidth&&!next.bad700&&!target.src.startsWith('data:image/svg'))break
+   if(shelf&&target?.src.startsWith('data:image/svg')&&!target.naturalWidth){
+    try{await target.decode()}catch{}
+    if(serial!==ticket||!active)return
+   }
+   if(target?.naturalWidth&&!next.bad700&&(shelf||!target.src.startsWith('data:image/svg')))break
    const id=next.index700;items.splice(id,1);if(id<cursor)cursor--;if(id<offset)offset--
    if(items.length<2)return stop()
    for(const l of layers)if(l.index700>=id)l.index700=l.index700===id?-1:l.index700-1
@@ -681,8 +689,6 @@ function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFr
 }
 function memberTitle707(group,members,item,title){
  if(!item||item.m.type==='collection')return title(group)
- const format=item.m.format||group.m.format
- if(categoryOf(format)==='Quadrinhos'&&composition352(group.m,members)==='serial')return title(group)
  return title(item)
 }
 function collectionTitle707(card,group,members,title){

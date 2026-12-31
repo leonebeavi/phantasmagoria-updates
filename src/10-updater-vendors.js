@@ -1,4 +1,4 @@
-const VERSION140='10.2.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.8',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

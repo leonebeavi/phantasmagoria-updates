@@ -209,6 +209,8 @@ A capa escolhida manualmente tem prioridade. A seleção automática prioriza ob
 
 Nas sequências narrativas, a capa volta à primeira obra quando toda a coleção está concluída. Se ainda há volumes na Wishlist, lançamentos futuros, lacunas ou publicação em andamento, a capa permanece na última obra concluída na sequência. Nas coleções independentes, prevalece a obra consumida mais recentemente segundo o histórico local. Em empate ou sem datas, vale a última na ordem da coleção. Avaliar uma obra não muda a ordem de consumo.
 
+Na Estante, ao passar o cursor sobre uma coleção, o baralho percorre cada volume e mostra seu título. Volumes sem imagem usam a capa padrão da mídia e volumes com a mesma imagem mantêm posições distintas. Ao retirar o cursor, voltam a capa de destaque e o nome da coleção.
+
 ### Capas por temporada
 
 Na edição da série, logo abaixo dos botões da capa, ative **Capas por temporada** e salve. Abra a engrenagem de cada temporada para escolher a imagem. A Estante empilha as capas como nas edições de livros. O destaque acompanha a temporada em andamento ou a próxima a assistir. Quando todas estão concluídas, a classificação compartilhada volta à primeira temporada e a classificação por temporada mostra a última assistida pelo histórico. Uma temporada anunciada ainda sem estreia mantém a anterior em destaque até o lançamento.

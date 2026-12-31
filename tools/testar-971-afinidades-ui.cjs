@@ -98,17 +98,75 @@ async function main(){
     open(){}
    }
    const show=new Function('Modal','utility618','explainSemantic810','percent420',helpers+details+';return affinityDetails400')(Modal,()=>{},()=>{},()=> '5%')
-   show({}, {m:{title:'Teste'}},{score:4.5,engine:'unified',base:3.5,confidence:'Alta',similar:4,samples:20,entries:[],
-    contributions:{authors:.2,favoriteAuthors:.1,themes:.7,recent:-.15},interest600:-.15,penalty:.24,purchaseRisk600:.05,risk600:.05,rankPriority:4.06})
-   return {blocks:[...document.querySelectorAll('.affinityBlock401')].map(e=>e.innerText),text:document.body.innerText,fits:document.body.scrollWidth<=innerWidth}
+   show({}, {m:{title:'Teste'}},{score:4.5,engine:'unified',base:3.5,confidence:'Alta',similar:4,samples:20,
+    entries:[{kind:'pair',label:'Drama + Existencial',delta:-.004,n:8},{kind:'pair',label:'Longo + Sci-Fi',delta:.003,n:18},{kind:'pair',label:'Curto + Drama',delta:-.02,n:26},{kind:'pair',label:'Curto + Existencial',delta:.03,n:16}],
+    contributions:{authors:.003,favoriteAuthors:-.004,themes:.7,neighbors:.07,recent:-.15},
+    discovery1010:{delta:.53,reference:'Jurassic Park',count:2,mean:5,similarity:.57},
+    continuity1000:{delta:.1,n:2,mean:4.5,weight:.2},
+    interest600:-.15,penalty:.24,purchaseRisk600:.05,risk600:.05,rankPriority:4.06})
+   const detailsRows=[...document.querySelectorAll('.affinityContribution401')].map(row=>{
+    const detail=row.querySelector('.affinityContributionDetail401'),label=row.querySelector(':scope > span'),value=row.querySelector(':scope > strong')
+    return {name:label.textContent,value:value.textContent,color:value.style.color,fill:!!row.querySelector('.affinityAxis401 span'),
+      detail:detail?.textContent||'',gap:detail?detail.getBoundingClientRect().top-label.getBoundingClientRect().bottom:null}
+   })
+   const pairs=[...document.querySelectorAll('.affinityError401')].filter(row=>row.querySelector(':scope > div > small')).map(row=>({value:row.querySelector(':scope > strong').textContent,color:row.querySelector(':scope > strong').style.color}))
+   const precision=new Function(helpers+';return [affinityInk401(.002,3),affinityInk401(-.002,3),affinityInk401(.0002,3),affinityInk401(-.0002,3)]')()
+   return {blocks:[...document.querySelectorAll('.affinityBlock401')].map(e=>e.innerText),text:document.body.innerText,fits:document.body.scrollWidth<=innerWidth,detailsRows,pairs,precision}
   },{details,helpers})
   assert(rendered.fits)
   assert(!rendered.blocks[0].includes('Interesses Recentes'))
   assert.match(rendered.blocks[1],/Ajustes de Prioridade.*Interesses Recentes.*Pendências do Acervo.*Risco de Insatisfação/s)
   assert(rendered.text.includes('4.06')&&rendered.text.includes('Prioridade Final'))
+  for(const name of ['Autoria','Autores Favoritos']){
+   const r=rendered.detailsRows.find(r=>r.name===name)
+   assert.equal(r.value,'0.00');assert.equal(r.color,'var(--text-muted)');assert(!r.fill)
+  }
+  assert.deepEqual(rendered.pairs.slice(0,2),[{value:'0.00',color:'var(--text-muted)'},{value:'0.00',color:'var(--text-muted)'}])
+  assert.equal(rendered.pairs[2].value,'-0.02');assert.equal(rendered.pairs[2].color,'rgb(217, 132, 155)')
+  assert.equal(rendered.pairs[3].value,'+0.03');assert.equal(rendered.pairs[3].color,'rgb(131, 187, 174)')
+  assert.deepEqual(rendered.precision,['#83bbae','#d9849b','var(--text-muted)','var(--text-muted)'])
+  const related=rendered.detailsRows.filter(r=>r.name==='Obras Semelhantes')
+  assert.equal(related.length,2);assert.equal(related[0].detail,'')
+  assert.match(related[1].detail,/Jurassic Park.*57% de similaridade/)
+  const history=rendered.detailsRows.find(r=>r.name==='Histórico da Coleção')
+  assert.match(history.detail,/2 volumes anteriores/)
+  for(const row of [related[1],history])assert(row.gap>=-1&&row.gap<=3,'Subtítulo afastado do indicador: '+row.gap)
+
   await page.close()
  }
  console.log('OK: Afinidades, contraste, ação, dois perfis e layout responsivo.')
  }finally{await b.close()}
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+function detailLogic(){
+ const details=source.slice(source.indexOf('function affinityDetails400('),source.indexOf('function affinityReport401('))
+ const helpers=source.slice(source.indexOf('function affinityStyles400('),source.indexOf('function table600('))
+ function element(tag='div',o={}){
+  return {tag,text:o.text||'',cls:o.cls||'',children:[],style:{setProperty(){}},addClass(c){this.cls+=' '+c},createEl(t,x){const e=element(t,x);this.children.push(e);return e},createDiv(x){return this.createEl('div',x)}}
+ }
+ const body=element()
+ class Modal{constructor(){this.modalEl=element();this.titleEl={setText(){}};this.contentEl=body}open(){}}
+ const show=new Function('Modal','utility618','explainSemantic810','percent420',helpers+details+';return affinityDetails400')(Modal,()=>{},()=>{},()=> '5%')
+ show({}, {m:{title:'Teste'}},{score:4.5,engine:'unified',base:3.5,confidence:'Alta',similar:4,samples:20,
+  entries:[{kind:'pair',label:'Drama + Existencial',delta:-.004,n:8},{kind:'pair',label:'Longo + Sci-Fi',delta:.003,n:18},{kind:'pair',label:'Curto + Drama',delta:-.02,n:26},{kind:'pair',label:'Curto + Existencial',delta:.03,n:16}],
+  contributions:{authors:.003,favoriteAuthors:-.004,themes:.7,neighbors:.07,recent:-.15},
+  discovery1010:{delta:.53,reference:'Jurassic Park',count:2,mean:5,similarity:.57},continuity1000:{delta:.1,n:2,mean:4.5,weight:.2},
+  interest600:-.15,penalty:.24,purchaseRisk600:.05,risk600:.05,rankPriority:4.06})
+ const walk=e=>[e,...e.children.flatMap(walk)],all=walk(body),rows=all.filter(e=>e.cls==='affinityContribution401'),get=(name)=>rows.filter(r=>r.children[0].text===name)
+ for(const name of ['Autoria','Autores Favoritos']){
+  const r=get(name)[0];assert.equal(r.children[2].text,'0.00');assert.equal(r.children[2].style.color,'var(--text-muted)');assert.equal(r.children[1].children.length,0)
+ }
+ const pairs=all.filter(e=>e.cls==='affinityError401').map(r=>r.children[1])
+ assert.deepEqual(pairs.map(e=>[e.text,e.style.color]),[['0.00','var(--text-muted)'],['0.00','var(--text-muted)'],['-0.02','#d9849b'],['+0.03','#83bbae']])
+ const reference=get('Obras Semelhantes')
+ assert.equal(reference.length,2);assert.equal(reference[0].children.length,3);assert.match(reference[1].children[3].text,/Jurassic Park.*57% de similaridade/)
+ assert.match(get('Histórico da Coleção')[0].children[3].text,/2 volumes anteriores/)
+ for(const r of [reference[1],get('Histórico da Coleção')[0]])assert.equal(r.children[3].cls,'affinityContributionDetail401')
+ const values=new Function(helpers+';return [affinityInk401(.002,3),affinityInk401(-.002,3),affinityInk401(.0002,3),affinityInk401(-.0002,3)]')()
+ assert.deepEqual(values,['#83bbae','#d9849b','var(--text-muted)','var(--text-muted)'])
+ assert(all.some(e=>e.text==='4.5')&&all.some(e=>e.text==='4.06'))
+ assert.match(css,/affinityContribution401\{[^}]*row-gap:1px/)
+ assert.match(css,/affinityContribution401>\.affinityContributionDetail401\{grid-column:1\/-1;/)
+ console.log('OK: zero visual em duas e três casas, subtítulos vinculados e métricas preservadas.')
+}
+detailLogic()
+if(!process.argv.includes('--logic-only'))main().catch(e=>{console.error(e);process.exitCode=1})

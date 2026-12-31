@@ -1211,7 +1211,8 @@ function explainSemantic810(body,result,settings){
   const line=block.createDiv({cls:'affinityError401'}),left=line.createDiv()
   left.createEl('strong',{text:titleCase252(settings?.semantic810?.[t.id]?.name||t.id)})
   left.createEl('small',{text:t.n+' narrativas avaliadas'})
-  line.createEl('strong',{text:affinitySigned401(t.delta,Math.abs(t.delta)<.005?3:2)}).style.color=affinityInk401(t.delta)
+  const precision=Math.abs(t.delta)<.005?3:2
+  line.createEl('strong',{text:affinitySigned401(t.delta,precision)}).style.color=affinityInk401(t.delta,precision)
  }
 }
 function predictions410(model,d,options={}){
@@ -1696,7 +1697,7 @@ async function crossvalidate400(works,groups,options={},o='me',active=()=>true,p
 
 function affinityStyles400(){}
 const affinitySigned401=(v,d=2)=>Math.abs(v)<.5*10**-d?(0).toFixed(d):(v>0?'+':'')+v.toFixed(d)
-const affinityInk401=v=>v>0?'#83bbae':v<0?'#d9849b':'var(--text-muted)'
+const affinityInk401=(v,d=2)=>{const shown=Number(affinitySigned401(v,d));return shown>0?'#83bbae':shown<0?'#d9849b':'var(--text-muted)'}
 function affinitySwitch401(host,values,selected,onChange,label){
  const row=host.createDiv({cls:'affinitySwitch401',attr:{role:'group'}})
  quiet657(row,label)
@@ -2187,22 +2188,21 @@ function affinityDetails400(core,x,result){
  const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Composição da Previsão'})
  const contributions=[['Média Aprendida',result.base],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
  if(result.semantic810)contributions.push(['Tags',result.semantic810.delta])
- if(result.discovery1010?.delta)contributions.push(['Obras Semelhantes',result.discovery1010.delta])
- if(result.continuity1000)contributions.push(['Histórico da Coleção',result.continuity1000.delta])
- const max=Math.max(.1,...contributions.slice(1).map(([,v])=>Math.abs(v)))
- for(const [i,[name,value]] of contributions.entries()){
-  const row=block.createDiv({cls:'affinityContribution401'});row.createEl('span',{text:name});const axis=row.createDiv({cls:i?'affinityAxis401':''})
-  const ink=i?affinityInk401(value):'#b58af9'
-  if(i&&value){const fill=axis.createEl('span');fill.style.background=ink;fill.style.width=(50*Math.abs(value)/max)+'%';if(value>0)fill.style.left='50%';else fill.style.right='50%'}
-  row.createEl('strong',{text:i?affinitySigned401(value):value.toFixed(2)}).style.color=ink
- }
  if(result.discovery1010?.delta){
-  const {reference,mean,similarity,count}=result.discovery1010
-  block.createEl('small',{text:reference+(count>1?' e mais '+(count-1)+' da coleção':'')+' · '+mean.toFixed(1)+' ★ · '+Math.round(similarity*100)+'% de similaridade'})
+  const {delta,reference,mean,similarity,count}=result.discovery1010
+  contributions.push(['Obras Semelhantes',delta,reference+(count>1?' e mais '+(count-1)+' da coleção':'')+' · '+mean.toFixed(1)+' ★ · '+Math.round(similarity*100)+'% de similaridade'])
  }
  if(result.continuity1000){
-  const {n,mean,weight}=result.continuity1000
-  block.createEl('small',{text:n+(n===1?' volume anterior':' volumes anteriores')+' · média '+mean.toFixed(2).replace('.',',')+' · peso '+Math.round(100*weight)+'%'})
+  const {delta,n,mean,weight}=result.continuity1000
+  contributions.push(['Histórico da Coleção',delta,n+(n===1?' volume anterior':' volumes anteriores')+' · média '+mean.toFixed(2).replace('.',',')+' · peso '+Math.round(100*weight)+'%'])
+ }
+ const max=Math.max(.1,...contributions.slice(1).map(([,v])=>Math.abs(v)))
+ for(const [i,[name,value,detail]] of contributions.entries()){
+  const row=block.createDiv({cls:'affinityContribution401'});row.createEl('span',{text:name});const axis=row.createDiv({cls:i?'affinityAxis401':''})
+  const ink=i?affinityInk401(value):'#b58af9'
+  if(i&&Number(affinitySigned401(value))){const fill=axis.createEl('span');fill.style.background=ink;fill.style.width=(50*Math.abs(value)/max)+'%';if(value>0)fill.style.left='50%';else fill.style.right='50%'}
+  row.createEl('strong',{text:i?affinitySigned401(value):value.toFixed(2)}).style.color=ink
+  if(detail)row.createEl('small',{cls:'affinityContributionDetail401',text:detail})
  }
  if(result.engine!=='manual'&&result.rankPriority!=null){
   const adjustments=body.createDiv({cls:'affinityBlock401'})

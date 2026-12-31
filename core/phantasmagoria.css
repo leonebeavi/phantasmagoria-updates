@@ -1142,7 +1142,8 @@ button.pd-control.isbn121{height:34px!important}
 .ph-affinity400 .affinityError401>div:first-child,.ph-affinity400 .affinityContribution401 span{min-width:0;overflow-wrap:anywhere}
 .ph-affinity400 .affinityError401 strong,.ph-affinity400 .affinityContribution401 strong{font-size:12px;font-weight:500}
 .ph-affinity400 .affinityError401 .affinityErrorValues401{text-align:center;white-space:nowrap;flex:none;font-size:12px}
-.ph-affinity400 .affinityContribution401{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,25%) 41px}
+.ph-affinity400 .affinityContribution401{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,25%) 41px;row-gap:1px}
+.ph-affinity400 .affinityContribution401>.affinityContributionDetail401{grid-column:1/-1;min-width:0;margin:0;overflow-wrap:anywhere}
 .ph-affinity400 .affinityContribution401 strong{text-align:right;white-space:nowrap}
 .ph-affinity400 .affinityAxis401{height:6px;position:relative;background:linear-gradient(to right,transparent 49%,var(--affLine401) 49%,var(--affLine401) 51%,transparent 51%)}
 .ph-affinity400 .affinityAxis401>span{position:absolute;height:6px;border-radius:3px;top:0}

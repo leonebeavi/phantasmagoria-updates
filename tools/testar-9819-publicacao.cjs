@@ -132,4 +132,51 @@ for(const mutate of [
   queue.outputHash=require('node:crypto').createHash('sha256').update(JSON.stringify([published,obs])).digest('hex')
   assert.throws(()=>verifySnapshot(queue,published,obs))
 }
+
+// Regressão 1: item raro removido/adquirido sai de plan.allItems e não pode sobrar órfão em rarity.json.
+{
+  const f = fixture()
+  f.prevRarity = {
+    schema:'phantasmagoria/rarity/1', generatedAt:checkedAt, sourceRevision:'a'.repeat(40),
+    profiles:{
+      me:{rows:[{id:'ORPHAN', reason:'limitedAvailability', checkedAt}], eligible:2, checked:2, complete:true},
+      partner:{rows:[], eligible:0, checked:0, complete:true}
+    }
+  }
+  const built = buildPublications(f)
+  assert.deepEqual(built.files['curation/rarity.json'].profiles.me.rows, [])
+}
+
+// Regressão 2: promoção Steam verificada hoje cujo validUntil expirou antes da segunda rodada do mesmo dia.
+{
+  const steamAt = '2026-12-26T11:23:00.000Z'
+  const steamExp = '2026-12-26T16:00:00.000Z'
+  const laterSameDay = '2026-12-26T18:54:00.000Z'
+  const sUrl = 'https://store.steampowered.com/app/570/'
+  const sItem = {profile:'me', id:'G1', profileId:'me/G1', commerceKey:'steam:570', inDaily:true,
+    media:'Jogo', defaults:[sUrl], identity:'steam-570'}
+  const sFp = dailyFingerprint(sItem)
+  const f = fixture()
+  f.nowIso = laterSameDay
+  f.plan = {allItems:[sItem], groups:[{commerceKey:sItem.commerceKey, members:[sItem]}]}
+  f.prevDaily = {schema:'phantasmagoria/curation/1', generatedAt:steamAt, sourceRevision:'a'.repeat(40),
+    profiles:{me:{rows:[{id:'G1', reason:'discount', opportunity:40, exceptional:false,
+      offers:[{store:'Steam', url:sUrl, price:1500, referencePrice:3000, referenceKind:'retail', condition:'new', checkedAt:steamAt, validUntil:steamExp}]}],
+      eligible:1, checked:1, complete:true}, partner:{rows:[], eligible:0, checked:0, complete:true}}}
+  f.prevQueueDaily = {entries:{'me/G1':{status:'verified', at:steamAt, result:'checked', validUntil:steamExp, fp:sFp}}}
+  f.prevObs = {schema:'phantasmagoria/curation-observations/1', defaultChecks:{me:{}, partner:{}}}
+  const built = buildPublications(f)
+  const entry = built.files['curation/queue-daily.json'].entries['me/G1']
+  assert.equal(entry.status, 'verified')
+  assert.equal('validUntil' in entry, false)
+  assert.deepEqual(built.files['curation/daily.json'].profiles.me.rows, [])
+}
+
+// Regressão 3: destaque retido com URL de loja sem caminho de produto válido é descartado sem quebrar assertContinuity.
+{
+  const x = fixture()
+  x.prevDaily.profiles.me.rows[0].offers[0].url = 'https://www.amazon.com.br/s?k=teste'
+  assert.deepEqual(carryForward(x).held.profiles.me, [])
+}
+
 console.log('OK · Publicação parcial, virada diária, perfis, prazos, continuidade e validação dos destaques')

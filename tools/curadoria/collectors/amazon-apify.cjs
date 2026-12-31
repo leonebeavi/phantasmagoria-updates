@@ -526,6 +526,7 @@ async function fetchAmazonApifyPool(groups, options = {}) {
         else if (v.status === 'unavailable') unav++
         else if (v.status === 'blocked') blk++
       }
+      meta.requested = Math.max(meta.requested, succ + unav + blk)
       meta.succeeded = succ
       meta.unavailable = unav
       meta.blocked = blk

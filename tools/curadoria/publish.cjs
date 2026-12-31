@@ -11,6 +11,7 @@ const { evaluateOpportunity, collectSecondaryTriggers } = require('./opportuniti
 const { updateContinuousRarity } = require('./rarity-engine.cjs')
 const { computeStats, pruneState } = require('./history.cjs')
 const { evaluateBoxEconomics } = require('./box-economics.cjs')
+const { summarize, summarizeRarity } = require('../resumo-curadoria.cjs')
 
 const PROFILES = ['me', 'partner']
 const DAY_MS = 86400000
@@ -109,7 +110,7 @@ function carryForward({prevDaily, prevObs, prevQueueDaily, dailyItems, dailyEntr
     const usable = (entry, highlight) => {
       const checked = Date.parse(entry.checkedAt)
       if (!Number.isFinite(checked) || checked > at || !allowed915(item, entry.url)) return false
-      if (highlight && (entry.validUntil || entry.store === 'Steam' ||
+      if (highlight && (!isProductUrl(entry.url) || entry.validUntil || entry.store === 'Steam' ||
           entry.url.startsWith('https://store.steampowered.com/') || at - checked >= HELD_TTL_MS)) return false
       // Uma observação mais nova prevalece, inclusive a de indisponibilidade.
       if (last && Date.parse(last.lastCheckedAt) >= checked) {
@@ -378,8 +379,10 @@ function buildPublications({
     }
 
     // Caso C: Já verificado hoje em rodada anterior do mesmo dia (ex.: 08h preservado na rodada das 18h)
-    if (sameFp && prevEntry && resolved(prevEntry) && prevEntry.at && cycle('daily', prevEntry.at) === todayCycle) {
-      dailyEntries[pid] = { ...prevEntry, fp }
+    if (sameFp && prevEntry && resolved(prevEntry) && prevEntry.result !== 'steam' && prevEntry.at && cycle('daily', prevEntry.at) === todayCycle) {
+      const preservedEntry = { ...prevEntry, fp }
+      delete preservedEntry.validUntil
+      dailyEntries[pid] = preservedEntry
       if (prevRow) {
         const validOffers = (prevRow.offers || []).filter(o =>
           o.validUntil ? Date.parse(o.validUntil) > nowMs : (nowMs - Date.parse(o.checkedAt) < DAY_MS && allowed915(item, o.url))
@@ -459,6 +462,21 @@ function buildPublications({
     }
   }
 
+  // Garantir consistência entre dailyEntries (validUntil / retainedSteam) e dailyRows após filtros de Box/links
+  for (const [pid, entry] of Object.entries(dailyEntries)) {
+    if (entry.result !== 'steam' && !Object.hasOwn(entry, 'validUntil')) continue
+    const sep = pid.indexOf('/')
+    const p = pid.slice(0, sep), id = pid.slice(sep + 1)
+    const row = dailyRows[p].get(id)
+    if (liveSteam(row, entry, nowMs)) continue
+    if (entry.result === 'steam') {
+      const last = entry.at || entry.last
+      dailyEntries[pid] = { fp: entry.fp, status: 'pending', ...(last ? { last } : {}) }
+    } else {
+      delete entry.validUntil
+    }
+  }
+
   const dailyProfilesReport = reportQueue(dailyEntries)
   const dailyOut = {
     schema: 'phantasmagoria/curation/1',
@@ -510,6 +528,7 @@ function buildPublications({
     profiles: Object.fromEntries(PROFILES.map(p => {
       const { eligible, checked, complete } = rarityProfilesReport[p]
       const list = [...rarityUpdate.rarityRowsByProfile[p].values()]
+        .filter(row => Boolean(rarityEntries[p + '/' + row.id]))
       return [p, { eligible, checked, complete, rows: list }]
     }))
   }
@@ -579,6 +598,17 @@ function buildPublications({
   }
   verifySnapshot(queueDaily, dailyOut, obs)
   verifySnapshot(queueRarity, rarityOut)
+  const memFiles = {
+    daily: dailyOut,
+    rarity: rarityOut,
+    links: linksOut,
+    observations: obs,
+    'queue-daily': queueDaily,
+    'queue-rarity': queueRarity
+  }
+  const readMem = name => memFiles[name]
+  summarize(readMem)
+  summarizeRarity(readMem, nowMs)
   for (const [name, data] of Object.entries({ dailyOut, rarityOut, linksOut, obs, queueDaily, queueRarity })) {
     assert(Buffer.byteLength(JSON.stringify(data)) < MAX_FILE_BYTES, name + ' excederia 5 MB')
   }

@@ -237,7 +237,13 @@ async function runCli(argv) {
       }
     : await fetchAmazonApifyPool(batches.amazon, { nowIso })
   if (amazonMeta.requested > 0) {
-    state.metrics ??= { totalAmazonCallsMonth: 0, month: nowIso.slice(0, 7) }
+    if (!state.metrics || state.metrics.month !== currentMonth) {
+      state.metrics = {
+        totalAmazonCallsMonth: 0,
+        month: currentMonth,
+        consecutiveBlockedRuns: state.metrics?.consecutiveBlockedRuns || 0
+      }
+    }
     state.metrics.totalAmazonCallsMonth = (state.metrics.totalAmazonCallsMonth || 0) + amazonMeta.requested
     const highBlock = amazonMeta.requested >= 3 && (amazonMeta.blocked / amazonMeta.requested) >= 0.8
     if (highBlock) {

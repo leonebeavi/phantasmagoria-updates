@@ -15,10 +15,17 @@ function updateContinuousRarity(plan, state, prevRarity, prevQueueRarity, freshA
   const nowMs = Date.parse(nowIso)
   const monthCycle = cycle('rarity', nowIso)
 
+  const eligibleRarityIds = new Set()
+  for (const item of plan.allItems || []) {
+    if (!isUnreleased(item, nowMs)) eligibleRarityIds.add(item.profileId)
+  }
+
   const rarityRowsByProfile = { me: new Map(), partner: new Map() }
   for (const p of ['me', 'partner']) {
     for (const row of prevRarity?.profiles?.[p]?.rows || []) {
-      if (currentRare(row, nowMs)) rarityRowsByProfile[p].set(row.id, structuredClone(row))
+      if (currentRare(row, nowMs) && eligibleRarityIds.has(p + '/' + row.id)) {
+        rarityRowsByProfile[p].set(row.id, structuredClone(row))
+      }
     }
   }
 

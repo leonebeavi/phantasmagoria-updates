@@ -162,7 +162,6 @@ async function fetchSteamBatch(groups, options = {}) {
         standardPrice: po.initial > po.final ? po.initial : undefined,
         discountPercent: po.discount_percent || 0,
         condition: 'new',
-        shipping: 0,
         sellerName: 'Steam',
         sellerTrusted: true,
         official: true,

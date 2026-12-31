@@ -28,7 +28,7 @@ function evaluateOpportunity(group, item, obs, histEntry, stats, options = {}) {
     url: obs.url,
     price,
     condition,
-    ...(obs.shipping !== undefined ? { shipping: obs.shipping } : {}),
+    ...(obs.store !== 'steam' && obs.shipping !== undefined ? { shipping: obs.shipping } : {}),
     checkedAt: obs.checkedAt
   }
 

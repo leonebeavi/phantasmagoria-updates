@@ -374,7 +374,9 @@ function buildPublications({
         fp,
         result: carriedFromPriorDay ? 'steam' : prevEntry.result
       }
-      dailyRows[item.profile].set(item.id, structuredClone(prevRow))
+      const cleanSteamRow = structuredClone(prevRow)
+      for (const o of cleanSteamRow.offers || []) if (o.store === 'Steam') delete o.shipping
+      dailyRows[item.profile].set(item.id, cleanSteamRow)
       continue
     }
 
@@ -386,7 +388,11 @@ function buildPublications({
       if (prevRow) {
         const validOffers = (prevRow.offers || []).filter(o =>
           o.validUntil ? Date.parse(o.validUntil) > nowMs : (nowMs - Date.parse(o.checkedAt) < DAY_MS && allowed915(item, o.url))
-        )
+        ).map(o => {
+          const copy = structuredClone(o)
+          if (copy.store === 'Steam') delete copy.shipping
+          return copy
+        })
         if (validOffers.length) dailyRows[item.profile].set(item.id, { ...structuredClone(prevRow), offers: validOffers })
       }
       continue

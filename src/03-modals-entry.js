@@ -1336,7 +1336,7 @@ function boxWishes1021(packages,rows,today){
 function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason,boxFlag=null,boxPriceObs=null){
  const valid=v=>!!coverFile281(core.app,v)
  const custom=b.art&&{...b.group,m:{...b.group.m,cover:b.art}}
- const front=custom&&valid(custom)?custom:collectionArt1715(b.group,b.rows,x,valid)
+ const front=custom&&valid(custom)?{...custom,manualArt1026:true}:collectionArt1715(b.group,b.rows,x,valid)
  const pile=go.createDiv({cls:'ph-boxArt1023'})
  pile.setAttribute('aria-hidden','true')
  cover(pile.createDiv({cls:'ph-art'}),front)

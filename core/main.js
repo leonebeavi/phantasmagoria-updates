@@ -515,7 +515,7 @@ const changes700=list=>list.map(x=>({path:x.f.path,before:x.before,after:writeDo
 
 
 function deck700(core,card,pile,front,members,edition,cover,signal,fallback,onFront){
- if(!card||!pile||!members.length)return
+ if(!card||!pile||!members.length||front?.noAutoArt1026||front?.manualArt1026&&!coverFile281(core.app,front))return
  if(members.length>1)pile.setAttribute('aria-description',members.length+(edition?' edições':' obras'))
  const products=members.every(x=>product570(x.m.format))
  if(products&&members.length>1&&members.some(x=>coverFile281(core.app,x)))pile.addClass('productStack574')
@@ -3425,17 +3425,95 @@ function orderCover281(vs){
  const pos=x=>Number.isFinite(+x.m.volume)&&+x.m.volume>0?+x.m.volume:Infinity
  return vs.slice().sort((a,b)=>pos(a)-pos(b)||collator214.compare(String(a.m.volume||''),String(b.m.volume||''))||collator214.compare(String(a.f.path||''),String(b.f.path||'')))
 }
-// A frente automática acompanha o consumo ativo; sem ele, preserva a ordem publicada.
+// Datas locais de consumo. A Estante só pede o histórico para desempatar obras independentes.
+const artHistory1026=new WeakMap(),artReader1026=new WeakMap()
+function artDates1026(body){
+ const result=new Map()
+ for(const e of history(body).filter(real700).sort(order)){
+  if(e.data.estimatedDate||e.data.estimated||e.data.initial||![states[0],states[1]].includes(e.status))continue
+  const stamp=e.date+' '+(e.data.time||'')
+  if(!result.has(0))result.set(0,stamp)
+  if(e.data.season&&!result.has(+e.data.season))result.set(+e.data.season,stamp)
+ }
+ return result
+}
+function bindArt1026(core,p,rows,cached,signal){
+ const queue=new Set()
+ let running=false
+ async function drain(){
+  let changed=false
+  while(queue.size&&!signal.aborted){
+   const batch=Array.from(queue).slice(0,4)
+   await Promise.all(batch.map(async f=>{
+    queue.delete(f)
+    const stamp=stampFile821(f)
+    try{
+     const dates=artDates1026(await cached(f))
+     if(signal.aborted||stamp!==stampFile821(f))return
+     artHistory1026.set(f,{stamp,dates})
+     if(dates.size)changed=true
+    }catch{ /* A ficha continua disponível mesmo sem histórico legível. */ }
+   }))
+  }
+  running=false
+  if(changed&&!signal.aborted&&p.el.isConnected)core.draw(p)
+ }
+ const read=f=>{
+  if(signal.aborted)return
+  queue.add(f)
+  if(!running){running=true;queueMicrotask(drain)}
+ }
+ for(const x of rows)artReader1026.set(x.m,read)
+}
+function artTime1026(x,sn=0){
+ const entry=artHistory1026.get(x.f)
+ if(entry&&entry.stamp===stampFile821(x.f))return entry.dates.get(sn)||(!sn&&x.m.finished)||''
+ if(typeof x.body==='string')return artDates1026(x.body).get(sn)||(!sn&&x.m.finished)||''
+ artReader1026.get(x.m)?.(x.f)
+ return !sn&&x.m.finished||''
+}
+function lastArt1026(list,when){
+ if(list.length<2)return list[0]
+ let best,stamp=''
+ for(const item of list){
+  const time=when(item)
+  if(time>=stamp){best=item;stamp=time}
+ }
+ return best
+}
+function releasedArt1026(m,x,today){
+ const v=x.m,window=releaseWindow261(v,today)
+ if(wish25(v)||future261(m,v,today))return false
+ if(window==='out'||v.releaseStatus==='released')return true
+ if(window==='period')return false
+ return !!(v.owned||v.phExample161||[states[0],states[1],states[3],states[4]].includes(normalize(v.status||v.estado))||
+  m.releaseKnown2100?.includes(releaseKey2100(v))||!m.orderIndependent2100&&+v.volume>0&&+v.volume<=latest222(m))
+}
 function collectionArt1715(group,volumes,chosen,available=x=>!!coverPath281(x.m)&&!systemCover271(coverPath281(x.m)),today=date()){
- if(memberCover273(group,volumes)||group.m.cover&&!systemCover271(coverPath281(group.m)))return chosenCover273(group,volumes,chosen)
- const ordered=orderCover281(volumes)
- const valid=x=>x.m.phExample161||available(x)
- const published=ordered.filter(x=>!future261(group.m,x.m,today))
- const active=published.filter(x=>normalize(x.m.status||x.m.estado)===states[0]&&!wish25(x.m))
- const platinum=published.filter(x=>platinumPending920(x.m)&&!wish25(x.m))
- const first=active.find(valid)||platinum.find(valid)||published.find(valid)||ordered.find(valid)||active[0]||platinum[0]||published[0]||ordered[0]||chosen
- if(!first)return group
- return group.m.coverShape267?{...first,m:{...first.m,coverShape267:group.m.coverShape267}}:first
+ const m=group.m
+ if(memberCover273(group,volumes)||m.cover&&!systemCover271(coverPath281(m)))return {...chosenCover273(group,volumes,chosen),manualArt1026:true}
+ const ordered=orderCover281(volumes),eligible=ordered.filter(x=>releasedArt1026(m,x,today))
+ const valid=eligible.filter(x=>x.m.phExample161||available(x))
+ const state=x=>normalize(x.m.status||x.m.estado)||states[2]
+ const done=x=>state(x)===states[1]&&!platinumPending920(x.m)
+ let first=valid.find(x=>state(x)===states[0])||valid.find(x=>platinumPending920(x.m))||
+  valid.find(x=>state(x)===states[2])||valid.find(x=>state(x)===states[3])
+ if(!first){
+  const completed=valid.filter(done),independent=composition352(m,ordered)==='independent'
+  const slots=new Set(ordered.map(x=>+x.m.volume).filter(n=>Number.isInteger(n)&&n>0))
+  const total=Math.max(+m.total||0,+m.expected261||0,+m.announced261||0,+m.through222||0,...slots)
+  const complete=m.publication222!=='ongoing'&&eligible.length===ordered.length&&ordered.every(done)&&
+   (!total||(slots.size?slots.size:ordered.length)>=total)
+  first=independent?lastArt1026(completed,x=>artTime1026(x)):complete?completed[0]:completed.at(-1)
+  first=first||valid[0]
+ }
+ if(!first)return {...group,noAutoArt1026:true}
+ return m.coverShape267?{...first,m:{...first.m,coverShape267:m.coverShape267}}:first
+}
+function collectionFront1026(app,group,volumes,chosen){
+ // Uma série pode ter apenas as imagens das temporadas.
+ const front=collectionArt1715(group,volumes,chosen,x=>!!coverFile281(app,x)||!!seasonFront976(app,x).seasonArt976)
+ return seasonFront976(app,front)
 }
 function layers281(front,vs,available=x=>!!coverPath281(x.m)&&!systemCover271(coverPath281(x.m))){
  const ordered=orderCover281(vs).filter(x=>x.f.path!==front.f.path)
@@ -5138,20 +5216,36 @@ function seasonArt976(x,sn){
  const cover=x.m.seasonCovers976?.[sn]
  return cover?{...x,seasonArt976:sn,m:{...x.m,cover,coverShape267:x.m.seasonShapes976?.[sn]}}:null
 }
+function seasonReleased1026(m,r,today){
+ const s=r.id,d=seasonDate320(m,s),status=m.seasonReleaseStatus320?.[s]
+ if(!episodeAvailable320(m,s,1,today))return false
+ if(d||status==='released'||m.episodeReleaseStatus320?.[s]?.[1]==='released')return true
+ if(status==='announced')return false
+ return r.n>0||s===1&&(releaseWindow261(m,today)==='out'||m.releaseStatus==='released')
+}
 function seasonFront976(app,x){
  const m=x.m
- if(x.seasonArt976||!m.showSeasonCovers976||!series(m.format))return x
- const {rows}=seasonStats174(m)
+ if(x.manualArt1026&&coverFile281(app,x)||x.seasonArt976||!m.showSeasonCovers976||!series(m.format))return x
+ const today=date(),{rows}=seasonStats174(m,today)
+ const art=new Map()
+ for(const r of rows){
+  if(!seasonReleased1026(m,r,today))continue
+  const pick=seasonArt976(x,r.id)
+  if(pick&&coverFile281(app,pick))art.set(r.id,pick)
+ }
+ const valid=rows.filter(r=>art.has(r.id))
  const partial=r=>r.n>0&&!seasonComplete461(r)
- const active=rows.find(r=>r.id===+m.season&&partial(r))||rows.find(partial)
- const sn=active?.id||nextEpisode200(m)?.sn||rows.find(r=>!seasonComplete461(r))?.id||rows.at(-1)?.id
- const pick=seasonArt976(x,sn)
- return pick&&coverFile281(app,pick)?pick:x
+ const active=valid.find(r=>r.id===+m.season&&partial(r))||valid.find(partial)
+ const next=active||valid.find(r=>!seasonComplete461(r))
+ if(next)return art.get(next.id)
+ const complete=m.publication222!=='ongoing'&&rows.every((r,i)=>r.id===i+1&&seasonComplete461(r)&&seasonReleased1026(m,r,today))
+ const last=m.semanticMode==='individual'?lastArt1026(valid,r=>artTime1026(x,r.id)):complete?valid[0]:valid.at(-1)
+ return art.get(last?.id)||x
 }
 function seasonDeck976(core,card,x,cover,signal){
  const front=seasonFront976(core.app,x)
  if(!series(x.m.format))return
- const members=seasonStats174(x.m).rows.map(r=>seasonArt976(x,r.id)).filter(row=>row&&coverFile281(core.app,row))
+ const today=date(),members=seasonStats174(x.m,today).rows.filter(r=>seasonReleased1026(x.m,r,today)).map(r=>seasonArt976(x,r.id)).filter(row=>row&&coverFile281(core.app,row))
  const count=members.length
  if(front===x){
   if(!coverFile281(core.app,x))return
@@ -10774,7 +10868,7 @@ function boxWishes1021(packages,rows,today){
 function drawBox102(core,go,b,x,cover,signal,markedTitle,displayAuthor,reason,boxFlag=null,boxPriceObs=null){
  const valid=v=>!!coverFile281(core.app,v)
  const custom=b.art&&{...b.group,m:{...b.group.m,cover:b.art}}
- const front=custom&&valid(custom)?custom:collectionArt1715(b.group,b.rows,x,valid)
+ const front=custom&&valid(custom)?{...custom,manualArt1026:true}:collectionArt1715(b.group,b.rows,x,valid)
  const pile=go.createDiv({cls:'ph-boxArt1023'})
  pile.setAttribute('aria-hidden','true')
  cover(pile.createDiv({cls:'ph-art'}),front)
@@ -18375,6 +18469,7 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  return src
  }
 
+ bindArt1026(this,p,[...works,...editions700],cached,filterAbort313.signal)
  restorePrefs30(this,p,works,groups,p.skipPrefs30);delete p.skipPrefs30
  const saveView30=()=>savePrefs30(this,p,works,groups)
  const set700=library700.by.get(p.path)
@@ -20145,7 +20240,7 @@ const cards207=(results,grid,index)=>{
  card.onclick=()=>open(lookup(group.f.path)||group)
  const art=card.querySelector('.ph-art')
  const fullGroup=entry.partial612?group:lookup(group.f.path)||group,full=entry.partial612?vs:members22(works,group.f.path)
- const front=collectionArt1715(fullGroup,full.length?full:vs,vs[0],x=>!!coverFile281(this.app,x))
+ const front=collectionFront1026(this.app,fullGroup,full.length?full:vs,vs[0])
  art.empty();cover(art,front)
  const stackMembers=full.length?full:vs
  if(stackMembers.length>1){
@@ -20305,7 +20400,7 @@ if(!current&&tab==='Autores'){
  hero.addClass('has625')
  const art=hero.createDiv({cls:'ph-art'})
  if(!dropped209(info209))applyShade206(art,info209.shade)
- cover(art,collectionArt1715(x,volumes,chosen,w=>!!coverFile281(this.app,w)))
+ cover(art,collectionArt1715(x,volumes,chosen,w=>!!coverFile281(this.app,w)||!!seasonFront976(this.app,w).seasonArt976))
 
  }
  const panel=hero.createDiv({cls:'panel625'})
@@ -21329,7 +21424,7 @@ const [sym12,tint12]=emblem10(x,vs);card.style.setProperty('--accent12',tint12);
  if(x.m.cover||vs.length){
  const pile=card.createDiv({cls:'lift1512 pile164'})
  pile.setAttribute('aria-hidden','true')
- const front=collectionArt1715(trimmed700&&vs.length?{...x,m:{...x.m,cover:''}}:x,vs,vs[0],w=>!!coverFile281(this.app,w))
+ const front=collectionFront1026(this.app,x,result700.vs,vs[0])
  cover(pile.createDiv({cls:'ph-art'}),front)
  pile.dataset.artShape270=artShape270(pile.firstElementChild?.dataset.artShape270)
  if(vs.length){
@@ -32530,7 +32625,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.5',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -203,11 +203,17 @@ O editor preserva as referências de séries e jogos nas renomeações. O Diagn�
 
 **Antes de sincronizar coleções abandonadas, atualize todos os aparelhos.** Versões anteriores podem rejeitar o novo campo de abandono por perfil. Consulte [Campos e vínculos](GITHUB-SYNC.md#campos-e-vínculos).
 
-## Capas por temporada · 9.7.8
+## Capas de coleções e temporadas
 
-Na edição da série, logo abaixo dos botões da capa, ative **Capas por temporada** e salve. Abra a engrenagem de cada temporada para escolher a imagem. A Estante empilha as capas como nas edições de livros. O destaque acompanha a temporada em andamento ou a próxima a assistir. Ao concluir todas, fica a última.
+A capa escolhida manualmente tem prioridade. Na seleção automática, só entram obras lançadas com imagem disponível e fora da Wishlist. A Estante prioriza o que está em andamento, seguido de jogos com Platina pendente, da primeira obra pendente na ordem da coleção e de obras pausadas. Sem opção elegível, aparece a imagem padrão da mídia.
 
-Na ficha, as capas se sobrepõem aos cards e ampliam ao passar o cursor. Com a opção ativa, o Diagnóstico dispensa a capa geral. Se faltar a imagem, a linha mantém o número e o destaque usa a capa geral. Desativar a opção preserva as escolhas no vault. As imagens e seus caminhos ficam fora do GitHub Sync.
+Nas sequências narrativas, a capa volta à primeira obra quando toda a coleção está concluída. Se ainda há volumes na Wishlist, lançamentos futuros, lacunas ou publicação em andamento, a capa permanece na última obra concluída na sequência. Nas coleções independentes, prevalece a obra consumida mais recentemente segundo o histórico local. Em empate ou sem datas, vale a última na ordem da coleção. Avaliar uma obra não muda a ordem de consumo.
+
+### Capas por temporada
+
+Na edição da série, logo abaixo dos botões da capa, ative **Capas por temporada** e salve. Abra a engrenagem de cada temporada para escolher a imagem. A Estante empilha as capas como nas edições de livros. O destaque acompanha a temporada em andamento ou a próxima a assistir. Quando todas estão concluídas, a classificação compartilhada volta à primeira temporada e a classificação por temporada mostra a última assistida pelo histórico. Uma temporada anunciada ainda sem estreia mantém a anterior em destaque até o lançamento.
+
+Na ficha, as capas se sobrepõem aos cards e ampliam ao passar o cursor. Com a opção ativa, o Diagnóstico dispensa a capa geral. Se faltar a imagem, a linha mantém o número. Sem temporada elegível com imagem, o destaque usa a capa geral. Desativar a opção preserva as escolhas no vault. As imagens e seus caminhos ficam fora do GitHub Sync.
 
 ## Editor do Diário · 9.4.3
 

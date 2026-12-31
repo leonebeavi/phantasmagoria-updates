@@ -608,6 +608,7 @@ if(this.settings.stars12)this.settings.stars12=this.settings.stars12.map(([p,k])
  return src
  }
 
+ bindArt1026(this,p,[...works,...editions700],cached,filterAbort313.signal)
  restorePrefs30(this,p,works,groups,p.skipPrefs30);delete p.skipPrefs30
  const saveView30=()=>savePrefs30(this,p,works,groups)
  const set700=library700.by.get(p.path)
@@ -2378,7 +2379,7 @@ const cards207=(results,grid,index)=>{
  card.onclick=()=>open(lookup(group.f.path)||group)
  const art=card.querySelector('.ph-art')
  const fullGroup=entry.partial612?group:lookup(group.f.path)||group,full=entry.partial612?vs:members22(works,group.f.path)
- const front=collectionArt1715(fullGroup,full.length?full:vs,vs[0],x=>!!coverFile281(this.app,x))
+ const front=collectionFront1026(this.app,fullGroup,full.length?full:vs,vs[0])
  art.empty();cover(art,front)
  const stackMembers=full.length?full:vs
  if(stackMembers.length>1){
@@ -2538,7 +2539,7 @@ if(!current&&tab==='Autores'){
  hero.addClass('has625')
  const art=hero.createDiv({cls:'ph-art'})
  if(!dropped209(info209))applyShade206(art,info209.shade)
- cover(art,collectionArt1715(x,volumes,chosen,w=>!!coverFile281(this.app,w)))
+ cover(art,collectionArt1715(x,volumes,chosen,w=>!!coverFile281(this.app,w)||!!seasonFront976(this.app,w).seasonArt976))
 
  }
  const panel=hero.createDiv({cls:'panel625'})
@@ -3562,7 +3563,7 @@ const [sym12,tint12]=emblem10(x,vs);card.style.setProperty('--accent12',tint12);
  if(x.m.cover||vs.length){
  const pile=card.createDiv({cls:'lift1512 pile164'})
  pile.setAttribute('aria-hidden','true')
- const front=collectionArt1715(trimmed700&&vs.length?{...x,m:{...x.m,cover:''}}:x,vs,vs[0],w=>!!coverFile281(this.app,w))
+ const front=collectionFront1026(this.app,x,result700.vs,vs[0])
  cover(pile.createDiv({cls:'ph-art'}),front)
  pile.dataset.artShape270=artShape270(pile.firstElementChild?.dataset.artShape270)
  if(vs.length){

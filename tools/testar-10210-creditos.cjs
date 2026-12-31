@@ -4,7 +4,7 @@ const source=fs.readFileSync(process.argv[2]||'core/main.js','utf8')
 const fragment=source.slice(source.indexOf('function creditNames1030('),source.indexOf('function memberTitle707('))
 const jobs=[]
 class El{
- constructor(doc,width=200){this.ownerDocument=doc;this.clientWidth=width;this.children=[];this.dataset={};this.hidden=false;this.isConnected=true;this.handlers={};this.attrs={};this.style={setProperty(){}};this.classList={contains:()=>false};this.textContent='';this.title=''}
+ constructor(doc,width=200){this.ownerDocument=doc;this.clientWidth=width;this.children=[];this.dataset={};this.hidden=false;this.isConnected=true;this.handlers={};this.attrs={};this.style={setProperty(){}};this.classes=new Set();this.classList={contains:k=>this.classes.has(k),toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k)};this.textContent='';this.title=''}
  addClass(){}
  addEventListener(n,fn){this.handlers[n]=fn}
  setAttribute(k,v){this.attrs[k]=v}
@@ -53,7 +53,20 @@ const holder=new El(doc,220),author=new El(doc),publisher=new El(doc)
 const change=creditPair1030(holder,author,publisher,collectionCredit1030(g,[a,b],a,x=>x))
 assert.equal(author.attrs['aria-label'],'Diretor Um · Diretor Dois')
 assert.equal(publisher.attrs['aria-label'],'Estúdio Um / Estúdio Dois')
-assert.match(publisher.textContent,/\+\d+$/)
+assert.match(publisher.textContent,/^Estúdio Um( \+1)?$/)
+assert.equal(holder.classList.contains('creditStack1031'),false)
+holder.clientWidth=420;change(collectionCredit1030(g,[a,b],a,x=>x))
+assert.equal(holder.classList.contains('creditStack1031'),false)
+assert.equal(publisher.textContent,'Estúdio Um / Estúdio Dois')
+holder.clientWidth=175;change({authors:['Steven Spielberg'],publishers:['Universal Pictures','Amblin Entertainment']})
+assert.equal(holder.classList.contains('creditStack1031'),true)
+assert.equal(author.textContent,'Steven Spielberg')
+assert.equal(publisher.textContent,'Universal Pictures +1')
+holder.clientWidth=45;change({authors:['Nome Extremamente Longo'],publishers:['Universal Pictures','Amblin Entertainment']})
+assert.equal(publisher.textContent,'Universal Pictures +1')
+assert.equal(publisher.classList.contains('creditWrap1031'),true)
+assert.equal(author.textContent,'Nome Extremamente Longo')
+holder.clientWidth=220;
 change(collectionCredit1030(g,[a,b],b,x=>x))
 assert.equal(author.textContent,'Diretor Três')
 assert.equal(publisher.textContent,'Estúdio Três')

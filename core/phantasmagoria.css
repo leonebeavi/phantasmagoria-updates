@@ -1563,3 +1563,9 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-creditTip1030{position:fixed;z-index:10001;max-width:min(360px,calc(100vw - 16px));box-sizing:border-box;padding:7px 10px;border:1px solid var(--background-modifier-border);border-radius:6px;background:var(--background-secondary);color:var(--text-normal);font:12px/1.4 var(--font-interface,system-ui);overflow-wrap:anywhere;box-shadow:0 5px 16px #0009;pointer-events:none}
 .ph-home.ph-home .resume650 .copy650>small.creditFit1030{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;overflow-wrap:normal!important}
 .ph-home .p11-author>.creditInline1030{flex:0 1 auto;min-width:0}
+
+/* Quando dois créditos completos não cabem juntos, preserve ao menos o primeiro de cada. */
+.ph-home.ph-home .creditPair1030.creditStack1031{display:grid!important;grid-template-columns:minmax(0,1fr);gap:2px;align-items:start}
+.ph-home.ph-home .creditPair1030.creditStack1031[hidden]{display:none!important}
+.ph-home.ph-home .creditPair1030.creditStack1031 .creditFit1030{width:100%;text-align:left;margin-inline-start:0}
+.ph-home.ph-home .creditPair1030 .creditFit1030.creditWrap1031{white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important}

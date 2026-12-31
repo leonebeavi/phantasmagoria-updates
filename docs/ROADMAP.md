@@ -1,9 +1,10 @@
 # Phantasmagoria · Plano de evolução
 
-## Créditos contextuais · 10.2.10
+## Créditos contextuais · 10.2.10–10.2.11
 
 - Apresentação centralizada de autorias e empresas nos cards compactos, com nomes completos e `+N` conforme a largura, acesso ao texto integral e atualização pela capa dianteira do baralho sem modificar a seleção de capas.
-- Teste sintético de contagem, metadados por obra, troca/restauração de capa e preservação dos dados; teste de ordenação de Estante. Conferência visual em Obsidian/iPad pendente.
+- A 10.2.11 reserva um nome completo por grupo de créditos; quando não cabem juntos, distribui em linhas adaptativas, sem ocultar todo o campo atrás do contador.
+- Teste sintético de contagem, largura estreita e larga, metadados por obra, troca/restauração de capa e preservação dos dados; teste de ordenação de Estante. Conferência visual em Obsidian/iPad pendente.
 
 ## Afinidade de Compra · 10.0.1
 

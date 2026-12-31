@@ -589,9 +589,10 @@ function creditTooltip1030(el){
   creditTips1030.set(doc,close);doc.addEventListener('pointerdown',close,true);doc.addEventListener('scroll',close,true)
  })
 }
-function setCreditText1030(el,names,width,separator,measure,tail=[]){
+function setCreditText1030(el,names,width,separator,measure,tail=[],keepFirst=false){
  const full=[names.join(separator),...tail].filter(Boolean).join(' · ')
  let next=width>0?fitCredits1030(names,width,measure,separator):names.join(separator)
+ if(keepFirst&&names.length&&next==='+'+names.length)next=firstCredit1031(names)
  for(const part of tail){
   const candidate=[next,part].filter(Boolean).join(' · ')
   if(width>0&&measure(candidate)>width)break
@@ -620,6 +621,18 @@ function creditLine1030(el,initial=[],separator=' · ',tail=[]){
  }
  observeCredit1030(host,refresh);update(initial);return update
 }
+// A autoria tem prioridade, mas não pode reduzir a empresa a um contador sem nome.
+function firstCredit1031(names){
+ return names.length?names[0]+(names.length>1?' +'+(names.length-1):''):''
+}
+function creditPairLayout1031(names,studios,width,ma,mp){
+ const a=names.length?ma(firstCredit1031(names)):0,p=studios.length?mp(firstCredit1031(studios)):0
+ const both=!!(names.length&&studios.length),gap=both?6:0
+ const stack=both&&a+p+gap>width
+ if(stack||!both)return {stack,ab:width,pb:width,aw:width,wrapA:a>width,wrapP:p>width}
+ const space=Math.max(1,width-gap),ab=Math.max(1,space-p),aw=Math.min(ab,ma(fitCredits1030(names,ab,ma)))
+ return {stack:false,ab,pb:Math.max(1,space-aw),aw,wrapA:false,wrapP:false}
+}
 function creditPair1030(row,author,publisher,initial){
  row.addClass('creditPair1030')
  for(const el of [author,publisher]){el.addClass('creditFit1030');creditTooltip1030(el)}
@@ -630,14 +643,11 @@ function creditPair1030(row,author,publisher,initial){
   if(!width){
    setCreditText1030(author,names,0,' · ',ma);setCreditText1030(publisher,studios,0,' / ',mp);return
   }
-  const gap=names.length&&studios.length?6:0,space=Math.max(1,width-gap)
-  // Reserva mínima para o produtor; autoria ocupa o que precisar, antes dos créditos secundários.
-  const minimum=studios.length?mp('+'+studios.length):0
-  const ab=names.length?Math.max(1,space-minimum):0
-  const aw=names.length?Math.min(ab,ma(fitCredits1030(names,ab,ma))):0
-  const pb=Math.max(1,space-aw)
+  const {stack,ab,pb,aw,wrapA,wrapP}=creditPairLayout1031(names,studios,width,ma,mp)
+  row.classList.toggle('creditStack1031',stack)
+  author.classList.toggle('creditWrap1031',wrapA);publisher.classList.toggle('creditWrap1031',wrapP)
   author.style.maxWidth=aw+'px';publisher.style.maxWidth=pb+'px'
-  setCreditText1030(author,names,ab,' · ',ma);setCreditText1030(publisher,studios,pb,' / ',mp)
+  setCreditText1030(author,names,ab,' · ',ma,[],true);setCreditText1030(publisher,studios,pb,' / ',mp,[],true)
  }
  const update=credits=>{names=credits.authors;studios=credits.publishers;row.hidden=!names.length&&!studios.length;refresh()}
  observeCredit1030(row,refresh);update(initial);return update
@@ -32777,7 +32787,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.11',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

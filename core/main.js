@@ -2908,7 +2908,7 @@ const affinityBands372=[['Muito Alta',4.2,'#82cc72'],['Alta',3.8,'#b7d477'],['Mo
 const affinityOptions372=['Afinidades',...affinityBands372.map(a=>a[0])]
 const allAffinityBands931=[...affinityBands372,['Sem Afinidade',-1,'#999999']]
 const priceOrders916=['Maior Preço','Menor Preço']
-const recommendBands911=[...affinityOptions372,'Sem Afinidade',...priceOrders916]
+const recommendBands911=[...affinityOptions372,'Sem Afinidade','Inteligente',...priceOrders916]
 function mergeRecommendationPrefs916(settings){
  const filters=settings.filters630
  const migrate=p=>{
@@ -2919,6 +2919,29 @@ function mergeRecommendationPrefs916(settings){
  migrate(filters)
  for(const p of Object.values(filters?.profiles18?.Recomendado||{}))migrate(p)
  for(const [key,p] of Object.entries(settings.viewPrefs30||{}))if(key.startsWith('Recomendado|'))migrate(p)
+}
+function intelligentOrder1012(rows,ctx,plan,taste){
+ // Reutiliza as prioridades da Curadoria sem transferir os filtros do Início.
+ const ranked=curationOrder900(ctx,{bands:[],themes:[],media:[],deferred:[]},taste,plan)
+ const priorities=new Map(plan.map(r=>[r.x.f.path,r]))
+ const ranks=new Map(ranked.map(r=>[r.x.f.path,r]))
+ const scores=ranked.filter(r=>cultural570(r.x)&&r.affinity>=0).map(r=>r.affinity)
+ const neutral=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:2.5
+ // Completa as obras sem oferta e os colecionáveis fora da seleção do Início.
+ for(const row of rows){
+  const {x}=row,path=x.f.path
+  if(ranks.has(path))continue
+  const p=priorities.get(path),offer=ctx.map.get(path)
+  const affinity=cultural570(x)?taste.evaluate(x.root700||x).score:neutral
+  const opportunity=offer?.opportunity??0
+  const priority=Math.max(p?.rank<=3?(4-p.rank)/4:0,p?.fav ? .5 : 0)
+  ranks.set(path,{id:offer?.id||buyId325(x),affinity:Number.isFinite(affinity)?affinity:-1,
+   opportunity,rank:(Number.isFinite(affinity)?affinity:0)*8+opportunity*.5+priority*10})
+ }
+ rows.sort((x,y)=>{
+  const a=ranks.get(x.x.f.path),b=ranks.get(y.x.f.path)
+  return b.rank-a.rank||b.affinity-a.affinity||b.opportunity-a.opportunity||buyHashOrder325(a.id,b.id)
+ })
 }
 function orderRecommendations914(rows,offers,order,regular=()=>null){
  const direction=order==='Menor Preço'?1:order==='Maior Preço'?-1:0
@@ -2936,7 +2959,7 @@ function orderRecommendations914(rows,offers,order,regular=()=>null){
 }
 function affinityName931(score){return Number.isFinite(score)?affinityBand372(score).name:'Sem Afinidade'}
 function matchesBand911(score,band){
- return band===recommendBands911[0]||priceOrders916.includes(band)||band===affinityName931(score)
+ return band==='Inteligente'||band===recommendBands911[0]||priceOrders916.includes(band)||band===affinityName931(score)
 }
 function scoredFirst911(a,b){
  const hasA=Number.isFinite(a.score),hasB=Number.isFinite(b.score)
@@ -7193,7 +7216,7 @@ function predict400(model,d,options={}){
  const score=continuity?clamp400(initial+continuity.delta):(discovery?.bidirectional??initial)
  if(discovery?.delta){
   groups.similarity1010=discovery.delta
-  entries.push({kind:'similarity1010',label:'Similaridade com Obras Avaliadas',delta:discovery.delta,n:discovery.count})
+  entries.push({kind:'similarity1010',label:'Obras Semelhantes',delta:discovery.delta,n:discovery.count})
  }
  if(continuity){
   groups.continuity1000=continuity.delta
@@ -7208,7 +7231,7 @@ function predict400(model,d,options={}){
  const coverage=Math.max(knownThemes,knownTags)
  const confidence=model.samples.length>=15&&effective>=5&&similar>=6&&coverage>=.6&&leverage<.45?'Alta':model.samples.length>=6&&effective>=1.8&&similar>=2?'Moderada':'Limitada'
  const positive=entries.filter(r=>r.delta>.025&&r.kind!=='recent').sort((a,b)=>b.delta-a.delta)
- const lead=positive[0],reason=lead?(lead.kind==='similarity1010'?'Similaridade com Obras Avaliadas':lead.kind==='continuity1000'?'Histórico da Coleção':lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='pair'?'Sinergia Temática':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
+ const lead=positive[0],reason=lead?(lead.kind==='similarity1010'?'Obras Semelhantes':lead.kind==='continuity1000'?'Histórico da Coleção':lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='pair'?'Sinergia Temática':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
  return {score,rankScore,engine:'unified',...(continuity?{continuity1000:continuity}:{}),...(discovery?{discovery1010:discovery}:{}),...(semantic810?{semantic810}:{}),risk600:risk,purchaseRisk600,interest600:recentMomentum,qualifies:score>=3.65&&positive.length>0,reason,confidence,effective,similar,base:model.base,contributions:groups,entries:entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),samples:model.samples.length,owner:d.o,media:d.md,sample:d.sample,authorKeys:d.authors}
 }
 const default410='unified'
@@ -8268,7 +8291,7 @@ function affinityDetails400(core,x,result){
  const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Composição da Previsão'})
  const contributions=[['Média Aprendida',result.base],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
  if(result.semantic810)contributions.push(['Tags',result.semantic810.delta])
- if(result.discovery1010?.delta)contributions.push(['Similaridade com Obras Avaliadas',result.discovery1010.delta])
+ if(result.discovery1010?.delta)contributions.push(['Obras Semelhantes',result.discovery1010.delta])
  if(result.continuity1000)contributions.push(['Histórico da Coleção',result.continuity1000.delta])
  const max=Math.max(.1,...contributions.slice(1).map(([,v])=>Math.abs(v)))
  for(const [i,[name,value]] of contributions.entries()){
@@ -20191,7 +20214,13 @@ if(tab==='Estatísticas'){
  const paint=()=>localScroll24(root,()=>{
   result.empty()
   const rows=allRows.filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,cur900.map.has(r.x.f.path),rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&fits(r.x,p.recommendQ370,true))
-  orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
+  if(p.recommendBand372==='Inteligente'){
+   const plan=homePlan290(works,groups,x=>favorite(x),today370,x=>taste.evaluate(x).score).buy
+   for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!plan.some(r=>r.x.f.path===x.f.path)){
+    plan.push({x,rank:4,fav:!!favorite(x)})
+   }
+   intelligentOrder1012(rows,cur900,plan,buyTaste1001)
+  }else orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
   selected580=rows;exportButton580.disabled=!rows.length
   const host=result.createDiv({cls:'resume650 buy290 recommend370'})
   let shown=Math.min(rows.length,Math.max(24,p.limit||24))
@@ -31807,7 +31836,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.1.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.1.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

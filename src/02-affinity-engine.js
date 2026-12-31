@@ -1079,7 +1079,7 @@ function predict400(model,d,options={}){
  const score=continuity?clamp400(initial+continuity.delta):(discovery?.bidirectional??initial)
  if(discovery?.delta){
   groups.similarity1010=discovery.delta
-  entries.push({kind:'similarity1010',label:'Similaridade com Obras Avaliadas',delta:discovery.delta,n:discovery.count})
+  entries.push({kind:'similarity1010',label:'Obras Semelhantes',delta:discovery.delta,n:discovery.count})
  }
  if(continuity){
   groups.continuity1000=continuity.delta
@@ -1094,7 +1094,7 @@ function predict400(model,d,options={}){
  const coverage=Math.max(knownThemes,knownTags)
  const confidence=model.samples.length>=15&&effective>=5&&similar>=6&&coverage>=.6&&leverage<.45?'Alta':model.samples.length>=6&&effective>=1.8&&similar>=2?'Moderada':'Limitada'
  const positive=entries.filter(r=>r.delta>.025&&r.kind!=='recent').sort((a,b)=>b.delta-a.delta)
- const lead=positive[0],reason=lead?(lead.kind==='similarity1010'?'Similaridade com Obras Avaliadas':lead.kind==='continuity1000'?'Histórico da Coleção':lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='pair'?'Sinergia Temática':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
+ const lead=positive[0],reason=lead?(lead.kind==='similarity1010'?'Obras Semelhantes':lead.kind==='continuity1000'?'Histórico da Coleção':lead.kind==='author'?'Autor Bem Avaliado':lead.kind==='favorite'?'Autor Favorito':lead.kind==='preference'?'Temas Favoritos':lead.kind==='pair'?'Sinergia Temática':lead.kind==='semantic810'?'Afinidade por Tags':'Afinidade Temática'):'Sem Afinidade Forte'
  return {score,rankScore,engine:'unified',...(continuity?{continuity1000:continuity}:{}),...(discovery?{discovery1010:discovery}:{}),...(semantic810?{semantic810}:{}),risk600:risk,purchaseRisk600,interest600:recentMomentum,qualifies:score>=3.65&&positive.length>0,reason,confidence,effective,similar,base:model.base,contributions:groups,entries:entries.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),samples:model.samples.length,owner:d.o,media:d.md,sample:d.sample,authorKeys:d.authors}
 }
 const default410='unified'
@@ -2154,7 +2154,7 @@ function affinityDetails400(core,x,result){
  const block=body.createDiv({cls:'affinityBlock401'});block.createEl('h4',{text:'Composição da Previsão'})
  const contributions=[['Média Aprendida',result.base],['Autoria',result.contributions.authors],['Autores Favoritos',result.contributions.favoriteAuthors],['Temas e Combinações',result.contributions.themes],...(result.contributions.context600!==undefined?[['Mídia e combinações',result.contributions.context600]]:[]),...(result.engine!=='manual'&&result.contributions.neighbors!==undefined?[['Obras Semelhantes',result.contributions.neighbors]]:[])]
  if(result.semantic810)contributions.push(['Tags',result.semantic810.delta])
- if(result.discovery1010?.delta)contributions.push(['Similaridade com Obras Avaliadas',result.discovery1010.delta])
+ if(result.discovery1010?.delta)contributions.push(['Obras Semelhantes',result.discovery1010.delta])
  if(result.continuity1000)contributions.push(['Histórico da Coleção',result.continuity1000.delta])
  const max=Math.max(.1,...contributions.slice(1).map(([,v])=>Math.abs(v)))
  for(const [i,[name,value]] of contributions.entries()){

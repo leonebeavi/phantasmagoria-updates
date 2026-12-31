@@ -3056,7 +3056,13 @@ if(tab==='Estatísticas'){
  const paint=()=>localScroll24(root,()=>{
   result.empty()
   const rows=allRows.filter(r=>(p.showVolumes963===true||sequence962(r.x,r.mode))&&curationMatches904(p.curationFilter904,cur900.map.has(r.x.f.path),rare904.map.has(r.x.f.path))&&mediaMatches346(r.x.m,p.recommendShelf370)&&(p.recommendMode370==='Todos'||r.mode===p.recommendMode370)&&matchesBand911(r.score,p.recommendBand372)&&fits(r.x,p.recommendQ370,true))
-  orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
+  if(p.recommendBand372==='Inteligente'){
+   const plan=homePlan290(works,groups,x=>favorite(x),today370,x=>taste.evaluate(x).score).buy
+   for(const x of editions700)if(x.root700&&wish25(x.m)&&!future261(null,x.m,today370)&&!plan.some(r=>r.x.f.path===x.f.path)){
+    plan.push({x,rank:4,fav:!!favorite(x)})
+   }
+   intelligentOrder1012(rows,cur900,plan,buyTaste1001)
+  }else orderRecommendations914(rows,cur900.map,p.recommendBand372,r=>regularWorkPrice9510(this,scope240,r.x))
   selected580=rows;exportButton580.disabled=!rows.length
   const host=result.createDiv({cls:'resume650 buy290 recommend370'})
   let shown=Math.min(rows.length,Math.max(24,p.limit||24))

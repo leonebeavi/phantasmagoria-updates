@@ -46,6 +46,17 @@ window.stars=state=>{
   return document.getElementById(g.id)===g&&fill==='url(#'+g.id+')'&&colors==='#e1b767,#e1b767,#a98ae0,#a98ae0'?'both':'invalid'
  })
 }
+window.smart=()=>{
+ for(const [x,opportunity] of [[book,40],[comic,10],[toy,20]]){
+  cur900.map.set(x.f.path,{x,id:x.f.path,opportunity,offers:[{price:100}]})
+ }
+ const rows=curationOrder900(cur900,{bands:[],media:[],themes:[],deferred:[]},buyTaste1001,[])
+ const list=(band,state)=>{
+  p.recommendBand372=band;p.curationFilter904=state;paint()
+  return [...root.querySelectorAll('.recommend370 strong')].map(e=>e.textContent).join('')
+ }
+ return [rows.map(r=>r.x.f.path).join(''),list('Inteligente','off'),list('Inteligente','rarity'),list('Afinidades','off')]
+}
 window.check=(band,state)=>{
  p.recommendBand372=band;p.curationFilter904=state;paint()
  return [...root.querySelectorAll('.recommend370>div')].map(el=>[el.querySelector('strong').textContent,getComputedStyle(el.querySelector('.recommendReason370')).color,!!el.querySelector('.recommendScore370')])
@@ -60,7 +71,7 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
   const page=await browser.newPage({viewport:{width,height:850},hasTouch:width<1000})
   if(process.argv[3])await page.addStyleTag({content:fs.readFileSync(process.argv[3],'utf8')})
   const options=await page.evaluate(({program,touch})=>Function('icons','touch',program)({},touch),{program,touch:width<1000})
-  assert.deepEqual(options,[['Afinidades','Muito Alta','Alta','Moderada','Baixa','Sem Afinidade','Maior Preço','Menor Preço'],true,true,true])
+  assert.deepEqual(options,[['Afinidades','Muito Alta','Alta','Moderada','Baixa','Sem Afinidade','Inteligente','Maior Preço','Menor Preço'],true,true,true])
   const check=(band,state)=>page.evaluate(([b,s])=>window.check(b,s),[band,state])
   const all=await check('Afinidades','off')
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.recommend370>div')].map(row=>{
@@ -94,6 +105,7 @@ const program=harness+'\nreturn (()=>{\n'+source+'\n;(()=>{\n'+style+'\n documen
    const ids=await page.evaluate(s=>window.prices('Afinidades',s),state)
    assert.equal(ids,({off:'CABD',both:'CABD',curation:'CAB',rarity:'CBD'})[state])
   }
+  assert.deepEqual(await page.evaluate(()=>window.smart()),['ABC','ABCD','BCD','CABD'])
   await page.close()
   console.log(width,'OK')
  }

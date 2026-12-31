@@ -301,6 +301,7 @@ A fila trabalha com o aplicativo aberto, visível e conectado. Consulta uma fich
 **Planos do Apify.** O coletor recebe uma conta principal e uma segunda opcional. O teste [testar-planos-apify.cjs](../tools/testar-planos-apify.cjs) injeta limites fictícios e simula as consultas sem rede. A conta principal usa o segredo `APIFY_TOKEN`. Para dois titulares há ainda `APIFY_TOKEN_PARTNER`. O modo com uma conta utiliza só a principal. A alteração de plano não exige mudança de código para ler o novo limite. O valor lido é o teto de uso configurado no serviço, que pode exceder os créditos incluídos. Conferir limite, renovação, permissões e margem de segurança antes de qualquer troca. Os lotes e intervalos seguem independentes do plano. Toda contratação requer aprovação.
 
 ### Afinidade
+- [x] 10.1.2 · Usar “Obras Semelhantes” no motivo dos cards e no detalhamento da afinidade. Incluir a ordenação opcional Inteligente em Recomendado e manter Afinidades como padrão.
 
 - [x] 10.1.1 · Ajustar os cortes dos selos e filtros para 4,2, 3,8 e 3,5. Preservar notas e cores. Ampliar Atualizações Recentes no Início de 12 para 24 entradas.
 

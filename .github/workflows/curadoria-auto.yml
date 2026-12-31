@@ -2,10 +2,10 @@ name: Curadoria Adaptativa
 
 on:
   schedule:
-    # 08:00 e 18:00 America/Sao_Paulo (UTC-3)
-    - cron: '0 11,21 * * *'
-    # Domingo 04:00 BRT — rodada semanal de sinais de Raridade Contínua
-    - cron: '0 7 * * 0'
+    # 08:23 e 15:23 America/Sao_Paulo (UTC-3) — fora do minuto :00 e da madrugada
+    - cron: '23 11,18 * * *'
+    # Domingo 10:37 BRT — rodada semanal de sinais de Raridade Contínua (horário diurno)
+    - cron: '37 13 * * 0'
   workflow_dispatch:
     inputs:
       mode:
@@ -65,7 +65,7 @@ jobs:
             else
               echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
             fi
-          elif [ "${{ github.event.schedule }}" = "0 7 * * 0" ]; then
+          elif [ "${{ github.event.schedule }}" = "37 13 * * 0" ]; then
             echo "mode=rarity" >> "$GITHUB_OUTPUT"
             echo "budget=25" >> "$GITHUB_OUTPUT"
             echo "force=false" >> "$GITHUB_OUTPUT"

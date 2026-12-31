@@ -132,7 +132,7 @@ async function main(){
    // Mesmo layout das fichas, com metadados/temas reais em torno do idioma.
    const layout=await page.evaluate(()=>{
     const root=document.createElement('div')
-    root.className='ph-home';document.body.append(root)
+    root.className='ph-home';root.style.setProperty('--text-muted','#aaaaaa');document.body.append(root)
     const sample=(m,code,collection=false,volumes=[])=>{
      const host=root.createDiv({cls:collection?'panel625':'workHero520'})
      host.style.width='min(100%, 420px)'
@@ -147,7 +147,8 @@ async function main(){
      const r=row.getBoundingClientRect(),p=previous.getBoundingClientRect(),t=themes.getBoundingClientRect()
      const nodes=[...row.children],rects=nodes.map(el=>el.getBoundingClientRect())
      return {names:[...row.querySelectorAll('.languageName10311')].map(n=>n.textContent),
-      icons:[...row.querySelectorAll('.languageIcon10311')].map(el=>({name:el.dataset.icon,size:[el.getBoundingClientRect().width,el.getBoundingClientRect().height],svg:[el.firstChild.getBoundingClientRect().width,el.firstChild.getBoundingClientRect().height]})),
+      nameColors:[...row.querySelectorAll('.languageName10311')].map(el=>getComputedStyle(el).color),
+      icons:[...row.querySelectorAll('.languageIcon10311')].map(el=>({name:el.dataset.icon,color:getComputedStyle(el).color,stroke:getComputedStyle(el.firstChild).stroke,size:[el.getBoundingClientRect().width,el.getBoundingClientRect().height],svg:[el.firstChild.getBoundingClientRect().width,el.firstChild.getBoundingClientRect().height]})),
       gaps:rects.slice(1).map((v,i)=>v.left-rects[i].right),center:Math.abs((rects[0].left+rects.at(-1).right)/2-(r.left+r.right)/2),
       before:r.top-p.bottom,after:t.top-r.bottom,overflow:row.scrollWidth>row.clientWidth+1}
     }
@@ -159,10 +160,17 @@ async function main(){
     const empty=sample({format:'Mangá'},'')
     const collection=sample({format:'Mangá',type:'collection'},'pt',true,[{m:book},{m:book}])
     const mixed=sample({format:'Mangá',type:'collection'},'',true,[{m:book},{m:{...book,originalLanguage:'ja',language:'en'}}])
-    return {translated,same,only,bilingual,empty,collection,mixed}
+    root.classList.add('theme-light')
+    const light=sample(book,'pt')
+    return {translated,same,only,bilingual,empty,collection,mixed,light}
    })
    assert.deepEqual(layout.translated.names,['Chinês','Português'])
    assert.deepEqual(layout.translated.icons.map(i=>i.name),['languages','arrow-right'])
+   assert.deepEqual(layout.translated.icons.map(i=>i.color),['rgb(179, 154, 217)','rgb(131, 182, 171)'])
+   assert.deepEqual(layout.translated.icons.map(i=>i.stroke),layout.translated.icons.map(i=>i.color))
+   assert.deepEqual(layout.light.icons.map(i=>i.color),['rgb(118, 81, 168)','rgb(50, 121, 108)'])
+   assert(layout.translated.nameColors.every(c=>c==='rgb(170, 170, 170)'))
+   assert.deepEqual(layout.collection.icons.map(i=>i.color),layout.translated.icons.map(i=>i.color))
    assert.deepEqual(layout.same.names,['Português'])
    assert.deepEqual(layout.only.names,['Japonês'])
    assert.equal(layout.same.icons.length,1)

@@ -24,6 +24,10 @@ obs.Menu=class{
  addSeparator(){}
  showAtPosition(){window.entries=this.entries}
 }
+const coverFile={path:'Capas/Trilogia.jpg'}
+fixtureVault.getFiles=()=>[coverFile]
+fixtureVault.getResourcePath=()=> 'data:,'
+fixtureVault.getAbstractFileByPath=path=>path===coverFile.path?coverFile:null
 window.qa={
  collection:()=>{fixturePanel.path=g.f.path;fixture.redraw()},
  reset:()=>{fixturePanel.path=null;fixture.redraw()},
@@ -83,6 +87,16 @@ const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=ca
  const click=text=>page.getByText(text,{exact:true}).last().click()
  await page.evaluate(()=>qa.editor())
  await click('Adicionar box')
+ await click('Somente Box')
+ assert.equal(await page.locator('.ph-recommend1022 [aria-pressed=true]').innerText(),'Somente Box')
+ await click('Automático')
+ const layout=()=>page.locator('.ph-settings1021').evaluate(e=>[e.offsetHeight,e.offsetTop])
+ const before=await layout()
+ await click('Capa')
+ assert.equal(await page.locator('.ph-coverList1022').count(),1)
+ assert.deepEqual(await layout(),before)
+ await click('Capas/Trilogia.jpg')
+ assert.equal(await page.locator('.ph-cover1022').getAttribute('title'),'Capas/Trilogia.jpg')
  await page.locator('.ph-link102 input').last().fill('https://www.amazon.com.br/dp/B098765432')
  await page.locator('.ph-pair102 input').last().fill('119,90')
  const asin=page.locator('.ph-pair102 input').first()
@@ -120,7 +134,7 @@ const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=ca
  assert.equal(await page.locator('.buy290 .open650').count(),1)
  await page.evaluate(()=>qa.collection())
  await page.locator('.ph-boxStats1021 button').filter({hasText:'Wishlist'}).click()
- assert.deepEqual(await page.evaluate(()=>window.entries.map(x=>x.name)),['Box Trilogia','Amazon BR','Marcar como Tenho','Remover da Wishlist','Pesquisar nas lojas'])
+ assert.deepEqual(await page.evaluate(()=>window.entries.map(x=>x.name)),['Amazon BR','Marcar como Tenho','Pesquisar nas Lojas'])
  await page.evaluate(()=>window.entries.at(-1).fn())
  assert.deepEqual(await page.evaluate(()=>window.entries.map(x=>x.name)),['Mercado Livre','Shopee','Estante Virtual'])
  await page.evaluate(()=>qa.reset())
@@ -139,6 +153,6 @@ const program=harness+"\nobs.requestUrl=async()=>({status:200,text:'<link rel=ca
  assert.deepEqual(errors,[])
  await page.close()
  }
- console.log('10.2.1 · ASIN, boxes, perfis, links e recomendações OK')
+ console.log('10.2.2 · ASIN, boxes, perfis, links e recomendações OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

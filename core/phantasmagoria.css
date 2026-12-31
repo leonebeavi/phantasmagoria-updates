@@ -1440,16 +1440,29 @@ button.curationRareExempt974:disabled {opacity:.5}
 }
 .ph-shop102>*{flex:none;min-width:0}
 .ph-shop102 [hidden],.ph-shop102 :is(.ph-lookup1021,.ph-error102,.ph-products102,.ph-panels102):empty {display:none!important}
-.ph-shop102 :is(.ph-bar1021,.ph-rail1021,.ph-rail1021>div,.ph-settings1021,.ph-check102,.ph-art1021 summary,.ph-foot){
+.ph-shop102 :is(.ph-bar1021,.ph-rail1021,.ph-rail1021>div,.ph-settings1021,.ph-check102,.ph-foot){
  display:flex;gap:8px;align-items:center;min-width:0;
 }
 .ph-shop102 .ph-bar1021 {justify-content:space-between;flex-wrap:wrap}
 .ph-shop102 .ph-bar1021 strong {color:var(--mint);font-weight:550}
-.ph-shop102 .ph-bar1021 label {display:flex!important;align-items:center;gap:9px}
-.ph-shop102 .ph-bar1021 select {width:auto!important}
 .ph-shop102 .ph-rail1021 {border-bottom:1px solid var(--edge);justify-content:space-between}
 .ph-shop102 .ph-rail1021>div {overflow:auto;scrollbar-width:thin}
 .ph-shop102 .ph-rail1021>button {flex:none}
+.ph-shop102 .ph-recommend1022{
+ display:flex;align-items:center;gap:2px;border-radius:9px;padding:3px;background:var(--background-secondary);border:1px solid var(--edge);max-width:100%
+}
+.ph-shop102 .ph-recommend1022 button.pd-control{
+ margin:0!important;min-width:0!important;padding:6px 9px!important;line-height:1.25!important;
+ border:0!important;border-radius:6px!important;box-shadow:none!important;background:transparent!important;
+ color:var(--text-muted)!important;font-size:12px!important;white-space:nowrap!important
+}
+.ph-shop102 .ph-recommend1022 button.pd-control[aria-pressed=true]{
+ color:var(--violet)!important;background:color-mix(in srgb,var(--violet) 14%,transparent)!important
+}
+@container(max-width:420px){
+ .ph-shop102 .ph-recommend1022{width:100%}
+ .ph-shop102 .ph-recommend1022 button.pd-control{flex:auto;padding-inline:3px!important;font-size:11px!important;white-space:normal!important}
+}
 .ph-shop102 :is(.ph-box102,.ph-linkSection1021,.ph-products102) {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .ph-shop102 .ph-box102 {padding-top:2px}
 .ph-shop102 .ph-id1021,.ph-shop102 .ph-pair102 {display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:11px}
@@ -1463,11 +1476,16 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-shop102 :is(input,select):focus{border-color:var(--violet);outline:0;box-shadow:0 0 0 2px #bc9af31a}
 .ph-shop102 .ph-settings1021 {flex-wrap:wrap;gap:8px 18px}
 .ph-shop102 .ph-check102 {cursor:pointer;min-height:28px}
-.ph-shop102 .ph-art1021 {order:1}
-.ph-shop102 .ph-art1021[open]{width:100%;order:3}
-.ph-shop102 .ph-art1021 summary {cursor:pointer;color:var(--text-muted);font-size:12px}
-.ph-shop102 .ph-art1021[open] summary {margin-bottom:6px;color:var(--violet)}
-.ph-shop102 .ph-box102 .ph-settings1021>button.pd-control {order:2;margin-left:auto!important}
+ .ph-shop102 .ph-settings1021 .ph-cover1022.pd-control{
+ order:1;display:inline-flex!important;gap:4px!important;align-items:center!important;justify-content:center!important;
+ margin:0!important;padding:3px 5px!important;line-height:16px!important;min-height:28px!important
+}
+.ph-shop102 .ph-settings1021 .ph-cover1022.pd-control :is(svg,span){margin:0!important;display:block;line-height:16px;vertical-align:middle;transform:none!important}
+.ph-shop102 .ph-settings1021 .ph-cover1022.custom1022.pd-control{color:var(--violet)!important}
+.ph-shop102 .ph-box102 .ph-settings1021>button[aria-label="Remover box"].pd-control {order:2;margin-left:auto!important}
+.ph-shop102 .ph-coverList1022{display:grid;gap:4px;overflow:auto;max-height:45vh;scrollbar-width:thin}
+.ph-shop102 .ph-coverList1022 button.pd-control{justify-content:flex-start!important;text-align:left;gap:10px;min-width:0!important}
+.ph-shop102 .ph-coverList1022 img{width:32px;height:44px;object-fit:contain;border-radius:3px}
 .ph-shop102 .ph-vol102 {max-height:145px;overflow:auto;border-left:2px solid var(--edge);padding-left:10px}
 .ph-shop102 .ph-linkSection1021 {border-top:1px solid var(--edge);padding-top:12px;gap:8px}
 .ph-shop102 .ph-linkSection1021>strong {font-size:12px;font-weight:550;color:var(--text-normal)}

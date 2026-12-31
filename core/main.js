@@ -10561,13 +10561,58 @@ function editLinks639(core,file,m,apply){
  },true)
  d.open()
 }
+function chooseBoxCover1022(core,current,apply){
+ const modal=new Modal(core.app),host=modal.contentEl
+ utility618(modal);modal.titleEl.setText('Capa do Box');host.addClass('ph-shop102')
+ const search=host.createEl('input',{type:'search',placeholder:'Buscar imagem no vault'})
+ search.setAttribute('aria-label','Buscar imagem no vault')
+ const files=core.app.vault.getFiles().filter(f=>/\.(webp|jpe?g|png)$/i.test(f.path))
+ const list=host.createDiv({cls:'ph-coverList1022'})
+ const choose=path=>{apply(path);modal.close()}
+ const render=()=>{
+  list.empty()
+  const needle=search.value.trim().toLowerCase()
+  const matches=files.filter(f=>f.path.toLowerCase().includes(needle))
+  if(!matches.length)list.createEl('small',{text:'Nenhuma imagem encontrada.'})
+  let shown=0
+  const more=()=>{
+   for(const file of matches.slice(shown,shown+24)){
+    const item=button(list,'',()=>choose(file.path),file.path===current)
+    const image=item.createEl('img');image.loading='lazy';image.alt=''
+    image.src=core.app.vault.getResourcePath(file)
+    item.createSpan({text:file.path})
+   }
+   shown+=24
+   if(shown<matches.length){
+    const next=button(list,'Mostrar mais',()=>{next.remove();more()})
+   }
+  }
+  more()
+ }
+ search.oninput=render
+ const foot=host.createDiv({cls:'ph-foot'})
+ button(foot,'Cancelar',()=>modal.close())
+ button(foot,'Usar Capa da Coleção',()=>choose(''),!current)
+ modal.open();render();search.focus()
+}
 function boxEditor102(core,m,members,title,done){
  const d=new Modal(core.app),c=d.contentEl
  utility618(d);d.titleEl.setText('Boxes');c.addClass('ph-shop102','ph-boxEditor1021')
  const toolbar=c.createDiv({cls:'ph-bar1021'})
  toolbar.createEl('strong',{text:title||'Coleção'})
- const mode=formField(toolbar,'Recomendar',m.boxMode102||'auto',[['auto','Automático'],['box','Somente box'],['single','Individuais']])
- mode.title='Automático prioriza o box até a aquisição do primeiro volume.'
+ const mode={value:m.boxMode102||'auto'}
+ const switcher=toolbar.createDiv({cls:'ph-recommend1022'})
+ switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Recomendar')
+ const updateMode=()=>{for(const option of switcher.children)option.setAttribute('aria-pressed',String(mode.value===option.dataset.mode))}
+ for(const [value,text,hint] of [
+  ['auto','Automático','Priorizar o box até a primeira aquisição'],
+  ['box','Somente Box','Recomendar o box enquanto faltar algum volume'],
+  ['single','Individuais','Recomendar os volumes avulsos']
+ ]){
+  const option=button(switcher,text,()=>{mode.value=value;updateMode()})
+  option.dataset.mode=value;option.title=hint
+ }
+ updateMode()
  const rail=c.createDiv({cls:'ph-rail1021'}),tabs=rail.createDiv()
  const select=active=>{
   for(const item of drafts){
@@ -10591,15 +10636,17 @@ function boxEditor102(core,m,members,title,done){
   const isbn=formField(pair,'ISBN',box.isbn),price=formField(pair,'Preço (R$)',box.price?(box.price/100).toFixed(2).replace('.',','):'')
   price.inputMode='decimal'
   const feedback=body.createEl('small',{cls:'ph-lookup1021'}),watch=boxAsin1021(asin,feedback)
-  const cover=body.createEl('details',{cls:'ph-art1021'}),summary=cover.createEl('summary')
-  setIcon(summary,'image');summary.createSpan({text:'Capa'})
   const foot=body.createDiv({cls:'ph-settings1021'})
-  foot.appendChild(cover)
-  const art=formField(cover,'Imagem local',m.boxCovers102?.[box.id]||'')
-  art.placeholder='Usar capa da coleção'
-  const files=body.createEl('datalist'),id=box.id||'b'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-  files.id='art'+id;art.setAttribute('list',files.id)
-  art.onfocus=()=>{if(!files.childElementCount)for(const f of core.app.vault.getFiles())if(/\.(webp|jpe?g|png)$/i.test(f.path))files.createEl('option',{value:f.path})}
+  const id=box.id||'b'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+  const art={value:m.boxCovers102?.[id]||''}
+  const cover=button(foot,'',()=>chooseBoxCover1022(core,art.value,path=>{art.value=path;paintCover()}))
+  cover.addClass('ph-cover1022');cover.setAttribute('aria-haspopup','dialog')
+  const paintCover=()=>{
+   cover.empty();setIcon(cover,'image');cover.createSpan({text:'Capa'})
+   cover.title=art.value||'Usar capa da coleção'
+   cover.classList.toggle('custom1022',!!art.value)
+  }
+  paintCover()
   const check=(parent,label,value)=>{
    const line=parent.createEl('label',{cls:'ph-check102'}),input=line.createEl('input',{type:'checkbox'})
    input.checked=value;line.createEl('span',{text:label});return input
@@ -10745,13 +10792,12 @@ async function changeBox1021(core,b,state){
  await change(prior,next)
  return ()=>change(next,prior)
 }
-function shopPopup1021(pos,entries,options=[],heading=''){
+function shopPopup1021(pos,entries,options=[]){
  const {Menu}=require('obsidian'),menu=new Menu()
- if(heading)menu.addItem(item=>item.setTitle(heading).setIcon('package').setDisabled(true))
  for(const [name,icon,fn] of entries)menu.addItem(item=>item.setTitle(name).setIcon(icon).onClick(fn))
  if(options.length){
   menu.addSeparator()
-  menu.addItem(item=>item.setTitle('Pesquisar nas lojas').setIcon('search').onClick(()=>{
+  menu.addItem(item=>item.setTitle('Pesquisar nas Lojas').setIcon('search').onClick(()=>{
    shopPopup1021(pos,options.map(o=>[o.name,'external-link',()=>window.open(o.url,'_blank','noopener,noreferrer')]))
   }))
  }
@@ -10781,8 +10827,8 @@ function collectionMenu1021(core,g,anchor,focus=null){
   }])
   if(state!=='owned')items.push(['Marcar como Tenho','bookmark-check',()=>b.missing.length?acquireBox102(core,b):change('owned')])
   if(state!=='wish')items.push(['Adicionar à Wishlist','shopping-bag',()=>change('wish')])
-  if(state!=='none')items.push([state==='wish'?'Remover da Wishlist':'Desmarcar Tenho','bookmark-minus',()=>change('none')])
-  shopPopup1021(pos,items,searches102(product,links),b.title)
+  if(state==='owned')items.push(['Desmarcar Tenho','bookmark-minus',()=>change('none')])
+  shopPopup1021(pos,items,searches102(product,links))
  }
  if(focus||choices.length===1)return show(focus||choices[0])
  shopPopup1021(pos,choices.map(b=>[b.title+' · '+({owned:'Tenho',wish:'Wishlist',none:'Definir'})[boxState1021(b)],'package',()=>show(b)]))
@@ -10875,7 +10921,7 @@ function menuProducts102(core,file,m,offers,options,focus,flag){
  if(printed700({...m,type:'work'})){
   const targets=[...direct,...boxes.flatMap(boxLinks1021)]
   const options=searches102(m,targets)
-  if(options.length)search.push([options,'Pesquisar nas lojas'])
+  if(options.length)search.push([options,'Pesquisar nas Lojas'])
  }else if(!direct.length)for(const o of options.filter(o=>o.search))entries.push({rank:5,item:['Buscar · '+o.name,'search',()=>window.open(o.url,'_blank','noopener,noreferrer')]})
  return {entries:entries.sort((a,b)=>a.rank-b.rank).map(v=>v.item),search}
 }
@@ -32347,7 +32393,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.2.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.2.2',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'
@@ -37659,6 +37705,7 @@ function guides240(){
  docs['Guia de uso'][1]+='\n\n### Links e boxes · 10.2\n\nEm Editar Obra → Links, cole um ou mais endereços de produto, dê um título a cada opção e use a estrela para escolher a preferida. Para livros, mangás e quadrinhos, Comprar oferece buscas nas lojas sem link direto.\n\nEm Editar Coleção → Boxes, escolha toda a coleção ou volumes específicos. Informe os links do box, o preço total opcional e, se quiser, uma capa do vault. Aplique e salve a coleção. O box aparece nas fichas vinculadas. Marcar o box como Tenho permite conferir os volumes e desfazer a aquisição.\n\nAutomático prioriza o box até a primeira aquisição entre os volumes incluídos. Somente box mantém o conjunto até completar a compra. Individuais mantém as recomendações avulsas. No Início dinâmico e em Recomendado, cada box prioritário ocupa um card. No filtro de Curadoria, uma oferta individual não qualifica o box.'
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.0 · Links e boxes\n\nLinks com título, buscas por loja e boxes opcionais por coleção. Consulte Links e boxes no Guia de uso.\n\n')
  docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.1 · Boxes e compras\n\nASIN automático e ISBN independente. Abra a coleção para acessar a Wishlist e os links do box. Em Comprar, a lupa reúne as lojas sem link direto.\n\n')
+ docs.Changelog[1]=docs.Changelog[1].replace('# Histórico de versões\n\n','# Histórico de versões\n\n## 10.2.2 · Boxes\n\nMenu de compra simplificado, preferências em botões e seletor de capa com prévias. Para retirar um box da Wishlist sem excluí-lo, use Acervo → Nenhum no editor de boxes.\n\n')
  return docs
 }
 async function updateDocs666(core){

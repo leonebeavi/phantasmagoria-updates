@@ -2735,7 +2735,7 @@ if(!current&&tab==='Autores'){
  const code668=group666(m,volumes)
  const publication=Object.hasOwn(publicationNames222,m.publication222)?present(publicationNames222[m.publication222]):''
  const countLabel=m.publication222==='ongoing'&&info209.published!=null?info209.published+(info209.published===1?' publicado':' publicados'):info209.total?product570(m.format)?info209.total+(info209.total===1?' item':' itens'):count215(info209.total,!print22):''
- if(detail.length||countLabel||publication||code668&&code668!=='pt'){
+ if(detail.length||countLabel||publication){
   const line=panel.createDiv({cls:'p7-by',text:detail.join(' · ')})
   if(countLabel){
    if(detail.length)line.append(' · ')
@@ -2746,8 +2746,8 @@ if(!current&&tab==='Autores'){
    show.style.cssText='display:inline-block!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important;vertical-align:baseline;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;font:inherit!important;color:inherit!important;background:none!important;box-shadow:none!important;border:none!important;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer'
   }
   if(publication)line.createEl('span',{text:(line.textContent?' · ':'')+publication}).style.whiteSpace='nowrap'
-  languageMark668(line,code668)
  }
+ collectionLanguages10311(panel,m,volumes,code668)
  themeRow30(panel,x)
  const details=panel.createDiv({cls:'p7-fields metrics624'})
  const {total,owned,status,hasShelf,barDone,barTotal,barUnits}=info209
@@ -2811,8 +2811,8 @@ if(!current&&tab==='Autores'){
 const credits=info.createDiv({cls:'p7-by'})
 credits.createEl('span',{text:[m.format,m.productCode,m.platform,!parent&&m.volume&&volumes22(m,[])?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})
 release123(credits,m)
- languageDetail993(info,m,language222(m,all,'',null,languageGroups668))
  if(issn330(m.issn)||m.isbnUnavailable===true){const ids=info.createDiv({cls:'p7-by'});ids.style.cssText='font-size:11px;color:var(--text-muted);margin-top:2px';ids.setText([issn330(m.issn)&&'ISSN '+issn330(m.issn),m.isbnUnavailable===true?'Sem ISBN':''].filter(Boolean).join(' · '))}
+ languageDetail993(info,m,language222(m,all,'',null,languageGroups668))
  if(!product570(m.format))themeRow30(info,x)
  const statsAnchor963=detailAffinity963(x)?info.createDiv({cls:'workStats963'}):info,meta=statsAnchor963.createDiv({cls:'p7-fields'}),pr=progress(m);
  meta.addClass('ph-stats157')

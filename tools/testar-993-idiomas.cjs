@@ -8,7 +8,7 @@ const source=fs.readFileSync(process.argv[2],'utf8')
 const css=fs.readFileSync(process.argv[3]||path.join(__dirname,'../core/phantasmagoria.css'),'utf8')
 const fixture=fs.readFileSync(path.join(__dirname,'testar-800-interface.cjs'),'utf8')
 const dom=Function(fixture.slice(fixture.indexOf('const harness=String.raw'),fixture.indexOf('const launch=String.raw'))+'\nreturn harness')()
-const program=dom+'\n;(()=>{\n'+source+'\nObject.assign(window,{languageEditor222,languageDetail993,languageCodes993,originalCodes993,setOriginal993,language222})})()'
+const program=dom+'\n;(()=>{\n'+source+'\nObject.assign(window,{languageEditor222,languageDetail993,collectionLanguages10311,languageCodes993,originalCodes993,setOriginal993,language222})})()'
 async function roundtrip(){
  const {token}=require('./testar-800-transporte.cjs')
  const {api,vault}=require('./testar-800-sync.cjs').harness()
@@ -129,6 +129,54 @@ async function main(){
    assert(results.applied)
    assert.equal(results.source.originalLanguage,'en,da')
    assert.equal(results.source.language,'pt')
+   // Mesmo layout das fichas, com metadados/temas reais em torno do idioma.
+   const layout=await page.evaluate(()=>{
+    const root=document.createElement('div')
+    root.className='ph-home';document.body.append(root)
+    const sample=(m,code,collection=false,volumes=[])=>{
+     const host=root.createDiv({cls:collection?'panel625':'workHero520'})
+     host.style.width='min(100%, 420px)'
+     const previous=host.createDiv({cls:'p7-by',text:'Mangá · Comix Zone · 21/02/2026'})
+     if(collection)collectionLanguages10311(host,m,volumes,code)
+     else languageDetail993(host,m,code)
+     const themes=host.createDiv({cls:'themeRow30'})
+     themes.style.cssText='display:flex;justify-content:center;gap:4px;margin:6px 0 4px'
+     themes.createEl('button',{text:'Terror'}).style.height='20px'
+     const row=host.querySelector('.languageDetail993')
+     if(!row)return {empty:true}
+     const r=row.getBoundingClientRect(),p=previous.getBoundingClientRect(),t=themes.getBoundingClientRect()
+     const nodes=[...row.children],rects=nodes.map(el=>el.getBoundingClientRect())
+     return {names:[...row.querySelectorAll('.languageName10311')].map(n=>n.textContent),
+      icons:[...row.querySelectorAll('.languageIcon10311')].map(el=>({name:el.dataset.icon,size:[el.getBoundingClientRect().width,el.getBoundingClientRect().height],svg:[el.firstChild.getBoundingClientRect().width,el.firstChild.getBoundingClientRect().height]})),
+      gaps:rects.slice(1).map((v,i)=>v.left-rects[i].right),center:Math.abs((rects[0].left+rects.at(-1).right)/2-(r.left+r.right)/2),
+      before:r.top-p.bottom,after:t.top-r.bottom,overflow:row.scrollWidth>row.clientWidth+1}
+    }
+    const book={format:'Mangá',originalLanguage:'zh',language:'pt'}
+    const translated=sample(book,'pt')
+    const same=sample({...book,originalLanguage:'pt'},'pt')
+    const only=sample({format:'Filme',originalLanguage:'ja'},'ja')
+    const bilingual=sample({...book,originalLanguage:'zh,ja',editionLanguage:'pt,en'},'pt')
+    const empty=sample({format:'Mangá'},'')
+    const collection=sample({format:'Mangá',type:'collection'},'pt',true,[{m:book},{m:book}])
+    const mixed=sample({format:'Mangá',type:'collection'},'',true,[{m:book},{m:{...book,originalLanguage:'ja',language:'en'}}])
+    return {translated,same,only,bilingual,empty,collection,mixed}
+   })
+   assert.deepEqual(layout.translated.names,['Chinês','Português'])
+   assert.deepEqual(layout.translated.icons.map(i=>i.name),['languages','arrow-right'])
+   assert.deepEqual(layout.same.names,['Português'])
+   assert.deepEqual(layout.only.names,['Japonês'])
+   assert.equal(layout.same.icons.length,1)
+   assert.equal(layout.only.icons.length,1)
+   assert.deepEqual(layout.bilingual.names,['Chinês · Japonês','Português · Inglês'])
+   assert(layout.empty.empty&&layout.mixed.empty)
+   assert.deepEqual(layout.collection.names,layout.translated.names)
+   for(const result of [layout.translated,layout.same,layout.only,layout.bilingual,layout.collection]){
+    assert(!result.overflow&&result.center<1)
+    assert(result.gaps.every(v=>Math.abs(v-5)<1))
+    assert(result.icons.every(i=>i.size.every(v=>v===12)&&i.svg.every(v=>v===12)))
+    assert.equal(result.before,0)
+    assert.equal(result.after,4)
+   }
    await page.close()
   }
  }finally{await browser.close()}

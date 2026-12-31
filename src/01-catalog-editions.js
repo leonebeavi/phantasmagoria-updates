@@ -3868,19 +3868,57 @@ function editionCodes993(m,code){
  if(!primary)return explicit
  return explicit.includes(primary)?[primary,...explicit.filter(c=>c!==primary)]:[primary]
 }
+function sameLanguages10311(a,b){
+ return a.length===b.length&&a.every(code=>b.includes(code))
+}
+function renderLanguages10311(info,orig,edition){
+ if(!orig.length&&!edition.length)return
+ const same=orig.length&&edition.length&&sameLanguages10311(orig,edition)
+ const box=info.createDiv({cls:'languageDetail993'})
+ box.setAttribute('role','group')
+ const names=list=>list.map(c=>languages666[c]).join(' · ')
+ const icon=(key,cls)=>{
+  const el=box.createSpan({cls:'languageIcon10311 '+cls})
+  el.setAttribute('aria-hidden','true')
+  setIcon(el,key)
+ }
+ const label=(list,kind)=>{
+  const el=box.createSpan({cls:'languageName10311',text:names(list)})
+  el.setAttribute('aria-label',kind+': '+names(list))
+ }
+ icon('languages','languageSymbol10311')
+ if(orig.length)label(orig,same?'Idioma original e da edição':'Idioma original')
+ if(orig.length&&edition.length&&!same)icon('arrow-right','languageArrow10311')
+ if(edition.length&&!same)label(edition,'Idioma da edição')
+ return box
+}
 function languageDetail993(info,m,code){
  if(product570(m.format))return
  const printed=print222(m.format)
  const orig=originalCodes993(m)
  if(!printed&&!orig.length&&code&&!m.languageAmbiguous222)orig.push(...languageCodes993(code))
- const edition=editionCodes993(m,code)
- if(!orig.length&&!edition.length)return
- const box=info.createDiv({cls:'languageDetail993'})
- for(const [title,list] of [['Original',orig],['Edição',edition]])if(list.length){
-  const line=box.createSpan()
-  line.createSpan({text:title})
-  line.createSpan({text:list.map(c=>languages666[c]).join(' · ')})
+ return renderLanguages10311(info,orig,editionCodes993(m,code))
+}
+// Coleções usam os campos explícitos ou idiomas concordantes dos volumes, sem
+// atribuir o idioma de uma edição ou adaptação a toda a coleção.
+function collectionLanguages10311(info,m,volumes,code){
+ if(product570(m.format))return
+ const members=volumes.map(v=>v.m).filter(v=>!product570(v.format))
+ const common=read=>{
+  const values=members.map(read)
+  return values.length&&values[0].length&&values.every(v=>sameLanguages10311(v,values[0]))?values[0]:[]
  }
+ const formats=[m,...members].map(v=>v.format).filter(Boolean)
+ const print=formats.length&&formats.every(print222)
+ const audiovisual=formats.length&&formats.every(f=>!print222(f))
+ const explicitOriginal=languageCodes993(m.originalLanguage||m.original_language)
+ const explicitEdition=languageCodes993(m.editionLanguage)
+ const manual=!marked222(m)?languageCodes993(m.language):[]
+ const original=explicitOriginal.length?explicitOriginal:audiovisual&&manual.length?manual:common(originalCodes993)
+ const edition=print&&manual.length?editionCodes993(m,manual[0]):explicitEdition.length?explicitEdition:common(v=>editionCodes993(v))
+ if(print&&!edition.length)edition.push(...languageCodes993(code))
+ if(audiovisual&&!original.length)original.push(...languageCodes993(code))
+ return renderLanguages10311(info,original,edition)
 }
 function candidate222(raw){const code=langCode222(raw);return code==='other'?'':code}
 // A chave de uma referência audiovisual reúne formato, título e autoria.

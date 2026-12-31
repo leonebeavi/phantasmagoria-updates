@@ -3868,19 +3868,57 @@ function editionCodes993(m,code){
  if(!primary)return explicit
  return explicit.includes(primary)?[primary,...explicit.filter(c=>c!==primary)]:[primary]
 }
+function sameLanguages10311(a,b){
+ return a.length===b.length&&a.every(code=>b.includes(code))
+}
+function renderLanguages10311(info,orig,edition){
+ if(!orig.length&&!edition.length)return
+ const same=orig.length&&edition.length&&sameLanguages10311(orig,edition)
+ const box=info.createDiv({cls:'languageDetail993'})
+ box.setAttribute('role','group')
+ const names=list=>list.map(c=>languages666[c]).join(' · ')
+ const icon=(key,cls)=>{
+  const el=box.createSpan({cls:'languageIcon10311 '+cls})
+  el.setAttribute('aria-hidden','true')
+  setIcon(el,key)
+ }
+ const label=(list,kind)=>{
+  const el=box.createSpan({cls:'languageName10311',text:names(list)})
+  el.setAttribute('aria-label',kind+': '+names(list))
+ }
+ icon('languages','languageSymbol10311')
+ if(orig.length)label(orig,same?'Idioma original e da edição':'Idioma original')
+ if(orig.length&&edition.length&&!same)icon('arrow-right','languageArrow10311')
+ if(edition.length&&!same)label(edition,'Idioma da edição')
+ return box
+}
 function languageDetail993(info,m,code){
  if(product570(m.format))return
  const printed=print222(m.format)
  const orig=originalCodes993(m)
  if(!printed&&!orig.length&&code&&!m.languageAmbiguous222)orig.push(...languageCodes993(code))
- const edition=editionCodes993(m,code)
- if(!orig.length&&!edition.length)return
- const box=info.createDiv({cls:'languageDetail993'})
- for(const [title,list] of [['Original',orig],['Edição',edition]])if(list.length){
-  const line=box.createSpan()
-  line.createSpan({text:title})
-  line.createSpan({text:list.map(c=>languages666[c]).join(' · ')})
+ return renderLanguages10311(info,orig,editionCodes993(m,code))
+}
+// Coleções usam os campos explícitos ou idiomas concordantes dos volumes, sem
+// atribuir o idioma de uma edição ou adaptação a toda a coleção.
+function collectionLanguages10311(info,m,volumes,code){
+ if(product570(m.format))return
+ const members=volumes.map(v=>v.m).filter(v=>!product570(v.format))
+ const common=read=>{
+  const values=members.map(read)
+  return values.length&&values[0].length&&values.every(v=>sameLanguages10311(v,values[0]))?values[0]:[]
  }
+ const formats=[m,...members].map(v=>v.format).filter(Boolean)
+ const print=formats.length&&formats.every(print222)
+ const audiovisual=formats.length&&formats.every(f=>!print222(f))
+ const explicitOriginal=languageCodes993(m.originalLanguage||m.original_language)
+ const explicitEdition=languageCodes993(m.editionLanguage)
+ const manual=!marked222(m)?languageCodes993(m.language):[]
+ const original=explicitOriginal.length?explicitOriginal:audiovisual&&manual.length?manual:common(originalCodes993)
+ const edition=print&&manual.length?editionCodes993(m,manual[0]):explicitEdition.length?explicitEdition:common(v=>editionCodes993(v))
+ if(print&&!edition.length)edition.push(...languageCodes993(code))
+ if(audiovisual&&!original.length)original.push(...languageCodes993(code))
+ return renderLanguages10311(info,original,edition)
 }
 function candidate222(raw){const code=langCode222(raw);return code==='other'?'':code}
 // A chave de uma referência audiovisual reúne formato, título e autoria.
@@ -21014,7 +21052,7 @@ if(!current&&tab==='Autores'){
  const code668=group666(m,volumes)
  const publication=Object.hasOwn(publicationNames222,m.publication222)?present(publicationNames222[m.publication222]):''
  const countLabel=m.publication222==='ongoing'&&info209.published!=null?info209.published+(info209.published===1?' publicado':' publicados'):info209.total?product570(m.format)?info209.total+(info209.total===1?' item':' itens'):count215(info209.total,!print22):''
- if(detail.length||countLabel||publication||code668&&code668!=='pt'){
+ if(detail.length||countLabel||publication){
   const line=panel.createDiv({cls:'p7-by',text:detail.join(' · ')})
   if(countLabel){
    if(detail.length)line.append(' · ')
@@ -21025,8 +21063,8 @@ if(!current&&tab==='Autores'){
    show.style.cssText='display:inline-block!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important;vertical-align:baseline;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;font:inherit!important;color:inherit!important;background:none!important;box-shadow:none!important;border:none!important;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer'
   }
   if(publication)line.createEl('span',{text:(line.textContent?' · ':'')+publication}).style.whiteSpace='nowrap'
-  languageMark668(line,code668)
  }
+ collectionLanguages10311(panel,m,volumes,code668)
  themeRow30(panel,x)
  const details=panel.createDiv({cls:'p7-fields metrics624'})
  const {total,owned,status,hasShelf,barDone,barTotal,barUnits}=info209
@@ -21090,8 +21128,8 @@ if(!current&&tab==='Autores'){
 const credits=info.createDiv({cls:'p7-by'})
 credits.createEl('span',{text:[m.format,m.productCode,m.platform,!parent&&m.volume&&volumes22(m,[])?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})
 release123(credits,m)
- languageDetail993(info,m,language222(m,all,'',null,languageGroups668))
  if(issn330(m.issn)||m.isbnUnavailable===true){const ids=info.createDiv({cls:'p7-by'});ids.style.cssText='font-size:11px;color:var(--text-muted);margin-top:2px';ids.setText([issn330(m.issn)&&'ISSN '+issn330(m.issn),m.isbnUnavailable===true?'Sem ISBN':''].filter(Boolean).join(' · '))}
+ languageDetail993(info,m,language222(m,all,'',null,languageGroups668))
  if(!product570(m.format))themeRow30(info,x)
  const statsAnchor963=detailAffinity963(x)?info.createDiv({cls:'workStats963'}):info,meta=statsAnchor963.createDiv({cls:'p7-fields'}),pr=progress(m);
  meta.addClass('ph-stats157')
@@ -33284,7 +33322,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.3.10',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.3.11',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

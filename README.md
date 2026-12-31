@@ -20,6 +20,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.2** 
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
+## Cronologia · 10.3.7
+
+Prévias em linha própria não recebem separador inicial. Os separadores entre informações na mesma linha são preservados.
+
 ## Cronologia · 10.3.6
 
 A Cronologia apresenta uma prévia de até duas linhas nos eventos com texto. Tabelas, blocos de código e anexos são resumidos por contagem; trechos de prosa Markdown são formatados sem reproduzir o documento inteiro. O ícone e o horário permanecem alinhados ao topo. Clicar no evento continua abrindo a entrada completa, com as tabelas originais intactas no Diário.

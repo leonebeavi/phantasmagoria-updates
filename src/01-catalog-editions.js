@@ -6312,7 +6312,7 @@ function timelinePreview451(host,source,render){
  const summary=labels.join(' · ')
  if(!formatted||!render){
   const brief=[summary,text||(!summary&&omitted?'Entrada longa':'')].filter(Boolean).join(' · ')
-  host.createEl('span',{cls:'timelineComment451 timelineCompact1036',text:' · '+brief+(omitted&&text?'…':'')})
+  host.createEl('span',{cls:'timelineComment451 timelineCompact1036',text:brief+(omitted&&text?'…':'')})
   return
  }
  const block=host.createDiv({cls:'timelineComment451 timelineCompact1036 timelineFormatted1036'})

@@ -88,7 +88,8 @@ assert.equal(only.text,'');assert.deepEqual(Array.from(only.labels),['2 tabelas'
 assert.deepEqual(Array.from(timelineExcerpt451('| Uma |\n| --- |\n| Linha |').labels),['1 tabela'])
 const host={children:[],createEl(tag,o){this.children.push(o);return o}}
 timelinePreview451(host,tables,()=>assert.fail('Tabelas completas não devem ser renderizadas na Cronologia'))
-assert.equal(host.children.length,1);assert.equal(host.children[0].text,' · 2 tabelas');assert.match(host.children[0].cls,/timelineCompact1036/)
+assert.equal(host.children.length,1);assert.equal(host.children[0].text,'2 tabelas');assert.match(host.children[0].cls,/timelineCompact1036/)
+timelinePreview451(host,'Comentário curto');assert.equal(host.children.at(-1).text,'Comentário curto')
 const mixed=timelineExcerpt451('**Resumo**\n\n'+tables+'\n\nOutra linha\nMais uma linha')
 assert.equal(mixed.text,'**Resumo**\nOutra linha');assert.equal(mixed.formatted,true);assert.equal(mixed.omitted,true);assert.deepEqual(Array.from(mixed.labels),['2 tabelas'])
 const code=timelineExcerpt451('```js\nconst x=1\n```\n![[foto.png]]\nTexto simples')

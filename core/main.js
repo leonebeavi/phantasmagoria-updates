@@ -6312,7 +6312,7 @@ function timelinePreview451(host,source,render){
  const summary=labels.join(' · ')
  if(!formatted||!render){
   const brief=[summary,text||(!summary&&omitted?'Entrada longa':'')].filter(Boolean).join(' · ')
-  host.createEl('span',{cls:'timelineComment451 timelineCompact1036',text:' · '+brief+(omitted&&text?'…':'')})
+  host.createEl('span',{cls:'timelineComment451 timelineCompact1036',text:brief+(omitted&&text?'…':'')})
   return
  }
  const block=host.createDiv({cls:'timelineComment451 timelineCompact1036 timelineFormatted1036'})
@@ -33226,7 +33226,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.3.6',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.3.7',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.4.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.4.2** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,12 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.4.1** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Escrita e resenhas · 10.4.2
+
+Resenha, Registro, Citação e Anotação seguem o visual de Ideia e Pensamento no Diário. Título opcional, texto e contador de palavras ficam no mesmo painel. Os botões ao lado dos títulos das subseções da ficha são quadrados.
+
+Para excluir uma resenha, abra o editor pela ficha ou pelo Diário, toque na lixeira e confirme. A exclusão remove o título, o texto, as datas, o rascunho e o favorito da resenha. A nota, o histórico, as anotações e o favorito da obra permanecem. Edições vinculadas compartilham a resenha.
 
 ## Totais por mídia · 10.4.1
 

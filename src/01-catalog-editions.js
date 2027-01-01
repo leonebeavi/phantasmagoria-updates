@@ -283,7 +283,9 @@ function heading22(m,vs){
 
 // 7.0 · O membro que guarda o histórico não depende da capa escolhida.
 const printed700=m=>m?.type==='work'&&['Livro','Mangá','Quadrinho','Graphic novel','Webtoon'].includes(m.format)
-const shared700=['semanticIds','semanticMode','semanticParts','status','rating','ratedAt625','affinityRatedAt312','review','reviewDay','date','started','finished','consumo261','snapshot261','progress261','emptyHistory','estimatedDate','collection','volume','additionalCollections22','tags','themes','partner240','completedBefore20']
+const reviewFields1042=['review','reviewTitle','reviewDay','reviewClock','reviewEdited']
+const sameReview1042=(a,b)=>a.review===b.review&&(a.reviewTitle||'')===(b.reviewTitle||'')
+const shared700=['semanticIds','semanticMode','semanticParts','status','rating','ratedAt625','affinityRatedAt312',...reviewFields1042,'date','started','finished','consumo261','snapshot261','progress261','emptyHistory','estimatedDate','collection','volume','additionalCollections22','tags','themes','partner240','completedBefore20']
 const workId700=x=>x.m.work700||x.f.path
 const label700=m=>[m.title,m.publisher,String(m.release||'').slice(0,4),m.language,m.isbn].filter(Boolean).join(' · ')
 function copy700(dst,src,keys){
@@ -434,8 +436,10 @@ function link700(list,source,options={}){
  const collection=list.find(x=>x.m.collection)
  const owner=identities240(source)(m)
  const original=list.map(r=>({...r.m}))
- const conflicting=k=>new Set(original.map(x=>x[k]).filter(Boolean)).size>1
- if(!options.resolve)ensure700(!['rating','review'].some(conflicting),'Notas ou resenhas divergentes. Compare as fichas no Diagnóstico.')
+ if(!options.resolve){
+  const ratings=new Set(original.map(x=>x.rating).filter(Boolean)),reviews=original.filter(x=>x.review)
+  ensure700(ratings.size<=1&&reviews.every(x=>sameReview1042(x,reviews[0])),'Notas ou resenhas divergentes. Compare as fichas no Diagnóstico.')
+ }
  for(const r of list){
   r.m.edition700||=recordId121()
   r.m.work700=id;r.m.rev700=rev
@@ -468,7 +472,7 @@ function link700(list,source,options={}){
  m.partner240=owner
  for(const key of ['rating','review']){
   const chosen=original[options[key]??0],w=chosen[key]?chosen:original.find(x=>x[key])
-  if(w)copy700(m,w,key==='rating'?['rating','ratedAt625','affinityRatedAt312']:key==='review'?['review','reviewDay']:['themes','tags'])
+  if(w)copy700(m,w,key==='rating'?['rating','ratedAt625','affinityRatedAt312']:key==='review'?reviewFields1042:['themes','tags'])
  }
  const tags=original[options.themes??0]
  const manual=rawManualThemes330(tags)
@@ -500,7 +504,7 @@ function unlink700(list,target,move=false){
  const original=m.origins700?.[key]||{}
  const retained=m.origins700?.[m.edition700]||{}
  if(original.rating&&original.rating===m.rating&&retained.rating!==m.rating)copy700(m,retained,['rating','ratedAt625','affinityRatedAt312'])
- if(original.review&&original.review===m.review&&retained.review!==m.review)copy700(m,retained,['review','reviewDay'])
+ if(original.review&&sameReview1042(original,m)&&!sameReview1042(retained,m))copy700(m,retained,reviewFields1042)
  if(m.origins700?.[key])copy700(target.m,original,shared700.concat(['position']))
  if(!original.collection)target.m.partner240=m.partner240
  if(original.collection===m.collection&&m.collection){
@@ -1005,7 +1009,7 @@ function compare700(core,box,x){
  copy.createEl('strong',{text:m.title})
  copy.createDiv({text:[m.publisher,String(m.release||'').slice(0,4),m.language,m.isbn].filter(Boolean).join(' · ')})
  copy.createDiv({text:[m.owned?'Tenho':wish25(m)?'Wishlist':'Sem aquisição',m.total?m.total+' pág.':'',m.status,m.rating?m.rating+' ★':'',m.finished||m.date,core.settings.stars12?.some(([p])=>p===x.f.path)?'★ Favorito':''].filter(Boolean).join(' · ')})
- if(m.review){const more=copy.createEl('details');more.createEl('summary',{text:'Resenha'});more.createEl('small',{text:m.review})}
+ if(m.review){const more=copy.createEl('details');more.createEl('summary',{text:m.reviewTitle||'Resenha'});more.createEl('small',{text:m.review})}
 }
 function undoButton700(core,host,done){
  const undo=()=>restore260(core,false,()=>{core.refresh();done?.()})
@@ -1048,8 +1052,9 @@ function linkDialog700(core,first,other,done){
   command702(preview,'search','Escolher outra edição',()=>{search.oninput();search.focus()})
   const opt={},flags=[],r=rows.at(-1),two=[rows[0],r]
   for(const [k,t] of [['rating','Nota vigente'],['review','Resenha geral'],['tags','Temas manuais']]){
-   const values=two.map(x=>k==='tags'?rawManualThemes330(x.m).join(', '):x.m[k])
-   if(values.every(Boolean)&&values[0]!==values[1])opt[k]=formField(preview,t,'',[['','Escolha uma opção'],['0','A · '+String(values[0]).slice(0,80)],['1','B · '+String(values[1]).slice(0,80)]])
+   const values=two.map(({m})=>k==='tags'?rawManualThemes330(m).join(', '):k==='review'&&m.review?[m.reviewTitle,m.review].filter(Boolean).join(' · '):m[k])
+   const differ=k==='review'?!sameReview1042(two[0].m,two[1].m):values[0]!==values[1]
+   if(values.every(Boolean)&&differ)opt[k]=formField(preview,t,'',[['','Escolha uma opção'],['0','A · '+String(values[0]).slice(0,80)],['1','B · '+String(values[1]).slice(0,80)]])
   }
   const starred=x=>!!core.settings.stars12?.some(([p,k])=>p===x.f.path&&k==='work')
   const fav=starred(base)!==starred(go)?formField(preview,'Favorito da obra','',[['','Escolha'],['1','Sim'],['0','Não']]):null

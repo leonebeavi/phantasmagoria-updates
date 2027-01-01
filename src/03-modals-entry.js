@@ -1,26 +1,70 @@
 class Review extends Modal{
  constructor(core,file){super(core.app);this.core=core;this.file=file}
  async onOpen(){
- const c=this.contentEl,v=this.app.vault,f=this.file;
- this.modalEl.addClass('ph-form-modal');c.addClass('ph-form');writing(this);
- try{
- const src=await v.read(f),{m,body}=splitDoc(src);this.original=src;this.base=signature(src);
- this.titleEl.setText('Resenha · '+titleCase252(m.title||f.basename));
-const fields=c.createDiv({cls:'ph-fields'}),editor=fields.createEl('textarea');quietField657(editor,'Minha Resenha');editor.value=m.review||'';
- editor.rows=9;editor.placeholder='O que ficou depois da obra?';
- const foot=c.createDiv({cls:'ph-foot'});const draft=draft10(this,['review',f.path],[editor],foot);
-
- button(foot,'Fechar',()=>this.close());
- const save=button(foot,'Salvar',async()=>{
- if(save.disabled)return;save.disabled=true;if(this.conflict&&!await ask(this.app,'Salvar sobre a versão atual?','A ficha mudou após o início do rascunho.')){save.disabled=false;return}
- try{
- const text=editor.value.trim();if(text)m.review=text;else delete m.review;if(text){if(!m.reviewDay){m.reviewDay=date();m.reviewClock=clock()}m.reviewEdited=new Date().toISOString()}else{delete m.reviewDay;delete m.reviewClock;delete m.reviewEdited}
- await v.process(f,raw=>{if(raw!==src)throw Error('A ficha mudou. Copie seu texto e reabra a resenha.');return writeDoc(m,body)});
-draft.clear(); this.close();this.core.refresh();new Notice(text?'Resenha salva.':'Ficha sem resenha.')
- }catch(err){save.disabled=false;new Notice(err.message)}
- },true);
- this.scope?.register(['Mod'],'Enter',()=>{save.click();return false});editor.focus?.()
- }catch(err){new Notice(err.message);this.close()}
+ const c=this.contentEl,v=this.app.vault,core=this.core
+  this.modalEl.addClass('ph-form-modal');c.addClass('ph-form');writing(this)
+  try{
+   let f=this.file,src=await v.read(f),{m}=splitDoc(src)
+   if(m.work700&&!m.hub700){
+    const root=index700(core.rows()).by.get(f.path)?.root
+    if(!root)throw Error('Confira o vínculo entre as edições antes de editar a resenha.')
+    f=this.file=root.f
+    src=await v.read(f)
+    const hub=splitDoc(src).m
+    if(hub.work700!==m.work700||!hub.hub700?.includes(m.edition700))throw Error('As edições mudaram. Reabra a resenha.')
+    m=hub
+   }
+   this.original=src;this.base=signature(src)
+   this.titleEl.setText('Resenha · '+titleCase252(m.title||f.basename))
+   const existing=!!m.review?.trim(),fields=c.createDiv({cls:'ph-fields'})
+   const paper=fields.createDiv({cls:'ph-line ph-wide'})
+   const title=formField(paper,'Título Opcional',m.reviewTitle||'')
+   const editor=formField(paper,'Minha Resenha',m.review||'',null,'textarea')
+   writingPaper1042(title,editor,{edit:existing,wash:'#dfb66310',label:'Minha Resenha',placeholder:'O que você achou da obra?'})
+   const foot=c.createDiv({cls:'ph-foot'})
+   // Mantém o corpo na única posição dos rascunhos anteriores.
+   this.extra={read:()=>({reviewTitle:title.value}),restore:d=>{if(typeof d.reviewTitle==='string')title.value=d.reviewTitle}}
+   const draft=draft10(this,['review',f.path],[editor],foot)
+   const del=existing?button(foot,'',()=>commit(true)):null
+   if(del){del.addClass('p9-trash');setIcon(del,'trash-2');quiet657(del,'Excluir Resenha')}
+   button(foot,'Fechar',()=>this.close())
+   const save=button(foot,'Salvar',()=>commit(false),true)
+   const commit=async remove=>{
+    if(save.disabled)return
+    const text=editor.value.trim(),heading=title.value.trim()
+    if(!remove&&!text)return new Notice(existing?'Escreva a resenha ou use a lixeira para excluí-la.':'Escreva a resenha antes de salvar.')
+    save.disabled=true
+    if(del)del.disabled=true
+    try{
+     if(remove){
+      if(!await ask(this.app,'Excluir Resenha?','Excluir a resenha de “'+(m.title||f.basename)+'” e o rascunho deste editor? A nota, o histórico e as anotações serão mantidos.'))return
+     }else if(this.conflict&&!await ask(this.app,'Salvar sobre a versão atual?','A ficha mudou após o início do rascunho.'))return
+     const next={...m}
+     if(remove){
+      for(const key of reviewFields1042)delete next[key]
+     }else{
+      next.review=text
+      if(heading)next.reviewTitle=heading
+      else delete next.reviewTitle
+      if(!next.reviewDay){next.reviewDay=date();next.reviewClock=clock()}
+      next.reviewEdited=new Date().toISOString()
+     }
+     await v.process(f,raw=>{
+      if(raw!==src)throw Error('A ficha mudou. Copie seu texto e reabra a resenha.')
+      // Conserva todo o Markdown da ficha, inclusive o histórico e a formatação manual.
+      return raw.replace(/^(\uFEFF?---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$))/,(_,open,yaml,end)=>open+stringifyYaml(next).trimEnd()+end)
+     })
+     draft.clear();this.close()
+     if(remove&&core.settings.stars12?.some(([path,k])=>path===f.path&&k==='review')){
+      core.settings.stars12=core.settings.stars12.filter(([path,k])=>path!==f.path||k!=='review')
+      try{if(await core.save()===false)throw Error()}catch{new Notice('Resenha excluída. Não foi possível salvar a mudança nos favoritos.')}
+     }
+     core.refresh();new Notice(remove?'Resenha excluída.':'Resenha salva.')
+    }catch(err){new Notice(err.message)}
+    finally{save.disabled=false;if(del)del.disabled=false}
+   }
+   this.scope?.register(['Mod'],'Enter',()=>{save.click();return false})
+  }catch(err){new Notice(err.message);this.close()}
  }
 }
 const monthLabel=s=>s.slice(5)+'/'+s.slice(0,4);
@@ -155,6 +199,8 @@ const visualCSS520=`
 .ph-home .ph-section.section520 button.ph-action{grid-area:1/3;justify-self:end;z-index:1;color:var(--ph-ink)!important;background:var(--background-primary)!important}
 .ph-home .section520+.reader17{margin:0;padding:12px 16px;border-radius:7px;background:linear-gradient(105deg,#dfb6630c,transparent)}
 .ph-home .section520+.reader17 .by17{display:flex;gap:8px;align-items:center;padding-bottom:8px;font-size:12px;color:var(--text-muted);border-color:var(--background-modifier-border)}
+.ph-home .section520+.reader17 .by17:has(.reviewTitle1042){flex-wrap:wrap}
+.ph-home .section520+.reader17 .by17>.reviewTitle1042{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere;color:#dfb663!important}
 .ph-home .section520+.reader17 .by17[hidden]{display:none!important}
 .ph-home .section520+.reader17 .ph-prose{font-size:14px;line-height:1.68;margin:8px 0 0}
 .ph-home .section520+.reader17 .ph-prose>:first-child{margin-top:0}
@@ -286,7 +332,12 @@ const visualCSS520=`
  .modal.modal :is(.actions510,.quick260) button.pd-control{min-height:38px!important}
  .modal.modal .v-cover .v-actions.artTools520 button.pd-control{flex-basis:35px!important;width:35px!important;max-width:35px!important;min-height:35px!important}
  .modal.modal .ph-stars.score520{--size520:33px}
- .ph-home .section520 button.ph-action{min-height:34px!important}
+ .ph-home .ph-section.section520:has(>button.ph-action){--section-hit520:34px}
+ .ph-home .ph-section.section520:has(>button.ph-action)::after{margin-inline-end:calc(var(--section-hit520) + 10px)!important}
+ .ph-home .ph-section.section520>button.pd-control.ph-action{
+  width:var(--section-hit520)!important;min-width:var(--section-hit520)!important;max-width:var(--section-hit520)!important;
+  height:var(--section-hit520)!important;min-height:var(--section-hit520)!important;max-height:var(--section-hit520)!important
+ }
 }
 @media(max-width:400px){.modal .ratingEdit451 .ratingPanel451{flex-direction:column;align-items:flex-start}.modal .ratingEdit451 .ratingPanel451 .score520{align-self:center}}
 .modal .seasonPick520{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px}
@@ -1865,20 +1916,11 @@ function diary176(modal,title,day,body,k,edit=false){
  if(!edit)modal.titleEl.setText('Nova Entrada')
  const top=title.parentElement.parentElement,paper=body.parentElement.parentElement
  const tabs=top.createDiv()
- paper.addClass('ph-diary-paper')
- top.prepend(tabs);paper.prepend(title.parentElement)
+ top.prepend(tabs)
  top.style.cssText='display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px'
  tabs.style.cssText='display:flex;gap:5px;align-items:center'
- day.parentElement.style.cssText='width:auto!important;max-width:100%;margin-left:auto'
- for(const [field,label] of [[title,'Título Opcional'],[day,'Data'],[body,'Texto']]){
- field.parentElement.firstElementChild.style.display='none'
- quietField657(field,label)
- }
- title.placeholder='Título Opcional'
- paper.style.cssText='display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px 8px;border:1px solid var(--background-modifier-border);border-radius:10px;background:linear-gradient(145deg,var(--wash176),transparent 60%)'
- const flat='background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;width:100%!important;'
- title.style.cssText=flat+'font-size:'+(edit?'16px':'18px')+'!important;font-weight:600;height:32px!important'
- body.style.cssText=flat+'font-size:'+(edit?'14px':'16px')+'!important;line-height:'+(edit?'1.5':'1.65')+'!important;height:clamp(130px,27vh,300px)!important;min-height:110px!important;resize:vertical'
+ compactDay1042(day)
+ writingPaper1042(title,body,{edit})
  const initial=['idea','ideia'].includes(k)?'idea':'thought'
  let type
  const buttons=[]
@@ -1899,12 +1941,33 @@ function diary176(modal,title,day,body,k,edit=false){
  setIcon(i,icon);b.prepend(i);buttons.push([b,t,color])
  }
  choose(k)
+ return {get value(){return type},set value(v){choose(v)}}
+}
+function compactDay1042(day){
+ day.parentElement.style.cssText='width:auto!important;max-width:100%;margin-left:auto'
+ day.parentElement.firstElementChild.style.display='none'
+ quietField657(day,'Data')
+}
+function writingPaper1042(title,body,{edit=false,wash,placeholder,label='Texto',focus=true}={}){
+ const paper=body.parentElement.parentElement
+ paper.addClass('ph-diary-paper')
+ paper.prepend(title.parentElement)
+ for(const [field,name] of [[title,'Título Opcional'],[body,label]]){
+  field.parentElement.firstElementChild.style.display='none'
+  quietField657(field,name)
+ }
+ title.placeholder='Título Opcional'
+ paper.style.cssText='display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px 8px;border:1px solid var(--background-modifier-border);border-radius:10px;background:linear-gradient(145deg,var(--wash176),transparent 60%)'
+ const flat='background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;width:100%!important;'
+ title.style.cssText=flat+'font-size:'+(edit?'16px':'18px')+'!important;font-weight:600;height:32px!important'
+ body.style.cssText=flat+'font-size:'+(edit?'14px':'16px')+'!important;line-height:'+(edit?'1.5':'1.65')+'!important;height:clamp(130px,27vh,300px)!important;min-height:110px!important;resize:vertical'
+ if(wash)paper.style.setProperty('--wash176',wash)
+ if(placeholder)body.placeholder=placeholder
  const count=paper.createEl('small',{cls:'ph-diary-count'})
  count.style.cssText='align-self:flex-end;color:var(--text-muted);font-size:12px'
  function update(){const n=(body.value.match(/\S+/g)||[]).length;count.setText(n+(n===1?' palavra':' palavras'))}
  body.addEventListener('input',update)
- queueMicrotask(()=>{update();if(body.isConnected)body.focus()})
- return {get value(){return type},set value(v){choose(v)}}
+ queueMicrotask(()=>{update();if(focus&&body.isConnected)body.focus()})
 }
 // O conjunto completo continua disponível para o diagnóstico e para validar gravações.
 function partnerScope240(core,source=core.rows()){
@@ -2290,8 +2353,10 @@ if(locked)return;if(u==='%'&&n>0&&n<100&&state.value===states[2])state.value=sta
 
  }
  if(season&&this.target174&&!record){season.value=this.target174;season.oninput()}
- const label12=formField(row('wide'),'Título Opcional',autoEp530(record?.data)&&!record?.data.episode530?'':record?.data.heading||'');label12.maxLength=150;
- body=formField(row('wide'),'Comentário',record?.text||'',null,'textarea');body.rows=3;body.placeholder='Opcional';body.heading12=label12;
+ const logPaper=row('wide')
+ const label12=formField(logPaper,'Título Opcional',autoEp530(record?.data)&&!record?.data.episode530?'':record?.data.heading||'');label12.maxLength=150;
+ body=formField(logPaper,'Comentário',record?.text||'',null,'textarea');body.heading12=label12
+ writingPaper1042(label12,body,{edit,wash:'#b58af910',label:'Comentário',placeholder:'Comentário opcional',focus:false})
  repeat=!!record?.repeat;pin=!!record?.data.pin;
 
 
@@ -2594,6 +2659,12 @@ author.title='Separe vários nomes com ponto e vírgula.'
  }else{
  body=formField(row('wide'),k==='quote'?'Trecho':'Texto',doc?.body?.trimEnd()||'',null,'textarea');body.rows=6;
  if(['thought','idea','pensamento','ideia'].includes(k))diaryType176=diary176(this,title,day,body,k,edit)
+ else if(k==='note'||k==='quote'){
+  const quote=k==='quote'
+  day.parentElement.parentElement.style.cssText='display:flex!important;align-items:center'
+  compactDay1042(day)
+  writingPaper1042(title,body,{edit,wash:quote?'#83bbae10':'#83a7d410',label:quote?'Trecho':'Texto',placeholder:quote?'Que trecho você quer guardar?':'O que você quer anotar?'})
+ }
  }
  }
 const foot=c.createDiv({cls:'ph-foot'});
@@ -2674,7 +2745,6 @@ const foot=c.createDiv({cls:'ph-foot'});
   details.createEl('style',{text:style700})
   editionFields700=[['translation700','Tradução'],['credits700','Créditos Editoriais'],['notes700','Observações da Edição']].map(([k,t])=>[k,formField(fields,t,m[k]||'',null,k==='notes700'?'textarea':'text')])
  }
- if(log)body.heading12.placeholder='Opcional'
  if(edit&&(log||work||k==='collection'||['thought','idea','note','quote'].includes(k))){
  const del=button(foot,'',()=>{
  if(!log&&m.work700)return new Notice('Desvincule a edição antes de excluir. O histórico compartilhado será protegido.')

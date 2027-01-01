@@ -2062,7 +2062,7 @@ const activityCard252=(out,event,owner,timeline=false)=>{
  detail.createEl('em',{text:status})
  const ref=ratingEvent450(rec)?ratingText450(rec.data):rec?epMark530(rec.data):lookup(x.m.work)&&title(lookup(x.m.work))
  const episode=episodeTimeline451(rec)
- const summary=[ref,timeline&&!autoEp530(rec?.data)&&episode.inline].filter(Boolean).join(' · ')
+ const summary=[review?x.m.reviewTitle:ref,timeline&&!autoEp530(rec?.data)&&episode.inline].filter(Boolean).join(' · ')
  if(summary)detail.createEl('span',{text:' · '+summary})
  if(!timeline&&x.m.type==='work')workMark668(detail,x.m)
  if(timeline){
@@ -2918,7 +2918,8 @@ release123(credits,m)
  const sheet=root.createDiv({cls:'reader17'})
  const by=sheet.createDiv({cls:'by17'})
 
- if(!m.reviewDay&&!rating170(m.rating))by.hidden=true
+ if(m.reviewTitle)by.createEl('strong',{cls:'reviewTitle1042',text:m.reviewTitle})
+ if(!m.reviewTitle&&!m.reviewDay&&!rating170(m.rating))by.hidden=true
  if(m.reviewDay)by.createEl('span',{text:stamp(m.reviewDay)})
  if(rating170(m.rating))stars(by.createEl('span'),m.rating)
  corner161(sheet,x,true)
@@ -3845,9 +3846,10 @@ themeButton30(tools);const fav=action(tools,'star','Favoritos',()=>{p.onlyFav=!p
  const card=scrollKey24(out.createDiv({cls:'ph-event ph-note-card p14-comment'}),'diary',x.f.path,review?'review':rec.data.id||rec.index),top=card.createDiv({cls:'ph-eventhead'});;gray160(card,x)
  const color=review?Y:mediaTone213(x.m)?.[1]||P;
  card.style.setProperty('--ph-ink',color);icon(top,review?'feather':'message-square',color);
- top.createEl('strong',{text:review?'Resenha':rec.data.heading||'Comentário'}).style.color=color;
+ const heading=review?x.m.reviewTitle:rec.data.heading
+ top.createEl('strong',{text:heading||(review?'Resenha':'Comentário')}).style.color=color;
  const meta=top.createDiv({cls:'p11-meta'});
- meta.createEl('span',{text:[rec?.data.heading?'Comentário':'',time].filter(Boolean).join(' · ')});
+ meta.createEl('span',{text:[heading?(review?'Resenha':'Comentário'):'',time].filter(Boolean).join(' · ')});
  const link=meta.createEl('button',{text:title(x)});link.style.setProperty('--note-tone',color);link.onclick=()=>open(x);
  if(rec?.data.n!=null)meta.createEl('span',{text:'· '+epMark530(rec.data)});
 
@@ -3861,7 +3863,7 @@ themeButton30(tools);const fav=action(tools,'star','Favoritos',()=>{p.onlyFav=!p
  if(p.md!==owner)return;
  clearFits24();out.empty();
  const rows=byFormat(events).filter(({x,rec,review,body,d,time})=>(!p.onlyFav||!rec&&favorite(x,review))&&(type.value==='Todos os Tipos'||type.value===(review?'Resenha':rec?'Comentário':kinds[x.m.type][2]))&&
- matches30(x.m.type==='work'?x:lookup(x.m.work),q.value)&&matchesText(queryThemes30(q.value).text,title(x),x.m.creator,x.m.format,x.m.category,x.m.volume,x.m.platform,lookup(x.m.work)?.m.title,lookup(x.m.work)?.m.creator,lookup(x.m.collection)?.m.title,...extra22(x.m).map(a=>lookup(a.path)?.m.title),d,stamp(d),time,review?'Resenha':rec?'Comentário':kinds[x.m.type][2],review?x.m.review:rec?rec.text:body,rec?.data.heading,rec&&mark(rec.data.n,rec.data.total,rec.data.u,rec.data.season)));
+ matches30(x.m.type==='work'?x:lookup(x.m.work),q.value)&&matchesText(queryThemes30(q.value).text,title(x),x.m.creator,x.m.format,x.m.category,x.m.volume,x.m.platform,lookup(x.m.work)?.m.title,lookup(x.m.work)?.m.creator,lookup(x.m.collection)?.m.title,...extra22(x.m).map(a=>lookup(a.path)?.m.title),d,stamp(d),time,review?'Resenha':rec?'Comentário':kinds[x.m.type][2],review?x.m.review:rec?rec.text:body,review?x.m.reviewTitle:rec?.data.heading,rec&&mark(rec.data.n,rec.data.total,rec.data.u,rec.data.season)));
  out.addClass('journal611')
  let lastDay=null
  for(const e of rows.slice(0,p.limit)){
@@ -3972,7 +3974,7 @@ const words=norm9(queryThemes30(q.value).text).trim().split(/\s+/);
  if(filter.value!=='Todos'&&!({'Progresso':e.rec&&!ratingEvent450(e.rec),'Avaliação':ratingEvent450(e.rec),'Comentário':e.rec&&!ratingEvent450(e.rec)&&e.rec.text?.trim(),'Resenha':e.review,'Anotações':!e.rec&&!e.review}[filter.value]))return false;
  if(!words[0])return true;
  const x=e.x,m=x.m,r=e.rec,linked=lookup(m.work);
- const hay=norm9([title(x),linked?.m.creator,lookup(m.collection)?.m.title,...extra22(m).map(a=>lookup(a.path)?.m.title),m.platform,m.volume,e.review?"Resenha":r?.text?"Comentário":"",m.creator,m.format,m.category,kinds[m.type]?.[2],linked&&title(linked),e.d,stamp(e.d),e.time,e.body,r?.data.heading,r?.text,r?.repeat?'Revisita':'',r&&(ratingEvent450(r)?'Avaliação':eventLabel921(m,r)),r&&mark(r.data.n,r.data.total,r.data.u,r.data.season)].join(' '));
+ const hay=norm9([title(x),linked?.m.creator,lookup(m.collection)?.m.title,...extra22(m).map(a=>lookup(a.path)?.m.title),m.platform,m.volume,e.review?"Resenha":r?.text?"Comentário":"",e.review?m.reviewTitle:"",m.creator,m.format,m.category,kinds[m.type]?.[2],linked&&title(linked),e.d,stamp(e.d),e.time,e.body,r?.data.heading,r?.text,r?.repeat?'Revisita':'',r&&(ratingEvent450(r)?'Avaliação':eventLabel921(m,r)),r&&mark(r.data.n,r.data.total,r.data.u,r.data.season)].join(' '));
  return words.every(w=>hay.includes(w))});
  const grouped1032=activityDecks1032(matches,lookup,identities240(all))
  let last='',lane;

@@ -9234,7 +9234,7 @@ function statsSummary31(rows,groups,{range='',since='',until='',registrations=fa
  rows=rows.filter(cultural570)
  rows=[...new Map(rows.map(x=>[x.f.path,x])).values()]
  return (async()=>{
-  const completed=new Set(),seen=new Set(),days=new Map(),months=new Map(),tagScopes812=new Map()
+  const completed=new Set(),abandoned=new Set(),seen=new Set(),days=new Map(),months=new Map(),tagScopes812=new Map()
   const pages586={Livros:0,'Mangás':0,Quadrinhos:0}
   let count=0,repeats=0,pages=0,episodes=0,estimated=false,unreadable=0,partial=0
   const inRange=e=>inPeriod(e.date,range,since,until)
@@ -9249,6 +9249,8 @@ function statsSummary31(rows,groups,{range='',since='',until='',registrations=fa
    // Initial cadastros are only included if the user explicitly enables them. Do not
    // manufacture historical events from a current progress snapshot.
    const listed=entries.length?entries:m.emptyHistory||!m.date?[]:[m]
+   // Sem data de consumo, o estado atual só informa o total histórico.
+   if(!range&&!listed.length&&normalize(m.storedStatus320||m.status)===states[4])abandoned.add(x)
    const scopes=tagScopesForWork812(m,listed,inRange)
    if(scopes.size)tagScopes812.set(x,scopes)
    if(unit(m.format)==='Episódios'){
@@ -9259,6 +9261,7 @@ function statsSummary31(rows,groups,{range='',since='',until='',registrations=fa
    for(const e of listed){
     if(!isActivity(e,registrations)||!inRange(e))continue
     const day=String(e.date||'');seen.add(x);count++;if(e.repeat)repeats++;if(e.status===states[1]&&!platinumEvent921(e))completed.add(x)
+    if(e.status===states[4]&&!e.data?.registration700)abandoned.add(x)
     if(/^\d{4}-\d\d-\d\d$/.test(day)){if(!days.has(day))days.set(day,[]);days.get(day).push({x,activity:isActivity(e,false),e})}
     if(/^\d{4}-\d\d/.test(day)){const mo=day.slice(0,7);if(!months.has(mo))months.set(mo,{n:0,rows:new Set()});const a=months.get(mo);a.n++;a.rows.add(x)}
     if(e.data?.estimated)partial++
@@ -9266,7 +9269,7 @@ function statsSummary31(rows,groups,{range='',since='',until='',registrations=fa
   }
   pages=Object.values(pages586).reduce((sum,n)=>sum+n,0)
   const rated=rows.filter(x=>(!range||seen.has(x))&&rating170(x.m.rating))
-  return {pages586,tagScopes812,completed:[...completed],seen:[...seen],count,repeats,pages,episodes,estimated,unreadable,partial,days,months,rated,ratings:rated.map(x=>rating170(x.m.rating))}
+  return {pages586,tagScopes812,completed:[...completed],abandoned:[...abandoned],seen:[...seen],count,repeats,pages,episodes,estimated,unreadable,partial,days,months,rated,ratings:rated.map(x=>rating170(x.m.rating))}
  })()
 }
 function statThemeRows31(rows,metric='quantidade',includeLength=false){
@@ -9292,6 +9295,11 @@ function statsRatingRows312(rows,groups,kind){
   const means=[...samples.values()].map(xs=>xs.reduce((a,b)=>a+b,0)/xs.length)
   return {name,value:means.length?means.reduce((a,b)=>a+b,0)/means.length:0,rows:list,color:kind==='theme'?themePalette30[name]:oracleTypes206[name][1],n:means.length}
  }).filter(r=>r.n).sort((a,b)=>b.value-a.value||b.n-a.n||collator214.compare(a.name,b.name))
+}
+const statMonths1040=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+function statLanguage1040(m){
+ const names=editionCodes993(m).map(c=>languages666[c])
+ return names.join(' · ')||String(m.language||m.editionLanguage||m.bookLanguage||'').trim()||'Não informado'
 }
 function statsMediaRows31(rows){
  const keys=Object.keys(oracleTypes206)
@@ -9603,14 +9611,26 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
    el.createEl('strong',{text:fmt(r.value)});el.setAttribute('aria-label',r.name+' · '+fmt(r.value)+' de 5 · '+r.n+' conjuntos')
   }
  }
- const distribution=(parent,list)=>{
+ const distribution=(parent,list,scope='')=>{
   if(!list.length){empty(parent);return}
   const total=list.reduce((s,r)=>s+r.value,0),band=parent.createDiv({cls:'statBand31'}),legend=parent.createDiv({cls:'statLegend31'})
   for(const r of list){
    const seg=band.createEl('button');seg.type='button';seg.style.flex=String(r.value);seg.style.setProperty('background',r.color,'important')
-   seg.setAttribute('aria-label',r.name+' · '+r.value+' de '+total);seg.onclick=()=>drill(r.name,r.rows)
-   const b=legend.createEl('button');b.type='button';b.style.setProperty('--swatch31',r.color);b.createEl('span',{cls:'statSwatch31'});b.createEl('span',{text:r.name});b.createEl('strong',{text:fmt(r.value)});b.onclick=()=>drill(r.name,r.rows)
+   const label=scope?scope+' · '+r.name:r.name
+   seg.setAttribute('aria-label',label+' · '+r.value+' de '+total);seg.onclick=()=>drill(label,r.rows)
+   const b=legend.createEl('button');b.type='button';b.style.setProperty('--swatch31',r.color);b.createEl('span',{cls:'statSwatch31'});b.createEl('span',{text:r.name});b.createEl('strong',{text:fmt(r.value)});b.onclick=seg.onclick
+   if(scope)b.setAttribute('aria-label',label+' · '+fmt(r.value))
   }
+ }
+ const outcomes1040=data=>{
+  const card=section(host,'')
+  const group=(name,items)=>{
+   const head=card.createEl('h4',{cls:'statOutcome1040',text:name+' por Mídia'})
+   head.createEl('strong',{text:fmt(items.length)})
+   if(items.length)distribution(card,statsMediaRows31(items),name)
+  }
+  group('Concluídas',data.completed)
+  if(view==='Atividade')group('Abandonadas',data.abandoned)
  }
  const switcher=(parent,values,selected,choose,cls='statSwitch31')=>{
   const sw=parent.createDiv({cls});for(const val of values){const b=button(sw,val,()=>choose(val),val===selected);b.setAttribute('aria-pressed',String(val===selected))}return sw
@@ -9759,7 +9779,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
   if(list.some(x=>x.m.work700)){
    for(const [name,key] of [['Editoras','publisher'],['Idiomas','language']]){
     const by=new Map()
-    for(const x of list)if(printed700(x.m)){const s=x.m[key]||'Não informado';if(!by.has(s))by.set(s,[]);by.get(s).push(x)}
+    for(const x of list)if(printed700(x.m)){const s=key==='language'?statLanguage1040(x.m):x.m[key]||'Não informado';if(!by.has(s))by.set(s,[]);by.get(s).push(x)}
     if(by.size)barChart(section(host,name+' · edições'),[...by].map(([name,rows])=>({name,value:rows.length,rows,color:'#83bbae'})).sort((a,b)=>b.value-a.value))
    }
   }
@@ -9776,6 +9796,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
   if(view==='Visão Geral'){
    pagesCard586(host,data.pages586)
    distribution(section(host,'Mídias · Atividade'),statsMediaRows31(data.seen))
+   outcomes1040(data)
    barChart(section(host,'Temas · Concluídas'),statThemeRows31(data.completed))
    tagCloud812(host,{core,data,works,groups,section,drill})
    averages(section(host,'Nota Média por Mídia'), 'media', data.rated)
@@ -9783,9 +9804,11 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
    const metrics=host.createDiv({cls:'statNumbers31 statPair31'});number(metrics,'Páginas registradas',data.pages||'—','#b58af9');number(metrics,'Episódios registrados',data.episodes||'—','#65c9e6')
    const years=[...new Set([...data.months.keys()].map(m=>m.slice(0,4)))].sort().reverse()
    const year=(p.period&&p.period!=='custom'?p.period.slice(0,4):years.includes(p.year7)?p.year7:years[0])||today.slice(0,4)
-   const monthly=[...data.months].filter(([name])=>name.startsWith(year)).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,m])=>({name:monthLabel(name),value:m.n,rows:[...m.rows],color:'#b58af9'}))
+   const monthly=[...data.months].filter(([name])=>name.startsWith(year)).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,m])=>({name:statMonths1040[Number(name.slice(5))-1]||name,value:m.n,rows:[...m.rows],color:'#b58af9'}))
    const trend=section(host,'Atividade mensal · '+year);barChart(trend,monthly)
-   distribution(section(host,'Mídias'),statsMediaRows31(data.seen));barChart(section(host,'Temas · Concluídas'),statThemeRows31(data.completed))
+   distribution(section(host,'Mídias · Atividade'),statsMediaRows31(data.seen))
+   outcomes1040(data)
+   barChart(section(host,'Temas · Concluídas'),statThemeRows31(data.completed))
    averages(section(host,'Nota Média por Mídia'),'media',data.rated)
    averages(section(host,'Nota Média por Tema'),'theme',data.rated)
    const ratings=section(host,'Distribuição de Avaliações')
@@ -19426,10 +19449,10 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .day611{display:flex;align-items:center;gap:9px;color:var(--text-muted);font-size:11px;margin:23px 0 10px}
 .ph-home .day611 strong{font-size:12px;letter-spacing:.05em;color:#86cbb8;text-transform:capitalize}
 .ph-home .day611:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#80c4b94a,transparent)}
-.ph-home .journal611 .ph-note-card{--wash:color-mix(in srgb,var(--decorNote351,var(--ph-ink)) 9%,transparent);background:linear-gradient(115deg,var(--wash),transparent 80%);border:1px solid color-mix(in srgb,var(--decorNote351,var(--ph-ink)) 24%,transparent);border-radius:9px;padding:12px 40px 13px 15px;margin:10px 0;transition:border-color .2s}
+.ph-home .journal611 .ph-note-card{--wash:color-mix(in srgb,var(--decorNote351,var(--ph-ink)) 9%,transparent);background:linear-gradient(115deg,var(--wash),transparent 80%);border:1px solid color-mix(in srgb,var(--decorNote351,var(--ph-ink)) 24%,transparent);border-radius:9px;padding:12px 15px 13px;margin:10px 0;transition:border-color .2s}
 .ph-home .journal611 .ph-note-card:hover{border-color:color-mix(in srgb,var(--ph-ink) 65%,transparent)}
 .ph-home .journal611:has(>.ph-note-card:last-child .art611){padding-bottom:1px}
- .ph-home .journal611 .ph-note-card:has(.art611){--book613:84px;box-sizing:border-box;height:112px;min-height:0;display:flex;flex-direction:column;padding:9px 30px 9px 114px;margin-block:26px;overflow:visible}
+ .ph-home .journal611 .ph-note-card:has(.art611){--book613:84px;box-sizing:border-box;height:112px;min-height:0;display:flex;flex-direction:column;padding-inline-start:114px;margin-block:26px;overflow:visible}
 .ph-home .journal611 .ph-note-card:has(.art611)>.ph-eventhead{flex:none;max-height:44px;overflow:hidden;row-gap:0}
 .ph-home .journal611 .ph-note-card:has(.art611)>.ph-eventhead :is(.ph-note-link,strong,.p11-meta){white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex-wrap:nowrap!important}
 .ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment{flex:1;min-height:0;overflow:hidden}
@@ -19446,7 +19469,7 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .journal611 .ph-eventhead :is(.ph-note-link,strong){font-size:14px!important;font-weight:600;color:var(--ph-ink)!important;white-space:normal}
 .ph-home .journal611 .ph-comment{margin-top:4px}
 .ph-home .journal611 .ph-comment,.ph-home .journal611 .ph-comment :is(div,p,blockquote,li){font-family:var(--font-interface,system-ui)!important;font-size:13px!important;line-height:1.45!important}
-.ph-home .journal611 .ph-comment span.read654{display:block;width:max-content;max-width:100%;white-space:nowrap;cursor:pointer;color:var(--ph-ink)!important;font:500 .88em/1.2 var(--font-interface,system-ui);background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:3px 2px 0 auto;text-decoration:none}
+.ph-home .journal611 .ph-comment span.read654{display:block;width:max-content;max-width:100%;white-space:nowrap;cursor:pointer;color:var(--ph-ink)!important;font:500 .88em/1.2 var(--font-interface,system-ui);background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 0;margin:auto 6px 0 auto;text-decoration:none}
 .ph-home .journal611 .ph-comment span.read654:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 
 .ph-home .journal611 [data-kind=quote] .ph-comment{--quote-tone:color-mix(in srgb,var(--ph-ink) 40%,var(--text-normal));margin-top:4px}
@@ -21374,6 +21397,9 @@ if(tab==='Estatísticas'){
  .ph-home.ph-home .stats31 :is(button.statNumber31,button.statBar31,.statLegend31 button,.statHistogram31 button):enabled:is(:hover,:focus-visible)>:is(strong,small,span){color:inherit!important;-webkit-text-fill-color:currentColor!important}
  .ph-home .stats31 .statGrid31{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
  .ph-home .stats31 .statCard31{display:grid;min-width:0;gap:12px;padding:15px 16px;border:1px solid var(--background-modifier-border);background:var(--background-primary);border-radius:6px}
+ .ph-home .stats31 .statCard31>h4.statOutcome1040{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .ph-home .stats31 .statCard31>h4.statOutcome1040:not(:first-child){border-top:1px solid var(--background-modifier-border);padding-top:12px}
+ .ph-home .stats31 .statOutcome1040>strong{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
  .ph-home .stats31 .statCard31>h4{font-size:14px;margin:0;color:var(--text-normal);font-weight:600;line-height:1.35}
  .ph-home .stats31 .pages586{container-type:inline-size;min-width:0;padding:5px 0 7px;color:var(--text-muted)}
  .pagesLine586{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}
@@ -21402,7 +21428,7 @@ if(tab==='Estatísticas'){
  .ph-home.ph-home .stats31 .statBand31 button{margin:0!important;min-width:0!important;height:18px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:2px!important;box-shadow:none!important}
  .ph-home .stats31 .statLegend31{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
  .ph-home .stats31 .statLegend31>:is(div,button){display:flex!important;gap:4px;align-items:center;font-size:12px;min-width:0;max-width:100%;line-height:1.2;color:var(--text-muted)}
- .ph-home.ph-home .stats31 .statLegend31>button{margin:0!important;padding:2px 0!important;min-height:24px!important;height:auto!important;border:none!important;background:transparent!important;box-shadow:none!important}
+ .ph-home.ph-home .stats31 .statLegend31>button{width:auto;margin:0!important;padding:2px 0!important;min-height:24px!important;height:auto!important;border:none!important;background:transparent!important;box-shadow:none!important}
  .ph-home .stats31 .statLegend31 .statSwatch31{width:7px;height:7px;background:var(--swatch31);border-radius:2px;flex:none}
  .ph-home .stats31 .statLegend31 strong{font-variant-numeric:tabular-nums;color:var(--text-normal)}
  .ph-home .stats31 .statCalendarCard313{grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
@@ -33326,7 +33352,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.3.17',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.4.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

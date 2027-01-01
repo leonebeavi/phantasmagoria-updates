@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.10** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.4.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,14 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.10**
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Estatísticas e Diário · 10.4.0
+
+Em **Atividade**, as barras de **Concluídas por Mídia** e **Abandonadas por Mídia** mostram os totais e permitem abrir as fichas pela cor ou pela legenda. **Visão Geral** mostra apenas as conclusões nesse detalhamento. Cada obra conta uma vez por resultado no período selecionado, mesmo com revisitas. Se houve abandono e conclusão no período, a obra aparece nos dois grupos. Um abandono sem data conhecida só entra no total de todo o histórico.
+
+O **Acervo** mantém a classificação pelo estado atual. “Concluídas” exclui abandonos e “Não Concluídas” inclui obras próprias abandonadas. Os idiomas das edições aparecem por extenso. Em **Atividade Mensal**, o ano fica no cabeçalho e cada linha traz apenas o mês.
+
+No **Diário**, o conteúdo e os controles “Ler mais” e “Ler menos” respeitam as mesmas margens à direita e embaixo nos cards com e sem capa. O lápis reserva espaço só no cabeçalho.
 
 ## Cabeçalhos sem avisos técnicos · 10.3.17
 

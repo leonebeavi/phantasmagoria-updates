@@ -1105,10 +1105,10 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .day611{display:flex;align-items:center;gap:9px;color:var(--text-muted);font-size:11px;margin:23px 0 10px}
 .ph-home .day611 strong{font-size:12px;letter-spacing:.05em;color:#86cbb8;text-transform:capitalize}
 .ph-home .day611:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#80c4b94a,transparent)}
-.ph-home .journal611 .ph-note-card{--wash:color-mix(in srgb,var(--decorNote351,var(--ph-ink)) 9%,transparent);background:linear-gradient(115deg,var(--wash),transparent 80%);border:1px solid color-mix(in srgb,var(--decorNote351,var(--ph-ink)) 24%,transparent);border-radius:9px;padding:12px 40px 13px 15px;margin:10px 0;transition:border-color .2s}
+.ph-home .journal611 .ph-note-card{--wash:color-mix(in srgb,var(--decorNote351,var(--ph-ink)) 9%,transparent);background:linear-gradient(115deg,var(--wash),transparent 80%);border:1px solid color-mix(in srgb,var(--decorNote351,var(--ph-ink)) 24%,transparent);border-radius:9px;padding:12px 15px 13px;margin:10px 0;transition:border-color .2s}
 .ph-home .journal611 .ph-note-card:hover{border-color:color-mix(in srgb,var(--ph-ink) 65%,transparent)}
 .ph-home .journal611:has(>.ph-note-card:last-child .art611){padding-bottom:1px}
- .ph-home .journal611 .ph-note-card:has(.art611){--book613:84px;box-sizing:border-box;height:112px;min-height:0;display:flex;flex-direction:column;padding:9px 30px 9px 114px;margin-block:26px;overflow:visible}
+ .ph-home .journal611 .ph-note-card:has(.art611){--book613:84px;box-sizing:border-box;height:112px;min-height:0;display:flex;flex-direction:column;padding-inline-start:114px;margin-block:26px;overflow:visible}
 .ph-home .journal611 .ph-note-card:has(.art611)>.ph-eventhead{flex:none;max-height:44px;overflow:hidden;row-gap:0}
 .ph-home .journal611 .ph-note-card:has(.art611)>.ph-eventhead :is(.ph-note-link,strong,.p11-meta){white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex-wrap:nowrap!important}
 .ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment{flex:1;min-height:0;overflow:hidden}
@@ -1125,7 +1125,7 @@ if(!hasPanelStyle1030(root.ownerDocument,'core'))mountPanelStyle1030(this,root.o
 .ph-home .journal611 .ph-eventhead :is(.ph-note-link,strong){font-size:14px!important;font-weight:600;color:var(--ph-ink)!important;white-space:normal}
 .ph-home .journal611 .ph-comment{margin-top:4px}
 .ph-home .journal611 .ph-comment,.ph-home .journal611 .ph-comment :is(div,p,blockquote,li){font-family:var(--font-interface,system-ui)!important;font-size:13px!important;line-height:1.45!important}
-.ph-home .journal611 .ph-comment span.read654{display:block;width:max-content;max-width:100%;white-space:nowrap;cursor:pointer;color:var(--ph-ink)!important;font:500 .88em/1.2 var(--font-interface,system-ui);background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:3px 2px 0 auto;text-decoration:none}
+.ph-home .journal611 .ph-comment span.read654{display:block;width:max-content;max-width:100%;white-space:nowrap;cursor:pointer;color:var(--ph-ink)!important;font:500 .88em/1.2 var(--font-interface,system-ui);background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 0;margin:auto 6px 0 auto;text-decoration:none}
 .ph-home .journal611 .ph-comment span.read654:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 
 .ph-home .journal611 [data-kind=quote] .ph-comment{--quote-tone:color-mix(in srgb,var(--ph-ink) 40%,var(--text-normal));margin-top:4px}
@@ -3053,6 +3053,9 @@ if(tab==='Estatísticas'){
  .ph-home.ph-home .stats31 :is(button.statNumber31,button.statBar31,.statLegend31 button,.statHistogram31 button):enabled:is(:hover,:focus-visible)>:is(strong,small,span){color:inherit!important;-webkit-text-fill-color:currentColor!important}
  .ph-home .stats31 .statGrid31{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
  .ph-home .stats31 .statCard31{display:grid;min-width:0;gap:12px;padding:15px 16px;border:1px solid var(--background-modifier-border);background:var(--background-primary);border-radius:6px}
+ .ph-home .stats31 .statCard31>h4.statOutcome1040{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .ph-home .stats31 .statCard31>h4.statOutcome1040:not(:first-child){border-top:1px solid var(--background-modifier-border);padding-top:12px}
+ .ph-home .stats31 .statOutcome1040>strong{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
  .ph-home .stats31 .statCard31>h4{font-size:14px;margin:0;color:var(--text-normal);font-weight:600;line-height:1.35}
  .ph-home .stats31 .pages586{container-type:inline-size;min-width:0;padding:5px 0 7px;color:var(--text-muted)}
  .pagesLine586{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}
@@ -3081,7 +3084,7 @@ if(tab==='Estatísticas'){
  .ph-home.ph-home .stats31 .statBand31 button{margin:0!important;min-width:0!important;height:18px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:2px!important;box-shadow:none!important}
  .ph-home .stats31 .statLegend31{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
  .ph-home .stats31 .statLegend31>:is(div,button){display:flex!important;gap:4px;align-items:center;font-size:12px;min-width:0;max-width:100%;line-height:1.2;color:var(--text-muted)}
- .ph-home.ph-home .stats31 .statLegend31>button{margin:0!important;padding:2px 0!important;min-height:24px!important;height:auto!important;border:none!important;background:transparent!important;box-shadow:none!important}
+ .ph-home.ph-home .stats31 .statLegend31>button{width:auto;margin:0!important;padding:2px 0!important;min-height:24px!important;height:auto!important;border:none!important;background:transparent!important;box-shadow:none!important}
  .ph-home .stats31 .statLegend31 .statSwatch31{width:7px;height:7px;background:var(--swatch31);border-radius:2px;flex:none}
  .ph-home .stats31 .statLegend31 strong{font-variant-numeric:tabular-nums;color:var(--text-normal)}
  .ph-home .stats31 .statCalendarCard313{grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}

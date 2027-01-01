@@ -1669,10 +1669,13 @@ button.curationRareExempt974:disabled {opacity:.5}
 .ph-home :is(.ph-comment,.ph-prose,.p7-summary) table tbody tr+tr td{border-top:1px solid var(--ph-md-border)}
 .ph-home :is(.ph-comment,.ph-prose,.p7-summary) table tbody tr:nth-child(even){background:var(--ph-md-soft)}
 
-/* Diário sem capa: o corpo usa margens iguais; os controles reservam espaço só na própria linha. */
-.ph-home .journal611 .ph-note-card:not(:has(.art611)){padding-inline:15px}
-.ph-home .journal611 .ph-note-card:not(:has(.art611))>.ph-eventhead{padding-inline-end:25px}
-.ph-home .journal611 .ph-note-card:not(:has(.art611)):has(>.corner161>button.echo-star) .ph-comment .read654{margin-inline-end:6px}
+/* Diário: só o cabeçalho reserva a largura do lápis, com ou sem capa. */
+.ph-home .journal611 .ph-note-card>.ph-eventhead{padding-inline-end:25px}
+.ph-home .journal611 .ph-comment>hr:last-child,
+.ph-home .journal611 .ph-comment>div>hr:last-child,
+.ph-home .journal611 .ph-comment>div>:has(+.read654),
+.ph-home .journal611 .ph-comment>div>.table-wrapper:has(+.read654)>table{margin-block-end:0!important}
+.ph-home .journal611 .ph-note-card:has(.art611)>.ph-comment:not(.full655)>div:not([hidden]):has(>.read654){display:flex;flex-direction:column;min-height:100%}
 
 /* Cronologia: prévia de no máximo duas linhas, sem tabelas/código completos nem ícones centralizados verticalmente. */
 .ph-home.ph-home .updates650>button.activityRow452.p9-event{align-items:start!important}

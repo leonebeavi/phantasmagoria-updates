@@ -3055,7 +3055,8 @@ if(tab==='Estatísticas'){
  .ph-home .stats31 .statCard31{display:grid;min-width:0;gap:12px;padding:15px 16px;border:1px solid var(--background-modifier-border);background:var(--background-primary);border-radius:6px}
  .ph-home .stats31 .statCard31>h4.statOutcome1040{display:flex;align-items:center;justify-content:space-between;gap:8px}
  .ph-home .stats31 .statCard31>h4.statOutcome1040:not(:first-child){border-top:1px solid var(--background-modifier-border);padding-top:12px}
- .ph-home .stats31 .statOutcome1040>strong{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+ .ph-home.ph-home .stats31 .statCard31>h4.statOutcome1040>strong{flex:none;margin-inline-start:auto;text-align:right;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-normal)!important;-webkit-text-fill-color:currentColor!important}
+ .theme-dark .ph-home.ph-home .stats31 .statCard31>h4.statOutcome1040>strong{color:#fff!important}
  .ph-home .stats31 .statCard31>h4{font-size:14px;margin:0;color:var(--text-normal);font-weight:600;line-height:1.35}
  .ph-home .stats31 .pages586{container-type:inline-size;min-width:0;padding:5px 0 7px;color:var(--text-muted)}
  .pagesLine586{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}

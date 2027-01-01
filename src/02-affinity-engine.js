@@ -2922,15 +2922,16 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
    if(scope)b.setAttribute('aria-label',label+' · '+fmt(r.value))
   }
  }
- const outcomes1040=data=>{
-  const card=section(host,'')
-  const group=(name,items)=>{
-   const head=card.createEl('h4',{cls:'statOutcome1040',text:name+' por Mídia'})
+ const mediaSummary1041=data=>{
+  const group=(card,title,items,scope='')=>{
+   const head=card.createEl('h4',{cls:'statOutcome1040',text:title})
    head.createEl('strong',{text:fmt(items.length)})
-   if(items.length)distribution(card,statsMediaRows31(items),name)
+   if(items.length||!scope)distribution(card,statsMediaRows31(items),scope)
   }
-  group('Concluídas',data.completed)
-  if(view==='Atividade')group('Abandonadas',data.abandoned)
+  group(section(host,''),'Mídias · Atividade',data.seen)
+  const card=section(host,'')
+  group(card,'Concluídas por Mídia',data.completed,'Concluídas')
+  if(view==='Atividade')group(card,'Abandonadas por Mídia',data.abandoned,'Abandonadas')
  }
  const switcher=(parent,values,selected,choose,cls='statSwitch31')=>{
   const sw=parent.createDiv({cls});for(const val of values){const b=button(sw,val,()=>choose(val),val===selected);b.setAttribute('aria-pressed',String(val===selected))}return sw
@@ -3095,8 +3096,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
   const cal=section(host,'Calendário de Consumo');calendar(cal,data)
   if(view==='Visão Geral'){
    pagesCard586(host,data.pages586)
-   distribution(section(host,'Mídias · Atividade'),statsMediaRows31(data.seen))
-   outcomes1040(data)
+   mediaSummary1041(data)
    barChart(section(host,'Temas · Concluídas'),statThemeRows31(data.completed))
    tagCloud812(host,{core,data,works,groups,section,drill})
    averages(section(host,'Nota Média por Mídia'), 'media', data.rated)
@@ -3106,8 +3106,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
    const year=(p.period&&p.period!=='custom'?p.period.slice(0,4):years.includes(p.year7)?p.year7:years[0])||today.slice(0,4)
    const monthly=[...data.months].filter(([name])=>name.startsWith(year)).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,m])=>({name:statMonths1040[Number(name.slice(5))-1]||name,value:m.n,rows:[...m.rows],color:'#b58af9'}))
    const trend=section(host,'Atividade mensal · '+year);barChart(trend,monthly)
-   distribution(section(host,'Mídias · Atividade'),statsMediaRows31(data.seen))
-   outcomes1040(data)
+   mediaSummary1041(data)
    barChart(section(host,'Temas · Concluídas'),statThemeRows31(data.completed))
    averages(section(host,'Nota Média por Mídia'),'media',data.rated)
    averages(section(host,'Nota Média por Tema'),'theme',data.rated)

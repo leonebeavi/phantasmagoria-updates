@@ -1,6 +1,6 @@
 # Phantasmagoria · Diário
 
-O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.4.0** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
+O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.4.1** mantém o código atual do painel em [core/](core/). O atualizador continua entregando pacotes incrementais.
 
 | O que você precisa fazer? | Onde começar |
 | --- | --- |
@@ -19,6 +19,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.4.0** 
 | Identificar uma alteração antiga | [Histórico por série](docs/historico/) |
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
+
+## Totais por mídia · 10.4.1
+
+Em **Visão Geral** e **Atividade**, o total de **Mídias · Atividade** conta as obras distintas do filtro atual. Os totais de atividade, conclusões e abandonos ficam à direita dos títulos, em branco no tema escuro, inclusive quando o valor é zero. O detalhamento dos abandonos continua exclusivo de **Atividade**.
 
 ## Estatísticas e Diário · 10.4.0
 

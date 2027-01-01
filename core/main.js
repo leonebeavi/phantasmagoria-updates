@@ -9622,15 +9622,16 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
    if(scope)b.setAttribute('aria-label',label+' · '+fmt(r.value))
   }
  }
- const outcomes1040=data=>{
-  const card=section(host,'')
-  const group=(name,items)=>{
-   const head=card.createEl('h4',{cls:'statOutcome1040',text:name+' por Mídia'})
+ const mediaSummary1041=data=>{
+  const group=(card,title,items,scope='')=>{
+   const head=card.createEl('h4',{cls:'statOutcome1040',text:title})
    head.createEl('strong',{text:fmt(items.length)})
-   if(items.length)distribution(card,statsMediaRows31(items),name)
+   if(items.length||!scope)distribution(card,statsMediaRows31(items),scope)
   }
-  group('Concluídas',data.completed)
-  if(view==='Atividade')group('Abandonadas',data.abandoned)
+  group(section(host,''),'Mídias · Atividade',data.seen)
+  const card=section(host,'')
+  group(card,'Concluídas por Mídia',data.completed,'Concluídas')
+  if(view==='Atividade')group(card,'Abandonadas por Mídia',data.abandoned,'Abandonadas')
  }
  const switcher=(parent,values,selected,choose,cls='statSwitch31')=>{
   const sw=parent.createDiv({cls});for(const val of values){const b=button(sw,val,()=>choose(val),val===selected);b.setAttribute('aria-pressed',String(val===selected))}return sw
@@ -9795,8 +9796,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
   const cal=section(host,'Calendário de Consumo');calendar(cal,data)
   if(view==='Visão Geral'){
    pagesCard586(host,data.pages586)
-   distribution(section(host,'Mídias · Atividade'),statsMediaRows31(data.seen))
-   outcomes1040(data)
+   mediaSummary1041(data)
    barChart(section(host,'Temas · Concluídas'),statThemeRows31(data.completed))
    tagCloud812(host,{core,data,works,groups,section,drill})
    averages(section(host,'Nota Média por Mídia'), 'media', data.rated)
@@ -9806,8 +9806,7 @@ function statsUI31(host,{app,p,core,rows,works,groups,read,open,redraw,taste,mak
    const year=(p.period&&p.period!=='custom'?p.period.slice(0,4):years.includes(p.year7)?p.year7:years[0])||today.slice(0,4)
    const monthly=[...data.months].filter(([name])=>name.startsWith(year)).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,m])=>({name:statMonths1040[Number(name.slice(5))-1]||name,value:m.n,rows:[...m.rows],color:'#b58af9'}))
    const trend=section(host,'Atividade mensal · '+year);barChart(trend,monthly)
-   distribution(section(host,'Mídias · Atividade'),statsMediaRows31(data.seen))
-   outcomes1040(data)
+   mediaSummary1041(data)
    barChart(section(host,'Temas · Concluídas'),statThemeRows31(data.completed))
    averages(section(host,'Nota Média por Mídia'),'media',data.rated)
    averages(section(host,'Nota Média por Tema'),'theme',data.rated)
@@ -21399,7 +21398,8 @@ if(tab==='Estatísticas'){
  .ph-home .stats31 .statCard31{display:grid;min-width:0;gap:12px;padding:15px 16px;border:1px solid var(--background-modifier-border);background:var(--background-primary);border-radius:6px}
  .ph-home .stats31 .statCard31>h4.statOutcome1040{display:flex;align-items:center;justify-content:space-between;gap:8px}
  .ph-home .stats31 .statCard31>h4.statOutcome1040:not(:first-child){border-top:1px solid var(--background-modifier-border);padding-top:12px}
- .ph-home .stats31 .statOutcome1040>strong{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+ .ph-home.ph-home .stats31 .statCard31>h4.statOutcome1040>strong{flex:none;margin-inline-start:auto;text-align:right;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-normal)!important;-webkit-text-fill-color:currentColor!important}
+ .theme-dark .ph-home.ph-home .stats31 .statCard31>h4.statOutcome1040>strong{color:#fff!important}
  .ph-home .stats31 .statCard31>h4{font-size:14px;margin:0;color:var(--text-normal);font-weight:600;line-height:1.35}
  .ph-home .stats31 .pages586{container-type:inline-size;min-width:0;padding:5px 0 7px;color:var(--text-muted)}
  .pagesLine586{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}
@@ -33352,7 +33352,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.4.0',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.4.1',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

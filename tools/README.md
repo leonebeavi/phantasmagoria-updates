@@ -233,7 +233,7 @@ O grupo `node tools/testar-grupo.cjs sync` inclui os testes da conferência. `te
 
 ## Publicação e testes por área
 
-- **Escrita e resenhas** — execute `node tools/testar-1042-editores.cjs` e `node tools/testar-1042-subsecoes.cjs` na raiz com Playwright e Chromium. Para usar um executável local, defina `CHROMIUM_PATH`. Os testes usam dados sintéticos e verificam os campos, os rascunhos, a exclusão com confirmação, a preservação da ficha e o alinhamento dos botões por toque e mouse.
+- **Escrita e resenhas** — execute `node tools/testar-1042-editores.cjs` e `node tools/testar-1042-subsecoes.cjs` na raiz com Playwright, Chromium e Lucide (`lucide`). Para usar um executável local, defina `CHROMIUM_PATH`. Os testes usam dados sintéticos e verificam os campos, os rascunhos, a exclusão com confirmação, a preservação da ficha e o tamanho dos botões em relação ao Início, as bordas, a centralização dos ícones e a área de toque.
 
 - **Estatísticas e Diário** — na raiz, execute `node tools/testar-1040-estatisticas.cjs` e `node tools/testar-1040-diario.cjs` com Playwright e Chromium (`CHROMIUM_PATH`). Os testes verificam períodos, contagem por obra, idiomas, legendas e o alinhamento ao expandir e recolher textos. Execute também `node tools/testar-grupo.cjs diario`.
 

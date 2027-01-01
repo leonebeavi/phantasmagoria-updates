@@ -21132,7 +21132,7 @@ if(!current&&tab==='Autores'){
 const credits=info.createDiv({cls:'p7-by'})
 credits.createEl('span',{text:[m.format,m.productCode,m.platform,!parent&&m.volume&&volumes22(m,[])?'Vol. '+m.volume:'',m.publisher].filter(Boolean).join(' · ')})
 release123(credits,m)
- if(issn330(m.issn)||m.isbnUnavailable===true){const ids=info.createDiv({cls:'p7-by'});ids.style.cssText='font-size:11px;color:var(--text-muted);margin-top:2px';ids.setText([issn330(m.issn)&&'ISSN '+issn330(m.issn),m.isbnUnavailable===true?'Sem ISBN':''].filter(Boolean).join(' · '))}
+ {const issn=issn330(m.issn);if(issn){const ids=info.createDiv({cls:'p7-by'});ids.style.cssText='font-size:11px;color:var(--text-muted);margin-top:2px';ids.setText('ISSN '+issn)}}
  languageDetail993(info,m,language222(m,all,'',null,languageGroups668))
  if(!product570(m.format))themeRow30(info,x)
  const statsAnchor963=detailAffinity963(x)?info.createDiv({cls:'workStats963'}):info,meta=statsAnchor963.createDiv({cls:'p7-fields'}),pr=progress(m);
@@ -33326,7 +33326,7 @@ async function lookupBR(term,format,alive,receive){
 
 function isbnShape130(t){return /^(?:\d{9}[\dxX]|\d{13})$/.test(t.replace(/[\s.-]/g,''))}
 
-const VERSION140='10.3.16',DEFAULT140='leonebeavi/phantasmagoria-updates'
+const VERSION140='10.3.17',DEFAULT140='leonebeavi/phantasmagoria-updates'
 let local132=[],editions132=new Map(),names132=[]
 const root140=d=>d.app.vault.configDir
 const cat140=d=>root140(d)+'/phantasmagoria-catalogo.json'

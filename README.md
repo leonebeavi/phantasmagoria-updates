@@ -20,6 +20,10 @@ O Phantasmagoria organiza um diário cultural no Obsidian. A versão **10.3.10**
 
 O ajuste de capas, retratos e logotipos permite rotacionar a imagem livremente de −180° a +180° pela barra Rotação, junto de Zoom, Horizontal e Vertical, com prévia ao vivo. A rotação só é aplicada à imagem salva ao confirmar o ajuste.
 
+## Cabeçalhos sem avisos técnicos · 10.3.17
+
+A ausência confirmada de ISBN não é exibida nas páginas das obras nem reserva uma linha vazia. Um ISSN válido continua visível. O campo Sem ISBN permanece disponível no editor, no Diagnóstico e nos dados; nenhuma ficha é modificada.
+
 ## Baralho de coleções filtradas · 10.3.16
 
 A geometria do baralho considera a lista efetiva após incluir a capa representativa da coleção. Quando uma busca encontra apenas outro volume, as capas são sobrepostas e preenchidas corretamente, sem miniatura espremida nem camada vazia. A frente inteligente, as proporções, o shuffle e a apresentação dos produtos permanecem preservados.
